@@ -2230,10 +2230,19 @@ J.texturas = (() => {
       const ini = performance.now();
       while (filaRelevo.length && performance.now() - ini < 6) {
         const m = filaRelevo.shift(), n = normalDe(m.map, f); if (!n) continue;
+        m.userData.relevoAuto = true; m.userData.bumpAntes = m.bumpMap;
         m.normalMap = n; m.normalScale = new THREE.Vector2(0.75, 0.75); m.bumpMap = null; m.needsUpdate = true;
       }
       if (filaRelevo.length) setTimeout(passo, 16); else rodando = false;
     }
+  }
+
+  // ajuste automatico de desempenho: tira o relevo que o relevoAutomatico colocou (volta o relevo simples de antes)
+  function tirarRelevo(raiz) {
+    filaRelevo = [];
+    raiz.traverse(o => { if (!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+      if (!m || !m.userData || !m.userData.relevoAuto) return; m.userData.relevoAuto = false; m.normalMap = null; m.bumpMap = m.userData.bumpAntes || null; m.needsUpdate = true;
+    }); });
   }
 
   // material pronto: cor + textura de cor + relevo (escala do relevo opcional)
@@ -2246,7 +2255,7 @@ J.texturas = (() => {
     return m;
   }
 
-  return { pele, peleLisa, jeans, jeansCostura, flanela, couro, penas, cabelo, barba, pelucia, borracha, metal, iris, esclera, tecido, normalDe, relevoAutomatico, material, ruido, normalDeAltura };
+  return { pele, peleLisa, jeans, jeansCostura, flanela, couro, penas, cabelo, barba, pelucia, borracha, metal, iris, esclera, tecido, normalDe, relevoAutomatico, tirarRelevo, material, ruido, normalDeAltura };
 })();
 
 </script>
@@ -4539,6 +4548,27 @@ J.criarCasa = function (cena, seed, opts) {
     if (out.length) out[out.length - 1].set(b.x, out[out.length - 1].y, b.z);
     return out;
   }
+  // MODO HISTORIA: nomes dos comodos aonde da para chegar ANDANDO a partir de 'p' sem passar por porta trancada
+  // (os itens do capitulo so sao sorteados nesses comodos: nada de item preso numa sala fechada)
+  function comodosAlcancaveis(p) {
+    const total = 3 * NX * NZ, bloq = new Uint8Array(total), visto = new Uint8Array(total), nomes = new Set();
+    for (const po of portas) {
+      if (!po.trancada || !po.col) continue; const k = po.col;
+      for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = (i + 0.5) * CEL, z = (j + 0.5) * CEL; if (x > k.x0 - 0.45 && x < k.x1 + 0.45 && z > k.z0 - 0.45 && z < k.z1 + 0.45) bloq[idN(po.camada, i, j)] = 1; }
+    }
+    const c0 = camada(p.y), s = maisProximoLivre(c0, p.x, p.z); if (!s) return null;
+    const fila = [idN(c0, s[0], s[1])]; visto[fila[0]] = 1;
+    for (let q = 0; q < fila.length; q++) {
+      const n = fila[q], c = Math.floor(n / (NX * NZ)) - 1, r = n % (NX * NZ), i = r % NX, j = (r / NX) | 0;
+      const cm = comodo(c, (i + 0.5) * CEL, (j + 0.5) * CEL); if (cm) nomes.add(cm[5]);
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const a2 = i + di, b2 = j + dj; if (a2 < 0 || b2 < 0 || a2 >= NX || b2 >= NZ || !livre[c][b2 * NX + a2]) continue;
+        const m = idN(c, a2, b2); if (!visto[m] && !bloq[m]) { visto[m] = 1; fila.push(m); }
+      }
+      for (const [pp, q2] of LIG) { const m = pp === n ? q2 : q2 === n ? pp : -1; if (m >= 0 && !visto[m] && !bloq[m]) { visto[m] = 1; fila.push(m); } }
+    }
+    return nomes;
+  }
   function retaLivre(a, b) {
     const c = camada(a.y), n = Math.ceil(a.distanceTo(b) / 0.25);
     for (let k = 1; k < n; k++) { const [i, j] = cel(a.x + (b.x - a.x) * k / n, a.z + (b.z - a.z) * k / n); if (!livre[c][j * NX + i]) return false; }
@@ -4546,7 +4576,7 @@ J.criarCasa = function (cena, seed, opts) {
   }
   function pontoAleatorio(c) { for (let k = 0; k < 200; k++) { const cc = c === undefined ? [-1, 0, 0, 1, 1][Math.floor(R() * 5)] : c, i = Math.floor(R() * NX), j = Math.floor(R() * NZ); if (livre[cc][j * NX + i]) return new THREE.Vector3((i + 0.5) * CEL, yDe(cc), (j + 0.5) * CEL); } return new THREE.Vector3(SX, 0, D - 3); }
 
-  if (J.fundirEstaticos) J.fundirEstaticos(grupo, 18); // pedacos de 18 m: menos desenhos na casa grande
+  if (J.fundirEstaticos) J.fundirEstaticos(grupo, 80); // um pedaco por material em cada andar: bem menos desenhos por quadro (o andar que nao aparece ja fica escondido)
   // so desenha o andar onde a camera esta (perto da escada, os andares vizinhos tambem): bem mais leve na casa grande
   const porAndar = { '-1': [], 0: [], 1: [] };
   grupo.children.forEach(o => { if (o.userData.fundido && porAndar[o.userData.andar]) porAndar[o.userData.andar].push(o); });
@@ -4600,8 +4630,9 @@ J.criarCasa = function (cena, seed, opts) {
   function luzes(modo) { lampadas.forEach(l => l.modo = modo); }
 
   return {
-    grupo, camada, yDe, alturaChao, colidir, visao, caminho, pontoAleatorio, comodo: (p) => { const r = comodo(camada(p.y), p.x, p.z); return r ? r[5] : ''; },
+    grupo, camada, yDe, alturaChao, colidir, visao, caminho, pontoAleatorio, comodosAlcancaveis, comodo: (p) => { const r = comodo(camada(p.y), p.x, p.z); return r ? r[5] : ''; },
     portas, saida, abrirPorta, gavetas, abrirGaveta, esconderijos, spots, interativos, tabuas, janelas, dinamicos, luzes, relampago, atualizar, extras, vitrine,
+    semSombraLampadas() { luzesFixas.forEach(l => { l.castShadow = false; }); luzesFixas.length = 0; }, // ajuste automatico de desempenho
     mapa, escala: E, // posicao da planta antiga -> casa nova (o modo historia usa)
     _debug: { colisores, COMODOS, ESC, W, D }, // usado nos testes (mapa visto de cima)
     set verTudo(v) { verTudo = !!v; visKey = ''; }, get verTudo() { return verTudo; },
@@ -4990,10 +5021,11 @@ J.modeloItem = function (tipo) {
   else if (tipo === 'bilhete') { add(new THREE.BoxGeometry(0.16, 0.004, 0.21), M(0xd8cfb0, { roughness: 1, emissive: 0x1a1608 }), 0, 0, 0, 0, 0.3, 0); halo = 0xfff2d0; tam = 0.45; }
   else if (tipo === 'mochila') { const m = M(0x7a1f1f, { roughness: 0.9 }); add(new THREE.BoxGeometry(0.3, 0.38, 0.16), m, 0, 0.19, 0); add(new THREE.BoxGeometry(0.24, 0.16, 0.06), m, 0, 0.12, 0.1); halo = 0xff9070; }
   else if (tipo === 'radio') { add(new THREE.BoxGeometry(0.1, 0.18, 0.05), M(0x1a1a1a), 0, 0.09, 0); add(new THREE.CylinderGeometry(0.004, 0.004, 0.2, 6), M(0x888888, { metalness: 0.9 }), 0.035, 0.27, 0); add(new THREE.BoxGeometry(0.05, 0.02, 0.01), M(0x40ff60, { emissive: 0x20a030 }), 0, 0.14, 0.026); halo = 0x80ff90; }
-  else if (tipo === 'caixaMusica') { add(new THREE.BoxGeometry(0.18, 0.1, 0.12), M(0x8a5a3a), 0, 0.05, 0); add(new THREE.CylinderGeometry(0.02, 0.02, 0.06, 8), M(0xd4af37, { metalness: 0.9 }), 0, 0.13, 0); halo = 0xffd0a0; }
+  else if (tipo === 'caixaMusica') { add(new THREE.BoxGeometry(0.18, 0.1, 0.12), M(0x8a5a3a, { emissive: 0x3a1e08 }), 0, 0.05, 0); add(new THREE.CylinderGeometry(0.02, 0.02, 0.06, 8), M(0xf2c94c, { metalness: 0.9, emissive: 0x4a3000 }), 0, 0.13, 0); halo = 0xffe2a0; tam = 1.4; }
   else if (tipo === 'alicate') { const ca = M(0xb01818, { roughness: 0.5 }), fe = M(0x8a8a8a, { metalness: 0.9, roughness: 0.3 }); [-1, 1].forEach(s => { add(new THREE.BoxGeometry(0.34, 0.025, 0.03), ca, -0.12, 0.02, s * 0.03, 0, s * 0.12, 0); add(new THREE.BoxGeometry(0.12, 0.03, 0.025), fe, 0.1, 0.02, s * 0.012, 0, -s * 0.15, 0); }); halo = 0xff9070; }
   else if (tipo === 'pecabra') { const m = M(0x8a1c1c, { metalness: 0.6, roughness: 0.4 }); add(new THREE.BoxGeometry(0.6, 0.025, 0.025), m, 0, 0.02, 0); add(new THREE.BoxGeometry(0.08, 0.025, 0.025), m, 0.32, 0.04, 0, 0, 0, 0.7); halo = 0xff9070; }
-  const h = J.halo(halo, tam); h.material.opacity = 0.55; g.add(h); g.userData.halo = h;
+  // brilho bem visivel (pulsa em partida.js) para o item ser achado no escuro
+  const h = J.halo(halo, tam * 1.35); h.material.opacity = 0.95; h.position.y = 0.06; g.add(h); g.userData.halo = h; g.userData.tamHalo = tam * 1.35;
   return g;
 };
 
@@ -5677,10 +5709,10 @@ J.sortearLugares = function (casa, itens, seed, regras) {
   const cabe = (tipo, s) => !s.gaveta || (!J.GRANDES.includes(tipo) && !(tipo === 'caixaMusica' && s.gaveta.alt < 0.17) && !(tipo === 'alicate' && s.gaveta.largura < 0.5));
   for (const it of itens) {
     const onde = it.onde || 'casa';
-    let cand = info.filter(c => !usados.has(c.n) && cabe(it.tipo, c.s));
+    let cand = info.filter(c => !usados.has(c.n) && cabe(it.tipo, c.s) && !(regras.semGavetas && c.s.gaveta));
     if (onde in ANDAR) cand = cand.filter(c => c.andar === ANDAR[onde]);
     else if (onde !== 'casa') cand = cand.filter(c => c.comodo === onde);
-    if (onde === 'casa' || onde in ANDAR) cand = cand.filter(c => !(regras.semComodos || []).includes(c.comodo));
+    if (onde === 'casa' || onde in ANDAR) cand = cand.filter(c => !(regras.semComodos || []).includes(c.comodo) && (!regras.alcancaveis || regras.alcancaveis.has(c.comodo)));
     if (!cand.length) { const r = it.reserva && casa.spots[it.reserva]; if (r) { usados.add(it.reserva); res[it.id] = { spot: it.reserva, comodo: casa.comodo(pontoDe(r)), gaveta: !!r.gaveta }; } continue; }
     const novos = cand.filter(c => !comodosUsados.has(c.comodo)), lista = novos.length ? novos : cand; // espalha: um comodo diferente para cada item
     const c = lista[Math.floor(R() * lista.length)];
@@ -5699,7 +5731,7 @@ J.HISTORIA = [
     trancar: [[15, 1, 12.5]], semComodos: ['Quarto da criança'],
     itens: [['mochila', 'mochila', 'sofa', 'mochila do Davi', 'terreo'], ['chaveQ', 'chave', 'escrivaninha', 'chave pequena'], ['radio', 'radio', 'camaCrianca', 'rádio do Davi', 'Quarto da criança'], ['g1', 'garrafa', 'balcao', 'garrafa vazia'], ['b1', 'bilhete', 'aparador'], ['b2', 'bilhete', 'geladeira'], ['b3', 'bilhete', 'bau']],
     passos: [
-      { t: 'Procure pistas do Davi no térreo (abra as gavetas também)', ate: { pegou: 'mochila' }, depois: [['bilhete', 'Mochila do Davi', 'Um papel dobrado: "Entrei pela janela do porão. Tem alguém sussurrando lá embaixo. Vou ligar a energia pra enxergar melhor."'], ['som', 'sussurro', [16, -1, 8]]] },
+      { t: 'Procure pistas do Davi no térreo (os itens brilham)', ate: { pegou: 'mochila' }, depois: [['bilhete', 'Mochila do Davi', 'Um papel dobrado: "Entrei pela janela do porão. Tem alguém sussurrando lá embaixo. Vou ligar a energia pra enxergar melhor."'], ['som', 'sussurro', [16, -1, 8]]] },
       { t: 'Ligue a energia no quadro do porão', ate: { usou: 'quadro' }, depois: [['luzes', 'acesa'], ['esperar', 2.5], ['luzes', 'apagada'], ['monstro', { ativo: true, pos: [11, 1, 8] }], ['urro'], ['cena', 'monstroAcorda'], ['aviso', 'Alguma coisa acordou lá em cima…'], ['legenda', '[rugido no andar de cima]'], ['esperar', 4], ['luzes', 'normal']] },
       { t: 'A porta do quarto da criança está trancada. Procure a chave pequena pela casa', ate: { pegou: 'chaveQ' }, depois: [['destrancar', [15, 1, 12.5]], ['aviso', 'Você pegou a chave do quarto da criança.']] },
       { t: 'Vá até o quarto da criança, no andar de cima, e ache o rádio do Davi', ate: { pegou: 'radio' }, depois: [['som', 'estatica'], ['legenda', '[rádio chiando] "…não fala nada… ele tá ouvindo…"'], ['esperar', 3.5], ['fim']] }
@@ -5901,7 +5933,11 @@ J.criarRoteiro = function (n, ctx) {
     cap,
     iniciar() {
       // sorteia um lugar novo para cada item e bilhete (a cada partida muda; online, todos sorteiam igual)
-      lugar = J.sortearLugares(casa, cap.itens.map(([id, tipo, reserva, , onde]) => ({ id, tipo, reserva, onde })), (ctx.seed || 0) + n * 101, { semComodos: cap.semComodos, semSpots: cap.semSpots });
+      // primeiro tranca as portas do capitulo; depois sorteia so em comodos aonde da para chegar andando desde o comeco,
+      // e nunca dentro de gaveta (o item fica a vista, brilhando)
+      (cap.trancar || []).forEach(a => { const p = portaEm(a); if (p) { p.trancada = true; p.aberta = false; p.alvo = 0; } });
+      const alcancaveis = casa.comodosAlcancaveis ? casa.comodosAlcancaveis(v3(cap.inicio)) : null;
+      lugar = J.sortearLugares(casa, cap.itens.map(([id, tipo, reserva, , onde]) => ({ id, tipo, reserva, onde })), (ctx.seed || 0) + n * 101, { semComodos: cap.semComodos, semSpots: cap.semSpots, alcancaveis, semGavetas: true });
       for (const it of cap.itens) {
         const [id, tipo, reserva, rotulo] = it, spot = (lugar[id] && lugar[id].spot) || reserva;
         if (tipo === 'bilhete') ctx.colocarItem({ id, tipo, spot, rotulo: 'bilhete', bilhete: J.BILHETES[id] }); else ctx.colocarItem({ id, tipo, spot, rotulo });
@@ -6121,11 +6157,14 @@ J.partida = (() => {
       it.gaveta = s.gaveta; it.base = { x: s.x, y: s.y, z: s.z };
       mesh.position.set(s.x, s.y + 0.02, s.z); mesh.rotation.y = Math.atan2(s.gaveta.dir.x, s.gaveta.dir.z) + 0.35; mesh.scale.setScalar(0.9);
       if (mesh.userData.halo) mesh.userData.halo.visible = false;
+      // gaveta fechada com item dentro: a frente da gaveta brilha (da para saber qual abrir)
+      const g = s.gaveta, cor = mesh.userData.halo ? mesh.userData.halo.material.color.getHex() : 0xffc070;
+      it.haloGaveta = J.halo(cor, 0.55); it.haloGaveta.material.opacity = 0.85; it.haloGaveta.position.set(g.pos.x + g.dir.x * 0.04, g.pos.y, g.pos.z + g.dir.z * 0.04); S.cena.add(it.haloGaveta);
     } else mesh.position.set(s.x, s.y + 0.05, s.z);
     S.itens.push(it);
   }
   function itemPego(id, quem, pid) {
-    const it = S.itens.find(i => i.id === id); if (!it || it.pego) return; it.pego = true; it.mesh.visible = false;
+    const it = S.itens.find(i => i.id === id); if (!it || it.pego) return; it.pego = true; it.mesh.visible = false; if (it.haloGaveta) it.haloGaveta.visible = false;
     const eu = pid === S.meuId;
     if (it.tipo === 'chave' && !S.historia) {
       S.chaves++; S.casa.saida.mostrarCadeados(S.chaves); J.audio.som('chave');
@@ -6422,7 +6461,9 @@ J.partida = (() => {
     if (S.sustoT <= 0 && !emCena) S.jog.atualizar(dt, t);
     casa.atualizar(t, dt, cam);
     for (const it of S.itens) if (!it.pego) {
-      if (it.gaveta) { const g = it.gaveta; it.x = it.base.x + g.dir.x * g.desloc; it.z = it.base.z + g.dir.z * g.desloc; it.mesh.position.set(it.x, it.base.y + 0.02, it.z); if (it.mesh.userData.halo) it.mesh.userData.halo.visible = g.abre > 0.5; continue; }
+      const pulso = 1 + Math.sin(t * 3.2 + it.x) * 0.18, h = it.mesh.userData.halo; // o brilho pulsa devagar
+      if (it.gaveta) { const g = it.gaveta; it.x = it.base.x + g.dir.x * g.desloc; it.z = it.base.z + g.dir.z * g.desloc; it.mesh.position.set(it.x, it.base.y + 0.02, it.z); if (h) { h.visible = g.abre > 0.5; h.scale.setScalar(it.mesh.userData.tamHalo * pulso); } if (it.haloGaveta) { it.haloGaveta.visible = g.abre <= 0.5; it.haloGaveta.scale.setScalar(0.55 * pulso); } continue; }
+      if (h) h.scale.setScalar(it.mesh.userData.tamHalo * pulso);
       it.mesh.rotation.y = t * 1.5; it.mesh.position.y = it.y + 0.06 + Math.sin(t * 2 + it.x) * 0.03;
     }
     if (S.roteiro) S.roteiro.atualizar(dt, t);
@@ -6529,7 +6570,7 @@ J.partida = (() => {
     J.audio.climaJogo(false);
     if (S.roteiro) S.roteiro.destruir();
     S.jog.destruir(); S.monstro.destruir(); S.casa.destruir();
-    for (const it of S.itens) S.cena.remove(it.mesh);
+    for (const it of S.itens) { S.cena.remove(it.mesh); if (it.haloGaveta) S.cena.remove(it.haloGaveta); }
     for (const r of S.remotos.values()) S.cena.remove(r.g);
     for (const l of S.luzesLivres) S.cena.remove(l);
     if (S.relogio) S.relogio.parar();
@@ -7296,9 +7337,9 @@ J.toque = (() => {
   let fpsAmostras = [], fpsT0 = 0, fpsUlt = 0, ultimoMenu = 0;
   // desempenho: resolucao de cada qualidade e o "ajuste automatico" que baixa tudo se o PC nao aguentar
   let nivelAuto = 0; const prBase = () => { const q = C().qualidade, dpr = window.devicePixelRatio || 1; return q === 'ultra' ? Math.min(dpr, 2) : q === 'alta' ? Math.min(dpr, 1.25) : Math.min(dpr, 1); };
-  // escalaDin: resolucao dinamica (0,55 a 1) que o jogo ajusta sozinho para ficar perto de 60 quadros por segundo
-  let escalaDin = 1, folga = 0;
-  const prAtual = () => Math.max(0.4, Math.min(prBase(), [9, 1, 0.85, 0.75, 0.6][nivelAuto]) * escalaDin);
+  // a resolucao fica SEMPRE a da qualidade escolhida (imagem nitida); o ajuste automatico corta outras coisas
+  let lentos = 0;
+  const prAtual = () => prBase();
   function aplicarQualidade() {
     const q = C().qualidade;
     renderer.setPixelRatio(prAtual()); renderer.setSize(innerWidth, innerHeight);
@@ -7306,15 +7347,24 @@ J.toque = (() => {
     $('grao').style.visibility = q === 'ultra' ? 'hidden' : ''; // no ultra o granulado vem do filtro de cinema
     if (pos) { if (q !== 'ultra') pos = null; else pos.setSize(innerWidth, innerHeight); }
   }
-  function baixarCarga() { // chamado quando o jogo esta abaixo de ~40 quadros por segundo
-    if (nivelAuto >= 4) return; nivelAuto++;
-    if (nivelAuto >= 2) pos = null;
-    if (nivelAuto === 3 && renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; cena.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); }
-    renderer.setPixelRatio(prAtual()); renderer.setSize(innerWidth, innerHeight);
-    if (J.legenda) J.legenda('[gráfico ajustado para o jogo não travar]');
+  // AJUSTE AUTOMATICO (FPS baixo por alguns segundos): corta, um de cada vez, coisas que quase nao aparecem.
+  // Nunca baixa a resolucao. 1: sombras mais leves (lanterna com mapa menor, lampada sem sombra)
+  // 2: tira o relevo das texturas da casa  3: tira o filtro de cinema (Ultra)  4: desliga as sombras
+  function aplicarCortes() {
+    const S = J.partida._S;
+    if (nivelAuto >= 1 && S) {
+      const L = S.jog.luz; if (L.castShadow && L.shadow.mapSize.x > 512) { L.shadow.mapSize.set(512, 512); if (L.shadow.map) { L.shadow.map.dispose(); L.shadow.map = null; } }
+      if (S.casa.semSombraLampadas) S.casa.semSombraLampadas();
+    }
+    if (nivelAuto >= 2 && J.texturas) J.texturas.tirarRelevo(cena);
+    if (nivelAuto >= 3) pos = null;
+    if (nivelAuto >= 4 && renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; cena.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); }
   }
-  function aplicarResolucao() { renderer.setPixelRatio(prAtual()); renderer.setSize(innerWidth, innerHeight); if (pos) pos.setSize(innerWidth, innerHeight); }
-  J.aoMudarQualidade = () => { escalaDin = 1; aplicarQualidade(); };
+  function baixarCarga() {
+    if (nivelAuto >= 4) return; nivelAuto++; aplicarCortes();
+    if (J.legenda) J.legenda('[efeitos ajustados para o jogo rodar melhor]');
+  }
+  J.aoMudarQualidade = () => { nivelAuto = 0; aplicarQualidade(); };
   function redimensionar() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); camMenu.aspect = camera.aspect; camMenu.updateProjectionMatrix(); if (pos) pos.setSize(innerWidth, innerHeight); }
 
   // cena do menu: o quintal dos Moura de noite, na chuva, com o Ouvinte parado no gramado olhando para voce
@@ -7411,8 +7461,9 @@ J.toque = (() => {
     // dentro da casa a neblina esconde tudo depois de ~30 m: nem manda desenhar o que esta mais longe
     camera.far = J.partida._S && J.partida._S.casa && J.partida._S.casa.gavetas ? 38 : 90; camera.updateProjectionMatrix();
     corrigir(cena, cenaMao);
-    if (C().qualidade !== 'baixa' && J.texturas) J.texturas.relevoAutomatico(cena, C().qualidade === 'ultra' ? 2.4 : 2); // relevo nas texturas da casa e dos moveis
-    pos = C().qualidade === 'ultra' && nivelAuto < 2 ? J.criarPosProcesso(renderer, cena, camera) : null; // brilho forte nas luzes so no ultra
+    if (C().qualidade !== 'baixa' && J.texturas && nivelAuto < 2) J.texturas.relevoAutomatico(cena, C().qualidade === 'ultra' ? 2.4 : 2); // relevo nas texturas da casa e dos moveis
+    aplicarCortes(); lentos = 0; // os cortes do ajuste automatico continuam valendo na partida nova
+    pos = C().qualidade === 'ultra' && nivelAuto < 3 ? J.criarPosProcesso(renderer, cena, camera) : null; // brilho forte nas luzes so no ultra
     fpsAmostras = []; fpsT0 = performance.now();
     $('cliqueTitulo').textContent = o.modo === 'historia' && J.HISTORIA[(o.capitulo || 1) - 1] ? J.HISTORIA[o.capitulo - 1].titulo : 'Pronto?';
     $('cliqueTexto').textContent = J.toque.ativo ? 'Toque em Jogar. Use fone de ouvido. Joystick à esquerda, arraste à direita para olhar.' : 'Clique em Jogar. Use fone de ouvido. Fale baixo.';
@@ -7564,14 +7615,10 @@ J.toque = (() => {
     // usa a mediana (um quadro travado sozinho nao derruba a resolucao)
     const ord = fpsAmostras.slice().sort((a, b) => a - b), media = ord[Math.floor(ord.length / 2)], fps = 1000 / media;
     fpsAmostras = []; fpsT0 = agora;
-    $('fps').textContent = Math.round(fps) + ' FPS' + (escalaDin < 1 ? ' (' + Math.round(prAtual() * 100) + '%)' : ''); $('fps').classList.toggle('oculto', !C().mostrarFps);
+    $('fps').textContent = Math.round(fps) + ' FPS'; $('fps').classList.toggle('oculto', !C().mostrarFps);
     if (!C().autoDesempenho || !travado || document.hidden) return;
-    // abaixo de ~55: baixa um pouco a resolucao; com folga por 3 s seguidos: sobe de volta
-    if (fps < 55 && escalaDin > 0.55) { escalaDin = Math.max(0.55, escalaDin - (fps < 35 ? 0.15 : 0.08)); folga = 0; aplicarResolucao(); }
-    else if (fps >= 58) { if (++folga >= 3 && escalaDin < 1) { escalaDin = Math.min(1, escalaDin + 0.05); folga = 0; aplicarResolucao(); } }
-    else folga = 0;
-    // mesmo na menor resolucao ainda pesado: desliga efeitos (pos-processamento, depois sombras)
-    if (fps < 38 && escalaDin <= 0.55) baixarCarga();
+    // abaixo de 45 por 3 segundos seguidos: corta o proximo efeito (e espera mais 3 s para ver se resolveu)
+    if (fps < 45) { if (++lentos >= 3) { lentos = 0; baixarCarga(); } } else lentos = 0;
   }
   J._quadro = quadroUnico; // usado para testar com a aba em segundo plano
   function quadroUnico(agora) {
