@@ -78,6 +78,48 @@ input[type=text],select{width:100%;font:inherit;font-size:16px;padding:10px 12px
 input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--sangue);outline-offset:2px}
 input[type=range]{width:100%;accent-color:var(--sangue)}
 input[type=checkbox]{accent-color:var(--sangue);width:20px;height:20px;flex:none}
+/* configuracoes */
+#config .painel{width:min(640px,100%);padding-bottom:0}
+#config h2{margin:0 0 12px}
+#configAbas{position:sticky;top:-26px;z-index:3;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding:5px;margin:0 0 14px;background:#0c0a09;border:1px solid #2a2421;border-radius:10px;scrollbar-width:none;box-shadow:0 8px 16px -8px #000}
+#configAbas::-webkit-scrollbar{display:none}
+#configAbas .aba{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border:0;border-radius:7px;background:transparent;color:#9b958a;font-size:13px;padding:6px 4px;white-space:nowrap}
+#configAbas .aba span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#configAbas .aba i{font-style:normal;font-size:18px;filter:grayscale(1);opacity:.75}
+#configAbas .aba:hover{background:rgba(255,255,255,.05);color:var(--osso)}
+#configAbas .aba.ativa{background:linear-gradient(180deg,#9a1119,#5e0a0f);color:#f3ece0;box-shadow:0 2px 12px rgba(179,18,27,.35)}
+#configAbas .aba.ativa i{filter:none;opacity:1}
+#configCorpo{display:grid;gap:12px}
+.secao{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015));border:1px solid #241f1c;border-radius:10px;padding:12px 16px 10px;display:grid;gap:4px;animation:surgir .25s ease-out}
+.secao h3{margin:0 0 4px;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#b2453b;font-weight:normal}
+.secao .dica{margin:2px 0 6px}.secao>button{margin-top:6px}
+#config label{margin:0}
+#config .campo{margin:6px 0}
+.regula{display:block;padding:6px 0 2px}
+.regulaCab{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#cfc8ba;font-size:15px}
+.regulaCab b{flex:none;font-weight:normal;color:var(--osso);background:#1d1816;border:1px solid #2e2724;border-radius:5px;padding:1px 8px;font-size:13px;min-width:54px;text-align:center;font-variant-numeric:tabular-nums}
+#config input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--sangue) var(--p,50%),#2a2421 var(--p,50%));outline:none;margin:12px 0 10px;cursor:pointer}
+#config input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--osso);border:4px solid var(--sangue);box-shadow:0 0 0 5px rgba(179,18,27,.15),0 2px 6px #000}
+#config input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--osso);border:4px solid var(--sangue)}
+#config .marca{display:flex;justify-content:space-between;gap:14px;min-height:46px;padding:4px 0;color:#cfc8ba;cursor:pointer}
+#config .marca+.marca,#config .regula+.marca,#config .marca+.regula{border-top:1px solid rgba(255,255,255,.05)}
+#config .marca input[type=checkbox]{-webkit-appearance:none;appearance:none;width:46px;height:26px;border-radius:13px;background:#2a2421;border:1px solid #3a322e;position:relative;cursor:pointer;transition:background .2s;margin:0}
+#config .marca input[type=checkbox]::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#8d877c;transition:transform .2s,background .2s}
+#config .marca input[type=checkbox]:checked{background:var(--sangue);border-color:var(--sangue)}
+#config .marca input[type=checkbox]:checked::after{transform:translateX(20px);background:#f3ece0}
+.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.preset{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:68px;padding:8px 4px;border-radius:9px;font-size:15px}
+.preset i{font-style:normal;font-size:22px}
+.preset.ativa{background:var(--osso);color:#000;border-color:var(--osso)}
+.testar{width:100%}
+.estadoMic{margin:0 0 8px;padding:9px 12px;border-left:3px solid #6f695f;background:rgba(0,0,0,.3);border-radius:0 6px 6px 0;color:#bdb6a8}
+.estadoMic.ligado{border-left-color:#5d9d4d;color:#cfe3c4}
+.teclas{line-height:1.7}
+#bConfigFechar{position:sticky;bottom:0;width:100%;margin:14px 0 0;z-index:3;box-shadow:0 -14px 18px -6px #0a0908}
+#config .painel::after{content:'';display:block;height:22px}
+.celular #configAbas{top:-18px}
+#configAbas .curto{display:none}.configAberta #amigosCanto{display:none}
+@media (max-width:520px){#configAbas .aba{font-size:12px;padding:6px 2px}#configAbas .longo{display:none}#configAbas .curto{display:inline}.presets{gap:6px}.preset{min-height:60px}}
 button{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;background:linear-gradient(180deg,#1c1714,#120f0d);color:var(--osso);border:1px solid #4a2a24;border-radius:4px;cursor:pointer;transition:background .15s,transform .15s,box-shadow .15s,border-color .15s}
 button:hover:not(:disabled){background:linear-gradient(180deg,#2a1c18,#1a1210);border-color:#8a3a32;transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.5)}
 button:active:not(:disabled){transform:translateY(0)}
@@ -255,6 +297,44 @@ kbd{display:inline-grid;place-items:center;min-width:36px;height:30px;padding:0 
 #fim h1{color:#e8e2d4}
 .opcao{position:relative;overflow:hidden}.opcao::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s}.opcao:hover::after{transform:translateX(120%)}
 @media(prefers-reduced-motion:reduce){.ondaTitulo i{animation:none;height:8px}}
+/* menu principal: mais detalhes */
+.menuCentro{position:relative;gap:8px;width:min(660px,100%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 70% at 50% 0%,rgba(90,18,20,.28),transparent 60%),linear-gradient(180deg,rgba(20,17,16,.92),rgba(9,8,7,.94));box-shadow:0 30px 80px #000,inset 0 1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(179,18,27,.06)}
+.menuCentro::before{content:"";position:absolute;left:12%;right:12%;top:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--sangue),transparent);opacity:.8;pointer-events:none}
+.canto{position:absolute;width:16px;height:16px;border:0 solid #6d2420;pointer-events:none}
+.canto.c1{top:8px;left:8px;border-top-width:2px;border-left-width:2px}.canto.c2{top:8px;right:8px;border-top-width:2px;border-right-width:2px}
+.canto.c3{bottom:8px;left:8px;border-bottom-width:2px;border-left-width:2px}.canto.c4{bottom:8px;right:8px;border-bottom-width:2px;border-right-width:2px}
+.menuCentro h1{position:relative;align-self:flex-start}
+.gotas{position:absolute;left:0;right:0;top:80%;height:0;pointer-events:none}
+.gotas i{position:absolute;top:0;width:3px;height:var(--h);border-radius:0 0 3px 3px;background:linear-gradient(180deg,#b3121b,#6a080d);transform-origin:top;animation:pingar 7s var(--d) ease-in infinite}
+.gotas i::after{content:"";position:absolute;left:-1.5px;bottom:-4px;width:6px;height:7px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#8a0c12}
+@keyframes pingar{0%{transform:scaleY(.25)}70%{transform:scaleY(1)}86%{transform:scaleY(1.08);opacity:1}100%{transform:scaleY(.25);opacity:.85}}
+.secaoMenu{display:flex;align-items:center;gap:10px;margin:0 0 -3px;color:#7d3a33;font-family:"Barlow Condensed",sans-serif;font-size:12px;letter-spacing:4px;text-transform:uppercase}
+.secaoMenu::before,.secaoMenu::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#3a2724)}.secaoMenu::after{background:linear-gradient(90deg,#3a2724,transparent)}
+.opcao>svg{width:40px;height:40px;padding:8px;border-radius:7px;background:linear-gradient(160deg,#241b18,#0e0b0a);border:1px solid #3a2e29;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 2px 6px rgba(0,0,0,.5)}
+.opcao.destaque>svg{border-color:#7a1a1f;background:linear-gradient(160deg,#4a1015,#140a0a);color:#f0d8d0}
+.opcao:hover>svg{border-color:var(--sangue)}
+.opcao>span{flex:1;min-width:0}
+.seta{flex:none;width:9px;height:9px;border-right:2px solid #5a4e46;border-top:2px solid #5a4e46;transform:rotate(45deg);margin-right:4px;transition:transform .2s,border-color .2s}
+.opcao:hover .seta{border-color:var(--osso);transform:translateX(3px) rotate(45deg)}
+.progresso{display:flex;gap:4px;margin-top:5px}
+.progresso i{width:18px;height:4px;border-radius:2px;background:#2e2522}.progresso i.feito{background:#8a1a20}.progresso i.atual{background:linear-gradient(90deg,#e0303a,#8a1a20);box-shadow:0 0 6px rgba(224,48,58,.6);animation:atual 1.6s ease-in-out infinite}
+@keyframes atual{50%{opacity:.55}}
+.opcao small.premio{margin-top:2px;color:#b89a4a;font-size:13px}
+.selo{flex:none;display:flex;align-items:center;gap:5px;font-style:normal;font-family:"Barlow Condensed",sans-serif;font-size:12px;letter-spacing:2px;color:#cfc8ba;padding:2px 8px;border:1px solid #3a302a;border-radius:20px;background:rgba(0,0,0,.35)}
+.aoVivo{width:7px;height:7px;border-radius:50%;background:#d23a3a;box-shadow:0 0 6px #d23a3a;animation:atual 1.2s infinite}
+.campoSala{position:relative;display:block;min-width:0}
+.campoSala svg{position:absolute;left:12px;top:50%;width:22px;height:22px;transform:translateY(-50%);color:#6d665b;pointer-events:none}
+.campoSala input{width:100%;padding-left:44px}
+.grade .opcao{min-height:60px;padding:8px 12px}.grade .opcao b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menuCentro .ondaTitulo{margin-top:-2px}
+.blocoOnline{background:linear-gradient(180deg,rgba(20,14,12,.7),rgba(10,8,7,.6));box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+.avatar{box-shadow:0 0 0 3px #120e0c,0 0 0 4px #6a1a1a,0 0 14px rgba(179,18,27,.35);animation:batida 2.4s ease-in-out infinite}
+@keyframes batida{0%,100%{box-shadow:0 0 0 3px #120e0c,0 0 0 4px #6a1a1a,0 0 10px rgba(179,18,27,.25)}12%{box-shadow:0 0 0 3px #120e0c,0 0 0 4px #9a1a1f,0 0 18px rgba(179,18,27,.55)}24%{box-shadow:0 0 0 3px #120e0c,0 0 0 4px #6a1a1a,0 0 10px rgba(179,18,27,.25)}36%{box-shadow:0 0 0 3px #120e0c,0 0 0 4px #9a1a1f,0 0 16px rgba(179,18,27,.45)}}
+.perfil{background:linear-gradient(90deg,rgba(26,18,16,.8),rgba(10,8,7,.72))}
+.versao{display:flex;align-items:center;justify-content:center;gap:6px}.versao svg{width:15px;height:15px}
+.blocoOnline .opcao b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){.canto{display:none}.blocoOnline .opcao b{font-size:18px}.selo{display:none}.blocoOnline .opcao{gap:10px;padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.gotas i,.avatar,.progresso i.atual,.aoVivo{animation:none}}
 /* ===== cenas de cinema (modo historia) ===== */
 #cinema{position:fixed;inset:0;z-index:4;pointer-events:none}
 .cnBarra{position:absolute;left:0;right:0;height:12vh;background:#000;animation:cnEntra .9s ease-out both}
@@ -340,7 +420,8 @@ button.mini.perigo{border-color:#8a2a2a;color:#ffb0a0}
 </div>
 
 <div id="menu" class="tela oculto"><div class="painel menuCentro">
-  <h1>O OUVINTE</h1>
+  <i class="canto c1" aria-hidden="true"></i><i class="canto c2" aria-hidden="true"></i><i class="canto c3" aria-hidden="true"></i><i class="canto c4" aria-hidden="true"></i>
+  <h1>O OUVINTE<span class="gotas" aria-hidden="true"><i style="left:4%;--h:9px;--d:0s"></i><i style="left:25%;--h:14px;--d:-2.2s"></i><i style="left:48%;--h:7px;--d:-4.1s"></i><i style="left:72%;--h:12px;--d:-1.3s"></i><i style="left:92%;--h:8px;--d:-3.4s"></i></span></h1>
   <div class="ondaTitulo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <p class="sub">Uma casa abandonada. Uma coisa que <b>escuta</b>. Fale baixo.</p>
   <div class="perfil">
@@ -348,21 +429,24 @@ button.mini.perigo{border-color:#8a2a2a;color:#ffb0a0}
     <label><span>Seu nome</span><input id="nome" type="text" maxlength="14" autocomplete="off"></label>
     <div class="chips"><span class="chip" id="micChip"><i class="ponto"></i><em id="micChipTxt">sem microfone</em></span><span class="chip" id="qualChip"></span></div>
   </div>
+  <div class="secaoMenu"><span>Jogar</span></div>
   <div class="grade">
-    <button id="bHistoria" class="opcao destaque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 10h5"/></svg><span><b>Modo história</b><small id="histInfo">Capítulo 1</small></span></button>
-    <button id="bSolo" class="opcao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg><span><b>Sobreviver sozinho</b><small>Ache 5 chaves e fuja</small></span></button>
+    <button id="bHistoria" class="opcao destaque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 10h5"/></svg><span><b>Modo história</b><small id="histInfo">Capítulo 1</small><span class="progresso" id="histProg" aria-hidden="true"></span></span><i class="seta" aria-hidden="true"></i></button>
+    <button id="bSolo" class="opcao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg><span><b>Sobreviver sozinho</b><small>Ache 5 chaves e fuja</small><small class="premio"><i class="moeda"></i>+60 se escapar</small></span><i class="seta" aria-hidden="true"></i></button>
   </div>
+  <div class="secaoMenu"><span>Com amigos</span></div>
   <div class="blocoOnline">
-    <button id="bCriar" class="opcao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2 5 5"/></svg><span><b>Criar sala online</b><small>Até 4 amigos, com voz</small></span></button>
-    <div class="linha"><input id="codigo" type="text" placeholder="CÓDIGO" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Código da sala ou código de moedas"><button id="bEntrar">Entrar / Resgatar</button></div>
-    <p class="dicaCodigo">Código da sala do amigo (5 letras) ou um código de moedas.</p>
+    <button id="bCriar" class="opcao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2 5 5"/></svg><span><b>Criar sala online</b><small>Até 4 amigos, com voz</small></span><em class="selo"><i class="aoVivo"></i>VOZ</em><i class="seta" aria-hidden="true"></i></button>
+    <div class="linha"><span class="campoSala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg><input id="codigo" type="text" placeholder="SALA" maxlength="5" autocomplete="off" spellcheck="false" aria-label="Código da sala"></span><button id="bEntrar">Entrar</button></div>
+    <p class="dicaCodigo">Código da sala do amigo (5 letras).</p>
   </div>
+  <div class="secaoMenu"><span>Você</span></div>
   <div class="grade">
-    <button id="bLoja" class="opcao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6a2 2 0 1 1 2 2c-1 .5-2 1-2 2v1"/><path d="M12 11L3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5z"/></svg><span><b>Personagem e loja</b><small><i class="moeda"></i><span id="moedasMenu"></span></small></span></button>
-    <button id="bConfig" class="opcao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span><b>Configurações</b><small>Microfone, controles, gráficos</small></span></button>
+    <button id="bLoja" class="opcao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6a2 2 0 1 1 2 2c-1 .5-2 1-2 2v1"/><path d="M12 11L3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5z"/></svg><span><b>Personagem e loja</b><small><i class="moeda"></i><span id="moedasMenu"></span></small></span><i class="seta" aria-hidden="true"></i></button>
+    <button id="bConfig" class="opcao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span><b>Configurações</b><small id="configInfo">Som, microfone, gráficos</small></span><i class="seta" aria-hidden="true"></i></button>
   </div>
   <button id="bAjuda" class="link ajudaLink">Como jogar: controles e dicas</button>
-  <p class="versao">Use fone de ouvido · ele escuta tudo</p>
+  <p class="versao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>Use fone de ouvido · ele escuta tudo</p>
   <p id="msg" class="msg" role="status"></p>
 </div></div>
 
@@ -1471,7 +1555,7 @@ J.cfg = (() => {
     // acessibilidade
     legendas: true, legendaGrande: false, brilho: 1, sustoSuave: false, granulado: true, tremor: true, altoContraste: false,
     // graficos e som (baixa | alta | ultra) e controles de toque (auto | sim | nao)
-    qualidade: J.mobile ? 'baixa' : 'alta', volume: 0.9, toque: 'auto', sensToque: 1, autoDesempenho: true, mostrarFps: false,
+    qualidade: J.mobile ? 'baixa' : 'alta', volume: J.mobile ? 0.55 : 0.9, volEfeitos: 1, volAmbiente: 1, volMusica: 1, toque: 'auto', sensToque: 1, autoDesempenho: true, mostrarFps: false,
     // perfil
     moedas: 0, itens: ['pele0', 'pele1', 'pele2', 'pele3', 'roupa0', 'chapeu0', 'lant0', 'extra0', 'extra1', 'mon0'],
     boneco: { pele: 'pele0', roupa: 'roupa0', chapeu: 'chapeu0', lanterna: 'lant0', extra: 'extra0', monstro: 'mon0' },
@@ -1489,6 +1573,8 @@ J.cfg = (() => {
     if (!Array.isArray(d.codigos)) d.codigos = [];
     if (!Array.isArray(d.amigos)) d.amigos = [];
     for (const i of PADRAO.itens) if (!d.itens.includes(i)) d.itens.push(i);
+    // celular: o som vinha alto demais, entao baixa uma vez quem ja tinha salvo o volume antigo
+    if (J.mobile && !d.volCelular) { d.volume = Math.min(d.volume, PADRAO.volume); d.volCelular = true; }
     return d;
   }
   function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(d)); } catch (e) {} }
@@ -1527,7 +1613,7 @@ J.entrada = (() => {
 // audio.js — microfone (com calibracao), sons procedurais da casa e voz posicional
 window.J = window.J || {};
 J.audio = (() => {
-  let ctx = null, master, sfx, voz, ruido = null;
+  let ctx = null, master, sfx, voz, amb, mus, ruido = null; // canais: geral > efeitos / vozes / clima / musica
   let micStream = null, analisador = null, micBuf = null, micSrc = null;
   let nivel = 0, dbAgora = -100, proxBatida = 0;
 
@@ -1535,7 +1621,9 @@ J.audio = (() => {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain(); master.gain.value = J.cfg.d.volume; master.connect(ctx.destination);
-    sfx = ctx.createGain(); sfx.connect(master);
+    sfx = ctx.createGain(); sfx.gain.value = J.cfg.d.volEfeitos; sfx.connect(master);
+    amb = ctx.createGain(); amb.gain.value = J.cfg.d.volAmbiente; amb.connect(master); // chuva, zumbido e clima de fundo
+    mus = ctx.createGain(); mus.gain.value = J.cfg.d.volMusica; mus.connect(master);  // musica do menu
     // eco de casa vazia: todo som do jogo ganha uma cauda de reverberacao (gerada aqui mesmo)
     try {
       const seg = J.mobile ? 1.6 : 2.6, n = Math.floor(ctx.sampleRate * seg), ir = ctx.createBuffer(2, n, ctx.sampleRate);
@@ -1562,7 +1650,7 @@ J.audio = (() => {
 
   // chuva la fora + zumbido grave da casa
   function ambiente() {
-    const g = ctx.createGain(); g.gain.value = 0.1; g.connect(master);
+    const g = ctx.createGain(); g.gain.value = 0.1; g.connect(amb);
     [41, 55.4].forEach((f, i) => { const o = osc('sine', f), og = ctx.createGain(); og.gain.value = 0.3 / (i + 1); o.connect(og).connect(g); o.start(); });
     const chuva = fonteRuido(true), lp = filtro('lowpass', 1400), hp = filtro('highpass', 300), cg = ctx.createGain();
     cg.gain.value = 0.55; chuva.connect(hp).connect(lp).connect(cg).connect(g); chuva.start();
@@ -1654,8 +1742,8 @@ J.audio = (() => {
       for (let i = 0; i < 9; i++) rajada(s, t + i * 0.025 + Math.random() * 0.02, 0.15, 2500 + Math.random() * 4000, 6, 0.6, 'bandpass');
       rajada(s, t, 0.25, 600, 1, 0.5);
     } else if (tipo === 'trovao') {
-      const n = fonteRuido(), lp = filtro('lowpass', 120), g = ctx.createGain(); env(g, t, 0.9, 0.08, 3.5); n.connect(lp).connect(g).connect(master); n.start(t); n.stop(t + 4);
-      rajada(master, t, 0.6, 400, 0.5, 0.4, 'lowpass');
+      const n = fonteRuido(), lp = filtro('lowpass', 120), g = ctx.createGain(); env(g, t, 0.9, 0.08, 3.5); n.connect(lp).connect(g).connect(amb); n.start(t); n.stop(t + 4);
+      rajada(amb, t, 0.6, 400, 0.5, 0.4, 'lowpass');
     } else if (tipo === 'moeda' || tipo === 'pegar' || tipo === 'chave') {
       const notas = tipo === 'moeda' ? [988, 1319] : tipo === 'chave' ? [523, 784, 1047] : [660, 990];
       notas.forEach((f, i) => { const o = osc(tipo === 'chave' ? 'triangle' : 'sine', f), g = ctx.createGain(); env(g, t + i * 0.1, 0.22, 0.01, 0.45); o.connect(g).connect(sfx); o.start(t + i * 0.1); o.stop(t + i * 0.1 + 0.6); });
@@ -1671,10 +1759,10 @@ J.audio = (() => {
       for (let i = 0; i < 6; i++) rajada(s, t + i * 0.18 + Math.random() * 0.1, 0.16, 1800 + Math.random() * 2500, 3, 0.35, 'bandpass');
     } else if (tipo === 'estatica') { rajada(saidaEm(pos, 1, 1.5), t, 1.6, 2000, 0.4, 0.35, 'bandpass'); }
     else if (tipo === 'susto') { // quando ele comeca a cacar voce: acorde dissonante, pancada grave e chiado
-      const g = ctx.createGain(), lp = filtro('lowpass', 2200); env(g, t, 0.5 * F, 0.015, 2.4); lp.connect(g).connect(master);
+      const g = ctx.createGain(), lp = filtro('lowpass', 2200); env(g, t, 0.5 * F, 0.015, 2.4); lp.connect(g).connect(sfx);
       [98, 103.8, 146.8, 155.6, 207.7, 311].forEach(f => { const o = osc('sawtooth', f); o.detune.value = (Math.random() - 0.5) * 40; o.frequency.exponentialRampToValueAtTime(f * 0.94, t + 2.4); o.connect(lp); o.start(t); o.stop(t + 2.6); });
-      const b = osc('sine', 58), bg = ctx.createGain(); b.frequency.exponentialRampToValueAtTime(28, t + 0.9); env(bg, t, 1.0 * F, 0.004, 1.1); b.connect(bg).connect(master); b.start(t); b.stop(t + 1.3);
-      rajada(master, t, 0.7, 260, 0.6, 0.7 * F, 'lowpass'); rajada(master, t + 0.05, 1.6, 5200, 0.8, 0.12 * F, 'highpass');
+      const b = osc('sine', 58), bg = ctx.createGain(); b.frequency.exponentialRampToValueAtTime(28, t + 0.9); env(bg, t, 1.0 * F, 0.004, 1.1); b.connect(bg).connect(sfx); b.start(t); b.stop(t + 1.3);
+      rajada(sfx, t, 0.7, 260, 0.6, 0.7 * F, 'lowpass'); rajada(sfx, t + 0.05, 1.6, 5200, 0.8, 0.12 * F, 'highpass');
     }
     else if (tipo === 'batidas') { const s = saidaEm(pos, 2, 1); [0, 0.38, 0.76].forEach(o2 => { rajada(s, t + o2, 0.18, 150, 1, 0.9 * F, 'lowpass'); const o = osc('sine', 70), g = ctx.createGain(); env(g, t + o2, 0.4 * F, 0.003, 0.12); o.connect(g).connect(s); o.start(t + o2); o.stop(t + o2 + 0.2); }); }
     else if (tipo === 'arrasto') { // alguma coisa pesada sendo arrastada no andar de cima
@@ -1706,7 +1794,7 @@ J.audio = (() => {
     if (!musGain) {
       musGain = ctx.createGain(); musGain.gain.value = 0;
       const eco = ctx.createDelay(1); eco.delayTime.value = 0.43; const fb = ctx.createGain(); fb.gain.value = 0.4; const lp = filtro('lowpass', 1800);
-      musGain.connect(master); musGain.connect(eco); eco.connect(lp); lp.connect(fb); fb.connect(eco); lp.connect(master);
+      musGain.connect(mus); musGain.connect(eco); eco.connect(lp); lp.connect(fb); fb.connect(eco); lp.connect(mus);
     }
     musGain.gain.setTargetAtTime(on ? 0.14 : 0, agora(), on ? 1.5 : 0.35);
     if (on && !musicaRodando) { musicaRodando = true; passoMusica(); }
@@ -1757,7 +1845,7 @@ J.audio = (() => {
   function climaJogo(on) {
     if (!ctx) return;
     if (on && !clima) {
-      const g = ctx.createGain(); g.gain.value = 0.0001; g.connect(master); g.gain.setTargetAtTime(1, agora(), 3);
+      const g = ctx.createGain(); g.gain.value = 0.0001; g.connect(amb); g.gain.setTargetAtTime(1, agora(), 3);
       const fontes = [], drone = ctx.createGain(); drone.gain.value = 0.5; drone.connect(g);
       [[36.7, 0.16], [38.9, 0.13], [73.4, 0.05], [116.5, 0.025]].forEach(([f, v]) => { const o = osc('sawtooth', f), lp = filtro('lowpass', 170), og = ctx.createGain(); og.gain.value = v; o.connect(lp).connect(og).connect(drone); o.start(); fontes.push(o); });
       const resp = osc('sine', 0.06), rg = ctx.createGain(); rg.gain.value = 0.45; resp.connect(rg).connect(drone.gain); resp.start(); fontes.push(resp);
@@ -1790,7 +1878,7 @@ J.audio = (() => {
     if (!ctx) return;
     const t = agora(), g = ctx.createGain(), ws = ctx.createWaveShaper(), suave = J.cfg.d.sustoSuave;
     const curva = new Float32Array(256); for (let i = 0; i < 256; i++) curva[i] = Math.tanh((i / 128 - 1) * 6);
-    ws.curve = curva; env(g, t, suave ? 0.25 : 0.9, 0.01, 1.4); ws.connect(g).connect(master);
+    ws.curve = curva; env(g, t, suave ? 0.25 : 0.9, 0.01, 1.4); ws.connect(g).connect(sfx);
     [310, 433, 587, 731, 1210].forEach(f => { const o = osc('sawtooth', f); o.frequency.exponentialRampToValueAtTime(f * 0.45, t + 1.4); o.connect(ws); o.start(t); o.stop(t + 1.5); });
     const n = fonteRuido(); n.connect(ws); n.start(t); n.stop(t + 1.5);
   }
@@ -1818,7 +1906,8 @@ J.audio = (() => {
     iniciar, ativarMic, desativarMic, listarMics, lerMic, medir, ouvinte, som, caixaMusica, relogio, emissorMonstro, batimento, grito, vozRemota, vozFesta, medidorStream, musica, climaJogo, aoSusto: null,
     passo(f, pos) { som('passo', pos, f); }, clique() { som('clique'); },
     get micAtivo() { return !!analisador; }, get stream() { return micStream; }, get nivel() { return nivel; }, get db() { return dbAgora; },
-    set volume(v) { if (master) master.gain.value = v; }, set volumeVoz(v) { if (voz) voz.gain.value = v; },
+    set volume(v) { if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.03); }, set volumeVoz(v) { if (voz) voz.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
+    set volumeEfeitos(v) { if (sfx) sfx.gain.setTargetAtTime(v, ctx.currentTime, 0.03); }, set volumeAmbiente(v) { if (amb) amb.gain.setTargetAtTime(v, ctx.currentTime, 0.03); }, set volumeMusica(v) { if (mus) mus.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
     get ctx() { return ctx; }
   };
 })();
@@ -4269,7 +4358,7 @@ J.HISTORIA = [
   }
 ];
 
-// ---------- cenas de cinema (abertura, meio e final de cada capitulo; so no modo historia sozinho) ----------
+// ---------- cenas de cinema (abertura, meio e final de cada capitulo; sozinho e online: o anfitriao manda as cenas para os amigos) ----------
 // h.P(x, andar, z, altura) = posicao da planta antiga no mundo; h.olho/h.frente = onde o jogador comeca
 J.CENAS = {
   1: h => ({
@@ -4345,7 +4434,7 @@ J.criarRoteiro = function (n, ctx) {
   const portaEm = (a) => { const [x, z] = mapa(a[0], a[2]); return casa.portas.filter(p => p.camada === a[1]).sort((p, q) => Math.hypot(p.x - x, p.z - z) - Math.hypot(q.x - x, q.z - z))[0]; };
   let i = -1, fila = [], espera = 0, contagem = {}, davi = null, caixa = null, trilha = [], acabou = false;
   let lugar = {}, tPasso = 0, dicaDada = ''; // onde cada item caiu neste jogo, e o tempo no passo (para a dica)
-  // cenas de cinema: so jogando a historia sozinho (online, cada um tem o seu ritmo e o monstro nao pode parar)
+  // cenas de cinema: sozinho e online (o anfitriao comanda; o monstro espera enquanto a cena dele passa)
   const podeCinema = () => !!(ctx.cinemaOk && J.cinema && ctx.camera && J.CENAS && J.CENAS[n]);
   let cenas = null;
   function prepararCenas() {
@@ -4399,10 +4488,14 @@ J.criarRoteiro = function (n, ctx) {
       const pp = casa.extras.parede ? casa.extras.parede.pos.clone().add(new THREE.Vector3(0.6, -1.2, 0)) : ctx.jog.P.pos.clone().add(new THREE.Vector3(0.8, 0, 0.8));
       davi.grupo.position.copy(pp); ctx.cena.add(davi.grupo); davi.fase = 0; ctx.legenda(casa.extras.parede ? '[Davi, sussurrando] "Eu sabia que você vinha."' : '[Davi, sussurrando] "Não solta a minha mão."', true);
     } else if (tipo === 'cena') { // cena de cinema no meio do capitulo: a fila espera ela terminar
-      const c = !espelho && prepararCenas(), t = c && c.meio && c.meio[x];
-      if (t) { J.cinema.tocar(t, ctx.camera); espera = J.cinema.duracao(t) + 0.1; }
+      const c = prepararCenas(), t = c && c.meio && c.meio[x];
+      if (t) { J.cinema.tocar(t, ctx.camera); if (!espelho) espera = J.cinema.duracao(t) + 0.1; }
+    } else if (tipo === 'cenaFinal') { // amigo online: o final do capitulo (a tela de fim espera a cena acabar)
+      const c = prepararCenas();
+      if (c && c.final) { if (ctx.aoCenaFinal) ctx.aoCenaFinal(true); J.cinema.tocar(c.final, ctx.camera, () => { if (ctx.aoCenaFinal) ctx.aoCenaFinal(false); }); }
     } else if (tipo === 'fim') {
       acabou = true; const c = prepararCenas();
+      if (c && c.final && ctx.aoAcao) ctx.aoAcao(['cenaFinal']); // online: os amigos assistem o final junto
       if (c && c.final) J.cinema.tocar(c.final, ctx.camera, () => ctx.fim(true, cap.fim)); else ctx.fim(true, cap.fim);
     }
   }
@@ -4425,7 +4518,7 @@ J.criarRoteiro = function (n, ctx) {
         if (tipo === 'bilhete') ctx.colocarItem({ id, tipo, spot, rotulo: 'bilhete', bilhete: J.BILHETES[id] }); else ctx.colocarItem({ id, tipo, spot, rotulo });
       }
       (cap.trancar || []).forEach(a => { const p = portaEm(a); if (p) { p.trancada = true; p.aberta = false; p.alvo = 0; } });
-      if (ctx.espelho) { i = 0; ctx.objetivo(textoPasso()); return; } // online (amigo): o anfitriao comanda a historia
+      if (ctx.espelho) { i = 0; ctx.objetivo(textoPasso()); const c = prepararCenas(); if (c && c.abertura) J.cinema.tocar(c.abertura, ctx.camera); return; } // online (amigo): o anfitriao comanda a historia; a abertura passa junto
       ctx.monstro.ativo = cap.monstro.ativo; if (cap.monstro.pos) ctx.monstro.teleportar(v3(cap.monstro.pos)); else ctx.monstro.teleportar(casa.spawnMonstro);
       avancar();
       const c = prepararCenas(); if (c && c.abertura) J.cinema.tocar(c.abertura, ctx.camera); // abertura do capitulo
@@ -4692,7 +4785,8 @@ J.partida = (() => {
       const host = o.modo === 'host';
       S.roteiro = J.criarRoteiro(S.capitulo, {
         casa: S.casa, monstro: S.monstro, jog: S.jog, cena: S.cena, colocarItem, temItem: id => S.meus.has(id), seed: o.seed,
-        camera: S.camera, cinemaOk: o.modo === 'historia', // cenas de cinema so na historia sozinho
+        camera: S.camera, cinemaOk: true, // cenas de cinema na historia sozinho e online
+        aoCenaFinal: v => { S.emCenaFinal = v; if (!v && S.fimPendente) { const f = S.fimPendente; S.fimPendente = null; f(); } },
         itemPego: id => { const it = S.itens.find(i => i.id === id); return !it || it.pego; },
         espelho: o.modo === 'cliente',
         aoAcao: host ? a => J.rede.transmitir({ t: 'acao', a }) : null,
@@ -4778,7 +4872,7 @@ J.partida = (() => {
       else if (m.t === 'acao' && S.roteiro && Array.isArray(m.a)) S.roteiro.acao(m.a.map(v => (typeof v === 'string' ? v.slice(0, 300) : v)));
       else if (m.t === 'passo' && S.roteiro) S.roteiro.setPasso(m.n | 0);
       else if (m.t === 'obj') $('objetivo').textContent = String(m.txt || '').slice(0, 200);
-      else if (m.t === 'fimH') fim(m.morte ? 'morte' : 'historia', m.morte ? 'Ele ouviu todos vocês. Tentem de novo.' : String(m.txt || '').slice(0, 400));
+      else if (m.t === 'fimH') { const f = () => fim(m.morte ? 'morte' : 'historia', m.morte ? 'Ele ouviu todos vocês. Tentem de novo.' : String(m.txt || '').slice(0, 400)); if (!m.morte && S.emCenaFinal && J.cinema && J.cinema.ativa) S.fimPendente = f; else f(); }
     }
   }
   function aplicarEstado(m) {
@@ -4926,11 +5020,11 @@ J.partida = (() => {
         const d = Math.hypot(r.pos.x - ax, r.pos.z - az); r.dist += d; r.fase += d * 4.5; r.mov += ((d > 0.002 ? 1 : 0) - r.mov) * Math.min(1, dt * 8);
         if (r.dist > 1.7) { r.dist = 0; if (!r.a) J.audio.passo(0.35, V(r.pos.x, r.pos.y + 0.1, r.pos.z)); }
       }
-      r.g.visible = r.vivo && !r.esc && r.h < 0;
+      r.g.visible = r.vivo && !r.esc && r.h < 0 && !emCena; // na cena de cinema os amigos somem (a camera passeia pela casa)
       r.g.position.copy(r.pos); r.g.rotation.y = r.ry + Math.PI; r.bn.cab.rotation.x = -r.rx; r.bn.animar(r.fase, r.mov, !!r.a);
       if (r.luz) r.luz.intensity = r.l && r.g.visible ? 2.4 : 0; r.cone.visible = !!(r.l && r.g.visible);
-      r.tag.visible = r.pos.distanceTo(P.pos) < 12;
-      r.mic.visible = !!r.fa && r.vivo && !r.esc; // escondido tambem aparece: ele esta falando de dentro do armario!
+      r.tag.visible = r.pos.distanceTo(P.pos) < 12 && !emCena;
+      r.mic.visible = !!r.fa && r.vivo && !r.esc && !emCena; // escondido tambem aparece: ele esta falando de dentro do armario!
       if (r.mic.visible) { const s = 0.32 + Math.abs(Math.sin(t * 9)) * 0.06; r.mic.scale.set(s, s, 1); r.mic.position.y = (r.h >= 0 ? 1.2 : 2.34); }
       const voz = J.rede.vozDe(r.id);
       if (voz) { voz.pos(r.pos.x, r.pos.y + 1.6, r.pos.z); voz.vol(vozLigada && (r.vivo || !P.vivo) ? 1 : 0); }
@@ -4960,7 +5054,7 @@ J.partida = (() => {
     const esp = $('espectador');
     if ((!P.vivo && S.sustoT <= 0) || P.escapou) {
       const vivos = [...S.remotos.values()].filter(r => r.vivo && !r.esc);
-      if (vivos.length && S.modo !== 'historia') { const r = vivos[S.espiar % vivos.length]; cam.position.set(r.pos.x, r.pos.y + (r.a ? 1.0 : 1.62), r.pos.z); cam.rotation.set(r.rx, r.ry, 0, 'YXZ'); esp.textContent = 'Assistindo ' + r.nome + ' (clique para trocar)'; esp.classList.remove('oculto'); }
+      if (vivos.length && S.modo !== 'historia' && !emCena) { const r = vivos[S.espiar % vivos.length]; cam.position.set(r.pos.x, r.pos.y + (r.a ? 1.0 : 1.62), r.pos.z); cam.rotation.set(r.rx, r.ry, 0, 'YXZ'); esp.textContent = 'Assistindo ' + r.nome + ' (clique para trocar)'; esp.classList.remove('oculto'); }
       else esp.classList.add('oculto');
     } else { const a = alvoInteracao(); esp.textContent = a ? (J.toque && J.toque.ativo ? a.txt.replace(/^E: /, 'USAR: ') : a.txt) : ''; esp.classList.toggle('oculto', !a); document.body.classList.toggle('podeUsar', !!a); }
     // HUD
@@ -5025,7 +5119,7 @@ J.ui = (() => {
     $('grao').style.display = c.granulado ? '' : 'none';
     document.body.classList.toggle('contraste', !!c.altoContraste);
     document.body.classList.toggle('legendaGrande', !!c.legendaGrande);
-    J.audio.volume = c.volume; J.audio.volumeVoz = c.volVoz;
+    J.audio.volume = c.volume; J.audio.volumeVoz = c.volVoz; J.audio.volumeEfeitos = c.volEfeitos; J.audio.volumeAmbiente = c.volAmbiente; J.audio.volumeMusica = c.volMusica;
   }
 
   // medidor do microfone (vale para a configuracao e para o tutorial)
@@ -5057,19 +5151,50 @@ J.ui = (() => {
   }
 
   // ---------- configuracoes ----------
+  const pct = v => Math.round(v * 100) + '%', vezes = v => (+v).toFixed(1) + 'x';
   function campo(rotulo, input) { const l = el('label', { class: 'campo' }); l.appendChild(el('span', {}, rotulo)); l.appendChild(input); return l; }
-  function slider(chave, min, max, passo, aoMudar) { const i = el('input', { type: 'range', min, max, step: passo }); i.value = C()[chave]; i.oninput = () => { C()[chave] = +i.value; J.cfg.salvar(); if (aoMudar) aoMudar(+i.value); }; return i; }
-  function marca(chave, rotulo, aoMudar) { const l = el('label', { class: 'marca' }), i = el('input', { type: 'checkbox' }); i.checked = !!C()[chave]; i.onchange = () => { C()[chave] = i.checked; J.cfg.salvar(); aplicarAcessibilidade(); if (aoMudar) aoMudar(i.checked); }; l.appendChild(i); l.appendChild(document.createTextNode(rotulo)); return l; }
+  function pintar(i) { i.style.setProperty('--p', ((i.value - i.min) / (i.max - i.min) * 100) + '%'); }
+  function slider(chave, min, max, passo, aoMudar) { const i = el('input', { type: 'range', min, max, step: passo }); i.value = C()[chave]; pintar(i); i.oninput = () => { C()[chave] = +i.value; pintar(i); J.cfg.salvar(); if (aoMudar) aoMudar(+i.value); }; return i; }
+  // linha com nome, valor ao lado e barra de arrastar
+  function regulagem(rotulo, chave, min, max, passo, fmt, aoMudar) {
+    const d = el('label', { class: 'regula' }), cab = el('div', { class: 'regulaCab' }), val = el('b', {}, fmt(C()[chave]));
+    cab.append(el('span', {}, rotulo), val);
+    d.append(cab, slider(chave, min, max, passo, v => { val.textContent = fmt(v); if (aoMudar) aoMudar(v); })); return d;
+  }
+  function marca(chave, rotulo, aoMudar) { const l = el('label', { class: 'marca' }), i = el('input', { type: 'checkbox' }); i.checked = !!C()[chave]; i.onchange = () => { C()[chave] = i.checked; J.cfg.salvar(); aplicarAcessibilidade(); if (aoMudar) aoMudar(i.checked); }; l.appendChild(el('span', {}, rotulo)); l.appendChild(i); return l; }
+  function secao(titulo, ...filhos) { const s = el('section', { class: 'secao' }); if (titulo) s.appendChild(el('h3', {}, titulo)); s.append(...filhos); return s; }
   function medidorHTML() { const d = el('div', { class: 'medidorMic' }); d.innerHTML = '<div class="medidor"><i class="micBarra"></i><b style="left:' + (J.LIMIAR * 100) + '%"></b></div><p class="micTexto dica"></p>'; return d; }
 
   function abrirConfig(aoFechar, aba) {
-    const corpo = $('configCorpo'), abas = $('configAbas');
-    const ABAS = { mic: 'Microfone', controles: 'Controles', acess: 'Acessibilidade', graf: 'Gráficos e som' };
+    const corpo = $('configCorpo'), abas = $('configAbas'), a = aba || 'som';
+    const ABAS = { som: ['🔊', 'Som', 'Som'], mic: ['🎤', 'Microfone', 'Micro'], controles: ['🎮', 'Controles', 'Botões'], acess: ['👁', 'Acessibilidade', 'Acesso'], graf: ['🖥', 'Gráficos', 'Imagem'] };
     abas.innerHTML = '';
-    for (const k in ABAS) { const b = el('button', { class: 'aba' + (k === (aba || 'mic') ? ' ativa' : ''), type: 'button' }, ABAS[k]); b.onclick = () => abrirConfig(aoFechar, k); abas.appendChild(b); }
-    corpo.innerHTML = ''; const a = aba || 'mic';
-    if (a === 'mic') {
-      const estado = el('p', { class: 'dica' }, J.audio.micAtivo ? 'Microfone ligado. O monstro escuta a sua voz.' : 'Microfone desligado. Sem ele, use a tecla V para gritar.');
+    for (const k in ABAS) {
+      const b = el('button', { class: 'aba' + (k === a ? ' ativa' : ''), type: 'button' }); b.append(el('i', {}, ABAS[k][0]), el('span', { class: 'longo' }, ABAS[k][1]), el('span', { class: 'curto' }, ABAS[k][2]));
+      b.onclick = () => abrirConfig(aoFechar, k); abas.appendChild(b);
+    }
+    corpo.innerHTML = ''; medidorLigado = false;
+    if (a === 'som') {
+      const NIVEIS = [['🔇', 'Mudo', 0], ['🔈', 'Baixo', 0.35], ['🔉', 'Médio', 0.65], ['🔊', 'Alto', 1]];
+      const pre = el('div', { class: 'presets' });
+      NIVEIS.forEach(([ic, nome, v]) => {
+        const b = el('button', { type: 'button', class: 'preset' + (Math.abs(C().volume - v) < 0.01 ? ' ativa' : '') }); b.append(el('i', {}, ic), el('span', {}, nome));
+        b.onclick = () => { J.audio.iniciar(); C().volume = v; J.cfg.salvar(); J.audio.volume = v; if (v) J.audio.som('batida'); abrirConfig(aoFechar, 'som'); };
+        pre.appendChild(b);
+      });
+      const teste = el('button', { type: 'button', class: 'testar' }, '▶  Testar o som');
+      teste.onclick = () => { J.audio.iniciar(); aplicarAcessibilidade(); J.audio.som('batida'); setTimeout(() => J.audio.som('garrafa'), 450); };
+      corpo.append(
+        secao('Volume rápido', el('p', { class: 'dica' }, J.mobile ? 'No celular o som pode sair alto demais. Comece pelo Baixo e ajuste embaixo.' : 'Toque num nível e, se quiser, ajuste cada parte embaixo.'), pre),
+        secao('Ajuste fino',
+          regulagem('Volume geral', 'volume', 0, 1.5, 0.05, pct, v => J.audio.volume = v),
+          regulagem('Efeitos, passos e monstro', 'volEfeitos', 0, 1.5, 0.05, pct, v => J.audio.volumeEfeitos = v),
+          regulagem('Chuva, trovão e clima', 'volAmbiente', 0, 1.5, 0.05, pct, v => J.audio.volumeAmbiente = v),
+          regulagem('Música do menu', 'volMusica', 0, 1.5, 0.05, pct, v => J.audio.volumeMusica = v),
+          regulagem('Voz dos amigos', 'volVoz', 0, 2, 0.05, pct, v => J.audio.volumeVoz = v), teste),
+        secao('Sustos', marca('sustoSuave', 'Susto suave (grito mais baixo e sem clarão vermelho)')));
+    } else if (a === 'mic') {
+      const estado = el('p', { class: 'estadoMic' + (J.audio.micAtivo ? ' ligado' : '') }, J.audio.micAtivo ? 'Microfone ligado: o monstro escuta a sua voz.' : 'Microfone desligado. Sem ele, use a tecla V (ou GRITAR) para fazer barulho.');
       const bt = el('button', { class: 'forte', type: 'button' }, J.audio.micAtivo ? 'Desligar microfone' : 'Ligar microfone');
       const sel = el('select', {}); preencherMics(sel);
       sel.onchange = async () => { C().micId = sel.value; J.cfg.salvar(); if (J.audio.micAtivo) { try { await J.audio.ativarMic(sel.value); } catch (e) { estado.textContent = erroMic(e); } } };
@@ -5078,33 +5203,36 @@ J.ui = (() => {
         if (J.audio.micAtivo) { J.audio.desativarMic(); C().micAtivo = false; J.cfg.salvar(); return abrirConfig(aoFechar, 'mic'); }
         try { await J.audio.ativarMic(C().micId); C().micAtivo = true; J.cfg.salvar(); abrirConfig(aoFechar, 'mic'); } catch (e) { estado.textContent = erroMic(e); }
       };
-      corpo.append(estado, bt, campo('Qual microfone', sel), medidorHTML(), campo('Sensibilidade (mais alto = ele ouve mais fácil)', slider('micSens', 0.4, 2.5, 0.05)));
       const cal = el('button', { type: 'button' }, 'Calibrar de novo (tutorial)'); cal.onclick = () => { fecharConfig(); tutorial(aoFechar, 2); };
-      corpo.append(cal, marca('vozProx', 'Ouvir amigos pela voz do jogo (por proximidade)'), campo('Volume da voz dos amigos', slider('volVoz', 0, 2, 0.05, v => J.audio.volumeVoz = v)));
+      corpo.append(
+        secao('Microfone', estado, bt, campo('Qual microfone', sel)),
+        secao('Teste: fale algo', medidorHTML(), regulagem('Sensibilidade (mais alto = ele ouve mais fácil)', 'micSens', 0.4, 2.5, 0.05, vezes), cal),
+        secao('Amigos', marca('vozProx', 'Ouvir amigos pela voz do jogo (por proximidade)'), el('p', { class: 'dica' }, 'O volume da voz dos amigos fica na aba Som.')));
       loopMedidor();
     } else if (a === 'controles') {
       const tq = el('select', {}); [['auto', 'Automático (liga no celular)'], ['sim', 'Sempre ligados'], ['nao', 'Desligados']].forEach(([v, t]) => { const o = el('option', { value: v }, t); if (C().toque === v) o.selected = true; tq.appendChild(o); });
       tq.onchange = () => { C().toque = tq.value; J.cfg.salvar(); };
-      corpo.append(campo('Controles de toque (celular)', tq), campo('Sensibilidade do toque para olhar', slider('sensToque', 0.3, 3, 0.05)));
-      corpo.append(campo('Sensibilidade do mouse', slider('mouseSens', 0.3, 3, 0.05)), marca('inverterY', 'Inverter o mouse para cima/baixo'),
-        marca('agacharAlternar', 'Agachar com um toque no C (em vez de segurar)'), campo('Campo de visão', slider('fov', 60, 95, 1)),
-        el('p', { class: 'dica' }, 'WASD andar · Shift correr · C agachar · F lanterna · E usar/pegar/esconder · G jogar garrafa · V gritar · Esc pausar'));
+      corpo.append(
+        secao('Celular', campo('Controles de toque', tq), regulagem('Sensibilidade do toque para olhar', 'sensToque', 0.3, 3, 0.05, vezes)),
+        secao('Computador', regulagem('Sensibilidade do mouse', 'mouseSens', 0.3, 3, 0.05, vezes), marca('inverterY', 'Inverter o mouse para cima/baixo'), marca('agacharAlternar', 'Agachar com um toque no C (em vez de segurar)')),
+        secao('Câmera', regulagem('Campo de visão', 'fov', 60, 95, 1, v => Math.round(v) + '°')),
+        secao('Teclas', el('p', { class: 'dica teclas' }, 'WASD andar · Shift correr · C agachar · F lanterna · E usar/pegar/esconder · G jogar garrafa · V gritar · Esc pausar')));
     } else if (a === 'acess') {
-      corpo.append(marca('legendas', 'Legendas dos sons (passos, portas, monstro)'), marca('legendaGrande', 'Legendas grandes'),
-        campo('Brilho', slider('brilho', 0.7, 1.8, 0.05, aplicarAcessibilidade)), marca('sustoSuave', 'Susto suave (sem clarão vermelho e grito mais baixo)'),
-        marca('tremor', 'Balanço e tremor da câmera'), marca('granulado', 'Efeito de filme granulado'), marca('altoContraste', 'Medidores em alto contraste'));
+      corpo.append(
+        secao('Legendas', marca('legendas', 'Legendas dos sons (passos, portas, monstro)'), marca('legendaGrande', 'Legendas grandes')),
+        secao('Tela', regulagem('Brilho', 'brilho', 0.7, 1.8, 0.05, pct, aplicarAcessibilidade), marca('altoContraste', 'Medidores em alto contraste')),
+        secao('Conforto', marca('sustoSuave', 'Susto suave (sem clarão vermelho e grito mais baixo)'), marca('tremor', 'Balanço e tremor da câmera'), marca('granulado', 'Efeito de filme granulado')));
     } else {
       const NIV = [['baixa', 'Baixa', 'Celular e PC fraco: sem sombras, menos efeitos.'], ['alta', 'Alta', 'Sombra da lanterna, poeira no feixe e relevo nas paredes. Leve o bastante para a maioria dos PCs.'], ['ultra', 'Ultra', 'O máximo: brilho forte nas luzes (bloom), sombras das lâmpadas e dos amigos, relevo nas paredes, filtro de cinema e imagem em alta resolução. Precisa de placa de vídeo boa.']];
       const grade = el('div', { class: 'niveis' }), info = el('p', { class: 'dica' });
       NIV.forEach(([v, t, d]) => { const b = el('button', { type: 'button', class: 'nivel' + (C().qualidade === v ? ' ativa' : '') }, t); b.onclick = () => { C().qualidade = v; J.cfg.salvar(); if (J.aoMudarQualidade) J.aoMudarQualidade(); abrirConfig(aoFechar, 'graf'); }; grade.appendChild(b); if (C().qualidade === v) info.textContent = d; });
-      corpo.append(el('span', { class: 'rotulo' }, 'Qualidade gráfica'), grade, info, el('p', { class: 'dica' }, 'Sombras e relevo mudam na próxima partida. Se o jogo travar, use Baixa.'),
-        marca('autoDesempenho', 'Ajuste automático: se travar, o jogo baixa a resolução e os efeitos sozinho'), marca('mostrarFps', 'Mostrar FPS (quadros por segundo) durante o jogo'),
-        campo('Volume geral', slider('volume', 0, 1.5, 0.05, v => J.audio.volume = v)));
+      corpo.append(
+        secao('Qualidade gráfica', grade, info, el('p', { class: 'dica' }, 'Sombras e relevo mudam na próxima partida. Se o jogo travar, use Baixa.')),
+        secao('Desempenho', marca('autoDesempenho', 'Ajuste automático: se travar, o jogo baixa a resolução e os efeitos sozinho'), marca('mostrarFps', 'Mostrar FPS (quadros por segundo) durante o jogo')));
     }
     $('bConfigFechar').onclick = () => { fecharConfig(); if (aoFechar) aoFechar(); };
-    $('config').classList.remove('oculto');
-  }
-  function fecharConfig() { medidorLigado = false; $('config').classList.add('oculto'); }
+    $('config').classList.remove('oculto'); document.body.classList.add('configAberta');
+  }  function fecharConfig() { medidorLigado = false; $('config').classList.add('oculto'); document.body.classList.remove('configAberta'); }
 
   // ---------- tutorial ----------
   function tutorial(aoTerminar, passoInicial) {
@@ -5767,6 +5895,9 @@ J.toque = (() => {
     $('micChip').classList.toggle('on', !!mic && !!podeMic); $('micChipTxt').textContent = !podeMic ? 'mic só pelo site (https)' : mic ? 'microfone ligado' : 'sem microfone';
     if (!podeMic && J.mobile) msgMenu('Para usar o microfone no celular, abra o jogo pelo link do site (https://...), não pelo arquivo. Sem microfone, use o botão GRITAR.');
     $('qualChip').textContent = 'gráfico ' + c.qualidade;
+    // detalhes: capitulos liberados (barrinhas) e resumo das configuracoes
+    $('histProg').innerHTML = J.HISTORIA.map((_, k) => '<i class="' + (k + 1 < c.capitulo ? 'feito' : k + 1 === c.capitulo ? 'atual' : '') + '"></i>').join('');
+    $('configInfo').textContent = 'Som ' + Math.round(c.volume * 100) + '% · gráfico ' + c.qualidade;
   }
   function mostrar(id) {
     TELAS.forEach(t => $(t).classList.toggle('oculto', t !== id));
@@ -5848,10 +5979,8 @@ J.toque = (() => {
   };
   $('bEntrar').onclick = async () => {
     const cod = $('codigo').value.trim().toUpperCase().replace(/\s+/g, '');
-    // codigo de moedas (OUVINTE...) digitado aqui tambem vale: resgata em vez de procurar uma sala
-    const r = J.ui.resgatar(cod);
-    if (!r.desconhecido) { msgMenu(r.msg, r.ok); if (r.ok) { J.audio.iniciar(); J.audio.som('moeda'); atualizarMenu(); $('codigo').value = ''; } return; }
-    if (cod.length !== 5) { msgMenu(cod ? 'Código não encontrado. Para entrar numa sala, use o código de 5 letras que o seu amigo mandou.' : 'Digite o código da sala (5 letras) ou um código de moedas.'); return; }
+    // aqui e so para entrar em sala: codigos de moedas ficam na loja
+    if (cod.length !== 5) { msgMenu(cod ? 'Esse campo é só para o código da sala (5 letras). Códigos de moedas ficam na loja, em Personagem e loja.' : 'Digite o código da sala do seu amigo (5 letras).'); return; }
     prepararAudio(); C().nome = nome(); J.cfg.salvar(); msgMenu('Entrando na sala ' + cod + '…');
     try { await J.rede.entrar(cod); emSala = true; J.rede.enviar({ t: 'oi', nome: nome(), b: meuBoneco() }); lobby = []; desenharLobby(); mostrar('lobby'); msgMenu(''); }
     catch (e) { msgMenu(String(e)); }
