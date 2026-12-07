@@ -1557,8 +1557,8 @@ J.cfg = (() => {
     // graficos e som (baixa | alta | ultra) e controles de toque (auto | sim | nao)
     qualidade: J.mobile ? 'baixa' : 'alta', volume: J.mobile ? 0.55 : 0.9, volEfeitos: 1, volAmbiente: 1, volMusica: 1, toque: 'auto', sensToque: 1, autoDesempenho: true, mostrarFps: false,
     // perfil
-    moedas: 0, itens: ['pele0', 'pele1', 'pele2', 'pele3', 'roupa0', 'chapeu0', 'lant0', 'extra0', 'extra1', 'mon0'],
-    boneco: { pele: 'pele0', roupa: 'roupa0', chapeu: 'chapeu0', lanterna: 'lant0', extra: 'extra0', monstro: 'mon0' },
+    moedas: 0, itens: ['pele0', 'pele1', 'pele2', 'pele3', 'roupa0', 'chapeu0', 'lant0', 'extra0', 'extra1', 'mon0', 'skin0'],
+    boneco: { pele: 'pele0', roupa: 'roupa0', chapeu: 'chapeu0', lanterna: 'lant0', extra: 'extra0', monstro: 'mon0', skin: 'skin0' },
     capitulo: 1, bilhetes: [], codigos: [],
     // amigos (chamada de voz fora da partida)
     amigoCodigo: '', amigos: [], amigosLigado: false
@@ -1968,6 +1968,15 @@ J.CATALOGO = {
     { id: 'mon4', nome: 'Cabeça de abóbora', cor: 0xe07a1a, preco: 300 },
     { id: 'mon2', nome: 'Palhaço', cor: 0xe8e0d8, preco: 350 },
     { id: 'mon1', nome: 'Tronco do taco', cor: 0x7a5030, preco: 400 }
+  ],
+  // skins de corpo inteiro: as exclusivas so aparecem na loja para quem resgatou o codigo
+  skin: [
+    { id: 'skin0', nome: 'Explorador', tipo: 'nada', cor: 0x59616b, preco: 0 },
+    { id: 'skinGru', nome: 'Gruzinho Pobre', tipo: 'gru', cor: 0x2348a8, mao: 0xdca17c, manga: 0x2348a8, exclusivo: true, preco: 0 },
+    { id: 'skinNerd', nome: 'Cartoon22', tipo: 'nerd', cor: 0xffc928, mao: 0x161616, manga: 0xffc928, exclusivo: true, preco: 0 },
+    { id: 'skinPombo', nome: 'Pombolá', tipo: 'pombo', cor: 0x8d939c, mao: 0x161616, manga: 0x8d939c, exclusivo: true, preco: 0 },
+    { id: 'skinUni', nome: 'Unicórnio', tipo: 'unicornio', cor: 0xf3c43a, mao: 0x161616, manga: 0xf3c43a, exclusivo: true, preco: 0 },
+    { id: 'skinMarq', nome: 'Marquinhos', tipo: 'cabeloAzul', cor: 0xf3c43a, mao: 0x161616, manga: 0xf3c43a, exclusivo: true, preco: 0 }
   ]
 };
 J.peca = (cat, id) => J.CATALOGO[cat].find(i => i.id === id) || J.CATALOGO[cat][0];
@@ -1984,6 +1993,9 @@ J.texTecido = () => J._texTecido || (J._texTecido = J.textura(128, 128, (g, w, h
 // O personagem: proporcao estilizada (cabeca um pouco grande), roupa com detalhes, rosto expressivo. Olha para +Z.
 J.criarBoneco = function (b, opts) {
   const relaxado = !!(opts && opts.relaxado);
+  // skin de corpo inteiro (so vale se veio no proprio boneco: o Davi da historia nunca herda a sua skin)
+  const sk = b && b.skin && b.skin !== 'skin0' && J.criarSkin ? J.CATALOGO.skin.find(s => s.id === b.skin) : null;
+  if (sk) return J.criarSkin(sk, J.peca('lanterna', b.lanterna || J.cfg.d.boneco.lanterna), relaxado);
   b = Object.assign({}, J.cfg.d.boneco, b || {});
   const pele = J.peca('pele', b.pele), roupa = J.peca('roupa', b.roupa), chapeu = J.peca('chapeu', b.chapeu), lant = J.peca('lanterna', b.lanterna), extra = J.peca('extra', b.extra);
   const tec = J.texTecido();
@@ -2142,7 +2154,8 @@ J.criarBoneco = function (b, opts) {
 J.criarMaoLanterna = function (b) {
   const mat = J.mat;
   b = Object.assign({}, J.cfg.d.boneco, b || {});
-  const pele = mat(J.peca('pele', b.pele).cor, { roughness: 0.5 }), manga = mat(J.peca('roupa', b.roupa).cor, { roughness: 0.9, map: J.texTecido() });
+  const sk = b.skin && b.skin !== 'skin0' ? J.CATALOGO.skin.find(s => s.id === b.skin) : null; // com skin, a mao e a manga mudam de cor
+  const pele = mat(sk ? sk.mao : J.peca('pele', b.pele).cor, { roughness: 0.5 }), manga = mat(sk ? sk.manga : J.peca('roupa', b.roupa).cor, { roughness: 0.9, map: J.texTecido() });
   const lp = J.peca('lanterna', b.lanterna);
   const ranhura = J.textura(64, 64, (g, w, h) => { g.fillStyle = '#888'; g.fillRect(0, 0, w, h); g.strokeStyle = '#222'; g.lineWidth = 2; for (let i = -w; i < w * 2; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke(); g.beginPath(); g.moveTo(i + h, 0); g.lineTo(i, h); g.stroke(); } }, [6, 3]);
   const metal = new THREE.MeshStandardMaterial({ color: lp.corpo, metalness: 0.8, roughness: 0.32 });
@@ -2178,6 +2191,345 @@ J.criarMaoLanterna = function (b) {
   m(new THREE.CylinderGeometry(0.05, 0.065, 0.45, 14), manga, -0.13, -0.11, 0.35, R - 0.3, 0, 0.35);
   m(new THREE.TorusGeometry(0.048, 0.012, 8, 16), manga, -0.072, -0.045, 0.15, 0.3, 0.35, 0);
   return { grupo: g, lente: lenteMat, halo, corLuz: lp.luz, forca: lp.forca || 1, bateria: lp.bateria || 1 };
+};
+
+</script>
+<script>
+// skins.js — skins exclusivas (corpo inteiro), liberadas so por codigo. Nao aparecem na loja para quem nao tem.
+// Amarelinhos de macacao (Nerd, Pombo, Unicornio, Marquinhos) e o Gruzinho Pobre.
+// Mesma "interface" do boneco normal: { grupo, cab, lanterna, lente, animar, corLuz }. Olha para +Z.
+window.J = window.J || {};
+
+J.criarSkin = function (sk, lant, relaxado) {
+  const M = (cor, o) => new THREE.MeshStandardMaterial(Object.assign({ color: cor, roughness: 0.6 }, o || {}));
+  const g = new THREE.Group(), corpo = new THREE.Group(); g.add(corpo);
+  const add = (pai, geo, m, x, y, z, rx, ry, rz) => { const me = new THREE.Mesh(geo, m); me.position.set(x || 0, y || 0, z || 0); me.rotation.set(rx || 0, ry || 0, rz || 0); me.castShadow = true; me.receiveShadow = true; pai.add(me); return me; };
+  const tec = J.texTecido();
+  const mPreto = M(0x161616, { roughness: 0.45 }), mBranco = M(0xf8f6f0, { roughness: 0.2 }), mPupila = M(0x050505, { roughness: 0.15 }), mBrilho = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const mMetal = M(0xc2c6cc, { metalness: 0.85, roughness: 0.25 });
+  const mLant = M(lant.corpo, { metalness: 0.75, roughness: 0.3 });
+  let lanterna = null, lente = null, cab = new THREE.Group(), animar;
+
+  // lanterna presa numa mao (grupo)
+  function porLanterna(maoG) {
+    const lg = new THREE.Group(); lg.position.set(0, -0.03, 0.03); maoG.add(lg);
+    lanterna = add(lg, new THREE.CylinderGeometry(0.022, 0.022, 0.16, 14), mLant, 0, 0, 0.04, Math.PI / 2);
+    add(lg, new THREE.CylinderGeometry(0.036, 0.024, 0.06, 16), mLant, 0, 0, 0.145, Math.PI / 2);
+    lente = add(lg, new THREE.CircleGeometry(0.032, 16), new THREE.MeshBasicMaterial({ color: lant.luz }), 0, 0, 0.176);
+  }
+
+  if (sk.tipo === 'gru') gruzinho(); else amarelinho(sk.tipo);
+  return { grupo: g, cab, lanterna, lente, animar, corLuz: lant.luz };
+
+  // =============== AMARELINHOS DE MACACAO ===============
+  function amarelinho(tipo) {
+    const nerd = tipo === 'nerd', pombo = tipo === 'pombo', uni = tipo === 'unicornio', azul = tipo === 'cabeloAzul';
+    const R = pombo ? 0.33 : nerd ? 0.31 : 0.3, H = nerd ? 0.12 : pombo ? 0.4 : 0.46;
+    const corPele = pombo ? 0x8d939c : nerd ? 0xffc928 : 0xf3c43a;
+    const mPele = M(corPele, { roughness: pombo ? 0.85 : 0.42, map: pombo ? tec : null });
+    const corMac = uni ? 0x8f74c8 : 0x2f5f9e;
+    const mMac = M(corMac, { map: tec, bumpMap: tec, bumpScale: 0.002, roughness: 0.85 });
+    const mCostura = M(new THREE.Color(corMac).multiplyScalar(1.35).getHex(), { roughness: 0.8 });
+    const yb = 0.25 + R, yt = yb + H; // centro das meias-esferas de baixo e de cima
+    // ponto na superficie do corpo (a = angulo a partir da frente, y = altura), um pouco para fora
+    const sup = (a, y, fora) => {
+      let r = R; if (y > yt) r = Math.sqrt(Math.max(0, R * R - (y - yt) ** 2)); else if (y < yb) r = Math.sqrt(Math.max(0, R * R - (yb - y) ** 2));
+      r += fora || 0; return new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r);
+    };
+    // vira a peca para fora, seguindo a curva do corpo (no meio, na tampa de cima ou na de baixo)
+    const virar = (me, p) => { const cy = p.y > yt ? yt : p.y < yb ? yb : p.y; me.lookAt(p.x * 2, cy + (p.y - cy) * 2, p.z * 2); };
+    const naSup = (pai, geo, m, a, y, fora) => { const p = sup(a, y, fora); const me = add(pai, geo, m, p.x, p.y, p.z); virar(me, p); return me; };
+
+    // corpo em capsula
+    add(corpo, new THREE.SphereGeometry(R, 36, 18, 0, Math.PI * 2, 0, Math.PI / 2), mPele, 0, yt);
+    add(corpo, new THREE.CylinderGeometry(R, R, H, 36, 1, true), mPele, 0, (yb + yt) / 2);
+    // macacao: parte de baixo, peitilho, alcas, bolso, botoes e costuras
+    const topoMac = nerd ? yb - 0.14 : pombo ? yb + 0.02 : yb + H * 0.1;
+    const tMac = topoMac < yb ? Math.PI / 2 + Math.asin((yb - topoMac) / R) : Math.PI / 2; // (o nerd e redondo: o macacao comeca abaixo do meio)
+    add(corpo, new THREE.SphereGeometry(R * 1.02, 36, 14, 0, Math.PI * 2, tMac, Math.PI - tMac), mMac, 0, yb);
+    if (topoMac > yb) add(corpo, new THREE.CylinderGeometry(R * 1.02, R * 1.02, topoMac - yb + 0.001, 36, 1, true), mMac, 0, (yb + topoMac) / 2);
+    add(corpo, new THREE.TorusGeometry(sup(0, topoMac).z * 1.02, 0.006, 6, 40), mCostura, 0, topoMac, 0, Math.PI / 2);
+    const altPeito = pombo ? 0.08 : nerd ? 0.07 : 0.14;
+    const peito = topoMac + altPeito <= yb // abaixo do meio (nerd): o peitilho acompanha a curva da esfera
+      ? add(corpo, new THREE.SphereGeometry(R * 1.022, 20, 6, Math.PI / 2 - 0.55, 1.1, Math.acos((topoMac + altPeito - yb) / R), Math.acos((topoMac - yb) / R) - Math.acos((topoMac + altPeito - yb) / R)), mMac, 0, yb)
+      : add(corpo, new THREE.CylinderGeometry(R * 1.022, R * 1.022, altPeito, 20, 1, true, -0.55, 1.1), mMac, 0, topoMac + altPeito / 2);
+    peito.material = mMac.clone(); peito.material.side = THREE.DoubleSide;
+    const yAlca = topoMac + altPeito;
+    [-1, 1].forEach(s => {
+      // alca: sai do peitilho, contorna o corpo pela lateral e desce nas costas
+      const a0 = s * 0.42;
+      for (let k = 0; k <= 18; k++) { const f = k / 18, a = s * (0.42 + f * 2.3), y = yAlca - 0.005 + Math.sin(f * Math.PI) * (nerd ? 0.03 : 0.07) - f * altPeito * 0.6; const p = sup(a, y, 0.008); const b = add(corpo, new THREE.BoxGeometry(0.05, 0.045, 0.012), mMac, p.x, p.y, p.z); virar(b, p); }
+      naSup(corpo, new THREE.CylinderGeometry(0.018, 0.018, 0.012, 14), mPreto, a0, yAlca - 0.005, 0.016).rotateX(Math.PI / 2);
+    });
+    const bolso = naSup(corpo, new THREE.BoxGeometry(0.16, 0.09, 0.01), M(new THREE.Color(corMac).multiplyScalar(0.85).getHex(), { map: tec, roughness: 0.85 }), 0, topoMac + altPeito * 0.45, 0.012);
+    naSup(corpo, new THREE.CircleGeometry(0.026, 20), mPreto, 0, topoMac + altPeito * 0.47, 0.019);
+    naSup(corpo, new THREE.TorusGeometry(0.014, 0.004, 6, 16), mMetal, 0, topoMac + altPeito * 0.47, 0.021);
+    void bolso;
+    // bolsos laterais do macacao
+    [-1, 1].forEach(s => naSup(corpo, new THREE.BoxGeometry(0.09, 0.08, 0.01), mCostura, s * 1.1, yb - 0.02, 0.012));
+
+    // pernas curtas e sapatos
+    const pernas = [-1, 1].map(s => {
+      const q = new THREE.Group(); q.position.set(s * 0.12, 0.26, 0); corpo.add(q);
+      add(q, new THREE.CylinderGeometry(0.065, 0.06, 0.18, 14), mMac, 0, -0.08, 0);
+      if (pombo) { // pes de pombo: rosados com dedos
+        const mPe = M(0xc0606a, { roughness: 0.6 });
+        add(q, new THREE.CylinderGeometry(0.025, 0.025, 0.08, 8), mPe, 0, -0.19, 0);
+        [-0.5, 0, 0.5].forEach(a => { const d = add(q, new THREE.CylinderGeometry(0.014, 0.008, 0.11, 6), mPe, Math.sin(a) * 0.05, -0.235, Math.cos(a) * 0.05, Math.PI / 2 - 0.15, 0, -a); d.rotation.order = 'YXZ'; d.rotation.set(Math.PI / 2 - 0.1, a, 0); });
+        add(q, new THREE.CylinderGeometry(0.012, 0.006, 0.07, 6), mPe, 0, -0.235, -0.04, -Math.PI / 2 + 0.2);
+      } else {
+        const pe = add(q, new THREE.SphereGeometry(0.075, 16, 10), mPreto, 0, -0.205, 0.035); pe.scale.set(1, 0.55, 1.45);
+        add(q, new THREE.BoxGeometry(0.13, 0.018, 0.2), M(0x050505, { roughness: 0.9 }), 0, -0.24, 0.035);
+      }
+      return q;
+    });
+
+    // bracos finos com luvas pretas (o pombo tem bracos fortes)
+    const grosso = pombo ? 1.75 : 1;
+    const yOmbro = yb + H * 0.55 + (nerd ? 0.04 : 0);
+    const bracos = [-1, 1].map(s => {
+      const om = new THREE.Group(); om.position.set(s * (R - 0.01), yOmbro, 0); corpo.add(om);
+      om.rotation.z = s * 0.28;
+      add(om, new THREE.SphereGeometry(0.04 * grosso, 12, 10), mPele);
+      add(om, new THREE.CylinderGeometry(0.034 * grosso, 0.03 * grosso, 0.16, 12), mPele, 0, -0.08, 0);
+      if (pombo) { const bi = add(om, new THREE.SphereGeometry(0.065, 14, 10), mPele, 0, -0.07, 0.015); bi.scale.set(1, 1.3, 1); }
+      const cot = new THREE.Group(); cot.position.y = -0.16; om.add(cot);
+      add(cot, new THREE.SphereGeometry(0.03 * grosso, 10, 8), mPele);
+      add(cot, new THREE.CylinderGeometry(0.03 * grosso, 0.028 * grosso, 0.13, 12), mPele, 0, -0.065, 0);
+      const mao = new THREE.Group(); mao.position.y = -0.14; cot.add(mao);
+      add(mao, new THREE.CylinderGeometry(0.042 * Math.min(grosso, 1.3), 0.034, 0.04, 12), mPreto, 0, 0.02, 0);
+      const pal = add(mao, new THREE.SphereGeometry(0.045 * Math.min(grosso, 1.3), 14, 10), mPreto, 0, -0.02, 0); pal.scale.set(1, 0.9, 0.75);
+      for (let k = 0; k < 3; k++) add(mao, new THREE.CylinderGeometry(0.012, 0.011, 0.04, 6), mPreto, (k - 1) * 0.022, -0.06, 0.01, 0.2);
+      add(mao, new THREE.CylinderGeometry(0.012, 0.011, 0.035, 6), mPreto, -s * 0.04, -0.02, 0.02, 0, 0, -s * 0.9);
+      return { om, cot, mao };
+    });
+    if (relaxado) { bracos[0].cot.rotation.x = -0.5; bracos[1].cot.rotation.x = -0.25; }
+    else { bracos[0].om.rotation.x = -1.2; bracos[0].om.rotation.z = -0.1; bracos[0].cot.rotation.x = -0.25; }
+    porLanterna(bracos[0].mao);
+
+    // ----- rosto -----
+    const yOlho = nerd ? yt + 0.08 : yt - 0.01;
+    cab.position.set(0, yOlho, 0); corpo.add(cab); // (so a luz da lanterna dos amigos acompanha a cabeca)
+    const zF = sup(0, yOlho).z;
+    const corIris = pombo ? 0xe07a1a : azul ? 0x3a6ad0 : uni ? 0x9a4ad0 : 0x6a3e1e;
+    const mIris = M(corIris, { roughness: 0.25 });
+    const olho = (x, raio) => {
+      const a = Math.asin(x / R), p = sup(a, yOlho, 0.0);
+      const e = add(cab, new THREE.SphereGeometry(raio, 20, 14), mBranco, p.x, 0, p.z - raio * 0.35); e.scale.set(1, 1, 0.75);
+      const dir = new THREE.Vector3(p.x, 0, p.z).normalize();
+      const f = (d) => new THREE.Vector3(p.x, 0, p.z - raio * 0.35).addScaledVector(dir, d);
+      const i1 = f(raio * 0.62); add(cab, new THREE.SphereGeometry(raio * 0.5, 16, 12), mIris, i1.x, 0, i1.z).scale.set(1, 1, 0.5);
+      const i2 = f(raio * 0.74); add(cab, new THREE.SphereGeometry(raio * 0.25, 12, 10), mPupila, i2.x, 0, i2.z).scale.set(1, 1, 0.5);
+      const i3 = f(raio * 0.8); add(cab, new THREE.SphereGeometry(raio * 0.09, 8, 6), mBrilho, i3.x - raio * 0.15, raio * 0.17, i3.z);
+      return p;
+    };
+    if (nerd) {
+      // rosto de emoji nerd: oculos grossos, dentes grandes, espinhas e cabelo assanhado
+      [-1, 1].forEach(s => {
+        const p = olho(s * 0.1, 0.055);
+        const ar = add(cab, new THREE.TorusGeometry(0.085, 0.017, 10, 30), mPreto, p.x, 0, p.z + 0.02); ar.rotation.y = Math.atan2(p.x, p.z);
+        const vidro = add(cab, new THREE.CircleGeometry(0.084, 30), new THREE.MeshStandardMaterial({ color: 0xdfefff, transparent: true, opacity: 0.18, roughness: 0.05, metalness: 0.3 }), p.x, 0, p.z + 0.021); vidro.rotation.y = Math.atan2(p.x, p.z); vidro.castShadow = false;
+        add(cab, new THREE.BoxGeometry(0.1, 0.02, 0.02), mPreto, s * 0.27, 0.01, zF - 0.12, 0, s * 0.9); // haste
+        // sobrancelha curvadinha
+        add(cab, new THREE.TorusGeometry(0.05, 0.008, 6, 14, Math.PI * 0.7), mPreto, s * 0.1, 0.1, zF - 0.01, 0, 0, Math.PI * 0.15);
+      });
+      add(cab, new THREE.BoxGeometry(0.05, 0.016, 0.02), mPreto, 0, 0.012, zF + 0.022); // ponte do oculos
+      // boca aberta sorrindo com os dois dentoes
+      const yB = -0.15, pB = sup(0, yOlho + yB, 0.003);
+      const boca = add(cab, new THREE.CircleGeometry(0.1, 30, Math.PI, Math.PI), M(0x5a1a14, { roughness: 0.6 }), 0, yB + 0.02, pB.z - 0.005); boca.scale.set(1.15, 0.8, 1); boca.rotation.x = -0.25;
+      add(cab, new THREE.CircleGeometry(0.05, 20, Math.PI, Math.PI), M(0xd0506a, { roughness: 0.6 }), 0, yB - 0.03, pB.z - 0.004).rotation.x = -0.25; // lingua
+      add(cab, new THREE.TorusGeometry(0.115, 0.008, 6, 20, Math.PI), M(0x7a4a10), 0, yB + 0.02, pB.z - 0.006, 0, 0, Math.PI).scale.set(1, 0.7, 1);
+      [-1, 1].forEach(s => { const d = add(cab, new THREE.BoxGeometry(0.048, 0.062, 0.018), mBranco, s * 0.027, yB - 0.005, pB.z + 0.005, -0.2); d.geometry.translate(0, 0, 0); });
+      add(cab, new THREE.BoxGeometry(0.003, 0.06, 0.02), M(0xb8b0a0), 0, yB - 0.005, pB.z + 0.007, -0.2);
+      // espinhas: varias em cada bochecha
+      const mEsp = M(0xd84a3a, { roughness: 0.35 }), mEspC = M(0xffd8c0, { roughness: 0.3 });
+      [-1, 1].forEach(s => {
+        [[0.2, -0.07], [0.24, -0.11], [0.17, -0.12], [0.22, -0.03], [0.27, -0.06], [0.19, -0.16]].forEach(([x, y], k) => {
+          const a = Math.asin(Math.min(0.95, x / R)), p = sup(s * a, yOlho + y, 0.002);
+          const r = k % 3 === 0 ? 0.014 : 0.01;
+          add(cab, new THREE.SphereGeometry(r, 10, 8), mEsp, p.x, y, p.z);
+          if (k % 2 === 0) add(cab, new THREE.SphereGeometry(r * 0.4, 6, 5), mEspC, p.x * 1.01, y + r * 0.35, p.z * 1.01);
+        });
+      });
+      // cabelinho assanhado: fios para todo lado no topo
+      const mCab = M(0x3a2410, { roughness: 0.7 });
+      for (let k = 0; k < 22; k++) {
+        const a = (k * 2.4) % (Math.PI * 2), r = 0.03 + (k % 5) * 0.022, x = Math.cos(a) * r, z = Math.sin(a) * r - 0.02;
+        const fio = add(corpo, new THREE.CylinderGeometry(0.004, 0.009, 0.1 + (k % 4) * 0.03, 5), mCab, x, yt + R - 0.01 + 0.04, z);
+        fio.rotation.set(Math.sin(k * 1.7) * 0.9, 0, Math.cos(k * 2.3) * 0.9);
+      }
+    } else {
+      // oculos de protecao: faixa preta e aros de metal
+      add(corpo, new THREE.TorusGeometry(R * 1.01, 0.025, 8, 48), mPreto, 0, yOlho, 0, Math.PI / 2);
+      [-1, 1].forEach(s => {
+        const p = olho(s * 0.088, 0.062);
+        const aro = add(cab, new THREE.TorusGeometry(0.075, 0.024, 12, 30), mMetal, p.x, 0, p.z + 0.012); aro.rotation.y = Math.atan2(p.x, p.z);
+        const aro2 = add(cab, new THREE.CylinderGeometry(0.08, 0.08, 0.04, 30, 1, true), mMetal, p.x * 0.98, 0, p.z - 0.005); aro2.rotation.y = Math.atan2(p.x, p.z); aro2.rotateX(Math.PI / 2);
+        if (!pombo) { const palp = add(cab, new THREE.SphereGeometry(0.066, 18, 8, 0, Math.PI * 2, 0, Math.PI * 0.45), mPele, p.x, 0.006, p.z - 0.024, -1.05); palp.scale.set(1, 1, 0.75); }
+      });
+      // boca
+      const yB = -0.15, pB = sup(0, yOlho + yB, 0.002);
+      if (pombo) {
+        // bico de pombo com o calombo branco em cima
+        const bico = add(cab, new THREE.ConeGeometry(0.045, 0.15, 14), M(0x3a3434, { roughness: 0.4 }), 0, -0.1, pB.z + 0.06, Math.PI / 2 + 0.25); bico.scale.set(1, 1, 0.7);
+        add(cab, new THREE.SphereGeometry(0.035, 12, 10), M(0xe8e2dc, { roughness: 0.8 }), 0, -0.07, pB.z + 0.005).scale.set(1.2, 0.7, 0.9);
+        // pescoco furta-cor (verde e roxo)
+        add(corpo, new THREE.CylinderGeometry(R * 1.012, R * 1.012, 0.07, 40, 1, true), M(0x2f8a62, { metalness: 0.55, roughness: 0.3, map: tec }), 0, yOlho - 0.2, 0);
+        add(corpo, new THREE.CylinderGeometry(R * 1.012, R * 1.012, 0.05, 40, 1, true), M(0x7a3f98, { metalness: 0.55, roughness: 0.3, map: tec }), 0, yOlho - 0.26, 0);
+        // peitoral forte e sobrancelha brava
+        [-1, 1].forEach(s => { const pc = add(corpo, new THREE.SphereGeometry(0.1, 16, 12), mPele, s * 0.095, yOlho - 0.34, R - 0.045); pc.scale.set(1.05, 0.62, 0.4); });
+        [-1, 1].forEach(s => add(cab, new THREE.BoxGeometry(0.09, 0.022, 0.02), mPreto, s * 0.09, 0.105, zF + 0.035, 0, 0, s * -0.3));
+        // asas nas costas com as listras pretas e o rabo
+        [-1, 1].forEach(s => {
+          const asa = new THREE.Group(); asa.position.set(s * 0.2, yb + H * 0.5, -R * 0.75); asa.rotation.set(0.2, s * 0.5, s * 0.25); corpo.add(asa);
+          const mAsa = M(0x7c828c, { map: tec, roughness: 0.9 });
+          for (let k = 0; k < 3; k++) { const pe = add(asa, new THREE.SphereGeometry(0.1, 14, 10), mAsa, 0, -k * 0.08, -k * 0.02); pe.scale.set(0.5, 1.4 - k * 0.2, 0.35); }
+          [0, 1].forEach(k => add(asa, new THREE.BoxGeometry(0.08, 0.025, 0.02), mPreto, 0, -0.06 - k * 0.07, 0.03));
+        });
+        const rabo = add(corpo, new THREE.BoxGeometry(0.22, 0.03, 0.18), M(0x5a6068, { map: tec }), 0, yb - 0.1, -R - 0.06, 0.5);
+        add(corpo, new THREE.BoxGeometry(0.22, 0.032, 0.05), mPreto, 0, yb - 0.14, -R - 0.13, 0.5); void rabo;
+        // topetinho de penas
+        for (let k = 0; k < 3; k++) add(corpo, new THREE.ConeGeometry(0.02, 0.08, 6), mPele, (k - 1) * 0.025, yt + R + 0.02, 0.02, -0.3, 0, (k - 1) * 0.3);
+      } else {
+        add(cab, new THREE.TorusGeometry(0.06, 0.009, 8, 22, Math.PI * 0.9), M(0x4a1a12), 0, yB + 0.03, pB.z - 0.01, 0, 0, Math.PI * 1.05);
+        if (azul) { // sorrisinho com dentes
+          add(cab, new THREE.BoxGeometry(0.07, 0.022, 0.01), mBranco, 0, yB - 0.006, pB.z - 0.004, -0.15);
+        }
+      }
+      if (uni) {
+        // capuz de unicornio: branco, chifre dourado em espiral, orelhas e crina de arco-iris
+        const mCapuz = M(0xf8f2fb, { roughness: 0.9, map: tec });
+        add(corpo, new THREE.SphereGeometry(R * 1.06, 36, 16, 0, Math.PI * 2, 0, Math.PI * 0.48), mCapuz, 0, yt + 0.02);
+        add(corpo, new THREE.TorusGeometry(R * 1.04, 0.02, 8, 40), mCapuz, 0, yt + 0.03, 0, Math.PI / 2);
+        const mOuro = M(0xf2c94c, { metalness: 0.6, roughness: 0.25, emissive: 0x2a1a00 });
+        const chifre = new THREE.Group(); chifre.position.set(0, yt + R * 0.92, 0.1); chifre.rotation.x = 0.35; corpo.add(chifre);
+        add(chifre, new THREE.ConeGeometry(0.045, 0.22, 16), mOuro, 0, 0.1, 0);
+        for (let k = 0; k < 4; k++) add(chifre, new THREE.TorusGeometry(0.036 - k * 0.008, 0.006, 6, 16), mOuro, 0, 0.03 + k * 0.045, 0, Math.PI / 2 - 0.25, 0, k);
+        [-1, 1].forEach(s => { add(corpo, new THREE.ConeGeometry(0.06, 0.16, 10), mCapuz, s * 0.17, yt + R * 0.8, -0.02, 0, 0, -s * 0.45); add(corpo, new THREE.ConeGeometry(0.034, 0.11, 8), M(0xf0a0c0), s * 0.17, yt + R * 0.79, 0.012, 0, 0, -s * 0.45); });
+        // franjinha de arco-iris na testa, do lado do chifre
+        [0xe8324a, 0xf2882a, 0xf6d23a].forEach((c, k) => add(corpo, new THREE.SphereGeometry(0.045, 12, 10), M(c, { roughness: 0.6 }), -0.07 - k * 0.05, yt + R * 0.78 - k * 0.04, 0.13 + k * 0.02).scale.set(1, 0.8, 1.2));
+        const ARCO = [0xe8324a, 0xf2882a, 0xf6d23a, 0x4ac25a, 0x3a8ae8, 0x9a52d8];
+        for (let k = 0; k < 13; k++) {
+          const ang = 0.15 + k * 0.17, y = yt + Math.cos(ang) * (R + 0.03), z = -Math.sin(ang) * (R + 0.03) + (y < yt ? 0 : 0);
+          const yy = ang > Math.PI / 2 ? yt - (ang - Math.PI / 2) * 0.35 : y, zz = ang > Math.PI / 2 ? -(R + 0.03) : z;
+          add(corpo, new THREE.SphereGeometry(0.05, 12, 10), M(ARCO[k % 6], { roughness: 0.6 }), (k % 2 ? 0.025 : -0.025), yy, zz).scale.set(0.8, 1, 1.3);
+        }
+        // rabinho de arco-iris
+        ARCO.forEach((c, k) => add(corpo, new THREE.ConeGeometry(0.03, 0.2, 8), M(c, { roughness: 0.6 }), (k - 2.5) * 0.02, yb - 0.08, -R - 0.06, -2.2 + k * 0.08));
+        // bochechas rosadas
+        [-1, 1].forEach(s => { const p = sup(s * 0.55, yOlho - 0.12, 0.001); const bo = add(cab, new THREE.CircleGeometry(0.03, 16), M(0xf08aa8, { transparent: true, opacity: 0.6, roughness: 0.6 }), p.x, -0.12, p.z); bo.rotation.y = Math.atan2(p.x, p.z); bo.castShadow = false; });
+      }
+      if (azul) {
+        // cabelo azul espetado (topete)
+        const mAz = M(0x2a7aff, { roughness: 0.45 }), mAz2 = M(0x1a4ab8, { roughness: 0.5 });
+        for (let k = 0; k < 16; k++) {
+          const a = k * 2.39996, r = 0.03 + Math.sqrt(k / 16) * 0.17, x = Math.cos(a) * r, z = Math.sin(a) * r;
+          const fio = add(corpo, new THREE.ConeGeometry(0.035, 0.2 - r * 0.4, 8), k % 3 ? mAz : mAz2, x, yt + Math.sqrt(Math.max(0, R * R - x * x - z * z)) + 0.05, z);
+          fio.rotation.set(z * 3 + 0.35, 0, -x * 3);
+        }
+        add(corpo, new THREE.SphereGeometry(R * 0.72, 24, 10, 0, Math.PI * 2, 0, Math.PI * 0.45), mAz2, 0, yt + R * 0.45);
+      }
+    }
+
+    animar = function (fase, mov, agachado) {
+      const s = Math.sin(fase) * 0.7 * mov;
+      pernas[0].rotation.x = s; pernas[1].rotation.x = -s;
+      bracos[1].om.rotation.x = -s * 0.8; bracos[1].cot.rotation.x = -0.25 - Math.abs(s) * 0.3;
+      corpo.position.y = Math.abs(Math.cos(fase)) * 0.03 * mov;
+      corpo.rotation.z = Math.sin(fase) * 0.05 * mov;
+      corpo.scale.y = agachado ? 0.82 : 1;
+    };
+  }
+
+  // =============== GRUZINHO POBRE: baixinho, gordinho, barbudo, camisa xadrez azul e preta ===============
+  function gruzinho() {
+    const mPele = M(0xdca17c, { roughness: 0.5 }), mPeleEsc = M(0xc28866, { roughness: 0.55 });
+    const xadrez = J.textura(64, 64, (c, w, h) => {
+      c.fillStyle = '#2348a8'; c.fillRect(0, 0, w, h);
+      c.fillStyle = 'rgba(8,10,18,.78)'; c.fillRect(0, 0, w, 24); c.fillRect(0, 0, 24, h);
+      c.fillStyle = 'rgba(8,10,18,.4)'; c.fillRect(0, 40, w, 6); c.fillRect(40, 0, 6, h);
+      c.fillStyle = 'rgba(120,160,255,.25)'; c.fillRect(0, 31, w, 2); c.fillRect(31, 0, 2, h);
+      for (let i = 0; i < w; i += 2) { c.fillStyle = 'rgba(0,0,0,.06)'; c.fillRect(i, 0, 1, h); }
+    }, [3, 3]);
+    const mCamisa = M(0xffffff, { map: xadrez, roughness: 0.85 });
+    const mCalca = M(0x1c1d22, { map: tec, roughness: 0.85 }), mSapato = M(0x2a1a12, { roughness: 0.5 });
+    const mBarba = M(0x0e0c0b, { roughness: 0.95 });
+
+    const pernas = [-1, 1].map(s => {
+      const q = new THREE.Group(); q.position.set(s * 0.11, 0.62, 0); corpo.add(q);
+      add(q, new THREE.SphereGeometry(0.095, 14, 10), mCalca);
+      add(q, new THREE.CylinderGeometry(0.095, 0.075, 0.5, 14), mCalca, 0, -0.25, 0);
+      const pe = add(q, new THREE.SphereGeometry(0.085, 14, 10), mSapato, 0, -0.55, 0.05); pe.scale.set(1.05, 0.6, 1.6);
+      add(q, new THREE.BoxGeometry(0.15, 0.025, 0.28), M(0x0c0a08), 0, -0.6, 0.05);
+      return q;
+    });
+    // barrigao com camisa xadrez, botoes, bolso e cinto
+    const tronco = new THREE.Group(); tronco.position.y = 0.62; corpo.add(tronco);
+    const torno = pts => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 32);
+    add(tronco, torno([[0.2, -0.02], [0.27, 0.08], [0.31, 0.2], [0.305, 0.32], [0.27, 0.44], [0.22, 0.52], [0.12, 0.57], [0, 0.58]]), mCamisa).scale.set(1.05, 1, 0.92);
+    add(tronco, new THREE.TorusGeometry(0.205, 0.022, 8, 30), M(0x2a1a10, { roughness: 0.5 }), 0, 0.0, 0, Math.PI / 2).scale.set(1.05, 0.92, 1);
+    add(tronco, new THREE.BoxGeometry(0.06, 0.04, 0.02), mMetal, 0, 0.0, 0.2);
+    for (let k = 0; k < 4; k++) { const y = 0.12 + k * 0.11, z = (k === 1 || k === 2 ? 0.29 : 0.27) - (k === 3 ? 0.04 : 0); add(tronco, new THREE.SphereGeometry(0.012, 8, 6), mPreto, 0, y, z); }
+    add(tronco, new THREE.BoxGeometry(0.008, 0.46, 0.01), M(0x0c1430), 0, 0.28, 0.28, -0.05);
+    add(tronco, new THREE.BoxGeometry(0.09, 0.09, 0.01), mCamisa, 0.12, 0.42, 0.235, -0.35, 0.35);
+    // gola
+    [-1, 1].forEach(s => add(tronco, new THREE.BoxGeometry(0.1, 0.06, 0.012), M(0x0c1430), s * 0.06, 0.56, 0.1, -0.6, 0, s * 0.5));
+    // bracos com manga xadrez dobrada e maos
+    const bracos = [-1, 1].map(s => {
+      const om = new THREE.Group(); om.position.set(s * 0.28, 0.48, 0); tronco.add(om); om.rotation.z = s * 0.18;
+      add(om, new THREE.SphereGeometry(0.085, 14, 10), mCamisa);
+      add(om, new THREE.CylinderGeometry(0.075, 0.068, 0.24, 14), mCamisa, 0, -0.12, 0);
+      const cot = new THREE.Group(); cot.position.y = -0.24; om.add(cot);
+      add(cot, new THREE.TorusGeometry(0.068, 0.018, 8, 18), mCamisa, 0, 0.0, 0, Math.PI / 2);
+      add(cot, new THREE.CylinderGeometry(0.058, 0.05, 0.22, 12), mPele, 0, -0.11, 0);
+      const mao = new THREE.Group(); mao.position.y = -0.23; cot.add(mao);
+      add(mao, new THREE.BoxGeometry(0.08, 0.08, 0.04), mPele, 0, -0.02, 0);
+      add(mao, new THREE.BoxGeometry(0.078, 0.05, 0.036), mPele, 0, -0.07, 0.01, 0.4);
+      add(mao, new THREE.CylinderGeometry(0.017, 0.015, 0.05, 8), mPele, s * 0.045, -0.02, 0.012, 0.3, 0, s * 0.6);
+      return { om, cot, mao };
+    });
+    if (relaxado) { bracos[0].cot.rotation.x = -0.5; bracos[1].cot.rotation.x = -0.2; }
+    else { bracos[0].om.rotation.x = -1.15; bracos[0].cot.rotation.x = -0.35; }
+    porLanterna(bracos[0].mao);
+
+    // cabeca redonda com barba grande, bigode e cavanhaque
+    cab.position.y = 1.36; corpo.add(cab);
+    add(cab, new THREE.CylinderGeometry(0.075, 0.085, 0.12, 14), mPele, 0, -0.15, 0);
+    const cr = add(cab, new THREE.SphereGeometry(0.16, 32, 24), mPele); cr.scale.set(1, 1.02, 0.97);
+    add(cab, new THREE.SphereGeometry(0.13, 20, 14), mPele, 0, -0.06, 0.03).scale.set(1.05, 0.85, 0.95);
+    [-1, 1].forEach(s => { const o = add(cab, new THREE.SphereGeometry(0.035, 12, 10), mPeleEsc, s * 0.155, 0, -0.005); o.scale.set(0.45, 1, 0.75); });
+    // olhos, sobrancelhas grossas e nariz redondo
+    [-1, 1].forEach(s => {
+      const x = s * 0.055;
+      add(cab, new THREE.SphereGeometry(0.025, 14, 10), mBranco, x, 0.03, 0.138).scale.set(1.15, 0.85, 0.5);
+      add(cab, new THREE.SphereGeometry(0.014, 12, 8), M(0x3a2414, { roughness: 0.3 }), x, 0.03, 0.149).scale.set(1, 1, 0.45);
+      add(cab, new THREE.SphereGeometry(0.007, 8, 6), mPupila, x, 0.03, 0.155).scale.set(1, 1, 0.4);
+      add(cab, new THREE.SphereGeometry(0.004, 6, 5), mBrilho, x - 0.005, 0.036, 0.158);
+      add(cab, new THREE.BoxGeometry(0.065, 0.02, 0.022), mBarba, x, 0.072, 0.145, -0.1, 0, s * 0.12);
+    });
+    const nz = add(cab, new THREE.SphereGeometry(0.032, 14, 12), mPeleEsc, 0, -0.012, 0.16); nz.scale.set(1, 0.95, 0.9);
+    // barba cheia: cobre a mandibula de orelha a orelha
+    const barba = add(cab, new THREE.SphereGeometry(0.168, 28, 18, Math.PI * 0.02, Math.PI * 0.96, Math.PI * 0.5, Math.PI * 0.5), mBarba, 0, -0.05, 0.012); barba.scale.set(1.02, 1.15, 1.02); barba.material = mBarba.clone(); barba.material.side = THREE.DoubleSide;
+    for (let k = 0; k < 14; k++) { const a = -1.4 + k * 0.215, b = add(cab, new THREE.SphereGeometry(0.045, 10, 8), mBarba, Math.sin(a) * 0.15, -0.16 - Math.cos(a) * 0.03, Math.cos(a) * 0.12); b.scale.set(1, 1.3, 1); }
+    // cavanhaque descendo do queixo
+    const cav = add(cab, new THREE.ConeGeometry(0.06, 0.14, 14), mBarba, 0, -0.26, 0.11, Math.PI + 0.25); cav.scale.set(1, 1, 0.8);
+    // boca (aparece entre o bigode e a barba)
+    add(cab, new THREE.BoxGeometry(0.07, 0.016, 0.02), M(0x6a2a22), 0, -0.078, 0.178);
+    // bigode grosso
+    [-1, 1].forEach(s => { const bg = add(cab, new THREE.SphereGeometry(0.04, 14, 10), mBarba, s * 0.042, -0.05, 0.178, 0, 0, s * 0.3); bg.scale.set(1.5, 0.62, 0.7); });
+    // cabelo curto preto em cima
+    const cal = add(cab, new THREE.SphereGeometry(0.165, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.42), mBarba, 0, 0.012, -0.01, -0.25); cal.scale.set(1, 1, 1.03);
+    [-1, 1].forEach(s => add(cab, new THREE.SphereGeometry(0.04, 10, 8), mBarba, s * 0.148, -0.02, 0.04).scale.set(0.45, 1.3, 0.9));
+
+    animar = function (fase, mov, agachado) {
+      const s = Math.sin(fase) * 0.6 * mov;
+      pernas[0].rotation.x = s; pernas[1].rotation.x = -s;
+      bracos[1].om.rotation.x = -s * 0.7;
+      corpo.position.y = agachado ? -0.25 : Math.abs(Math.cos(fase)) * 0.03 * mov;
+      tronco.rotation.y = Math.sin(fase) * 0.07 * mov; tronco.rotation.x = agachado ? 0.3 : 0;
+      if (agachado) pernas.forEach(p => { p.rotation.x -= 0.6; });
+    };
+  }
 };
 
 </script>
@@ -5280,11 +5632,23 @@ J.ui = (() => {
 
   // ---------- loja e personagem ----------
   // ---------- loja (guarda-roupa com provador 3D) ----------
-  const CATS = { roupa: 'Roupas', chapeu: 'Cabeça', extra: 'Acessórios', lanterna: 'Lanternas', pele: 'Pele', monstro: 'Monstro' };
+  const CATS = { skin: 'Skins', roupa: 'Roupas', chapeu: 'Cabeça', extra: 'Acessórios', lanterna: 'Lanternas', pele: 'Pele', monstro: 'Monstro' };
+  // itens exclusivos (de codigo) so aparecem para quem ja tem
+  const visiveis = (cat, c) => J.CATALOGO[cat].filter(i => !i.exclusivo || c.itens.includes(i.id));
   const hexCor = n => '#' + (n >>> 0).toString(16).padStart(6, '0');
   function icone(cat, it) {
     const c = hexCor(it.cor !== undefined ? it.cor : 0x6a5f52);
     const ns = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true"';
+    if (cat === 'skin') {
+      const t = it.tipo, ol = (x, cor) => `<circle cx="${x}" cy="18" r="5.5" fill="#c2c6cc"/><circle cx="${x}" cy="18" r="3.8" fill="#fff"/><circle cx="${x}" cy="18" r="1.8" fill="${cor}"/>`;
+      const mac = (cor) => `<path d="M10 30h28v6a14 8 0 0 1-28 0z" fill="${cor}"/><rect x="16" y="26" width="16" height="6" fill="${cor}"/>`;
+      if (t === 'nada') return `<svg ${ns}><circle cx="24" cy="14" r="8" fill="#f1c7a8"/><path d="M10 44c1-10 6-16 14-16s13 6 14 16z" fill="${c}"/></svg>`;
+      if (t === 'gru') return `<svg ${ns}><path d="M9 46c1-10 6-15 15-15s14 5 15 15z" fill="${c}"/><path d="M9 46c1-10 6-15 15-15" stroke="#0a0c14" stroke-width="3" fill="none"/><circle cx="24" cy="18" r="11" fill="#dca17c"/><path d="M13 18c0 10 5 15 11 15s11-5 11-15c-2 4-6 6-11 6s-9-2-11-6z" fill="#111"/><path d="M19 23q5-3 10 0" stroke="#111" stroke-width="3" fill="none"/><path d="M14 13q10-9 20 0v-3q-10-7-20 0z" fill="#111"/><circle cx="20" cy="17" r="1.5" fill="#222"/><circle cx="28" cy="17" r="1.5" fill="#222"/></svg>`;
+      if (t === 'nerd') return `<svg ${ns}><circle cx="24" cy="24" r="17" fill="${c}"/><circle cx="17" cy="20" r="6" fill="#fff" stroke="#111" stroke-width="2.5"/><circle cx="31" cy="20" r="6" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M23 20h2" stroke="#111" stroke-width="2.5"/><circle cx="17" cy="20" r="2" fill="#222"/><circle cx="31" cy="20" r="2" fill="#222"/><path d="M15 30q9 8 18 0z" fill="#5a1a14"/><rect x="21" y="30" width="3" height="4" fill="#fff"/><rect x="24.2" y="30" width="3" height="4" fill="#fff"/><g fill="#d84a3a"><circle cx="11" cy="27" r="1.3"/><circle cx="13" cy="30" r="1"/><circle cx="10" cy="31" r="1"/><circle cx="37" cy="27" r="1.3"/><circle cx="35" cy="30" r="1"/><circle cx="38" cy="31" r="1"/></g><path d="M20 8l-2-5M24 7V2M28 8l3-5M22 8l-5-3M27 8l6-2" stroke="#3a2410" stroke-width="1.5"/></svg>`;
+      if (t === 'pombo') return `<svg ${ns}><rect x="11" y="5" width="26" height="40" rx="13" fill="${c}"/><rect x="11" y="24" width="26" height="4" fill="#2f8a62"/><rect x="11" y="28" width="26" height="3" fill="#7a3f98"/>${ol(19, '#e07a1a')}${ol(29, '#e07a1a')}<path d="M24 22l-3 4h6z" fill="#3a3434"/><circle cx="8" cy="32" r="5" fill="${c}"/><circle cx="40" cy="32" r="5" fill="${c}"/>${mac('#2f5f9e')}</svg>`;
+      if (t === 'unicornio') return `<svg ${ns}><rect x="11" y="7" width="26" height="38" rx="13" fill="${c}"/><path d="M11 20a13 13 0 0 1 26 0z" fill="#f8f2fb"/><path d="M24 0l-3 9h6z" fill="#f2c94c"/><path d="M37 12q6 8 2 20" stroke="#e8324a" stroke-width="3" fill="none"/><path d="M38 14q5 8 1 18" stroke="#3a8ae8" stroke-width="2" fill="none"/>${ol(19, '#9a4ad0')}${ol(29, '#9a4ad0')}<path d="M20 28q4 3 8 0" stroke="#4a1a12" stroke-width="1.5" fill="none"/>${mac('#8f74c8')}</svg>`;
+      return `<svg ${ns}><rect x="11" y="9" width="26" height="36" rx="13" fill="${c}"/><path d="M13 12l3-9 4 7 4-9 4 9 4-7 3 9z" fill="#2a7aff"/>${ol(19, '#3a6ad0')}${ol(29, '#3a6ad0')}<path d="M20 28q4 3 8 0" stroke="#4a1a12" stroke-width="1.5" fill="none"/>${mac('#2f5f9e')}</svg>`;
+    }
     if (cat === 'pele') return `<svg ${ns}><circle cx="24" cy="18" r="10" fill="${c}"/><path d="M7 44c1-10 8-15 17-15s16 5 17 15z" fill="${c}"/></svg>`;
     if (cat === 'roupa') return `<svg ${ns}><path d="M17 7l-11 6 4 10 5-2v22h18V21l5 2 4-10-11-6c-1 4-4 6-7 6s-6-2-7-6z" fill="${c}"/><path d="M15 33h18v10H15z" fill="${hexCor(it.calca)}"/></svg>`;
     if (cat === 'lanterna') return `<svg ${ns}><path d="M30 17l16-7v28l-16-7z" fill="${hexCor(it.luz)}" opacity=".55"/><rect x="4" y="20" width="20" height="8" rx="2" fill="${hexCor(it.corpo)}" stroke="#777" stroke-width=".8"/><path d="M24 17h7v14h-7z" fill="${hexCor(it.corpo)}" stroke="#777" stroke-width=".8"/></svg>`;
@@ -5314,17 +5678,17 @@ J.ui = (() => {
     if (t === 'fedora') return `<svg ${ns}><ellipse cx="24" cy="33" rx="21" ry="4.5" fill="${c}"/><path d="M13 32c0-9 5-15 11-15s11 6 11 15z" fill="${c}"/><rect x="13" y="27" width="22" height="3.5" fill="#141414"/></svg>`;
     return `<svg ${ns}><path d="M7 36l3-20 8 9 6-13 6 13 8-9 3 20z" fill="${c}"/><rect x="7" y="35" width="34" height="5" fill="${c}"/><circle cx="24" cy="30" r="2.5" fill="#b3121b"/></svg>`;
   }
-  const DESC = { mon0: 'O monstro original: magro, sem olhos e de orelhas enormes.', mon1: 'Um tronco de madeira vivo que anda com um taco na mão.', mon2: 'Um palhaço que ri no escuro.', mon3: 'Um espantalho de pano com a boca costurada.', mon4: 'Uma abóbora com o rosto aceso.', chapeu6: 'Chapéu de palha de aventureiro.', chapeu7: 'Bandana com placa de metal, estilo ninja.', chapeu8: 'Orelhinhas de gato.', chapeu9: 'Máscara de raposa usada de lado.', chapeu10: 'Cabelo espetado de herói de anime.', extra2: 'Cachecol comprido que balança.', extra3: 'Uma espada presa nas costas.', extra4: 'Capa preta de herói.', roupa6: 'Uniforme escolar estilo anime.', roupa7: 'Quimono com faixa dourada.', lant4: 'Luz 25% mais forte e bateria 40% maior.', lant1: 'Luz branca e fria.', lant2: 'Luz quente, cor de vela.', lant3: 'Luz vermelha: assustadora.', chapeu5: 'Para quem fugiu muitas vezes.', pele4: 'Pele esverdeada de quem já morreu nesta casa.', roupa3: 'Bem visível no escuro.', roupa5: 'Combina com o chapéu de detetive.' };
+  const DESC = { skin0: 'O explorador de sempre, com as roupas e acessórios que você escolher.', skinGru: 'Exclusiva do Pobre Também Dubla. Baixinho, barbudo e de camisa xadrez.', skinNerd: 'Exclusiva: o amarelinho nerd, com óculos, dentões e espinhas.', skinPombo: 'Exclusiva: o Pombolá, forte e de asas.', skinUni: 'Exclusiva: o amarelinho de capuz de unicórnio e crina de arco-íris.', skinMarq: 'Exclusiva: o amarelinho de cabelo azul.', mon0: 'O monstro original: magro, sem olhos e de orelhas enormes.', mon1: 'Um tronco de madeira vivo que anda com um taco na mão.', mon2: 'Um palhaço que ri no escuro.', mon3: 'Um espantalho de pano com a boca costurada.', mon4: 'Uma abóbora com o rosto aceso.', chapeu6: 'Chapéu de palha de aventureiro.', chapeu7: 'Bandana com placa de metal, estilo ninja.', chapeu8: 'Orelhinhas de gato.', chapeu9: 'Máscara de raposa usada de lado.', chapeu10: 'Cabelo espetado de herói de anime.', extra2: 'Cachecol comprido que balança.', extra3: 'Uma espada presa nas costas.', extra4: 'Capa preta de herói.', roupa6: 'Uniforme escolar estilo anime.', roupa7: 'Quimono com faixa dourada.', lant4: 'Luz 25% mais forte e bateria 40% maior.', lant1: 'Luz branca e fria.', lant2: 'Luz quente, cor de vela.', lant3: 'Luz vermelha: assustadora.', chapeu5: 'Para quem fugiu muitas vezes.', pele4: 'Pele esverdeada de quem já morreu nesta casa.', roupa3: 'Bem visível no escuro.', roupa5: 'Combina com o chapéu de detetive.' };
   let sel = null, cbPrevia = null;
   function loja(cat, aoPrevia) {
     if (aoPrevia) cbPrevia = aoPrevia;
     cat = cat || (sel && sel.cat) || 'roupa'; const c = C();
     $('moedasLoja').textContent = c.moedas;
     const abas = $('lojaAbas'); abas.innerHTML = '';
-    for (const k in CATS) { const n = J.CATALOGO[k].filter(i => c.itens.includes(i.id)).length; const b = el('button', { type: 'button', class: 'aba' + (k === cat ? ' ativa' : '') }); b.append(document.createTextNode(CATS[k] + ' '), el('small', {}, n + '/' + J.CATALOGO[k].length)); b.onclick = () => { sel = null; loja(k); }; abas.appendChild(b); }
+    for (const k in CATS) { const vis = visiveis(k, c), n = vis.filter(i => c.itens.includes(i.id)).length; const b = el('button', { type: 'button', class: 'aba' + (k === cat ? ' ativa' : '') }); b.append(document.createTextNode(CATS[k] + ' '), el('small', {}, n + '/' + vis.length)); b.onclick = () => { sel = null; loja(k); }; abas.appendChild(b); }
     if (!sel || sel.cat !== cat) sel = { cat, id: c.boneco[cat] };
     const grade = $('lojaItens'); grade.innerHTML = '';
-    for (const it of J.CATALOGO[cat]) {
+    for (const it of visiveis(cat, c)) {
       const tem = c.itens.includes(it.id), usando = c.boneco[cat] === it.id;
       const b = el('button', { type: 'button', class: 'carta' + (sel.id === it.id ? ' sel' : '') + (usando ? ' usando' : '') + (!tem ? ' bloq' : '') });
       const ic = el('span', { class: 'icone' }); ic.innerHTML = icone(cat, it);
@@ -5345,17 +5709,26 @@ J.ui = (() => {
       if (!tem) { if (c.moedas < it.preco) return; c.moedas -= it.preco; c.itens.push(it.id); J.audio.som('moeda'); }
       c.boneco[cat] = it.id; J.cfg.salvar(); loja(cat);
     };
-    if (cbPrevia) cbPrevia(Object.assign({}, c.boneco, { [cat]: sel.id }), cat);
+    // usando skin e olhando roupas/chapeus: o provador mostra o explorador (com skin essas pecas ficam escondidas)
+    const comSkin = c.boneco.skin && c.boneco.skin !== 'skin0' && ['roupa', 'chapeu', 'extra', 'pele'].includes(cat);
+    if (comSkin) $('detInfo').textContent += ' (Você está com uma skin: para ver esta peça no jogo, escolha Explorador em Skins.)';
+    if (cbPrevia) cbPrevia(Object.assign({}, c.boneco, { [cat]: sel.id }, comSkin ? { skin: 'skin0' } : {}), cat);
   }
 
   // ---------- codigos da loja (cada codigo vale uma vez por jogador) ----------
   const CODIGOS = {
     OUVINTE: { moedas: 100, txt: '+100 moedas!' },
     OUVINTEBETA: { moedas: 250, txt: '+250 moedas! Obrigado por testar o jogo.' },
-    TUMTUMSAHUR: { moedas: 150, item: ['monstro', 'mon1'], txt: '+150 moedas e o monstro Tronco do taco!' }
+    TUMTUMSAHUR: { moedas: 150, item: ['monstro', 'mon1'], txt: '+150 moedas e o monstro Tronco do taco!' },
+    // skins exclusivas (nao aparecem na loja): ja ficam vestidas ao resgatar
+    GRUZINHOPOBRE: { item: ['skin', 'skinGru'], vestir: true, txt: 'Skin exclusiva liberada: Gruzinho Pobre!' },
+    CARTOON22: { item: ['skin', 'skinNerd'], vestir: true, txt: 'Skin exclusiva liberada: Cartoon22, o nerd!' },
+    POMBOLA: { item: ['skin', 'skinPombo'], vestir: true, txt: 'Skin exclusiva liberada: o Pombolá!' },
+    UNICORNIOS: { item: ['skin', 'skinUni'], vestir: true, txt: 'Skin exclusiva liberada: o Unicórnio!' },
+    MARQUINHOS: { item: ['skin', 'skinMarq'], vestir: true, txt: 'Skin exclusiva liberada: o Marquinhos de cabelo azul!' }
   };
   // jeitos parecidos de escrever (com ou sem espaco, acento, "tung", "sarru"...) valem o mesmo codigo
-  const APELIDOS = { TUNGTUNGSAHUR: 'TUMTUMSAHUR', TUNGTUNGTUNGSAHUR: 'TUMTUMSAHUR', TUMTUMTUMSAHUR: 'TUMTUMSAHUR', TUMTUMSARRU: 'TUMTUMSAHUR', TUMTUMSARU: 'TUMTUMSAHUR', TUNTUNSAHUR: 'TUMTUMSAHUR' };
+  const APELIDOS = { TUNGTUNGSAHUR: 'TUMTUMSAHUR', TUNGTUNGTUNGSAHUR: 'TUMTUMSAHUR', TUMTUMTUMSAHUR: 'TUMTUMSAHUR', TUMTUMSARRU: 'TUMTUMSAHUR', TUMTUMSARU: 'TUMTUMSAHUR', TUNTUNSAHUR: 'TUMTUMSAHUR', GRUZINHO: 'GRUZINHOPOBRE', GRUZINHOPOBREE: 'GRUZINHOPOBRE', CARTOON: 'CARTOON22', CARTOONVINTEEDOIS: 'CARTOON22', POMBO: 'POMBOLA', OPOMBO: 'POMBOLA', POMBOFORTE: 'POMBOLA', POMBOLAA: 'POMBOLA', UNICORNIO: 'UNICORNIOS', MARQUINHO: 'MARQUINHOS' };
   const normalizar = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   // devolve { ok, msg, item?, usado?, desconhecido? } (desconhecido: nao e codigo de moedas; pode ser codigo de sala)
   function resgatar(texto) {
@@ -5364,8 +5737,9 @@ J.ui = (() => {
     if (!cod) return { ok: false, msg: 'Código inválido.', desconhecido: true };
     if (!Array.isArray(c.codigos)) c.codigos = [];
     if (c.codigos.includes(k)) return { ok: false, usado: true, msg: 'Você já usou o código ' + k + '.' };
-    c.codigos.push(k); c.moedas = (c.moedas | 0) + cod.moedas;
+    c.codigos.push(k); c.moedas = (c.moedas | 0) + (cod.moedas | 0);
     if (cod.item && !c.itens.includes(cod.item[1])) c.itens.push(cod.item[1]);
+    if (cod.item && cod.vestir) c.boneco[cod.item[0]] = cod.item[1];
     J.cfg.salvar();
     return { ok: true, msg: cod.txt, item: cod.item };
   }
