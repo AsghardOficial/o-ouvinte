@@ -14,7 +14,7 @@ def main():
         e = {'media': info['media'], 'rug': info['rug'], 'aspecto': info.get('aspecto', 1), 'bytes': {}}
         if info.get('tingir'):
             e['tingir'] = True
-        for niv in ('2k', '1k', '512'):
+        for niv in ('4k', '2k', '1k', '512'):
             b = {}
             for k in ('cor', 'nor', 'rug'):
                 p = os.path.join(RAIZ, 'tex', niv, f'{nome}_{k}.jpg')
@@ -23,7 +23,7 @@ def main():
             if len(b) == 3:
                 e['bytes'][niv] = b
         man['texturas'][nome] = e
-    for niv in ('alta', 'baixa'):
+    for niv in ('ultra', 'alta', 'baixa'):
         p = os.path.join(RAIZ, 'monstro', f'ouvinte_{niv}.bin')
         if os.path.exists(p):
             man['monstro'][niv] = {'arquivo': f'ouvinte_{niv}.bin', 'bytes': os.path.getsize(p)}
@@ -31,6 +31,9 @@ def main():
         p = os.path.join(RAIZ, 'personagem', f'explorador_{niv}.bin')
         if os.path.exists(p):
             man['personagem'][niv] = {'arquivo': f'explorador_{niv}.bin', 'bytes': os.path.getsize(p)}
+    vj = os.path.join(RAIZ, 'voz', 'voz.json')  # narrador e fitas gravadas (baixam sob demanda)
+    if os.path.exists(vj):
+        man['voz'] = json.load(open(vj))
     som = os.path.join(RAIZ, 'som')
     if os.path.isdir(som):
         info = {}

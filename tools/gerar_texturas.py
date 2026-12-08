@@ -22,8 +22,12 @@ from PIL import Image, ImageDraw, ImageFile, ImageFilter
 ImageFile.MAXBLOCK = 1 << 26
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'tex')
-N = 2048
-RES = {'2k': 1.0, '1k': 0.5, '512': 0.25}
+# TEX_N=4096 gera tambem a versao 4K (modo grafico Maximo). Tudo que e medido em pixels usa K para o desenho
+# ficar igual nas duas resolucoes (so ganha detalhe fino).
+N = int(os.environ.get('TEX_N', '2048'))
+K = N / 2048
+RES = {'4k': 1.0, '2k': 0.5, '1k': 0.25, '512': 0.125} if N == 4096 else {'2k': 1.0, '1k': 0.5, '512': 0.25}
+QUALIDADE = {'4k': 82, '2k': 84, '1k': 88, '512': 90}
 
 
 # ------------------------------------------------------------------ ruidos
@@ -92,6 +96,7 @@ def worley(shape, cells, seed, cells_y=None):
 
 
 def normal(alt, forca):
+    forca = forca * K
     dx = (np.roll(alt, 1, axis=1) - np.roll(alt, -1, axis=1)) * forca
     dy = (np.roll(alt, -1, axis=0) - np.roll(alt, 1, axis=0)) * forca
     l = np.sqrt(dx * dx + dy * dy + 1.0)
@@ -100,6 +105,7 @@ def normal(alt, forca):
 
 def borrar(a, r):
     """Desfoque periodico (gaussiano via FFT)."""
+    r = r * K
     h, w = a.shape
     fy = np.fft.fftfreq(h)[:, None]
     fx = np.fft.rfftfreq(w)[None, :]
@@ -177,9 +183,9 @@ def rachaduras(shape, n, seed, passos=(10, 28), passo=(8, 30), larg=(1.0, 3.0), 
     """Rachaduras finas (caminhadas aleatorias com galhos)."""
     h, w = shape
     r = rng(seed)
-    t = Tela(w, h)
+    t = Tela(w, h, escala=K)
     for _ in range(n):
-        x, y = r.random() * w, r.random() * h
+        x, y = r.random() * w / K, r.random() * h / K
         a = r.random() * 2 * math.pi
         lw = r.uniform(*larg)
         pts = [(x, y)]
@@ -212,7 +218,7 @@ def manchas_agua(shape, n, seed, rmin, rmax):
     borda = np.zeros(shape, np.float32)
     deform = espectral(shape, 2.6, seed + 7)
     for _ in range(n):
-        cx, cy, rr = r.random() * w, r.random() * h, r.uniform(rmin, rmax)
+        cx, cy, rr = r.random() * w, r.random() * h, r.uniform(rmin, rmax) * K
         dx = np.abs(xs - cx)
         dx = np.minimum(dx, w - dx)
         dy = np.abs(ys - cy)
@@ -227,10 +233,10 @@ def pontos(shape, n, seed, rmin, rmax):
     """Mapa de pontinhos (poros, furos, respingos)."""
     h, w = shape
     r = rng(seed)
-    t = Tela(w, h)
+    t = Tela(w, h, escala=K)
     for _ in range(n):
         rr = r.uniform(rmin, rmax)
-        t.elipse(r.random() * w, r.random() * h, rr, rr * r.uniform(0.6, 1.0), r.random() * 3, int(r.uniform(120, 255)), n=10)
+        t.elipse(r.random() * w / K, r.random() * h / K, rr, rr * r.uniform(0.6, 1.0), r.random() * 3, int(r.uniform(120, 255)), n=10)
     return t.arr()
 
 
@@ -281,7 +287,7 @@ def salvar(nome, cor, nor, rug, info, aspecto=1.0):
             a /= np.linalg.norm(a, axis=-1, keepdims=True) + 1e-6
             n = Image.fromarray(((a * 0.5 + 0.5) * 255 + 0.5).astype(np.uint8), 'RGB')
         g = rug8 if k == 1 else rug8.resize((tw, th), Image.LANCZOS)
-        q = {1.0: 84, 0.5: 88, 0.25: 90}[k]
+        q = QUALIDADE[pasta]
         c.save(os.path.join(d, nome + '_cor.jpg'), quality=q, optimize=True, subsampling=2)
         n.save(os.path.join(d, nome + '_nor.jpg'), quality=q, optimize=True, subsampling=0)
         g.save(os.path.join(d, nome + '_rug.jpg'), quality=q - 4, optimize=True)
@@ -319,16 +325,16 @@ def m_tabuas():
         var[y0:y0 + ph] = v + r.uniform(-0.05, 0.05)
         yy = np.arange(ph, dtype=np.float32)[:, None]
         borda = np.minimum(yy, ph - 1 - yy)
-        a = ss(0, 10, borda) * 0.85 + 0.15 - ((yy / ph - 0.5) ** 2) * 0.12  # chanfro e tabua levemente empenada
+        a = ss(0, 10 * K, borda) * 0.85 + 0.15 - ((yy / ph - 0.5) ** 2) * 0.12  # chanfro e tabua levemente empenada
         for j in juntas:  # emenda de topo
             dj = np.abs(xs - j)
-            a = a * (0.25 + 0.75 * ss(0, 5, dj))
+            a = a * (0.25 + 0.75 * ss(0, 5 * K, dj))
             # pregos perto da emenda
             for py in (0.25, 0.75):
                 for lado in (-1, 1):
-                    cx, cy = j + lado * 26, py * ph
+                    cx, cy = j + lado * 26 * K, py * ph
                     d = np.sqrt((xs - cx) ** 2 + (yy - cy) ** 2)
-                    a = a - np.exp(-(d / 5) ** 2) * 0.35
+                    a = a - np.exp(-(d / (5 * K)) ** 2) * 0.35
         alt[y0:y0 + ph] = a
     fresta = ss(0.35, 0.05, alt)
     cor_cl = hexrgb('#7a5a3e')
@@ -845,7 +851,7 @@ def arvores_veias(shape, n, seed):
     """Veias que se ramificam (largura diminui a cada galho)."""
     h, w = shape
     r = rng(seed)
-    t = Tela(w, h)
+    t = Tela(w, h, escala=K)
 
     def galho(x, y, a, lw, prof):
         pts = [(x, y)]
@@ -860,7 +866,7 @@ def arvores_veias(shape, n, seed):
         t.linha(pts, lw, int(255 * (0.55 + 0.45 * lw / 7)))
 
     for _ in range(n):
-        galho(r.random() * w, r.random() * h, r.random() * 6.28, r.uniform(3.5, 7.0), 0)
+        galho(r.random() * w / K, r.random() * h / K, r.random() * 6.28, r.uniform(3.5, 7.0), 0)
     return t.arr()
 
 
@@ -1067,6 +1073,120 @@ def m_marmore_movel():
     return salvar('marmore', cor, normal(alt, 3.0), rug, {'tingir': True})
 
 
+
+# ------------------------------------------------------------------ personagem (neutras: o jogo tinge com a cor da loja)
+def m_pele_humana():
+    """Pele de rosto e maos: poros, linhas finas cruzadas, vincos, sardas e manchas avermelhadas leves."""
+    w = h = N
+    poros = pontos((h, w), 14000, 2101, 1.1, 2.4)
+    d1, d2, _ = worley((h, w), 80, 2102)
+    linhas = borrar(ss(0.06, 0.0, d2 - d1 + espectral((h, w), 1.5, 2103) * 0.02), 0.7)
+    vinco = ss(0.06, 0.0, np.abs(espectral((h, w), 1.8, 2104, ax=1, ay=4))) * ss(0.45, 0.75, n01(espectral((h, w), 2.2, 2105)))
+    mosq = n01(espectral((h, w), 2.6, 2106))
+    verm = ss(0.55, 0.9, n01(espectral((h, w), 2.4, 2107)))
+    sardas = pontos((h, w), 500, 2108, 2.0, 4.5) * ss(0.4, 0.8, n01(espectral((h, w), 2.0, 2109)))
+    oleo = ss(0.55, 0.9, n01(espectral((h, w), 2.2, 2111)))
+    base = 0.84 + mosq * 0.06
+    cor = np.stack([base, base * 0.975, base * 0.955], -1)
+    cor = mistura(cor, cor * np.array([1.0, 0.85, 0.83], np.float32), verm * 0.3)
+    cor = mistura(cor, cor * np.array([0.8, 0.7, 0.6], np.float32), sardas * 0.45)
+    cor = cor * (1 - poros[..., None] * 0.1 - linhas[..., None] * 0.05 - vinco[..., None] * 0.06)
+    alt = -poros * 0.22 - linhas * 0.12 - vinco * 0.22 + espectral((h, w), 2.4, 2110) * 0.06
+    rug = np.clip(0.6 + poros * 0.15 + linhas * 0.06 - oleo * 0.18, 0.05, 1)
+    return salvar('pele_humana', cor, normal(alt, 2.6), rug, {'tingir': True})
+
+
+def m_lona():
+    """Sarja de algodao da jaqueta: diagonais da trama, fios irregulares, desgaste e poeira."""
+    w = h = N
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32) / K
+    P = 8
+    diag = 0.5 + 0.5 * np.sin((xs + ys) / P * math.pi)
+    fio = 0.5 + 0.5 * np.sin(xs / (P / 2) * math.pi)
+    slub = espectral((h, w), 0.9, 2201, ax=1, ay=40)
+    slub2 = espectral((h, w), 0.9, 2202, ax=40, ay=1)
+    gasto = ss(0.55, 0.9, n01(espectral((h, w), 2.4, 2203)))
+    poeira = ss(0.5, 0.95, n01(espectral((h, w), 2.0, 2204)))
+    dobra = espectral((h, w), 3.0, 2205, ax=1, ay=2)
+    v = 0.72 + diag * 0.09 + fio * 0.03 + slub * 0.025 + slub2 * 0.015
+    cor = np.stack([v, v, v], -1)
+    cor = mistura(cor, cor * 1.16, gasto * 0.4)
+    cor = mistura(cor, hexrgb('#8a8070'), poeira * 0.14)
+    alt = diag * 0.3 + fio * 0.1 + slub * 0.05 - gasto * 0.05 + dobra * 0.25
+    rug = np.clip(0.88 + slub * 0.02 - gasto * 0.1, 0, 1)
+    return salvar('lona', cor, normal(alt, 2.4), rug, {'tingir': True})
+
+
+def m_jeans():
+    """Brim (jeans): sarja inclinada com a trama branca aparecendo, fios grossos verticais, desbotado e bigodes."""
+    w = h = N
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32) / K
+    P = 8
+    diag = 0.5 + 0.5 * np.sin((xs + 2 * ys) / P * math.pi)
+    branca = ss(0.75, 1.0, 1 - diag) * (0.6 + 0.4 * n01(espectral((h, w), 0.8, 2301)))
+    slub = espectral((h, w), 0.9, 2302, ax=1, ay=60)
+    desb = ss(0.4, 0.95, n01(espectral((h, w), 2.6, 2303)))
+    bigode = ss(0.05, 0.0, np.abs(espectral((h, w), 2.0, 2304, ax=6, ay=1))) * ss(0.5, 0.8, n01(espectral((h, w), 2.4, 2305)))
+    v = 0.62 + diag * 0.06 + slub * 0.04 + branca * 0.16
+    cor = np.stack([v, v, v], -1)
+    cor = mistura(cor, cor * 1.25, np.clip(desb * 0.45 + bigode * 0.4, 0, 1))
+    alt = diag * 0.35 + slub * 0.08 - bigode * 0.15
+    rug = np.clip(0.9 + slub * 0.02 - desb * 0.04, 0, 1)
+    return salvar('jeans', cor, normal(alt, 2.4), rug, {'tingir': True})
+
+
+def m_couro():
+    """Couro das botas e do cinto: grao de celulas, poros, vincos de dobra, arranhoes e partes gastas mais claras."""
+    w = h = N
+    d1, d2, _ = worley((h, w), 55, 2401)
+    grao = borrar(ss(0.07, 0.0, d2 - d1 + espectral((h, w), 1.6, 2402) * 0.02), 0.8)
+    d1b, d2b, _ = worley((h, w), 170, 2403)
+    fino = borrar(ss(0.1, 0.0, d2b - d1b), 0.5)
+    vinco = ss(0.05, 0.0, np.abs(espectral((h, w), 1.8, 2404, ax=1, ay=3))) * ss(0.4, 0.7, n01(espectral((h, w), 2.2, 2405)))
+    risco = ss(0.025, 0.0, np.abs(espectral((h, w), 1.2, 2406, ax=1, ay=30))) * ss(0.6, 0.85, n01(espectral((h, w), 2.0, 2407)))
+    gasto = ss(0.5, 0.9, n01(espectral((h, w), 2.4, 2408)))
+    poros = pontos((h, w), 5000, 2409, 0.8, 1.6)
+    v = 0.66 + n01(espectral((h, w), 2.2, 2410)) * 0.08
+    cor = np.stack([v, v, v], -1)
+    cor = cor * (1 - grao[..., None] * 0.12 - fino[..., None] * 0.06 - vinco[..., None] * 0.18 - poros[..., None] * 0.08)
+    cor = mistura(cor, cor * 1.3, np.clip(gasto * 0.35 + risco * 0.5, 0, 1))
+    alt = -grao * 0.25 - fino * 0.1 - vinco * 0.35 - risco * 0.1 - poros * 0.1
+    rug = np.clip(0.48 + grao * 0.15 + gasto * 0.12 + risco * 0.2, 0.05, 1)
+    return salvar('couro', cor, normal(alt, 3.0), rug, {'tingir': True})
+
+
+def m_cabelo():
+    """Cabelo curto: fios finos ao longo de v (o uv da escultura corre da testa para a nuca) e mechas."""
+    w = h = N
+    fios = espectral((h, w), 1.0, 2501, ax=1, ay=70)
+    fios2 = espectral((h, w), 1.5, 2502, ax=1, ay=25)
+    mechas = n01(espectral((h, w), 2.0, 2503, ax=1, ay=8))
+    brilho = ss(0.6, 0.95, n01(espectral((h, w), 1.8, 2504, ax=1, ay=12)))
+    v = 0.62 + fios * 0.07 + fios2 * 0.07 + (mechas - 0.5) * 0.22 + brilho * 0.08
+    cor = np.stack([v, v * 0.98, v * 0.95], -1)
+    alt = fios * 0.35 + fios2 * 0.3 + mechas * 0.25
+    rug = np.clip(0.55 + fios * 0.04 - brilho * 0.15, 0.05, 1)
+    return salvar('cabelo', cor, normal(alt, 2.2), rug, {'tingir': True})
+
+
+def m_malha():
+    """Malha de camiseta (jersey): colunas de laçadas em V, fios de algodao e bolinhas."""
+    w = h = N
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32) / K
+    P = 8
+    cx = (xs % P) / P - 0.5
+    fase = (ys / P + np.abs(cx) * 1.2) % 1
+    alca = ss(0.0, 0.3, fase) * ss(1.0, 0.65, fase) * ss(0.5, 0.32, np.abs(cx))
+    fio = espectral((h, w), 0.9, 2601, ax=1, ay=30) * 0.5 + espectral((h, w), 0.9, 2602, ax=30, ay=1) * 0.5
+    bol = pontos((h, w), 1800, 2603, 1.0, 2.2)
+    sujo = ss(0.55, 0.95, n01(espectral((h, w), 2.2, 2604)))
+    v = 0.8 + alca * 0.08 + fio * 0.02 + bol * 0.05
+    cor = np.stack([v, v, v * 0.985], -1)
+    cor = mistura(cor, hexrgb('#8f8676'), sujo * 0.12)
+    alt = alca * 0.35 + fio * 0.05 + bol * 0.1
+    rug = np.clip(0.92 - alca * 0.03, 0, 1)
+    return salvar('malha', cor, normal(alt, 2.0), rug, {'tingir': True})
+
 MATERIAIS = {
     'nogueira': m_nogueira, 'carvalho': m_carvalho, 'veludo': m_veludo, 'esmalte': m_esmalte, 'metal': m_metal,
     'papelao': m_papelao, 'linho': m_linho, 'marmore': m_marmore_movel,
@@ -1076,6 +1196,7 @@ MATERIAIS = {
     'xadrez2': lambda: m_xadrez('xadrez2', '#bdb6a5', '#33402f', 1701),
     'tecido': m_tecido, 'tijolo': m_tijolo, 'grama': m_grama, 'terra': m_terra, 'fachada': m_fachada,
     'pele_monstro': m_pele_monstro,
+    'pele_humana': m_pele_humana, 'lona': m_lona, 'jeans': m_jeans, 'couro': m_couro, 'cabelo': m_cabelo, 'malha': m_malha,
 }
 for _p in PAPEIS:
     MATERIAIS[_p] = (lambda n: (lambda: m_papel(n)))(_p)

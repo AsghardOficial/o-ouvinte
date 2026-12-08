@@ -19,6 +19,9 @@ import numpy as np
 from scipy import ndimage
 from skimage.measure import marching_cubes
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from escultura import Escultura  # noqa: E402  (malha adaptativa: blocos, regioes finas e simplificacao)
+
 SAIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'monstro')
 
 # ------------------------------------------------------------------ esqueleto (pose de amarracao)
@@ -206,15 +209,15 @@ class Grupo:
         return d
 
 
-GRUPOS = []
-SUBS_GLOBAIS = []
+E = Escultura('ouvinte')
+GRUPOS = E.grupos
+SUBS_GLOBAIS = E.subs
 OSSOS_DO_GRUPO = {}   # nome do grupo -> ossos que podem pesar
 PROJ = {}             # nome do grupo -> projecao de uv
 
 
 def grupo(nome, ossos, proj, junta=0.025):
-    g = Grupo(nome, junta)
-    GRUPOS.append(g)
+    g = E.grupo(nome, 0, ossos, proj, junta)
     OSSOS_DO_GRUPO[nome] = ossos
     PROJ[nome] = proj
     return g
@@ -401,26 +404,83 @@ def esculpir():
 
 
 esculpir()
+
+
+# ------------------------------------------------------------------ detalhes: veias saltadas, tendoes e rugas
+def ss01(x):
+    t = np.clip(x, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def veias(osso, f, alt, larg=0.08, estica=0.3, sem=0.0, cobre=0.5, mascara=None):
+    """Cordoes saltados onde um ruido 3D cruza o zero; esticado ao longo do osso (as veias correm pelo membro)
+    e aparecendo so em parte da pele (cobre = fracao coberta)."""
+    o = O[osso]
+    esc = np.array([f, f * estica, f])
+
+    def d(P):
+        q = (P - o.T) @ o.R
+        n = ruido3(q * esc + sem, 1.0)
+        r = np.clip(1 - np.abs(n) / larg, 0, 1) ** 2
+        m = ss01(ruido3(q * (f * 0.3) + sem + 17.3, 1.0) * 2.5 + (cobre - 0.5) * 5)
+        v = r * m * alt
+        return v * mascara(q) if mascara is not None else v
+    return d
+
+
+def rugas(osso, centro, eixo, passo, alt, raio, lado=None):
+    """Vincos em faixas (cotovelo, joelho, nos dos dedos, pescoco, barriga). lado: (eixo, sinal) so de um lado."""
+    o = O[osso]
+    c = np.asarray(centro, np.float64)
+
+    def d(P):
+        q = (P - o.T) @ o.R - c
+        t = q[..., eixo]
+        onda = np.sin(t / passo * 2 * math.pi + ruido3(P, 40) * 1.5)
+        v = -np.clip(onda, -1, 0.35) * alt * np.exp(-(norma(q) / raio) ** 2)
+        if lado is not None:
+            v = v * ss01(q[..., lado[0]] * lado[1] / (raio * 0.25) + 0.3)
+        return v
+    return d
+
+
+def detalhes():
+    G = {g.nome: g for g in GRUPOS}
+    for L in 'ED':
+        G['braco' + L].desloc.append(veias('ombro' + L, 26, 0.0016, estica=0.25, sem=1.1 + (L == 'D') * 9))
+        G['antebraco' + L].desloc.append(veias('ante' + L, 30, 0.0019, estica=0.2, sem=2.3 + (L == 'D') * 9, cobre=0.6))
+        G['mao' + L].desloc.append(veias('ante' + L, 46, 0.0012, estica=0.4, sem=3.7 + (L == 'D') * 9, cobre=0.6,
+                                         mascara=lambda q: ss01(q[..., 2] / 0.01 + 0.5)))
+        an = O['ante' + L]
+        for k in range(4):  # tendoes no dorso da mao, do pulso ate cada no
+            x0, x1 = -0.012 + k * 0.008, -0.03 + k * 0.02
+            G['mao' + L].cap(an.mundo((x0, -0.862, 0.012)), an.mundo((x1, -0.952, 0.015)), 0.0034, 0.0029, k=0.008)
+        G['antebraco' + L].desloc.append(rugas('ante' + L, (0, -0.01, -0.03), 1, 0.007, 0.0013, 0.045))   # cotovelo
+        G['coxa' + L].desloc.append(veias('coxa' + L, 22, 0.0013, estica=0.25, sem=4.9 + (L == 'D') * 9, cobre=0.4))
+        G['canela' + L].desloc.append(veias('canela' + L, 26, 0.0015, estica=0.22, sem=6.1 + (L == 'D') * 9, cobre=0.45))
+        G['canela' + L].desloc.append(rugas('canela' + L, (0, 0.0, 0.04), 1, 0.008, 0.0013, 0.05))     # joelho
+        for k in range(4):  # nos dos dedos enrugados
+            G[f'dedo{L}{k}'].desloc.append(rugas(f'f2{L}{k}', (0, 0.0, 0.006), 1, 0.0032, 0.00055, 0.012))
+            G[f'dedo{L}{k}'].desloc.append(rugas(f'f1{L}{k}', (0, 0.0, 0.007), 1, 0.0035, 0.0006, 0.013))
+    G['pescoco'].desloc.append(veias('pescoco', 28, 0.0019, estica=0.3, sem=7.7, cobre=0.55))
+    G['pescoco'].desloc.append(rugas('pescoco', (0, 0.12, 0.05), 1, 0.013, 0.0011, 0.07))
+    G['cabeca'].desloc.append(veias('cabeca', 34, 0.0013, estica=0.9, sem=8.3, cobre=0.4,
+                                    mascara=lambda q: ss01((np.abs(q[..., 0]) - 0.06) / 0.03) * ss01((q[..., 1] + 0.02) / 0.04)))
+    G['tronco'].desloc.append(veias('tronco', 20, 0.0011, estica=0.6, sem=9.1, cobre=0.32))
+    G['tronco'].desloc.append(rugas('tronco', (0, 0.3, 0.07), 1, 0.026, 0.0016, 0.12, lado=(2, 1)))  # barriga murcha
+
+
+detalhes()
 GRUPO_IDX = {g.nome: i for i, g in enumerate(GRUPOS)}
+
+
+# pele irregular (bem leve)
+E.textura.append(lambda P: ruido3(P, 38) * 0.0011 + ruido3(P, 110) * 0.00035)
 
 
 def campo(P, grupos=None, rotulo=False):
     """Distancia ate a pele. Com rotulo=True devolve tambem o grupo mais perto de cada ponto."""
-    gs = grupos or GRUPOS
-    d = None
-    dg = []
-    for g in gs:
-        v = g.dist(P)
-        dg.append(v)
-        d = v if d is None else smin(d, v, g.junta)
-    for f, k in SUBS_GLOBAIS:
-        d = smax(d, -f(P), k)
-    # pele irregular (bem leve)
-    d = d - ruido3(P, 38) * 0.0011 - ruido3(P, 110) * 0.00035
-    if rotulo:
-        lab = np.argmin(np.stack(dg, 0), 0)
-        return d, np.array([GRUPO_IDX[gs[i].nome] for i in range(len(gs))])[lab]
-    return d
+    return E.campo(P, grupos, rotulo)
 
 
 # ------------------------------------------------------------------ volumes (resolucoes diferentes)
@@ -468,87 +528,48 @@ def dentro(P, lo, hi):
     return np.all((P >= lo) & (P <= hi), axis=-1)
 
 
+ARESTA = {'dedo': (0.0012, 0.003), 'mao': (0.0014, 0.0045), 'cabeca': (0.0014, 0.004), 'mandibula': (0.0014, 0.004),
+          'orelha': (0.0018, 0.006), 'pescoco': (0.002, 0.008), 'braco': (0.0024, 0.01), 'antebraco': (0.0022, 0.009),
+          'canela': (0.0022, 0.009), 'coxa': (0.0026, 0.012), 'tronco': (0.0026, 0.012), 'pelve': (0.003, 0.012)}
+NIVEIS = {  # h do corpo, h das partes finas, multiplicador das arestas, limiar de curvatura
+    'baixa': (0.0085, 0.0032, 2.4, 0.36),
+    'alta': (0.0042, 0.0016, 1.0, 0.22),
+    'ultra': (0.003, 0.00115, 0.6, 0.15),
+}
+
+
+def fazer_alvo(k):
+    base = [ARESTA[next(p for p in sorted(ARESTA, key=len, reverse=True) if g.nome.startswith(p))] for g in GRUPOS]
+    lo = np.array([b[0] for b in base]) * k
+    hi = np.array([b[1] for b in base]) * k
+    return lambda V, N, LAB: (lo[LAB], hi[LAB])
+
+
+def finos_monstro(h):
+    out = []
+    lo_c, hi_c = caixa_de(['cabeca', 'mandibula', 'orelhaE', 'orelhaD'], 0.02)
+    out.append(dict(nome='cabeca', h=h * 1.1, T=np.zeros(3), R=np.eye(3), lo=lo_c, hi=hi_c, eixo=1, valor=PESC[1] + 0.17, sentido=1))
+    for L in 'ED':
+        an, cn = O['ante' + L], O['canela' + L]
+        lo, hi = caixa_de(['mao' + L] + [f'dedo{L}{k}' for k in range(4)], 0.025)
+        cantos = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+        q = (cantos - an.T) @ an.R
+        out.append(dict(nome='mao' + L, h=h, T=an.T, R=an.R, lo=q.min(0), hi=q.max(0), eixo=1, valor=-0.83, sentido=-1))
+        out.append(dict(nome='pe' + L, h=h * 1.2, T=cn.T, R=cn.R, lo=(-0.1, -0.78, -0.11), hi=(0.1, -0.56, 0.32), eixo=1, valor=-0.6, sentido=-1))
+    return out
+
+
 def gerar(nivel):
     t0 = time.time()
-    h_corpo, h_fino = (0.0068, 0.0024) if nivel == 'alta' else (0.012, 0.0045)
-    finos = []
-    for L in 'ED':
-        finos.append(('mao' + L, caixa_de(['mao' + L] + [f'dedo{L}{k}' for k in range(4)], 0.03), h_fino))
-    for L in 'ED':
-        cn = O['canela' + L]
-        lo = np.minimum(cn.mundo((-0.09, -0.75, -0.08)), cn.mundo((0.09, -0.58, 0.31)))
-        hi = np.maximum(cn.mundo((-0.09, -0.75, -0.08)), cn.mundo((0.09, -0.58, 0.31)))
-        finos.append(('pe' + L, (lo, hi), h_fino * 1.25))
-    lo_c, hi_c = caixa_de(['cabeca', 'mandibula', 'orelhaE', 'orelhaD'], 0.02)
-    lo_c[1] = PESC[1] + 0.17
-    finos.append(('cabeca', (lo_c, hi_c), h_fino * 1.1))
-    lo_b = np.min([g.lo for g in GRUPOS], 0) - 0.03
-    hi_b = np.max([g.hi for g in GRUPOS], 0) + 0.03
-    margem = h_corpo * 1.8
-    pedacos = []
-    # corpo (resolucao grossa), sem o que fica dentro das caixas finas
-    v, f = extrair(lo_b, hi_b, h_corpo, GRUPOS)
-    cen = v[f].mean(1)
-    fora = np.ones(len(f), bool)
-    for _, (lo, hi), _h in finos:
-        fora &= ~dentro(cen, lo + 2 * margem, hi - 2 * margem)
-    pedacos.append(('corpo', v, f[fora], True))
-    print(f'  corpo: {len(v)} vertices, {fora.sum()} triangulos ({time.time() - t0:.0f}s)', flush=True)
-    for nome, (lo, hi), h in finos:
-        v, f = extrair(lo, hi, h, grupos_perto(lo, hi))
-        cen = v[f].mean(1)
-        manter = dentro(cen, lo + margem, hi - margem)
-        pedacos.append((nome, v, f[manter], False))
-        print(f'  {nome}: {manter.sum()} triangulos ({time.time() - t0:.0f}s)', flush=True)
-    # junta tudo, tirando vertices sem triangulo
-    V, F, GROSSO = [], [], []
-    base = 0
-    for nome, v, f, grosso in pedacos:
-        usados = np.unique(f)
-        mapa = -np.ones(len(v), np.int64)
-        mapa[usados] = np.arange(len(usados))
-        V.append(v[usados])
-        F.append(mapa[f] + base)
-        GROSSO.append(np.full(len(usados), grosso))
-        base += len(usados)
-    V = np.concatenate(V)
-    F = np.concatenate(F)
-    GROSSO = np.concatenate(GROSSO)
-    # normais pelo gradiente do campo (sombreamento liso)
-    e = 0.0006
-
-    def grad(P):
-        out = np.zeros_like(P)
-        for i in range(3):
-            d = np.zeros(3)
-            d[i] = e
-            out[:, i] = campo_lotes(P + d) - campo_lotes(P - d)
-        return out / (norma(out)[:, None] + 1e-12)
-
-    def campo_lotes(P, rot=False):
-        res, labs = [], []
-        for i in range(0, len(P), 200000):
-            if rot:
-                a, b = campo(P[i:i + 200000], rotulo=True)
-                res.append(a)
-                labs.append(b)
-            else:
-                res.append(campo(P[i:i + 200000]))
-        return (np.concatenate(res), np.concatenate(labs)) if rot else np.concatenate(res)
-
-    N = grad(V)
-    # na faixa de sobreposicao, o corpo grosso afunda um pouco (a malha fina fica por cima)
-    for _, (lo, hi), _h in finos:
-        d_borda = np.min(np.stack([V - (lo + margem), (hi - margem) - V], 0), axis=(0, 2))
-        afunda = np.clip(d_borda / margem, 0, 1) * GROSSO
-        V -= N * (afunda * 0.0015)[:, None]
-    _, LAB = campo_lotes(V, rot=True)
+    hb, hf, k, lim = NIVEIS[nivel]
+    E.alvo = fazer_alvo(k)
+    E.limiar = lim
+    V, F = E.malha(hb, finos_monstro(hf), log='monstro/')
+    N = E.normais(V)
+    _, LAB = E.lotes(V, rotulo=True)
     print(f'  normais e rotulos ({time.time() - t0:.0f}s)', flush=True)
     # oclusao de ambiente pelo campo (vincos, axilas, boca e costelas ficam escuros)
-    ao = np.zeros(len(V))
-    for i, dd in enumerate((0.006, 0.014, 0.026, 0.045, 0.075)):
-        ao += (dd - campo_lotes(V + N * dd)) / dd * (0.5 ** i)
-    AO = np.clip(1 - ao * 0.55, 0.18, 1)
+    AO = E.oclusao(V, N, passos=(0.006, 0.014, 0.026, 0.045, 0.075), forca=0.55)
     print(f'  oclusao ({time.time() - t0:.0f}s)', flush=True)
     # pesos dos ossos: distancia ate o segmento de cada osso permitido no grupo
     seg = segmentos()
@@ -747,6 +768,6 @@ def escrever(nivel, V, N, UV, COR, SKI, SKW, F, extras):
 
 
 if __name__ == '__main__':
-    for nivel in (sys.argv[1:] or ['alta', 'baixa']):
+    for nivel in (sys.argv[1:] or ['ultra', 'alta', 'baixa']):
         print('nivel', nivel, flush=True)
         gerar(nivel)

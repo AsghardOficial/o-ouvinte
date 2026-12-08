@@ -10,6 +10,16 @@
   "repete": "4x4",
   "aspecto": 1.0
  },
+ "cabelo": {
+  "media": [
+   0.3427,
+   0.32781,
+   0.30617
+  ],
+  "rug": 0.5377,
+  "tingir": true,
+  "aspecto": 1.0
+ },
  "carvalho": {
   "media": [
    0.39019,
@@ -27,6 +37,16 @@
    0.07914
   ],
   "rug": 0.8343,
+  "aspecto": 1.0
+ },
+ "couro": {
+  "media": [
+   0.45137,
+   0.45137,
+   0.45137
+  ],
+  "rug": 0.5198,
+  "tingir": true,
   "aspecto": 1.0
  },
  "esmalte": {
@@ -67,6 +87,16 @@
   "rug": 0.6347,
   "aspecto": 1.0
  },
+ "jeans": {
+  "media": [
+   0.44524,
+   0.44524,
+   0.44524
+  ],
+  "rug": 0.8902,
+  "tingir": true,
+  "aspecto": 1.0
+ },
  "lambri": {
   "media": [
    0.14168,
@@ -87,6 +117,16 @@
   "tingir": true,
   "aspecto": 1.0
  },
+ "lona": {
+  "media": [
+   0.57229,
+   0.57093,
+   0.56879
+  ],
+  "rug": 0.8678,
+  "tingir": true,
+  "aspecto": 1.0
+ },
  "madeira": {
   "media": [
    0.20047,
@@ -94,6 +134,16 @@
    0.04789
   ],
   "rug": 0.5777,
+  "tingir": true,
+  "aspecto": 1.0
+ },
+ "malha": {
+  "media": [
+   0.67292,
+   0.67176,
+   0.64762
+  ],
+  "rug": 0.9038,
   "tingir": true,
   "aspecto": 1.0
  },
@@ -227,13 +277,23 @@
   "tingir": true,
   "aspecto": 1.0
  },
+ "pele_humana": {
+  "media": [
+   0.71666,
+   0.66713,
+   0.63545
+  ],
+  "rug": 0.5807,
+  "tingir": true,
+  "aspecto": 1.0
+ },
  "pele_monstro": {
   "media": [
-   0.28981,
-   0.24171,
-   0.20097
+   0.2957,
+   0.24781,
+   0.20538
   ],
-  "rug": 0.4886,
+  "rug": 0.4956,
   "triplanar": true,
   "aspecto": 1.0
  },
@@ -249,11 +309,11 @@
  },
  "tabuas": {
   "media": [
-   0.1155,
-   0.06092,
-   0.02991
+   0.1183,
+   0.06244,
+   0.03068
   ],
-  "rug": 0.5117,
+  "rug": 0.5404,
   "repete": "8 tabuas",
   "aspecto": 1.0
  },
