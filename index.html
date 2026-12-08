@@ -108,6 +108,7 @@ input[type=checkbox]{accent-color:var(--sangue);width:20px;height:20px;flex:none
 #config .marca input[type=checkbox]:checked{background:var(--sangue);border-color:var(--sangue)}
 #config .marca input[type=checkbox]:checked::after{transform:translateX(20px);background:#f3ece0}
 .presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.presets.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
 .preset{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:68px;padding:8px 4px;border-radius:9px;font-size:15px}
 .preset i{font-style:normal;font-size:22px}
 .preset.ativa{background:var(--osso);color:#000;border-color:var(--osso)}
@@ -143,7 +144,7 @@ ul.lista{list-style:none;padding:0;margin:14px 0;border-top:1px solid var(--fio)
 .moedas{color:#e3c35a}
 .moeda{display:inline-block;width:15px;height:15px;border-radius:50%;flex:none;vertical-align:-2px;background:radial-gradient(circle at 35% 30%,#fff1b8,#e0b43a 45%,#8a650e);box-shadow:inset 0 0 0 1.5px rgba(110,80,10,.7),0 0 6px rgba(227,195,90,.35)}
 .rotulo{display:block;color:#9b958a;font-size:14px;margin:8px 0 6px}
-.niveis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.nivel.ativa{background:var(--osso);color:#000;border-color:var(--osso)}
+.niveis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media (max-width:520px){.niveis{grid-template-columns:repeat(2,minmax(0,1fr))}}.nivel.ativa{background:var(--osso);color:#000;border-color:var(--osso)}
 /* loja: provador 3D a esquerda, guarda-roupa a direita */
 #loja{padding:0;background:none;align-items:stretch;justify-content:stretch;overflow:hidden}
 .loja{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1fr) min(470px,48vw)}
@@ -372,12 +373,18 @@ kbd{display:inline-grid;place-items:center;min-width:36px;height:30px;padding:0 
 #filmeCarga{position:absolute;left:0;right:0;bottom:16%;text-align:center;color:#9b958a;font-family:"Special Elite",monospace}
 body.noFilme #amigosCanto{display:none}
 #bilheteImg canvas{width:100%;height:auto;display:block;margin:4px 0 14px;box-shadow:0 6px 18px rgba(0,0,0,.45);transform:rotate(.8deg)}
+#bilheteImg{position:relative}
+#bilheteImg.comFita::after{content:'● tocando a fita';position:absolute;right:10px;top:10px;font:600 12px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ff6a50;background:rgba(10,8,6,.78);padding:6px 9px;border-radius:4px;animation:fitaPisca 1.4s ease-in-out infinite}
+#bilheteImg canvas.tocando{animation:fitaGira 3.2s ease-in-out infinite}
+@keyframes fitaPisca{50%{opacity:.35}}
+@keyframes fitaGira{0%,100%{transform:rotate(.8deg)}50%{transform:rotate(-.4deg) translateY(1px)}}
 #capColecao{margin-top:14px;border-top:1px solid #2e2925;padding-top:10px}#capColecao .linha{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#capColecao .linha button{font-size:15px;padding:6px 10px}
 .cnBarra{position:absolute;left:0;right:0;height:12vh;background:#000;animation:cnEntra .9s ease-out both}
 .cnBarra.cima{top:0}.cnBarra.baixo{bottom:0}
 @keyframes cnEntra{from{height:0}}
 #cinemaTexto{position:absolute;left:50%;bottom:3.2vh;transform:translateX(-50%);width:min(86vw,860px);margin:0;text-align:center;font-family:"Special Elite","Courier New",monospace;font-size:clamp(17px,2.3vw,24px);line-height:1.35;color:#e8e2d4;text-shadow:0 2px 6px #000;opacity:0}
 #cinemaTexto.mostra{animation:cnTexto 1.2s ease-out forwards}
+#cinemaTexto .pl{opacity:.26;transition:opacity .28s ease-out}#cinemaTexto .pl.dita{opacity:1}
 @keyframes cnTexto{from{opacity:0;letter-spacing:2px;filter:blur(3px)}to{opacity:1;letter-spacing:0;filter:none}}
 #cinemaTitulo{position:absolute;left:0;right:0;top:40%;margin:0;text-align:center;font-size:clamp(46px,9vw,110px);letter-spacing:12px;color:#f2ece0;text-shadow:3px 0 var(--sangue),-2px 0 #111,0 0 40px rgba(179,18,27,.5);opacity:0;animation:none}
 #cinemaTitulo.mostra{animation:cnTitulo 2.4s ease-out forwards}
@@ -1584,6 +1591,9 @@ J.ESCALA = 1.5;
 // celular/tablet: tela de toque sem mouse
 J.mobile = (() => { try { return matchMedia('(hover: none) and (pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); } catch (e) { return false; } })();
 
+// Ultra e Maximo ligam os mesmos efeitos; o Maximo ainda usa texturas 4K, sombras 4096, monstro ultra e supersampling
+J.ehUltra = () => !!J.cfg && (J.cfg.d.qualidade === 'ultra' || J.cfg.d.qualidade === 'maximo');
+J.ehMaximo = () => !!J.cfg && J.cfg.d.qualidade === 'maximo';
 J.cfg = (() => {
   const CHAVE = 'o-ouvinte-v2';
   const PADRAO = {
@@ -1596,7 +1606,7 @@ J.cfg = (() => {
     // acessibilidade
     legendas: true, legendaGrande: false, brilho: 1, sustoSuave: false, granulado: true, tremor: true, altoContraste: false,
     // graficos e som (baixa | alta | ultra) e controles de toque (auto | sim | nao)
-    qualidade: J.mobile ? 'baixa' : 'alta', volume: J.mobile ? 0.55 : 0.9, volEfeitos: 1, volAmbiente: 1, volMusica: 1, toque: 'auto', sensToque: 1, autoDesempenho: true, mostrarFps: false, semHD: false,
+    qualidade: J.mobile ? 'baixa' : 'alta', volume: J.mobile ? 0.55 : 0.9, volEfeitos: 1, volAmbiente: 1, volMusica: 1, narrador: 'alex', volNarrador: 1, toque: 'auto', sensToque: 1, autoDesempenho: true, mostrarFps: false, semHD: false,
     // perfil
     moedas: 0, itens: ['pele0', 'pele1', 'pele2', 'pele3', 'roupa0', 'chapeu0', 'lant0', 'extra0', 'extra1', 'mon0', 'skin0'],
     boneco: { pele: 'pele0', roupa: 'roupa0', chapeu: 'chapeu0', lanterna: 'lant0', extra: 'extra0', monstro: 'mon0', skin: 'skin0' },
@@ -1655,7 +1665,7 @@ J.entrada = (() => {
 // audio.js — microfone (com calibracao), sons procedurais da casa e voz posicional
 window.J = window.J || {};
 J.audio = (() => {
-  let ctx = null, master, sfx, voz, amb, mus, ruido = null; // canais: geral > efeitos / vozes / clima / musica
+  let ctx = null, master, sfx, voz, amb, mus, narr, ruido = null; // canais: geral > efeitos / vozes / clima / musica / narrador
   let micStream = null, analisador = null, micBuf = null, micSrc = null;
   let nivel = 0, dbAgora = -100, proxBatida = 0;
 
@@ -1675,6 +1685,7 @@ J.audio = (() => {
       const rev = ctx.createConvolver(), molhado = ctx.createGain(); rev.buffer = ir; molhado.gain.value = 0.3; sfx.connect(rev).connect(molhado).connect(master);
     } catch (e) {}
     voz = ctx.createGain(); voz.gain.value = J.cfg.d.volVoz; voz.connect(master);
+    narr = ctx.createGain(); narr.gain.value = J.cfg.d.volNarrador === undefined ? 1 : J.cfg.d.volNarrador; narr.connect(master); // narrador e fitas (voz gravada)
     const len = ctx.sampleRate * 2;
     ruido = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = ruido.getChannelData(0); let u = 0;
@@ -1752,6 +1763,36 @@ J.audio = (() => {
     if (!nome || !ctx || !amostra[nome]) return false;
     trilhaAtual = tocar(nome, mus, vol || 0.55); return true;
   }
+  // ---------- narrador e fitas cassete (voz neural gravada em assets/voz, baixada sob demanda) ----------
+  // falar('p01') toca a fala na voz escolhida (alex = masculina, dora = feminina); a musica e o clima abaixam enquanto ele fala
+  const falando = new Set();
+  const vozEscolhida = () => { const v = J.cfg.d.narrador; return v === 'off' ? null : v === 'dora' ? 'dora' : 'alex'; };
+  function caminhoFala(id) { if (/^f\d$/.test(id)) return 'fitas/' + id; if (id === 'e07c') return 'extra/' + id; const v = vozEscolhida(); return v ? v + '/' + id : null; }
+  function durFala(id) { // duracao em segundos (0 se nao tem fala gravada ou o narrador esta desligado)
+    const inf = J.hd && J.hd.infoVoz, c = caminhoFala(id); if (!inf || !c || !J.hd.vozDisponivel) return 0;
+    if (c.startsWith('fitas/')) return (inf.fitas || {})[id] || 0;
+    const f = (inf.falas || {})[id] || {}; return f[c.split('/')[0]] || 0;
+  }
+  function abaixar() {
+    if (!ctx) return; const t = agora(), on = falando.size > 0, d = J.cfg.d;
+    mus.gain.setTargetAtTime(d.volMusica * (on ? 0.42 : 1), t, on ? 0.12 : 0.6);
+    amb.gain.setTargetAtTime(d.volAmbiente * (on ? 0.6 : 1), t, on ? 0.12 : 0.8);
+  }
+  function prepararFalas(ids) { iniciar(); return Promise.all(ids.map(id => { const c = caminhoFala(id); return c && J.hd && J.hd.voz ? J.hd.voz(ctx, c) : null; })); }
+  function falar(id, o) {
+    o = o || {}; const c = caminhoFala(id); if (!c || !J.hd || !J.hd.voz || !durFala(id)) return null;
+    iniciar();
+    const h = { id, parado: false, fonte: null, ganho: null, parar(seg) { this.parado = true; falando.delete(this); abaixar(); if (this.fonte) { const t = agora(); this.ganho.gain.setTargetAtTime(0.0001, t, (seg || 0.25) / 3); try { this.fonte.stop(t + (seg || 0.25) + 0.1); } catch (e) {} } } };
+    J.hd.voz(ctx, c).then(b => {
+      if (!b || h.parado) return;
+      const f = ctx.createBufferSource(), g = ctx.createGain(); f.buffer = b; g.gain.value = o.volume || 1; f.connect(g).connect(narr);
+      h.fonte = f; h.ganho = g; falando.add(h); abaixar();
+      f.onended = () => { falando.delete(h); abaixar(); if (o.aoFim && !h.parado) o.aoFim(); };
+      f.start(agora() + (o.atraso || 0));
+    });
+    return h;
+  }
+  function calarNarrador() { [...falando].forEach(h => h.parar(0.3)); }
   // musica da perseguicao: sobe rapido quando ele caca, desce devagar quando perde voce
   let caca = null, cacaV = 0;
   function perseguicao(alvo, dt) {
@@ -2095,7 +2136,8 @@ J.audio = (() => {
     prepararAmostras, trilha, perseguicao, get gravados() { return amostrasProntas; }, get tempoTrilha() { return trilhaAtual ? agora() - trilhaAtual.t0 : 0; },
     passo(f, pos) { som('passo', pos, f); }, clique() { som('clique'); },
     get micAtivo() { return !!analisador; }, get stream() { return micStream; }, get nivel() { return nivel; }, get db() { return dbAgora; },
-    set volume(v) { if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.03); }, set volumeVoz(v) { if (voz) voz.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
+    set volume(v) { if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.03); }, set volumeVoz(v) { if (voz) voz.gain.setTargetAtTime(v, ctx.currentTime, 0.03); }, set volumeNarrador(v) { if (narr) narr.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
+    falar, durFala, prepararFalas, calarNarrador, get narrando() { return falando.size > 0; },
     set volumeEfeitos(v) { if (sfx) sfx.gain.setTargetAtTime(v, ctx.currentTime, 0.03); }, set volumeAmbiente(v) { if (amb) amb.gain.setTargetAtTime(v, ctx.currentTime, 0.03); }, set volumeMusica(v) { if (mus) mus.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
     get ctx() { return ctx; }
   };
@@ -2620,6 +2662,8 @@ J.criarBoneco = function (b, opts) {
   b = Object.assign({}, J.cfg.d.boneco, b || {});
   const pele = J.peca('pele', b.pele), roupa = J.peca('roupa', b.roupa), chapeu = J.peca('chapeu', b.chapeu), lant = J.peca('lanterna', b.lanterna), extra = J.peca('extra', b.extra);
   const tec = J.texTecido();
+  // corpo esculpido realista (pacote HD): as pecas simples abaixo viram so os "ossos" e os detalhes da roupa ficam por cima
+  const usaHD = !!(J.hd && J.hd.personagemPronto) && !(opts && opts.simples);
   const M = (cor, o) => new THREE.MeshStandardMaterial(Object.assign({ color: cor, roughness: 0.75 }, o || {}));
   // texturas realistas: pele com poros, tecido com trama, calca de sarja, couro nas botas e fios no cabelo
   const TX = J.texturas;
@@ -2630,6 +2674,7 @@ J.criarBoneco = function (b, opts) {
   const mCabelo = TX.material(TX.cabelo(pele.cabelo), { roughness: 0.65, relevo: 0.8 }), mCinto = TX.material(TX.couro('#2a1c14'), { roughness: 0.45 });
   const g = new THREE.Group(), corpo = new THREE.Group(); g.add(corpo);
   const add = (pai, geo, m, x, y, z, rx, ry, rz) => { const me = new THREE.Mesh(geo, m); me.position.set(x || 0, y || 0, z || 0); me.rotation.set(rx || 0, ry || 0, rz || 0); me.castShadow = true; me.receiveShadow = true; pai.add(me); return me; };
+  const manter = new Set(), addK = (...a) => { const me = add(...a); manter.add(me); return me; };
   const torno = (pts, seg) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg || 24);
   const segmento = (pai, r1, r2, len, m) => { add(pai, new THREE.CylinderGeometry(r1, r2, len, 16), m, 0, -len / 2, 0); const j = new THREE.Group(); j.position.y = -len; pai.add(j); return j; };
 
@@ -2645,7 +2690,7 @@ J.criarBoneco = function (b, opts) {
     const pe = add(tornoz, new THREE.SphereGeometry(0.08, 16, 12), mBota, 0, -0.06, 0.06); pe.scale.set(1.05, 0.72, 1.75);
     add(tornoz, new THREE.BoxGeometry(0.15, 0.03, 0.29), mSola, 0, -0.105, 0.05);
     for (let k = 0; k < 3; k++) add(tornoz, new THREE.BoxGeometry(0.06, 0.006, 0.008), mSola, 0, -0.02 + k * 0.022, 0.085 + k * -0.012, -0.5);
-    return { quadril, joelho };
+    return { quadril, joelho, tornoz };
   });
 
   // ----- tronco: jaqueta torneada (peito, cintura), ziper, gola, bolsos, cinto -----
@@ -2657,14 +2702,14 @@ J.criarBoneco = function (b, opts) {
     const lap = M(new THREE.Color(roupa.cor).multiplyScalar(0.8).getHex(), roupa.brilho ? { roughness: 0.4 } : { map: tec, roughness: 0.85 });
     [-1, 1].forEach(s => add(tronco, new THREE.BoxGeometry(0.06, 0.2, 0.012), lap, s * 0.05, 0.38, 0.138, -0.12, 0, s * 0.42));
   }
-  if (roupa.id === 'roupa2') { add(tronco, new THREE.BoxGeometry(0.2, 0.1, 0.02), mRoupa, 0, 0.1, 0.135, -0.05); [-1, 1].forEach(s => add(tronco, new THREE.CylinderGeometry(0.004, 0.004, 0.13, 6), M(0xe8e4da), s * 0.03, 0.4, 0.15)); }
+  if (roupa.id === 'roupa2') { addK(tronco, new THREE.BoxGeometry(0.2, 0.1, 0.02), mRoupa, 0, 0.1, 0.135, -0.05); [-1, 1].forEach(s => addK(tronco, new THREE.CylinderGeometry(0.004, 0.004, 0.13, 6), M(0xe8e4da), s * 0.03, 0.4, 0.15)); }
   add(tronco, torno([[0.155, -0.12], [0.17, -0.06], [0.172, 0.0]]), mCalca).scale.z = 0.76;
   add(tronco, new THREE.TorusGeometry(0.17, 0.016, 8, 28), mCinto, 0, -0.02, 0, Math.PI / 2).scale.set(1, 0.76, 1);
   add(tronco, new THREE.BoxGeometry(0.05, 0.035, 0.02), mMetal, 0, -0.02, 0.13);
-  if (roupa.faixa) add(tronco, new THREE.TorusGeometry(0.178, 0.045, 8, 28), M(roupa.faixa, { roughness: 0.5 }), 0, 0.1, 0, Math.PI / 2).scale.set(1, 0.76, 1);
+  if (roupa.faixa) addK(tronco, new THREE.TorusGeometry(0.178, 0.045, 8, 28), M(roupa.faixa, { roughness: 0.5 }), 0, 0.1, 0, Math.PI / 2).scale.set(1, 0.76, 1);
   else add(tronco, new THREE.BoxGeometry(0.008, 0.42, 0.012), mMetal, 0, 0.24, 0.142, -0.05);
-  if (roupa.gravata) { add(tronco, new THREE.BoxGeometry(0.07, 0.2, 0.01), M(0xf0ece4), 0, 0.37, 0.137, -0.12); add(tronco, new THREE.BoxGeometry(0.035, 0.18, 0.012), M(roupa.gravata), 0, 0.35, 0.145, -0.12); }
-  if (roupa.gola) { add(tronco, new THREE.BoxGeometry(0.3, 0.16, 0.01), M(roupa.gola), 0, 0.46, -0.13, 0.35); add(tronco, new THREE.ConeGeometry(0.035, 0.08, 4), M(0xc0202a), 0, 0.42, 0.14, Math.PI); }
+  if (roupa.gravata) { addK(tronco, new THREE.BoxGeometry(0.07, 0.2, 0.01), M(0xf0ece4), 0, 0.37, 0.137, -0.12); addK(tronco, new THREE.BoxGeometry(0.035, 0.18, 0.012), M(roupa.gravata), 0, 0.35, 0.145, -0.12); }
+  if (roupa.gola) { addK(tronco, new THREE.BoxGeometry(0.3, 0.16, 0.01), M(roupa.gola), 0, 0.46, -0.13, 0.35); addK(tronco, new THREE.ConeGeometry(0.035, 0.08, 4), M(0xc0202a), 0, 0.42, 0.14, Math.PI); }
   [-1, 1].forEach(s => { add(tronco, new THREE.BoxGeometry(0.09, 0.07, 0.012), mRoupa, s * 0.09, 0.09, 0.132, 0, s * 0.35); add(tronco, new THREE.BoxGeometry(0.09, 0.012, 0.016), mRoupa, s * 0.09, 0.125, 0.135, 0, s * 0.35); });
   add(tronco, new THREE.TorusGeometry(0.078, 0.026, 10, 24), mRoupa, 0, 0.5, 0.0, Math.PI / 2 - 0.15);
   if (chapeu.tipo !== 'capuz') { const capuzC = add(tronco, new THREE.SphereGeometry(0.12, 16, 10, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), mRoupa, 0, 0.5, -0.1, -0.5); capuzC.scale.set(1, 0.7, 0.8); }
@@ -2701,7 +2746,7 @@ J.criarBoneco = function (b, opts) {
   const queixo = add(cab, new THREE.SphereGeometry(0.1, 20, 14), mPele, 0, -0.07, 0.035); queixo.scale.set(0.9, 0.8, 0.9);
   [-1, 1].forEach(s => { const o = add(cab, new THREE.SphereGeometry(0.032, 12, 10), mPeleEsc, s * 0.134, -0.005, -0.005); o.scale.set(0.45, 1, 0.75); });
   // olhos de verdade: globo com veinhas, iris com fibras, cornea brilhante, palpebras que piscam e cilios
-  const olhos = [-1, 1].map(s => J.anat.olho(cab, s * 0.05, 0.012, 0.106, { raio: 0.0255, iris: pele.olho, pele: mPele, cilios: pele.cabelo, abertura: 0.38, ry: s * 0.14 }));
+  let olhos = [-1, 1].map(s => J.anat.olho(cab, s * 0.05, 0.012, 0.106, { raio: 0.0255, iris: pele.olho, pele: mPele, cilios: pele.cabelo, abertura: 0.38, ry: s * 0.14 }));
   const piscar = J.anat.piscador();
   [-1, 1].forEach(s => { // sobrancelhas de fios
     const pts = []; for (let i = 0; i <= 5; i++) { const x = s * (0.022 + i * 0.011); pts.push(new THREE.Vector3(x, 0.056 + Math.sin(i / 5 * Math.PI) * 0.007 - i * 0.0015, 0.134 - Math.pow(x, 2) * 2.2)); }
@@ -2727,17 +2772,26 @@ J.criarBoneco = function (b, opts) {
   }
 
   // ----- chapeus -----
+  // tudo que foi feito ate aqui (menos a lanterna e os detalhes da roupa) e o corpo simples
+  const simples = []; g.traverse(o => { if (o.isMesh && !manter.has(o)) simples.push(o); });
+  const naLanterna = new Set(); lg.traverse(o => naLanterna.add(o));
+  const cabC = usaHD ? new THREE.Group() : cab;
+  if (usaHD) { // a cabeca esculpida e de tamanho real: chapeus por cima do cabelo, mascaras no rosto (olhos alinhados)
+    if (['javali', 'pintor', 'hoquei'].includes(chapeu.tipo)) { cabC.position.set(0, -0.008, -0.004); cabC.scale.set(0.62, 0.8, 0.78); }
+    else { cabC.position.set(0, 0.034, -0.004); cabC.scale.set(0.6, 0.7, 0.72); }
+    cab.add(cabC);
+  }
   const c = chapeu, mc = M(c.cor || roupa.cor, { roughness: 0.7 });
-  if (c.tipo === 'bone') { add(cab, new THREE.SphereGeometry(0.158, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), mc, 0, 0.025, -0.005).scale.set(1, 0.9, 1.05); add(cab, new THREE.CylinderGeometry(0.1, 0.1, 0.012, 20, 1, false, -Math.PI / 2, Math.PI), mc, 0, 0.03, 0.12).scale.set(1, 1, 0.9); add(cab, new THREE.SphereGeometry(0.012, 8, 6), mc, 0, 0.165, 0); }
-  else if (c.tipo === 'gorro') { add(cab, new THREE.SphereGeometry(0.16, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), mc, 0, 0.015, -0.005); add(cab, new THREE.TorusGeometry(0.148, 0.022, 8, 28), mc, 0, 0.035, 0, Math.PI / 2 - 0.08); add(cab, new THREE.SphereGeometry(0.04, 12, 10), M(0xf0ece4, { roughness: 1 }), 0, 0.18, -0.01); }
-  else if (c.tipo === 'capuz') { const cp = add(cab, new THREE.SphereGeometry(0.175, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.64), mRoupa, 0, 0.0, -0.025, 0.42); cp.scale.set(1, 1.05, 1.1); add(cab, new THREE.TorusGeometry(0.15, 0.02, 8, 24, Math.PI * 1.2), mRoupa, 0, 0.0, 0.07, -0.25, 0, Math.PI * -0.1); }
-  else if (c.tipo === 'fedora') { add(cab, new THREE.CylinderGeometry(0.25, 0.25, 0.012, 32), mc, 0, 0.1, 0); add(cab, new THREE.CylinderGeometry(0.115, 0.14, 0.11, 24), mc, 0, 0.16, 0); add(cab, new THREE.CylinderGeometry(0.142, 0.142, 0.025, 24), M(0x111111), 0, 0.118, 0); }
-  else if (c.tipo === 'palha') { add(cab, new THREE.CylinderGeometry(0.3, 0.31, 0.014, 36), mc, 0, 0.095, 0); add(cab, new THREE.CylinderGeometry(0.12, 0.14, 0.09, 24), mc, 0, 0.145, 0); add(cab, new THREE.CylinderGeometry(0.142, 0.142, 0.03, 24), M(0xb3121b), 0, 0.115, 0); }
-  else if (c.tipo === 'bandana') { add(cab, new THREE.TorusGeometry(0.147, 0.019, 8, 30), mc, 0, 0.055, 0, Math.PI / 2 - 0.12); if (!c.semPlaca) add(cab, new THREE.BoxGeometry(0.11, 0.045, 0.012), M(0xc8ccd2, { metalness: 0.9, roughness: 0.25 }), 0, 0.072, 0.142, -0.12); [-1, 1].forEach(s => add(cab, new THREE.BoxGeometry(0.03, 0.15, 0.008), mc, s * 0.03, -0.02, -0.15, 0.2, 0, s * 0.25)); }
-  else if (c.tipo === 'gato') { [-1, 1].forEach(s => { add(cab, new THREE.ConeGeometry(0.05, 0.1, 4), mc, s * 0.085, 0.155, -0.01, 0, Math.PI / 4, -s * 0.3); add(cab, new THREE.ConeGeometry(0.028, 0.06, 4), M(0xf0a0b0), s * 0.085, 0.148, 0.004, 0, Math.PI / 4, -s * 0.3); }); }
-  else if (c.tipo === 'raposa') { const mk = new THREE.Group(); mk.position.set(0.12, 0.06, 0.06); mk.rotation.set(0, 1.0, 0.25); cab.add(mk); add(mk, new THREE.SphereGeometry(0.085, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), mc, 0, 0, 0, Math.PI / 2); add(mk, new THREE.ConeGeometry(0.03, 0.08, 4), mc, 0, -0.01, 0.09, Math.PI / 2); [-1, 1].forEach(s => { add(mk, new THREE.ConeGeometry(0.025, 0.065, 4), mc, s * 0.05, 0.085, 0, 0, 0, -s * 0.3); add(mk, new THREE.BoxGeometry(0.035, 0.008, 0.006), M(0xc0202a), s * 0.03, 0.02, 0.083); }); }
-  else if (c.tipo === 'espetado') { for (let i = 0; i < 11; i++) { const a = (i / 11) * Math.PI * 2, sp = add(cab, new THREE.ConeGeometry(0.035, 0.16, 6), mCab, Math.cos(a) * 0.1, 0.12, Math.sin(a) * 0.08 - 0.04); sp.rotation.set(Math.sin(a) * -0.8 - 0.35, 0, Math.cos(a) * -0.8); } }
-  else if (c.tipo === 'coroa') { const m2 = M(c.cor, { metalness: 0.9, roughness: 0.22, emissive: 0x2a1a00 }); add(cab, new THREE.CylinderGeometry(0.11, 0.115, 0.05, 24, 1, true), m2, 0, 0.15, 0).material.side = THREE.DoubleSide; for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; add(cab, new THREE.ConeGeometry(0.02, 0.055, 4), m2, Math.cos(a) * 0.11, 0.2, Math.sin(a) * 0.11); add(cab, new THREE.SphereGeometry(0.009, 8, 6), M(i % 2 ? 0xc01020 : 0x1a6ad0, { metalness: 0.3, roughness: 0.1 }), Math.cos(a) * 0.115, 0.15, Math.sin(a) * 0.115); } }
+  if (c.tipo === 'bone') { add(cabC, new THREE.SphereGeometry(0.158, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), mc, 0, 0.025, -0.005).scale.set(1, 0.9, 1.05); add(cabC, new THREE.CylinderGeometry(0.1, 0.1, 0.012, 20, 1, false, -Math.PI / 2, Math.PI), mc, 0, 0.03, 0.12).scale.set(1, 1, 0.9); add(cabC, new THREE.SphereGeometry(0.012, 8, 6), mc, 0, 0.165, 0); }
+  else if (c.tipo === 'gorro') { add(cabC, new THREE.SphereGeometry(0.16, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), mc, 0, 0.015, -0.005); add(cabC, new THREE.TorusGeometry(0.148, 0.022, 8, 28), mc, 0, 0.035, 0, Math.PI / 2 - 0.08); add(cabC, new THREE.SphereGeometry(0.04, 12, 10), M(0xf0ece4, { roughness: 1 }), 0, 0.18, -0.01); }
+  else if (c.tipo === 'capuz') { const cp = add(cabC, new THREE.SphereGeometry(0.175, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.64), mRoupa, 0, 0.0, -0.025, usaHD ? -0.95 : 0.42); cp.scale.set(1, 1.05, 1.1); add(cabC, new THREE.TorusGeometry(0.15, 0.02, 8, 24, Math.PI * 1.2), mRoupa, 0, 0.0, 0.07, -0.25, 0, Math.PI * -0.1); }
+  else if (c.tipo === 'fedora') { add(cabC, new THREE.CylinderGeometry(0.25, 0.25, 0.012, 32), mc, 0, 0.1, 0); add(cabC, new THREE.CylinderGeometry(0.115, 0.14, 0.11, 24), mc, 0, 0.16, 0); add(cabC, new THREE.CylinderGeometry(0.142, 0.142, 0.025, 24), M(0x111111), 0, 0.118, 0); }
+  else if (c.tipo === 'palha') { add(cabC, new THREE.CylinderGeometry(0.3, 0.31, 0.014, 36), mc, 0, 0.095, 0); add(cabC, new THREE.CylinderGeometry(0.12, 0.14, 0.09, 24), mc, 0, 0.145, 0); add(cabC, new THREE.CylinderGeometry(0.142, 0.142, 0.03, 24), M(0xb3121b), 0, 0.115, 0); }
+  else if (c.tipo === 'bandana') { add(cabC, new THREE.TorusGeometry(0.147, 0.019, 8, 30), mc, 0, 0.055, 0, Math.PI / 2 - 0.12); if (!c.semPlaca) add(cabC, new THREE.BoxGeometry(0.11, 0.045, 0.012), M(0xc8ccd2, { metalness: 0.9, roughness: 0.25 }), 0, 0.072, 0.142, -0.12); [-1, 1].forEach(s => add(cabC, new THREE.BoxGeometry(0.03, 0.15, 0.008), mc, s * 0.03, -0.02, -0.15, 0.2, 0, s * 0.25)); }
+  else if (c.tipo === 'gato') { [-1, 1].forEach(s => { add(cabC, new THREE.ConeGeometry(0.05, 0.1, 4), mc, s * 0.085, 0.155, -0.01, 0, Math.PI / 4, -s * 0.3); add(cabC, new THREE.ConeGeometry(0.028, 0.06, 4), M(0xf0a0b0), s * 0.085, 0.148, 0.004, 0, Math.PI / 4, -s * 0.3); }); }
+  else if (c.tipo === 'raposa') { const mk = new THREE.Group(); mk.position.set(0.12, 0.06, 0.06); mk.rotation.set(0, 1.0, 0.25); cabC.add(mk); add(mk, new THREE.SphereGeometry(0.085, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), mc, 0, 0, 0, Math.PI / 2); add(mk, new THREE.ConeGeometry(0.03, 0.08, 4), mc, 0, -0.01, 0.09, Math.PI / 2); [-1, 1].forEach(s => { add(mk, new THREE.ConeGeometry(0.025, 0.065, 4), mc, s * 0.05, 0.085, 0, 0, 0, -s * 0.3); add(mk, new THREE.BoxGeometry(0.035, 0.008, 0.006), M(0xc0202a), s * 0.03, 0.02, 0.083); }); }
+  else if (c.tipo === 'espetado') { for (let i = 0; i < 11; i++) { const a = (i / 11) * Math.PI * 2, sp = add(cabC, new THREE.ConeGeometry(0.035, 0.16, 6), mCab, Math.cos(a) * 0.1, 0.12, Math.sin(a) * 0.08 - 0.04); sp.rotation.set(Math.sin(a) * -0.8 - 0.35, 0, Math.cos(a) * -0.8); } }
+  else if (c.tipo === 'coroa') { const m2 = M(c.cor, { metalness: 0.9, roughness: 0.22, emissive: 0x2a1a00 }); add(cabC, new THREE.CylinderGeometry(0.11, 0.115, 0.05, 24, 1, true), m2, 0, 0.15, 0).material.side = THREE.DoubleSide; for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; add(cabC, new THREE.ConeGeometry(0.02, 0.055, 4), m2, Math.cos(a) * 0.11, 0.2, Math.sin(a) * 0.11); add(cabC, new THREE.SphereGeometry(0.009, 8, 6), M(i % 2 ? 0xc01020 : 0x1a6ad0, { metalness: 0.3, roughness: 0.1 }), Math.cos(a) * 0.115, 0.15, Math.sin(a) * 0.115); } }
 
   // ----- acessorios -----
   const ex = extra, me = M(ex.cor || 0x333333, { map: tec, roughness: 0.85 });
@@ -2762,7 +2816,25 @@ J.criarBoneco = function (b, opts) {
     add(es, new THREE.CylinderGeometry(0.018, 0.018, 0.14, 10), M(0x3a1a10), 0, -0.32); add(es, new THREE.SphereGeometry(0.025, 10, 8), M(0xb08d3a, { metalness: 0.8 }), 0, -0.4);
   }
 
-  if (J.vestirColecao) J.vestirColecao({ roupa, chapeu, extra, tronco, cab, pernas, bracos, add, M, mRoupa, mCalca, mCinto, mMetal }); // colecao de referencias
+  if (J.vestirColecao) J.vestirColecao({ roupa, chapeu, extra, tronco, cab: cabC, pernas, bracos, add, M, mRoupa, mCalca, mCinto, mMetal }); // colecao de referencias
+
+  let hd = null;
+  if (usaHD) {
+    for (const me of simples) if (!naLanterna.has(me) && me.parent) me.parent.remove(me);
+    const H = J.hd.matEsculpido, camiseta = TX.material(TX.tecido(), { color: roupa.id === 'roupa2' ? 0x2a2a2a : 0xe8e4da, roughness: 0.92, relevo: 0.6 });
+    hd = J.hd.vestirBoneco({ grupo: g, corpo, tronco, cab, pernas, bracos, mats: {
+      pele: H(mPele, true, false, 'pele_humana'), cabelo: H(chapeu.tipo === 'espetado' || chapeu.tipo === 'trancas' ? mCab : mCabelo, false, false, 'cabelo'),
+      roupa: H(mRoupa, false, false, roupa.estampa ? null : roupa.brilho ? 'couro' : 'lona'), camiseta: H(camiseta, false, false, 'malha'),
+      calca: H(mCalca, false, false, 'jeans'), cinto: H(mCinto, false, false, 'couro'), metal: H(mMetal), bota: H(mBota, false, false, 'couro'), sola: H(mSola) } });
+    if (hd) {
+      // olhos de verdade dentro das palpebras esculpidas
+      olhos = hd.olhos.map((p, i) => J.anat.olho(cab, p[0], p[1], p[2], { raio: hd.raioOlho, iris: pele.olho, pele: mPele, cilios: pele.cabelo, abertura: 0.3, ry: (i ? 1 : -1) * 0.08 }));
+      lg.position.set(0.022, -0.104, 0.03);
+      if (!relaxado) { bracos[0].mao.rotation.x = 1.15; lg.rotation.x = 0.35; } // pulso dobrado: a lanterna aponta para a frente
+      hd.fechar(0, 0.88, 0.7); hd.fechar(1, relaxado ? 0.28 : 0.4, 0.2);
+      bracos.forEach((br, i) => { br.ombro.rotation.z += (i ? 1 : -1) * 0.07; });
+    }
+  }
 
   // animacao: andar/correr com joelho dobrando na hora certa, braco livre balancando, tronco girando,
   // respiracao (mais rapida correndo), piscadas e olhar em volta quando parado. o: { t, corrida (0..1) }
@@ -2780,6 +2852,7 @@ J.criarBoneco = function (b, opts) {
     corpo.position.y = agachado ? -0.32 : Math.abs(Math.cos(fase)) * (0.035 + corrida * 0.035) * mov;
     tronco.rotation.y = Math.sin(fase) * (0.08 + corrida * 0.05) * mov;
     tronco.rotation.x = agachado ? 0.32 : 0.02 * mov + 0.2 * corrida * mov;
+    if (hd) { const a = tronco.rotation.x; cab.position.set(0, 0.92 + Math.cos(a) * 0.68, Math.sin(a) * 0.68); } // a cabeca vai junto quando o tronco inclina
     const resp = Math.sin(t * (2.0 + corrida * 3)) * (0.008 + corrida * 0.006) * (1 - mov * 0.4);
     tronco.scale.set(1 + resp, 1 + resp * 0.4, 1 + resp * 1.4);
     if (agachado) { pernas.forEach(p => { p.quadril.rotation.x -= 0.95; p.joelho.rotation.x += 1.55; }); }
@@ -2787,7 +2860,7 @@ J.criarBoneco = function (b, opts) {
     olhos.forEach(e => { e.piscar(k); e.olhar(Math.sin(t * 0.37) * 0.28 * parado, Math.sin(t * 0.53 + 1) * 0.1 * parado); });
   }
   animar(0, 0, false, { t: 0 });
-  return { grupo: g, cab, lanterna, lente, animar, corLuz: lant.luz };
+  return { grupo: g, cab, lanterna, lente, animar, corLuz: lant.luz, hd: !!hd };
 };
 
 // Mao segurando a lanterna em primeira pessoa (canto inferior esquerdo) — lanterna detalhada
@@ -2820,6 +2893,12 @@ J.criarMaoLanterna = function (b) {
   m(new THREE.BoxGeometry(0.02, 0.012, 0.03), borracha, 0, 0.036, 0.06, 0, 0, 0, lant);
   m(new THREE.SphereGeometry(0.009, 8, 6), borracha, 0, 0.043, 0.06, 0, 0, 0, lant);
   const halo = J.halo ? J.halo(lp.luz, 0.22) : null; if (halo) { halo.position.set(0, 0, -0.215); lant.add(halo); }
+  // mao esculpida (pacote HD) ou a mao simples
+  const TX = J.texturas, maoHD = !sk && J.hd && J.hd.personagemPronto ? J.hd.maoPrimeiraPessoa({
+    pele: J.hd.matEsculpido(TX.material(TX.pele(), { color: J.peca('pele', b.pele).cor, roughness: 0.5, relevo: 0.25 }), true, true, 'pele_humana'),
+    roupa: J.hd.matEsculpido((J.matRoupaColecao && J.matRoupaColecao(J.peca('roupa', b.roupa))) || TX.material(TX.tecido(), { color: J.peca('roupa', b.roupa).cor, roughness: 0.88, relevo: 0.9 }), false, true,
+      J.peca('roupa', b.roupa).estampa ? null : J.peca('roupa', b.roupa).brilho ? 'couro' : 'lona') }) : null;
+  if (maoHD) { g.add(maoHD); return { grupo: g, lente: lenteMat, halo, corLuz: lp.luz, forca: lp.forca || 1, bateria: lp.bateria || 1, hd: true }; }
   m(new THREE.BoxGeometry(0.075, 0.09, 0.10), pele, -0.045, -0.012, 0.03, 0, 0, 0.2);
   for (let k = 0; k < 4; k++) {
     m(new THREE.TorusGeometry(0.042, 0.0135, 8, 14, Math.PI * 1.15), pele, 0, 0, -0.005 + k * 0.025, 0, 0, -Math.PI * 0.62);
@@ -4559,13 +4638,13 @@ J.criarPosProcesso = function (renderer, cena, camera) {
   const w = innerWidth, h = innerHeight;
   const comp = new THREE.EffectComposer(renderer); comp.setPixelRatio(renderer.getPixelRatio()); comp.setSize(w, h);
   comp.addPass(new THREE.RenderPass(cena, camera));
-  const meia = J.cfg.d.qualidade === 'ultra' ? 1 : 0.5; // no Alto o brilho e calculado em meia resolucao (mais leve)
+  const meia = J.ehUltra() ? 1 : 0.5; // no Alto o brilho e calculado em meia resolucao (mais leve)
   const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(w * meia, h * meia), 0.8, 0.5, 0.86); comp.addPass(bloom); // so as luzes brilham, nao as paredes
   const filme = new THREE.ShaderPass({
-    uniforms: { tDiffuse: { value: null }, tempo: { value: 0 }, res: { value: new THREE.Vector2(w, h) }, grao: { value: J.cfg.d.granulado ? 0.07 : 0 } },
+    uniforms: { tDiffuse: { value: null }, tempo: { value: 0 }, res: { value: new THREE.Vector2(w, h) }, grao: { value: J.cfg.d.granulado ? 0.07 : 0 }, grade: { value: J.ehMaximo() ? 1 : 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: [
-      'uniform sampler2D tDiffuse; uniform float tempo; uniform vec2 res; uniform float grao; varying vec2 vUv;',
+      'uniform sampler2D tDiffuse; uniform float tempo; uniform vec2 res; uniform float grao; uniform float grade; varying vec2 vUv;',
       'float rnd(vec2 c){ return fract(sin(dot(c, vec2(12.9898,78.233)) + tempo) * 43758.5453); }',
       'void main(){',
       '  vec2 c = vUv - 0.5; float d = dot(c, c); vec2 off = c * 0.004 * (0.4 + d * 4.0);',
@@ -4573,6 +4652,14 @@ J.criarPosProcesso = function (renderer, cena, camera) {
       '  col *= mix(1.0, smoothstep(0.75, 0.15, d * 1.4), 0.6);',
       '  col += (rnd(floor(vUv * res)) - 0.5) * grao;',
       '  col = mix(col, col * vec3(1.04, 0.98, 0.92), 0.5);',
+      // Maximo: cor de cinema (curva em S, sombras frias e luzes quentes) e um pouco de nitidez
+      '  if (grade > 0.5) {',
+      '    vec2 px = 1.0 / res; vec3 viz = texture2D(tDiffuse, vUv + vec2(px.x, 0.0)).rgb + texture2D(tDiffuse, vUv - vec2(px.x, 0.0)).rgb + texture2D(tDiffuse, vUv + vec2(0.0, px.y)).rgb + texture2D(tDiffuse, vUv - vec2(0.0, px.y)).rgb;',
+      '    col += (col - viz * 0.25) * 0.35;',
+      '    vec3 c2 = clamp(col, 0.0, 1.0); col = mix(col, c2 * c2 * (3.0 - 2.0 * c2), 0.22);',
+      '    float l = dot(col, vec3(0.299, 0.587, 0.114));',
+      '    col += vec3(-0.012, 0.002, 0.02) * (1.0 - smoothstep(0.0, 0.35, l)) + vec3(0.025, 0.01, -0.015) * smoothstep(0.3, 0.9, l);',
+      '  }',
       '  gl_FragColor = vec4(col, 1.0);',
       '}'
     ].join('\n')
@@ -4587,13 +4674,13 @@ J.criarPosProcesso = function (renderer, cena, camera) {
 
 // poeira flutuando que so aparece dentro do feixe da lanterna
 J.criarEfeitos = function (cena, qualidade) {
-  const N = qualidade === 'baixa' ? 140 : qualidade === 'ultra' ? 900 : 380, R = 6;
+  const N = qualidade === 'baixa' ? 140 : qualidade === 'maximo' ? 1500 : qualidade === 'ultra' ? 900 : 380, R = 6;
   const pos = new Float32Array(N * 3), cor = new Float32Array(N * 3), vel = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) { for (let k = 0; k < 3; k++) { pos[i * 3 + k] = (Math.random() * 2 - 1) * R; vel[i * 3 + k] = (Math.random() - 0.5) * 0.06; } }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(cor, 3));
   const tex = J.textura(32, 32, g => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); });
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: qualidade === 'ultra' ? 0.03 : 0.035, map: tex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: qualidade === 'ultra' || qualidade === 'maximo' ? 0.03 : 0.035, map: tex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   pts.frustumCulled = false; cena.add(pts);
   const centro = new THREE.Vector3(), v = new THREE.Vector3();
   return {
@@ -4623,20 +4710,23 @@ window.J = window.J || {};
 J.hd = (() => {
   const BASE = 'assets/';
   const st = {
-    manifesto: null, nivel: null, tex: {}, monstro: null, sons: {}, buffers: {}, erro: null,
-    total: 0, baixado: 0, texPronto: false, monstroPronto: false, sonsProntos: false, ouvintes: { tex: [], monstro: [], sons: [], progresso: [] }
+    manifesto: null, nivel: null, tex: {}, monstro: null, personagem: null, sons: {}, buffers: {}, erro: null,
+    total: 0, baixado: 0, texPronto: false, monstroPronto: false, personagemPronto: false, sonsProntos: false, ouvintes: { tex: [], monstro: [], personagem: [], sons: [], progresso: [] }
   };
   const podeHD = () => location.protocol !== 'file:' && typeof fetch === 'function' && !J.cfg.d.semHD;
   // resolucao das texturas pela qualidade do grafico: celular e Baixa = 512, Alta = 1k, Ultra = 2k
   function nivelTex() {
     const q = J.cfg.d.qualidade;
     if (J.mobile || q === 'baixa') return '512';
-    return q === 'ultra' ? '2k' : '1k';
+    return q === 'maximo' ? '4k' : q === 'ultra' ? '2k' : '1k';
   }
-  const nivelMonstro = () => (J.mobile || J.cfg.d.qualidade === 'baixa') ? 'baixa' : 'alta';
+  const nivelMonstro = () => (J.mobile || J.cfg.d.qualidade === 'baixa') ? 'baixa' : J.ehUltra() ? 'ultra' : 'alta';
+  const nivelPers = () => (J.mobile || J.cfg.d.qualidade === 'baixa') ? 'baixa' : 'alta';
+  // nivel de cada textura: o 4K so existe nas mais vistas; as outras usam o 2K
+  const nivelDe = info => info.bytes[st.nivel] ? st.nivel : info.bytes['2k'] ? '2k' : Object.keys(info.bytes)[0];
   function avisar(tipo, v) { (st.ouvintes[tipo] || []).forEach(f => { try { f(v); } catch (e) { console.error(e); } }); }
   function quando(tipo, f) {
-    const pronto = { tex: st.texPronto, monstro: st.monstroPronto, sons: st.sonsProntos }[tipo];
+    const pronto = { tex: st.texPronto, monstro: st.monstroPronto, personagem: st.personagemPronto, sons: st.sonsProntos }[tipo];
     if (pronto) { try { f(); } catch (e) { console.error(e); } } else st.ouvintes[tipo].push(f);
   }
   // baixa com progresso (bytes) para a barra de carregamento
@@ -4668,7 +4758,7 @@ J.hd = (() => {
   }
   async function conjunto(nome) {
     if (st.tex[nome]) return st.tex[nome];
-    const info = st.manifesto.texturas[nome], niv = st.nivel, arq = k => 'tex/' + niv + '/' + nome + '_' + k + '.jpg', tam = k => (info.bytes[niv] || {})[k] || 0;
+    const info = st.manifesto.texturas[nome], niv = nivelDe(info), arq = k => 'tex/' + niv + '/' + nome + '_' + k + '.jpg', tam = k => (info.bytes[niv] || {})[k] || 0;
     const [cor, nor, rug] = await Promise.all(['cor', 'nor', 'rug'].map(k => imagem(arq(k), tam(k))));
     st.tex[nome] = { nome, cor: textura(cor, true), nor: textura(nor, false), rug: textura(rug, false), media: info.media, rugMedia: info.rug, info };
     return st.tex[nome];
@@ -4754,12 +4844,120 @@ J.hd = (() => {
     return { malha, orelhas };
   }
 
+  // ---------- o explorador esculpido (formato MLH1 de tools/gerar_personagem.py) ----------
+  // 'corpo' tem pesos nos ossos do J.criarBoneco + dedos; 'mao1p' e a mao da lanterna em primeira pessoa.
+  function lerMalhas(buf) {
+    const dv = new DataView(buf);
+    if (String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3)) !== 'MLH1') throw new Error('personagem: formato desconhecido');
+    const n = dv.getUint32(4, true), cab = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), base = 8 + n, out = { info: cab, malhas: {} };
+    for (const m of cab.malhas) {
+      const s = k => m.secoes[k], g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf, base + s('posicao')[0], s('posicao')[1] / 4), 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(new Int16Array(buf, base + s('normal')[0], s('normal')[1] / 2), 3, true));
+      g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(buf, base + s('uv')[0], s('uv')[1] / 4), 2));
+      g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(buf, base + s('cor')[0], s('cor')[1]), 3, true));
+      if (m.secoes.ossoIdx) {
+        g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(buf, base + s('ossoIdx')[0], s('ossoIdx')[1]), 4));
+        g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(buf, base + s('ossoPeso')[0], s('ossoPeso')[1]), 4, true));
+      }
+      g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf, base + s('indice')[0], s('indice')[1] / 4), 1));
+      for (const [a, c, r] of m.grupos) g.addGroup(a, c, r);
+      g.boundingSphere = new THREE.Sphere(new THREE.Vector3().fromArray(m.centro), m.raio * 1.6);
+      out.malhas[m.nome] = { geo: g, info: m };
+    }
+    return out;
+  }
+  // textura do jogo com repeticao 1 (a malha esculpida ja traz o uv em "ladrilhos")
+  const tex1 = new Map();
+  function texUm(t) {
+    if (!t) return t;
+    if (!tex1.has(t)) { const c = t.clone(); c.repeat.set(1, 1); c.offset.set(0, 0); c.needsUpdate = true; tex1.set(t, c); }
+    return tex1.get(t);
+  }
+  // material do jogo -> material da malha esculpida (cor por vertice = sombra de contato e tons do rosto)
+  // hd: nome da textura HD do personagem (pele_humana, lona, jeans, couro, cabelo, malha): neutra, tingida para dar a mesma cor media
+  function matEsculpido(m, pele, semOssos, hd) {
+    const n = m.clone(); n.skinning = !semOssos; n.vertexColors = true;
+    const set = hd && st.tex[hd];
+    if (set && set.media) {
+      const mc = m.map ? mediaDe(m.map) : null, mh = set.media;
+      const f = [0, 1, 2].map(i => Math.max(0.02, Math.min(4, (mc ? mc[i] : 1) / Math.max(0.004, mh[i]))));
+      n.color.setRGB(m.color.r * f[0], m.color.g * f[1], m.color.b * f[2]);
+      n.map = set.cor; n.normalMap = set.nor; n.roughnessMap = set.rug; n.bumpMap = null;
+      const k = pele ? 0.7 : 1.0; n.normalScale = new THREE.Vector2(k, k);
+      n.roughness = Math.min(2, (m.roughness === undefined ? 0.8 : m.roughness) / Math.max(0.15, set.rugMedia || 0.6));
+    } else { n.map = texUm(m.map); n.normalMap = texUm(m.normalMap); n.bumpMap = texUm(m.bumpMap); n.roughnessMap = texUm(m.roughnessMap); }
+    n.userData.hdFeito = true;
+    if (pele) { // pele: um pouco de luz atravessando nas bordas (orelhas, nariz, dedos contra a lanterna)
+      n.onBeforeCompile = sh => {
+        sh.fragmentShader = sh.fragmentShader.replace('#include <output_fragment>',
+          'float bordaPele = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 3.0);\n' +
+          'outgoingLight += reflectedLight.directDiffuse * vec3(0.9, 0.28, 0.2) * bordaPele * 0.55;\n#include <output_fragment>');
+      };
+      n.customProgramCacheKey = () => 'peleHumana';
+    }
+    n.userData.semRelevo = true; n.userData.relevoAuto = false;
+    return n;
+  }
+  const EIXO_X = new THREE.Vector3(1, 0, 0), qTmp = new THREE.Quaternion();
+  // o: { grupo, corpo, tronco, cab, pernas: [{quadril, joelho, tornoz}], bracos: [{ombro, cot, pulso, mao}], mats: {regiao: material} }
+  function vestirBoneco(o) {
+    const P = st.personagem && st.personagem.malhas.corpo; if (!P) return null;
+    const inf = P.info, rep = inf.repouso, por = { corpo: o.corpo, tronco: o.tronco, cab: o.cab };
+    o.pernas.forEach((p, i) => { por['quadril' + i] = p.quadril; por['joelho' + i] = p.joelho; por['tornoz' + i] = p.tornoz; });
+    o.bracos.forEach((b, i) => { por['ombro' + i] = b.ombro; por['cot' + i] = b.cot; por['pulso' + i] = b.pulso; por['mao' + i] = b.mao; });
+    const maos = [[], []];
+    for (const nome of inf.ossos) {
+      if (por[nome]) continue;
+      // dedos 'd<mao><dedo><falange>' e polegar 'p<mao><falange>': ossos novos dentro da mao
+      const dedo = nome[0] === 'd', f = +nome[nome.length - 1], i = +nome[1];
+      const pai = f === 0 ? por['mao' + i] : por[nome.slice(0, nome.length - 1) + (f - 1)];
+      const b = new THREE.Group(); b.name = nome; b.position.fromArray(rep[nome], 0); b.quaternion.fromArray(rep[nome], 3);
+      b.userData.q0 = b.quaternion.clone(); b.userData.dobra = dedo ? [1.0, 1.35, 0.95][f] : [0.25, 0.55, 0.7][f];
+      pai.add(b); por[nome] = b; maos[i].push(b);
+    }
+    const salvos = [], lista = inf.ossos.map(n => por[n]);
+    for (const n of inf.ossos) {
+      const b = por[n], r = rep[n]; salvos.push([b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]);
+      b.position.fromArray(r, 0); b.quaternion.fromArray(r, 3); b.scale.set(1, 1, 1);
+    }
+    const gp = o.grupo, gpos = gp.position.clone(), gq = gp.quaternion.clone(), gesc = gp.scale.clone();
+    gp.position.set(0, 0, 0); gp.quaternion.identity(); gp.scale.set(1, 1, 1); gp.updateMatrixWorld(true);
+    const esq = new THREE.Skeleton(lista);
+    const malha = new THREE.SkinnedMesh(P.geo, inf.regioes.map(r => o.mats[r] || o.mats.roupa));
+    malha.castShadow = true; malha.receiveShadow = true; malha.userData.hdPersonagem = true;
+    gp.add(malha); malha.bind(esq);
+    salvos.forEach(([b, p, q, s]) => { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); });
+    gp.position.copy(gpos); gp.quaternion.copy(gq); gp.scale.copy(gesc); gp.updateMatrixWorld(true);
+    // fechar a mao i (0 = lanterna): v 0..1 nos dedos, pol no polegar
+    function fechar(i, v, pol) {
+      for (const b of maos[i]) {
+        const k = b.name[0] === 'p' ? (pol === undefined ? v : pol) : v;
+        b.quaternion.copy(b.userData.q0).multiply(qTmp.setFromAxisAngle(EIXO_X, -k * b.userData.dobra));
+      }
+    }
+    return { malha, fechar, olhos: inf.olhos, raioOlho: inf.raioOlho };
+  }
+  function maoPrimeiraPessoa(mats) {
+    const P = st.personagem && st.personagem.malhas.mao1p; if (!P) return null;
+    const me = new THREE.Mesh(P.geo, P.info.regioes.map(r => mats[r] || mats.roupa)); me.userData.hdPersonagem = true;
+    return me;
+  }
+
   // ---------- sons gravados ----------
   async function sons() {
     const lista = st.manifesto.sons || {};
     await Promise.all(Object.keys(lista).map(async nome => {
       try { st.sons[nome] = await baixar('som/' + lista[nome].arquivo, lista[nome].bytes); } catch (e) { console.warn('som', nome, e.message); }
     }));
+  }
+  // narracao e fitas (assets/voz): cada fala baixa so quando vai tocar (ou um pouco antes, no comeco da cena)
+  const vozes = {};
+  function voz(ctx, caminho) {
+    if (!ctx || !st.manifesto || !st.manifesto.voz) return Promise.resolve(null);
+    if (!vozes[caminho]) vozes[caminho] = fetch(BASE + 'voz/' + caminho + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))
+      .then(b => ctx.decodeAudioData(b)).catch(e => { console.warn('voz', caminho, e.message); delete vozes[caminho]; return null; });
+    return vozes[caminho];
   }
   // decodifica quando o audio do jogo existir (depois do primeiro clique)
   async function buffer(ctx, nome) {
@@ -4828,14 +5026,18 @@ J.hd = (() => {
       st.manifesto = JSON.parse(new TextDecoder().decode(await (await fetch(BASE + 'manifesto.json')).arrayBuffer()));
     } catch (e) { st.erro = 'sem pasta assets'; console.warn('HD: sem manifesto', e.message); return; }
     st.nivel = nivelTex();
-    const man = st.manifesto, nm = man.monstro[nivelMonstro()] ? nivelMonstro() : Object.keys(man.monstro)[0], texs = Object.keys(man.texturas);
-    st.total = (man.monstro[nm] || {}).bytes || 0;
-    for (const t of texs) { const b = man.texturas[t].bytes[st.nivel] || {}; st.total += (b.cor || 0) + (b.nor || 0) + (b.rug || 0); }
+    const man = st.manifesto, nm = man.monstro[nivelMonstro()] ? nivelMonstro() : man.monstro.alta ? 'alta' : Object.keys(man.monstro)[0], texs = Object.keys(man.texturas);
+    const pers = man.personagem || {}, np = pers[nivelPers()] ? nivelPers() : Object.keys(pers)[0];
+    st.total = ((man.monstro[nm] || {}).bytes || 0) + ((np && pers[np].bytes) || 0);
+    for (const t of texs) { const b = man.texturas[t].bytes[nivelDe(man.texturas[t])] || {}; st.total += (b.cor || 0) + (b.nor || 0) + (b.rug || 0); }
     for (const s in (man.sons || {})) st.total += man.sons[s].bytes || 0;
     try {
       const [buf] = await Promise.all([baixar('monstro/' + man.monstro[nm].arquivo, man.monstro[nm].bytes), conjunto('pele_monstro').catch(() => null)]);
       st.monstro = lerMonstro(buf); st.monstroPronto = true; avisar('monstro');
     } catch (e) { console.warn('HD: monstro', e); }
+    if (np) try {
+      st.personagem = lerMalhas(await baixar('personagem/' + pers[np].arquivo, pers[np].bytes)); st.personagemPronto = true; avisar('personagem');
+    } catch (e) { console.warn('HD: personagem', e); }
     const sonsP = sons().then(() => { st.sonsProntos = true; avisar('sons'); }).catch(e => console.warn('HD: sons', e));
     // texturas: 3 de cada vez (nao entope a conexao nem a memoria)
     const fila = texs.filter(t => t !== 'pele_monstro'); let i = 0;
@@ -4854,8 +5056,10 @@ J.hd = (() => {
   }
   marcarTexturas();
   return {
-    iniciar, aplicar, quando, vestirMonstro, buffer, marcarTexturas, nivelTex,
+    iniciar, aplicar, quando, vestirMonstro, vestirBoneco, maoPrimeiraPessoa, matEsculpido, buffer, voz, marcarTexturas, nivelTex,
+    get infoVoz() { return st.manifesto && st.manifesto.voz; }, get vozDisponivel() { return !!(st.manifesto && st.manifesto.voz) && podeHD(); },
     get progresso() { return progresso(); }, get texPronto() { return st.texPronto; }, get monstroPronto() { return st.monstroPronto; },
+    get personagemPronto() { return st.personagemPronto && !J.cfg.d.bonecoSimples; },
     get sonsProntos() { return st.sonsProntos; }, get erro() { return st.erro; }, get estado() { return st; },
     marcar(t, nome) { if (t) { t.userData = t.userData || {}; t.userData.hd = nome; } return t; }
   };
@@ -4912,7 +5116,7 @@ J.criarCasa = function (cena, seed, opts) {
     taco: () => T.taco(), xadrez: () => T.xadrez('#d2ccbd', '#1c1a18'), xadrez2: () => T.xadrez('#bdb6a5', '#33402f')
   };
   const TAM_CHAO = { tabuas: 3, taco: 2.4 }; // metros por repeticao da textura do chao
-  const matCache = {}, ULTRA = J.cfg.d.qualidade === 'ultra';
+  const matCache = {}, ULTRA = J.ehUltra();
   const matDe = k => matCache[k] || (matCache[k] = (() => {
     const tx = MP[k](); tx.anisotropy = ULTRA ? (J.aniso || 8) : 4;
     const m = new THREE.MeshStandardMaterial({ map: tx, roughness: k.startsWith('xadrez') ? 0.3 : k === 'taco' ? 0.55 : 0.9, side: THREE.FrontSide });
@@ -5231,7 +5435,7 @@ J.criarCasa = function (cena, seed, opts) {
   for (let i = 0; i < NPOOL; i++) {
     const p = new THREE.PointLight(0xffffff, 0, 10, 2); p.userData.corLin = true; grupo.add(p);
     if (i < NSOMBRA) {
-      p.castShadow = true; p.shadow.mapSize.set(ULTRA ? 1024 : 512, ULTRA ? 1024 : 512); p.shadow.bias = -0.003; p.shadow.normalBias = 0.02;
+      p.castShadow = true; p.shadow.mapSize.setScalar(J.ehMaximo() ? 2048 : ULTRA ? 1024 : 512); p.shadow.bias = -0.003; p.shadow.normalBias = 0.02;
       p.shadow.camera.near = 0.15; if (ULTRA) p.shadow.radius = 2; p.userData.sombraFixa = 2; luzesFixas.push(p);
     }
     pool.push({ luz: p, dono: null });
@@ -5625,7 +5829,7 @@ window.J = window.J || {};
 J.criarQuintal = function (cena, seed) {
   const R = J.rng(seed || 4), T = J.tex, grupo = new THREE.Group(); cena.add(grupo);
   const K = J.ESCALA || 1, q = v => v * K, mapa = (x, z) => [x * K, z * K];
-  const X0 = q(-16), Z0 = q(-14), X1 = q(40), Z1 = q(38), ULTRA = J.cfg.d.qualidade === 'ultra';
+  const X0 = q(-16), Z0 = q(-14), X1 = q(40), Z1 = q(38), ULTRA = J.ehUltra();
   const CW = q(24), CD = q(18), HX = q(12); // tamanho da casa e o meio da porta da frente
   const densAntes = cena.fog ? cena.fog.density : 0; if (cena.fog) cena.fog.density = 0.04;
   const colisores = [], esconderijos = [], spots = {}, interativos = [], dinamicos = [], portas = [], janelas = [], lampadas = [];
@@ -5864,7 +6068,7 @@ J.direcao = function (cam, p) {
 window.J = window.J || {};
 
 J.criarJogador = function (camera, casa, cena, cenaMao) {
-  const cfg = J.cfg.d, baixa = cfg.qualidade === 'baixa', ultra = cfg.qualidade === 'ultra', forcaCone = ultra ? 0.075 : 0.045;
+  const cfg = J.cfg.d, baixa = cfg.qualidade === 'baixa', ultra = J.ehUltra(), forcaCone = ultra ? 0.075 : 0.045;
   const P = {
     pos: new THREE.Vector3(), yaw: 0, pitch: 0, raio: 0.3, lanterna: true, bateria: 1, folego: 1,
     agachado: false, agToggle: false, correndo: false, vivo: true, escapou: false, barulho: 0, ruidoPasso: 0,
@@ -5880,7 +6084,7 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
 
   const forca = 4.6 * mao.forca;
   const luz = new THREE.SpotLight(mao.corLuz, forca, 30, 0.5, 0.5, 1.2);
-  luz.castShadow = !baixa; luz.shadow.mapSize.set(ultra ? 2048 : 1024, ultra ? 2048 : 1024); if (ultra) luz.shadow.radius = 2; luz.shadow.camera.near = 0.2; luz.shadow.camera.far = 18; // (alem de 18 m a neblina ja esconde: menos coisa para desenhar na sombra) luz.shadow.bias = -0.0015;
+  luz.castShadow = !baixa; const ms = J.ehMaximo() ? 4096 : ultra ? 2048 : 1024; luz.shadow.mapSize.set(ms, ms); if (ultra) luz.shadow.radius = 2; luz.shadow.camera.near = 0.2; luz.shadow.camera.far = 18; // (alem de 18 m a neblina ja esconde: menos coisa para desenhar na sombra) luz.shadow.bias = -0.0015;
   const alvo = new THREE.Object3D(); luz.target = alvo;
   const brilho = new THREE.PointLight(mao.corLuz, 0.22, 4);
   const cone = J.criarCone(mao.corLuz, 9, 0.42, forcaCone);
@@ -6386,7 +6590,7 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
     return true;
   };
   M.aplicarRede = function (s) { M.destinoRede = s; if (s.st !== M.estado) mudar(s.st); };
-  let ultX = M.pos.x, ultZ = M.pos.z, tranco = 0;
+  let ultX = M.pos.x, ultZ = M.pos.z, tranco = 0; M.espreita = 0; M.fareja = 0;
   M.animar = function (dt, t, ehHost) {
     if (!ehHost && M.destinoRede) {
       const s = M.destinoRede, k = Math.min(1, dt * 10);
@@ -6426,9 +6630,26 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
     if (Q <= 0.01) bracos.forEach(b => { b.ombro.rotation.z = b.s * 0.28; }); // (depois de cair, os bracos voltam ao lugar)
     if (hd) hd.orelhas.forEach((o, i) => { const s = i ? 1 : -1; o.rotation.set((ouvindo ? Math.sin(t * 5 + i * 2) * 0.12 : Math.sin(t * 0.7 + i) * 0.03) + jerk * 0.35, 0, s * (ouvindo ? 0.1 + Math.sin(t * 2.3 + i) * 0.12 : Math.sin(t * 0.9 + i) * 0.04) + (caca ? -s * 0.25 : 0)); });
     tronco.rotation.x = (M.estado === 'comendo' ? baseInc + 0.4 + Math.sin(t * 14) * 0.08 : baseInc + (caca ? 0.25 : 0) + Math.sin(t * 2) * 0.03);
+    // ginga do andar: quadril e ombros torcem em sentidos contrarios e o corpo rola de um pe para o outro.
+    // Espreitando (investigando/procurando) ele anda agachado, de pescoco esticado. Parado, troca o peso de perna.
+    const quer = (M.estado === 'investigando' || M.estado === 'procurando') && Q < 0.01 ? 1 : 0;
+    M.espreita += (quer - M.espreita) * Math.min(1, dt * 2.2);
+    const Es = M.espreita, peso = (1 - a) * (1 - Q) * Math.sin(t * 0.55 + 1.3);
+    quadril.rotation.y = sw * 0.12 * a * (1 - Q); quadril.rotation.z = (Math.cos(M.fase) * 0.06 * a + peso * 0.05) * (1 - Q);
+    tronco.rotation.y = -sw * 0.16 * a * (1 - Q); tronco.rotation.z = -(Math.cos(M.fase) * 0.05 * a + peso * 0.04) * (1 - Q);
+    tronco.rotation.x += Es * 0.2;
+    pescoco.rotation.x = Es * 0.3 - (caca ? 0.15 : 0) * (1 - Q);
+    pernas.forEach(p => { p.coxa.rotation.x -= Es * 0.35; p.canela.rotation.x += Es * 0.6; });
+    cabeca.rotation.y += sw * 0.13 * a; // a cabeca nao balanca junto com os ombros
+    // fareja: ergue o focinho e da puxadas curtas de ar
+    if (M.estado === 'ouvindo' && M.fareja <= 0 && Math.random() < dt * 0.14) M.fareja = 1.5;
+    M.fareja = Math.max(0, M.fareja - dt);
+    const fj = M.fareja > 0 ? Math.sin(M.fareja / 1.5 * Math.PI) : 0;
+    if (fj) { cabeca.rotation.x += -fj * 0.32 + Math.sin(t * 24) * 0.05 * fj; mandibula.rotation.x += fj * 0.06; }
+    if (Q <= 0.01) bracos.forEach(b => { b.ombro.rotation.z += b.s * resp * 0.9; }); // os ombros sobem com a respiracao
     // abaixa ao passar por portas (2,2 m)
     const pertoPorta = casa.portas.some(po => Math.abs(po.y - M.pos.y) < 1 && Math.hypot(po.x - M.pos.x, po.z - M.pos.z) < 1.3);
-    corpo.position.y += ((pertoPorta ? -0.25 : 0) - corpo.position.y) * Math.min(1, dt * 6);
+    corpo.position.y += ((pertoPorta ? -0.25 : 0) - Es * 0.12 - corpo.position.y) * Math.min(1, dt * 6);
     if (M.emissor) { M.emissor.pos(M.pos.x, M.pos.y + 2.0, M.pos.z); M.emissor.intensidade(!M.ativo ? -0.35 : ({ cacando: 0.45 + 0.55 * M.pressa, investigando: 0.5, procurando: 0.35, comendo: 0.8, ouvindo: 0.15, vagando: 0.25, atordoado: -0.25, levantando: 0.35 }[M.estado] || 0.2)); }
   };
   M.rosto = function (v) { grupo.updateMatrixWorld(true); return pescoco.localToWorld(v.set(0, 0.3, 0.2)); }; // ponto do rosto (para o susto)
@@ -6454,26 +6675,47 @@ J.cinema = (() => {
   function tocar(tomadas, cam, aoFim) {
     if (!tomadas || !tomadas.length || !cam) { if (aoFim) aoFim(); return; }
     if (at) terminar(true);
-    at = { tomadas, i: -1, t: 0, cam, aoFim, fovAntes: cam.fov, feitos: new Set() };
+    at = { tomadas, i: -1, t: 0, dur: 0, fala: null, cam, aoFim, fovAntes: cam.fov, feitos: new Set() };
+    if (J.audio.prepararFalas) J.audio.prepararFalas(tomadas.map(falaDe).filter(Boolean)).catch(() => {});
     $('cinema').classList.remove('oculto'); document.body.classList.add('emCena');
     proxima();
   }
+  // o texto de cada tomada que o narrador le (aberturas e finais dos capitulos): 'c1a', 'c1b', 'c1c', 'c1f'...
+  let falas = null;
+  function falaDe(s) {
+    if (!s || !s.texto) return null; if (s.fala) return s.fala;
+    if (!falas) { falas = {}; (J.HISTORIA || []).forEach((c, i) => { c.intro.forEach((t, k) => { falas[t] = 'c' + (i + 1) + 'abc'[k]; }); falas[c.fim] = 'c' + (i + 1) + 'f'; }); }
+    return falas[s.texto] || null;
+  }
   function proxima() {
+    if (at.fala) { at.fala.parar(0.6); at.fala = null; }
     at.i++; at.t = 0; at.feitos = new Set();
     const s = at.tomadas[at.i];
     if (!s) { terminar(); return; }
+    // com narrador: a tomada dura pelo menos o tempo da fala (a camera so anda mais devagar)
+    const id = falaDe(s), d = id ? J.audio.durFala(id) : 0;
+    at.dur = Math.max(s.dur, d ? d + (s.fadeFim ? 1.6 : 0.9) : 0);
+    if (d) at.fala = J.audio.falar(id, { atraso: at.i === 0 ? 0.6 : 0.25 });
     const tx = $('cinemaTexto'), ti = $('cinemaTitulo');
     tx.classList.remove('mostra'); ti.classList.remove('mostra');
     // reinicia a animacao do texto a cada tomada
     void tx.offsetWidth; tx.textContent = s.texto || ''; ti.textContent = s.titulo || '';
     if (s.texto) tx.classList.add('mostra'); if (s.titulo) ti.classList.add('mostra');
+    // com narrador: cada palavra acende quando a voz chega nela
+    at.palavras = null;
+    if (s.texto && d) {
+      tx.textContent = ''; const ps = s.texto.split(' '), total = s.texto.length; let n = 0;
+      at.palavras = ps.map((p, k) => { const sp = document.createElement('span'); sp.className = 'pl'; sp.textContent = p; tx.appendChild(sp); if (k < ps.length - 1) tx.appendChild(document.createTextNode(' ')); const q = n / total; n += p.length + 1; return [sp, (at.i === 0 ? 0.6 : 0.25) + q * d * 0.97]; });
+    }
     if (s.acao) try { s.acao(); } catch (e) { console.error(e); }
   }
   function atualizar(dt) {
     if (!at) return false;
     const s = at.tomadas[at.i]; if (!s) { terminar(); return false; }
-    at.t += dt;
-    const k = suave(Math.min(1, at.t / s.dur));
+    // relogio de verdade (nao o dt limitado do jogo): em aparelho lento a cena continua junto com a voz do narrador
+    const agoraR = performance.now() / 1000; at.t += Math.min(0.25, Math.max(dt, agoraR - (at.ultR || agoraR))); at.ultR = agoraR;
+    if (at.palavras) at.palavras.forEach(w => { if (at.t >= w[1] && !w[2]) { w[2] = 1; w[0].classList.add('dita'); } });
+    const k = suave(Math.min(1, at.t / at.dur));
     tmpP.copy(V(s.de)).lerp(V(s.para || s.de), k); tmpO.copy(V(s.olhar)).lerp(V(s.olharPara || s.olhar), k);
     if (s.tremor) tmpP.add(new THREE.Vector3((Math.random() - 0.5) * s.tremor, (Math.random() - 0.5) * s.tremor, (Math.random() - 0.5) * s.tremor));
     at.cam.position.copy(tmpP); at.cam.lookAt(tmpO); at.cam.updateMatrixWorld();
@@ -6481,13 +6723,14 @@ J.cinema = (() => {
     (s.eventos || []).forEach((ev, j) => { if (!at.feitos.has(j) && at.t >= ev[0]) { at.feitos.add(j); try { ev[1](); } catch (e) { console.error(e); } } });
     // escurece na entrada da cena e no fim das tomadas marcadas com fadeFim
     let f = 0; if (at.i === 0 && at.t < 0.8) f = 1 - at.t / 0.8;
-    if (s.fadeFim && at.t > s.dur - 0.9) f = Math.max(f, Math.min(1, (at.t - (s.dur - 0.9)) / 0.9));
+    if (s.fadeFim && at.t > at.dur - 0.9) f = Math.max(f, Math.min(1, (at.t - (at.dur - 0.9)) / 0.9));
     $('cinemaFade').style.opacity = f.toFixed(3);
-    if (at.t >= s.dur) proxima();
+    if (at.t >= at.dur) proxima();
     return true;
   }
   function terminar(semAviso) {
     if (!at) return; const a = at; at = null;
+    if (a.fala) a.fala.parar(0.5);
     $('cinema').classList.add('oculto'); document.body.classList.remove('emCena'); $('cinemaFade').style.opacity = 0;
     if (a.cam.fov !== a.fovAntes) { a.cam.fov = a.fovAntes; a.cam.updateProjectionMatrix(); }
     if (!semAviso && a.aoFim) a.aoFim();
@@ -6503,7 +6746,7 @@ J.cinema = (() => {
   }
   document.addEventListener('DOMContentLoaded', () => {});
   setTimeout(() => { const b = $('bPularCena'); if (b) b.onclick = e => { e.stopPropagation(); pular(); }; }, 0);
-  return { tocar, atualizar, pular, terminar, get ativa() { return !!at; }, duracao: tomadas => (tomadas || []).reduce((a, s) => a + s.dur, 0) };
+  return { tocar, atualizar, pular, terminar, get ativa() { return !!at; }, duracao: tomadas => (tomadas || []).reduce((a, s) => { const id = falaDe(s), d = id ? J.audio.durFala(id) : 0; return a + Math.max(s.dur, d ? d + (s.fadeFim ? 1.6 : 0.9) : 0); }, 0) };
 })();
 
 </script>
@@ -6698,6 +6941,11 @@ J.criarRoteiro = function (n, ctx) {
     const densBase = ctx.cena && ctx.cena.fog ? ctx.cena.fog.density : 0;
     const nevoa = d => { if (ctx.cena && ctx.cena.fog) ctx.cena.fog.density = d === null ? densBase : d; };
     cenas = J.CENAS[n]({ P, v3, casa, monstro: ctx.monstro, intro: cap.intro || [], fim: cap.fim, olho, frente, nevoa });
+    // cartela de titulo antes da abertura: "CAPÍTULO 1 / A casa dos Moura", com a camera parada no primeiro plano e o narrador
+    if (cenas && cenas.abertura && cenas.abertura.length && cap.titulo) {
+      const s0 = cenas.abertura[0], m = cap.titulo.split(': ');
+      cenas.abertura.unshift({ de: s0.de, para: s0.de, olhar: s0.olhar, olharPara: s0.olhar, dur: 3.6, titulo: m[0].toUpperCase(), texto: m[1] || '', fala: 'c' + n + 't', acao: s0.acao });
+    }
     return cenas;
   }
   const passo = () => cap.passos[i];
@@ -7090,7 +7338,7 @@ J.partida = (() => {
     S.monstro = J.criarMonstro(S.cena, S.casa);
     S.jog = J.criarJogador(S.camera, S.casa, S.cena, S.cenaMao);
     // so cria luz de lanterna para os amigos que estao na sala (sozinho = nenhuma luz extra, bem mais leve)
-    S.luzesLivres = Array.from({ length: Math.max(0, Math.min(3, o.lista.length - 1)) }, () => 0).map(() => { const l = new THREE.SpotLight(0xfff1d6, 0, 22, 0.42, 0.5, 1.4); if (J.cfg.d.qualidade === 'ultra') { l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.bias = -0.002; } S.cena.add(l); return l; });
+    S.luzesLivres = Array.from({ length: Math.max(0, Math.min(3, o.lista.length - 1)) }, () => 0).map(() => { const l = new THREE.SpotLight(0xfff1d6, 0, 22, 0.42, 0.5, 1.4); if (J.ehUltra()) { l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.bias = -0.002; } S.cena.add(l); return l; });
     if (S.casa.extras.relogio && J.audio.ctx) S.relogio = J.audio.relogio(S.casa.extras.relogio);
     const meuIdx = Math.max(0, o.lista.findIndex(p => p.id === o.meuId));
     if (S.historia) {
@@ -7939,20 +8187,21 @@ J.filme = (() => {
         [61, 64, cenaGrito, {}],
         [64, 72, cenaTitulo, {}]
       ],
+      // [inicio, fim, legenda, tipo, fala do narrador] (as falas cabem nas cenas e na trilha)
       textos: [
-        [0.8, 4.2, '1987', 'data'],
-        [4.4, 9.2, 'No fim da Rua das Acácias, a família Moura vivia numa casa grande, de janelas sempre acesas.'],
-        [9.6, 14.6, 'Artur, Helena e a pequena Clara.'],
-        [15.4, 21.6, 'Artur era radioamador. Passava as noites no porão, procurando vozes no meio do chiado.'],
-        [22, 29.4, 'Uma noite, alguma coisa respondeu. Com a voz dele.'],
-        [30.6, 36.6, 'Ela aprendia. Imitava cada voz da casa. E ouvia tudo.'],
-        [37, 44.4, 'A família criou regras. Depois que escurecer, ninguém fala.'],
-        [46.4, 50.6, 'Ninguém nunca foi encontrado.'],
-        [51.4, 53.6, 'Hoje.', 'data'],
-        [53.8, 57.6, 'Seu irmão Davi entrou na casa dos Moura por causa de uma aposta.'],
-        [57.9, 60.6, 'Ele não voltou.']
+        [0.9, 4.2, '1987', 'data', 'p00'],
+        [4.3, 10.8, 'No fim da Rua das Acácias, a família Moura vivia numa casa grande, de janelas sempre acesas.', null, 'p01'],
+        [11.2, 14.6, 'Artur, Helena e a pequena Clara.', null, 'p02'],
+        [15.6, 22.2, 'Artur era radioamador. Passava as noites no porão, procurando vozes no meio do chiado.', null, 'p03'],
+        [22.7, 27.6, 'Uma noite, alguma coisa respondeu. Com a voz dele.', null, 'p04'],
+        [30.8, 36.6, 'Ela aprendia. Imitava cada voz da casa. E ouvia tudo.', null, 'p05'],
+        [37.4, 42.8, 'A família criou regras. Depois que escurecer, ninguém fala.', null, 'p06'],
+        [46.4, 50.6, 'Ninguém nunca foi encontrado.', null, 'p07'],
+        [51.6, 53.4, 'Hoje.', 'data', 'p08'],
+        [53.6, 58.0, 'Seu irmão Davi entrou na casa dos Moura por causa de uma aposta.', null, 'p09'],
+        [58.4, 60.7, 'Ele não voltou.', null, 'p10']
       ],
-      eventos: [[8.7, () => J.audio.som('trovao')], [21.8, () => J.audio.som('estatica')], [24.5, () => J.audio.som('sussurro')], [52.5, () => J.audio.som('trovao')]]
+      eventos: [[8.7, () => J.audio.som('trovao')], [21.9, () => J.audio.som('estatica')], [27.0, () => J.audio.som('sussurro')], [53.0, () => J.audio.som('trovao')]]
     },
     epilogo: {
       trilha: 'epilogo', dur: 62, anos80: null,
@@ -7964,18 +8213,18 @@ J.filme = (() => {
         [57, 62, cenaFim, {}]
       ],
       textos: [
-        [1, 6.6, 'Vocês ficaram debaixo do poste até o dia clarear.'],
-        [7, 13.4, 'O Davi não disse uma palavra. Nem você.'],
-        [14.6, 20.2, 'De manhã, a polícia entrou na casa dos Moura.'],
-        [20.6, 27.4, 'Não acharam nada. Nem a parede quebrada. Nem os bilhetes.'],
-        [28.6, 33.8, 'Uma semana depois, o rádio do Davi ligou sozinho.'],
-        [34.2, 40, 'No meio do chiado, uma melodia. A música da caixinha da Clara.'],
-        [40.4, 43.8, '§'],
-        [44.6, 48.8, 'A casa dos Moura continua lá.'],
-        [49.2, 52.4, 'Em silêncio.'],
-        [52.8, 56.2, 'Escutando.']
+        [1, 6.0, 'Vocês ficaram debaixo do poste até o dia clarear.', null, 'e01'],
+        [6.8, 12.4, 'O Davi não disse uma palavra. Nem você.', null, 'e02'],
+        [14.8, 19.0, 'De manhã, a polícia entrou na casa dos Moura.', null, 'e03'],
+        [19.8, 26.6, 'Não acharam nada. Nem a parede quebrada. Nem os bilhetes.', null, 'e04'],
+        [28.8, 33.4, 'Uma semana depois, o rádio do Davi ligou sozinho.', null, 'e05'],
+        [33.8, 39.4, 'No meio do chiado, uma melodia. A música da caixinha da Clara.', null, 'e06'],
+        [39.8, 44.0, '§', null, '§'],
+        [44.8, 48.6, 'A casa dos Moura continua lá.', null, 'e08'],
+        [49.0, 52.0, 'Em silêncio.', null, 'e09'],
+        [52.6, 56.2, 'Escutando.', null, 'e10']
       ],
-      eventos: [[28.4, () => J.audio.som('estatica')], [41, () => { if (atual && atual.segredo) J.audio.som('sussurro'); }], [50.5, () => J.audio.som('estalo')]]
+      eventos: [[28.4, () => J.audio.som('estatica')], [41.2, () => { if (atual && atual.segredo && !J.audio.durFala('e07c')) J.audio.som('sussurro'); }], [50.5, () => J.audio.som('estalo')]]
     }
   };
   const CREDITOS = [
@@ -8015,11 +8264,22 @@ J.filme = (() => {
     c.save(); c.globalAlpha = a; c.textAlign = 'left'; c.font = '64px ' + FT; c.fillStyle = '#efe6d2'; c.shadowColor = '#000'; c.shadowBlur = 18;
     c.fillText(txt.slice(0, Math.ceil(txt.length * Math.min(1, a * 1.6))), 170, 260); c.restore();
   }
-  function legenda(txt, a, g) {
+  // legenda: com narrador, as palavras acendem no ritmo da voz (as que ainda vem ficam apagadas, no lugar certo)
+  function legenda(txt, a, g, prog) {
     const fs = Math.round(Math.max(13, Math.min(g.cw * 0.022, g.bh * 0.3))), lh = fs * 1.3, ls = linhas(txt, g.cw * 0.88, fs + 'px ' + FT);
     const z0 = g.bot - g.bh, z1 = Math.min(g.ch, g.bot + (g.ch - g.bot > g.bh ? g.bh * 1.4 : 0)), cy = (z0 + z1) / 2;
-    c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.font = fs + 'px ' + FT; c.fillStyle = '#f0e8d8'; c.shadowColor = '#000'; c.shadowBlur = fs * 0.4;
-    ls.forEach((l, i) => c.fillText(l, g.cw / 2, cy - (ls.length - 1) * lh / 2 + i * lh + fs * 0.35)); c.restore();
+    c.save(); c.globalAlpha = a; c.font = fs + 'px ' + FT; c.fillStyle = '#f0e8d8'; c.shadowColor = '#000'; c.shadowBlur = fs * 0.4;
+    if (prog === undefined || prog >= 1) { c.textAlign = 'center'; ls.forEach((l, i) => c.fillText(l, g.cw / 2, cy - (ls.length - 1) * lh / 2 + i * lh + fs * 0.35)); c.restore(); return; }
+    const total = ls.reduce((n, l) => n + l.length + 1, 0), ate = prog * total * 1.04; let n = 0;
+    c.textAlign = 'left'; const esp = c.measureText(' ').width;
+    ls.forEach((l, i) => {
+      let x = g.cw / 2 - c.measureText(l).width / 2; const y = cy - (ls.length - 1) * lh / 2 + i * lh + fs * 0.35;
+      l.split(' ').forEach(p => {
+        const k = Math.max(0, Math.min(1, (ate - n) / Math.max(3, p.length * 0.9))); n += p.length + 1;
+        c.globalAlpha = a * (0.26 + 0.74 * k); c.fillText(p, x, y); x += c.measureText(p).width + esp;
+      });
+    });
+    c.restore();
   }
 
   // ---------- tocar ----------
@@ -8042,6 +8302,7 @@ J.filme = (() => {
     if (a.comSom) { const ta = J.audio.tempoTrilha; if (ta > 0.02) { if (Math.abs(ta - a.ultA) > 1e-4) { a.ultA = ta; a.ultW = agoraW; } if (agoraW - a.ultW < 1) { t = ta; a.t0W = agoraW - ta; } else a.comSom = false; } }
     if (t >= a.dur) { terminar(); return; }
     a.eventos.forEach(ev => { if (!ev.feito && t >= ev[0]) { ev.feito = true; try { ev[1](); } catch (e) { /* som opcional */ } } });
+    if (!a.creditos && a.narrar) narrar(a, t);
     // escala que cobre a tela (no celular em pe, encaixa em vez de cortar)
     const sw = cv.width / W, sh = cv.height / H, e = cv.width / cv.height < 1.25 ? Math.min(sw, sh) : Math.max(sw, sh);
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
@@ -8061,11 +8322,24 @@ J.filme = (() => {
     // passagem entre cenas: escurece rapido
     const borda = Math.min(tl, i1 - t); if (borda < 0.45 && desenhar !== cenaGrito) { c.fillStyle = 'rgba(0,0,0,' + (1 - borda / 0.45) + ')'; c.fillRect(0, 0, W, H); }
     if (t < 1.2) { c.fillStyle = 'rgba(0,0,0,' + (1 - t / 1.2) + ')'; c.fillRect(0, 0, W, H); }
-    const ativos = f.textos.filter(([ta, tb]) => t >= ta && t <= tb).map(([ta, tb, txt, tipo]) => [txt === '§' ? (a.segredo ? 'E uma voz de menina, bem baixinho: "Obrigada por escutar."' : 'Depois, silêncio.') : txt, jan(t, ta, tb, 0.5), tipo]);
+    const ativos = f.textos.filter(([ta, tb]) => t >= ta && t <= tb).map(([ta, tb, txt, tipo, id]) => {
+      const d = !a.narrar || !id ? 0 : id === '§' ? (a.segredo ? J.audio.durFala('e07') + J.audio.durFala('e07c') + 0.25 : J.audio.durFala('e07b')) : J.audio.durFala(id);
+      return [txt === '§' ? (a.segredo ? 'E uma voz de menina, bem baixinho: "Obrigada por escutar."' : 'Depois, silêncio.') : txt, jan(t, ta, tb, 0.5), tipo, d ? Math.min(1, (t - ta) / d) : 1];
+    });
     ativos.filter(x => x[2] === 'data').forEach(([tx, al]) => dataTxt(tx, al));
     c.setTransform(1, 0, 0, 1, 0, 0); const g = faixa(e); barras(g);
-    ativos.filter(x => x[2] !== 'data').forEach(([tx, al]) => legenda(tx, al, g));
+    ativos.filter(x => x[2] !== 'data').forEach(([tx, al, , pr]) => legenda(tx, al, g, pr));
   }
+  // narrador: cada legenda com fala toca a gravacao quando chega a hora dela (uma vez; se pular para frente, nao fala atrasado)
+  function narrar(a, t) {
+    a.f.textos.forEach((x, i) => {
+      const id = x[4]; if (!id || a.falou.has(i) || t < x[0]) return; a.falou.add(i);
+      if (t > x[0] + 1.2) return;
+      if (id === '§') { if (a.segredo) { a.falas.push(J.audio.falar('e07')); a.falas.push(J.audio.falar('e07c', { atraso: J.audio.durFala('e07') + 0.25 })); } else a.falas.push(J.audio.falar('e07b')); }
+      else a.falas.push(J.audio.falar(id));
+    });
+  }
+  function falasDe(f, segredo) { return f.textos.map(x => x[4]).filter(Boolean).flatMap(id => id === '§' ? (segredo ? ['e07', 'e07c'] : ['e07b']) : [id]); }
   function creditos(t) {
     const a = atual; c.fillStyle = '#050403'; c.fillRect(0, 0, W, H);
     for (let k = 0; k < 70; k++) { const x = fr(hs(k) + t * 0.004 * (hs(k + 1) - 0.5)) * W, y = fr(hs(k + 2) - t * (0.006 + hs(k + 3) * 0.01)) * H; c.fillStyle = 'rgba(255,200,150,' + (0.08 + hs(k + 4) * 0.25) * (0.6 + 0.4 * Math.sin(t * 2 + k)) + ')'; c.beginPath(); c.arc(x, y, 1 + hs(k + 5) * 2, 0, 7); c.fill(); }
@@ -8085,25 +8359,27 @@ J.filme = (() => {
     if (y < H / 2 + 60 && !a.fimCred) a.fimCred = t;
     if (a.fimCred && t - a.fimCred > 6) terminar();
   }
-  function esperarSom(cb) { // a trilha gravada ainda pode estar baixando: espera ate 10 s
-    const baixando = () => J.hd && !J.hd.erro && J.hd.estado && J.hd.estado.iniciado && !J.audio.gravados;
+  function esperarSom(cb, falas) { // a trilha gravada (e as falas do narrador) ainda podem estar baixando: espera ate 10 s
+    let falasOk = !falas; if (falas) falas.then(() => { falasOk = true; }, () => { falasOk = true; });
+    const baixando = () => (J.hd && !J.hd.erro && J.hd.estado && J.hd.estado.iniciado && !J.audio.gravados) || !falasOk;
     if (!baixando()) return cb();
     raiz.querySelector('#filmeCarga').classList.remove('oculto'); const t0 = performance.now();
-    const ver = () => { if (!atual) return; if (!baixando() || performance.now() - t0 > 10000) { raiz.querySelector('#filmeCarga').classList.add('oculto'); cb(); } else setTimeout(ver, 200); }; ver();
+    const ver = () => { if (!atual) return; if (!baixando() || performance.now() - t0 > 10000) { raiz.querySelector('#filmeCarga').classList.add('oculto'); cb(); } else setTimeout(ver, 120); }; setTimeout(ver, 60);
   }
   function tocar(nome, aoFim) {
     montar(); medir(); parar();
     raiz.classList.remove('oculto'); document.body.classList.add('noFilme');
     if (document.pointerLockElement) document.exitPointerLock();
     const cred = nome === 'creditos', f = FILMES[nome];
-    atual = { nome, f, creditos: cred, dur: cred ? 9999 : f.dur, aoFim, eventos: cred ? [] : f.eventos.map(e => e.slice()), segredo: J.colecaoCompleta(), t0W: performance.now() / 1000, ultA: 0, ultW: performance.now() / 1000, comSom: false };
+    atual = { nome, f, creditos: cred, dur: cred ? 9999 : f.dur, aoFim, eventos: cred ? [] : f.eventos.map(e => e.slice()), segredo: J.colecaoCompleta(), t0W: performance.now() / 1000, ultA: 0, ultW: performance.now() / 1000, comSom: false, narrar: !cred, falou: new Set(), falas: [] };
     J.audio.musica(false);
+    const falas = cred ? null : (J.audio.iniciar(), J.audio.prepararFalas(falasDe(f, atual.segredo)));
     if (nome === 'prologo') retrato();
     const ir = () => { if (!atual) return; atual.comSom = J.audio.trilha(cred ? 'menu' : f.trilha, cred ? 0.5 : 0.62); atual.t0W = performance.now() / 1000; atual.ultW = atual.t0W; cancelAnimationFrame(raf); quadro(); };
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
-    esperarSom(ir);
+    esperarSom(ir, falas);
   }
-  function parar() { cancelAnimationFrame(raf); raf = 0; if (atual) { atual = null; J.audio.trilha(null); } }
+  function parar() { cancelAnimationFrame(raf); raf = 0; if (atual) { (atual.falas || []).forEach(h => h && h.parar(0.4)); atual = null; J.audio.trilha(null); } }
   function terminar() {
     const a = atual; if (!a) return; parar();
     raiz.classList.add('oculto'); document.body.classList.remove('noFilme');
@@ -8165,7 +8441,7 @@ J.filme = (() => {
   function _ver(nome, t, segredo) {
     montar(); medir(); parar(); raiz.classList.remove('oculto');
     const cred = nome === 'creditos', f = FILMES[nome];
-    atual = { nome, f, creditos: cred, dur: cred ? 9999 : f.dur, eventos: [], segredo: !!segredo, t0W: performance.now() / 1000 - t, ultA: 0, ultW: 0, comSom: false };
+    atual = { nome, f, creditos: cred, dur: cred ? 9999 : f.dur, eventos: [], segredo: !!segredo, t0W: performance.now() / 1000 - t, ultA: 0, ultW: 0, comSom: false, narrar: false };
     quadro(); cancelAnimationFrame(raf);
   }
   return { tocar, terminar, imagem, _ver, get ativo() { return !!atual; } };
@@ -8192,7 +8468,7 @@ J.ui = (() => {
     $('grao').style.display = c.granulado ? '' : 'none';
     document.body.classList.toggle('contraste', !!c.altoContraste);
     document.body.classList.toggle('legendaGrande', !!c.legendaGrande);
-    J.audio.volume = c.volume; J.audio.volumeVoz = c.volVoz; J.audio.volumeEfeitos = c.volEfeitos; J.audio.volumeAmbiente = c.volAmbiente; J.audio.volumeMusica = c.volMusica;
+    J.audio.volume = c.volume; J.audio.volumeVoz = c.volVoz; J.audio.volumeNarrador = c.volNarrador === undefined ? 1 : c.volNarrador; J.audio.volumeEfeitos = c.volEfeitos; J.audio.volumeAmbiente = c.volAmbiente; J.audio.volumeMusica = c.volMusica;
   }
 
   // medidor do microfone (vale para a configuracao e para o tutorial)
@@ -8265,6 +8541,7 @@ J.ui = (() => {
           regulagem('Chuva, trovão e clima', 'volAmbiente', 0, 1.5, 0.05, pct, v => J.audio.volumeAmbiente = v),
           regulagem('Música do menu', 'volMusica', 0, 1.5, 0.05, pct, v => J.audio.volumeMusica = v),
           regulagem('Voz dos amigos', 'volVoz', 0, 2, 0.05, pct, v => J.audio.volumeVoz = v), teste),
+        secaoNarrador(),
         secao('Sustos', marca('sustoSuave', 'Susto suave (grito mais baixo e sem clarão vermelho)')));
     } else if (a === 'mic') {
       const estado = el('p', { class: 'estadoMic' + (J.audio.micAtivo ? ' ligado' : '') }, J.audio.micAtivo ? 'Microfone ligado: o monstro escuta a sua voz.' : 'Microfone desligado. Sem ele, use a tecla V (ou GRITAR) para fazer barulho.');
@@ -8296,7 +8573,7 @@ J.ui = (() => {
         secao('Tela', regulagem('Brilho', 'brilho', 0.7, 1.8, 0.05, pct, aplicarAcessibilidade), marca('altoContraste', 'Medidores em alto contraste')),
         secao('Conforto', marca('sustoSuave', 'Susto suave (sem clarão vermelho e grito mais baixo)'), marca('tremor', 'Balanço e tremor da câmera'), marca('granulado', 'Efeito de filme granulado')));
     } else {
-      const NIV = [['baixa', 'Baixa', 'Celular e PC fraco: sem sombras, menos efeitos.'], ['alta', 'Alta', 'Sombra da lanterna, poeira no feixe e relevo nas paredes. Leve o bastante para a maioria dos PCs.'], ['ultra', 'Ultra', 'O máximo: brilho forte nas luzes (bloom), sombras das lâmpadas e dos amigos, relevo nas paredes, filtro de cinema e imagem em alta resolução. Precisa de placa de vídeo boa.']];
+      const NIV = [['baixa', 'Baixa', 'Celular e PC fraco: sem sombras, menos efeitos.'], ['alta', 'Alta', 'Sombra da lanterna, poeira no feixe e relevo nas paredes. Leve o bastante para a maioria dos PCs.'], ['ultra', 'Ultra', 'Brilho forte nas luzes (bloom), sombras das lâmpadas e dos amigos, relevo nas paredes, filtro de cinema e imagem em alta resolução. Precisa de placa de vídeo boa.'], ['maximo', 'Máximo', 'Tudo do Ultra e mais: texturas 4K (pele, roupas e assoalho), monstro ultra detalhado, sombras 4096, imagem com supersampling, mais poeira no feixe e cor de cinema. Para placas de vídeo fortes.']];
       const grade = el('div', { class: 'niveis' }), info = el('p', { class: 'dica' });
       NIV.forEach(([v, t, d]) => { const b = el('button', { type: 'button', class: 'nivel' + (C().qualidade === v ? ' ativa' : '') }, t); b.onclick = () => { C().qualidade = v; J.cfg.salvar(); if (J.aoMudarQualidade) J.aoMudarQualidade(); abrirConfig(aoFechar, 'graf'); }; grade.appendChild(b); if (C().qualidade === v) info.textContent = d; });
       corpo.append(
@@ -8524,11 +8801,33 @@ J.ui = (() => {
     $('bIntro').onclick = aoComecar;
   }
 
+  // ---------- narrador do modo historia: voz masculina, feminina ou desligado ----------
+  let amostraNarr = null;
+  function secaoNarrador() {
+    if (C().volNarrador === undefined) C().volNarrador = 1;
+    const OPC = [['🎙️', 'Voz masculina', 'alex'], ['🎙️', 'Voz feminina', 'dora'], ['🔕', 'Sem narrador', 'off']];
+    const pre = el('div', { class: 'presets tres' }), atual = C().narrador || 'alex';
+    const ouvir = el('button', { type: 'button', class: 'testar' }, '▶  Ouvir o narrador');
+    const ok = J.hd && J.hd.vozDisponivel;
+    const tocarAmostra = () => { if (amostraNarr) amostraNarr.parar(0.2); J.audio.iniciar(); amostraNarr = J.audio.falar('p01'); if (!amostraNarr) ouvir.textContent = ok ? 'Narrador desligado' : 'O narrador vem com o pacote HD'; else ouvir.textContent = '▶  Ouvir o narrador'; };
+    OPC.forEach(([ic, nome, v]) => {
+      const b = el('button', { type: 'button', class: 'preset' + (atual === v ? ' ativa' : '') }); b.append(el('i', {}, ic), el('span', {}, nome));
+      b.onclick = () => { C().narrador = v; J.cfg.salvar(); pre.querySelectorAll('.preset').forEach(x => x.classList.toggle('ativa', x === b)); if (v !== 'off') tocarAmostra(); else if (amostraNarr) amostraNarr.parar(0.2); };
+      pre.appendChild(b);
+    });
+    ouvir.onclick = tocarAmostra;
+    return secao('Narrador da história', el('p', { class: 'dica' }, ok ? 'Uma voz conta o prólogo, a abertura e o final de cada capítulo. As fitas cassete tocam as gravações dos personagens.' : 'A narração e as fitas gravadas chegam com o pacote HD (abra o jogo pelo site).'),
+      pre, regulagem('Volume do narrador e das fitas', 'volNarrador', 0, 1.5, 0.05, pct, v => J.audio.volumeNarrador = v), ouvir);
+  }
+
   // ---------- bilhete ----------
   function bilhete(titulo, texto, aoFechar, img) {
     $('bilheteTitulo').textContent = titulo; $('bilheteTexto').textContent = texto; $('bilhete').classList.remove('oculto');
     const box = $('bilheteImg'); box.innerHTML = ''; const cv = img && J.filme ? J.filme.imagem(img) : null; if (cv) box.appendChild(cv);
-    const fechar = () => { $('bilhete').classList.add('oculto'); removeEventListener('keydown', tecla, true); if (aoFechar) aoFechar(); };
+    // fita cassete: a gravacao toca enquanto o bilhete esta aberto (vozes do Artur, da Helena, da Clara, do Davi... e dele)
+    const fala = img && J.FITAS && J.FITAS[img] ? J.audio.falar(img, { atraso: 0.75 }) : null;
+    if (fala) { cv && cv.classList.add('tocando'); box.classList.add('comFita'); } else box.classList.remove('comFita');
+    const fechar = () => { if (fala) fala.parar(0.4); $('bilhete').classList.add('oculto'); removeEventListener('keydown', tecla, true); if (aoFechar) aoFechar(); };
     const tecla = e => { if (['KeyE', 'Escape', 'Enter', 'Space'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); fechar(); } };
     setTimeout(() => addEventListener('keydown', tecla, true), 150);
     $('bBilhete').onclick = fechar;
@@ -8937,16 +9236,17 @@ J.toque = (() => {
   let pos = null; // pos-processamento do modo ultra
   let fpsAmostras = [], fpsT0 = 0, fpsUlt = 0, ultimoMenu = 0;
   // desempenho: resolucao de cada qualidade e o "ajuste automatico" que baixa tudo se o PC nao aguentar
-  let nivelAuto = 0; const prBase = () => { const q = C().qualidade, dpr = window.devicePixelRatio || 1; return q === 'ultra' ? Math.min(dpr, 2) : q === 'alta' ? Math.min(dpr, 1.25) : Math.min(dpr, 1); };
+  let nivelAuto = 0; const prBase = () => { const q = C().qualidade, dpr = window.devicePixelRatio || 1; return q === 'maximo' ? Math.min(Math.max(dpr, 1.5), 2.5) : q === 'ultra' ? Math.min(dpr, 2) : q === 'alta' ? Math.min(dpr, 1.25) : Math.min(dpr, 1); };
   // a resolucao fica SEMPRE a da qualidade escolhida (imagem nitida); o ajuste automatico corta outras coisas
   let lentos = 0;
   const prAtual = () => prBase();
   function aplicarQualidade() {
     const q = C().qualidade;
     renderer.setPixelRatio(prAtual()); renderer.setSize(innerWidth, innerHeight);
-    renderer.shadowMap.type = q === 'ultra' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
-    $('grao').style.visibility = q === 'ultra' ? 'hidden' : ''; // no ultra o granulado vem do filtro de cinema
-    if (pos) { if (q !== 'ultra') pos = null; else pos.setSize(innerWidth, innerHeight); }
+    const u = J.ehUltra();
+    renderer.shadowMap.type = u ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+    $('grao').style.visibility = u ? 'hidden' : ''; // no ultra o granulado vem do filtro de cinema
+    if (pos) { if (!u) pos = null; else pos.setSize(innerWidth, innerHeight); }
   }
   // AJUSTE AUTOMATICO (FPS baixo por alguns segundos): corta, um de cada vez, coisas que quase nao aparecem.
   // Nunca baixa a resolucao. 1: sombras mais leves (lanterna com mapa menor, lampada sem sombra)
@@ -9022,7 +9322,9 @@ J.toque = (() => {
     const out = document.createElement('canvas'); out.width = w; out.height = h; const g = out.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(grande, 0, 0, w, h);
     return out;
   };
+  let ultimoLoja = null;
   function trocarBonecoLoja(b, cat) {
+    ultimoLoja = [b, cat];
     if (bonecoLoja) { cenaLoja.remove(bonecoLoja.grupo); bonecoLoja = null; }
     if (monstroLoja) { monstroLoja.destruir(); monstroLoja = null; }
     if (cat === 'monstro') { monstroLoja = monstroMudo(J.criarMonstro(cenaLoja, casaLoja, (b || C().boneco).monstro)); monstroLoja.grupo.scale.setScalar(0.62); return; }
@@ -9087,9 +9389,9 @@ J.toque = (() => {
     camera.far = J.partida._S && J.partida._S.casa && J.partida._S.casa.gavetas ? 38 : 90; camera.updateProjectionMatrix();
     corrigir(cena, cenaMao);
     if (J.hd) J.hd.aplicar(cena); // texturas HD (se ja baixaram) antes do relevo automatico
-    if (C().qualidade !== 'baixa' && J.texturas && nivelAuto < 2) J.texturas.relevoAutomatico(cena, C().qualidade === 'ultra' ? 2.4 : 2); // relevo nas texturas da casa e dos moveis
+    if (C().qualidade !== 'baixa' && J.texturas && nivelAuto < 2) J.texturas.relevoAutomatico(cena, J.ehUltra() ? 2.4 : 2); // relevo nas texturas da casa e dos moveis
     aplicarCortes(); lentos = 0; // os cortes do ajuste automatico continuam valendo na partida nova
-    pos = C().qualidade === 'ultra' && nivelAuto < 3 ? J.criarPosProcesso(renderer, cena, camera) : null; // brilho forte nas luzes so no ultra
+    pos = J.ehUltra() && nivelAuto < 3 ? J.criarPosProcesso(renderer, cena, camera) : null; // brilho forte nas luzes so no ultra
     fpsAmostras = []; fpsT0 = performance.now();
     $('cliqueTitulo').textContent = o.modo === 'historia' && J.HISTORIA[(o.capitulo || 1) - 1] ? J.HISTORIA[o.capitulo - 1].titulo : 'Pronto?';
     $('cliqueTexto').textContent = J.toque.ativo ? 'Toque em Jogar. Use fone de ouvido. Joystick à esquerda, arraste à direita para olhar.' : 'Clique em Jogar. Use fone de ouvido. Fale baixo.';
@@ -9291,7 +9593,8 @@ J.toque = (() => {
   // conteudo HD: o Ouvinte esculpido troca o do menu assim que chega; as texturas melhoram as cenas abertas
   J.hd.quando('sons', () => J.audio.prepararAmostras());
   J.hd.quando('monstro', () => { trocarMonstroMenu(); if (monstroLoja) trocarBonecoLoja(null, 'monstro'); corrigir(cenaMenu, cenaLoja); });
-  J.hd.quando('tex', () => { J.hd.aplicar(cenaMenu); J.hd.aplicar(cenaLoja); if (J.partida.ativo) J.hd.aplicar(cena); atualizarHD(); });
+  J.hd.quando('personagem', () => { if (bonecoLoja && ultimoLoja) trocarBonecoLoja(ultimoLoja[0], ultimoLoja[1]); });
+  J.hd.quando('tex', () => { J.hd.aplicar(cenaMenu); J.hd.aplicar(cenaLoja); if (J.partida.ativo) J.hd.aplicar(cena); atualizarHD(); if (bonecoLoja && ultimoLoja) trocarBonecoLoja(ultimoLoja[0], ultimoLoja[1]); });
   J.hd.iniciar();
   function atualizarHD() {
     const c = $('hdChip'); if (!c) return;
