@@ -1,0 +1,1044 @@
+{
+ "versao": 1,
+ "texturas": {
+  "azulejo": {
+   "media": [
+    0.62173,
+    0.61664,
+    0.60668
+   ],
+   "rug": 0.2069,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 366789,
+     "nor": 207783,
+     "rug": 486267
+    },
+    "1k": {
+     "cor": 124856,
+     "nor": 64869,
+     "rug": 151892
+    },
+    "512": {
+     "cor": 43644,
+     "nor": 20707,
+     "rug": 49839
+    }
+   },
+   "tingir": true
+  },
+  "concreto": {
+   "media": [
+    0.10256,
+    0.09419,
+    0.07914
+   ],
+   "rug": 0.8343,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 559744,
+     "nor": 2001362,
+     "rug": 150596
+    },
+    "1k": {
+     "cor": 161810,
+     "nor": 349383,
+     "rug": 49787
+    },
+    "512": {
+     "cor": 46233,
+     "nor": 43535,
+     "rug": 14989
+    }
+   }
+  },
+  "fachada": {
+   "media": [
+    0.08159,
+    0.09079,
+    0.09276
+   ],
+   "rug": 0.6832,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 562282,
+     "nor": 573166,
+     "rug": 490736
+    },
+    "1k": {
+     "cor": 172083,
+     "nor": 165637,
+     "rug": 142165
+    },
+    "512": {
+     "cor": 52933,
+     "nor": 49835,
+     "rug": 40866
+    }
+   }
+  },
+  "gesso": {
+   "media": [
+    0.49109,
+    0.44369,
+    0.36177
+   ],
+   "rug": 0.8596,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 707790,
+     "nor": 1466650,
+     "rug": 95920
+    },
+    "1k": {
+     "cor": 195857,
+     "nor": 305548,
+     "rug": 36719
+    },
+    "512": {
+     "cor": 54375,
+     "nor": 46962,
+     "rug": 12395
+    }
+   }
+  },
+  "grama": {
+   "media": [
+    0.02335,
+    0.03078,
+    0.00902
+   ],
+   "rug": 0.6347,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 1008525,
+     "nor": 3191820,
+     "rug": 820303
+    },
+    "1k": {
+     "cor": 303274,
+     "nor": 1140626,
+     "rug": 298430
+    },
+    "512": {
+     "cor": 80410,
+     "nor": 254736,
+     "rug": 82341
+    }
+   }
+  },
+  "lambri": {
+   "media": [
+    0.14168,
+    0.06849,
+    0.03141
+   ],
+   "rug": 0.5576,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 601717,
+     "nor": 518626,
+     "rug": 651821
+    },
+    "1k": {
+     "cor": 169017,
+     "nor": 86764,
+     "rug": 185069
+    },
+    "512": {
+     "cor": 49753,
+     "nor": 16674,
+     "rug": 54027
+    }
+   },
+   "tingir": true
+  },
+  "madeira": {
+   "media": [
+    0.20047,
+    0.10249,
+    0.04789
+   ],
+   "rug": 0.5777,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 716847,
+     "nor": 805612,
+     "rug": 672277
+    },
+    "1k": {
+     "cor": 184896,
+     "nor": 144802,
+     "rug": 182241
+    },
+    "512": {
+     "cor": 49692,
+     "nor": 20833,
+     "rug": 50897
+    }
+   },
+   "tingir": true
+  },
+  "papel_bege": {
+   "media": [
+    0.08651,
+    0.06426,
+    0.03805
+   ],
+   "rug": 0.7991,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 357572,
+     "nor": 1453421,
+     "rug": 159011
+    },
+    "1k": {
+     "cor": 106838,
+     "nor": 262890,
+     "rug": 63307
+    },
+    "512": {
+     "cor": 33216,
+     "nor": 41715,
+     "rug": 25071
+    }
+   }
+  },
+  "papel_estrelas": {
+   "media": [
+    0.03352,
+    0.05105,
+    0.08978
+   ],
+   "rug": 0.8155,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 296366,
+     "nor": 1353078,
+     "rug": 89515
+    },
+    "1k": {
+     "cor": 92471,
+     "nor": 206428,
+     "rug": 25315
+    },
+    "512": {
+     "cor": 29589,
+     "nor": 21443,
+     "rug": 7862
+    }
+   }
+  },
+  "papel_flor": {
+   "media": [
+    0.08941,
+    0.05682,
+    0.03573
+   ],
+   "rug": 0.8085,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 302901,
+     "nor": 1390648,
+     "rug": 114990
+    },
+    "1k": {
+     "cor": 88017,
+     "nor": 226563,
+     "rug": 38151
+    },
+    "512": {
+     "cor": 26220,
+     "nor": 29530,
+     "rug": 14500
+    }
+   }
+  },
+  "papel_listras": {
+   "media": [
+    0.03535,
+    0.04543,
+    0.05637
+   ],
+   "rug": 0.7767,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 273393,
+     "nor": 1418790,
+     "rug": 135489
+    },
+    "1k": {
+     "cor": 84705,
+     "nor": 244049,
+     "rug": 43412
+    },
+    "512": {
+     "cor": 27054,
+     "nor": 33630,
+     "rug": 15023
+    }
+   }
+  },
+  "papel_loja": {
+   "media": [
+    0.04408,
+    0.01886,
+    0.01706
+   ],
+   "rug": 0.805,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 222432,
+     "nor": 1464135,
+     "rug": 132414
+    },
+    "1k": {
+     "cor": 81553,
+     "nor": 249283,
+     "rug": 44438
+    },
+    "512": {
+     "cor": 29813,
+     "nor": 33959,
+     "rug": 16559
+    }
+   }
+  },
+  "papel_losango": {
+   "media": [
+    0.06967,
+    0.04479,
+    0.06025
+   ],
+   "rug": 0.7949,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 394037,
+     "nor": 1478820,
+     "rug": 212568
+    },
+    "1k": {
+     "cor": 143406,
+     "nor": 289845,
+     "rug": 86278
+    },
+    "512": {
+     "cor": 50949,
+     "nor": 52030,
+     "rug": 34405
+    }
+   }
+  },
+  "papel_verde": {
+   "media": [
+    0.03811,
+    0.0444,
+    0.0255
+   ],
+   "rug": 0.7733,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 254398,
+     "nor": 1406041,
+     "rug": 132033
+    },
+    "1k": {
+     "cor": 88127,
+     "nor": 239496,
+     "rug": 42672
+    },
+    "512": {
+     "cor": 29542,
+     "nor": 32680,
+     "rug": 15033
+    }
+   }
+  },
+  "papel_vinho": {
+   "media": [
+    0.06764,
+    0.01466,
+    0.01578
+   ],
+   "rug": 0.8014,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 218191,
+     "nor": 1397756,
+     "rug": 148422
+    },
+    "1k": {
+     "cor": 88262,
+     "nor": 244610,
+     "rug": 59789
+    },
+    "512": {
+     "cor": 34201,
+     "nor": 38416,
+     "rug": 24088
+    }
+   }
+  },
+  "papel_vinho2": {
+   "media": [
+    0.02599,
+    0.03135,
+    0.01402
+   ],
+   "rug": 0.8017,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 256562,
+     "nor": 1441391,
+     "rug": 155540
+    },
+    "1k": {
+     "cor": 100848,
+     "nor": 258368,
+     "rug": 61536
+    },
+    "512": {
+     "cor": 37983,
+     "nor": 40816,
+     "rug": 24602
+    }
+   }
+  },
+  "pele_monstro": {
+   "media": [
+    0.28981,
+    0.24171,
+    0.20097
+   ],
+   "rug": 0.4886,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 469168,
+     "nor": 2600392,
+     "rug": 926157
+    },
+    "1k": {
+     "cor": 151986,
+     "nor": 708472,
+     "rug": 270817
+    },
+    "512": {
+     "cor": 43606,
+     "nor": 138249,
+     "rug": 76380
+    }
+   }
+  },
+  "porta": {
+   "media": [
+    0.12387,
+    0.05567,
+    0.02423
+   ],
+   "rug": 0.4846,
+   "aspecto": 2.0,
+   "bytes": {
+    "2k": {
+     "cor": 349026,
+     "nor": 438190,
+     "rug": 420438
+    },
+    "1k": {
+     "cor": 99444,
+     "nor": 86203,
+     "rug": 111011
+    },
+    "512": {
+     "cor": 28256,
+     "nor": 15385,
+     "rug": 30249
+    }
+   },
+   "tingir": true
+  },
+  "tabuas": {
+   "media": [
+    0.1155,
+    0.06092,
+    0.02991
+   ],
+   "rug": 0.5117,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 537546,
+     "nor": 633393,
+     "rug": 650735
+    },
+    "1k": {
+     "cor": 162778,
+     "nor": 133879,
+     "rug": 193216
+    },
+    "512": {
+     "cor": 47683,
+     "nor": 33648,
+     "rug": 58326
+    }
+   }
+  },
+  "taco": {
+   "media": [
+    0.14381,
+    0.0577,
+    0.01946
+   ],
+   "rug": 0.4677,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 722075,
+     "nor": 734150,
+     "rug": 852315
+    },
+    "1k": {
+     "cor": 213187,
+     "nor": 273752,
+     "rug": 270983
+    },
+    "512": {
+     "cor": 58152,
+     "nor": 95369,
+     "rug": 84804
+    }
+   }
+  },
+  "tecido": {
+   "media": [
+    0.68104,
+    0.68104,
+    0.68104
+   ],
+   "rug": 0.8856,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 1055069,
+     "nor": 2927208,
+     "rug": 721919
+    },
+    "1k": {
+     "cor": 240249,
+     "nor": 681926,
+     "rug": 149897
+    },
+    "512": {
+     "cor": 57570,
+     "nor": 129105,
+     "rug": 30059
+    }
+   },
+   "tingir": true
+  },
+  "terra": {
+   "media": [
+    0.03988,
+    0.0243,
+    0.0129
+   ],
+   "rug": 0.701,
+   "aspecto": 2.0,
+   "bytes": {
+    "2k": {
+     "cor": 277112,
+     "nor": 1348200,
+     "rug": 241126
+    },
+    "1k": {
+     "cor": 101274,
+     "nor": 354749,
+     "rug": 82558
+    },
+    "512": {
+     "cor": 35117,
+     "nor": 82831,
+     "rug": 26882
+    }
+   }
+  },
+  "tijolo": {
+   "media": [
+    0.1529,
+    0.04946,
+    0.02993
+   ],
+   "rug": 0.8274,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 689998,
+     "nor": 1840073,
+     "rug": 107603
+    },
+    "1k": {
+     "cor": 193431,
+     "nor": 474352,
+     "rug": 48444
+    },
+    "512": {
+     "cor": 57138,
+     "nor": 91972,
+     "rug": 17418
+    }
+   }
+  },
+  "xadrez": {
+   "media": [
+    0.26384,
+    0.24478,
+    0.20431
+   ],
+   "rug": 0.2019,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 828716,
+     "nor": 117891,
+     "rug": 831574
+    },
+    "1k": {
+     "cor": 225656,
+     "nor": 50528,
+     "rug": 251628
+    },
+    "512": {
+     "cor": 63579,
+     "nor": 19922,
+     "rug": 75331
+    }
+   }
+  },
+  "xadrez2": {
+   "media": [
+    0.2207,
+    0.21124,
+    0.16193
+   ],
+   "rug": 0.1959,
+   "aspecto": 1.0,
+   "bytes": {
+    "2k": {
+     "cor": 832237,
+     "nor": 119764,
+     "rug": 810749
+    },
+    "1k": {
+     "cor": 223365,
+     "nor": 51086,
+     "rug": 246394
+    },
+    "512": {
+     "cor": 62454,
+     "nor": 20059,
+     "rug": 74107
+    }
+   }
+  }
+ },
+ "monstro": {
+  "alta": {
+   "arquivo": "ouvinte_alta.bin",
+   "bytes": 17651124
+  },
+  "baixa": {
+   "arquivo": "ouvinte_baixa.bin",
+   "bytes": 5230348
+  }
+ },
+ "sons": {
+  "arranhao": {
+   "arquivo": "arranhao.mp3",
+   "bytes": 29511,
+   "cat": "monstro",
+   "dur": 2.4
+  },
+  "arrasto": {
+   "arquivo": "arrasto.mp3",
+   "bytes": 45184,
+   "cat": "efeito",
+   "dur": 3.7
+  },
+  "batidas": {
+   "arquivo": "batidas.mp3",
+   "bytes": 32018,
+   "cat": "efeito",
+   "dur": 2.6
+  },
+  "caixinha": {
+   "arquivo": "caixinha.mp3",
+   "bytes": 263986,
+   "cat": "musica",
+   "loop": [
+    0.25,
+    21.67857
+   ],
+   "dur": 21.929
+  },
+  "casa": {
+   "arquivo": "casa.mp3",
+   "bytes": 445694,
+   "cat": "clima",
+   "loop": [
+    0.25,
+    44.25
+   ],
+   "dur": 44.5
+  },
+  "chaves": {
+   "arquivo": "chaves.mp3",
+   "bytes": 20107,
+   "cat": "efeito",
+   "dur": 1.6
+  },
+  "chuva": {
+   "arquivo": "chuva.mp3",
+   "bytes": 512044,
+   "cat": "clima",
+   "loop": [
+    0.25,
+    36.25
+   ],
+   "dur": 36.5
+  },
+  "epilogo": {
+   "arquivo": "epilogo.mp3",
+   "bytes": 993115,
+   "cat": "musica",
+   "dur": 62.0
+  },
+  "estalo": {
+   "arquivo": "estalo.mp3",
+   "bytes": 20107,
+   "cat": "monstro",
+   "dur": 1.6
+  },
+  "estatica": {
+   "arquivo": "estatica.mp3",
+   "bytes": 36720,
+   "cat": "efeito",
+   "dur": 3.0
+  },
+  "farejar": {
+   "arquivo": "farejar.mp3",
+   "bytes": 26063,
+   "cat": "monstro",
+   "dur": 2.1
+  },
+  "fita": {
+   "arquivo": "fita.mp3",
+   "bytes": 20107,
+   "cat": "efeito",
+   "dur": 1.6
+  },
+  "gaveta": {
+   "arquivo": "gaveta.mp3",
+   "bytes": 18226,
+   "cat": "efeito",
+   "dur": 1.45
+  },
+  "gemido1": {
+   "arquivo": "gemido1.mp3",
+   "bytes": 41736,
+   "cat": "monstro",
+   "dur": 3.4
+  },
+  "gemido2": {
+   "arquivo": "gemido2.mp3",
+   "bytes": 34526,
+   "cat": "monstro",
+   "dur": 2.8
+  },
+  "grito": {
+   "arquivo": "grito.mp3",
+   "bytes": 37974,
+   "cat": "monstro",
+   "dur": 3.1
+  },
+  "martelo": {
+   "arquivo": "martelo.mp3",
+   "bytes": 20107,
+   "cat": "efeito",
+   "dur": 1.6
+  },
+  "menu": {
+   "arquivo": "menu.mp3",
+   "bytes": 2249082,
+   "cat": "musica",
+   "loop": [
+    0.25,
+    140.25
+   ],
+   "dur": 140.5
+  },
+  "pagina": {
+   "arquivo": "pagina.mp3",
+   "bytes": 14151,
+   "cat": "efeito",
+   "dur": 1.1
+  },
+  "passo1": {
+   "arquivo": "passo1.mp3",
+   "bytes": 11643,
+   "cat": "efeito",
+   "dur": 0.9
+  },
+  "passo2": {
+   "arquivo": "passo2.mp3",
+   "bytes": 11643,
+   "cat": "efeito",
+   "dur": 0.9
+  },
+  "passo3": {
+   "arquivo": "passo3.mp3",
+   "bytes": 11643,
+   "cat": "efeito",
+   "dur": 0.9
+  },
+  "passo4": {
+   "arquivo": "passo4.mp3",
+   "bytes": 11643,
+   "cat": "efeito",
+   "dur": 0.9
+  },
+  "passo5": {
+   "arquivo": "passo5.mp3",
+   "bytes": 15718,
+   "cat": "efeito",
+   "dur": 1.25
+  },
+  "passo6": {
+   "arquivo": "passo6.mp3",
+   "bytes": 15718,
+   "cat": "efeito",
+   "dur": 1.25
+  },
+  "passo_monstro1": {
+   "arquivo": "passo_monstro1.mp3",
+   "bytes": 11643,
+   "cat": "efeito",
+   "dur": 0.9
+  },
+  "passo_monstro2": {
+   "arquivo": "passo_monstro2.mp3",
+   "bytes": 11643,
+   "cat": "efeito",
+   "dur": 0.9
+  },
+  "passo_monstro3": {
+   "arquivo": "passo_monstro3.mp3",
+   "bytes": 15718,
+   "cat": "efeito",
+   "dur": 1.25
+  },
+  "perseguicao": {
+   "arquivo": "perseguicao.mp3",
+   "bytes": 707231,
+   "cat": "musica",
+   "loop": [
+    0.25,
+    43.88637
+   ],
+   "dur": 44.136
+  },
+  "porta_bate": {
+   "arquivo": "porta_bate.mp3",
+   "bytes": 35780,
+   "cat": "efeito",
+   "dur": 2.9
+  },
+  "porta_range": {
+   "arquivo": "porta_range.mp3",
+   "bytes": 43930,
+   "cat": "efeito",
+   "dur": 3.6
+  },
+  "prologo": {
+   "arquivo": "prologo.mp3",
+   "bytes": 1153193,
+   "cat": "musica",
+   "dur": 72.0
+  },
+  "respiracao": {
+   "arquivo": "respiracao.mp3",
+   "bytes": 74023,
+   "cat": "monstro",
+   "loop": [
+    0.25,
+    5.85
+   ],
+   "dur": 6.1
+  },
+  "risada": {
+   "arquivo": "risada.mp3",
+   "bytes": 53648,
+   "cat": "efeito",
+   "dur": 4.4
+  },
+  "rosnado": {
+   "arquivo": "rosnado.mp3",
+   "bytes": 54902,
+   "cat": "monstro",
+   "loop": [
+    0.25,
+    4.25
+   ],
+   "dur": 4.5
+  },
+  "sussurro1": {
+   "arquivo": "sussurro1.mp3",
+   "bytes": 54902,
+   "cat": "efeito",
+   "dur": 4.5
+  },
+  "sussurro2": {
+   "arquivo": "sussurro2.mp3",
+   "bytes": 54902,
+   "cat": "efeito",
+   "dur": 4.5
+  },
+  "sussurro3": {
+   "arquivo": "sussurro3.mp3",
+   "bytes": 54902,
+   "cat": "efeito",
+   "dur": 4.5
+  },
+  "susto1": {
+   "arquivo": "susto1.mp3",
+   "bytes": 84890,
+   "cat": "efeito",
+   "dur": 6.0
+  },
+  "susto2": {
+   "arquivo": "susto2.mp3",
+   "bytes": 84890,
+   "cat": "efeito",
+   "dur": 6.0
+  },
+  "susto3": {
+   "arquivo": "susto3.mp3",
+   "bytes": 84890,
+   "cat": "efeito",
+   "dur": 6.0
+  },
+  "tabua1": {
+   "arquivo": "tabua1.mp3",
+   "bytes": 16972,
+   "cat": "efeito",
+   "dur": 1.35
+  },
+  "tabua2": {
+   "arquivo": "tabua2.mp3",
+   "bytes": 21360,
+   "cat": "efeito",
+   "dur": 1.7
+  },
+  "tabua3": {
+   "arquivo": "tabua3.mp3",
+   "bytes": 28570,
+   "cat": "efeito",
+   "dur": 2.3
+  },
+  "tensao": {
+   "arquivo": "tensao.mp3",
+   "bytes": 582784,
+   "cat": "musica",
+   "loop": [
+    0.25,
+    48.25
+   ],
+   "dur": 48.5
+  },
+  "tiro": {
+   "arquivo": "tiro.mp3",
+   "bytes": 48946,
+   "cat": "efeito",
+   "dur": 4.0
+  },
+  "tombo": {
+   "arquivo": "tombo.mp3",
+   "bytes": 29511,
+   "cat": "efeito",
+   "dur": 2.4
+  },
+  "trovao1": {
+   "arquivo": "trovao1.mp3",
+   "bytes": 96907,
+   "cat": "clima",
+   "dur": 8.0
+  },
+  "trovao2": {
+   "arquivo": "trovao2.mp3",
+   "bytes": 96907,
+   "cat": "clima",
+   "dur": 8.0
+  },
+  "trovao3": {
+   "arquivo": "trovao3.mp3",
+   "bytes": 96907,
+   "cat": "clima",
+   "dur": 8.0
+  },
+  "urro1": {
+   "arquivo": "urro1.mp3",
+   "bytes": 56156,
+   "cat": "monstro",
+   "dur": 4.6
+  },
+  "urro2": {
+   "arquivo": "urro2.mp3",
+   "bytes": 48946,
+   "cat": "monstro",
+   "dur": 4.0
+  },
+  "urro3": {
+   "arquivo": "urro3.mp3",
+   "bytes": 60858,
+   "cat": "monstro",
+   "dur": 5.0
+  },
+  "vento": {
+   "arquivo": "vento.mp3",
+   "bytes": 438902,
+   "cat": "clima",
+   "loop": [
+    0.25,
+    36.25
+   ],
+   "dur": 36.5
+  },
+  "vidro_garrafa": {
+   "arquivo": "vidro_garrafa.mp3",
+   "bytes": 28570,
+   "cat": "efeito",
+   "dur": 2.3
+  },
+  "vidro_grande": {
+   "arquivo": "vidro_grande.mp3",
+   "bytes": 37974,
+   "cat": "efeito",
+   "dur": 3.1
+  }
+ }
+}

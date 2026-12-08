@@ -1,0 +1,936 @@
+#!/usr/bin/env python3
+"""Gera as texturas HD (PBR) do jogo O Ouvinte.
+
+Cada material vira 3 imagens que repetem sem emenda:
+  <nome>_cor.jpg  cor (sRGB)
+  <nome>_nor.jpg  relevo (normal map, padrao OpenGL / three.js)
+  <nome>_rug.jpg  rugosidade (claro = fosco, escuro = brilhante)
+em 3 resolucoes: assets/tex/2k, assets/tex/1k e assets/tex/512.
+
+Uso: python3 tools/gerar_texturas.py [nome1 nome2 ...]
+"""
+import json
+import math
+import zlib
+import os
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFile, ImageFilter
+
+ImageFile.MAXBLOCK = 1 << 26
+
+RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'tex')
+N = 2048
+RES = {'2k': 1.0, '1k': 0.5, '512': 0.25}
+
+
+# ------------------------------------------------------------------ ruidos
+def rng(seed):
+    return np.random.default_rng(seed)
+
+
+def espectral(shape, beta, seed, ax=1.0, ay=1.0, fmin=0.0, fmax=None):
+    """Ruido 1/f^beta periodico (repete sem emenda). ax/ay esticam: ax grande = veios ao longo de x."""
+    h, w = shape
+    ruido = rng(seed).standard_normal(shape).astype(np.float32)
+    F = np.fft.rfft2(ruido)
+    fy = np.fft.fftfreq(h)[:, None] * h
+    fx = np.fft.rfftfreq(w)[None, :] * w
+    f = np.sqrt((fx * ax) ** 2 + (fy * ay) ** 2)
+    f[0, 0] = 1.0
+    amp = f ** (-beta / 2.0)
+    if fmin:
+        amp = amp * (1.0 - np.exp(-(f / fmin) ** 2))
+    if fmax:
+        amp = amp * np.exp(-(f / fmax) ** 2)
+    amp[0, 0] = 0.0
+    out = np.fft.irfft2(F * amp, s=shape).astype(np.float32)
+    out -= out.mean()
+    out /= out.std() + 1e-8
+    return out
+
+
+def n01(a, lo=0.5, hi=99.5):
+    p0, p1 = np.percentile(a, [lo, hi])
+    return np.clip((a - p0) / (p1 - p0 + 1e-8), 0, 1).astype(np.float32)
+
+
+def ss(e0, e1, x):
+    t = np.clip((x - e0) / (e1 - e0), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def worley(shape, cells, seed, cells_y=None):
+    """Distancias F1 e F2 ate os pontos de celulas (periodico)."""
+    h, w = shape
+    cy = cells_y or max(1, round(cells * h / w))
+    pts = rng(seed).random((cy, cells, 2)).astype(np.float32)
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    xs *= cells / w
+    ys *= cy / h
+    ci = np.floor(xs).astype(np.int32)
+    cj = np.floor(ys).astype(np.int32)
+    fx = xs - ci
+    fy = ys - cj
+    d1 = np.full(shape, 9.0, np.float32)
+    d2 = np.full(shape, 9.0, np.float32)
+    idd = np.zeros(shape, np.int32)
+    for dj in (-1, 0, 1):
+        for di in (-1, 0, 1):
+            ni = (ci + di) % cells
+            nj = (cj + dj) % cy
+            px = pts[nj, ni, 0] + di
+            py = pts[nj, ni, 1] + dj
+            d = np.sqrt((px - fx) ** 2 + (py - fy) ** 2)
+            m = d < d1
+            d2 = np.where(m, d1, np.minimum(d2, d))
+            idd = np.where(m, nj * cells + ni, idd)
+            d1 = np.where(m, d, d1)
+    return d1, d2, idd
+
+
+def normal(alt, forca):
+    dx = (np.roll(alt, 1, axis=1) - np.roll(alt, -1, axis=1)) * forca
+    dy = (np.roll(alt, -1, axis=0) - np.roll(alt, 1, axis=0)) * forca
+    l = np.sqrt(dx * dx + dy * dy + 1.0)
+    return np.stack([dx / l, dy / l, 1.0 / l], -1) * 0.5 + 0.5
+
+
+def borrar(a, r):
+    """Desfoque periodico (gaussiano via FFT)."""
+    h, w = a.shape
+    fy = np.fft.fftfreq(h)[:, None]
+    fx = np.fft.rfftfreq(w)[None, :]
+    g = np.exp(-2 * (math.pi ** 2) * (r ** 2) * (fx ** 2 + fy ** 2))
+    return np.fft.irfft2(np.fft.rfft2(a) * g, s=a.shape).astype(np.float32)
+
+
+def hexrgb(h):
+    h = h.lstrip('#')
+    return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], np.float32) / 255.0
+
+
+def mistura(a, b, t):
+    t = t[..., None] if t.ndim == 2 else t
+    return a * (1 - t) + b * t
+
+
+def lin(c):
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+# ------------------------------------------------------------------ desenho vetorial (PIL) que repete sem emenda
+class Tela:
+    """Desenha em escala de cinza (mascara 0..255); cada forma e repetida nas bordas."""
+
+    def __init__(self, w, h, escala=1.0, fundo=0):
+        self.w, self.h, self.e = w, h, escala
+        self.im = Image.new('L', (w, h), fundo)
+        self.d = ImageDraw.Draw(self.im)
+
+    def _offs(self, pts):
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        ox = [0]
+        oy = [0]
+        if min(xs) < 0: ox.append(self.w)
+        if max(xs) > self.w: ox.append(-self.w)
+        if min(ys) < 0: oy.append(self.h)
+        if max(ys) > self.h: oy.append(-self.h)
+        return [(a, b) for a in ox for b in oy]
+
+    def poli(self, pts, v=255):
+        pts = [(x * self.e, y * self.e) for x, y in pts]
+        for a, b in self._offs(pts):
+            self.d.polygon([(x + a, y + b) for x, y in pts], fill=v)
+
+    def linha(self, pts, larg, v=255):
+        pts = [(x * self.e, y * self.e) for x, y in pts]
+        for a, b in self._offs(pts):
+            self.d.line([(x + a, y + b) for x, y in pts], fill=v, width=max(1, int(round(larg * self.e))), joint='curve')
+
+    def elipse(self, cx, cy, rx, ry, ang=0.0, v=255, n=28):
+        pts = []
+        for k in range(n):
+            a = k / n * 2 * math.pi
+            x, y = math.cos(a) * rx, math.sin(a) * ry
+            pts.append((cx + x * math.cos(ang) - y * math.sin(ang), cy + x * math.sin(ang) + y * math.cos(ang)))
+        self.poli(pts, v)
+
+    def arr(self):
+        return np.asarray(self.im, np.float32) / 255.0
+
+
+def bez(p0, p1, p2, p3, n=24):
+    out = []
+    for k in range(n + 1):
+        t = k / n
+        u = 1 - t
+        out.append((u ** 3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t ** 3 * p3[0],
+                    u ** 3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t ** 3 * p3[1]))
+    return out
+
+
+def rachaduras(shape, n, seed, passos=(10, 28), passo=(8, 30), larg=(1.0, 3.0), galhos=0.25):
+    """Rachaduras finas (caminhadas aleatorias com galhos)."""
+    h, w = shape
+    r = rng(seed)
+    t = Tela(w, h)
+    for _ in range(n):
+        x, y = r.random() * w, r.random() * h
+        a = r.random() * 2 * math.pi
+        lw = r.uniform(*larg)
+        pts = [(x, y)]
+        for _k in range(int(r.integers(*passos))):
+            a += r.normal(0, 0.45)
+            s = r.uniform(*passo)
+            x += math.cos(a) * s
+            y += math.sin(a) * s
+            pts.append((x, y))
+            if r.random() < galhos:
+                b = a + r.choice([-1, 1]) * r.uniform(0.5, 1.2)
+                bx, by = x, y
+                ram = [(bx, by)]
+                for _q in range(int(r.integers(3, 8))):
+                    b += r.normal(0, 0.4)
+                    bx += math.cos(b) * s * 0.7
+                    by += math.sin(b) * s * 0.7
+                    ram.append((bx, by))
+                t.linha(ram, lw * 0.6)
+        t.linha(pts, lw)
+    return t.arr()
+
+
+def manchas_agua(shape, n, seed, rmin, rmax):
+    """Manchas de infiltracao: miolo levemente escuro e borda bem marcada (periodico)."""
+    h, w = shape
+    r = rng(seed)
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    out = np.zeros(shape, np.float32)
+    borda = np.zeros(shape, np.float32)
+    deform = espectral(shape, 2.6, seed + 7)
+    for _ in range(n):
+        cx, cy, rr = r.random() * w, r.random() * h, r.uniform(rmin, rmax)
+        dx = np.abs(xs - cx)
+        dx = np.minimum(dx, w - dx)
+        dy = np.abs(ys - cy)
+        dy = np.minimum(dy, h - dy)
+        d = np.sqrt(dx * dx + (dy * r.uniform(0.6, 1.0)) ** 2) / rr + deform * 0.12
+        out = np.maximum(out, ss(1.0, 0.55, d) * r.uniform(0.4, 1))
+        borda = np.maximum(borda, np.exp(-((d - 0.96) / 0.035) ** 2) * r.uniform(0.5, 1))
+    return out, borda
+
+
+def pontos(shape, n, seed, rmin, rmax):
+    """Mapa de pontinhos (poros, furos, respingos)."""
+    h, w = shape
+    r = rng(seed)
+    t = Tela(w, h)
+    for _ in range(n):
+        rr = r.uniform(rmin, rmax)
+        t.elipse(r.random() * w, r.random() * h, rr, rr * r.uniform(0.6, 1.0), r.random() * 3, int(r.uniform(120, 255)), n=10)
+    return t.arr()
+
+
+# ------------------------------------------------------------------ madeira
+def veio(shape, seed, aneis=7, torcao=1.6, fibra=0.35, nos=0):
+    """Desenho da madeira com o veio correndo ao longo de x. Retorna (tom 0..1, sulco 0..1)."""
+    h, w = shape
+    r = rng(seed)
+    y = np.arange(h, dtype=np.float32)[:, None] / h
+    x = np.arange(w, dtype=np.float32)[None, :] / w
+    dist = espectral(shape, 3.4, seed, ax=7, ay=1)
+    t = y * aneis + dist * torcao * 0.35 + np.sin(x * 2 * math.pi + r.random() * 6) * 0.15
+    # nos: o veio contorna um ponto (redemoinho)
+    if nos:
+        ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+        for _ in range(nos):
+            cx, cy = r.random() * w, r.random() * h
+            dx = np.abs(xs - cx)
+            dx = np.minimum(dx, w - dx)
+            dy = ys - cy
+            d = np.sqrt((dx / 2.6) ** 2 + dy ** 2)
+            rk = r.uniform(0.018, 0.04) * h
+            t = t + np.exp(-(d / (rk * 2.6)) ** 2) * r.uniform(0.6, 1.2) * np.sign(dy + 1e-3) * 0.6
+    p = t - np.floor(t)
+    anel = p ** 2.6 * 0.75 + ss(0.92, 1.0, p) * 0.25
+    fib = espectral(shape, 0.9, seed + 1, ax=26, ay=1, fmin=8)
+    poro = espectral(shape, 0.2, seed + 2, ax=40, ay=1)
+    poro = ss(1.6, 2.6, poro)
+    tom = n01(anel + fib * fibra * 0.25 + dist * 0.08)
+    sulco = n01(anel * 0.6 + poro * 0.7 + fib * 0.15)
+    return tom, sulco
+
+
+def salvar(nome, cor, nor, rug, info, aspecto=1.0):
+    """cor: HxWx3 sRGB 0..1; nor: HxWx3 0..1; rug: HxW 0..1"""
+    stats = {}
+    cor8 = Image.fromarray((np.clip(cor, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGB')
+    nor8 = Image.fromarray((np.clip(nor, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGB')
+    rug8 = Image.fromarray((np.clip(rug, 0, 1) * 255 + 0.5).astype(np.uint8), 'L')
+    for pasta, k in RES.items():
+        d = os.path.join(RAIZ, pasta)
+        os.makedirs(d, exist_ok=True)
+        tw, th = max(8, int(cor8.width * k)), max(8, int(cor8.height * k))
+        c = cor8 if k == 1 else cor8.resize((tw, th), Image.LANCZOS)
+        n = nor8 if k == 1 else nor8.resize((tw, th), Image.LANCZOS)
+        if k != 1:  # renormaliza o relevo depois de reduzir
+            a = np.asarray(n, np.float32) / 127.5 - 1
+            a /= np.linalg.norm(a, axis=-1, keepdims=True) + 1e-6
+            n = Image.fromarray(((a * 0.5 + 0.5) * 255 + 0.5).astype(np.uint8), 'RGB')
+        g = rug8 if k == 1 else rug8.resize((tw, th), Image.LANCZOS)
+        q = {1.0: 84, 0.5: 88, 0.25: 90}[k]
+        c.save(os.path.join(d, nome + '_cor.jpg'), quality=q, optimize=True, subsampling=2)
+        n.save(os.path.join(d, nome + '_nor.jpg'), quality=q, optimize=True, subsampling=0)
+        g.save(os.path.join(d, nome + '_rug.jpg'), quality=q - 4, optimize=True)
+    pequeno = np.asarray(cor8.resize((64, max(8, int(64 * cor8.height / cor8.width))), Image.BOX), np.float32) / 255
+    stats['media'] = [round(float(v), 5) for v in lin(pequeno).reshape(-1, 3).mean(0)]
+    stats['rug'] = round(float(np.asarray(rug8, np.float32).mean() / 255), 4)
+    stats.update(info)
+    stats['aspecto'] = aspecto
+    return stats
+
+
+# ================================================================== materiais
+def m_tabuas():
+    """Assoalho de tabuas largas: 8 tabuas por repeticao, emendas, frestas com sujeira, verniz gasto."""
+    w = h = N
+    r = rng(101)
+    n_t = 8
+    ph = h // n_t
+    tom = np.zeros((h, w), np.float32)
+    sulco = np.zeros((h, w), np.float32)
+    alt = np.zeros((h, w), np.float32)
+    var = np.zeros((h, w), np.float32)
+    xs = np.arange(w, dtype=np.float32)[None, :]
+    for i in range(n_t):
+        y0 = i * ph
+        t, s = veio((ph, w), 1000 + i, aneis=r.uniform(3, 6), torcao=r.uniform(1.0, 2.2), nos=int(r.integers(0, 2)))
+        juntas = sorted(r.uniform(0, w, int(r.integers(1, 3))))
+        seg = np.zeros((1, w), np.float32)
+        for j in juntas:
+            seg += (xs >= j)
+        tons = r.uniform(-0.16, 0.16, 4)
+        v = tons[seg.astype(int) % 4]
+        tom[y0:y0 + ph] = t
+        sulco[y0:y0 + ph] = s
+        var[y0:y0 + ph] = v + r.uniform(-0.05, 0.05)
+        yy = np.arange(ph, dtype=np.float32)[:, None]
+        borda = np.minimum(yy, ph - 1 - yy)
+        a = ss(0, 10, borda) * 0.85 + 0.15 - ((yy / ph - 0.5) ** 2) * 0.12  # chanfro e tabua levemente empenada
+        for j in juntas:  # emenda de topo
+            dj = np.abs(xs - j)
+            a = a * (0.25 + 0.75 * ss(0, 5, dj))
+            # pregos perto da emenda
+            for py in (0.25, 0.75):
+                for lado in (-1, 1):
+                    cx, cy = j + lado * 26, py * ph
+                    d = np.sqrt((xs - cx) ** 2 + (yy - cy) ** 2)
+                    a = a - np.exp(-(d / 5) ** 2) * 0.35
+        alt[y0:y0 + ph] = a
+    fresta = ss(0.35, 0.05, alt)
+    cor_cl = hexrgb('#7a5a3e')
+    cor_es = hexrgb('#2e1d12')
+    k = np.clip(tom * 0.75 + var, 0, 1)
+    cor = mistura(cor_cl, cor_es, k)
+    sujeira = n01(espectral((h, w), 2.4, 77))
+    gasto = ss(0.55, 0.85, n01(espectral((h, w), 3.0, 78)))
+    poeira = ss(0.6, 0.9, n01(espectral((h, w), 2.2, 79)))
+    cor = cor * (1 - fresta[..., None] * 0.75)
+    cor = mistura(cor, cor * 1.25 + 0.03, gasto * 0.45)
+    cor = mistura(cor, np.array([0.33, 0.31, 0.28]), poeira * 0.35)
+    cor = cor * (0.85 + sujeira[..., None] * 0.2)
+    risco = rachaduras((h, w), 160, 81, passos=(2, 5), passo=(20, 60), larg=(0.8, 1.6), galhos=0)
+    cor = cor * (1 - risco[..., None] * 0.12) + risco[..., None] * 0.03
+    altura = alt * 1.0 - sulco * 0.06 - risco * 0.04
+    rug = np.clip(0.42 + gasto * 0.25 + poeira * 0.3 + fresta * 0.5 + sulco * 0.06 + risco * 0.1, 0, 1)
+    return salvar('tabuas', cor, normal(altura, 3.2), rug, {'repete': '8 tabuas'})
+
+
+def m_taco():
+    """Taco (parquet espinha de bloco): 8x8 blocos de 4 reguas, verniz com brilho irregular."""
+    w = h = N
+    B = w // 8
+    S = B // 4
+    r = rng(202)
+    base_h, sulco_h = veio((S, w * 2), 2000, aneis=4, torcao=1.4)
+    tom = np.zeros((h, w), np.float32)
+    sul = np.zeros((h, w), np.float32)
+    alt = np.zeros((h, w), np.float32)
+    for i in range(8):
+        for j in range(8):
+            horiz = (i + j) % 2 == 0
+            for k in range(4):
+                off = int(r.integers(0, w * 2 - B))
+                t = base_h[:, off:off + B]
+                s = sulco_h[:, off:off + B]
+                vv = r.uniform(-0.18, 0.18)
+                yy = np.arange(S, dtype=np.float32)[:, None]
+                xx = np.arange(B, dtype=np.float32)[None, :]
+                a = ss(0, 4, np.minimum(yy, S - 1 - yy)) * ss(0, 4, np.minimum(xx, B - 1 - xx))
+                if not horiz:
+                    t, s, a = t.T, s.T, a.T
+                if horiz:
+                    sl = (slice(j * B + k * S, j * B + (k + 1) * S), slice(i * B, (i + 1) * B))
+                else:
+                    sl = (slice(j * B, (j + 1) * B), slice(i * B + k * S, i * B + (k + 1) * S))
+                tom[sl] = np.clip(t * 0.8 + vv + 0.1, 0, 1)
+                sul[sl] = s
+                alt[sl] = a
+    cor = mistura(hexrgb('#8a5a32'), hexrgb('#3a2010'), tom)
+    junta = ss(0.6, 0.1, alt)
+    gasto = ss(0.5, 0.85, n01(espectral((h, w), 3.0, 21)))
+    poeira = ss(0.62, 0.92, n01(espectral((h, w), 2.2, 22)))
+    cor = cor * (1 - junta[..., None] * 0.7)
+    cor = mistura(cor, cor * 1.2 + 0.02, gasto * 0.4)
+    cor = mistura(cor, np.array([0.30, 0.28, 0.25]), poeira * 0.3)
+    risco = rachaduras((h, w), 220, 23, passos=(2, 4), passo=(15, 50), larg=(0.7, 1.4), galhos=0)
+    cor = cor * (1 - risco[..., None] * 0.1)
+    rug = np.clip(0.28 + gasto * 0.35 + poeira * 0.35 + junta * 0.5 + risco * 0.15 + sul * 0.05, 0, 1)
+    return salvar('taco', cor, normal(alt - sul * 0.05 - risco * 0.03, 3.0), rug, {'repete': '8x8 blocos'})
+
+
+def m_madeira():
+    """Madeira de movel (veio horizontal), neutra: o jogo tinge com a cor de cada movel."""
+    w = h = N
+    t, s = veio((h, w), 301, aneis=26, torcao=2.4, fibra=0.5, nos=3)
+    cor = mistura(hexrgb('#9a7452'), hexrgb('#4a2e1a'), t)
+    poeira = ss(0.6, 0.95, n01(espectral((h, w), 2.3, 31)))
+    marcas = rachaduras((h, w), 90, 32, passos=(2, 4), passo=(15, 40), larg=(0.8, 1.6), galhos=0)
+    cor = cor * (1 - marcas[..., None] * 0.15)
+    cor = mistura(cor, np.array([0.36, 0.33, 0.30]), poeira * 0.25)
+    rug = np.clip(0.5 + s * 0.12 + poeira * 0.3 + marcas * 0.1, 0, 1)
+    return salvar('madeira', cor, normal(-s * 0.08 - t * 0.03 - marcas * 0.04, 3.0), rug, {'tingir': True})
+
+
+def painel_altura(w, h, x0, y0, x1, y1, chanfro):
+    """Almofada rebaixada com chanfro (0 = fundo do quadro, 1 = moldura)."""
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    dx = np.minimum(xs - x0, x1 - xs)
+    dy = np.minimum(ys - y0, y1 - ys)
+    d = np.minimum(dx, dy)
+    dentro = (d > 0).astype(np.float32)
+    a = 1 - dentro * (1 - np.clip(1 - d / chanfro, 0, 1) * 0.0)
+    # moldura (1) -> desce no chanfro -> almofada (0.45) levemente abaulada
+    rel = np.where(d <= 0, 1.0, np.where(d < chanfro, 1.0 - 0.55 * (d / chanfro), 0.45 + 0.08 * np.clip((d - chanfro) / (chanfro * 4), 0, 1)))
+    return rel.astype(np.float32), d
+
+
+def m_lambri():
+    w = h = N
+    t, s = veio((h, w), 401, aneis=34, torcao=2.2)
+    t, s = t.T.copy(), s.T.copy()  # veio vertical
+    m0 = int(34 / 256 * w)
+    alt, d = painel_altura(w, h, m0, m0 + int(6 / 256 * h), w - m0, h - m0, 11 / 256 * w)
+    borda = np.minimum.reduce([np.arange(w)[None, :].repeat(h, 0), w - 1 - np.arange(w)[None, :].repeat(h, 0),
+                               np.arange(h)[:, None].repeat(w, 1), h - 1 - np.arange(h)[:, None].repeat(w, 1)]).astype(np.float32)
+    alt = alt * ss(0, 10, borda) * 0.9 + 0.1 * ss(0, 10, borda)
+    cor = mistura(hexrgb('#8a6444'), hexrgb('#3e2414'), t)
+    sombra = ss(0.7, 0.3, alt)
+    cor = cor * (1 - sombra[..., None] * 0.35)
+    poeira = ss(0.55, 0.9, n01(espectral((h, w), 2.4, 41)))
+    cor = mistura(cor, np.array([0.33, 0.30, 0.27]), poeira * 0.25)
+    rug = np.clip(0.45 + s * 0.1 + poeira * 0.3 + sombra * 0.15, 0, 1)
+    return salvar('lambri', cor, normal(alt * 1.2 - s * 0.05, 4.0), rug, {'tingir': True})
+
+
+def m_porta():
+    w, h = N // 2, N
+    t, s = veio((w, h), 501, aneis=30, torcao=2.2, nos=1)
+    t, s = t.T.copy(), s.T.copy()
+    k = w / 128
+    alt = np.ones((h, w), np.float32)
+    for (x0, y0, x1, y1) in ((16, 16, 58, 118), (70, 16, 112, 118), (16, 136, 58, 240), (70, 136, 112, 240)):
+        a, _ = painel_altura(w, h, x0 * k, y0 * k, x1 * k, y1 * k, 6 * k)
+        alt = np.minimum(alt, a)
+    cor = mistura(hexrgb('#8a6040'), hexrgb('#3a2212'), t)
+    sombra = ss(0.75, 0.35, alt)
+    cor = cor * (1 - sombra[..., None] * 0.3)
+    # tinta/verniz descascando e marcas de mao perto da macaneta
+    desc = ss(0.72, 0.8, n01(espectral((h, w), 2.2, 51)))
+    cor = mistura(cor, cor * 0.65, desc * 0.6)
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    mao = np.exp(-(((xs - w * 0.88) / (w * 0.12)) ** 2 + ((ys - h * 0.5) / (h * 0.1)) ** 2))
+    cor = cor * (1 - mao[..., None] * 0.25)
+    arr = rachaduras((h, w), 60, 52, passos=(2, 5), passo=(15, 40), larg=(0.8, 2.0), galhos=0)
+    cor = cor * (1 - arr[..., None] * 0.2)
+    rug = np.clip(0.42 + s * 0.1 + desc * 0.3 + mao * 0.1 - sombra * 0.05 + arr * 0.2, 0, 1)
+    return salvar('porta', cor, normal(alt * 1.3 - s * 0.05 - desc * 0.05 - arr * 0.05, 4.0), rug, {'tingir': True}, aspecto=2.0)
+
+
+def m_gesso():
+    w = h = N
+    casca = espectral((h, w), 1.2, 601, fmin=40)  # textura de "casca de laranja" da massa
+    ondas = espectral((h, w), 3.2, 602)
+    rach = borrar(rachaduras((h, w), 22, 603, passos=(10, 30), passo=(15, 45), larg=(1.2, 3.0), galhos=0.3), 0.8)
+    mancha, borda = manchas_agua((h, w), 6, 604, 160, 420)
+    mofo = ss(0.78, 0.95, n01(espectral((h, w), 1.6, 605)))
+    cor = np.ones((h, w, 3), np.float32) * hexrgb('#c9c2b4')
+    cor = cor * (0.93 + n01(casca)[..., None] * 0.07)
+    cor = mistura(cor, hexrgb('#9a8460'), mancha * 0.45)
+    cor = mistura(cor, hexrgb('#5a4426'), borda * 0.55)
+    cor = mistura(cor, hexrgb('#4a4a3a'), mofo * 0.35)
+    cor = cor * (1 - rach[..., None] * 0.4)
+    descasca = ss(0.84, 0.88, n01(espectral((h, w), 2.4, 606)))
+    cor = mistura(cor, hexrgb('#a89c88'), descasca * 0.6)
+    alt = casca * 0.02 + ondas * 0.05 - rach * 0.25 - descasca * 0.15
+    rug = np.clip(0.85 + mancha * 0.05 - borda * 0.05 + rach * 0.1, 0, 1)
+    return salvar('gesso', cor, normal(alt, 3.0), rug, {})
+
+
+def m_concreto():
+    w = h = N
+    base = n01(espectral((h, w), 2.2, 701))
+    grao = espectral((h, w), 0.6, 702, fmin=60)
+    agregado_d1, agregado_d2, aid = worley((h, w), 90, 703)
+    tam = rng(704).uniform(0.08, 0.32, 90 * 90)[aid % (90 * 90)]
+    pedra = ss(tam, tam * 0.5, agregado_d1 + espectral((h, w), 1.6, 710) * 0.05) * (rng(711).random(90 * 90)[aid % (90 * 90)] > 0.5)
+    furos = pontos((h, w), 900, 705, 0.8, 3.2)
+    rach = borrar(rachaduras((h, w), 12, 706, passos=(10, 30), passo=(20, 60), larg=(1.5, 3.0), galhos=0.3), 0.8)
+    mancha, borda = manchas_agua((h, w), 5, 707, 120, 380)
+    ys = np.arange(h, dtype=np.float32)[:, None] / h
+    escorre = n01(espectral((h, w), 1.8, 708, ax=0.05, ay=1)) * ss(0.8, 0.0, ys) ** 1.5
+    cor = np.ones((h, w, 3), np.float32) * hexrgb('#6e6a62')
+    cor = cor * (0.75 + base[..., None] * 0.35) * (0.94 + grao[..., None] * 0.03)
+    cor = mistura(cor, hexrgb('#7e7a72') * (0.85 + base[..., None] * 0.3), pedra * 0.22)
+    cor = mistura(cor, hexrgb('#2e2a24'), escorre * 0.45)
+    cor = mistura(cor, hexrgb('#3a342a'), mancha * 0.35)
+    cor = mistura(cor, hexrgb('#24201a'), borda * 0.4)
+    eflor = ss(0.8, 0.95, n01(espectral((h, w), 2.0, 709)))
+    cor = mistura(cor, hexrgb('#b8b2a4'), eflor * 0.25)
+    cor = cor * (1 - furos[..., None] * 0.4) * (1 - rach[..., None] * 0.38)
+    alt = grao * 0.03 + pedra * 0.04 - furos * 0.3 - rach * 0.35 + base * 0.05
+    rug = np.clip(0.88 - mancha * 0.18 - escorre * 0.12 + furos * 0.1, 0, 1)
+    return salvar('concreto', cor, normal(alt, 3.0), rug, {})
+
+
+def m_azulejo():
+    """Azulejo 4x4 esmaltado (neutro, o jogo tinge), rejunte sujo, trincas finas e cantos lascados."""
+    w = h = N
+    T_ = w // 4
+    r = rng(801)
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    lx = xs % T_
+    ly = ys % T_
+    d = np.minimum.reduce([lx, T_ - 1 - lx, ly, T_ - 1 - ly])
+    rejunte = ss(10, 4, d)
+    abaul = ss(4, 26, d)
+    tiles = (ys // T_) * 4 + (xs // T_)
+    var = r.uniform(-0.05, 0.05, 16)[tiles.astype(int)]
+    ondula = espectral((h, w), 3.4, 802) * 0.03
+    craq = rachaduras((h, w), 70, 803, passos=(5, 14), passo=(10, 35), larg=(0.6, 1.2), galhos=0.35)
+    lasca = np.zeros((h, w), np.float32)
+    for _ in range(10):  # cantos lascados
+        cx = (r.integers(0, 4) * T_ + r.choice([6, T_ - 6]))
+        cy = (r.integers(0, 4) * T_ + r.choice([6, T_ - 6]))
+        dd = np.sqrt((xs - cx) ** 2 + (ys - cy) ** 2) + espectral((h, w), 2.0, int(r.integers(1e6))) * 3
+        lasca = np.maximum(lasca, ss(r.uniform(14, 30), 8, dd))
+    gordura = ss(0.55, 0.9, n01(espectral((h, w), 2.3, 804)))
+    cor = np.ones((h, w, 3), np.float32) * (0.86 + var[..., None])
+    cor = mistura(cor, hexrgb('#3a362e'), rejunte)
+    cor = mistura(cor, hexrgb('#6e6450'), lasca * (1 - rejunte) * 0.8)
+    cor = mistura(cor, hexrgb('#8a7a5a'), gordura * 0.25 * (1 - rejunte))
+    cor = cor * (1 - craq[..., None] * 0.25 * (1 - rejunte[..., None]))
+    alt = abaul * 0.6 + ondula - rejunte * 0.2 - lasca * 0.3 - craq * 0.03
+    rug = np.clip(0.12 + rejunte * 0.8 + lasca * 0.6 + gordura * 0.25 + craq * 0.2, 0, 1)
+    return salvar('azulejo', cor, normal(alt, 3.5), rug, {'tingir': True, 'repete': '4x4'})
+
+
+def marmore(shape, seed, claro, escuro, veia, intens=1.0):
+    w = shape[1]
+    q = espectral(shape, 3.0, seed)
+    q2 = espectral(shape, 3.0, seed + 1)
+    ys, xs = np.mgrid[0:shape[0], 0:shape[1]].astype(np.float32)
+    t = (xs + ys * 0.6) / w * 6 + q * 1.4 + q2 * 0.6
+    v = 1 - np.abs(np.sin(t * math.pi))
+    v = v ** 18 + (1 - np.abs(espectral(shape, 2.4, seed + 2))) ** 30 * 0.6
+    nuvem = n01(espectral(shape, 2.6, seed + 3))
+    cor = mistura(np.ones(shape + (3,), np.float32) * claro, escuro, nuvem * 0.35)
+    cor = mistura(cor, veia, np.clip(v * intens, 0, 1))
+    return cor, v
+
+
+def m_xadrez(nome, c1, c2, seed):
+    w = h = N
+    T_ = w // 4
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    claro = ((xs // T_ + ys // T_) % 2 == 0).astype(np.float32)
+    a, va = marmore((h, w), seed, hexrgb(c1), hexrgb(c1) * 0.85, hexrgb(c1) * 0.6, 0.8)
+    b, vb = marmore((h, w), seed + 10, hexrgb(c2), hexrgb(c2) * 0.7, np.clip(hexrgb(c2) * 1.7 + 0.12, 0, 1), 0.55)
+    cor = mistura(b, a, claro)
+    lx = xs % T_
+    ly = ys % T_
+    d = np.minimum.reduce([lx, T_ - 1 - lx, ly, T_ - 1 - ly])
+    junta = ss(5, 2, d)
+    sujo = ss(0.5, 0.9, n01(espectral((h, w), 2.2, seed + 20)))
+    arranhao = rachaduras((h, w), 200, seed + 21, passos=(2, 5), passo=(10, 40), larg=(0.6, 1.2), galhos=0)
+    trinca = rachaduras((h, w), 6, seed + 22, passos=(8, 20), passo=(15, 40), larg=(1.0, 2.0), galhos=0.3)
+    cor = mistura(cor, hexrgb('#1a1612'), junta * 0.9)
+    cor = mistura(cor, hexrgb('#5a4a32'), sujo * 0.22)
+    cor = cor * (1 - trinca[..., None] * 0.5) + arranhao[..., None] * 0.03
+    alt = -junta * 0.3 - trinca * 0.1 - arranhao * 0.02 + espectral((h, w), 3.0, seed + 23) * 0.01
+    rug = np.clip(0.1 + junta * 0.8 + sujo * 0.35 + arranhao * 0.25 + trinca * 0.3, 0, 1)
+    return salvar(nome, cor, normal(alt, 3.0), rug, {'repete': '4x4'})
+
+
+def m_tecido():
+    """Tecido de estofado (trama + felpa + manchas), neutro para tingir."""
+    w = h = N
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    P = 16  # fios por 2048 px -> 128 fios na repeticao
+    fio_x = np.sin(xs / P * math.pi * 2)
+    fio_y = np.sin(ys / P * math.pi * 2)
+    cruz = ((np.floor(xs / P) + np.floor(ys / P)) % 2) * 2 - 1
+    trama = (np.abs(fio_x) * (cruz > 0) + np.abs(fio_y) * (cruz < 0))
+    felpa = espectral((h, w), 0.7, 901, fmin=100)
+    irregular = espectral((h, w), 1.4, 902, ax=1, ay=12) * 0.3 + espectral((h, w), 1.4, 903, ax=12, ay=1) * 0.3
+    mancha, borda = manchas_agua((h, w), 5, 904, 90, 260)
+    gasto = ss(0.6, 0.9, n01(espectral((h, w), 2.4, 905)))
+    v = 0.78 + trama * 0.1 + felpa * 0.03 + irregular * 0.05
+    cor = np.stack([v, v, v], -1)
+    cor = cor * (1 - mancha[..., None] * 0.1) * (1 - borda[..., None] * 0.08)
+    cor = mistura(cor, cor * 1.12, gasto * 0.5)
+    alt = trama * 0.35 + felpa * 0.05 + irregular * 0.05 - gasto * 0.1
+    rug = np.clip(0.9 + felpa * 0.03 - gasto * 0.12, 0, 1)
+    return salvar('tecido', cor, normal(alt, 2.0), rug, {'tingir': True})
+
+
+# ------------------------------------------------------------------ papeis de parede (as mesmas cores do jogo)
+PAPEIS = {
+    'papel_vinho': ('#4a1c22', (178, 128, 72, 0.24), 'damasco'),
+    'papel_vinho2': ('#28301f', (188, 158, 88, 0.22), 'damasco'),
+    'papel_verde': ('#26322a', (170, 150, 90, 0.30), 'listras'),
+    'papel_bege': ('#5c503e', (34, 22, 12, 0.22), 'damasco'),
+    'papel_flor': ('#5a4a3a', (110, 40, 50, 0.45), 'flor'),
+    'papel_listras': ('#3c4650', (20, 25, 30, 0.35), 'listras'),
+    'papel_losango': ('#4a3a4a', (170, 150, 120, 0.30), 'losango'),
+    'papel_estrelas': ('#34445e', (230, 210, 140, 0.55), 'estrelas'),
+    'papel_loja': ('#3a2224', (170, 130, 80, 0.30), 'flor'),
+}
+
+
+def motivo_papel(padrao, seed):
+    """Mascara do desenho (0..1) em 2048, mesma geometria do papel do jogo (256 px -> x8)."""
+    e = N / 256
+    t = Tela(N, N, e)
+    r = rng(seed)
+    if padrao == 'listras':
+        for x in range(0, 256, 32):
+            t.poli([(x, -2), (x + 10, -2), (x + 10, 258), (x, 258)])
+            t.poli([(x + 14, -2), (x + 15.2, -2), (x + 15.2, 258), (x + 14, 258)], 150)
+    elif padrao == 'flor':
+        for y in range(0, 256, 64):
+            for x in range(0, 256, 64):
+                ox = 32 if (y // 64) % 2 else 0
+                cx, cy = x + ox + 16, y + 20
+                for k in range(5):
+                    a = k / 5 * math.pi * 2
+                    t.elipse(cx + math.cos(a) * 7, cy + math.sin(a) * 7, 6, 3, a)
+                t.elipse(cx, cy, 2.6, 2.6, 0, 200)
+                t.linha(bez((cx, cy + 6), (cx - 4, cy + 14), (cx + 6, cy + 18), (cx + 2, cy + 28)), 1.2, 200)
+                t.elipse(cx + 5, cy + 18, 4, 1.6, 0.6, 200)
+                t.elipse(cx - 3, cy + 23, 3.5, 1.4, -0.6, 200)
+    elif padrao == 'losango':
+        for k in range(-256, 256, 32):
+            t.linha([(k, 0), (k + 256, 256)], 2)
+            t.linha([(k + 256, 0), (k, 256)], 2)
+        for y in range(0, 256, 32):
+            for x in range(0, 256, 32):
+                t.elipse(x + 16, y, 2.2, 2.2, 0, 220)
+    elif padrao == 'estrelas':
+        for _ in range(26):
+            cx, cy, rr = r.random() * 256, r.random() * 256, 2 + r.random() * 3.5
+            pts = []
+            for k in range(10):
+                a = k / 10 * math.pi * 2 - math.pi / 2
+                rad = rr if k % 2 == 0 else rr * 0.45
+                pts.append((cx + math.cos(a) * rad, cy + math.sin(a) * rad))
+            t.poli(pts)
+        for _ in range(60):
+            t.elipse(r.random() * 256, r.random() * 256, 0.7, 0.7, 0, 160, n=8)
+    elif padrao == 'damasco':
+        def motivo(cx, cy):
+            P = lambda x, y: (cx + x, cy + y)
+            t.poli(bez(P(0, -42), P(5, -20), P(5, 20), P(0, 42)) + bez(P(0, 42), P(-5, 20), P(-5, -20), P(0, -42)))
+            for l in (-1, 1):
+                t.linha(bez(P(0, 20), P(l * 24, 22), P(l * 28, -2), P(l * 15, -5)) + bez(P(l * 15, -5), P(l * 6, -7), P(l * 7, 6), P(l * 14, 4)), 2.2)
+                t.linha(bez(P(0, -12), P(l * 20, -16), P(l * 22, -34), P(l * 9, -36)), 2.2)
+                t.elipse(cx + l * 22, cy + 27, 7, 2.4, l * 0.7)
+                t.elipse(cx + l * 9, cy - 36, 4, 1.8, -l * 0.5)
+                t.linha(bez(P(l * 4, 30), P(l * 12, 40), P(l * 26, 40), P(l * 32, 34)), 1.4)
+                t.elipse(cx + l * 33, cy + 33, 3, 1.4, l * 0.4)
+            t.poli([P(0, -50), P(3, -45), P(0, -40), P(-3, -45)])
+        for y in range(0, 256 + 64, 128):
+            for x in range(0, 256 + 64, 128):
+                motivo(x, y)
+                motivo(x + 64, y + 64)
+        for x in range(0, 256, 32):
+            t.linha([(x + 16, -2), (x + 16, 258)], 1, 64)
+    return borrar(t.arr(), 0.7)
+
+
+def m_papel(nome):
+    base, (r_, g_, b_, a_), padrao = PAPEIS[nome]
+    seed = zlib.crc32(nome.encode()) % 100000
+    w = h = N
+    mot = motivo_papel(padrao, seed)
+    cor_m = np.array([r_, g_, b_], np.float32) / 255
+    cor = np.ones((h, w, 3), np.float32) * hexrgb(base)
+    fibra = espectral((h, w), 0.8, seed + 1, fmin=120)
+    nuvem = n01(espectral((h, w), 2.4, seed + 2))
+    cor = cor * (0.9 + nuvem[..., None] * 0.15 + fibra[..., None] * 0.015)
+    cor = mistura(cor, cor_m, mot * a_ * 1.15)
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    # emendas das faixas de papel (4 por repeticao): leve linha e borda levantada
+    em = np.zeros((h, w), np.float32)
+    for k in range(4):
+        dx = np.abs(xs - (k * w / 4 + 37))
+        em = np.maximum(em, np.exp(-(dx / 2.2) ** 2))
+    cor = cor * (1 - em[..., None] * 0.25)
+    # amarelado de velho, escorridos de agua de cima, manchas com borda
+    mancha, borda = manchas_agua((h, w), 4, seed + 3, 140, 360)
+    yv = ys / h
+    escorre = n01(espectral((h, w), 1.7, seed + 4, ax=0.04, ay=1)) * ss(0.65, 0.0, yv) * ss(0.55, 0.85, n01(espectral((h, w), 2.0, seed + 5, ax=0.2, ay=1)))
+    cor = mistura(cor, hexrgb('#6a5530') * 0.8, mancha * 0.28)
+    cor = mistura(cor, hexrgb('#2a1c0c'), borda * 0.4)
+    cor = mistura(cor, hexrgb('#2a1a0c'), escorre * 0.45)
+    # papel descascando: aparece o reboco claro com borda escura enrolada
+    desc_r = n01(espectral((h, w), 2.6, seed + 6))
+    desc = ss(0.935, 0.95, desc_r)
+    fundo = ss(0.925, 0.935, desc_r)
+    rolo = np.exp(-((desc_r - 0.935) / 0.004) ** 2)
+    reboco = np.ones((h, w, 3), np.float32) * hexrgb('#6e6454') * (0.8 + n01(espectral((h, w), 1.0, seed + 7, fmin=40))[..., None] * 0.25)
+    cor = mistura(cor, hexrgb('#8a7a58') * 0.8, fundo * 0.5)
+    cor = mistura(cor, reboco, desc)
+    cor = mistura(cor, hexrgb('#120a04'), rolo * 0.7)
+    # mofo perto do rodape e sombra embaixo
+    mofo = ss(0.6, 1.0, yv) * ss(0.7, 0.85, n01(espectral((h, w), 1.0, seed + 8, fmin=30)))
+    cor = mistura(cor, hexrgb('#1e2818'), mofo * 0.55)
+    cor = cor * (1 - ss(0.8, 1.0, yv)[..., None] * 0.45)
+    alt = mot * 0.12 + fibra * 0.02 + em * 0.15 - desc * 0.35 + rolo * 0.4
+    rug = np.clip(0.82 - mot * 0.12 - mancha * 0.05 + desc * 0.1 + mofo * 0.05, 0, 1)
+    return salvar(nome, cor, normal(alt, 3.0), rug, {'papel': padrao})
+
+
+def m_tijolo():
+    """Parede de tijolos (8 fiadas x 4 tijolos por repeticao, como no jogo)."""
+    w = h = N
+    BW, BH = w // 4, h // 8
+    r = rng(1101)
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    fila = (ys // BH).astype(int)
+    desl = (fila % 2) * (BW / 2)
+    lx = (xs + desl) % BW
+    ly = ys % BH
+    col = ((xs + desl) // BW).astype(int) % 4
+    idd = fila * 4 + col
+    m = 14
+    d = np.minimum.reduce([lx, BW - 1 - lx, ly, BH - 1 - ly])
+    ruido_b = espectral((h, w), 2.2, 1102) * 3
+    arg = ss(m - 2, m + 6, d + ruido_b)
+    tons = r.uniform(0, 1, 64)
+    tom = tons[idd % 64]
+    c_a = hexrgb('#8a3e28')
+    c_b = hexrgb('#5a2a1c')
+    cor = mistura(c_a, c_b, tom)
+    det = n01(espectral((h, w), 1.0, 1103, fmin=30))
+    queim = ss(0.6, 0.95, n01(espectral((h, w), 2.4, 1104)))
+    cor = cor * (0.85 + det[..., None] * 0.25)
+    cor = mistura(cor, hexrgb('#1a120c'), queim * 0.35 * arg)
+    furos = pontos((h, w), 900, 1105, 1.0, 3.5)
+    lasc = ss(0.82, 0.9, n01(espectral((h, w), 1.8, 1106))) * arg
+    argamassa = np.ones((h, w, 3), np.float32) * hexrgb('#7a756a') * (0.8 + det[..., None] * 0.3)
+    cor = mistura(argamassa, cor, arg)
+    cor = mistura(cor, cor * 0.6, lasc)
+    cor = cor * (1 - furos[..., None] * 0.4)
+    alt = arg * 0.8 + det * 0.05 - furos * 0.2 - lasc * 0.25
+    rug = np.clip(0.8 + (1 - arg) * 0.15 + furos * 0.05, 0, 1)
+    return salvar('tijolo', cor, normal(alt, 3.5), rug, {'repete': '8 fiadas'})
+
+
+def m_grama():
+    """Gramado molhado a noite: folhas finas em varios verdes, terra aparecendo, folhas secas."""
+    w = h = N
+    r = rng(1201)
+    terra = n01(espectral((h, w), 2.0, 1202))
+    dens = ss(0.25, 0.65, n01(espectral((h, w), 2.6, 1203)))
+    base = mistura(np.ones((h, w, 3), np.float32) * hexrgb('#2a2116'), hexrgb('#1e2616'), dens)
+    base = base * (0.8 + terra[..., None] * 0.3)
+    alt_t = Tela(w, h)
+    cor_img = Image.fromarray((np.clip(base, 0, 1) * 255).astype(np.uint8), 'RGB')
+    dc = ImageDraw.Draw(cor_img)
+    dens_px = dens
+    for _ in range(140000):
+        x, y = r.random() * w, r.random() * h
+        if r.random() > dens_px[int(y) % h, int(x) % w] * 0.9 + 0.1:
+            continue
+        a = r.normal(-math.pi / 2, 0.6)
+        L = r.uniform(10, 34)
+        x2, y2 = x + math.cos(a) * L, y + math.sin(a) * L
+        g = r.uniform(0.0, 1.0)
+        cc = (int(28 + g * 36), int(38 + g * 46), int(18 + g * 18))
+        lw = 2 if r.random() < 0.6 else 3
+        for ox in (0, -w, w):
+            for oy in (0, -h, h):
+                if (ox and min(x, x2) > 40 and max(x, x2) < w - 40) or (oy and min(y, y2) > 40 and max(y, y2) < h - 40):
+                    continue
+                dc.line([(x + ox, y + oy), (x2 + ox, y2 + oy)], fill=cc, width=lw)
+                alt_t.d.line([(x + ox, y + oy), (x2 + ox, y2 + oy)], fill=int(120 + g * 135), width=lw)
+    for _ in range(260):  # folhas secas
+        x, y = r.random() * w, r.random() * h
+        a = r.random() * math.pi
+        L = r.uniform(14, 30)
+        cc = tuple(int(v) for v in (hexrgb('#5a3a1a') * 255 * r.uniform(0.6, 1.1)))
+        pts = [(x + math.cos(a) * L, y + math.sin(a) * L), (x + math.cos(a + 1.57) * L * 0.4, y + math.sin(a + 1.57) * L * 0.4),
+               (x - math.cos(a) * L, y - math.sin(a) * L), (x + math.cos(a - 1.57) * L * 0.4, y + math.sin(a - 1.57) * L * 0.4)]
+        dc.polygon(pts, fill=cc)
+        alt_t.d.polygon(pts, fill=150)
+    cor = np.asarray(cor_img, np.float32) / 255
+    alt = borrar(alt_t.arr(), 0.6)
+    poca = ss(0.86, 0.9, n01(espectral((h, w), 2.8, 1204))) * (1 - dens)
+    cor = mistura(cor, cor * 0.45, poca)
+    rug = np.clip(0.75 - alt * 0.25 - poca * 0.6, 0, 1)  # molhado: folhas brilham um pouco
+    return salvar('grama', cor, normal(alt * 0.9 - poca * 0.2, 2.5), rug, {})
+
+
+def m_terra():
+    """Caminho de terra com lama, pedrinhas e pocas de chuva (1:2)."""
+    w, h = N // 2, N
+    base = n01(espectral((h, w), 2.1, 1301))
+    d1, d2, idd = worley((h, w), 40, 1302)
+    pedra = ss(0.28, 0.16, d1) * (rng(1303).random(40 * 80 * 2)[idd % (40 * 80 * 2)] > 0.6)
+    poca = ss(0.72, 0.78, n01(espectral((h, w), 2.9, 1304)))
+    marcas = rachaduras((h, w), 50, 1305, passos=(3, 8), passo=(10, 30), larg=(2, 5), galhos=0.2)
+    cor = mistura(np.ones((h, w, 3), np.float32) * hexrgb('#4a3826'), hexrgb('#241a10'), base)
+    cor = mistura(cor, hexrgb('#6a645a'), pedra * 0.8)
+    cor = cor * (1 - marcas[..., None] * 0.3)
+    cor = mistura(cor, hexrgb('#0e0c0a'), poca * 0.7)
+    alt = base * 0.3 + pedra * 0.5 - marcas * 0.2 - poca * 0.3 + espectral((h, w), 0.8, 1306, fmin=60) * 0.03
+    alt = np.where(poca > 0.5, alt.min() + 0.01, alt)
+    rug = np.clip(0.8 - poca * 0.75 - base * 0.1 + pedra * 0.05, 0.02, 1)
+    return salvar('terra', cor, normal(alt, 3.0), rug, {}, aspecto=2.0)
+
+
+def m_fachada():
+    """Tabuas de madeira pintadas da fachada (16 por repeticao), tinta descascando e escorridos."""
+    w = h = N
+    n_t = 16
+    ph = h // n_t
+    r = rng(1401)
+    alt = np.zeros((h, w), np.float32)
+    var = np.zeros((h, w), np.float32)
+    yy = np.arange(ph, dtype=np.float32)[:, None]
+    for i in range(n_t):
+        a = 0.2 + 0.8 * (yy / ph)  # sobreposicao: a tabua de cima cobre a de baixo (degrau)
+        a = a * ss(0, 6, ph - 1 - yy) + 0.0
+        alt[i * ph:(i + 1) * ph] = a
+        var[i * ph:(i + 1) * ph] = r.uniform(-0.04, 0.04)
+    t, s = veio((h, w), 1402, aneis=40, torcao=2)
+    desc = ss(0.76, 0.8, n01(espectral((h, w), 2.4, 1403)))
+    ys = np.arange(h, dtype=np.float32)[:, None] / h
+    escorre = n01(espectral((h, w), 1.8, 1404, ax=0.04, ay=1)) * ss(0.7, 0.2, n01(espectral((h, w), 2.2, 1405, ax=0.1, ay=1)))
+    tinta = np.ones((h, w, 3), np.float32) * hexrgb('#5e6466') * (0.92 + var[..., None] + n01(espectral((h, w), 1.0, 1406, fmin=50))[..., None] * 0.08)
+    madeira = mistura(hexrgb('#4e4a44'), hexrgb('#2a2622'), t)
+    cor = mistura(tinta, madeira, desc)
+    cor = mistura(cor, hexrgb('#1c1a16'), escorre * 0.5)
+    cor = cor * (1 - ss(0.35, 0.0, alt)[..., None] * 0.5)
+    altura = alt - desc * 0.06 - s * desc * 0.05
+    rug = np.clip(0.7 + desc * 0.2 - escorre * 0.15, 0, 1)
+    return salvar('fachada', cor, normal(altura, 3.5), rug, {'repete': '16 tabuas'})
+
+
+def arvores_veias(shape, n, seed):
+    """Veias que se ramificam (largura diminui a cada galho)."""
+    h, w = shape
+    r = rng(seed)
+    t = Tela(w, h)
+
+    def galho(x, y, a, lw, prof):
+        pts = [(x, y)]
+        for _ in range(int(r.integers(8, 22))):
+            a += r.normal(0, 0.28)
+            s = r.uniform(10, 22)
+            x += math.cos(a) * s
+            y += math.sin(a) * s
+            pts.append((x, y))
+            if prof < 3 and r.random() < 0.12:
+                galho(x, y, a + r.choice([-1, 1]) * r.uniform(0.4, 1.0), lw * 0.62, prof + 1)
+        t.linha(pts, lw, int(255 * (0.55 + 0.45 * lw / 7)))
+
+    for _ in range(n):
+        galho(r.random() * w, r.random() * h, r.random() * 6.28, r.uniform(3.5, 7.0), 0)
+    return t.arr()
+
+
+def m_pele_monstro():
+    """Pele do Ouvinte: palida, umida, veias roxas, hematomas, rugas e poros (repete sem emenda, uso triplanar)."""
+    w = h = N
+    r = rng(1501)
+    mosq = n01(espectral((h, w), 2.4, 1502))
+    mosq2 = n01(espectral((h, w), 2.0, 1503))
+    hema = borrar(ss(0.72, 0.92, n01(espectral((h, w), 2.8, 1504))), 3.0)
+    # veias: cristas de ruido (onde o ruido cruza o zero) em duas escalas
+    v1 = np.abs(espectral((h, w), 2.6, 1505) + espectral((h, w), 1.6, 1506) * 0.25)
+    v2 = np.abs(espectral((h, w), 2.2, 1507) + espectral((h, w), 1.4, 1508) * 0.3)
+    veia = np.maximum(ss(0.11, 0.0, v1) * ss(0.25, 0.6, n01(espectral((h, w), 2.4, 1509))),
+                      ss(0.07, 0.0, v2) * 0.8 * ss(0.3, 0.65, n01(espectral((h, w), 2.4, 1510))))
+    veia = np.clip(borrar(veia, 1.6) * 0.12 + borrar(arvores_veias((h, w), 11, 1519), 2.6) * 0.9, 0, 1)
+    # rugas: bordas de celulas (pele de cadaver ressecada) + vincos alongados
+    d1, d2, _ = worley((h, w), 70, 1511)
+    cel = borrar(ss(0.09, 0.0, d2 - d1 + espectral((h, w), 1.5, 1518) * 0.03), 1.0)
+    d1b, d2b, _ = worley((h, w), 220, 1512)
+    celf = borrar(ss(0.12, 0.0, d2b - d1b), 0.6)
+    vinco = np.abs(espectral((h, w), 1.9, 1513, ax=1, ay=5))
+    vinco = ss(0.08, 0.0, vinco) * ss(0.4, 0.7, n01(espectral((h, w), 2.2, 1514)))
+    poros = pontos((h, w), 9000, 1515, 0.8, 2.2)
+    umido = ss(0.5, 0.8, n01(espectral((h, w), 2.2, 1516)))
+    cor = mistura(np.ones((h, w, 3), np.float32) * hexrgb('#aaa294'), hexrgb('#827d6c'), mosq)
+    cor = mistura(cor, hexrgb('#9a7c7c'), mosq2 * 0.4)
+    cor = mistura(cor, hexrgb('#5a3446'), hema * 0.4)
+    cor = mistura(cor, hexrgb('#4a3c62'), veia * 0.6)
+    cor = cor * (1 - cel[..., None] * 0.05 - celf[..., None] * 0.05 - vinco[..., None] * 0.2 - poros[..., None] * 0.15)
+    alt = -cel * 0.08 - celf * 0.1 - vinco * 0.3 + veia * 0.25 - poros * 0.12 + espectral((h, w), 2.6, 1517) * 0.15
+    rug = np.clip(0.55 - umido * 0.3 + cel * 0.1 + vinco * 0.15 + poros * 0.1, 0.05, 1)
+    return salvar('pele_monstro', cor, normal(alt, 4.0), rug, {'triplanar': True})
+
+
+MATERIAIS = {
+    'tabuas': m_tabuas, 'taco': m_taco, 'madeira': m_madeira, 'lambri': m_lambri, 'porta': m_porta,
+    'gesso': m_gesso, 'concreto': m_concreto, 'azulejo': m_azulejo,
+    'xadrez': lambda: m_xadrez('xadrez', '#d2ccbd', '#1c1a18', 1601),
+    'xadrez2': lambda: m_xadrez('xadrez2', '#bdb6a5', '#33402f', 1701),
+    'tecido': m_tecido, 'tijolo': m_tijolo, 'grama': m_grama, 'terra': m_terra, 'fachada': m_fachada,
+    'pele_monstro': m_pele_monstro,
+}
+for _p in PAPEIS:
+    MATERIAIS[_p] = (lambda n: (lambda: m_papel(n)))(_p)
+
+
+def rodar(nome):
+    import time
+    t0 = time.time()
+    st = MATERIAIS[nome]()
+    print(f'{nome}: {time.time() - t0:.1f}s', flush=True)
+    return nome, st
+
+
+def main():
+    nomes = sys.argv[1:] or list(MATERIAIS)
+    os.makedirs(RAIZ, exist_ok=True)
+    caminho = os.path.join(RAIZ, 'texturas.json')
+    try:
+        with open(caminho) as f:
+            info = json.load(f)
+    except Exception:
+        info = {}
+    with ProcessPoolExecutor(max_workers=int(os.environ.get('PROCS', '4'))) as ex:
+        for nome, st in ex.map(rodar, nomes):
+            info[nome] = st
+    with open(caminho, 'w') as f:
+        json.dump(dict(sorted(info.items())), f, indent=1, ensure_ascii=False)
+
+
+if __name__ == '__main__':
+    main()
