@@ -10,6 +10,16 @@
   "repete": "4x4",
   "aspecto": 1.0
  },
+ "carvalho": {
+  "media": [
+   0.39019,
+   0.22846,
+   0.09451
+  ],
+  "rug": 0.446,
+  "tingir": true,
+  "aspecto": 1.0
+ },
  "concreto": {
   "media": [
    0.10256,
@@ -17,6 +27,16 @@
    0.07914
   ],
   "rug": 0.8343,
+  "aspecto": 1.0
+ },
+ "esmalte": {
+  "media": [
+   0.74636,
+   0.69949,
+   0.61488
+  ],
+  "rug": 0.1652,
+  "tingir": true,
   "aspecto": 1.0
  },
  "fachada": {
@@ -57,6 +77,16 @@
   "tingir": true,
   "aspecto": 1.0
  },
+ "linho": {
+  "media": [
+   0.64748,
+   0.60363,
+   0.50723
+  ],
+  "rug": 0.9223,
+  "tingir": true,
+  "aspecto": 1.0
+ },
  "madeira": {
   "media": [
    0.20047,
@@ -64,6 +94,36 @@
    0.04789
   ],
   "rug": 0.5777,
+  "tingir": true,
+  "aspecto": 1.0
+ },
+ "marmore": {
+  "media": [
+   0.65813,
+   0.61925,
+   0.54122
+  ],
+  "rug": 0.1278,
+  "tingir": true,
+  "aspecto": 1.0
+ },
+ "metal": {
+  "media": [
+   0.30395,
+   0.28956,
+   0.26919
+  ],
+  "rug": 0.4204,
+  "tingir": true,
+  "aspecto": 1.0
+ },
+ "nogueira": {
+  "media": [
+   0.12151,
+   0.05995,
+   0.027
+  ],
+  "rug": 0.3551,
   "tingir": true,
   "aspecto": 1.0
  },
@@ -157,6 +217,16 @@
   "papel": "damasco",
   "aspecto": 1.0
  },
+ "papelao": {
+  "media": [
+   0.3093,
+   0.18034,
+   0.08658
+  ],
+  "rug": 0.8946,
+  "tingir": true,
+  "aspecto": 1.0
+ },
  "pele_monstro": {
   "media": [
    0.28981,
@@ -224,6 +294,16 @@
   ],
   "rug": 0.8274,
   "repete": "8 fiadas",
+  "aspecto": 1.0
+ },
+ "veludo": {
+  "media": [
+   0.45975,
+   0.45975,
+   0.45975
+  ],
+  "rug": 0.8718,
+  "tingir": true,
   "aspecto": 1.0
  },
  "xadrez": {

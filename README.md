@@ -19,7 +19,7 @@ Jogo de terror em primeira pessoa que roda no navegador. A casa dos Moura está 
 
 ## Como rodar
 
-O jogo é um único `index.html` acompanhado da pasta `assets/`, com cerca de 105 MB de conteúdo de alta qualidade.
+O jogo é um único `index.html` acompanhado da pasta `assets/`, com cerca de 131 MB de conteúdo de alta qualidade.
 
 ```bash
 python3 -m http.server 8000
@@ -37,7 +37,7 @@ python3 -m http.server 8000
 
 | Pasta | Conteúdo |
 | --- | --- |
-| `assets/tex/{512,1k,2k}` | 25 materiais PBR (cor, normal e rugosidade): madeiras, gesso, tijolo, azulejo, tecidos, pele do monstro… A resolução segue a qualidade escolhida. |
+| `assets/tex/{512,1k,2k}` | 33 materiais PBR (cor, normal e rugosidade): madeiras, gesso, tijolo, azulejo, tecidos, pele do monstro e os dos móveis (nogueira envernizada, carvalho, veludo, esmalte com ferrugem, metal velho, papelão, linho e mármore). A resolução segue a qualidade escolhida. |
 | `assets/monstro` | O Ouvinte esculpido (campos de distância + marching cubes) e preso ao esqueleto animado. São duas versões: baixa e alta. |
 | `assets/som` | 56 sons sintetizados, entre eles: chuva, vento, trovões, passos, tábuas, portas, respiração, rosnados e urros do monstro, sussurros e a trilha completa (menu, tensão, perseguição, caixinha de música, prólogo e epílogo). |
 | `assets/manifesto.json` | Lista de tudo o que o carregador baixa. |

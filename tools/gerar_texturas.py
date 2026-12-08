@@ -896,7 +896,180 @@ def m_pele_monstro():
     return salvar('pele_monstro', cor, normal(alt, 4.0), rug, {'triplanar': True})
 
 
+# ------------------------------------------------------------------ moveis (texturas proprias, mais detalhadas)
+def craquele(shape, celulas, seed, cobertura=0.5):
+    """Verniz velho rachado: rede fina de celulas, so em algumas manchas."""
+    d1, d2, _ = worley(shape, celulas, seed)
+    rede = ss(0.05, 0.0, d2 - d1)
+    onde = ss(1 - cobertura - 0.15, 1 - cobertura + 0.15, n01(espectral(shape, 2.4, seed + 1)))
+    return rede * onde
+
+
+def m_nogueira():
+    """Nogueira envernizada de movel antigo: veio fino e reto com 'chamas', poros escuros,
+    verniz gasto nas quinas, craquele e riscos. Neutra (o jogo tinge com a cor de cada movel)."""
+    w = h = N
+    t, s = veio((h, w), 311, aneis=13, torcao=2.6, fibra=0.8, nos=2)
+    risca = n01(espectral((h, w), 1.1, 319, ax=45, ay=1))  # riscas finas e compridas do veio
+    figura = n01(espectral((h, w), 2.8, 312, ax=6, ay=1))
+    cor = mistura(hexrgb('#9c7550'), hexrgb('#3a2213'), np.clip(t * 0.45 + risca * 0.35 + (1 - figura) * 0.3, 0, 1))
+    craq = craquele((h, w), 90, 313, 0.45)
+    riscos = rachaduras((h, w), 170, 315, passos=(1, 3), passo=(25, 70), larg=(0.6, 1.2), galhos=0)
+    gasto = ss(0.66, 0.94, n01(espectral((h, w), 2.4, 316)))
+    poeira = ss(0.7, 0.98, n01(espectral((h, w), 2.0, 317)))
+    cor = cor * (1 - s[..., None] * 0.22)
+    cor = mistura(cor, np.clip(cor * 1.3 + 0.03, 0, 1), gasto * 0.35)
+    cor = cor * (1 - craq[..., None] * 0.35) + riscos[..., None] * 0.05
+    cor = mistura(cor, np.array([0.42, 0.39, 0.35], np.float32), poeira * 0.18)
+    alt = -s * 0.06 - risca * 0.02 - craq * 0.05 - riscos * 0.03 + espectral((h, w), 3.3, 318) * 0.012
+    rug = np.clip(0.26 + s * 0.12 + gasto * 0.32 + craq * 0.22 + riscos * 0.3 + poeira * 0.25, 0, 1)
+    return salvar('nogueira', cor, normal(alt, 6.0), rug, {'tingir': True})
+
+
+def m_carvalho():
+    """Carvalho (gavetas, portas e armarios claros): poros abertos em tracos, raios claros, verniz acetinado."""
+    w = h = N
+    t, s = veio((h, w), 321, aneis=16, torcao=2.8, fibra=0.45, nos=1)
+    poro = ss(1.3, 2.4, espectral((h, w), 0.3, 322, ax=60, ay=1))
+    raio = ss(2.0, 3.0, espectral((h, w), 0.6, 323, ax=7, ay=1)) * ss(0.4, 0.8, n01(espectral((h, w), 2.0, 324)))
+    gasto = ss(0.65, 0.93, n01(espectral((h, w), 2.4, 325)))
+    riscos = rachaduras((h, w), 120, 326, passos=(1, 3), passo=(25, 70), larg=(0.6, 1.2), galhos=0)
+    cor = mistura(hexrgb('#c09a68'), hexrgb('#6b4a2a'), t * 0.75)
+    cor = cor * (1 - poro[..., None] * 0.3) + raio[..., None] * 0.06
+    cor = mistura(cor, np.clip(cor * 1.15 + 0.02, 0, 1), gasto * 0.3) + riscos[..., None] * 0.04
+    alt = -s * 0.04 - poro * 0.08 + raio * 0.01 - riscos * 0.025 + espectral((h, w), 3.3, 327) * 0.01
+    rug = np.clip(0.42 + poro * 0.25 - raio * 0.12 + gasto * 0.2 + riscos * 0.25, 0, 1)
+    return salvar('carvalho', cor, normal(alt, 6.0), rug, {'tingir': True})
+
+
+def m_veludo():
+    """Veludo de estofado: pelo amassado (claro/escuro conforme o sentido do pelo), partes carecas
+    onde aparece a trama, manchas de agua. Neutro para tingir."""
+    w = h = N
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    P = 7
+    cruz = ((np.floor(xs / P) + np.floor(ys / P)) % 2) * 2 - 1
+    trama = np.abs(np.sin(xs / P * math.pi)) * (cruz > 0) + np.abs(np.sin(ys / P * math.pi)) * (cruz < 0)
+    pelo = espectral((h, w), 0.5, 931, fmin=220)
+    amassado = n01(espectral((h, w), 2.3, 932, ax=1.7, ay=1))
+    amassado2 = n01(espectral((h, w), 3.1, 933))
+    gasto = ss(0.7, 0.94, n01(espectral((h, w), 2.4, 934)))
+    mancha, borda = manchas_agua((h, w), 4, 935, 120, 320)
+    v = 0.7 + (amassado - 0.5) * 0.26 + (amassado2 - 0.5) * 0.1 + pelo * 0.03
+    v = v + gasto * (0.08 + trama * 0.05)
+    cor = np.stack([v, v, v], -1) * (1 - mancha[..., None] * 0.12) * (1 - borda[..., None] * 0.1)
+    alt = pelo * 0.05 + amassado * 0.06 + trama * gasto * 0.25 - gasto * 0.05
+    rug = np.clip(0.93 - amassado * 0.12 + gasto * 0.05, 0, 1)
+    return salvar('veludo', cor, normal(alt, 2.0), rug, {'tingir': True})
+
+
+def m_esmalte():
+    """Esmalte branco de fogao, geladeira, banheira e pia: lascas mostrando o ferro, ferrugem escorrendo, encardido."""
+    w = h = N
+    ond = espectral((h, w), 3.4, 941)
+    sujo = ss(0.55, 0.95, n01(espectral((h, w), 2.3, 942)))
+    zona = n01(borrar(pontos((h, w), 26, 943, 22, 60), 26.0))
+    forma = (n01(espectral((h, w), 2.1, 944)) - 0.5) * 1.3 + (n01(espectral((h, w), 1.0, 949)) - 0.5) * 0.35
+    lasca = ss(0.6, 0.64, zona * 0.85 + forma)  # lascas de borda irregular (o ruido deforma cada lasca)
+    halo = np.clip(borrar(lasca, 14) * 2.2, 0, 1)
+    escorre = ss(1.2, 2.6, espectral((h, w), 1.4, 945, ax=1, ay=14)) * ss(0.5, 0.8, n01(espectral((h, w), 2.2, 946)))
+    riscos = rachaduras((h, w), 60, 947, passos=(1, 3), passo=(20, 60), larg=(0.6, 1.1), galhos=0)
+    cor = np.ones((h, w, 3), np.float32) * hexrgb('#e8e3d8') * (1 + ond[..., None] * 0.01)
+    cor = mistura(cor, hexrgb('#8f7d5c'), sujo * 0.3)
+    cor = mistura(cor, hexrgb('#7a4a22'), np.clip(halo * 0.55 + escorre * 0.35, 0, 1))
+    cor = mistura(cor, mistura(np.ones_like(cor) * hexrgb('#24201d'), np.ones_like(cor) * hexrgb('#5c2c12'), n01(espectral((h, w), 1.6, 948))), lasca)
+    cor = cor * (1 - riscos[..., None] * 0.08)
+    alt = ond * 0.01 - lasca * 0.12 - riscos * 0.01
+    rug = np.clip(0.1 + sujo * 0.28 + halo * 0.35 + escorre * 0.2 + lasca * 0.7 + riscos * 0.2, 0, 1)
+    return salvar('esmalte', cor, normal(alt, 3.0), rug, {'tingir': True})
+
+
+def m_metal():
+    """Metal velho (puxadores, latao, ferro): escovado, riscos, manchas de oxido e pontinhos de corrosao."""
+    w = h = N
+    escovado = espectral((h, w), 0.8, 951, ax=40, ay=1)
+    manchas = n01(espectral((h, w), 2.6, 952))
+    oxido = ss(0.62, 0.92, n01(espectral((h, w), 2.2, 953)))
+    riscos = rachaduras((h, w), 140, 954, passos=(1, 3), passo=(20, 80), larg=(0.6, 1.3), galhos=0)
+    pits = pontos((h, w), 900, 955, 0.8, 2.6)
+    v = 0.66 + escovado * 0.035 - manchas * 0.12 - oxido * 0.12 + riscos * 0.14 - pits * 0.15
+    cor = np.stack([v, v * 0.985, v * 0.96], -1)
+    cor = mistura(cor, cor * np.array([1.0, 0.82, 0.62], np.float32), oxido * 0.5)
+    alt = escovado * 0.01 - riscos * 0.04 - pits * 0.05 + oxido * 0.015
+    rug = np.clip(0.28 + escovado * 0.03 + manchas * 0.2 + oxido * 0.38 + pits * 0.3 - riscos * 0.1, 0, 1)
+    return salvar('metal', cor, normal(alt, 3.0), rug, {'tingir': True})
+
+
+def m_papelao():
+    """Papelao de caixa de mudanca: ondulado aparecendo, fibras, manchas de umidade, amassados."""
+    w = h = N
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    onda = np.sin(xs / 24 * 2 * math.pi)
+    fibras = espectral((h, w), 0.9, 961, ax=3, ay=1)
+    mancha, borda = manchas_agua((h, w), 6, 962, 90, 260)
+    amassado = espectral((h, w), 2.9, 963)
+    vinco = rachaduras((h, w), 10, 964, passos=(3, 8), passo=(40, 90), larg=(1.0, 2.0), galhos=0.1)
+    v = 0.6 + fibras * 0.03 + onda * 0.012
+    cor = np.stack([v, v * 0.78, v * 0.55], -1) * (1 - mancha[..., None] * 0.18) * (1 - borda[..., None] * 0.15)
+    cor = cor * (1 - vinco[..., None] * 0.15)
+    alt = onda * 0.02 + fibras * 0.01 + amassado * 0.05 - vinco * 0.08
+    rug = np.clip(0.9 + fibras * 0.03 - mancha * 0.08, 0, 1)
+    return salvar('papelao', cor, normal(alt, 2.5), rug, {'tingir': True})
+
+
+def m_linho():
+    """Linho de lencol (cobre moveis e forra as camas): trama fina com fios grossos, dobras, poeira, manchas amarelas."""
+    w = h = N
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    P = 6
+    cruz = ((np.floor(xs / P) + np.floor(ys / P)) % 2) * 2 - 1
+    trama = np.abs(np.sin(xs / P * math.pi)) * (cruz > 0) + np.abs(np.sin(ys / P * math.pi)) * (cruz < 0)
+    fio = ss(1.6, 2.8, espectral((h, w), 0.7, 971, ax=30, ay=1)) + ss(1.6, 2.8, espectral((h, w), 0.7, 972, ax=1, ay=30))
+    dobra = espectral((h, w), 3.2, 973, ax=1, ay=2.2)
+    vinco = 1 - np.abs(espectral((h, w), 2.6, 974, ax=1, ay=1.6))
+    poeira = ss(0.5, 0.92, n01(espectral((h, w), 2.0, 975)))
+    mancha, borda = manchas_agua((h, w), 4, 976, 80, 220)
+    v = 0.82 + trama * 0.06 + fio * 0.04 - np.clip(-dobra, 0, None) * 0.05
+    cor = np.stack([v, v * 0.97, v * 0.9], -1)
+    cor = mistura(cor, hexrgb('#8d877a'), poeira * 0.25)
+    cor = mistura(cor, hexrgb('#a08a50'), np.clip(mancha * 0.18 + borda * 0.2, 0, 1))
+    alt = trama * 0.12 + fio * 0.06 + dobra * 0.3 + vinco ** 6 * 0.15
+    rug = np.clip(0.94 + poeira * 0.04 - trama * 0.04, 0, 1)
+    return salvar('linho', cor, normal(alt, 2.2), rug, {'tingir': True})
+
+
+def m_marmore_movel():
+    """Marmore polido de bancada e tampo: veios, nuvens, riscos e marcas de copo."""
+    w = h = N
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    # veios: onde um ruido fractal cruza o zero nasce uma linha torta e ramificada (como no marmore de verdade)
+    r1 = espectral((h, w), 2.3, 986, ax=1.8, ay=1, fmax=30) + espectral((h, w), 2.0, 991, fmax=110) * 0.12
+    r2 = espectral((h, w), 2.0, 987, ax=1, ay=1.4, fmax=45)
+    v = np.clip(1 - np.abs(r1) / 0.09, 0, 1) ** 1.5 * (0.35 + 0.65 * ss(0.3, 0.8, n01(espectral((h, w), 2.5, 989))))
+    v = np.maximum(v, np.clip(1 - np.abs(r2) / 0.05, 0, 1) * 0.45 * ss(0.5, 0.9, n01(espectral((h, w), 2.5, 990))))
+    nuvem = n01(espectral((h, w), 2.6, 988))
+    cor = mistura(np.ones((h, w, 3), np.float32) * hexrgb('#e2ddd2'), hexrgb('#b4ad9f'), nuvem * 0.45)
+    cor = mistura(cor, hexrgb('#5e584f'), np.clip(v * 0.8, 0, 1))
+    riscos = rachaduras((h, w), 90, 982, passos=(1, 3), passo=(20, 60), larg=(0.6, 1.1), galhos=0)
+    sujo = ss(0.6, 0.95, n01(espectral((h, w), 2.2, 983)))
+    copos = np.zeros((h, w), np.float32)
+    r = rng(984)
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    for _ in range(5):
+        cx, cy, rr = r.random() * w, r.random() * h, r.uniform(55, 85)
+        dx = np.minimum(np.abs(xs - cx), w - np.abs(xs - cx))
+        dy = np.minimum(np.abs(ys - cy), h - np.abs(ys - cy))
+        d = np.sqrt(dx * dx + dy * dy) / rr
+        copos = np.maximum(copos, np.exp(-((d - 1) / 0.05) ** 2) * r.uniform(0.4, 0.9))
+    cor = mistura(cor, hexrgb('#8a7a5a'), sujo * 0.2) * (1 - copos[..., None] * 0.08) + riscos[..., None] * 0.03
+    alt = -v * 0.01 - riscos * 0.02 + espectral((h, w), 3.4, 985) * 0.006
+    rug = np.clip(0.1 + v * 0.08 + sujo * 0.25 + copos * 0.35 + riscos * 0.3, 0, 1)
+    return salvar('marmore', cor, normal(alt, 3.0), rug, {'tingir': True})
+
+
 MATERIAIS = {
+    'nogueira': m_nogueira, 'carvalho': m_carvalho, 'veludo': m_veludo, 'esmalte': m_esmalte, 'metal': m_metal,
+    'papelao': m_papelao, 'linho': m_linho, 'marmore': m_marmore_movel,
     'tabuas': m_tabuas, 'taco': m_taco, 'madeira': m_madeira, 'lambri': m_lambri, 'porta': m_porta,
     'gesso': m_gesso, 'concreto': m_concreto, 'azulejo': m_azulejo,
     'xadrez': lambda: m_xadrez('xadrez', '#d2ccbd', '#1c1a18', 1601),
