@@ -153,7 +153,7 @@ ul.lista{list-style:none;padding:0;margin:14px 0;border-top:1px solid var(--fio)
 .girar{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#8d877c;font-size:14px;margin:0;pointer-events:none}
 .balcao{background:linear-gradient(180deg,#16110d,#0a0806);border-left:1px solid #3a2a1c;box-shadow:-30px 0 60px rgba(0,0,0,.6);display:flex;flex-direction:column;padding:24px 22px 18px;min-height:0}
 .balcao .sub{margin-bottom:12px;font-size:14px}.abas small{opacity:.6;font-size:12px}
-.prateleira{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;align-content:start;padding:2px 4px 10px 2px}
+.prateleira{flex:1;min-height:0;overflow-y:auto;display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;align-content:start;padding:2px 4px 10px 2px}
 .carta{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;min-height:150px;padding:12px 8px 10px;background:linear-gradient(180deg,#1b1511,#100c09);border:1px solid #2e241a;border-radius:8px;color:var(--osso);text-align:center;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s}
 .carta:hover:not(:disabled){background:linear-gradient(180deg,#241b14,#140f0b);color:var(--osso);transform:translateY(-2px)}
 .carta.sel{border-color:var(--osso);box-shadow:0 0 0 1px var(--osso) inset,0 8px 24px rgba(0,0,0,.5)}
@@ -171,6 +171,33 @@ ul.lista{list-style:none;padding:0;margin:14px 0;border-top:1px solid var(--fio)
 .codigoMsg{margin:5px 0 0;font-size:13px;min-height:1.2em;color:#9b958a}.codigoMsg.ok{color:#e3c35a}.codigoMsg.erro{color:#d8705f}
 @media(max-width:820px){.loja{grid-template-columns:1fr;grid-template-rows:34vh minmax(0,1fr)}.balcao{border-left:0;border-top:1px solid #3a2a1c;padding:12px 14px}.balcao h2,.balcao .sub{display:none}.carta{min-height:118px;padding:8px 6px}.carta .icone{width:52px;height:52px}.carta .icone svg{width:46px;height:46px}.carteira{font-size:16px}.prateleira{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
 @media(max-height:500px) and (min-width:821px){.balcao h2,.balcao .sub{display:none}.carta{min-height:110px}}
+/* celular (em pe ou deitado): abas numa linha so, cartas e detalhe compactos, sem a bolinha dos amigos por cima */
+@media(max-width:820px),(max-height:540px) and (orientation:landscape){
+body.naLoja #amigosCanto{display:none}
+.loja .abas{flex-wrap:nowrap;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.loja .abas::-webkit-scrollbar{display:none}
+.loja .abas button{flex:none;font-size:14px;padding:6px 10px;min-height:0}
+.loja .prateleira{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;padding-bottom:6px}
+.loja .carta{min-height:96px;padding:14px 4px 6px;font-size:12px;gap:3px}
+.loja .carta .icone{width:42px;height:42px}.loja .carta .icone svg{width:38px;height:38px}
+.loja .carta .refTag{font-size:8px;top:3px;left:3px;padding:0 4px}
+.loja .tag{font-size:10px;padding:0 6px}.loja .preco{font-size:12px}
+.loja .detalhe{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-top:6px;margin-top:4px;gap:0 10px}
+.loja .detalhe b{font-size:17px;grid-column:1}.loja .detalhe span{grid-column:1;font-size:12px;min-height:0;line-height:1.25;max-height:2.5em;overflow:hidden}
+.loja .detalhe button{grid-column:2;grid-row:1/3;min-height:0;padding:8px 16px;font-size:15px}
+.loja .codigoLinha{margin-top:6px;padding-top:6px}.loja .codigoLinha input{padding:6px 8px;font-size:14px}.loja .codigoLinha button{min-height:0;padding:6px 12px;font-size:14px}
+.loja .codigoMsg{margin:2px 0 0;font-size:12px}.loja .codigoMsg:empty{display:none}
+.loja .vitrineTopo{top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right))}
+.loja .vitrineTopo button{min-height:0;padding:6px 14px;font-size:15px}.loja .carteira{font-size:15px;padding:4px 10px}.loja .carteira .moeda{width:16px;height:16px}
+.loja .girar{bottom:6px;font-size:12px}
+}
+@media(max-width:820px) and (orientation:portrait){.loja{grid-template-rows:38vh minmax(0,1fr)}.loja .balcao{padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
+/* celular deitado (tela baixa): provador a esquerda, guarda-roupa a direita */
+@media(max-height:540px) and (orientation:landscape){
+.loja{grid-template-columns:minmax(0,1fr) min(440px,58vw);grid-template-rows:none}
+.loja .balcao{border-top:0;border-left:1px solid #3a2a1c;padding:8px calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) 10px}
+.loja .balcao h2,.loja .balcao .sub{display:none}
+.loja .carta{min-height:88px}
+}
 /* controles de toque (celular) */
 #toque{position:fixed;inset:0;z-index:3;touch-action:none;-webkit-user-select:none}
 #joyBase{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(217,212,199,.35);background:rgba(0,0,0,.28);display:none;pointer-events:none}#joyBase.visivel{display:block}
@@ -407,6 +434,8 @@ button.mini.perigo{border-color:#8a2a2a;color:#ffb0a0}
 @keyframes tocando{0%,100%{transform:none}4%{transform:rotate(-1.5deg)}8%{transform:rotate(1.5deg)}12%{transform:none}}
 #hudChamada{color:#8fdc95}
 @media(max-width:600px){.amigosBola{width:52px;height:52px}}
+/* celular deitado: a bolinha dos amigos fica menor e so aparece no menu e na sala (nas outras telas ela cobria os botoes) */
+@media(max-height:540px) and (orientation:landscape){.amigosBola{width:42px;height:42px}.amigosBola svg{width:20px;height:20px}body:not([data-tela=menu]):not([data-tela=lobby]) #amigosCanto{display:none}}
 </style>
 </head>
 <body>
@@ -4049,37 +4078,91 @@ J.juntarGeos = function (geos) {
   bg.computeBoundingSphere(); return bg;
 };
 // partes: [[largura, altura, fundo, x, y, z], ...]
-J.juntarCaixas = function (partes) {
-  return J.juntarGeos(partes.map(p => { const g = new THREE.BoxGeometry(p[0], p[1], p[2]).toNonIndexed(); g.translate(p[3], p[4], p[5]); return g; }));
+J.juntarCaixas = function (partes, raio, tile) {
+  return J.juntarGeos(partes.map(p => { const g = (tile ? J.caixaMovel(p[0], p[1], p[2], raio || 0, tile) : new THREE.BoxGeometry(p[0], p[1], p[2])).toNonIndexed(); g.translate(p[3], p[4], p[5]); return g; }));
+};
+// CAIXA DE MOVEL: quinas arredondadas (pegam a luz como madeira de verdade) e textura em metros,
+// com o veio correndo no lado mais comprido da peca (uma tabua comprida nao fica com o veio espremido).
+// r = raio da quina (0 = quina viva), tile = metros por repeticao da textura
+J.caixaMovel = function (w, h, d, r, tile) {
+  const dim = [w, h, d], mn = Math.min(w, h, d);
+  r = Math.min(r || 0, mn * 0.45);
+  const arred = r > 0.002, sg = arred ? 3 : 1;
+  const g = new THREE.BoxGeometry(w, h, d, sg, sg, sg);
+  const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv;
+  const meia = [w / 2, h / 2, d / 2], dentro = meia.map(v => v - r), p = [0, 0, 0], q = [0, 0, 0];
+  const veio = dim.indexOf(Math.max(w, h, d)), ou = Math.random() * 7, ov = Math.random() * 7;
+  tile = tile || 1;
+  for (let i = 0; i < pos.count; i++) {
+    p[0] = pos.getX(i); p[1] = pos.getY(i); p[2] = pos.getZ(i);
+    const n = [nor.getX(i), nor.getY(i), nor.getZ(i)], eixo = Math.abs(n[0]) > 0.5 ? 0 : Math.abs(n[1]) > 0.5 ? 1 : 2;
+    if (arred) {
+      for (let k = 0; k < 3; k++) { if (Math.abs(p[k]) < meia[k] - 1e-5) p[k] = Math.sign(p[k]) * dentro[k]; q[k] = Math.max(-dentro[k], Math.min(dentro[k], p[k])); }
+      const ox = p[0] - q[0], oy = p[1] - q[1], oz = p[2] - q[2], l = Math.hypot(ox, oy, oz);
+      if (l > 1e-6) { p[0] = q[0] + ox / l * r; p[1] = q[1] + oy / l * r; p[2] = q[2] + oz / l * r; nor.setXYZ(i, ox / l, oy / l, oz / l); }
+      pos.setXYZ(i, p[0], p[1], p[2]);
+    }
+    const outros = [0, 1, 2].filter(k => k !== eixo);
+    const eu = veio !== eixo ? veio : (dim[outros[0]] >= dim[outros[1]] ? outros[0] : outros[1]), ev = outros[0] === eu ? outros[1] : outros[0];
+    uv.setXY(i, p[eu] / tile + ou, p[ev] / tile + ov);
+  }
+  g.computeBoundingSphere();
+  return g;
 };
 
-// Fabrica de moveis. ctx: { grupo, colisor(x0,z0,x1,z1,y0,y1), esconderijo(o), spot(nome,x,y,z), dinamico(o), gaveta?(o), mapa?(x,z), escala? }
+// Fabrica de moveis. ctx: { grupo, colisor(x0,z0,x1,z1,y0,y1), esconderijo(o), spot(nome,x,y,z), dinamico(o), gaveta?(o), mapa?(x,z), escala?, tamanho?, chaos? }
 // ctx.mapa: as posicoes chegam na planta antiga e sao esticadas para a casa maior (junto() mantem grupos colados)
+// ctx.tamanho: os moveis crescem (a casa e grande e o personagem tem 1,83 m). Cada movel cresce a partir do fundo
+// (o que encosta na parede continua encostado) e a altura conta a partir do chao do andar (ctx.chaos), entao
+// velas em cima do aparador continuam em cima do aparador.
+J.MOVEIS = 1.25;
 J.criarMoveis = function (ctx) {
-  let mapa = ctx.mapa || ((x, z) => [x, z]);
+  let mapa = ctx.mapa || ((x, z) => [x, z]), emGrupo = 0;
   const escTapete = ctx.escala || 1; let escAgora = escTapete;
+  const K = ctx.tamanho || 1, CHAOS = ctx.chaos || [0];
+  const chaoDe = y => { let f = -1e9; for (const c of CHAOS) if (c <= y + 0.02 && c > f) f = c; return f > -1e8 ? f : y; };
+  const alto = y => { const f = chaoDe(y); return f + (y - f) * K; };
+  const BOM = !J.mobile && J.cfg.d.qualidade !== 'baixa'; // quinas arredondadas e verniz so onde a placa aguenta
   const T = J.tex, mats = {};
   const M = (k, f) => mats[k] || (mats[k] = f());
+  // textura desenhada na hora + nome da versao HD (o pacote HD troca pela foto-textura com relevo e brilho)
+  const hdTex = (chave, t) => { const c = t.clone(); c.needsUpdate = true; c.userData = { hd: chave }; return c; };
+  const liso = (cor, ruido) => J.textura(64, 64, (gg, w, h) => { gg.fillStyle = cor; gg.fillRect(0, 0, w, h); T.grao(gg, w, h, ruido || 14); });
+  // material de movel: Physical (verniz/brilho de laca, veludo) no Alto/Ultra; Standard no celular
+  function mat(p, tile, extra) {
+    const m = BOM && extra ? new THREE.MeshPhysicalMaterial(Object.assign({}, p, extra)) : new THREE.MeshStandardMaterial(p);
+    m.userData.tile = tile || 1; return m;
+  }
   const m = {
-    madeira: () => M('mad', () => new THREE.MeshStandardMaterial({ map: T.madeira('#4a3020'), roughness: 0.75 })),
-    clara: () => M('cla', () => new THREE.MeshStandardMaterial({ map: T.madeira('#7a5a3a'), roughness: 0.7 })),
-    tecido: (c) => M('tec' + c, () => new THREE.MeshStandardMaterial({ map: T.tecido(c), roughness: 0.95 })),
-    louca: () => M('lou', () => new THREE.MeshStandardMaterial({ color: 0xd8d4c8, roughness: 0.25 })),
-    metal: () => M('met', () => new THREE.MeshStandardMaterial({ color: 0x5c5650, metalness: 0.7, roughness: 0.45 })),
+    madeira: () => M('mad', () => mat({ map: hdTex('nogueira', T.madeira('#4a3020')), roughness: 0.5 }, 1.3, { clearcoat: 0.32, clearcoatRoughness: 0.38 })),
+    clara: () => M('cla', () => mat({ map: hdTex('carvalho', T.madeira('#6e5236')), roughness: 0.6 }, 1.1, { clearcoat: 0.18, clearcoatRoughness: 0.5 })),
+    tecido: (c) => M('tec' + c, () => mat({ map: hdTex('veludo', T.tecido(c)), roughness: 0.95 }, 0.7, { sheen: new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.25).multiplyScalar(0.35) })),
+    louca: () => M('lou', () => mat({ map: hdTex('esmalte', liso('#d8d4c8', 8)), roughness: 0.25 }, 1.0, { clearcoat: 0.6, clearcoatRoughness: 0.15 })),
+    metal: () => M('met', () => mat({ map: hdTex('metal', liso('#5c5650')), metalness: 0.75, roughness: 0.42 }, 0.8)),
     escuro: () => M('esc', () => new THREE.MeshStandardMaterial({ color: 0x0c0a09, roughness: 0.5 })),
-    lata: () => M('lat', () => new THREE.MeshStandardMaterial({ color: 0x7a3d22, metalness: 0.6, roughness: 0.7 })),
-    papelao: () => M('pap', () => new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 1 })),
-    lencol: () => M('len', () => new THREE.MeshStandardMaterial({ color: 0xbdb8ac, roughness: 1 })),
+    lata: () => M('lat', () => mat({ map: hdTex('metal', liso('#7a3d22', 30)), metalness: 0.55, roughness: 0.72 }, 0.9)),
+    papelao: () => M('pap', () => mat({ map: hdTex('papelao', liso('#8a6a45', 20)), roughness: 1 }, 0.7)),
+    lencol: () => M('len', () => mat({ map: hdTex('linho', liso('#bdb8ac', 10)), roughness: 1 }, 1.1)),
     espelho: () => M('esp', () => new THREE.MeshStandardMaterial({ color: 0x1a2024, metalness: 0.95, roughness: 0.15 })),
-    agua: () => M('agu', () => new THREE.MeshStandardMaterial({ color: 0x2a2014, roughness: 0.1, metalness: 0.3 }))
+    agua: () => M('agu', () => new THREE.MeshStandardMaterial({ color: 0x2a2014, roughness: 0.1, metalness: 0.3 })),
+    marmore: () => M('mar', () => mat({ map: hdTex('marmore', liso('#8c8678', 10)), roughness: 0.3 }, 1.4, { clearcoat: 0.4, clearcoatRoughness: 0.2 }))
   };
   const girar = (lx, lz, rot) => { const a = rot * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); return [lx * c + lz * s, -lx * s + lz * c]; };
-  function base(x, y, z, rot) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rot * Math.PI / 2; ctx.grupo.add(g); return g; }
-  function box(g, w, h, d, mt, lx, ly, lz) { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt); me.position.set(lx, ly, lz); me.castShadow = me.receiveShadow = true; me.userData.estatico = true; g.add(me); return me; }
-  function cil(g, rt, rb, h, mt, lx, ly, lz, seg) { const me = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 12), mt); me.position.set(lx, ly, lz); me.castShadow = me.receiveShadow = true; me.userData.estatico = true; g.add(me); return me; }
-  function colide(x, y, z, rot, hx, hz, y0, y1) { const [ax, az] = rot % 2 ? [hz, hx] : [hx, hz]; ctx.colisor(x - ax, z - az, x + ax, z + az, y + y0, y + y1); }
-  function colideEm(x, y, z, rot, lx, lz, hx, hz, y0, y1) { const [wx, wz] = girar(lx, lz, rot); colide(x + wx, y, z + wz, rot, hx, hz, y0, y1); }
-  function ponto(x, y, z, rot, lx, ly, lz) { const [wx, wz] = girar(lx, lz, rot); return { x: x + wx, y: y + ly, z: z + wz }; }
+  function base(x, y, z, rot) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rot * Math.PI / 2; g.scale.setScalar(K); ctx.grupo.add(g); return g; }
+  // raio: quina arredondada (sem raio = automatico: so pecas grandes, tabuas finas ficam com quina viva)
+  function box(g, w, h, d, mt, lx, ly, lz, raio) {
+    const mn = Math.min(w, h, d), r = !BOM ? 0 : raio !== undefined ? raio : (mn >= 0.03 && Math.max(w, h, d) >= 0.25 ? Math.min(0.012, mn * 0.3) : 0);
+    const me = new THREE.Mesh(J.caixaMovel(w, h, d, r, ((mt.userData && mt.userData.tile) || 1) / K), mt); me.position.set(lx, ly, lz); me.castShadow = me.receiveShadow = true; me.userData.estatico = true; g.add(me); return me;
+  }
+  // cilindro com o veio de pe (pernas torneadas, cabideiro, barril)
+  function cil(g, rt, rb, h, mt, lx, ly, lz, seg) {
+    const geo = new THREE.CylinderGeometry(rt, rb, h, seg || 12), uv = geo.attributes.uv, tile = ((mt.userData && mt.userData.tile) || 1) / K, volta = Math.PI * (rt + rb), o = Math.random() * 5;
+    for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, v * h / tile + o, u * volta / tile); }
+    const me = new THREE.Mesh(geo, mt); me.position.set(lx, ly, lz); me.castShadow = me.receiveShadow = true; me.userData.estatico = true; g.add(me); return me;
+  }
+  function colide(x, y, z, rot, hx, hz, y0, y1) { const [ax, az] = rot % 2 ? [hz, hx] : [hx, hz]; ctx.colisor(x - ax * K, z - az * K, x + ax * K, z + az * K, y + y0 * K, y + y1 * K); }
+  function colideEm(x, y, z, rot, lx, lz, hx, hz, y0, y1) { const [wx, wz] = girar(lx * K, lz * K, rot); colide(x + wx, y, z + wz, rot, hx, hz, y0, y1); }
+  function ponto(x, y, z, rot, lx, ly, lz) { const [wx, wz] = girar(lx * K, lz * K, rot); return { x: x + wx, y: y + ly * K, z: z + wz }; }
   function spot(nome, x, y, z, rot, lx, ly, lz) { const p = ponto(x, y, z, rot, lx, ly, lz); ctx.spot(nome, p.x, p.y, p.z); }
   function pernas(g, w, d, h, mt, r) { [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(g, r || 0.06, h, r || 0.06, mt, a * (w / 2 - 0.05), h / 2, b * (d / 2 - 0.05))); }
   const yawPara = (rot, lx, lz) => { const [dx, dz] = girar(lx, lz, rot); return Math.atan2(-dx, -dz); };
@@ -4089,50 +4172,81 @@ J.criarMoveis = function (ctx) {
     const gv = new THREE.Group(); gv.userData.dinamico = true; gv.position.set(lx, ly, lz); g.add(gv);
     const me = new THREE.Mesh(J.juntarCaixas([
       [w, h, 0.02, 0, 0, d / 2 - 0.01], [w - 0.03, 0.012, d - 0.03, 0, -h / 2 + 0.02, 0],
-      [0.012, h - 0.04, d - 0.03, -w / 2 + 0.02, -0.01, 0], [0.012, h - 0.04, d - 0.03, w / 2 - 0.02, -0.01, 0], [w - 0.03, h - 0.04, 0.012, 0, -0.01, -d / 2 + 0.02],
-      [Math.min(0.13, w * 0.32), 0.022, 0.025, 0, 0.012, d / 2 + 0.012]
-    ]), mt);
+      [0.012, h - 0.04, d - 0.03, -w / 2 + 0.02, -0.01, 0], [0.012, h - 0.04, d - 0.03, w / 2 - 0.02, -0.01, 0], [w - 0.03, h - 0.04, 0.012, 0, -0.01, -d / 2 + 0.02]
+    ], BOM ? 0.006 : 0, ((mt.userData && mt.userData.tile) || 1) / K), mt);
     me.castShadow = me.receiveShadow = true; gv.add(me);
+    // puxador de latao (concha) no meio da frente
+    const pux = new THREE.Mesh(new THREE.BoxGeometry(Math.min(0.11, w * 0.3), 0.018, 0.022), latao()); pux.position.set(0, 0.008, d / 2 + 0.011); pux.castShadow = true; gv.add(pux);
     const [dx, dz] = girar(0, 1, rot);
-    if (ctx.gaveta) ctx.gaveta({ obj: gv, dir: { x: dx, z: dz }, curso: d * 0.72, pos: ponto(x, y, z, rot, lx, ly, lz + d / 2 + 0.02), base: ponto(x, y, z, rot, lx, ly - h / 2 + 0.03, lz + 0.03), largura: w, alt: h });
+    if (ctx.gaveta) ctx.gaveta({ obj: gv, dir: { x: dx, z: dz }, curso: d * 0.72 * K, esc: K, pos: ponto(x, y, z, rot, lx, ly, lz + d / 2 + 0.02), base: ponto(x, y, z, rot, lx, ly - h / 2 + 0.03, lz + 0.03), largura: w * K, alt: h * K });
     return gv;
   }
-  const latao = () => M('lat2', () => new THREE.MeshStandardMaterial({ color: 0x9a7a3a, metalness: 0.85, roughness: 0.35 }));
+  // fileira de portas almofadadas (moldura + almofada levantada + puxador), da altura y0 ate y1, com a frente em z
+  function portas(g, w, y0, y1, z, mt) {
+    const n = Math.max(1, Math.round(w / 0.55)), dw = w / n, hp = y1 - y0, cy = (y0 + y1) / 2;
+    for (let k = 0; k < n; k++) {
+      const cx = -w / 2 + dw * (k + 0.5), lado = k % 2 ? -1 : 1;
+      box(g, dw - 0.02, hp, 0.022, mt, cx, cy, z + 0.011, 0.004); box(g, dw - 0.13, hp - 0.13, 0.014, mt, cx, cy, z + 0.029, 0.004);
+      const p = cil(g, 0.011, 0.011, 0.028, latao(), cx + lado * (dw / 2 - 0.055), y1 - 0.09, z + 0.036, 8); p.rotation.x = Math.PI / 2;
+    }
+  }
+  const linho = c => M('lin' + c, () => mat({ map: hdTex('linho', liso(c, 10)), roughness: 1 }, 1.1));
+  const latao = () => M('lat2', () => mat({ map: hdTex('metal', liso('#9a7a3a', 10)), metalness: 0.85, roughness: 0.35 }, 0.5));
   const chama = () => M('cham', () => new THREE.MeshBasicMaterial({ color: 0xffb050 }));
   const cera = () => M('cera', () => new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.6 }));
 
   const api = {
-    girar, ponto, yawPara, mats: m,
+    girar, ponto, yawPara, mats: m, tamanho: K,
     // posicao da planta -> mundo (respeita o grupo atual)
     mapear: (x, z) => mapa(x, z),
-    // moveis que precisam ficar juntos (mesa e cadeiras, cama e criados): estica so o ponto ax,az e o resto vem junto
-    junto(ax, az, f) { const [AX, AZ] = mapa(ax, az), antes = mapa; mapa = (x, z) => [AX + x - ax, AZ + z - az]; try { f(); } finally { mapa = antes; } },
+    // altura de algo em cima de um movel (o movel cresceu)
+    alto,
+    // moveis que precisam ficar juntos (mesa e cadeiras, cama e criados): estica so o ponto ax,az e o resto vem junto.
+    // O grupo inteiro cresce a partir de ax,az: em grupo encostado na parede, ax,az fica na parede (atras do movel principal)
+    junto(ax, az, f) { const [AX, AZ] = mapa(ax, az), antes = mapa; mapa = (x, z) => [AX + (x - ax) * K, AZ + (z - az) * K]; emGrupo++; try { f(); } finally { mapa = antes; emGrupo--; } },
     // posicoes ja no mundo da casa nova (metros de verdade), sem esticar
     mundo(f) { const antes = mapa, ea = escAgora; mapa = (x, z) => [x, z]; escAgora = 1; try { f(); } finally { mapa = antes; escAgora = ea; } },
+    // sofa estofado: almofadas fofas (quinas bem redondas), bracos rolados e pes torneados de madeira
     sofa(x, y, z, rot, cor, nome) {
-      const g = base(x, y, z, rot), t = m.tecido(cor || '#5a2a2a');
-      box(g, 2.2, 0.42, 0.85, t, 0, 0.25, 0); box(g, 2.2, 0.55, 0.22, t, 0, 0.7, -0.32);
-      [-1, 1].forEach(s => box(g, 0.22, 0.62, 0.85, t, s * 1.0, 0.36, 0));
-      for (let i = -1; i <= 1; i++) box(g, 0.64, 0.14, 0.6, t, i * 0.64, 0.52, 0.06);
+      const g = base(x, y, z, rot), t = m.tecido(cor || '#5a2a2a'), pe = m.madeira();
+      box(g, 2.2, 0.32, 0.85, t, 0, 0.28, 0, 0.04); box(g, 2.2, 0.58, 0.22, t, 0, 0.69, -0.32, 0.07);
+      [-1, 1].forEach(s => box(g, 0.22, 0.56, 0.85, t, s * 1.0, 0.4, 0, 0.08));
+      for (let i = -1; i <= 1; i++) { box(g, 0.62, 0.15, 0.6, t, i * 0.635, 0.515, 0.09, 0.06); box(g, 0.6, 0.42, 0.14, t, i * 0.635, 0.74, -0.15, 0.06).rotation.x = -0.12; }
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => cil(g, 0.035, 0.025, 0.12, pe, a * 1.02, 0.06, b * 0.34, 10));
       colide(x, y, z, rot, 1.1, 0.45, 0, 0.95); if (nome) spot(nome, x, y, z, rot, 0.5, 0.6, 0.1);
     },
-    poltrona(x, y, z, rot, cor) { const g = base(x, y, z, rot), t = m.tecido(cor || '#2f4a3a'); box(g, 0.9, 0.42, 0.85, t, 0, 0.25, 0); box(g, 0.9, 0.6, 0.2, t, 0, 0.75, -0.33); [-1, 1].forEach(s => box(g, 0.18, 0.62, 0.85, t, s * 0.4, 0.36, 0)); colide(x, y, z, rot, 0.45, 0.43, 0, 1.0); },
-    mesa(x, y, z, rot, w, d, h, nome, mt) { const g = base(x, y, z, rot), mm = mt || m.madeira(); box(g, w, 0.05, d, mm, 0, h - 0.025, 0); pernas(g, w, d, h - 0.05, mm); colide(x, y, z, rot, w / 2, d / 2, 0, h); if (nome) spot(nome, x, y, z, rot, 0, h + 0.02, 0); },
-    cadeira(x, y, z, rot) { const g = base(x, y, z, rot), mm = m.madeira(); box(g, 0.45, 0.05, 0.45, mm, 0, 0.46, 0); pernas(g, 0.45, 0.45, 0.44, mm, 0.04); box(g, 0.45, 0.5, 0.04, mm, 0, 0.73, -0.21); colide(x, y, z, rot, 0.23, 0.23, 0, 1.0); },
+    poltrona(x, y, z, rot, cor) {
+      const g = base(x, y, z, rot), t = m.tecido(cor || '#2f4a3a'), pe = m.madeira();
+      box(g, 0.9, 0.32, 0.85, t, 0, 0.28, 0, 0.04); box(g, 0.9, 0.66, 0.2, t, 0, 0.75, -0.33, 0.07);
+      [-1, 1].forEach(s => box(g, 0.18, 0.56, 0.85, t, s * 0.4, 0.4, 0, 0.07));
+      box(g, 0.56, 0.15, 0.62, t, 0, 0.515, 0.09, 0.06); box(g, 0.56, 0.46, 0.13, t, 0, 0.77, -0.17, 0.06).rotation.x = -0.1;
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => cil(g, 0.03, 0.022, 0.12, pe, a * 0.39, 0.06, b * 0.35, 10));
+      colide(x, y, z, rot, 0.45, 0.43, 0, 1.0);
+    },
+    mesa(x, y, z, rot, w, d, h, nome, mt) {
+      const g = base(x, y, z, rot), mm = mt || m.madeira(); box(g, w, 0.05, d, mm, 0, h - 0.025, 0); pernas(g, w, d, h - 0.05, mm);
+      if (h > 0.4) { [-1, 1].forEach(s => { box(g, w - 0.14, 0.08, 0.022, mm, 0, h - 0.09, s * (d / 2 - 0.06)); box(g, 0.022, 0.08, d - 0.14, mm, s * (w / 2 - 0.06), h - 0.09, 0); }); } colide(x, y, z, rot, w / 2, d / 2, 0, h); if (nome) spot(nome, x, y, z, rot, 0, h + 0.02, 0); },
+    cadeira(x, y, z, rot) {
+      const g = base(x, y, z, rot), mm = m.madeira(); box(g, 0.45, 0.05, 0.45, mm, 0, 0.46, 0, 0.01);
+      [-1, 1].forEach(s => { box(g, 0.04, 0.44, 0.04, mm, s * 0.175, 0.22, 0.175); box(g, 0.04, 0.98, 0.04, mm, s * 0.175, 0.49, -0.2); });
+      box(g, 0.39, 0.09, 0.03, mm, 0, 0.92, -0.2); box(g, 0.39, 0.04, 0.025, mm, 0, 0.62, -0.2);
+      for (let k = -1; k <= 1; k++) box(g, 0.05, 0.27, 0.018, mm, k * 0.1, 0.765, -0.2, 0);
+      [-1, 1].forEach(s => box(g, 0.02, 0.025, 0.36, mm, s * 0.175, 0.14, 0, 0)); colide(x, y, z, rot, 0.23, 0.23, 0, 1.0); },
     estante(x, y, z, rot, w, nome) {
       const g = base(x, y, z, rot), mm = m.madeira(); w = w || 1.2;
       box(g, w, 2.0, 0.04, mm, 0, 1.0, -0.16); [-1, 1].forEach(s => box(g, 0.04, 2.0, 0.35, mm, s * w / 2, 1.0, 0));
       // livros com 6 cores fixas (cada cor e um material: poucas cores = menos desenhos para a placa de video)
       const LIV = ['#5a1c1c', '#1c2c4c', '#2c3c1c', '#5c4a2a', '#3c1c3c', '#2a2622'];
-      for (let k = 0; k < 5; k++) { const yy = 0.05 + k * 0.47; box(g, w, 0.03, 0.35, mm, 0, yy, 0); if (k < 4) { let px = -w / 2 + 0.06; while (px < w / 2 - 0.08) { const lw = 0.03 + Math.random() * 0.05, lh = 0.22 + Math.random() * 0.15, ci = Math.floor(Math.random() * LIV.length); if (Math.random() > 0.12) box(g, lw, lh, 0.24, M('liv' + ci, () => new THREE.MeshStandardMaterial({ color: LIV[ci], roughness: 0.9 })), px + lw / 2, yy + 0.015 + lh / 2, 0.02); px += lw + 0.005; } } }
+      for (let k = 0; k < 5; k++) { const yy = 0.05 + k * 0.47; box(g, w, 0.03, 0.35, mm, 0, yy, 0); if (k < 4) { let px = -w / 2 + 0.06; while (px < w / 2 - 0.08) { const lw = 0.03 + Math.random() * 0.05, lh = 0.22 + Math.random() * 0.15, ci = Math.floor(Math.random() * LIV.length); if (Math.random() > 0.12) box(g, lw, lh, 0.24, M('liv' + ci, () => mat({ map: hdTex('linho', liso(LIV[ci], 12)), roughness: 0.85 }, 0.35)), px + lw / 2, yy + 0.015 + lh / 2, 0.02, 0); px += lw + 0.005; } } }
       colide(x, y, z, rot, w / 2, 0.18, 0, 2.0); if (nome) spot(nome, x, y, z, rot, 0, 1.0, 0.1);
     },
     cama(x, y, z, rot, casal, nome) {
       const g = base(x, y, z, rot), w = casal ? 1.6 : 1.0, mm = m.madeira();
       box(g, w, 0.18, 2.1, mm, 0, 0.37, 0); pernas(g, w, 2.1, 0.28, mm, 0.08);
-      box(g, w - 0.06, 0.2, 2.0, m.tecido('#b9b2a2'), 0, 0.56, 0.02); box(g, w + 0.04, 0.07, 1.35, m.tecido(casal ? '#5b2f35' : '#2f4a6b'), 0, 0.69, 0.35);
-      for (let i = 0; i < (casal ? 2 : 1); i++) box(g, casal ? 0.6 : 0.7, 0.12, 0.35, m.tecido('#cfc8b8'), casal ? (i ? 0.38 : -0.38) : 0, 0.72, -0.78);
-      box(g, w + 0.1, 1.0, 0.08, mm, 0, 0.7, -1.06);
+      box(g, w - 0.06, 0.2, 2.0, linho('#b9b2a2'), 0, 0.56, 0.02, 0.06); box(g, w + 0.04, 0.07, 1.35, m.tecido(casal ? '#5b2f35' : '#2f4a6b'), 0, 0.69, 0.35, 0.03);
+      box(g, w + 0.02, 0.26, 0.02, m.tecido(casal ? '#5b2f35' : '#2f4a6b'), 0, 0.6, 1.035, 0.008); // a colcha cai no pe da cama
+      for (let i = 0; i < (casal ? 2 : 1); i++) box(g, casal ? 0.6 : 0.7, 0.13, 0.36, linho('#cfc8b8'), casal ? (i ? 0.38 : -0.38) : 0, 0.725, -0.78, 0.055);
+      box(g, w + 0.1, 1.0, 0.08, mm, 0, 0.7, -1.06); box(g, w + 0.1, 0.55, 0.06, mm, 0, 0.45, 1.08);
       colide(x, y, z, rot, w / 2 + 0.03, 1.1, 0, 1.1);
       const lado = w / 2 + 0.55, ent = ponto(x, y, z, rot, lado, 0, 0.2);
       ctx.esconderijo({ tipo: 'cama', entrada: ent, saida: ent, cam: ponto(x, y, z, rot, 0.05, 0.17, 0.2), yaw: yawPara(rot, 1, 0), rotulo: casal ? 'debaixo da cama' : 'debaixo da cama' });
@@ -4145,7 +4259,7 @@ J.criarMoveis = function (ctx) {
       [-1, 1].forEach(s => { box(g, 0.68, 1.95, 0.03, m.clara(), s * 0.35, 1.07, 0.3); box(g, 0.03, 0.12, 0.03, m.metal(), s * 0.05, 1.1, 0.33); for (let k = 0; k < 6; k++) box(g, 0.5, 0.02, 0.02, m.escuro(), s * 0.35, 1.5 + k * 0.07, 0.32); });
       colide(x, y, z, rot, 0.7, 0.31, 0, 2.1);
       const ent = ponto(x, y, z, rot, 0, 0, 0.95);
-      ctx.esconderijo({ tipo: 'armario', entrada: ent, saida: ent, cam: ponto(x, y, z, rot, 0, 1.5, 0.05), yaw: yawPara(rot, 0, 1), rotulo: 'dentro do armário' });
+      ctx.esconderijo({ tipo: 'armario', entrada: ent, saida: ent, cam: ponto(x, y, z, rot, 0, 1.58 / K, 0.05), yaw: yawPara(rot, 0, 1), rotulo: 'dentro do armário' });
     },
     // comoda com 3 gavetas que abrem e espelho com moldura
     comoda(x, y, z, rot, nome, semEspelho) {
@@ -4175,7 +4289,7 @@ J.criarMoveis = function (ctx) {
       colide(x, y, z, rot, w / 2, d / 2, 0, h); if (nome) spot(nome, x, y, z, rot, w * 0.25, h + 0.02, 0);
     },
     lareira(x, y, z, rot, nome) {
-      const g = base(x, y, z, rot), pedra = M('ped', () => new THREE.MeshStandardMaterial({ map: T.concreto(), color: 0x8a7a6a, roughness: 1 }));
+      const g = base(x, y, z, rot), pedra = M('ped', () => mat({ map: hdTex('tijolo', J.textura(128, 128, (gg, w, h) => { gg.fillStyle = '#221a17'; gg.fillRect(0, 0, w, h); for (let yy = 0; yy < 8; yy++) for (let xx = 0; xx < 4; xx++) { gg.fillStyle = `rgb(${58 + ((xx * 7 + yy * 13) % 5) * 5},${34 + (yy % 3) * 4},${28})`; gg.fillRect(xx * 32 + (yy % 2) * 16 + 1, yy * 16 + 1, 30, 14); } T.grao(gg, w, h, 25); })), roughness: 0.95 }, 1.0));
       box(g, 1.7, 1.2, 0.5, pedra, 0, 0.6, 0); box(g, 0.9, 0.7, 0.3, m.escuro(), 0, 0.4, 0.12); box(g, 1.9, 0.08, 0.6, m.madeira(), 0, 1.24, 0.02);
       const brasa = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.08, 0.2), new THREE.MeshBasicMaterial({ color: 0xff5a10 })); brasa.position.set(0, 0.1, 0.12); g.add(brasa);
       ctx.dinamico({ atualizar(t) { brasa.material.color.setRGB(0.8 + Math.sin(t * 7) * 0.15, 0.25 + Math.sin(t * 11) * 0.08, 0.04); } });
@@ -4205,19 +4319,21 @@ J.criarMoveis = function (ctx) {
     // balcao da cozinha: portas embaixo e (se nGav) uma fileira de gavetas de verdade em cima
     balcao(x, y, z, rot, w, nome, nGav) {
       const g = base(x, y, z, rot), mc = m.clara();
-      if (!nGav) box(g, w, 0.88, 0.6, mc, 0, 0.44, 0);
-      else {
+      box(g, w, 0.1, 0.5, m.escuro(), 0, 0.05, -0.05, 0); // rodape recuado (para os pes)
+      const yp = nGav ? 0.68 : 0.88; box(g, w, yp - 0.1, 0.58, mc, 0, 0.1 + (yp - 0.1) / 2, -0.01);
+      portas(g, w, 0.11, yp - 0.01, 0.28, mc);
+      if (nGav) {
         const lg = (w - 0.02) / nGav;
-        box(g, w, 0.68, 0.6, mc, 0, 0.34, 0); box(g, w, 0.2, 0.02, mc, 0, 0.78, -0.29);
+        box(g, w, 0.2, 0.02, mc, 0, 0.78, -0.29);
         for (let k = 0; k <= nGav; k++) box(g, 0.02, 0.2, 0.58, mc, -w / 2 + 0.01 + k * lg, 0.78, 0.01);
         for (let k = 0; k < nGav; k++) gaveta(g, x, y, z, rot, -w / 2 + 0.01 + lg * (k + 0.5), 0.78, 0.02, lg - 0.04, 0.17, 0.54, mc);
       }
-      box(g, w + 0.02, 0.04, 0.62, M('mar', () => new THREE.MeshStandardMaterial({ color: 0x8c8678, roughness: 0.4 })), 0, 0.9, 0);
-      for (let k = 0; k < Math.floor(w / 0.5); k++) box(g, 0.01, nGav ? 0.6 : 0.75, 0.01, m.escuro(), -w / 2 + 0.5 * (k + 1), nGav ? 0.35 : 0.42, 0.301);
+      box(g, w + 0.02, 0.04, 0.62, m.marmore(), 0, 0.9, 0, 0.008);
       colide(x, y, z, rot, w / 2, 0.3, 0, 0.92); if (nome) spot(nome, x, y, z, rot, 0, 0.94, 0);
     },
-    fogao(x, y, z, rot) { const g = base(x, y, z, rot); box(g, 0.75, 0.9, 0.6, m.louca(), 0, 0.45, 0); for (let k = 0; k < 4; k++) cil(g, 0.08, 0.08, 0.02, m.escuro(), (k % 2 ? 0.17 : -0.17), 0.91, (k < 2 ? 0.12 : -0.12)); box(g, 0.6, 0.4, 0.01, m.escuro(), 0, 0.42, 0.301); colide(x, y, z, rot, 0.38, 0.3, 0, 0.95); },
-    geladeira(x, y, z, rot, nome) { const g = base(x, y, z, rot); box(g, 0.75, 1.8, 0.7, M('gel', () => new THREE.MeshStandardMaterial({ color: 0xc8c0a8, roughness: 0.35 })), 0, 0.9, 0); box(g, 0.04, 0.5, 0.04, m.metal(), 0.3, 1.2, 0.37); box(g, 0.74, 0.01, 0.01, m.escuro(), 0, 1.3, 0.351); colide(x, y, z, rot, 0.38, 0.35, 0, 1.8); if (nome) spot(nome, x, y, z, rot, 0, 1.82, 0); },
+    fogao(x, y, z, rot) { const g = base(x, y, z, rot); box(g, 0.75, 0.9, 0.6, m.louca(), 0, 0.45, 0, 0.02); box(g, 0.75, 0.16, 0.04, m.louca(), 0, 0.98, -0.28, 0.01);
+      const ph = cil(g, 0.012, 0.012, 0.56, m.metal(), 0, 0.68, 0.33, 8); ph.rotation.z = Math.PI / 2; for (let k = 0; k < 4; k++) { const b = cil(g, 0.022, 0.022, 0.03, m.escuro(), -0.25 + k * 0.165, 0.8, 0.31, 10); b.rotation.x = Math.PI / 2; } for (let k = 0; k < 4; k++) cil(g, 0.08, 0.08, 0.02, m.escuro(), (k % 2 ? 0.17 : -0.17), 0.91, (k < 2 ? 0.12 : -0.12)); box(g, 0.6, 0.4, 0.01, m.escuro(), 0, 0.42, 0.301); colide(x, y, z, rot, 0.38, 0.3, 0, 0.95); },
+    geladeira(x, y, z, rot, nome) { const g = base(x, y, z, rot); box(g, 0.75, 1.8, 0.7, M('gel', () => mat({ map: hdTex('esmalte', liso('#c8c0a8', 8)), roughness: 0.3 }, 1.0, { clearcoat: 0.5, clearcoatRoughness: 0.2 })), 0, 0.9, 0, 0.05); box(g, 0.04, 0.5, 0.04, m.metal(), 0.3, 1.2, 0.37); box(g, 0.74, 0.01, 0.01, m.escuro(), 0, 1.3, 0.351); colide(x, y, z, rot, 0.38, 0.35, 0, 1.8); if (nome) spot(nome, x, y, z, rot, 0, 1.82, 0); },
     caldeira(x, y, z, rot) { const g = base(x, y, z, rot); cil(g, 0.5, 0.5, 1.8, m.lata(), 0, 0.9, 0, 18); cil(g, 0.08, 0.08, 1.3, m.lata(), 0.25, 2.4, 0); cil(g, 0.06, 0.06, 1.3, m.lata(), -0.25, 2.4, 0); box(g, 0.3, 0.3, 0.05, m.escuro(), 0, 0.5, 0.5); colide(x, y, z, rot, 0.5, 0.5, 0, 3); },
     prateleira(x, y, z, rot, nome) {
       const g = base(x, y, z, rot); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(g, 0.04, 1.8, 0.04, m.metal(), a * 0.58, 0.9, b * 0.2));
@@ -4267,7 +4383,7 @@ J.criarMoveis = function (ctx) {
     },
     // ---------- decoracao ----------
     piano(x, y, z, rot, nome) {
-      const g = base(x, y, z, rot), laca = M('laca', () => new THREE.MeshStandardMaterial({ color: 0x160b06, roughness: 0.22, metalness: 0.1 }));
+      const g = base(x, y, z, rot), laca = M('laca', () => mat({ map: hdTex('nogueira', T.madeira('#1a0d07')), roughness: 0.3 }, 1.4, { clearcoat: 1, clearcoatRoughness: 0.08 }));
       box(g, 1.5, 1.2, 0.36, laca, 0, 0.62, -0.12); box(g, 1.56, 0.05, 0.42, laca, 0, 1.245, -0.12);
       box(g, 1.5, 0.1, 0.32, laca, 0, 0.72, 0.18); box(g, 1.3, 0.02, 0.16, M('teclas', () => new THREE.MeshStandardMaterial({ map: T.teclas(), roughness: 0.35 })), 0, 0.78, 0.22);
       box(g, 1.5, 0.3, 0.03, laca, 0, 0.96, 0.07);
@@ -4303,9 +4419,9 @@ J.criarMoveis = function (ctx) {
       for (let k = 0; k < (n || 5); k++) { const p = box(g, 0.21, 0.003, 0.29, pap, Math.sin(k * 2.1 + x) * 0.45, 0.004 + k * 0.0012, Math.cos(k * 1.3 + z) * 0.45); p.rotation.y = k * 1.1 + x; p.castShadow = false; }
     },
     cadeiraCaida(x, y, z, rot) {
-      const g = base(x, y + 0.235, z, rot), mm = m.madeira(); g.rotation.x = -Math.PI / 2 + 0.04;
+      const g = base(x, y + 0.235 * K, z, rot), mm = m.madeira(); g.rotation.x = -Math.PI / 2 + 0.04;
       box(g, 0.45, 0.05, 0.45, mm, 0, 0.46, 0); pernas(g, 0.45, 0.45, 0.44, mm, 0.04); box(g, 0.45, 0.5, 0.04, mm, 0, 0.73, -0.21);
-      ctx.colisor(x - 0.3, z - 0.95, x + 0.3, z + 0.25, y, y + 0.5);
+      ctx.colisor(x - 0.3 * K, z - 0.95 * K, x + 0.3 * K, z + 0.25 * K, y, y + 0.5 * K);
     },
     globo(x, y, z) {
       const g = base(x, y, z, 0); cil(g, 0.06, 0.07, 0.02, latao(), 0, 0.01, 0, 12); cil(g, 0.01, 0.01, 0.1, latao(), 0, 0.06, 0, 6);
@@ -4349,11 +4465,19 @@ J.criarMoveis = function (ctx) {
     maquina(x, y, z, rot) { const g = base(x, y, z, rot); box(g, 0.4, 0.12, 0.18, m.escuro(), 0, 0.06, 0); box(g, 0.08, 0.22, 0.12, m.escuro(), 0.14, 0.23, 0); box(g, 0.34, 0.07, 0.1, m.escuro(), 0, 0.33, 0); },
     quadroEnergia(x, y, z, rot) { const g = base(x, y, z, rot); box(g, 0.5, 0.7, 0.15, m.metal(), 0, 1.5, 0); box(g, 0.44, 0.62, 0.01, M('qe', () => new THREE.MeshStandardMaterial({ color: 0x3a3d30, metalness: 0.5 })), 0, 1.5, 0.08); const luz = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2200 })); luz.position.set(0.17, 1.78, 0.09); g.add(luz); return { pos: ponto(x, y, z, rot, 0, 1.5, 0.3), luz }; }
   };
-  // todo movel (x, y, z, rot, ...) passa pelo mapa; o tapete tambem cresce junto com a casa
+  // todo movel (x, y, z, rot, ...) passa pelo mapa; o tapete tambem cresce junto com a casa.
+  // Movel solto que encosta na parede cresce a partir do fundo: anda para a frente FUNDO*(K-1) (FUNDO = do centro ate as costas)
+  const FUNDO = { sofa: 0.43, poltrona: 0.43, estante: 0.18, cama: 1.1, guardaRoupa: 0.32, comoda: 0.25, criado: 0.2, lareira: 0.25, tv: 0.25, relogio: 0.2, banheira: 0.375, vaso: 0.26, pia: 0.21,
+    balcao: 0.31, fogao: 0.3, geladeira: 0.35, prateleira: 0.225, piano: 0.3, bau: 0.25, quadroEnergia: 0.075, banco: 0.2, escrivaninha: r => r[2] / 2 };
   ['sofa', 'poltrona', 'mesa', 'cadeira', 'estante', 'cama', 'guardaRoupa', 'comoda', 'criado', 'lareira', 'tv', 'relogio', 'banheira', 'vaso', 'pia', 'balcao', 'fogao', 'geladeira',
     'caldeira', 'prateleira', 'caixa', 'lencol', 'manequim', 'cavalinho', 'bau', 'boneca', 'quadro', 'maquina', 'quadroEnergia',
     'escrivaninha', 'piano', 'planta', 'velas', 'livros', 'espelho', 'papeis', 'cadeiraCaida', 'globo', 'pratos', 'brinquedos', 'banco', 'cabideiro', 'abajurPe', 'barril'].forEach(k => {
-    const f = api[k]; api[k] = (x, y, z, ...r) => { const p = mapa(x, z); return f(p[0], y, p[1], ...r); };
+    const f = api[k], fb = FUNDO[k];
+    api[k] = (x, y, z, ...r) => {
+      const p = mapa(x, z);
+      if (fb && !emGrupo && K !== 1) { const b = typeof fb === 'function' ? fb(r) : fb, [dx, dz] = girar(0, b * (K - 1), r[0] || 0); p[0] += dx; p[1] += dz; }
+      return f(p[0], alto(y), p[1], ...r);
+    };
   });
   const tapete = api.tapete; api.tapete = (x, y, z, w, d, cor) => { const p = mapa(x, z); return tapete(p[0], y, p[1], w * escAgora, d * escAgora, cor); };
   return api;
@@ -4668,7 +4792,10 @@ J.hd = (() => {
     if (!clones.has(k)) { const c = set.cor.clone(); c.repeat.copy(r); c.offset.copy(o); c.rotation = velho.rotation; c.center.copy(velho.center); c.needsUpdate = true; clones.set(k, c); }
     return clones.get(k);
   }
-  const RELEVO = { tabuas: 1.3, taco: 1.1, concreto: 1.2, gesso: 0.9, tijolo: 1.4, grama: 1.0, terra: 1.2, fachada: 1.3, azulejo: 1.0, xadrez: 0.8, xadrez2: 0.8, lambri: 1.2, porta: 1.2, madeira: 1.0, tecido: 1.0 };
+  const RELEVO = { tabuas: 1.3, taco: 1.1, concreto: 1.2, gesso: 0.9, tijolo: 1.4, grama: 1.0, terra: 1.2, fachada: 1.3, azulejo: 1.0, xadrez: 0.8, xadrez2: 0.8, lambri: 1.2, porta: 1.2, madeira: 1.0, tecido: 1.0,
+    nogueira: 1.1, carvalho: 1.2, veludo: 1.1, esmalte: 0.8, metal: 1.0, papelao: 1.3, linho: 1.4, marmore: 0.6 };
+  // texturas dos moveis podem ficar bem escuras (veludo vinho, verde musgo, lombada azul-marinho)
+  const TINGE_ESCURO = new Set(['nogueira', 'carvalho', 'veludo', 'esmalte', 'metal', 'papelao', 'linho', 'marmore']);
   function aplicar(raiz) {
     if (!raiz || !st.texPronto) return 0;
     let n = 0;
@@ -4679,7 +4806,7 @@ J.hd = (() => {
         const chave = m.map.userData.hd, set = st.tex[chave]; if (!set) continue;
         const velho = m.map, mc = mediaDe(velho), mh = set.media;
         if (mc && mh) { // mantem o brilho e o tom que o jogo ja tinha (a luz da casa foi ajustada para eles)
-          const f = [0, 1, 2].map(i => Math.max(0.12, Math.min(4, mc[i] / Math.max(0.004, mh[i]))));
+          const f = [0, 1, 2].map(i => Math.max(TINGE_ESCURO.has(chave) ? 0.004 : 0.12, Math.min(4, mc[i] / Math.max(0.004, mh[i]))));
           m.color.setRGB(m.color.r * f[0], m.color.g * f[1], m.color.b * f[2]);
         }
         m.map = mapaCom(set, velho); m.normalMap = set.nor; m.roughnessMap = set.rug; m.bumpMap = null;
@@ -5074,6 +5201,7 @@ J.criarCasa = function (cena, seed, opts) {
   const esconderijos = [], spots = {}, dinamicos = [], interativos = [], gavetas = [], colMoveis = [], quadros = [];
   const mv = J.criarMoveis({
     grupo, mapa, escala: E, quadros, // planta.js usa as posicoes antigas; a fabrica estica para a casa nova
+    tamanho: J.MOVEIS, chaos: [yDe(-1), yDe(0), yDe(1)], // moveis do tamanho do personagem (a altura conta do chao de cada andar)
     colisor: (x0, z0, x1, z1, y0, y1) => { const k = colisor(x0, z0, x1, z1, y0, y1); colMoveis.push(k); return k; },
     esconderijo: o => { o.id = esconderijos.length; o.ocupado = null; esconderijos.push(o); },
     spot: (nome, x, y, z) => { spots[nome] = { nome, x, y, z }; },
@@ -5302,7 +5430,7 @@ J.criarCasa = function (cena, seed, opts) {
     atualizarPool(cam, dt);
     for (const g of gavetas) if (g.abre !== g.alvo) { // gavetas deslizando
       g.abre = g.alvo > g.abre ? Math.min(g.alvo, g.abre + dt * 3.2) : Math.max(g.alvo, g.abre - dt * 3.2);
-      g.desloc = g.curso * g.abre * g.abre * (3 - 2 * g.abre); g.obj.position.z = g.z0 + g.desloc;
+      g.desloc = g.curso * g.abre * g.abre * (3 - 2 * g.abre); g.obj.position.z = g.z0 + g.desloc / (g.esc || 1);
     }
     for (const p of portas) { if (Math.abs(p.ang - p.alvo) > 0.001) { const d = p.alvo - p.ang; p.ang += Math.sign(d) * Math.min(Math.abs(d), p.vel * dt); p.pivo.rotation.y = p.ang; } }
     for (const o of dinamicos) o.atualizar(t, dt, cam);
@@ -5342,7 +5470,7 @@ J.mobiliar = function (mv, c) {
   // ===== TERREO =====
   // sala de estar: lareira com espelho e castical, sofa, piano, poltronas e plantas secas
   let fogo;
-  mv.junto(0.3, 13, () => {
+  mv.junto(0.05, 13, () => {
     fogo = mv.lareira(0.3, Y0, 13, 1, 'lareira');
     mv.espelho(0.16, Y0 + 2.02, 13, 1, 0.9, 0.62); mv.velas(0.34, Y0 + 1.28, 12.45, 1, 3); mv.velas(0.34, Y0 + 1.28, 13.55, 1, 2);
   });
@@ -5355,17 +5483,17 @@ J.mobiliar = function (mv, c) {
   mv.quadro(2.0, Y0 + 1.75, 9.1, 0, 0); mv.quadro(5.5, Y0 + 1.6, 17.88, 2, 1); mv.quadro(0.12, Y0 + 1.6, 10.6, 1, 13);
   // hall: aparador com gavetas, espelho, castical, relogio, armario de casacos e plantas
   ex.relogio = mv.relogio(9.35, Y0, 13.0, 1);
-  mv.junto(14.65, 13.2, () => { mv.escrivaninha(14.65, Y0, 13.2, 3, 1.0, 0.45, 0.85, 'aparador', 2); mv.velas(14.65, Y0 + 0.85, 12.95, 3, 3); mv.espelho(14.87, Y0 + 1.62, 13.2, 3, 0.7, 0.9); });
+  mv.junto(14.875, 13.2, () => { mv.escrivaninha(14.65, Y0, 13.2, 3, 1.0, 0.45, 0.85, 'aparador', 2); mv.velas(14.65, Y0 + 0.85, 12.95, 3, 3); mv.espelho(14.87, Y0 + 1.62, 13.2, 3, 0.7, 0.9); });
   mv.tapete(12, Y0, 15.4, 2.2, 3.4, '#2a1a3a'); mv.guardaRoupa(14.6, Y0, 16.4, 3);
   mv.planta(9.6, Y0, 17.4); mv.planta(14.4, Y0, 17.45, 0.9);
   mv.quadro(9.12, Y0 + 1.6, 17.0, 1, 2); mv.quadro(14.88, Y0 + 1.6, 17.0, 3, 3);
   // corredor (com passadeira)
-  mv.junto(9.35, 9.5, () => { mv.escrivaninha(9.35, Y0, 9.5, 1, 0.9, 0.4, 0.8, 'corredor', 2); mv.velas(9.3, Y0 + 0.8, 9.75, 1, 1); });
+  mv.junto(9.15, 9.5, () => { mv.escrivaninha(9.35, Y0, 9.5, 1, 0.9, 0.4, 0.8, 'corredor', 2); mv.velas(9.3, Y0 + 0.8, 9.75, 1, 1); });
   mv.tapete(11.2, Y0, 8.0, 1.4, 4.0, '#2a1a2a'); mv.quadro(9.12, Y0 + 1.6, 8.0, 1, 4); mv.quadro(9.12, Y0 + 1.6, 10.9, 1, 5); mv.quadro(12.9, Y0 + 1.6, 8.0, 3, 6);
   // banheiro
   mv.banheira(13.3, Y0, 0.55, 0, 'banheira'); mv.vaso(9.45, Y0, 1.2, 1); mv.pia(11.0, Y0, 0.35, 0, 'pia');
   // escritorio: escrivaninha com gavetas, maquina de escrever, globo, livros e papeis no chao
-  mv.junto(4.5, 0.55, () => { mv.escrivaninha(4.5, Y0, 0.55, 0, 1.6, 0.75, 0.78, 'escrivaninha', 2); mv.cadeira(4.5, Y0, 1.7, 2); mv.maquina(4.35, Y0 + 0.78, 0.5, 0); mv.globo(5.05, Y0 + 0.78, 0.38); mv.livros(3.85, Y0 + 0.78, 0.55, 0, 4); });
+  mv.junto(4.5, 0.175, () => { mv.escrivaninha(4.5, Y0, 0.55, 0, 1.6, 0.75, 0.78, 'escrivaninha', 2); mv.cadeira(4.5, Y0, 1.7, 2); mv.maquina(4.35, Y0 + 0.78, 0.5, 0); mv.globo(5.05, Y0 + 0.78, 0.38); mv.livros(3.85, Y0 + 0.78, 0.55, 0, 4); });
   mv.estante(0.3, Y0, 2.0, 1, 1.2, 'estanteEscritorio'); mv.estante(0.3, Y0, 7.2, 1, 1.2); mv.poltrona(7.6, Y0, 7.6, 3, '#4a3a2a'); mv.quadro(8.88, Y0 + 1.6, 2.5, 3, 7);
   mv.guardaRoupa(0.45, Y0, 8.2, 1); mv.planta(8.4, Y0, 0.5); mv.papeis(4.6, Y0, 2.7, 6);
   // sala de jantar: mesa posta com pratos e castical (o lustre fica em casa.js)
@@ -5377,7 +5505,7 @@ J.mobiliar = function (mv, c) {
   mv.estante(23.65, Y0, 11.6, 3, 1.2, 'cristaleira'); mv.comoda(17.5, Y0, 17.6, 2, 'buffet'); mv.comoda(23.6, Y0, 16.4, 3);
   mv.planta(15.5, Y0, 17.5); mv.quadro(17, Y0 + 1.6, 10.12, 0, 8); mv.quadro(22.5, Y0 + 1.6, 10.12, 0, 9);
   // cozinha: a fileira de balcoes fica colada na parede de cima (os dois primeiros tem gavetas)
-  mv.junto(15.2, 0.45, () => { mv.balcao(16.6, Y0, 0.45, 0, 2.8, 'balcao', 3); mv.fogao(18.4, Y0, 0.45, 0); mv.balcao(19.9, Y0, 0.45, 0, 2.2, null, 2); mv.balcao(22.2, Y0, 0.45, 0, 2.2, 'balcao2'); mv.balcao(24.4, Y0, 0.45, 0, 2.2); });
+  mv.junto(15.2, 0.14, () => { mv.balcao(16.6, Y0, 0.45, 0, 2.8, 'balcao', 3); mv.fogao(18.4, Y0, 0.45, 0); mv.balcao(19.9, Y0, 0.45, 0, 2.2, null, 2); mv.balcao(22.2, Y0, 0.45, 0, 2.2, 'balcao2'); mv.balcao(24.4, Y0, 0.45, 0, 2.2); });
   mv.geladeira(23.55, Y0, 2.2, 3, 'geladeira'); mv.papeis(21.5, Y0, 8.6, 4);
   mv.junto(19.5, 6.0, () => {
     mv.mesa(19.5, Y0, 6.0, 0, 1.4, 0.9, 0.76, 'mesaCozinha');
@@ -5387,29 +5515,29 @@ J.mobiliar = function (mv, c) {
 
   // ===== PRIMEIRO ANDAR =====
   // quarto do casal
-  mv.junto(1.2, 15.8, () => { mv.cama(1.2, Y1, 15.8, 1, true, 'camaCasal'); mv.criado(0.3, Y1, 14.6, 1, 'criado1'); mv.criado(0.3, Y1, 17.0, 1, 'criado2'); mv.bau(2.75, Y1, 15.8, 1); });
+  mv.junto(0.1, 15.8, () => { mv.cama(1.2, Y1, 15.8, 1, true, 'camaCasal'); mv.criado(0.3, Y1, 14.6, 1, 'criado1'); mv.criado(0.3, Y1, 17.0, 1, 'criado2'); mv.bau(2.75, Y1, 15.8, 1); });
   mv.guardaRoupa(7.2, Y1, 9.4, 0); mv.comoda(6.0, Y1, 17.6, 2, 'comoda'); mv.tapete(4.5, Y1, 13.5, 3, 3.4, '#3a2030'); mv.quadro(8.88, Y1 + 1.6, 16.0, 3, 10);
   mv.planta(8.5, Y1, 17.5);
   // quarto de hospedes
-  mv.junto(1.1, 7.5, () => { mv.cama(1.1, Y1, 7.5, 1, false, 'camaHospede'); mv.criado(0.3, Y1, 6.75, 1, 'criadoHospede'); });
+  mv.junto(0.0, 7.5, () => { mv.cama(1.1, Y1, 7.5, 1, false, 'camaHospede'); mv.criado(0.3, Y1, 6.75, 1, 'criadoHospede'); });
   mv.guardaRoupa(7.6, Y1, 0.45, 0); mv.comoda(7.4, Y1, 8.62, 2, 'comodaHospede', true);
-  mv.junto(2.0, 0.5, () => { mv.escrivaninha(2.0, Y1, 0.5, 0, 1.0, 0.55, 0.75, 'escrivaninhaHospede', 2); mv.cadeira(2.0, Y1, 1.3, 2); });
+  mv.junto(2.0, 0.225, () => { mv.escrivaninha(2.0, Y1, 0.5, 0, 1.0, 0.55, 0.75, 'escrivaninhaHospede', 2); mv.cadeira(2.0, Y1, 1.3, 2); });
   // rouparia e deposito
   mv.prateleira(14.3, Y1, 0.4, 0, 'rouparia'); mv.prateleira(9.35, Y1, 1.8, 1);
   mv.junto(17.3, 0.6, () => { mv.caixa(17, Y1, 0.6, 0); mv.caixa(17.6, Y1, 0.62, 1); mv.caixa(17.3, Y1 + 0.42, 0.6, 0, 0.8); });
   mv.caixa(22.6, Y1, 2.7, 0); mv.caixa(23.2, Y1, 1.0, 0, 1.2);
-  spotM('deposito', 23.2, Y1 + 0.52, 1.0); mv.lencol(20, Y1, 1.6, 0, 1.4, 0.9);
+  spotM('deposito', 23.2, mv.alto(Y1 + 0.52), 1.0); mv.lencol(20, Y1, 1.6, 0, 1.4, 0.9);
   // banheiro de cima
   mv.banheira(23.0, Y1, 9.5, 2, 'banheira2'); mv.pia(17.5, Y1, 3.85, 0, 'pia2'); mv.vaso(20.0, Y1, 3.9, 0);
   // quarto da crianca
-  mv.junto(21.3, 16.85, () => { mv.cama(21.3, Y1, 16.85, 1, false, 'camaCrianca'); mv.boneca(21.0, Y1 + 0.74, 16.5, 1); });
+  mv.junto(20.2, 16.85, () => { mv.cama(21.3, Y1, 16.85, 1, false, 'camaCrianca'); mv.boneca(21.0, Y1 + 0.74, 16.5, 1); });
   mv.guardaRoupa(16.2, Y1, 17.55, 2); mv.bau(19.5, Y1, 10.4, 0, 'bau');
   mv.cavalinho(17.2, Y1, 12.0, 1); mv.criado(23.6, Y1, 14.6, 3, 'criadoCrianca'); mv.tapete(19.5, Y1, 14.0, 2.5, 2.5, '#2a3a5a');
   mv.comoda(15.33, Y1, 13.5, 1, 'comodaCrianca', true); mv.brinquedos(18.0, Y1, 15.5);
   // costura e corredor (com passadeira e um armario no corredor)
-  mv.junto(10.2, 17.55, () => { mv.escrivaninha(10.2, Y1, 17.55, 2, 1.2, 0.6, 0.76, 'costura', 2); mv.maquina(10.2, Y1 + 0.76, 17.55, 2); });
+  mv.junto(10.2, 17.85, () => { mv.escrivaninha(10.2, Y1, 17.55, 2, 1.2, 0.6, 0.76, 'costura', 2); mv.maquina(10.2, Y1 + 0.76, 17.55, 2); });
   mv.manequim(14.2, Y1, 14.9, 0); mv.caixa(14.3, Y1, 17.3, 0);
-  mv.junto(9.35, 9.0, () => { mv.escrivaninha(9.35, Y1, 9.0, 1, 0.9, 0.4, 0.8, 'corredorCima', 2); mv.velas(9.3, Y1 + 0.8, 9.2, 1, 2); });
+  mv.junto(9.15, 9.0, () => { mv.escrivaninha(9.35, Y1, 9.0, 1, 0.9, 0.4, 0.8, 'corredorCima', 2); mv.velas(9.3, Y1 + 0.8, 9.2, 1, 2); });
   mv.quadro(9.12, Y1 + 1.6, 7.6, 1, 11); mv.tapete(11.3, Y1, 12, 1.4, 3.8, '#3a1a20');
   mv.guardaRoupa(9.45, Y1, 10.9, 1);
 
@@ -5426,9 +5554,11 @@ J.mobiliar = function (mv, c) {
   // nada na frente de portas, janelas, das duas entradas da escada, do quadro de energia nem da parede falsa
   mv.mundo(() => {
     // --- escritorio: mesa de reuniao com tapete, mais estantes, cantinho de leitura
-    mv.tapete(6.8, Y0, 7.4, 4.2, 3.0, '#3a2a1a'); mv.mesa(6.8, Y0, 7.4, 0, 2.0, 1.0, 0.76, 'mesaEscritorio');
-    [[6.2, 6.55, 0], [7.4, 6.55, 0], [6.2, 8.25, 2], [7.4, 8.25, 2]].forEach(([x, z, r]) => mv.cadeira(x, Y0, z, r));
-    mv.livros(6.3, Y0 + 0.76, 7.3, 0, 3); mv.velas(7.4, Y0 + 0.76, 7.45, 0, 2);
+    mv.junto(6.8, 7.4, () => {
+      mv.tapete(6.8, Y0, 7.4, 4.2, 3.0, '#3a2a1a'); mv.mesa(6.8, Y0, 7.4, 0, 2.0, 1.0, 0.76, 'mesaEscritorio');
+      [[6.2, 6.55, 0], [7.4, 6.55, 0], [6.2, 8.25, 2], [7.4, 8.25, 2]].forEach(([x, z, r]) => mv.cadeira(x, Y0, z, r));
+      mv.livros(6.3, Y0 + 0.76, 7.3, 0, 3); mv.velas(7.4, Y0 + 0.76, 7.45, 0, 2);
+    });
     mv.estante(13.24, Y0, 3.4, 3, 1.4); mv.estante(13.24, Y0, 5.2, 3, 1.4); mv.comoda(13.17, Y0, 7.0, 3, 'arquivo', true);
     mv.poltrona(9.8, Y0, 11.1, 1, '#4a3a2a'); mv.mesa(10.85, Y0, 11.6, 0, 0.5, 0.5, 0.55); mv.globo(10.85, Y0 + 0.55, 11.6); mv.abajurPe(12.8, Y0, 12.6);
     // --- corredor: banco, escrivaninha encostada na parede da escada, plantas
@@ -5451,7 +5581,7 @@ J.mobiliar = function (mv, c) {
 
     // --- quarto do casal: outro guarda-roupa, penteadeira com espelho, poltrona e abajur, cabideiro
     mv.guardaRoupa(3.0, Y1, 13.9, 0); mv.escrivaninha(13.17, Y1, 23.0, 3, 1.1, 0.5, 0.78, 'penteadeira', 2); mv.espelho(13.38, Y1 + 1.5, 23.0, 3, 0.6, 0.7); mv.cadeira(12.5, Y1, 23.0, 1);
-    mv.poltrona(5.0, Y1, 25.6, 2, '#4a2a2a'); mv.abajurPe(6.1, Y1, 26.4); mv.cabideiro(12.9, Y1, 20.2, 3);
+    mv.poltrona(5.6, Y1, 25.6, 2, '#4a2a2a'); mv.abajurPe(6.75, Y1, 26.4); // longe do bau: passagem para o criado-mudo mv.cabideiro(12.9, Y1, 20.2, 3);
     // --- quarto de hospedes: tapete, penteadeira, poltrona e abajur, malas e um movel coberto
     mv.tapete(5.5, Y1, 8.0, 3.6, 2.8, '#2a3a3a'); mv.comoda(0.38, Y1, 3.6, 1, 'penteadeiraHospede');
     mv.poltrona(9.0, Y1, 4.5, 3, '#3a4a5a'); mv.abajurPe(9.0, Y1, 3.3); mv.caixa(2.9, Y1, 12.9, 0, 1.1); mv.caixa(3.45, Y1, 12.95, 1, 0.8); mv.lencol(12.6, Y1, 6.2, 1, 1.4, 0.9);
@@ -5466,7 +5596,7 @@ J.mobiliar = function (mv, c) {
     // --- banheiro de cima: toalheiro, comoda e cesto
     mv.prateleira(22.81, Y1, 12.0, 1, 'toalhas'); mv.comoda(35.62, Y1, 7.0, 3, 'comodaBanheiro', true); mv.caixa(34.3, Y1, 12.5, 0, 0.8);
     // --- quarto da crianca: mesinha de cha com cadeiras e boneca, estante de brinquedos, desenho na parede
-    mv.mesa(32.8, Y1, 18.5, 0, 0.8, 0.8, 0.5, 'mesinhaCha'); mv.cadeira(32.8, Y1, 17.85, 0); mv.cadeira(32.8, Y1, 19.15, 2); mv.livros(32.6, Y1 + 0.5, 18.4, 0, 2); mv.boneca(33.0, Y1 + 0.5, 18.65, 3);
+    mv.junto(32.8, 18.5, () => { mv.mesa(32.8, Y1, 18.5, 0, 0.8, 0.8, 0.5, 'mesinhaCha'); mv.cadeira(32.8, Y1, 17.85, 0); mv.cadeira(32.8, Y1, 19.15, 2); mv.livros(32.6, Y1 + 0.5, 18.4, 0, 2); mv.boneca(33.0, Y1 + 0.5, 18.65, 3); });
     mv.estante(32.5, Y1, 15.26, 0, 1.2, 'estanteBrinquedos'); mv.quadro(35.85, Y1 + 1.6, 24.5, 3, 16);
 
     // --- porao: barris, moveis cobertos, prateleiras, caixas; na sala da caldeira, ferramentas
@@ -5524,7 +5654,7 @@ J.criarQuintal = function (cena, seed) {
   caixa(6, 0.15, 2.5, M({ map: T.madeira('#4a3020') }), HX, 0.075, CD + 1.25); colisor(HX - 3, CD, HX + 3, CD + 2.5, 0, 0.05);
   [HX - 2.8, HX + 2.8].forEach(x => { cil(0.08, 0.08, 2.6, M({ color: 0xd8d0c0 }), x, 1.3, CD + 2.3); colisor(x - 0.1, CD + 2.2, x + 0.1, CD + 2.4); });
   caixa(6.4, 0.12, 2.8, M({ color: 0x1a1414 }), HX, 2.66, CD + 1.3);
-  const mesaV = J.criarMoveis({ grupo, colisor: (a, b, c, d, e, f) => colisor(a, b, c, d, e, f), esconderijo: o => { o.id = esconderijos.length; o.ocupado = null; esconderijos.push(o); }, spot: (n, x, y, z) => { spots[n] = { nome: n, x, y, z }; }, dinamico: o => dinamicos.push(o) });
+  const mesaV = J.criarMoveis({ tamanho: J.MOVEIS, chaos: [0, 0.15], grupo, colisor: (a, b, c, d, e, f) => colisor(a, b, c, d, e, f), esconderijo: o => { o.id = esconderijos.length; o.ocupado = null; esconderijos.push(o); }, spot: (n, x, y, z) => { spots[n] = { nome: n, x, y, z }; }, dinamico: o => dinamicos.push(o) });
   mesaV.mesa(HX - 2, 0.15, CD + 1.4, 0, 0.7, 0.5, 0.7, 'varanda');
 
   // ---------- cerca e portao ----------
@@ -5569,7 +5699,7 @@ J.criarQuintal = function (cena, seed) {
   const pivoG = new THREE.Group(); pivoG.position.set(GX - 0.48, 0, GZ + 2.5); grupo.add(pivoG);
   const folha = new THREE.Mesh(new THREE.BoxGeometry(0.96, 2.1, 0.05), M({ map: T.madeira('#4a3420') })); folha.position.set(0.48, 1.05, 0); folha.castShadow = true; pivoG.add(folha);
   portas.push({ id: 'p0', camada: 0, x: GX, y: 0, z: GZ + 2.5, horiz: true, aberta: false, ang: 0, alvo: 0, vel: 3, pivo: pivoG, col: { x0: GX - 0.5, z0: GZ + 2.41, x1: GX + 0.5, z1: GZ + 2.59, y0: 0, y1: 2.2 }, trancada: false, cadeados: [] });
-  const mvG = J.criarMoveis({ grupo, colisor: (a, b, c, d, e, f) => colisor(a, b, c, d, e, f), esconderijo: o => { o.id = esconderijos.length; o.ocupado = null; esconderijos.push(o); }, spot: (n, x, y, z) => { spots[n] = { nome: n, x, y, z }; }, dinamico: o => dinamicos.push(o) });
+  const mvG = J.criarMoveis({ tamanho: J.MOVEIS, chaos: [0], grupo, colisor: (a, b, c, d, e, f) => colisor(a, b, c, d, e, f), esconderijo: o => { o.id = esconderijos.length; o.ocupado = null; esconderijos.push(o); }, spot: (n, x, y, z) => { spots[n] = { nome: n, x, y, z }; }, dinamico: o => dinamicos.push(o) });
   mvG.mesa(GX, 0, GZ - 1.9, 0, 2.0, 0.7, 0.9, 'bancadaGalpao'); mvG.prateleira(GX - 2.6, 0, GZ, 1, 'prateleiraGalpao'); mvG.caixa(GX + 2.4, 0, GZ + 1.5, 0); mvG.caixa(GX + 2.4, 0.42, GZ + 1.5, 1, 0.8);
   mvG.guardaRoupa(GX + 2.55, 0, GZ - 0.6, 3); // armario de ferramentas: da para se esconder
   const lampGalpao = (() => { const l = new THREE.PointLight(0xffd9a0, 0.9, 7, 2); l.position.set(GX, 2.3, GZ); grupo.add(l); const h = J.halo(0xffd9a0, 0.4); h.position.copy(l.position); grupo.add(h); return { luz: l, base: 0.9, piscar: true, modo: 'normal', fase: 7, bulbo: h }; })(); lampadas.push(lampGalpao);
@@ -8930,7 +9060,7 @@ J.toque = (() => {
     if (J.amigos) J.amigos.mostrarBola(id !== null); // bolinha dos amigos so nos menus
     if (id === 'clique') $('cliqueObjetivo').textContent = J.partida.ativo ? $('objetivo').textContent : ''; // lembra o objetivo na pausa
     $('hud').classList.toggle('oculto', !J.partida.ativo || !(id === 'clique' || id === null));
-    tela = id; J.entrada.ativo = id === null;
+    tela = id; J.entrada.ativo = id === null; document.body.classList.toggle('naLoja', id === 'loja'); document.body.dataset.tela = id || 'jogo';
     J.toque.mostrar(id === null && J.partida.ativo);
     document.body.classList.toggle('jogando', id === null && J.partida.ativo);
     if (id === 'menu') atualizarMenu();
