@@ -8,7 +8,7 @@ RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
 
 
 def main():
-    man = {'versao': 1, 'texturas': {}, 'monstro': {}, 'sons': {}}
+    man = {'versao': 1, 'texturas': {}, 'monstro': {}, 'personagem': {}, 'sons': {}}
     tex_info = json.load(open(os.path.join(RAIZ, 'tex', 'texturas.json')))
     for nome, info in sorted(tex_info.items()):
         e = {'media': info['media'], 'rug': info['rug'], 'aspecto': info.get('aspecto', 1), 'bytes': {}}
@@ -27,6 +27,10 @@ def main():
         p = os.path.join(RAIZ, 'monstro', f'ouvinte_{niv}.bin')
         if os.path.exists(p):
             man['monstro'][niv] = {'arquivo': f'ouvinte_{niv}.bin', 'bytes': os.path.getsize(p)}
+    for niv in ('alta', 'baixa'):
+        p = os.path.join(RAIZ, 'personagem', f'explorador_{niv}.bin')
+        if os.path.exists(p):
+            man['personagem'][niv] = {'arquivo': f'explorador_{niv}.bin', 'bytes': os.path.getsize(p)}
     som = os.path.join(RAIZ, 'som')
     if os.path.isdir(som):
         info = {}
@@ -42,7 +46,7 @@ def main():
     tot = 0
     for d, _, fs in os.walk(RAIZ):
         tot += sum(os.path.getsize(os.path.join(d, x)) for x in fs)
-    print(f'manifesto: {len(man["texturas"])} texturas, {len(man["monstro"])} monstros, {len(man["sons"])} sons; assets = {tot / 1e6:.1f} MB')
+    print(f'manifesto: {len(man["texturas"])} texturas, {len(man["monstro"])} monstros, {len(man["personagem"])} personagens, {len(man["sons"])} sons; assets = {tot / 1e6:.1f} MB')
 
 
 if __name__ == '__main__':

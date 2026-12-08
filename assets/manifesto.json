@@ -883,6 +883,16 @@
    "bytes": 5230348
   }
  },
+ "personagem": {
+  "alta": {
+   "arquivo": "explorador_alta.bin",
+   "bytes": 7937348
+  },
+  "baixa": {
+   "arquivo": "explorador_baixa.bin",
+   "bytes": 2456084
+  }
+ },
  "sons": {
   "arranhao": {
    "arquivo": "arranhao.mp3",
