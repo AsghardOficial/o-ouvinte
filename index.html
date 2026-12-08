@@ -153,7 +153,7 @@ ul.lista{list-style:none;padding:0;margin:14px 0;border-top:1px solid var(--fio)
 .girar{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#8d877c;font-size:14px;margin:0;pointer-events:none}
 .balcao{background:linear-gradient(180deg,#16110d,#0a0806);border-left:1px solid #3a2a1c;box-shadow:-30px 0 60px rgba(0,0,0,.6);display:flex;flex-direction:column;padding:24px 22px 18px;min-height:0}
 .balcao .sub{margin-bottom:12px;font-size:14px}.abas small{opacity:.6;font-size:12px}
-.prateleira{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;align-content:start;padding:2px 4px 10px 2px}
+.prateleira{flex:1;min-height:0;overflow-y:auto;display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;align-content:start;padding:2px 4px 10px 2px}
 .carta{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;min-height:150px;padding:12px 8px 10px;background:linear-gradient(180deg,#1b1511,#100c09);border:1px solid #2e241a;border-radius:8px;color:var(--osso);text-align:center;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s}
 .carta:hover:not(:disabled){background:linear-gradient(180deg,#241b14,#140f0b);color:var(--osso);transform:translateY(-2px)}
 .carta.sel{border-color:var(--osso);box-shadow:0 0 0 1px var(--osso) inset,0 8px 24px rgba(0,0,0,.5)}
@@ -171,6 +171,33 @@ ul.lista{list-style:none;padding:0;margin:14px 0;border-top:1px solid var(--fio)
 .codigoMsg{margin:5px 0 0;font-size:13px;min-height:1.2em;color:#9b958a}.codigoMsg.ok{color:#e3c35a}.codigoMsg.erro{color:#d8705f}
 @media(max-width:820px){.loja{grid-template-columns:1fr;grid-template-rows:34vh minmax(0,1fr)}.balcao{border-left:0;border-top:1px solid #3a2a1c;padding:12px 14px}.balcao h2,.balcao .sub{display:none}.carta{min-height:118px;padding:8px 6px}.carta .icone{width:52px;height:52px}.carta .icone svg{width:46px;height:46px}.carteira{font-size:16px}.prateleira{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
 @media(max-height:500px) and (min-width:821px){.balcao h2,.balcao .sub{display:none}.carta{min-height:110px}}
+/* celular (em pe ou deitado): abas numa linha so, cartas e detalhe compactos, sem a bolinha dos amigos por cima */
+@media(max-width:820px),(max-height:540px) and (orientation:landscape){
+body.naLoja #amigosCanto{display:none}
+.loja .abas{flex-wrap:nowrap;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.loja .abas::-webkit-scrollbar{display:none}
+.loja .abas button{flex:none;font-size:14px;padding:6px 10px;min-height:0}
+.loja .prateleira{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;padding-bottom:6px}
+.loja .carta{min-height:96px;padding:14px 4px 6px;font-size:12px;gap:3px}
+.loja .carta .icone{width:42px;height:42px}.loja .carta .icone svg{width:38px;height:38px}
+.loja .carta .refTag{font-size:8px;top:3px;left:3px;padding:0 4px}
+.loja .tag{font-size:10px;padding:0 6px}.loja .preco{font-size:12px}
+.loja .detalhe{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-top:6px;margin-top:4px;gap:0 10px}
+.loja .detalhe b{font-size:17px;grid-column:1}.loja .detalhe span{grid-column:1;font-size:12px;min-height:0;line-height:1.25;max-height:2.5em;overflow:hidden}
+.loja .detalhe button{grid-column:2;grid-row:1/3;min-height:0;padding:8px 16px;font-size:15px}
+.loja .codigoLinha{margin-top:6px;padding-top:6px}.loja .codigoLinha input{padding:6px 8px;font-size:14px}.loja .codigoLinha button{min-height:0;padding:6px 12px;font-size:14px}
+.loja .codigoMsg{margin:2px 0 0;font-size:12px}.loja .codigoMsg:empty{display:none}
+.loja .vitrineTopo{top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right))}
+.loja .vitrineTopo button{min-height:0;padding:6px 14px;font-size:15px}.loja .carteira{font-size:15px;padding:4px 10px}.loja .carteira .moeda{width:16px;height:16px}
+.loja .girar{bottom:6px;font-size:12px}
+}
+@media(max-width:820px) and (orientation:portrait){.loja{grid-template-rows:38vh minmax(0,1fr)}.loja .balcao{padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
+/* celular deitado (tela baixa): provador a esquerda, guarda-roupa a direita */
+@media(max-height:540px) and (orientation:landscape){
+.loja{grid-template-columns:minmax(0,1fr) min(440px,58vw);grid-template-rows:none}
+.loja .balcao{border-top:0;border-left:1px solid #3a2a1c;padding:8px calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) 10px}
+.loja .balcao h2,.loja .balcao .sub{display:none}
+.loja .carta{min-height:88px}
+}
 /* controles de toque (celular) */
 #toque{position:fixed;inset:0;z-index:3;touch-action:none;-webkit-user-select:none}
 #joyBase{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(217,212,199,.35);background:rgba(0,0,0,.28);display:none;pointer-events:none}#joyBase.visivel{display:block}
@@ -407,6 +434,8 @@ button.mini.perigo{border-color:#8a2a2a;color:#ffb0a0}
 @keyframes tocando{0%,100%{transform:none}4%{transform:rotate(-1.5deg)}8%{transform:rotate(1.5deg)}12%{transform:none}}
 #hudChamada{color:#8fdc95}
 @media(max-width:600px){.amigosBola{width:52px;height:52px}}
+/* celular deitado: a bolinha dos amigos fica menor e so aparece no menu e na sala (nas outras telas ela cobria os botoes) */
+@media(max-height:540px) and (orientation:landscape){.amigosBola{width:42px;height:42px}.amigosBola svg{width:20px;height:20px}body:not([data-tela=menu]):not([data-tela=lobby]) #amigosCanto{display:none}}
 </style>
 </head>
 <body>
@@ -8930,7 +8959,7 @@ J.toque = (() => {
     if (J.amigos) J.amigos.mostrarBola(id !== null); // bolinha dos amigos so nos menus
     if (id === 'clique') $('cliqueObjetivo').textContent = J.partida.ativo ? $('objetivo').textContent : ''; // lembra o objetivo na pausa
     $('hud').classList.toggle('oculto', !J.partida.ativo || !(id === 'clique' || id === null));
-    tela = id; J.entrada.ativo = id === null;
+    tela = id; J.entrada.ativo = id === null; document.body.classList.toggle('naLoja', id === 'loja'); document.body.dataset.tela = id || 'jogo';
     J.toque.mostrar(id === null && J.partida.ativo);
     document.body.classList.toggle('jogando', id === null && J.partida.ativo);
     if (id === 'menu') atualizarMenu();
