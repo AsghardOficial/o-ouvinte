@@ -1671,7 +1671,7 @@ J.audio = (() => {
   let nivel = 0, dbAgora = -100, proxBatida = 0;
 
   function iniciar() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+    if (ctx) { if (ctx.state !== 'running' && ctx.state !== 'closed') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); } return ctx; }
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     // limitador no fim de tudo: tiro, grito e vidro quebrando nao estouram o fone (nem o alto-falante do celular)
     const limitador = ctx.createDynamicsCompressor(); limitador.threshold.value = -8; limitador.knee.value = 6; limitador.ratio.value = 12; limitador.attack.value = 0.002; limitador.release.value = 0.2; limitador.connect(ctx.destination);
@@ -1827,11 +1827,17 @@ J.audio = (() => {
     // sem ganho automatico: assim falar alto continua mais alto que falar baixo
     const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: false };
     if (id) audio.deviceId = { exact: id };
-    try { micStream = await navigator.mediaDevices.getUserMedia({ audio }); }
-    catch (e) { if (id && e.name === 'OverconstrainedError') { delete audio.deviceId; micStream = await navigator.mediaDevices.getUserMedia({ audio }); } else throw e; }
+    const pedir = a => navigator.mediaDevices.getUserMedia({ audio: a }), negou = e => e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+    try { micStream = await pedir(audio); }
+    catch (e) { // o iPhone recusa algumas combinacoes de opcoes: tenta de novo mais simples (menos quando a pessoa negou a permissao)
+      if (negou(e)) throw e;
+      delete audio.deviceId; try { micStream = await pedir(audio); } catch (e2) { if (negou(e2)) throw e2; micStream = await pedir(true); }
+    }
+    iniciar(); // o iPhone pausa o audio do jogo quando o microfone liga
     micSrc = ctx.createMediaStreamSource(micStream);
     analisador = ctx.createAnalyser(); analisador.fftSize = 1024; micBuf = new Float32Array(analisador.fftSize);
     micSrc.connect(analisador);
+    const mudo = ctx.createGain(); mudo.gain.value = 0; analisador.connect(mudo).connect(ctx.destination); // o Safari so puxa o microfone se o caminho chega na saida
     return micStream;
   }
   function desativarMic() {
@@ -8579,13 +8585,13 @@ J.ui = (() => {
     tick();
   }
   function erroMic(e) {
-    const n = e && e.name;
-    if (!window.isSecureContext || !navigator.mediaDevices) return 'Aberto desse jeito, o navegador não libera o microfone. No celular, o microfone só funciona com o jogo num site seguro (https), por exemplo no GitHub Pages: veja o passo a passo em COMO JOGAR.txt. Sem microfone, use o botão GRITAR.';
-    if (window.self !== window.top) return 'Aqui dentro o navegador bloqueia o microfone. Abra o arquivo O-Ouvinte.html direto no Chrome ou no Edge.';
-    if (n === 'NotAllowedError' || n === 'SecurityError') return 'O microfone foi bloqueado. Se você está jogando dentro do app do Claude, ele não deixa usar o microfone: abra o arquivo O-Ouvinte.html no Chrome ou no Edge. No Chrome, clique no cadeado ao lado do endereço, escolha "Permitir" no microfone e tente de novo.';
+    const n = e && e.name, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!window.isSecureContext || !navigator.mediaDevices) return 'Aberto desse jeito, o navegador não libera o microfone. No celular, o microfone só funciona com o jogo num site seguro (https), por exemplo no GitHub Pages. Sem microfone, use o botão GRITAR.';
+    if (window.self !== window.top) return 'Aqui dentro o navegador bloqueia o microfone. Abra o jogo direto pelo endereço do site (https://...), fora de app ou janela embutida.';
+    if (n === 'NotAllowedError' || n === 'SecurityError') return ios ? 'O iPhone bloqueou o microfone. Toque em “aA”, ao lado do endereço, depois em Ajustes do Site → Microfone → Permitir, e recarregue a página. Se não resolver, vá em Ajustes do iPhone → Safari → Microfone e escolha Perguntar ou Permitir.' : 'O microfone foi bloqueado. No Chrome, clique no cadeado ao lado do endereço, escolha “Permitir” no microfone e tente de novo.';
     if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Não encontrei nenhum microfone. Conecte um fone com microfone e tente de novo.';
-    if (n === 'NotReadableError') return 'Outro programa está usando o microfone (Discord, Zoom...). Feche-o ou escolha outro microfone.';
-    return 'Não deu para ligar o microfone neste navegador. Use o Chrome ou o Edge.';
+    if (n === 'NotReadableError') return 'Outro programa está usando o microfone (ligação, Discord, Zoom...). Feche-o e tente de novo.';
+    return 'Não deu para ligar o microfone. Recarregue a página e tente de novo; no iPhone, use o Safari ou o Chrome.';
   }
   async function preencherMics(sel) {
     const lista = await J.audio.listarMics(); sel.innerHTML = '';
