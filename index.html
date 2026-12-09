@@ -315,6 +315,19 @@ kbd{display:inline-grid;place-items:center;min-width:36px;height:30px;padding:0 
 #carregando p{color:#7d776c;font-size:16px;max-width:420px;text-align:center;margin:0}
 @keyframes carga{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
 #objetivo{background:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 20%,rgba(0,0,0,.55) 80%,transparent);padding:6px 24px}
+#missao{display:none;position:absolute;top:58px;left:16px;width:min(38vw,360px);text-shadow:0 1px 3px #000,0 0 8px #000}
+#hud.hist #missao{display:block}#hud.hist #objetivo{display:none}
+.mNome{font-family:"Special Elite","Courier New",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9b958a}
+.mNome b{color:var(--sangue);font-weight:400}.mNome s{text-decoration:none}
+.mObj{margin-top:2px;font-size:14px;line-height:1.25;color:var(--osso)}.mObj em{font-style:normal;color:var(--sangue);margin-left:6px;white-space:nowrap}
+.mBarra{width:110px;height:2px;margin-top:5px;background:rgba(217,212,199,.16);border-radius:1px;overflow:hidden}
+.mBarra i{display:block;height:100%;width:0;background:var(--sangue);transition:width .6s}
+.mAchou{display:none;margin-top:5px;font-size:12px;line-height:1.3;color:#d9c27a}.mAchou.on{display:block;animation:mEntra .5s}
+#missao.novo .mObj{animation:mEntra .6s}
+@keyframes mEntra{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+.modoToque #missao{top:8px;left:calc(64px + env(safe-area-inset-left));width:min(42vw,400px)}
+.modoToque .mNome{font-size:10px}.modoToque .mObj{font-size:12px}.modoToque .mAchou{font-size:11px}
+.modoToque #hud.hist #feed{top:96px}
 @media(max-width:720px){#menu{background:rgba(3,3,3,.86)}.cartoesOnline{grid-template-columns:1fr}.cap{grid-template-columns:80px minmax(0,1fr)}.cap .arte{width:80px;height:54px}.cap button{grid-column:1/3;grid-row:auto}}
 @media(prefers-reduced-motion:reduce){h1{animation:none}#introTexto p{animation:none;opacity:1}}
 /* ===== interface: onda sonora no titulo, versao, pausa ===== */
@@ -455,7 +468,7 @@ button.mini.perigo{border-color:#8a2a2a;color:#ffb0a0}
 
 <div id="hud" class="oculto">
   <div id="topo"><span id="hudSala"></span><span id="hudVivos"></span><span id="hudChamada" class="oculto"></span><span id="fps" class="oculto"></span></div>
-  <div id="objetivo"></div><div id="aviso"></div><div id="mira"></div><div id="feed"></div>
+  <div id="objetivo"></div><div id="missao"></div><div id="aviso"></div><div id="mira"></div><div id="feed"></div>
   <div id="legendas"></div><div id="espectador" class="oculto"></div>
   <div id="medidores">
     <div id="inventario"></div>
@@ -511,7 +524,7 @@ button.mini.perigo{border-color:#8a2a2a;color:#ffb0a0}
     <p>Ele vai até o último lugar onde ouviu você. Fique quieto e mude de lugar: ele fica lá, escutando e procurando. Fez barulho de novo, ele vem.</p>
     <p>Esconda-se em armários, debaixo das camas, nos arbustos e no carro. Quieto, ele passa do seu lado.</p>
     <p>No modo história, fitas cassete e fotos antigas brilham pela casa: junte as 12 para ver o final secreto.</p>
-    <p>Abra as gavetas (E): chaves, pilhas e bilhetes podem estar lá dentro, em cima das camas, mesas e prateleiras. A cada partida tudo muda de lugar. Demorou muito? Aparece uma dica.</p>
+    <p>Abra as gavetas (E): chaves, pilhas e bilhetes podem estar lá dentro, em cima das camas, mesas e prateleiras. A cada partida tudo muda de lugar. No modo história, a cada 3 minutos sem achar o item aparece uma dica.</p>
     <p>Garrafas quebram longe e chamam o monstro para lá. Não aponte a lanterna para ele de perto: ele sente a luz.</p>
     <p>Em alguma parede da casa tem uma vitrine de vidro com uma espingarda e 2 cartuchos. Quebrar o vidro faz barulho! Um tiro certeiro derruba o monstro: ele fica atordoado no chão por 60 segundos.</p>
     <p>Algumas tábuas do chão rangem. Agachado, você faz menos barulho.</p>
@@ -591,6 +604,7 @@ button.mini.perigo{border-color:#8a2a2a;color:#ffb0a0}
 
 <div id="fim" class="tela oculto"><div class="painel">
   <h1 id="fimTitulo">FIM</h1><p class="sub" id="fimTexto"></p><p id="fimMoedas" class="moedas grande"></p>
+  <button id="bProxCap" class="forte oculto"></button>
   <button id="bMenu" class="forte">Voltar ao menu</button>
 </div></div>
 
@@ -6937,7 +6951,8 @@ J.criarRoteiro = function (n, ctx) {
   const v3 = (a) => { const p = mapa(a[0], a[2]); return new THREE.Vector3(p[0], a[1] * AND, p[1]); };
   const portaEm = (a) => { const [x, z] = mapa(a[0], a[2]); return casa.portas.filter(p => p.camada === a[1]).sort((p, q) => Math.hypot(p.x - x, p.z - z) - Math.hypot(q.x - x, q.z - z))[0]; };
   let i = -1, fila = [], espera = 0, contagem = {}, davi = null, caixa = null, trilha = [], acabou = false;
-  let lugar = {}, tPasso = 0, dicaDada = ''; // onde cada item caiu neste jogo, e o tempo no passo (para a dica)
+  const DICA_S = 180; // 3 min sem achar o item: uma dica
+  let lugar = {}, tPasso = 0, dicaDada = '', nDicas = 0; // onde cada item caiu neste jogo, e o tempo no passo (para a dica)
   // cenas de cinema: sozinho e online (o anfitriao comanda; o monstro espera enquanto a cena dele passa)
   const podeCinema = () => !!(ctx.cinemaOk && J.cinema && ctx.camera && J.CENAS && J.CENAS[n]);
   let cenas = null;
@@ -6960,15 +6975,16 @@ J.criarRoteiro = function (n, ctx) {
   const T = s => typeof s === 'string' ? s.replace(/\{onde:(\w+)\}/g, (_, id) => lugar[id] ? J.noComodo(lugar[id].comodo) : 'em algum lugar da casa') : s;
   function textoPasso() { const p = passo(); if (!p) return ''; return p.ate.tipo ? T(p.t) + ' (' + (contagem[p.ate.tipo] || 0) + '/' + p.ate.n + ')' : T(p.t); }
   function avancar() {
-    i++; tPasso = 0; const p = passo(); if (ctx.aoPasso) ctx.aoPasso(i); if (!p) return;
+    i++; tPasso = 0; nDicas = 0; const p = passo(); if (ctx.aoPasso) ctx.aoPasso(i); if (!p) return;
     ctx.objetivo(textoPasso()); if (p.antes) fila.push(...p.antes);
   }
   // dica depois de um tempo procurando: diz o comodo (e se esta numa gaveta)
-  function dica(p) {
+  function dica(p, k) {
     const a = p.ate, falta = id => lugar[id] && !(ctx.itemPego && ctx.itemPego(id));
     const id = a.pegou ? (falta(a.pegou) ? a.pegou : null) : a.tipo ? (cap.itens.find(it => it[1] === a.tipo && falta(it[0])) || [])[0] : null;
     if (!id) return null; const l = lugar[id];
-    return 'procure ' + J.noComodo(l.comodo) + (l.gaveta ? ', dentro de uma gaveta' : '') + '.';
+    const sp = casa.spots && casa.spots[l.spot], an = sp && !cap.mapa && casa.camada ? casa.camada(sp.y - 1) : null; // da 2a dica em diante: diz tambem o andar e se nao e gaveta
+    return 'procure ' + J.noComodo(l.comodo) + (k > 1 && an != null ? (an > 0 ? ' (andar de cima)' : an < 0 ? ' (porão)' : ' (térreo)') : '') + (l.gaveta ? ', dentro de uma gaveta' : k > 1 ? ', em cima de um móvel (sem gaveta)' : '') + '.';
   }
   function executar(a, espelho) {
     const [tipo, x, y, z] = a;
@@ -7012,7 +7028,7 @@ J.criarRoteiro = function (n, ctx) {
     const p = passo(); if (!p || acabou) return;
     const a = p.ate; let ok = false;
     if (a.pegou && ev.tipo === 'pegou' && ev.id === a.pegou) ok = true;
-    if (a.tipo && ev.tipo === 'pegou' && ev.itemTipo === a.tipo) { contagem[a.tipo] = (contagem[a.tipo] || 0) + 1; tPasso = 0; ctx.objetivo(textoPasso()); ok = contagem[a.tipo] >= a.n; }
+    if (a.tipo && ev.tipo === 'pegou' && ev.itemTipo === a.tipo) { contagem[a.tipo] = (contagem[a.tipo] || 0) + 1; tPasso = 0; nDicas = 0; ctx.objetivo(textoPasso()); ok = contagem[a.tipo] >= a.n; }
     if (a.usou && ev.tipo === 'usou' && ev.id === a.usou) ok = true;
     if (a.escapou && ev.tipo === 'escapou') ok = true;
     if (ok) { if (p.depois) fila.push(...p.depois); avancar(); }
@@ -7042,6 +7058,7 @@ J.criarRoteiro = function (n, ctx) {
     evento: checar,
     usavel(id) { const p = passo(); return !!(p && p.ate.usou === id) && (id !== 'parede' || ctx.temItem('pe')) && (id !== 'portao' || ctx.temItem('alicate')); },
     setPasso(n) { i = n; if (passo()) ctx.objetivo(textoPasso()); },
+    info() { return { i: i < 0 ? 0 : i, total: cap.passos.length, n: nDicas }; },
     acao(a) { executar(a, true); },
     atualizar(dt, t) {
       const p = passo();
@@ -7050,8 +7067,8 @@ J.criarRoteiro = function (n, ctx) {
         if (p && p.ate.entrou) { const e = p.ate.entrou, c = v3(e), r = e[3] * esc, ps = ctx.posicoes ? ctx.posicoes() : [ctx.jog.P.pos]; if (ps.some(q => Math.hypot(q.x - c.x, q.z - c.z) < r && Math.abs(q.y - c.y) < 1)) { if (p.depois) fila.push(...p.depois); avancar(); } }
         // procurando ha muito tempo: uma dica do comodo
         if (p && !acabou && (p.ate.pegou || p.ate.tipo)) {
-          tPasso += dt; const chave = i + ':' + (contagem[p.ate.tipo] || 0);
-          if (tPasso > 75 && dicaDada !== chave) { const d = dica(p); dicaDada = chave; if (d) { ctx.aviso('Dica: ' + d, 6); ctx.objetivo(textoPasso() + ' · Dica: ' + d); } }
+          tPasso += dt;
+          if (tPasso >= DICA_S) { tPasso = 0; nDicas++; const d = dica(p, nDicas); if (d) { ctx.aviso('Dica: ' + d, 6); ctx.objetivo(textoPasso() + ' \u00b7 Dica: ' + d); } }
         }
       }
       if (caixa) { caixa.tempo -= dt; if (caixa.tempo > 0) { if (!ctx.espelho && Math.floor(caixa.tempo * 2) % 3 === 0) ctx.monstro.ouvir(caixa.p, 0.95, 'caixa'); } else if (caixa.som) { caixa.som.parar(); caixa.som = null; } }
@@ -7209,6 +7226,30 @@ J.partida = (() => {
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
   function aviso(txt, seg) { const a = $('aviso'); a.textContent = txt; a.style.opacity = 1; clearTimeout(aviso.t); aviso.t = setTimeout(() => a.style.opacity = 0, (seg || 2.5) * 1000); }
+  // ---- painel de missao do modo historia: pequeno, no canto superior esquerdo (nome do capitulo, objetivo, barra e dica) ----
+  let mCap = 0, mBase = null, mKey = '';
+  const put = (n, t) => { if (n.textContent !== t) n.textContent = t; };
+  function missaoRender() {
+    const hud = $('hud'), el = $('missao'); if (!hud || !el) return;
+    const on = !!(S && S.historia && S.capitulo > 0 && J.HISTORIA[S.capitulo - 1]);
+    hud.classList.toggle('hist', on);
+    if (!on) { mCap = 0; return; }
+    const cap = J.HISTORIA[S.capitulo - 1], R = S.roteiro, inf = R && R.info ? R.info() : { i: 0, total: cap.passos.length, n: 0 };
+    const q = s => el.querySelector(s);
+    if (mCap !== S.capitulo) {
+      mCap = S.capitulo; mBase = null; mKey = '';
+      el.innerHTML = '<div class="mNome"><b></b><s></s></div><div class="mObj"><span></span><em></em></div><div class="mBarra"><i></i></div><div class="mAchou"></div>';
+      const t = cap.titulo.split(': '); put(q('.mNome b'), t[0]); put(q('.mNome s'), t[1] ? ' \u00b7 ' + t[1] : '');
+    }
+    const raw = $('objetivo').textContent || '', k = raw.indexOf(' \u00b7 Dica: ');
+    const txt = k < 0 ? raw : raw.slice(0, k), dica = k < 0 ? '' : raw.slice(k + 9), m = txt.match(/\s*\((\d+)\/(\d+)\)\s*$/), base = m ? txt.slice(0, m.index) : txt;
+    if (base !== mBase) { mBase = base; el.classList.remove('novo'); void el.offsetWidth; el.classList.add('novo'); }
+    put(q('.mObj span'), base); put(q('.mObj em'), m ? m[1] + '/' + m[2] : '');
+    q('.mBarra i').style.width = Math.min(100, (inf.i + (m ? m[1] / m[2] : 0)) / inf.total * 100) + '%';
+    const key = dica + '|' + inf.n, a = q('.mAchou');
+    if (key !== mKey) { mKey = key; a.classList.remove('on'); put(a, dica ? 'Dica: ' + dica : ''); if (dica) { void a.offsetWidth; a.classList.add('on'); } }
+  }
+  setInterval(missaoRender, 400);
   function feed(txt) { const d = document.createElement('div'); d.textContent = txt; $('feed').appendChild(d); setTimeout(() => d.remove(), 6200); }
   function legendaEm(txt, p, chave) { if (!S || !J.legenda) return; const ag = performance.now(); if (chave && ag - (S.legT[chave] || 0) < 2500) return; if (chave) S.legT[chave] = ag; J.legenda(p ? txt.replace(']', ', ' + J.direcao(S.camera, p) + ']') : txt); }
 
@@ -7486,7 +7527,8 @@ J.partida = (() => {
     if (S.moedas) J.cfg.ganhar(S.moedas); else J.cfg.salvar();
     const moedas = S.moedas;
     const final = tipo === 'historia' && S.capitulo === J.HISTORIA.length;
-    setTimeout(() => { if (J.aoFim) J.aoFim(titulo, texto, moedas, final); }, tipo === 'morte' ? 1800 : 1200);
+    const prox = tipo === 'historia' && S.modo === 'historia' && S.capitulo < J.HISTORIA.length ? S.capitulo + 1 : 0; // historia sozinho: da para seguir para o proximo capitulo
+    setTimeout(() => { if (J.aoFim) J.aoFim(titulo, texto, moedas, final, prox); }, tipo === 'morte' ? 1800 : 1200);
   }
   function verificarFim() {
     if (!S.autoridade || S.acabou || S.modo === 'historia') return;
@@ -9499,10 +9541,11 @@ J.toque = (() => {
     mostrar('clique');
   }
   function sairParaMenu(texto) { if (document.pointerLockElement) document.exitPointerLock(); J.partida.parar(); J.rede.sair(); pos = null; emSala = false; lobby = []; if (J.amigos) J.amigos.pausar(false); mostrar('menu'); msgMenu(texto || ''); }
-  J.aoFim = (titulo, texto, moedas, final) => {
+  J.aoFim = (titulo, texto, moedas, final, prox) => {
     if (document.pointerLockElement) document.exitPointerLock();
     travado = false;
     $('fimTitulo').textContent = titulo; $('fimTexto').textContent = texto || ''; $('fimMoedas').textContent = moedas ? '+' + moedas + ' moedas' : '';
+    const bp = $('bProxCap'); bp.dataset.n = prox || ''; bp.classList.toggle('oculto', !prox); if (prox) bp.textContent = 'Próximo: ' + J.HISTORIA[prox - 1].titulo;
     const mostrarFim = () => { if (moedas) J.audio.som('moeda'); mostrar('fim'); };
     if (final && J.filme) { $('bilhete').classList.add('oculto'); mostrar('fim'); J.audio.musica(false); J.audio.climaJogo(false); J.filme.tocar('epilogo', () => J.filme.tocar('creditos', mostrarFim)); } // o fim da historia: epilogo animado e creditos
     else mostrarFim();
@@ -9510,15 +9553,15 @@ J.toque = (() => {
   $('bMenu').onclick = () => sairParaMenu(); $('bSairJogo').onclick = () => sairParaMenu();
   $('bSolo').onclick = () => { prepararAudio(); C().nome = nome(); J.cfg.salvar(); iniciarPartida({ modo: 'solo', seed: Math.floor(Math.random() * 1e9), meuId: 'eu', nome: nome(), lista: [{ id: 'eu', nome: nome(), b: meuBoneco() }] }); };
   // a historia comeca direto: o texto da introducao aparece na cena de cinema de abertura
-  $('bHistoria').onclick = () => {
+  // cada capitulo comeca com a animacao dele (o capitulo 1 comeca pelo prologo); depois vem a cena de abertura dentro do jogo (mostra a casa)
+  function comecarCapitulo(n) {
     prepararAudio();
-    J.ui.capitulos(n => {
-      const ir = () => iniciarPartida({ modo: 'historia', capitulo: n, seed: Math.floor(Math.random() * 1e9), meuId: 'eu', nome: nome(), lista: [{ id: 'eu', nome: nome(), b: meuBoneco() }] });
-      const cap = () => { const v = C().viuCaps = C().viuCaps || []; if (J.filme && !v.includes(n)) { v.push(n); J.cfg.salvar(); J.filme.tocar('cap' + n, ir); } else ir(); };
-      if (n === 1 && !C().viuPrologo && J.filme) { C().viuPrologo = true; J.cfg.salvar(); J.filme.tocar('prologo', cap); } else cap(); // o prologo animado passa antes do primeiro capitulo
-    });
-    mostrar('historia');
-  };
+    const ir = () => iniciarPartida({ modo: 'historia', capitulo: n, seed: Math.floor(Math.random() * 1e9), meuId: 'eu', nome: nome(), lista: [{ id: 'eu', nome: nome(), b: meuBoneco() }] });
+    const cap = () => { const v = C().viuCaps = C().viuCaps || []; if (!v.includes(n)) { v.push(n); J.cfg.salvar(); } if (J.filme) J.filme.tocar('cap' + n, ir); else ir(); };
+    if (n === 1 && J.filme) { if (!C().viuPrologo) { C().viuPrologo = true; J.cfg.salvar(); } J.filme.tocar('prologo', cap); } else cap();
+  }
+  $('bHistoria').onclick = () => { prepararAudio(); J.ui.capitulos(comecarCapitulo); mostrar('historia'); };
+  $('bProxCap').onclick = () => { const n = +$('bProxCap').dataset.n; if (n) { sairParaMenu(); comecarCapitulo(n); } }; // terminou um capitulo: a animacao do proximo e ele
   $('bHistVoltar').onclick = () => mostrar('menu');
   $('bLoja').onclick = () => { J.audio.iniciar(); trocarBonecoLoja(); mostrar('loja'); J.ui.loja('roupa', (b, cat) => trocarBonecoLoja(b, cat)); };
   $('bLojaVoltar').onclick = () => { trocarBonecoLoja(); trocarMonstroMenu(); mostrar('menu'); };
