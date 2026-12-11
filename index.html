@@ -315,19 +315,6 @@ kbd{display:inline-grid;place-items:center;min-width:36px;height:30px;padding:0 
 #carregando p{color:#7d776c;font-size:16px;max-width:420px;text-align:center;margin:0}
 @keyframes carga{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
 #objetivo{background:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 20%,rgba(0,0,0,.55) 80%,transparent);padding:6px 24px}
-#missao{display:none;position:absolute;top:58px;left:16px;width:min(38vw,360px);text-shadow:0 1px 3px #000,0 0 8px #000}
-#hud.hist #missao{display:block}#hud.hist #objetivo{display:none}
-.mNome{font-family:"Special Elite","Courier New",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9b958a}
-.mNome b{color:var(--sangue);font-weight:400}.mNome s{text-decoration:none}
-.mObj{margin-top:2px;font-size:14px;line-height:1.25;color:var(--osso)}.mObj em{font-style:normal;color:var(--sangue);margin-left:6px;white-space:nowrap}
-.mBarra{width:110px;height:2px;margin-top:5px;background:rgba(217,212,199,.16);border-radius:1px;overflow:hidden}
-.mBarra i{display:block;height:100%;width:0;background:var(--sangue);transition:width .6s}
-.mAchou{display:none;margin-top:5px;font-size:12px;line-height:1.3;color:#d9c27a}.mAchou.on{display:block;animation:mEntra .5s}
-#missao.novo .mObj{animation:mEntra .6s}
-@keyframes mEntra{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
-.modoToque #missao{top:8px;left:calc(64px + env(safe-area-inset-left));width:min(42vw,400px)}
-.modoToque .mNome{font-size:10px}.modoToque .mObj{font-size:12px}.modoToque .mAchou{font-size:11px}
-.modoToque #hud.hist #feed{top:96px}
 @media(max-width:720px){#menu{background:rgba(3,3,3,.86)}.cartoesOnline{grid-template-columns:1fr}.cap{grid-template-columns:80px minmax(0,1fr)}.cap .arte{width:80px;height:54px}.cap button{grid-column:1/3;grid-row:auto}}
 @media(prefers-reduced-motion:reduce){h1{animation:none}#introTexto p{animation:none;opacity:1}}
 /* ===== interface: onda sonora no titulo, versao, pausa ===== */
@@ -468,7 +455,7 @@ button.mini.perigo{border-color:#8a2a2a;color:#ffb0a0}
 
 <div id="hud" class="oculto">
   <div id="topo"><span id="hudSala"></span><span id="hudVivos"></span><span id="hudChamada" class="oculto"></span><span id="fps" class="oculto"></span></div>
-  <div id="objetivo"></div><div id="missao"></div><div id="aviso"></div><div id="mira"></div><div id="feed"></div>
+  <div id="objetivo"></div><div id="aviso"></div><div id="mira"></div><div id="feed"></div>
   <div id="legendas"></div><div id="espectador" class="oculto"></div>
   <div id="medidores">
     <div id="inventario"></div>
@@ -486,7 +473,7 @@ button.mini.perigo{border-color:#8a2a2a;color:#ffb0a0}
   <div class="perfil">
     <span class="avatar" id="avatar">J</span>
     <label><span>Seu nome</span><input id="nome" type="text" maxlength="14" autocomplete="off"></label>
-    <div class="chips"><span class="chip" id="micChip"><i class="ponto"></i><em id="micChipTxt">sem microfone</em></span><span class="chip" id="qualChip"></span><span class="chip oculto" id="hdChip"><i class="ponto"></i><em id="hdChipTxt">HD</em></span></div>
+    <div class="chips"><span class="chip" id="bPerfil" role="button" tabindex="0" style="cursor:pointer"><i class="ponto"></i><em id="bPerfilTxt">Criar perfil</em></span><span class="chip" id="micChip"><i class="ponto"></i><em id="micChipTxt">sem microfone</em></span><span class="chip" id="qualChip"></span><span class="chip oculto" id="hdChip"><i class="ponto"></i><em id="hdChipTxt">HD</em></span></div>
   </div>
   <div class="secaoMenu"><span>Jogar</span></div>
   <div class="grade">
@@ -524,7 +511,7 @@ button.mini.perigo{border-color:#8a2a2a;color:#ffb0a0}
     <p>Ele vai até o último lugar onde ouviu você. Fique quieto e mude de lugar: ele fica lá, escutando e procurando. Fez barulho de novo, ele vem.</p>
     <p>Esconda-se em armários, debaixo das camas, nos arbustos e no carro. Quieto, ele passa do seu lado.</p>
     <p>No modo história, fitas cassete e fotos antigas brilham pela casa: junte as 12 para ver o final secreto.</p>
-    <p>Abra as gavetas (E): chaves, pilhas e bilhetes podem estar lá dentro, em cima das camas, mesas e prateleiras. A cada partida tudo muda de lugar. No modo história, a cada 3 minutos sem achar o item aparece uma dica.</p>
+    <p>Abra as gavetas (E): chaves, pilhas e bilhetes podem estar lá dentro, em cima das camas, mesas e prateleiras. A cada partida tudo muda de lugar. Demorou muito? Aparece uma dica.</p>
     <p>Garrafas quebram longe e chamam o monstro para lá. Não aponte a lanterna para ele de perto: ele sente a luz.</p>
     <p>Em alguma parede da casa tem uma vitrine de vidro com uma espingarda e 2 cartuchos. Quebrar o vidro faz barulho! Um tiro certeiro derruba o monstro: ele fica atordoado no chão por 60 segundos.</p>
     <p>Algumas tábuas do chão rangem. Agachado, você faz menos barulho.</p>
@@ -604,7 +591,6 @@ button.mini.perigo{border-color:#8a2a2a;color:#ffb0a0}
 
 <div id="fim" class="tela oculto"><div class="painel">
   <h1 id="fimTitulo">FIM</h1><p class="sub" id="fimTexto"></p><p id="fimMoedas" class="moedas grande"></p>
-  <button id="bProxCap" class="forte oculto"></button>
   <button id="bMenu" class="forte">Voltar ao menu</button>
 </div></div>
 
@@ -6951,8 +6937,7 @@ J.criarRoteiro = function (n, ctx) {
   const v3 = (a) => { const p = mapa(a[0], a[2]); return new THREE.Vector3(p[0], a[1] * AND, p[1]); };
   const portaEm = (a) => { const [x, z] = mapa(a[0], a[2]); return casa.portas.filter(p => p.camada === a[1]).sort((p, q) => Math.hypot(p.x - x, p.z - z) - Math.hypot(q.x - x, q.z - z))[0]; };
   let i = -1, fila = [], espera = 0, contagem = {}, davi = null, caixa = null, trilha = [], acabou = false;
-  const DICA_S = 180; // 3 min sem achar o item: uma dica
-  let lugar = {}, tPasso = 0, dicaDada = '', nDicas = 0; // onde cada item caiu neste jogo, e o tempo no passo (para a dica)
+  let lugar = {}, tPasso = 0, dicaDada = ''; // onde cada item caiu neste jogo, e o tempo no passo (para a dica)
   // cenas de cinema: sozinho e online (o anfitriao comanda; o monstro espera enquanto a cena dele passa)
   const podeCinema = () => !!(ctx.cinemaOk && J.cinema && ctx.camera && J.CENAS && J.CENAS[n]);
   let cenas = null;
@@ -6975,16 +6960,15 @@ J.criarRoteiro = function (n, ctx) {
   const T = s => typeof s === 'string' ? s.replace(/\{onde:(\w+)\}/g, (_, id) => lugar[id] ? J.noComodo(lugar[id].comodo) : 'em algum lugar da casa') : s;
   function textoPasso() { const p = passo(); if (!p) return ''; return p.ate.tipo ? T(p.t) + ' (' + (contagem[p.ate.tipo] || 0) + '/' + p.ate.n + ')' : T(p.t); }
   function avancar() {
-    i++; tPasso = 0; nDicas = 0; const p = passo(); if (ctx.aoPasso) ctx.aoPasso(i); if (!p) return;
+    i++; tPasso = 0; const p = passo(); if (ctx.aoPasso) ctx.aoPasso(i); if (!p) return;
     ctx.objetivo(textoPasso()); if (p.antes) fila.push(...p.antes);
   }
   // dica depois de um tempo procurando: diz o comodo (e se esta numa gaveta)
-  function dica(p, k) {
+  function dica(p) {
     const a = p.ate, falta = id => lugar[id] && !(ctx.itemPego && ctx.itemPego(id));
     const id = a.pegou ? (falta(a.pegou) ? a.pegou : null) : a.tipo ? (cap.itens.find(it => it[1] === a.tipo && falta(it[0])) || [])[0] : null;
     if (!id) return null; const l = lugar[id];
-    const sp = casa.spots && casa.spots[l.spot], an = sp && !cap.mapa && casa.camada ? casa.camada(sp.y - 1) : null; // da 2a dica em diante: diz tambem o andar e se nao e gaveta
-    return 'procure ' + J.noComodo(l.comodo) + (k > 1 && an != null ? (an > 0 ? ' (andar de cima)' : an < 0 ? ' (porão)' : ' (térreo)') : '') + (l.gaveta ? ', dentro de uma gaveta' : k > 1 ? ', em cima de um móvel (sem gaveta)' : '') + '.';
+    const rot = (cap.itens.find(it => it[0] === id) || [])[3] || 'o item'; return rot + ' pode estar ' + J.noComodo(l.comodo) + (l.gaveta ? ', dentro de uma gaveta' : '') + '.';
   }
   function executar(a, espelho) {
     const [tipo, x, y, z] = a;
@@ -7028,7 +7012,7 @@ J.criarRoteiro = function (n, ctx) {
     const p = passo(); if (!p || acabou) return;
     const a = p.ate; let ok = false;
     if (a.pegou && ev.tipo === 'pegou' && ev.id === a.pegou) ok = true;
-    if (a.tipo && ev.tipo === 'pegou' && ev.itemTipo === a.tipo) { contagem[a.tipo] = (contagem[a.tipo] || 0) + 1; tPasso = 0; nDicas = 0; ctx.objetivo(textoPasso()); ok = contagem[a.tipo] >= a.n; }
+    if (a.tipo && ev.tipo === 'pegou' && ev.itemTipo === a.tipo) { contagem[a.tipo] = (contagem[a.tipo] || 0) + 1; tPasso = 0; ctx.objetivo(textoPasso()); ok = contagem[a.tipo] >= a.n; }
     if (a.usou && ev.tipo === 'usou' && ev.id === a.usou) ok = true;
     if (a.escapou && ev.tipo === 'escapou') ok = true;
     if (ok) { if (p.depois) fila.push(...p.depois); avancar(); }
@@ -7058,7 +7042,6 @@ J.criarRoteiro = function (n, ctx) {
     evento: checar,
     usavel(id) { const p = passo(); return !!(p && p.ate.usou === id) && (id !== 'parede' || ctx.temItem('pe')) && (id !== 'portao' || ctx.temItem('alicate')); },
     setPasso(n) { i = n; if (passo()) ctx.objetivo(textoPasso()); },
-    info() { return { i: i < 0 ? 0 : i, total: cap.passos.length, n: nDicas }; },
     acao(a) { executar(a, true); },
     atualizar(dt, t) {
       const p = passo();
@@ -7067,8 +7050,8 @@ J.criarRoteiro = function (n, ctx) {
         if (p && p.ate.entrou) { const e = p.ate.entrou, c = v3(e), r = e[3] * esc, ps = ctx.posicoes ? ctx.posicoes() : [ctx.jog.P.pos]; if (ps.some(q => Math.hypot(q.x - c.x, q.z - c.z) < r && Math.abs(q.y - c.y) < 1)) { if (p.depois) fila.push(...p.depois); avancar(); } }
         // procurando ha muito tempo: uma dica do comodo
         if (p && !acabou && (p.ate.pegou || p.ate.tipo)) {
-          tPasso += dt;
-          if (tPasso >= DICA_S) { tPasso = 0; nDicas++; const d = dica(p, nDicas); if (d) { ctx.aviso('Dica: ' + d, 6); ctx.objetivo(textoPasso() + ' \u00b7 Dica: ' + d); } }
+          tPasso += dt; // a cada 5 minutos sem achar o item, o aviso com o lugar aparece de novo
+          if (tPasso > 300) { tPasso = 0; const d = dica(p); if (d) { ctx.aviso('Dica: ' + d, 8); ctx.objetivo(textoPasso() + ' · Dica: ' + d); } }
         }
       }
       if (caixa) { caixa.tempo -= dt; if (caixa.tempo > 0) { if (!ctx.espelho && Math.floor(caixa.tempo * 2) % 3 === 0) ctx.monstro.ouvir(caixa.p, 0.95, 'caixa'); } else if (caixa.som) { caixa.som.parar(); caixa.som = null; } }
@@ -7226,36 +7209,19 @@ J.partida = (() => {
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
   function aviso(txt, seg) { const a = $('aviso'); a.textContent = txt; a.style.opacity = 1; clearTimeout(aviso.t); aviso.t = setTimeout(() => a.style.opacity = 0, (seg || 2.5) * 1000); }
-  // ---- painel de missao do modo historia: pequeno, no canto superior esquerdo (nome do capitulo, objetivo, barra e dica) ----
-  let mCap = 0, mBase = null, mKey = '';
-  const put = (n, t) => { if (n.textContent !== t) n.textContent = t; };
-  function missaoRender() {
-    const hud = $('hud'), el = $('missao'); if (!hud || !el) return;
-    const on = !!(S && S.historia && S.capitulo > 0 && J.HISTORIA[S.capitulo - 1]);
-    hud.classList.toggle('hist', on);
-    if (!on) { mCap = 0; return; }
-    const cap = J.HISTORIA[S.capitulo - 1], R = S.roteiro, inf = R && R.info ? R.info() : { i: 0, total: cap.passos.length, n: 0 };
-    const q = s => el.querySelector(s);
-    if (mCap !== S.capitulo) {
-      mCap = S.capitulo; mBase = null; mKey = '';
-      el.innerHTML = '<div class="mNome"><b></b><s></s></div><div class="mObj"><span></span><em></em></div><div class="mBarra"><i></i></div><div class="mAchou"></div>';
-      const t = cap.titulo.split(': '); put(q('.mNome b'), t[0]); put(q('.mNome s'), t[1] ? ' \u00b7 ' + t[1] : '');
-    }
-    const raw = $('objetivo').textContent || '', k = raw.indexOf(' \u00b7 Dica: ');
-    const txt = k < 0 ? raw : raw.slice(0, k), dica = k < 0 ? '' : raw.slice(k + 9), m = txt.match(/\s*\((\d+)\/(\d+)\)\s*$/), base = m ? txt.slice(0, m.index) : txt;
-    if (base !== mBase) { mBase = base; el.classList.remove('novo'); void el.offsetWidth; el.classList.add('novo'); }
-    put(q('.mObj span'), base); put(q('.mObj em'), m ? m[1] + '/' + m[2] : '');
-    q('.mBarra i').style.width = Math.min(100, (inf.i + (m ? m[1] / m[2] : 0)) / inf.total * 100) + '%';
-    const key = dica + '|' + inf.n, a = q('.mAchou');
-    if (key !== mKey) { mKey = key; a.classList.remove('on'); put(a, dica ? 'Dica: ' + dica : ''); if (dica) { void a.offsetWidth; a.classList.add('on'); } }
-  }
-  setInterval(missaoRender, 400);
   function feed(txt) { const d = document.createElement('div'); d.textContent = txt; $('feed').appendChild(d); setTimeout(() => d.remove(), 6200); }
   function legendaEm(txt, p, chave) { if (!S || !J.legenda) return; const ag = performance.now(); if (chave && ag - (S.legT[chave] || 0) < 2500) return; if (chave) S.legT[chave] = ag; J.legenda(p ? txt.replace(']', ', ' + J.direcao(S.camera, p) + ']') : txt); }
 
-  function nomeSprite(nome) {
+  function pintarFotoTag(tx, info, nome) { // foto (ou inicial) do jogador ao lado do nome, em cima da cabeça
+    if (!info) return;
+    const g = tx.image.getContext('2d'), cx = 22, cy = 32, r = 19, base = () => { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); }, anel = () => { base(); g.lineWidth = 3; g.strokeStyle = '#6a1a1a'; g.stroke(); };
+    g.save(); base(); g.fillStyle = (J.avatarCor && J.avatarCor(info.av | 0)) || '#5a3a30'; g.fill(); g.fillStyle = '#e6dccb'; g.font = '24px "Special Elite", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((nome || 'J').trim().charAt(0).toUpperCase(), cx, cy + 1); g.restore(); anel();
+    if (info.foto) { const im = new Image(); im.onload = () => { g.save(); base(); g.clip(); g.drawImage(im, cx - r, cy - r, r * 2, r * 2); g.restore(); anel(); tx.needsUpdate = true; }; im.src = info.foto; }
+    tx.needsUpdate = true;
+  }
+  function nomeSprite(nome, info) {
     const tx = J.textura(256, 64, (g, w, h) => { g.font = '28px "Special Elite", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(28, 12, 200, 40); g.fillStyle = '#d9d4c7'; g.fillText(nome, w / 2, h / 2); });
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true })); s.scale.set(1.1, 0.28, 1); return s;
+    pintarFotoTag(tx, info, nome); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true })); s.scale.set(1.1, 0.28, 1); return s;
   }
   let _texMic = null;
   function texMic() {
@@ -7272,7 +7238,7 @@ J.partida = (() => {
     const luz = S.luzesLivres.pop() || null, alvo = new THREE.Object3D(); alvo.position.set(0, -0.1, 8); bn.cab.add(alvo);
     if (luz) { luz.color.setHex(bn.corLuz); luz.position.set(-0.205, -0.38, 0.6); bn.cab.add(luz); luz.target = alvo; }
     const cone = J.criarCone(bn.corLuz, 8, 0.42, 0.06); cone.position.set(-0.205, -0.38, 0.64); cone.rotation.y = Math.PI; bn.cab.add(cone);
-    const tag = nomeSprite(nome); tag.position.y = 2.0; g.add(tag);
+    const tag = nomeSprite(nome, (J.jogadoresInfo || {})[id]); tag.position.y = 2.0; g.add(tag);
     // icone de microfone em cima da cabeca quando a pessoa esta falando
     const mic = new THREE.Sprite(new THREE.SpriteMaterial({ map: texMic(), depthTest: false, transparent: true })); mic.scale.set(0.34, 0.34, 1); mic.position.y = 2.34; mic.visible = false; g.add(mic);
     return { id, nome, bn, g, luz, cone, tag, mic, fa: 0, pos: V(0, 0, 0), ry: 0, rx: 0, l: 1, a: 0, vivo: true, esc: false, h: -1, alvo: null, dist: 0, fase: 0, mov: 0, vel: 0 };
@@ -7527,8 +7493,7 @@ J.partida = (() => {
     if (S.moedas) J.cfg.ganhar(S.moedas); else J.cfg.salvar();
     const moedas = S.moedas;
     const final = tipo === 'historia' && S.capitulo === J.HISTORIA.length;
-    const prox = tipo === 'historia' && S.modo === 'historia' && S.capitulo < J.HISTORIA.length ? S.capitulo + 1 : 0; // historia sozinho: da para seguir para o proximo capitulo
-    setTimeout(() => { if (J.aoFim) J.aoFim(titulo, texto, moedas, final, prox); }, tipo === 'morte' ? 1800 : 1200);
+    setTimeout(() => { if (J.aoFim) J.aoFim(titulo, texto, moedas, final); }, tipo === 'morte' ? 1800 : 1200);
   }
   function verificarFim() {
     if (!S.autoridade || S.acabou || S.modo === 'historia') return;
@@ -8999,6 +8964,7 @@ J.amigos = (() => {
 
   // ---------- codigos ----------
   function meuCodigo() {
+    const pf = C().perfil, cp = pf && pf.id && String(pf.id).replace(/^OUV-/, ''); if (cp && /^[A-Z0-9]{4,8}$/.test(cp)) { if (C().amigoCodigo !== cp) { C().amigoCodigo = cp; J.cfg.salvar(); } return cp; }
     if (!C().amigoCodigo) { let s = ''; for (let i = 0; i < 6; i++) s += LETRAS[Math.floor(Math.random() * LETRAS.length)]; C().amigoCodigo = s; J.cfg.salvar(); }
     return C().amigoCodigo;
   }
@@ -9008,7 +8974,7 @@ J.amigos = (() => {
   const lista = () => { if (!Array.isArray(C().amigos)) C().amigos = []; return C().amigos; };
   const limpaNome = n => String(n || '').replace(/[<>]/g, '').trim().slice(0, 14) || 'Amigo';
   const nomeDe = id => { const a = lista().find(x => idDe(x.codigo) === id); if (a && a.nome) return a.nome; const m = membros.get(id); return (m && m.nome) || ('Amigo ' + codDe(id)); };
-  const meuNome = () => limpaNome(C().nome || 'Jogador');
+  const meuNome = () => limpaNome(C().nome || 'Jogador'), meuAv = () => (C().perfil && C().perfil.avatar) || 0;
   function aviso(t) { const p = $('apMsg'); if (p) p.textContent = t || ''; if (t && !visivel && J.legenda) J.legenda('[' + t + ']'); }
   function salvarAmigo(id, nome) {
     const cod = codDe(id); if (!/^[A-Z0-9]{4,8}$/.test(cod) || id === meuId()) return;
@@ -9038,7 +9004,7 @@ J.amigos = (() => {
     });
   }
   function prepararCon(c) {
-    c.on('open', () => { cons.set(c.peer, c); status.set(c.peer, 'on'); try { c.send({ t: 'oi', nome: meuNome() }); } catch (e) {} desenhar(); });
+    c.on('open', () => { cons.set(c.peer, c); status.set(c.peer, 'on'); try { c.send({ t: 'oi', nome: meuNome(), av: meuAv(), foto: J.okFoto((C().perfil || {}).foto) }); } catch (e) {} desenhar(); });
     c.on('data', m => receber(c.peer, m));
     c.on('close', () => { if (cons.get(c.peer) === c) cons.delete(c.peer); status.set(c.peer, 'off'); if (membros.has(c.peer)) removerMembro(c.peer); desenhar(); });
     c.on('error', () => {});
@@ -9061,7 +9027,7 @@ J.amigos = (() => {
   function receber(de, m) {
     if (!m || typeof m !== 'object') return;
     status.set(de, 'on');
-    if (m.t === 'oi') { const a = lista().find(x => idDe(x.codigo) === de); if (a && !a.nome && m.nome) { a.nome = limpaNome(m.nome); J.cfg.salvar(); } }
+    if (m.t === 'oi') { const a = lista().find(x => idDe(x.codigo) === de); if (a) { if (m.nome) a.nome = limpaNome(m.nome); a.av = +m.av || 0; a.foto = J.okFoto(m.foto); J.cfg.salvar(); } }
     else if (m.t === 'convite') {
       if (membros.has(de)) return;
       convites.set(de, { nome: limpaNome(m.nome), membros: (Array.isArray(m.membros) ? m.membros : []).slice(0, MAX).map(String).filter(x => x.startsWith(PREFIXO)) });
@@ -9177,7 +9143,7 @@ J.amigos = (() => {
     desenhar();
   }
   function adicionarPorCodigo(txt) {
-    const cod = String(txt || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const cod = String(txt || '').toUpperCase().replace(/^\s*OUV-/, '').replace(/[^A-Z0-9]/g, '');
     if (cod.length < 4) { aviso('Digite o código de amigo (6 letras).'); return; }
     if (cod === meuCodigo()) { aviso('Esse é o seu próprio código.'); return; }
     if (lista().some(a => a.codigo === cod)) { aviso('Esse amigo já está na lista.'); return; }
@@ -9217,7 +9183,7 @@ J.amigos = (() => {
     if (!lista().length) al.appendChild(el('li', { class: 'vazio' }, 'Nenhum amigo ainda. Mande o seu código para um amigo, ou adicione o código dele aqui embaixo.'));
     for (const a of lista()) {
       const id = idDe(a.codigo), st = status.get(id) || '?', li = el('li', { class: 'amigo ' + st });
-      li.append(el('i', { class: 'ponto' }), el('span', { class: 'nome' }, a.nome || ('Amigo ' + a.codigo)), el('small', {}, st === 'on' ? 'online' : st === 'off' ? 'offline' : '…'));
+      if (J.avatarEl) li.append(J.avatarEl(a.av || 0, 30, a.foto)); li.append(el('i', { class: 'ponto' }), el('span', { class: 'nome' }, a.nome || ('Amigo ' + a.codigo)), el('small', {}, st === 'on' ? 'online' : st === 'off' ? 'offline' : '…'));
       const acoes = el('span', { class: 'acoes' });
       if (!membros.has(id) && !chamando.has(id)) { const b = el('button', { type: 'button', class: 'mini chamar' }, 'Chamar'); b.disabled = !pronto || st === 'off'; b.onclick = () => chamar(a.codigo); acoes.appendChild(b); }
       else acoes.appendChild(el('small', { class: 'na' }, membros.has(id) ? 'na chamada' : 'chamando…'));
@@ -9491,7 +9457,7 @@ J.toque = (() => {
     const c = C(), n = J.HISTORIA.length, cap = Math.min(c.capitulo, n);
     $('moedasMenu').textContent = c.moedas + ' moedas'; $('nome').value = c.nome;
     $('histInfo').textContent = c.capitulo > n ? 'Todos os ' + n + ' capítulos completos' : (cap > 1 ? 'Continuar: ' : '') + J.HISTORIA[cap - 1].titulo;
-    $('avatar').textContent = (c.nome || 'J').trim().charAt(0).toUpperCase() || 'J';
+    if (J.pintarAvatar) J.pintarAvatar(); else $('avatar').textContent = (c.nome || 'J').trim().charAt(0).toUpperCase() || 'J';
     const mic = J.audio.micAtivo || c.micAtivo, podeMic = window.isSecureContext && navigator.mediaDevices;
     $('micChip').classList.toggle('on', !!mic && !!podeMic); $('micChipTxt').textContent = !podeMic ? 'mic só pelo site (https)' : mic ? 'microfone ligado' : 'sem microfone';
     if (!podeMic && J.mobile) msgMenu('Para usar o microfone no celular, abra o jogo pelo link do site (https://...), não pelo arquivo. Sem microfone, use o botão GRITAR.');
@@ -9514,12 +9480,93 @@ J.toque = (() => {
   const nome = () => ($('nome').value.trim().slice(0, 14) || 'Jogador');
   const msgMenu = (t, ok) => { $('msg').textContent = t || ''; $('msg').classList.toggle('ok', !!ok); };
   $('bAjuda').onclick = () => mostrar('ajuda'); $('bAjudaVoltar').onclick = () => mostrar('menu');
-  $('nome').addEventListener('input', () => { $('avatar').textContent = ($('nome').value.trim().charAt(0) || 'J').toUpperCase(); });
+  $('nome').addEventListener('input', () => { if (J.pintarAvatar) J.pintarAvatar($('nome').value); });
   // sons da interface: um tique ao passar o mouse e a musica comeca no primeiro clique
   let ultimoTique = 0;
   document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('.opcao, .carta, .cap button, .cartao button, .aba'); if (b && performance.now() - ultimoTique > 80) { ultimoTique = performance.now(); J.audio.som('tique'); } });
   document.addEventListener('pointerdown', () => { J.audio.iniciar(); if (!J.partida.ativo && tela !== null) J.audio.musica(true); }, { once: true });
-  $('nome').onchange = () => { C().nome = nome(); J.cfg.salvar(); };
+  // ---------- perfil: nome fictício ou login com o Google, com nick e ID (visual igual ao do resto do jogo) ----------
+const GOOGLE_CLIENT_ID = ''; // cole aqui o "ID do cliente" (OAuth, Aplicativo da Web) criado no Google Cloud para o botão do Google funcionar
+(function perfil() {
+  const D = () => J.cfg.d, E = id => document.getElementById(id), nome14 = n => String(n || '').replace(/[<>]/g, '').trim().slice(0, 14), inicial = n => (nome14(n)[0] || 'J').toUpperCase();
+  const gen = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join(''), novoId = () => 'OUV-' + (D().amigoCodigo || (D().amigoCodigo = gen())); // o ID do perfil é o mesmo código usado para adicionar amigos
+  const idDoGoogle = s => { let a = 2166136261, b = 5381; for (const ch of s) { a = Math.imul(a ^ ch.charCodeAt(0), 16777619) >>> 0; b = (Math.imul(b, 33) + ch.charCodeAt(0)) >>> 0; } return 'OUV-' + (a.toString(36) + b.toString(36)).toUpperCase().slice(0, 8); };
+  const css = document.createElement('style');
+  css.textContent = '#perfil .painel{width:min(520px,100%)}#perfil .grade{display:grid;gap:10px;margin:8px 0 12px}#perfil .idLinha{display:flex;align-items:center;justify-content:space-between;gap:10px}#perfil .idLinha code{font-family:"Special Elite","Courier New",monospace;font-size:22px;letter-spacing:3px;color:var(--papel)}#perfil .cartao>span{color:#7d776c;font-size:13px}#perfil #pfGoogle{min-height:44px;display:flex;justify-content:center}#perfil .perfil{margin-bottom:14px}#perfil p.dicaCodigo{margin:6px 0;min-height:1.2em}#perfil .fotos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0 14px;justify-items:center}#perfil .fotos button{padding:3px;min-height:0;width:100%;max-width:54px;aspect-ratio:1;border-radius:50%;background:none;border:2px solid transparent;display:grid;place-items:center}#perfil .fotos button.sel{border-color:var(--sangue);box-shadow:0 0 14px rgba(179,18,27,.45)}#perfil .fotos .avatar{width:100%!important;height:100%!important}#perfil #pfCod{margin:8px 0}.apLista .avatar{flex:none;margin-right:8px}';
+  document.head.appendChild(css);
+  const ic = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' + d + '</svg>', seta = '<i class="seta" aria-hidden="true"></i>';
+  const box = document.createElement('div'); box.id = 'perfil'; box.className = 'tela oculto'; box.style.zIndex = 9;
+  box.innerHTML = '<div class="painel"><i class="canto c1"></i><i class="canto c2"></i><i class="canto c3"></i><i class="canto c4"></i><h2>Seu perfil</h2><p class="sub">Escolha como você aparece na casa dos Moura. O seu <b>ID</b> é só seu.</p>'
+    + '<div class="perfil"><span class="avatar" id="pfAvatar">J</span><label><span>Seu nick</span><input id="pfNick" type="text" maxlength="14" autocomplete="off"></label></div>'
+    + '<div class="secaoMenu"><span>Foto de perfil</span></div><div class="fotos" id="pfFotos"></div><div class="botoes" style="margin:-6px 0 12px"><button type="button" id="pfEnviar">Enviar minha foto</button></div><input id="pfArq" type="file" accept="image/*" hidden>' + '<div class="secaoMenu"><span>Como entrar</span></div><div class="grade">'
+    + '<button type="button" class="opcao" id="pfConv">' + ic('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>') + '<span><b>Nome e senha</b><small>Crie uma conta ou entre. Seus saves ficam nela.</small></span>' + seta + '</button>'
+    + '<button type="button" class="opcao" id="pfLog">' + ic('<path d="M5 11h14v9H5z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>') + '<span><b>Entrar com Google</b><small>Mais rápido. O mesmo ID em qualquer aparelho.</small></span>' + seta + '</button></div>'
+    + '<div id="pfSenhaBox"><div class="perfil" style="margin-bottom:10px"><label><span>Senha</span><input id="pfSenha" type="password" maxlength="40" autocomplete="off"></label></div><div class="botoes"><button type="button" class="forte" id="pfCriar">Criar conta</button><button type="button" id="pfEntrar">Entrar</button></div><p class="dicaCodigo">Contas por nome e senha ficam guardadas neste aparelho, cada uma com seus saves e amigos.</p></div><div id="pfLogBox" class="oculto"><div id="pfGoogle"></div><p class="dicaCodigo" id="pfGMsg">Toque no botão para entrar com a sua conta Google.</p></div>'
+    + '<div class="cartao"><span>ID do jogador</span><div class="idLinha"><code id="pfId">---</code><button type="button" class="mini" id="pfCopiar">Copiar</button></div></div>'
+    + '<div class="secaoMenu"><span>Seus dados</span></div><p class="dicaCodigo">Seu progresso fica salvo neste aparelho, mesmo se você sair ou atualizar a página. Para levar para outro aparelho, copie o backup e cole lá.</p><input id="pfCod" type="text" class="oculto" placeholder="Cole aqui o backup" autocomplete="off"><div class="botoes"><button type="button" id="pfBackup">Copiar backup</button><button type="button" id="pfRestaurar">Restaurar backup</button></div>' + '<p class="dicaCodigo" id="pfErro"></p><div class="botoes"><button type="button" class="forte" id="pfSalvar">Salvar perfil</button><button type="button" id="pfFechar">Fechar</button></div></div>';
+  document.body.appendChild(box);
+  const AV = [['#5a3a30', '<path d="M8 3h8v5l-2 2v10a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V10L8 8z"/><path d="M3 5l2 1M3 9h2M21 5l-2 1M21 9h-2"/>'], ['#3a4a5a', '<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/>'], ['#4a5a3a', '<rect x="3" y="8" width="18" height="12" rx="2"/><circle cx="16" cy="14" r="3"/><path d="M6 12h5M6 15h5M7 8l8-5"/>'], ['#5a3a5a', '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/><path d="M8 18l1-3h6l1 3"/>'], ['#5a5030', '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10M10 20v-5h4v5"/>'], ['#3a5a58', '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'], ['#5a2a2a', '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'], ['#3a3a5a', '<path d="M12 2c2 2.5 2 4 0 5-2-1-2-2.5 0-5z"/><rect x="9" y="9" width="6" height="12" rx="1"/>'], ['#4a4a4a', '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'], ['#5a4a3a', '<path d="M5 20V10a7 7 0 0 1 14 0v10l-2.3-2-2.4 2-2.3-2-2.3 2-2.4-2z"/><circle cx="10" cy="11" r="1"/><circle cx="14" cy="11" r="1"/>'], ['#2a4a3a', '<path d="M5 11a7 7 0 0 1 14 0c0 2-1 3.5-2.5 4.5V19h-9v-3.5C6 14.5 5 13 5 11z"/><circle cx="9.5" cy="11" r="1.4"/><circle cx="14.5" cy="11" r="1.4"/><path d="M10 19v-2M14 19v-2"/>'], ['#5a3a46', '<path d="M13 2L5 14h6l-1 8 9-13h-6z"/>']];
+  const pintarAv = (e, i, f) => { if (f && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f)) { e.style.background = 'center/cover url(' + f + ')'; e.innerHTML = ''; return; } i = AV[i] ? i : 0; e.style.background = 'radial-gradient(circle at 35% 30%,' + AV[i][0] + ',#120d0b)'; e.style.color = '#e6dccb'; e.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:60%;height:60%" aria-hidden="true">' + AV[i][1] + '</svg>'; };
+  J.avatarEl = (i, t, f) => { const s = document.createElement('span'); s.className = 'avatar'; s.style.cssText = 'width:' + t + 'px;height:' + t + 'px;animation:none;box-shadow:0 0 0 2px #120e0c,0 0 0 3px #6a1a1a'; pintarAv(s, i, f); return s; };
+  J.pintarAvatar = nm => { const a = E('avatar'), p = D().perfil; if (!a) return; if (p) pintarAv(a, p.avatar || 0, p.foto); else { a.removeAttribute('style'); a.textContent = inicial(nm !== undefined ? nm : D().nome); } };
+  let foto = 0;
+  const fotosSel = () => [...E('pfFotos').children].forEach((b, i) => b.classList.toggle('sel', !fotoUp && i === foto));
+  AV.forEach((_, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Foto ' + (i + 1)); b.appendChild(J.avatarEl(i, 44)); b.onclick = () => { foto = i; fotoUp = ''; mostrar(); }; E('pfFotos').appendChild(b); });
+  let modo = 'senha', idG = null, idConv = '', botaoG = false, fotoUp = '';
+  const dizer = (t, ruim) => { const e = E('pfErro'); e.textContent = t; e.style.color = ruim ? '#ffb0a0' : '#a6e0a0'; };
+  const mostrar = () => { E('pfSenhaBox').classList.toggle('oculto', modo !== 'senha'); E('pfConv').classList.toggle('destaque', modo === 'senha'); E('pfLog').classList.toggle('destaque', modo === 'google'); E('pfLogBox').classList.toggle('oculto', modo !== 'google'); E('pfId').textContent = modo === 'google' ? (idG || 'entre com o Google') : (D().perfil && D().perfil.tipo === 'senha' ? D().perfil.id : 'criado ao cadastrar'); pintarAv(E('pfAvatar'), foto, fotoUp); fotosSel(); };
+  const atualizar = () => { const p = D().perfil, c = E('bPerfil'); if (!c) return; E('bPerfilTxt').textContent = p ? 'ID ' + p.id : 'Criar perfil'; c.classList.toggle('on', !!p); J.pintarAvatar(); };
+  function abrir() { const p = D().perfil || {}; modo = p.tipo === 'google' ? 'google' : 'senha'; fotoUp = p.foto || ''; E('pfFechar').classList.toggle('oculto', !D().perfil); E('pfSenha').value = ''; idG = p.tipo === 'google' ? p.id : null; idConv = p.tipo === 'google' ? 'OUV-' + gen() : novoId(); foto = p.avatar || 0; E('pfNick').value = p.nick || D().nome || ''; dizer(''); mostrar(); box.classList.remove('oculto'); }
+  function loginGoogle() {
+    const m = E('pfGMsg'), G = () => window.google && window.google.accounts && window.google.accounts.id;
+    if (!GOOGLE_CLIENT_ID) { m.textContent = 'O login com o Google ainda não foi configurado neste jogo (falta o ID do Google). Por enquanto, use o nome fictício.'; return; }
+    if (botaoG) return;
+    const ir = () => { botaoG = true; G().initialize({ client_id: GOOGLE_CLIENT_ID, callback: r => { try { const b = r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)))); idG = idDoGoogle(p.sub); if (!E('pfNick').value.trim()) E('pfNick').value = nome14(p.given_name || p.name); m.textContent = 'Conectado com o Google. Confira o nick e salve.'; mostrar(); } catch (e) { m.textContent = 'Não consegui ler a resposta do Google.'; } } }); G().renderButton(E('pfGoogle'), { theme: 'filled_black', size: 'large', locale: 'pt-BR' }); };
+    if (G()) { ir(); return; }
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ir; s.onerror = () => { m.textContent = 'Não consegui falar com o Google. Confira a internet.'; }; document.head.appendChild(s);
+  }
+  E('pfConv').onclick = () => { modo = 'senha'; mostrar(); };
+  J.okFoto = f => (typeof f === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{20,14000}$/.test(f)) ? f : '';
+  J.avatarCor = i => (AV[i] || AV[0])[0];
+  const CK = 'o-ouvinte-contas', lerC = () => { try { return JSON.parse(localStorage.getItem(CK) || '{}') || {}; } catch (e) { return {}; } }, gravC = o => { try { localStorage.setItem(CK, JSON.stringify(o)); } catch (e) {} };
+  const hs = async (t, sal) => { try { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(t), 'PBKDF2', false, ['deriveBits']), b = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(sal), iterations: 60000, hash: 'SHA-256' }, k, 256); return 'p' + Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { let a = 5381; for (const ch of sal + t) a = (Math.imul(a, 33) ^ ch.charCodeAt(0)) >>> 0; return 'f' + a.toString(36); } };
+  const espelhar = () => { const d = D(), p = d.perfil, o = lerC(), c = p && p.tipo === 'senha' && d.contaSenha && o[d.contaSenha]; if (!c) return; c.save = JSON.parse(JSON.stringify(d)); c.nome = p.nick; c.avatar = p.avatar; c.foto = p.foto || ''; gravC(o); }; // o save de cada conta fica guardado nela
+  const salvarOrig = J.cfg.salvar; J.cfg.salvar = () => { salvarOrig(); espelhar(); }; setInterval(espelhar, 8000);
+  function aplicar(chave, c, novo) {
+    J.cfg.salvar(); const d = D();
+    if (!novo && c.save) { Object.keys(d).forEach(k => delete d[k]); Object.assign(d, c.save); }
+    d.perfil = { tipo: 'senha', nick: c.nome, id: c.id, avatar: c.avatar | 0, foto: c.foto || '' }; d.nome = c.nome; d.amigoCodigo = c.id.replace(/^OUV-/, ''); d.contaSenha = chave; J.cfg.salvar();
+    dizer('Pronto! Entrando…'); setTimeout(() => location.reload(), 400); // religa os amigos com o ID da conta
+  }
+  const lerForm = () => { const nick = nome14(E('pfNick').value), senha = E('pfSenha').value; if (nick.length < 2) { dizer('Escolha um nome com pelo menos 2 letras.', true); return null; } if (senha.length < 4) { dizer('A senha precisa ter pelo menos 4 caracteres.', true); return null; } return { nick, senha, chave: nick.toLowerCase() }; };
+  E('pfCriar').onclick = async () => { const f = lerForm(); if (!f) return; const o = lerC(); if (o[f.chave]) { dizer('Esse nome já tem conta neste aparelho. Toque em Entrar.', true); return; } const sal = gen(), c = { nome: f.nick, sal, hash: await hs(f.senha, sal), id: 'OUV-' + gen(), avatar: foto, foto: fotoUp, save: null }; o[f.chave] = c; gravC(o); aplicar(f.chave, c, true); };
+  E('pfEntrar').onclick = async () => { const f = lerForm(); if (!f) return; const c = lerC()[f.chave]; if (!c || await hs(f.senha, c.sal) !== c.hash) { dizer('Nome ou senha incorretos.', true); return; } aplicar(f.chave, c, false); };
+  E('pfEnviar').onclick = () => E('pfArq').click();
+  E('pfArq').onchange = () => { const f = E('pfArq').files[0]; if (!f) return; const im = new Image(), u = URL.createObjectURL(f); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 80; const q = Math.min(im.width, im.height); c.getContext('2d').drawImage(im, (im.width - q) / 2, (im.height - q) / 2, q, q, 0, 0, 80, 80); fotoUp = c.toDataURL('image/jpeg', 0.6); URL.revokeObjectURL(u); mostrar(); }; im.onerror = () => dizer('Não consegui abrir essa imagem.', true); im.src = u; E('pfArq').value = ''; };
+  E('pfLog').onclick = () => { modo = 'google'; mostrar(); loginGoogle(); };
+  E('pfNick').oninput = mostrar;
+  E('pfFechar').onclick = () => box.classList.add('oculto');
+  E('pfCopiar').onclick = async () => { const t = E('pfId').textContent; try { await navigator.clipboard.writeText(t); dizer('ID copiado.'); } catch (e) { dizer('Seu ID: ' + t); } };
+  E('pfSalvar').onclick = () => {
+    const nick = nome14(E('pfNick').value);
+    if (nick.length < 2) { dizer('Escolha um nick com pelo menos 2 letras.', true); return; }
+    if (modo === 'senha' && !(D().perfil && D().perfil.tipo === 'senha')) { dizer('Toque em Criar conta ou Entrar.', true); return; }
+    if (modo === 'google' && !idG) { dizer('Entre com o Google antes de salvar.', true); return; }
+    const d = D(), id = modo === 'google' ? idG : D().perfil.id, cod = id.replace(/^OUV-/, ''), troca = !!d.amigosLigado && !!d.amigoCodigo && d.amigoCodigo !== cod; d.amigoCodigo = cod; d.perfil = { tipo: modo, nick, id, avatar: foto, foto: fotoUp }; d.nome = nick; J.cfg.salvar();
+    if (E('nome')) E('nome').value = nick; atualizar(); box.classList.add('oculto'); if (troca) setTimeout(() => location.reload(), 300); // religa os amigos com o novo ID
+  };
+  const chip = E('bPerfil');
+  if (chip) { chip.onclick = abrir; chip.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } }; }
+  if (E('nome')) E('nome').addEventListener('change', () => { const p = D().perfil, n = nome14(E('nome').value); if (p && n) { p.nick = n; J.cfg.salvar(); atualizar(); } });
+  E('pfBackup').onclick = async () => { const t = btoa(unescape(encodeURIComponent(JSON.stringify(D())))); try { await navigator.clipboard.writeText(t); dizer('Backup copiado. Guarde esse código num lugar seguro.'); } catch (e) { E('pfCod').classList.remove('oculto'); E('pfCod').value = t; dizer('Copie o código acima e guarde.'); } };
+  E('pfRestaurar').onclick = () => { const c = E('pfCod'); if (c.classList.contains('oculto')) { c.classList.remove('oculto'); c.value = ''; dizer('Cole o backup e toque em Restaurar de novo.'); return; } try { const o = JSON.parse(decodeURIComponent(escape(atob(c.value.trim())))); if (!o || typeof o !== 'object') throw 0; const d = D(); Object.keys(d).forEach(k => delete d[k]); Object.assign(d, o); J.cfg.salvar(); dizer('Backup restaurado. Reiniciando…'); setTimeout(() => location.reload(), 800); } catch (e) { dizer('Esse backup não é válido.', true); } };
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* sem pedido de armazenamento fixo */ }
+  addEventListener('pagehide', () => J.cfg.salvar()); document.addEventListener('visibilitychange', () => { if (document.hidden) J.cfg.salvar(); });
+  atualizar();
+  const mn = E('menu'); // na primeira vez, o perfil abre quando o menu aparece
+  if (!D().perfil && mn) { const ob = new MutationObserver(() => { if (!mn.classList.contains('oculto')) { ob.disconnect(); if (!D().perfil) abrir(); } }); ob.observe(mn, { attributes: true, attributeFilter: ['class'] }); if (!mn.classList.contains('oculto')) { ob.disconnect(); abrir(); } }
+})();
+$('nome').onchange = () => { C().nome = nome(); J.cfg.salvar(); };
   function prepararAudio() { J.audio.iniciar(); if (C().micAtivo && !J.audio.micAtivo) J.audio.ativarMic(C().micId).catch(() => {}); }
   const meuBoneco = () => Object.assign({}, C().boneco);
 
@@ -9541,11 +9588,10 @@ J.toque = (() => {
     mostrar('clique');
   }
   function sairParaMenu(texto) { if (document.pointerLockElement) document.exitPointerLock(); J.partida.parar(); J.rede.sair(); pos = null; emSala = false; lobby = []; if (J.amigos) J.amigos.pausar(false); mostrar('menu'); msgMenu(texto || ''); }
-  J.aoFim = (titulo, texto, moedas, final, prox) => {
+  J.aoFim = (titulo, texto, moedas, final) => {
     if (document.pointerLockElement) document.exitPointerLock();
     travado = false;
     $('fimTitulo').textContent = titulo; $('fimTexto').textContent = texto || ''; $('fimMoedas').textContent = moedas ? '+' + moedas + ' moedas' : '';
-    const bp = $('bProxCap'); bp.dataset.n = prox || ''; bp.classList.toggle('oculto', !prox); if (prox) bp.textContent = 'Próximo: ' + J.HISTORIA[prox - 1].titulo;
     const mostrarFim = () => { if (moedas) J.audio.som('moeda'); mostrar('fim'); };
     if (final && J.filme) { $('bilhete').classList.add('oculto'); mostrar('fim'); J.audio.musica(false); J.audio.climaJogo(false); J.filme.tocar('epilogo', () => J.filme.tocar('creditos', mostrarFim)); } // o fim da historia: epilogo animado e creditos
     else mostrarFim();
@@ -9553,15 +9599,15 @@ J.toque = (() => {
   $('bMenu').onclick = () => sairParaMenu(); $('bSairJogo').onclick = () => sairParaMenu();
   $('bSolo').onclick = () => { prepararAudio(); C().nome = nome(); J.cfg.salvar(); iniciarPartida({ modo: 'solo', seed: Math.floor(Math.random() * 1e9), meuId: 'eu', nome: nome(), lista: [{ id: 'eu', nome: nome(), b: meuBoneco() }] }); };
   // a historia comeca direto: o texto da introducao aparece na cena de cinema de abertura
-  // cada capitulo comeca com a animacao dele (o capitulo 1 comeca pelo prologo); depois vem a cena de abertura dentro do jogo (mostra a casa)
-  function comecarCapitulo(n) {
+  $('bHistoria').onclick = () => {
     prepararAudio();
-    const ir = () => iniciarPartida({ modo: 'historia', capitulo: n, seed: Math.floor(Math.random() * 1e9), meuId: 'eu', nome: nome(), lista: [{ id: 'eu', nome: nome(), b: meuBoneco() }] });
-    const cap = () => { const v = C().viuCaps = C().viuCaps || []; if (!v.includes(n)) { v.push(n); J.cfg.salvar(); } if (J.filme) J.filme.tocar('cap' + n, ir); else ir(); };
-    if (n === 1 && J.filme) { if (!C().viuPrologo) { C().viuPrologo = true; J.cfg.salvar(); } J.filme.tocar('prologo', cap); } else cap();
-  }
-  $('bHistoria').onclick = () => { prepararAudio(); J.ui.capitulos(comecarCapitulo); mostrar('historia'); };
-  $('bProxCap').onclick = () => { const n = +$('bProxCap').dataset.n; if (n) { sairParaMenu(); comecarCapitulo(n); } }; // terminou um capitulo: a animacao do proximo e ele
+    J.ui.capitulos(n => {
+      const ir = () => iniciarPartida({ modo: 'historia', capitulo: n, seed: Math.floor(Math.random() * 1e9), meuId: 'eu', nome: nome(), lista: [{ id: 'eu', nome: nome(), b: meuBoneco() }] });
+      const cap = () => { const v = C().viuCaps = C().viuCaps || []; if (J.filme && !v.includes(n)) { v.push(n); J.cfg.salvar(); J.filme.tocar('cap' + n, ir); } else ir(); };
+      if (n === 1 && !C().viuPrologo && J.filme) { C().viuPrologo = true; J.cfg.salvar(); J.filme.tocar('prologo', cap); } else cap(); // o prologo animado passa antes do primeiro capitulo
+    });
+    mostrar('historia');
+  };
   $('bHistVoltar').onclick = () => mostrar('menu');
   $('bLoja').onclick = () => { J.audio.iniciar(); trocarBonecoLoja(); mostrar('loja'); J.ui.loja('roupa', (b, cat) => trocarBonecoLoja(b, cat)); };
   $('bLojaVoltar').onclick = () => { trocarBonecoLoja(); trocarMonstroMenu(); mostrar('menu'); };
@@ -9582,16 +9628,17 @@ J.toque = (() => {
   }
   $('modoSala').onchange = () => { salaCap = +$('modoSala').value || 0; J.rede.transmitir({ t: 'lobby', lista: lobby, cap: salaCap }); };
   function desenharLobby() {
-    desenharModo();
+    infoJog(); desenharModo();
     const ul = $('lobbyLista'); ul.innerHTML = '';
-    lobby.forEach((p, i) => { const li = document.createElement('li'); li.textContent = (i === 0 ? 'Anfitrião: ' : 'Jogador: ') + p.nome + (p.id === J.rede.id ? ' (você)' : ''); ul.appendChild(li); });
+    lobby.forEach((p, i) => { const li = document.createElement('li'); li.style.cssText = 'display:flex;align-items:center;gap:10px'; li.append(J.avatarEl(p.av | 0, 34, p.foto), (i === 0 ? 'Anfitrião: ' : 'Jogador: ') + p.nome + (p.id === J.rede.id ? ' (você)' : '')); ul.appendChild(li); });
     $('bComecar').classList.toggle('oculto', !J.rede.ehHost); $('lobbyEspera').classList.toggle('oculto', J.rede.ehHost); $('lobbyCod').textContent = J.rede.codigo || '';
   }
+  const meuPerfil = () => { const p = C().perfil || {}; return { av: (p.avatar | 0) % 12, foto: J.okFoto(p.foto) }; }, infoJog = () => { J.jogadoresInfo = {}; lobby.forEach(p => { J.jogadoresInfo[p.id] = p; }); };
   const limparB = b => (b && typeof b === 'object') ? { pele: String(b.pele || ''), roupa: String(b.roupa || ''), chapeu: String(b.chapeu || ''), lanterna: String(b.lanterna || ''), extra: String(b.extra || '') } : null;
-  const limparLista = l => (Array.isArray(l) ? l : []).slice(0, 4).map(p => ({ id: String(p.id), nome: String(p.nome || 'Jogador').slice(0, 14), b: limparB(p.b) }));
+  const limparLista = l => (Array.isArray(l) ? l : []).slice(0, 4).map(p => ({ id: String(p.id), nome: String(p.nome || 'Jogador').slice(0, 14), b: limparB(p.b), av: (+p.av | 0) % 12, foto: J.okFoto(p.foto) }));
   $('bCriar').onclick = async () => {
     prepararAudio(); C().nome = nome(); J.cfg.salvar(); msgMenu('Criando sala…');
-    try { await J.rede.criarSala(); emSala = true; salaCap = 0; lobby = [{ id: J.rede.id, nome: nome(), b: meuBoneco() }]; $('lobbyMsg').textContent = ''; desenharLobby(); mostrar('lobby'); msgMenu(''); }
+    try { await J.rede.criarSala(); emSala = true; salaCap = 0; lobby = [{ id: J.rede.id, nome: nome(), b: meuBoneco(), ...meuPerfil() }]; $('lobbyMsg').textContent = ''; desenharLobby(); mostrar('lobby'); msgMenu(''); }
     catch (e) { msgMenu(String(e)); J.rede.sair(); }
   };
   $('bEntrar').onclick = async () => {
@@ -9599,7 +9646,7 @@ J.toque = (() => {
     // aqui e so para entrar em sala: codigos de moedas ficam na loja
     if (cod.length !== 5) { msgMenu(cod ? 'Esse campo é só para o código da sala (5 letras). Códigos de moedas ficam na loja, em Personagem e loja.' : 'Digite o código da sala do seu amigo (5 letras).'); return; }
     prepararAudio(); C().nome = nome(); J.cfg.salvar(); msgMenu('Entrando na sala ' + cod + '…');
-    try { await J.rede.entrar(cod); emSala = true; J.rede.enviar({ t: 'oi', nome: nome(), b: meuBoneco() }); lobby = []; desenharLobby(); mostrar('lobby'); msgMenu(''); }
+    try { await J.rede.entrar(cod); emSala = true; J.rede.enviar({ t: 'oi', nome: nome(), b: meuBoneco(), ...meuPerfil() }); lobby = []; desenharLobby(); mostrar('lobby'); msgMenu(''); }
     catch (e) { msgMenu(String(e)); }
   };
   $('codigo').addEventListener('keydown', e => { if (e.key === 'Enter') $('bEntrar').click(); });
@@ -9611,14 +9658,14 @@ J.toque = (() => {
     if (J.rede.ehHost) {
       if (m.t === 'oi') {
         if (J.partida.ativo || lobby.length >= 4) { J.rede.enviarPara(de, { t: 'cheia', motivo: J.partida.ativo ? 'A partida já começou.' : 'A sala está cheia (máx. 4).' }); return; }
-        if (!lobby.find(p => p.id === de)) lobby.push({ id: de, nome: String(m.nome || 'Jogador').slice(0, 14), b: limparB(m.b) });
+        if (!lobby.find(p => p.id === de)) lobby.push({ id: de, nome: String(m.nome || 'Jogador').slice(0, 14), b: limparB(m.b), av: (+m.av | 0) % 12, foto: J.okFoto(m.foto) });
         J.rede.transmitir({ t: 'lobby', lista: lobby, cap: salaCap }); desenharLobby(); J.rede.sincronizarVoz(lobby.map(p => p.id)); return;
       }
       if (J.partida.ativo) J.partida.msg(m, de);
     } else {
       const capOk = c => { c = c | 0; return c >= 0 && c <= J.HISTORIA.length ? c : 0; };
       if (m.t === 'lobby') { lobby = limparLista(m.lista); salaCap = capOk(m.cap); desenharLobby(); J.rede.sincronizarVoz(lobby.map(p => p.id)); }
-      else if (m.t === 'comecar') { lobby = limparLista(m.lista); iniciarPartida({ modo: 'cliente', seed: m.seed | 0, meuId: J.rede.id, nome: nome(), lista: lobby, capitulo: capOk(m.cap) }); }
+      else if (m.t === 'comecar') { lobby = limparLista(m.lista); infoJog(); iniciarPartida({ modo: 'cliente', seed: m.seed | 0, meuId: J.rede.id, nome: nome(), lista: lobby, capitulo: capOk(m.cap) }); }
       else if (m.t === 'cheia') sairParaMenu(m.motivo);
       else if (m.t === 'saiu') { lobby = lobby.filter(p => p.id !== m.id); if (J.partida.ativo) J.partida.jogadorSaiu(m.id); else desenharLobby(); }
       else if (J.partida.ativo) J.partida.msg(m, de);
