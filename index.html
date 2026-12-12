@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#050505">
 <title>O Ouvinte</title>
+<meta name="claude:search" content="Jogo de terror em 3D no navegador chamado O Ouvinte. Você entra na casa dos Moura atrás do irmão Davi e precisa escapar de um monstro que escuta tudo. São quatro capítulos, com prólogo, aberturas e epílogo animados, narrador e fitas cassete para colecionar. Parecido com jogos de terror de casa assombrada e de esconde-esconde.">
 
 <style>
 @font-face {
@@ -444,6 +445,87 @@ button.mini.perigo{border-color:#8a2a2a;color:#ffb0a0}
 /* celular deitado: a bolinha dos amigos fica menor e so aparece no menu e na sala (nas outras telas ela cobria os botoes) */
 @media(max-height:540px) and (orientation:landscape){.amigosBola{width:42px;height:42px}.amigosBola svg{width:20px;height:20px}body:not([data-tela=menu]):not([data-tela=lobby]) #amigosCanto{display:none}}
 </style>
+<style id="ui2">
+/* ===== polimento da interface: perfil, amigos, sala e botões ===== */
+button:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #e0a9a0;outline-offset:2px}
+.opcao:active:not(:disabled){transform:translateX(2px) scale(.99)}
+button:active:not(:disabled){transform:scale(.98)}
+.painel,.tela,.amigosPainel{scrollbar-width:thin;scrollbar-color:#4a2a24 transparent}
+#bPerfil:hover{border-color:var(--sangue);color:#fff}
+/* perfil: cartão de jogador */
+#perfil h2{font-family:"Special Elite",monospace;font-weight:normal;letter-spacing:2px;margin-top:0}
+#perfil .perfil{background:linear-gradient(90deg,rgba(70,24,24,.55),rgba(14,11,10,.85));border-color:#4a2a24;border-radius:10px;padding:12px 16px}
+#perfil #pfAvatar{width:72px;height:72px;font-size:30px;overflow:hidden;animation:none;box-shadow:0 0 0 3px #120e0c,0 0 0 5px #7a1a1f,0 0 18px rgba(179,18,27,.4)}
+#perfil .perfil input{font-size:22px}
+#perfil .perfil input:focus{outline:none;border-bottom-color:var(--sangue)}
+#perfil .idLinha code{padding:4px 12px;border:1px dashed #5a4030;border-radius:6px;background:rgba(0,0,0,.4)}
+#perfil .fotos{gap:10px;padding:10px;border:1px solid #2e2522;border-radius:10px;background:rgba(10,8,7,.55)}
+#perfil .fotos button{transition:transform .15s,border-color .15s,box-shadow .15s}
+#perfil .fotos button:hover{transform:scale(1.1)}
+#perfil .fotos button.sel{transform:scale(1.08)}
+#perfil .opcao.destaque{box-shadow:0 0 0 1px rgba(179,18,27,.35),0 8px 24px rgba(0,0,0,.5)}
+#perfil #pfErro{min-height:1.3em;font-size:17px}
+/* amigos: linhas em cartões, com a foto na frente */
+.amigosPainel{width:min(380px,calc(100vw - 32px));border-radius:14px}
+.apCodigo{border-radius:10px;background:linear-gradient(90deg,rgba(60,22,22,.35),rgba(0,0,0,.4))}
+.apCodLinha code{font-family:"Special Elite","Courier New",monospace;font-size:24px;letter-spacing:4px;color:var(--papel)}
+.amigo{grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:8px 10px;border-radius:10px;transition:border-color .15s,background .15s}
+.amigo.off{opacity:.7}.amigo.on .avatar{box-shadow:0 0 0 2px #120e0c,0 0 0 4px #3f9a4a !important}
+.amigo .info{display:flex;flex-direction:column;min-width:0;line-height:1.15}.amigo .info small{font-size:15px}.amigo.on .info small{color:#7dd88a}.amigo .acoes{flex-wrap:wrap;justify-content:flex-end}
+.amigo:hover{border-color:#4a3a2e;background:rgba(34,26,22,.8)}
+.amigo.on{border-color:#2f5a36;background:linear-gradient(90deg,rgba(30,60,36,.35),rgba(20,16,14,.6))}
+.amigo .avatar{animation:none}
+.amigo .nome{font-size:18px}
+/* sala: jogadores em cartões */
+#lobbyLista{display:grid;gap:8px;padding:0;margin:12px 0;list-style:none}
+#lobbyLista li{display:flex;align-items:center;gap:12px;padding:8px 14px;font-size:19px;border:1px solid #2e2522;border-left:3px solid #3a2e28;border-radius:8px;background:linear-gradient(90deg,rgba(30,24,21,.92),rgba(16,13,11,.55))}
+#lobbyLista li:first-child{border-left-color:var(--sangue);background:linear-gradient(90deg,rgba(120,16,22,.35),rgba(18,14,12,.55))}
+#lobbyLista .avatar{animation:none}
+#lobbyCod{display:inline-block;padding:0 12px;border:1px dashed #5a4030;border-radius:6px;background:rgba(0,0,0,.4)}
+@media(max-width:600px){#perfil .fotos{grid-template-columns:repeat(4,1fr)}.amigo .nome{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.opcao,.opcao::after,#perfil .fotos button,.amigo{transition:none}}
+</style>
+<style id="ui4">
+.apChat{display:none}.emChat .apChat{display:block}
+.emChat .apCodigo,.emChat #apChamada,.emChat #apTitAmigos,.emChat .apLista,.emChat #formAmigo{display:none}
+.chTopo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.chTopo b{font-family:"Special Elite",monospace;font-weight:normal;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chMsgs{list-style:none;margin:0 0 8px;padding:8px;height:min(40vh,280px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;border:1px solid #2e2522;border-radius:8px;background:rgba(0,0,0,.35)}
+.chMsgs li{max-width:82%;padding:6px 10px;border-radius:10px;font-size:17px;line-height:1.25;word-break:break-word;background:#241b18;border:1px solid #3a2e28;align-self:flex-start}
+.chMsgs li.eu{align-self:flex-end;background:#3a1517;border-color:#6a1a1f}
+.chMsgs li.vazio{align-self:center;color:#7d776c;background:none;border:0}
+.apChat .apAdd{display:flex;gap:8px}.apChat .apAdd input{flex:1;min-width:0}
+.amigosBola .msgs{position:absolute;top:-4px;left:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#b3121b;color:#fff;font:600 13px/22px "Barlow Condensed",sans-serif;text-align:center}
+button.mini.chat.novo{border-color:#b3121b;color:#ffb0a0}
+</style>
+<style id="ui5">
+/* amizades: barra na lateral esquerda, ~20% da tela, com lista preta no meio e botões embaixo */
+#amigosCanto{transform:none !important}
+.painelAberto .amigosBola{display:none}
+.painelAberto .amigoConvite{margin-left:calc(clamp(280px,20vw,360px) + 12px)}
+.amigosPainel{position:fixed;left:0;top:10px;bottom:10px;width:clamp(280px,20vw,360px);max-width:calc(100vw - 24px);max-height:none;display:flex;flex-direction:column;gap:10px;padding:14px 14px 14px calc(14px + env(safe-area-inset-left));border-radius:0 14px 14px 0;overflow:hidden;animation:deslizarAmigos .25s ease-out}
+@keyframes deslizarAmigos{from{transform:translateX(-100%)}to{transform:none}}
+.amigosPainel .apTopo{margin:0}.amigosPainel .apTopo b{font-size:24px}
+.apCaixa{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:10px;background:#050403;border:1px solid #2e2522;border-radius:10px}
+.apCaixa .apTit{margin:0}
+.apCaixa .apLista{flex:1;min-height:0;overflow-y:auto;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.apLista .vazio{text-align:center;color:#8d877c;padding:28px 8px;font-size:18px}
+.amigosPainel .amigo{grid-template-columns:auto minmax(0,1fr)}
+.amigosPainel .amigo .acoes{grid-column:1/-1;justify-content:flex-start;gap:6px}
+.pt-ligar .amigo{cursor:pointer}.amigo.sel{border-color:var(--sangue);background:linear-gradient(90deg,rgba(120,16,22,.4),rgba(20,14,12,.6))}
+.apRodape{display:flex;gap:8px}.apRodape .forte{flex:1}
+.apLigar{width:54px;padding:0;display:grid;place-items:center}.apLigar svg{width:24px;height:24px}
+.apLigarTopo,.apLigarRodape,.apAddTela,.apChat{display:none}
+.apLigarTopo{text-align:center;color:#9b958a}.apLigarTopo svg{width:44px;height:44px;color:var(--osso)}.apLigarTopo p{margin:4px 0 0;font-size:16px}
+.pt-ligar .apLigarTopo{display:block}.pt-ligar .apRodape,.pt-ligar #apChamada{display:none}.pt-ligar .apLigarRodape{display:flex;flex-direction:column;gap:8px}
+.pt-add .apCaixa,.pt-add .apRodape,.pt-add #apChamada{display:none}
+.pt-add .apAddTela{display:flex;flex-direction:column;align-items:center;gap:10px;flex:1;min-height:0;overflow-y:auto;text-align:center}
+.apQR{background:#fff;padding:8px;border-radius:8px;min-width:184px;min-height:184px;display:grid;place-items:center;color:#222;font-size:14px}
+.apAddTela .apCodigo{width:100%}.apAddTela .apAdd{width:100%}
+.pt-chat .apCaixa,.pt-chat .apRodape,.pt-chat #apChamada{display:none}
+.pt-chat .apChat{display:flex;flex-direction:column;flex:1;min-height:0}.pt-chat .chMsgs{flex:1;height:auto}
+@media(prefers-reduced-motion:reduce){.amigosPainel{animation:none}}
+</style>
 </head>
 <body>
 <div id="carregando"><h1>O OUVINTE</h1><div class="barraCarga"><i></i></div><p id="cargaTexto">Carregando o escuro… Dica: use fone de ouvido.</p></div>
@@ -472,7 +554,7 @@ button.mini.perigo{border-color:#8a2a2a;color:#ffb0a0}
   <div class="perfil">
     <span class="avatar" id="avatar">J</span>
     <label><span>Seu nome</span><input id="nome" type="text" maxlength="14" autocomplete="off"></label>
-    <div class="chips"><span class="chip" id="micChip"><i class="ponto"></i><em id="micChipTxt">sem microfone</em></span><span class="chip" id="qualChip"></span><span class="chip oculto" id="hdChip"><i class="ponto"></i><em id="hdChipTxt">HD</em></span></div>
+    <div class="chips"><span class="chip" id="bPerfil" role="button" tabindex="0" style="cursor:pointer"><i class="ponto"></i><em id="bPerfilTxt">Criar perfil</em></span><span class="chip" id="micChip"><i class="ponto"></i><em id="micChipTxt">sem microfone</em></span><span class="chip" id="qualChip"></span><span class="chip oculto" id="hdChip"><i class="ponto"></i><em id="hdChipTxt">HD</em></span></div>
   </div>
   <div class="secaoMenu"><span>Jogar</span></div>
   <div class="grade">
@@ -611,21 +693,32 @@ button.mini.perigo{border-color:#8a2a2a;color:#ffb0a0}
     <div class="cvTexto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><b id="conviteNome"></b> está te chamando para conversar</span></div>
     <div class="cvBotoes"><button id="bAceitarConvite" class="forte">Atender</button><button id="bRecusarConvite">Recusar</button></div>
   </div>
-  <div id="amigosPainel" class="amigosPainel oculto" role="dialog" aria-label="Amigos">
-    <div class="apTopo"><b>Amigos</b><button id="bAmigosFechar" class="mini" aria-label="Fechar">×</button></div>
-    <div class="apCodigo"><span>Seu código de amigo</span><div class="apCodLinha"><code id="meuCodigoAmigo">------</code><button id="bCopiarAmigo" class="mini">Copiar</button></div><small id="amigosStatus" class="apStatus"></small></div>
+  <div id="amigoPedido" class="amigoConvite oculto" role="alert"><div class="cvTexto"><span><b id="pedidoNome"></b> quer ser seu amigo</span></div><div class="cvBotoes"><button id="bAceitarPedido" class="forte">Aceitar</button><button id="bIgnorarPedido">Ignorar</button></div></div>
+  <div id="amigoSala" class="amigoConvite oculto" role="alert"><div class="cvTexto"><span><b id="salaNome"></b> te convidou para uma sala</span></div><div class="cvBotoes"><button id="bEntrarSala" class="forte">Entrar</button><button id="bRecusarSala">Recusar</button></div></div>
+  <div id="amigosPainel" class="amigosPainel oculto" role="dialog" aria-label="Amizades">
+    <div class="apTopo"><b id="apTitulo">Amizades</b><button id="bAmigosFechar" class="mini" aria-label="Fechar">×</button></div>
+    <small id="amigosStatus" class="apStatus"></small>
     <div id="apChamada" class="apChamada oculto">
       <div class="apTit">Na chamada</div>
       <ul id="apMembros"></ul>
       <p id="apPausa" class="apPausa oculto">Pausada durante a partida online: lá vocês se ouvem pela voz do jogo.</p>
       <div class="apAcoes"><button id="bMudo" class="mini">Silenciar microfone</button><button id="bDesligar" class="mini perigo">Sair da chamada</button></div>
     </div>
-    <div class="apTit">Seus amigos</div>
-    <ul id="apLista" class="apLista"></ul>
-    <form id="formAmigo" class="apAdd" autocomplete="off"><input id="amigoCodigoNovo" type="text" placeholder="Código do amigo" maxlength="10" spellcheck="false" aria-label="Código de amigo"><button type="submit" class="mini">Adicionar</button></form>
+    <div class="apLigarTopo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg><p>Escolha um amigo online da lista para convidar para uma chamada de voz.</p></div>
+    <div class="apCaixa"><div class="apTit" id="apTitAmigos">Amigos</div><ul id="apLista" class="apLista"></ul></div>
+    <div class="apRodape"><button id="bLigar" class="apLigar" aria-label="Ligar para um amigo" title="Ligar para um amigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button><button id="bAdicionar" class="forte">Adicionar amizade</button></div>
+    <div class="apLigarRodape"><button id="bConvidarVoz" class="forte" disabled>Escolha um amigo</button><button id="bLigarCancelar" type="button">Cancelar</button></div>
+    <div class="apAddTela">
+      <div class="apQR" id="apQR"></div>
+      <small>Peça para o amigo apontar a câmera do celular para o QR Code, ou passe o seu ID:</small>
+      <div class="apCodigo"><span>Seu ID de jogador</span><div class="apCodLinha"><code id="meuCodigoAmigo">------</code><button id="bCopiarAmigo" class="mini">Copiar</button></div></div>
+      <form id="formAmigo" class="apAdd" autocomplete="off"><input id="amigoCodigoNovo" type="text" placeholder="ID do amigo" maxlength="10" spellcheck="false" aria-label="ID do amigo"><button type="submit" class="mini">Adicionar</button></form>
+      <button id="bAddCancelar" type="button">Voltar</button>
+    </div>
     <p id="apMsg" class="apMsg" role="status"></p>
+    <div id="apChat" class="apChat"><div class="chTopo"><button id="bChatVoltar" class="mini" type="button">← Voltar</button><b id="chNome"></b><button id="bChatVoz" class="mini chamar" type="button">Voz</button></div><ul id="chMsgs" class="chMsgs"></ul><form id="formChat" class="apAdd" autocomplete="off"><input id="chTxt" type="text" maxlength="200" placeholder="Escreva uma mensagem" aria-label="Mensagem"><button type="submit" class="mini">Enviar</button></form></div>
   </div>
-  <button id="bAmigos" class="amigosBola" aria-label="Amigos e chamada de voz" title="Amigos e chamada de voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6.2 6-6.2s6 2.6 6 6.2"/><circle cx="17.2" cy="9" r="2.5"/><path d="M15.8 14.2c2.9.2 5.2 2.4 5.2 5.8"/></svg><span id="amigosConta" class="conta oculto">0</span></button>
+  <button id="bAmigos" class="amigosBola" aria-label="Amigos e chamada de voz" title="Amigos e chamada de voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6.2 6-6.2s6 2.6 6 6.2"/><circle cx="17.2" cy="9" r="2.5"/><path d="M15.8 14.2c2.9.2 5.2 2.4 5.2 5.8"/></svg><span id="amigosConta" class="conta oculto">0</span><span id="amigosMsgs" class="msgs oculto">0</span></button>
 </div>
 
 <script>
@@ -1670,7 +1763,7 @@ J.audio = (() => {
   let nivel = 0, dbAgora = -100, proxBatida = 0;
 
   function iniciar() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+    if (ctx) { if (ctx.state !== 'running' && ctx.state !== 'closed') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); } return ctx; }
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     // limitador no fim de tudo: tiro, grito e vidro quebrando nao estouram o fone (nem o alto-falante do celular)
     const limitador = ctx.createDynamicsCompressor(); limitador.threshold.value = -8; limitador.knee.value = 6; limitador.ratio.value = 12; limitador.attack.value = 0.002; limitador.release.value = 0.2; limitador.connect(ctx.destination);
@@ -1826,11 +1919,17 @@ J.audio = (() => {
     // sem ganho automatico: assim falar alto continua mais alto que falar baixo
     const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: false };
     if (id) audio.deviceId = { exact: id };
-    try { micStream = await navigator.mediaDevices.getUserMedia({ audio }); }
-    catch (e) { if (id && e.name === 'OverconstrainedError') { delete audio.deviceId; micStream = await navigator.mediaDevices.getUserMedia({ audio }); } else throw e; }
+    const pedir = a => navigator.mediaDevices.getUserMedia({ audio: a }), negou = e => e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+    try { micStream = await pedir(audio); }
+    catch (e) { // o iPhone recusa algumas combinacoes de opcoes: tenta de novo mais simples (menos quando a pessoa negou a permissao)
+      if (negou(e)) throw e;
+      delete audio.deviceId; try { micStream = await pedir(audio); } catch (e2) { if (negou(e2)) throw e2; micStream = await pedir(true); }
+    }
+    iniciar(); // o iPhone pausa o audio do jogo quando o microfone liga
     micSrc = ctx.createMediaStreamSource(micStream);
     analisador = ctx.createAnalyser(); analisador.fftSize = 1024; micBuf = new Float32Array(analisador.fftSize);
     micSrc.connect(analisador);
+    const mudo = ctx.createGain(); mudo.gain.value = 0; analisador.connect(mudo).connect(ctx.destination); // o Safari so puxa o microfone se o caminho chega na saida
     return micStream;
   }
   function desativarMic() {
@@ -6948,12 +7047,13 @@ J.criarRoteiro = function (n, ctx) {
     }
     return cenas;
   }
+  J._passoHist = 0; // missão atual: os itens das missões seguintes ficam escondidos até chegar a vez deles
   const passo = () => cap.passos[i];
   // {onde:ID} no texto vira o comodo sorteado para o item (ex.: "no quarto do casal")
   const T = s => typeof s === 'string' ? s.replace(/\{onde:(\w+)\}/g, (_, id) => lugar[id] ? J.noComodo(lugar[id].comodo) : 'em algum lugar da casa') : s;
   function textoPasso() { const p = passo(); if (!p) return ''; return p.ate.tipo ? T(p.t) + ' (' + (contagem[p.ate.tipo] || 0) + '/' + p.ate.n + ')' : T(p.t); }
   function avancar() {
-    i++; tPasso = 0; const p = passo(); if (ctx.aoPasso) ctx.aoPasso(i); if (!p) return;
+    i++; J._passoHist = i; tPasso = 0; const p = passo(); if (ctx.aoPasso) ctx.aoPasso(i); if (!p) return;
     ctx.objetivo(textoPasso()); if (p.antes) fila.push(...p.antes);
   }
   // dica depois de um tempo procurando: diz o comodo (e se esta numa gaveta)
@@ -6961,7 +7061,7 @@ J.criarRoteiro = function (n, ctx) {
     const a = p.ate, falta = id => lugar[id] && !(ctx.itemPego && ctx.itemPego(id));
     const id = a.pegou ? (falta(a.pegou) ? a.pegou : null) : a.tipo ? (cap.itens.find(it => it[1] === a.tipo && falta(it[0])) || [])[0] : null;
     if (!id) return null; const l = lugar[id];
-    return 'procure ' + J.noComodo(l.comodo) + (l.gaveta ? ', dentro de uma gaveta' : '') + '.';
+    const rot = (cap.itens.find(it => it[0] === id) || [])[3] || 'o item'; return rot + ' pode estar ' + J.noComodo(l.comodo) + (l.gaveta ? ', dentro de uma gaveta' : '') + '.';
   }
   function executar(a, espelho) {
     const [tipo, x, y, z] = a;
@@ -7034,7 +7134,7 @@ J.criarRoteiro = function (n, ctx) {
     inicio: { pos: v3(cap.inicio), yaw: cap.inicio[3] },
     evento: checar,
     usavel(id) { const p = passo(); return !!(p && p.ate.usou === id) && (id !== 'parede' || ctx.temItem('pe')) && (id !== 'portao' || ctx.temItem('alicate')); },
-    setPasso(n) { i = n; if (passo()) ctx.objetivo(textoPasso()); },
+    setPasso(n) { i = n; J._passoHist = n; if (passo()) ctx.objetivo(textoPasso()); },
     acao(a) { executar(a, true); },
     atualizar(dt, t) {
       const p = passo();
@@ -7043,8 +7143,8 @@ J.criarRoteiro = function (n, ctx) {
         if (p && p.ate.entrou) { const e = p.ate.entrou, c = v3(e), r = e[3] * esc, ps = ctx.posicoes ? ctx.posicoes() : [ctx.jog.P.pos]; if (ps.some(q => Math.hypot(q.x - c.x, q.z - c.z) < r && Math.abs(q.y - c.y) < 1)) { if (p.depois) fila.push(...p.depois); avancar(); } }
         // procurando ha muito tempo: uma dica do comodo
         if (p && !acabou && (p.ate.pegou || p.ate.tipo)) {
-          tPasso += dt; const chave = i + ':' + (contagem[p.ate.tipo] || 0);
-          if (tPasso > 75 && dicaDada !== chave) { const d = dica(p); dicaDada = chave; if (d) { ctx.aviso('Dica: ' + d, 6); ctx.objetivo(textoPasso() + ' · Dica: ' + d); } }
+          tPasso += dt; // a cada 5 minutos sem achar o item, o aviso com o lugar aparece de novo
+          if (tPasso > 300) { tPasso = 0; const d = dica(p); if (d) { ctx.aviso('Dica: ' + d, 8); ctx.objetivo(textoPasso() + ' · Dica: ' + d); } }
         }
       }
       if (caixa) { caixa.tempo -= dt; if (caixa.tempo > 0) { if (!ctx.espelho && Math.floor(caixa.tempo * 2) % 3 === 0) ctx.monstro.ouvir(caixa.p, 0.95, 'caixa'); } else if (caixa.som) { caixa.som.parar(); caixa.som = null; } }
@@ -7205,9 +7305,16 @@ J.partida = (() => {
   function feed(txt) { const d = document.createElement('div'); d.textContent = txt; $('feed').appendChild(d); setTimeout(() => d.remove(), 6200); }
   function legendaEm(txt, p, chave) { if (!S || !J.legenda) return; const ag = performance.now(); if (chave && ag - (S.legT[chave] || 0) < 2500) return; if (chave) S.legT[chave] = ag; J.legenda(p ? txt.replace(']', ', ' + J.direcao(S.camera, p) + ']') : txt); }
 
-  function nomeSprite(nome) {
+  function pintarFotoTag(tx, info, nome) { // foto (ou inicial) do jogador ao lado do nome, em cima da cabeça
+    if (!info) return;
+    const g = tx.image.getContext('2d'), cx = 22, cy = 32, r = 19, base = () => { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); }, anel = () => { base(); g.lineWidth = 3; g.strokeStyle = '#6a1a1a'; g.stroke(); };
+    g.save(); base(); g.fillStyle = (J.avatarCor && J.avatarCor(info.av | 0)) || '#5a3a30'; g.fill(); g.fillStyle = '#e6dccb'; g.font = '24px "Special Elite", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((nome || 'J').trim().charAt(0).toUpperCase(), cx, cy + 1); g.restore(); anel();
+    if (info.foto) { const im = new Image(); im.onload = () => { g.save(); base(); g.clip(); g.drawImage(im, cx - r, cy - r, r * 2, r * 2); g.restore(); anel(); tx.needsUpdate = true; }; im.src = info.foto; }
+    tx.needsUpdate = true;
+  }
+  function nomeSprite(nome, info) {
     const tx = J.textura(256, 64, (g, w, h) => { g.font = '28px "Special Elite", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(28, 12, 200, 40); g.fillStyle = '#d9d4c7'; g.fillText(nome, w / 2, h / 2); });
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true })); s.scale.set(1.1, 0.28, 1); return s;
+    pintarFotoTag(tx, info, nome); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true })); s.scale.set(1.1, 0.28, 1); return s;
   }
   let _texMic = null;
   function texMic() {
@@ -7224,7 +7331,7 @@ J.partida = (() => {
     const luz = S.luzesLivres.pop() || null, alvo = new THREE.Object3D(); alvo.position.set(0, -0.1, 8); bn.cab.add(alvo);
     if (luz) { luz.color.setHex(bn.corLuz); luz.position.set(-0.205, -0.38, 0.6); bn.cab.add(luz); luz.target = alvo; }
     const cone = J.criarCone(bn.corLuz, 8, 0.42, 0.06); cone.position.set(-0.205, -0.38, 0.64); cone.rotation.y = Math.PI; bn.cab.add(cone);
-    const tag = nomeSprite(nome); tag.position.y = 2.0; g.add(tag);
+    const tag = nomeSprite(nome, (J.jogadoresInfo || {})[id]); tag.position.y = 2.0; g.add(tag);
     // icone de microfone em cima da cabeca quando a pessoa esta falando
     const mic = new THREE.Sprite(new THREE.SpriteMaterial({ map: texMic(), depthTest: false, transparent: true })); mic.scale.set(0.34, 0.34, 1); mic.position.y = 2.34; mic.visible = false; g.add(mic);
     return { id, nome, bn, g, luz, cone, tag, mic, fa: 0, pos: V(0, 0, 0), ry: 0, rx: 0, l: 1, a: 0, vivo: true, esc: false, h: -1, alvo: null, dist: 0, fase: 0, mov: 0, vel: 0 };
@@ -7236,6 +7343,7 @@ J.partida = (() => {
     const s = S.casa.spots[o.spot]; if (!s) return;
     const mesh = J.modeloItem(o.tipo); S.cena.add(mesh);
     const it = Object.assign({ x: s.x, y: s.y, z: s.z, mesh, pego: false }, o);
+    { const cd = S.historia && S.capitulo ? J.HISTORIA[S.capitulo - 1] : null; if (cd) { const k = cd.passos.findIndex(q => q.ate && ((q.ate.pegou && q.ate.pegou === o.id) || (q.ate.tipo && q.ate.tipo === o.tipo))); if (k > 0) it.passoMin = k; } } // item da missão k só existe a partir da missão k
     if (s.gaveta) { // dentro de uma gaveta: so aparece (e so da para pegar) com ela aberta
       it.gaveta = s.gaveta; it.base = { x: s.x, y: s.y, z: s.z };
       mesh.position.set(s.x, s.y + 0.02, s.z); mesh.rotation.y = Math.atan2(s.gaveta.dir.x, s.gaveta.dir.z) + 0.35; mesh.scale.setScalar(0.9);
@@ -7502,7 +7610,7 @@ J.partida = (() => {
     const f = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), olhando = (q, max) => { const p = q.isVector3 ? q : V(q.x, q.y, q.z), d = p.distanceTo(cam.position); if (d > max) return -1; const dot = p.clone().sub(cam.position).normalize().dot(f); return dot > 0.55 ? d : -1; };
     const vt = S.casa.vitrine; if (vt && !vt.pega) { const d = olhando(vt.pos, 2.3); if (d >= 0) return { tipo: 'vitrine', txt: 'E: quebrar o vidro e pegar a espingarda' }; }
     let melhor = null, md = 9;
-    for (const it of S.itens) if (!it.pego && !(it.gaveta && it.gaveta.abre < 0.6)) { const d = olhando(V(it.x, it.y + 0.05, it.z), 2.0); if (d >= 0 && d < md) { md = d; melhor = { tipo: 'item', it, txt: it.tipo === 'bilhete' ? 'E: ler bilhete' : it.tipo === 'fita' ? 'E: ouvir a fita' : it.tipo === 'foto' ? 'E: ver ' + it.rotulo : 'E: pegar ' + it.rotulo }; } }
+    for (const it of S.itens) if (!it.pego && (it.passoMin | 0) <= (J._passoHist | 0) && !(it.gaveta && it.gaveta.abre < 0.6)) { const d = olhando(V(it.x, it.y + 0.05, it.z), 2.0); if (d >= 0 && d < md) { md = d; melhor = { tipo: 'item', it, txt: it.tipo === 'bilhete' ? 'E: ler bilhete' : it.tipo === 'fita' ? 'E: ouvir a fita' : it.tipo === 'foto' ? 'E: ver ' + it.rotulo : 'E: pegar ' + it.rotulo }; } }
     if (melhor) return melhor;
     for (const it of S.casa.interativos) { const d = olhando(it.pos, 2.0); if (d >= 0 && S.roteiro && S.roteiro.usavel(it.id)) return { tipo: 'usar', it, txt: 'E: ' + (it.id === 'quadro' ? 'ligar o quadro de energia' : it.id === 'parede' ? 'quebrar a parede' : it.id === 'portao' ? 'cortar a corrente do portão' : it.rotulo) }; }
     // gaveta: a que estiver mais no meio da mira (de perto)
@@ -7551,6 +7659,7 @@ J.partida = (() => {
     if (S.sustoT <= 0 && !emCena) S.jog.atualizar(dt, t);
     casa.atualizar(t, dt, cam);
     for (const it of S.itens) if (!it.pego) {
+      if ((it.passoMin | 0) > (J._passoHist | 0)) { it.mesh.visible = false; if (it.haloGaveta) it.haloGaveta.visible = false; continue; } if (!it.mesh.visible) it.mesh.visible = true;
       const pulso = 1 + Math.sin(t * 3.2 + it.x) * 0.18, h = it.mesh.userData.halo; // o brilho pulsa devagar
       if (it.gaveta) { const g = it.gaveta; it.x = it.base.x + g.dir.x * g.desloc; it.z = it.base.z + g.dir.z * g.desloc; it.mesh.position.set(it.x, it.base.y + 0.02, it.z); if (h) { h.visible = g.abre > 0.5; h.scale.setScalar(it.mesh.userData.tamHalo * pulso); } if (it.haloGaveta) { it.haloGaveta.visible = g.abre <= 0.5; it.haloGaveta.scale.setScalar(0.55 * pulso); } continue; }
       if (h) h.scale.setScalar(it.mesh.userData.tamHalo * pulso);
@@ -8227,6 +8336,97 @@ J.filme = (() => {
       eventos: [[28.4, () => J.audio.som('estatica')], [41.2, () => { if (atual && atual.segredo && !J.audio.durFala('e07c')) J.audio.som('sussurro'); }], [50.5, () => J.audio.som('estalo')]]
     }
   };
+  // ---------- aberturas animadas dos 4 capitulos (passam antes de cada capitulo; a voz do narrador vem do navegador) ----------
+  function falaTTS(txt, mudo) {
+    const S = window.speechSynthesis; if (!S || !window.SpeechSynthesisUtterance) return;
+    try {
+      const u = new SpeechSynthesisUtterance(txt), vs = S.getVoices().filter(v => /^pt/i.test(v.lang)), fem = J.cfg.d.narrador === 'dora';
+      u.voice = vs.find(v => /luciana|francisca|maria|helo|fem/i.test(v.name) === fem) || vs[0] || null;
+      u.lang = 'pt-BR'; u.rate = 0.9; u.pitch = fem ? 0.95 : 0.7; u.volume = mudo ? 0 : Math.min(1, J.cfg.d.volNarrador === undefined ? 1 : J.cfg.d.volNarrador); S.speak(u);
+    } catch (e) { /* sem voz neste aparelho */ }
+  }
+  function vulto(x, y, s, a) {
+    c.save(); c.globalAlpha = a; c.strokeStyle = '#020203'; c.lineCap = 'round';
+    c.fillStyle = '#020203'; c.beginPath(); c.ellipse(x, y - 250 * s, 24 * s, 40 * s, 0.25, 0, 7); c.fill();
+    poli([[x - 20 * s, y - 212 * s], [x + 20 * s, y - 212 * s], [x + 36 * s, y], [x - 36 * s, y]], '#020203');
+    c.lineWidth = 9 * s; [-1, 1].forEach(l => { c.beginPath(); c.moveTo(x + l * 20 * s, y - 205 * s); c.lineTo(x + l * 52 * s, y - 70 * s); c.stroke(); });
+    c.restore();
+  }
+  function cenaFachada(t) {
+    const r = jan(t, 5, 5.5, 0.05) * (0.6 + 0.4 * Math.sin(t * 70));
+    ceuNoite(t, r); if (r > 0.3) raio(5, 1250, r);
+    poli([[-300, 720], [300, 680], [900, 700], [1500, 670], [1900, 720], [1900, 1100], [-300, 1100]], '#05060a');
+    arvore(130, 780, 600, t, 4, '#040406'); arvore(1480, 780, 640, t, 8, '#040406');
+    casa(800, 790, 1.02, { t, luz: 1, vulto: t > 6.5, sotao: 0 }); chao(780, '#08090c'); cerca(860, t, 0, false); chuva(t, 280, 0.24);
+  }
+  function cenaPorta(t) {
+    const ab = ss(2, 7, t) * 90;
+    c.fillStyle = '#0a0806'; c.fillRect(-100, -100, 1800, 1100); c.drawImage(papelParede(), -50, -50); c.fillStyle = 'rgba(0,0,0,.82)'; c.fillRect(-100, -100, 1800, 1100);
+    c.fillStyle = '#1c120c'; c.fillRect(560, 100, 480, 780); c.fillStyle = '#140d09'; [140, 500].forEach(y => c.fillRect(600, y, 400, 320));
+    poli([[1040, 100], [1040 + ab, 140], [1040 + ab, 850], [1040, 880]], '#000');
+    brilho(1040 + ab, 500, 360, 'rgba(255,170,80,1)', 0.5 * ab / 90);
+    c.fillStyle = '#b08a3a'; c.beginPath(); c.arc(985, 520, 16, 0, 7); c.fill();
+    brilho(800 + Math.sin(t * 0.8) * 420, 470, 460, 'rgba(235,235,215,1)', 0.3 + 0.1 * Math.sin(t * 9));
+    chuva(t, 120, 0.12);
+  }
+  function cenaRadioCap(t) {
+    c.drawImage(tijolos(), -50, -50); c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(-50, -50, 1800, 1100);
+    c.fillStyle = '#2a1a10'; c.fillRect(200, 700, 1200, 26); c.fillStyle = '#26241f'; c.fillRect(420, 300, 760, 400); c.fillStyle = '#4a4840'; c.fillRect(444, 324, 712, 352);
+    const fl = 0.75 + 0.25 * Math.sin(t * 17) * Math.sin(t * 5.3), nx = 490 + 360 * (0.5 + 0.5 * Math.sin(t * 0.9)) + (hs(Math.floor(t * 18)) - 0.5) * 14;
+    c.fillStyle = 'rgba(255,170,70,' + fl + ')'; c.fillRect(470, 350, 400, 150);
+    c.strokeStyle = '#3a1a08'; c.lineWidth = 4; c.beginPath(); c.moveTo(nx, 360); c.lineTo(nx, 490); c.stroke();
+    c.fillStyle = '#1a1917'; for (let k = 0; k < 9; k++) c.fillRect(920, 350 + k * 30, 200, 8);
+    [560, 700].forEach(x => { c.beginPath(); c.arc(x, 590, 36, 0, 7); c.fill(); });
+    brilho(670, 420, 700, 'rgba(255,150,60,1)', 0.35 * fl);
+    for (let k = 0; k < 14; k++) { c.fillStyle = 'rgba(255,255,255,' + (0.04 + hs(k) * 0.08) + ')'; c.fillRect(0, hs(k + Math.floor(t * 14)) * H, W, 2); }
+  }
+  const cenaOnda = viva => t => {
+    c.fillStyle = '#020403'; c.fillRect(-100, -100, 1800, 1100);
+    const k = viva ? 1 : 1 - ss(1.5, 6, t);
+    c.strokeStyle = 'rgba(120,255,160,.12)'; c.lineWidth = 1; for (let y = 150; y < 800; y += 100) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    c.strokeStyle = 'rgba(120,255,160,.85)'; c.shadowColor = '#4cff90'; c.shadowBlur = 14; c.lineWidth = 3; c.beginPath();
+    for (let x = 0; x <= W; x += 8) { const a = (Math.sin(x * 0.02 + t * 6) + Math.sin(x * 0.047 - t * 9) * 0.6) * 150 * k * (0.4 + 0.6 * Math.sin(t * 2.1 + x * 0.002) ** 2); x ? c.lineTo(x, 450 + a) : c.moveTo(x, 450 + a); }
+    c.stroke(); c.shadowBlur = 0;
+  };
+  function cenaCorredor(t) {
+    c.fillStyle = '#1a1612'; c.fillRect(-100, -100, 1800, 1100);
+    poli([[-100, -100], [1700, -100], [960, 360], [640, 360]], '#2a2420'); poli([[-100, 1000], [1700, 1000], [960, 600], [640, 600]], '#3a2a1c');
+    poli([[-100, -100], [640, 360], [640, 600], [-100, 1000]], '#4a4036'); poli([[1700, -100], [960, 360], [960, 600], [1700, 1000]], '#3e362e');
+    c.fillStyle = '#16161a'; c.fillRect(640, 360, 320, 240);
+    vulto(800, 600, 0.55 + 0.35 * ss(2, 8.5, t), ss(1, 4, t));
+    const lz = (Math.sin(t * 31) > 0 ? 1 : 0.3) * (t > 5 ? 1 : 0.6);
+    c.fillStyle = 'rgba(0,0,0,' + (0.2 + 0.4 * (1 - lz)) + ')'; c.fillRect(-100, -100, 1800, 1100); brilho(800, 460, 700, 'rgba(255,220,160,1)', 0.12 * lz);
+  }
+  function cenaQuintal(t) {
+    const r = jan(t, 4.5, 5, 0.05) * (0.6 + 0.4 * Math.sin(t * 70));
+    ceuNoite(t, r); if (r > 0.3) raio(9, 300, r);
+    poli([[-300, 700], [400, 660], [1000, 690], [1500, 650], [1900, 700], [1900, 1100], [-300, 1100]], '#05060a');
+    arvore(200, 780, 520, t, 2, '#040406'); arvore(1050, 760, 430, t, 12, '#040406'); arvore(1450, 780, 560, t, 6, '#040406');
+    chao(780, '#07080a'); cerca(860, t, 0, false); chuva(t, 380, 0.3);
+    c.fillStyle = lg(0, 560, 0, 900, [[0, 'rgba(120,130,150,0)'], [1, 'rgba(120,130,150,.2)']]); c.fillRect(-100, 560, 1800, 400);
+  }
+  function cenaGalpao(t) {
+    c.fillStyle = '#030405'; c.fillRect(-100, -100, 1800, 1100); c.fillStyle = '#0b0c0f'; c.fillRect(-100, 640, 1800, 400);
+    c.fillStyle = '#14100c'; c.fillRect(520, 330, 560, 330); poli([[480, 340], [800, 190], [1120, 340]], '#0c0a08'); c.fillStyle = '#050403'; c.fillRect(740, 450, 120, 210);
+    brilho(800, 560, 420, 'rgba(190,210,255,1)', 0.35 + 0.15 * Math.sin(t * 13) * Math.sin(t * 3));
+    vulto(1230 - 40 * ss(3, 8.5, t), 700, 0.8, ss(2, 5, t)); chuva(t, 340, 0.3);
+  }
+  const cenaCapTitulo = (n, nome) => t => {
+    c.fillStyle = '#050403'; c.fillRect(-100, -100, 1800, 1100); brilho(W / 2, H * 1.05, 900, 'rgba(160,50,30,.4)', 0.5);
+    c.save(); c.textAlign = 'center'; c.shadowColor = '#000'; c.shadowBlur = 20;
+    c.globalAlpha = ss(0.4, 1.6, t); c.font = '34px ' + FT; c.fillStyle = '#d8a050'; c.fillText('CAPÍTULO ' + n, W / 2, 400);
+    c.globalAlpha = ss(1.4, 3, t); c.font = '96px ' + FT; c.fillStyle = '#efe6d2'; c.fillText(nome, W / 2, 520); c.restore();
+  };
+  [['A casa dos Moura', cenaFachada, cenaPorta, ['Você chegou à Rua das Acácias de madrugada, debaixo de chuva.', 'A porta da casa dos Moura estava aberta. Como se alguém esperasse por você.', 'Entre. Mas não faça barulho.'], [[5, 'trovao']]],
+   ['O rádio', cenaRadioCap, cenaOnda(true), ['No porão, o rádio do Artur ainda tinha energia. E ainda tinha alguém do outro lado.', 'No meio do chiado, a voz do Davi chamava por você. Só que ele nunca disse aquelas palavras.', 'Escute. Mas não responda.'], [[1.5, 'estatica'], [12, 'sussurro']]],
+   ['Silêncio', cenaCorredor, cenaOnda(false), ['Depois que escurece, ninguém fala. Era a regra da família Moura.', 'Ele escuta cada passo, cada respiração, cada palavra.', 'Agora, nem um pio.'], [[12, 'estalo']]],
+   ['O quintal', cenaQuintal, cenaGalpao, ['Os fundos da casa dos Moura. A chuva escondia o som dos seus passos.', 'No fim do terreno, um galpão com a luz acesa. E alguém parado na chuva, esperando.', 'Falta pouco. Não olhe para trás.'], [[4.5, 'trovao'], [13, 'sussurro']]]
+  ].forEach(([nome, A, B, falas, ev], i) => {
+    FILMES['cap' + (i + 1)] = { trilha: 'prologo', dur: 27, anos80: null,
+      cenas: [[0, 9, A, { z: [1.0, 1.18], c: [[800, 470], [800, 440]] }], [9, 18, B, { z: [1.04, 1.16], c: [[800, 470], [800, 490]] }], [18, 27, cenaCapTitulo(i + 1, nome), {}]],
+      textos: falas.map((f, j) => [[1, 10, 19][j], [8.2, 17.2, 25.6][j], f, null, 'k' + (i + 1) + 'abc'[j]]),
+      eventos: ev.map(([s, n]) => [s, () => J.audio.som(n)]) };
+  });
   const CREDITOS = [
     ['O OUVINTE', 't'], ['uma história de terror sobre o silêncio', 's'], [''],
     ['ELENCO', 'h'], ['Davi — seu irmão mais novo'], ['Artur Moura — radioamador, 1987'], ['Helena Moura — que escrevia para não falar'], ['Clara Moura — 8 anos, dona da caixinha de música'], ['O Ouvinte — ele mesmo'], [''],
@@ -8315,7 +8515,7 @@ J.filme = (() => {
     const z = cam.z ? mx(cam.z[0], cam.z[1], ss(0, 1, u)) : 1, cc = cam.c ? [mx(cam.c[0][0], cam.c[1][0], ss(0, 1, u)), mx(cam.c[0][1], cam.c[1][1], ss(0, 1, u))] : [W / 2, H / 2];
     const tremor = velho ? [(hs(Math.floor(t * 24)) - 0.5) * 2.4, (hs(Math.floor(t * 24) + 5) - 0.5) * 2.4] : [0, 0];
     c.translate(W / 2 + tremor[0], H / 2 + tremor[1]); c.scale(z, z); c.translate(-cc[0], -cc[1]);
-    desenhar(tl, a.segredo);
+    try { desenhar(tl, a.segredo); } catch (e) { /* cena opcional */ }
     c.restore(); c.setTransform(base);
     if (velho) pelicula(t); else if (desenhar !== cenaGrito && desenhar !== cenaTitulo && desenhar !== cenaFim) { c.save(); c.globalCompositeOperation = 'soft-light'; c.fillStyle = 'rgba(60,110,170,.25)'; c.fillRect(0, 0, W, H); c.restore(); }
     vinheta(); grao(velho);
@@ -8323,7 +8523,7 @@ J.filme = (() => {
     const borda = Math.min(tl, i1 - t); if (borda < 0.45 && desenhar !== cenaGrito) { c.fillStyle = 'rgba(0,0,0,' + (1 - borda / 0.45) + ')'; c.fillRect(0, 0, W, H); }
     if (t < 1.2) { c.fillStyle = 'rgba(0,0,0,' + (1 - t / 1.2) + ')'; c.fillRect(0, 0, W, H); }
     const ativos = f.textos.filter(([ta, tb]) => t >= ta && t <= tb).map(([ta, tb, txt, tipo, id]) => {
-      const d = !a.narrar || !id ? 0 : id === '§' ? (a.segredo ? J.audio.durFala('e07') + J.audio.durFala('e07c') + 0.25 : J.audio.durFala('e07b')) : J.audio.durFala(id);
+      const d = !a.narrar || !id ? 0 : /^k\d/.test(id) ? txt.length * 0.07 : id === '§' ? (a.segredo ? J.audio.durFala('e07') + J.audio.durFala('e07c') + 0.25 : J.audio.durFala('e07b')) : J.audio.durFala(id);
       return [txt === '§' ? (a.segredo ? 'E uma voz de menina, bem baixinho: "Obrigada por escutar."' : 'Depois, silêncio.') : txt, jan(t, ta, tb, 0.5), tipo, d ? Math.min(1, (t - ta) / d) : 1];
     });
     ativos.filter(x => x[2] === 'data').forEach(([tx, al]) => dataTxt(tx, al));
@@ -8336,10 +8536,11 @@ J.filme = (() => {
       const id = x[4]; if (!id || a.falou.has(i) || t < x[0]) return; a.falou.add(i);
       if (t > x[0] + 1.2) return;
       if (id === '§') { if (a.segredo) { a.falas.push(J.audio.falar('e07')); a.falas.push(J.audio.falar('e07c', { atraso: J.audio.durFala('e07') + 0.25 })); } else a.falas.push(J.audio.falar('e07b')); }
+      else if (/^k\d/.test(id)) falaTTS(x[2]);
       else a.falas.push(J.audio.falar(id));
     });
   }
-  function falasDe(f, segredo) { return f.textos.map(x => x[4]).filter(Boolean).flatMap(id => id === '§' ? (segredo ? ['e07', 'e07c'] : ['e07b']) : [id]); }
+  function falasDe(f, segredo) { return f.textos.map(x => x[4]).filter(id => id && !/^k\d/.test(id)).flatMap(id => id === '§' ? (segredo ? ['e07', 'e07c'] : ['e07b']) : [id]); }
   function creditos(t) {
     const a = atual; c.fillStyle = '#050403'; c.fillRect(0, 0, W, H);
     for (let k = 0; k < 70; k++) { const x = fr(hs(k) + t * 0.004 * (hs(k + 1) - 0.5)) * W, y = fr(hs(k + 2) - t * (0.006 + hs(k + 3) * 0.01)) * H; c.fillStyle = 'rgba(255,200,150,' + (0.08 + hs(k + 4) * 0.25) * (0.6 + 0.4 * Math.sin(t * 2 + k)) + ')'; c.beginPath(); c.arc(x, y, 1 + hs(k + 5) * 2, 0, 7); c.fill(); }
@@ -8372,6 +8573,7 @@ J.filme = (() => {
     if (document.pointerLockElement) document.exitPointerLock();
     const cred = nome === 'creditos', f = FILMES[nome];
     atual = { nome, f, creditos: cred, dur: cred ? 9999 : f.dur, aoFim, eventos: cred ? [] : f.eventos.map(e => e.slice()), segredo: J.colecaoCompleta(), t0W: performance.now() / 1000, ultA: 0, ultW: performance.now() / 1000, comSom: false, narrar: !cred, falou: new Set(), falas: [] };
+    if (/^cap\d/.test(nome)) { atual.narrar = J.cfg.d.narrador !== 'off' && !!window.speechSynthesis; falaTTS(' ', true); }
     J.audio.musica(false);
     const falas = cred ? null : (J.audio.iniciar(), J.audio.prepararFalas(falasDe(f, atual.segredo)));
     if (nome === 'prologo') retrato();
@@ -8379,7 +8581,7 @@ J.filme = (() => {
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
     esperarSom(ir, falas);
   }
-  function parar() { cancelAnimationFrame(raf); raf = 0; if (atual) { (atual.falas || []).forEach(h => h && h.parar(0.4)); atual = null; J.audio.trilha(null); } }
+  function parar() { cancelAnimationFrame(raf); raf = 0; try { speechSynthesis.cancel(); } catch (e) { /* sem voz */ } if (atual) { (atual.falas || []).forEach(h => h && h.parar(0.4)); atual = null; J.audio.trilha(null); } }
   function terminar() {
     const a = atual; if (!a) return; parar();
     raiz.classList.add('oculto'); document.body.classList.remove('noFilme');
@@ -8485,13 +8687,13 @@ J.ui = (() => {
     tick();
   }
   function erroMic(e) {
-    const n = e && e.name;
-    if (!window.isSecureContext || !navigator.mediaDevices) return 'Aberto desse jeito, o navegador não libera o microfone. No celular, o microfone só funciona com o jogo num site seguro (https), por exemplo no GitHub Pages: veja o passo a passo em COMO JOGAR.txt. Sem microfone, use o botão GRITAR.';
-    if (window.self !== window.top) return 'Aqui dentro o navegador bloqueia o microfone. Abra o arquivo O-Ouvinte.html direto no Chrome ou no Edge.';
-    if (n === 'NotAllowedError' || n === 'SecurityError') return 'O microfone foi bloqueado. Se você está jogando dentro do app do Claude, ele não deixa usar o microfone: abra o arquivo O-Ouvinte.html no Chrome ou no Edge. No Chrome, clique no cadeado ao lado do endereço, escolha "Permitir" no microfone e tente de novo.';
+    const n = e && e.name, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!window.isSecureContext || !navigator.mediaDevices) return 'Aberto desse jeito, o navegador não libera o microfone. No celular, o microfone só funciona com o jogo num site seguro (https), por exemplo no GitHub Pages. Sem microfone, use o botão GRITAR.';
+    if (window.self !== window.top) return 'Aqui dentro o navegador bloqueia o microfone. Abra o jogo direto pelo endereço do site (https://...), fora de app ou janela embutida.';
+    if (n === 'NotAllowedError' || n === 'SecurityError') return ios ? 'O iPhone bloqueou o microfone. Toque em “aA”, ao lado do endereço, depois em Ajustes do Site → Microfone → Permitir, e recarregue a página. Se não resolver, vá em Ajustes do iPhone → Safari → Microfone e escolha Perguntar ou Permitir.' : 'O microfone foi bloqueado. No Chrome, clique no cadeado ao lado do endereço, escolha “Permitir” no microfone e tente de novo.';
     if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Não encontrei nenhum microfone. Conecte um fone com microfone e tente de novo.';
-    if (n === 'NotReadableError') return 'Outro programa está usando o microfone (Discord, Zoom...). Feche-o ou escolha outro microfone.';
-    return 'Não deu para ligar o microfone neste navegador. Use o Chrome ou o Edge.';
+    if (n === 'NotReadableError') return 'Outro programa está usando o microfone (ligação, Discord, Zoom...). Feche-o e tente de novo.';
+    return 'Não deu para ligar o microfone. Recarregue a página e tente de novo; no iPhone, use o Safari ou o Chrome.';
   }
   async function preencherMics(sel) {
     const lista = await J.audio.listarMics(); sel.innerHTML = '';
@@ -8792,6 +8994,7 @@ J.ui = (() => {
     if (col.length) cl.appendChild(lin);
     const cin = el('div', { class: 'linha' }), viu = c.capitulo > J.HISTORIA.length, volta = () => capitulos(aoJogar);
     const bP = el('button', { type: 'button' }, 'Assistir ao prólogo'); bP.onclick = () => J.filme.tocar('prologo', volta); cin.appendChild(bP);
+    [1, 2, 3, 4].forEach(n => { const b = el('button', { type: 'button' }, 'Assistir à abertura ' + n); b.onclick = () => J.filme.tocar('cap' + n, volta); cin.appendChild(b); });
     if (viu) { const bE = el('button', { type: 'button' }, 'Assistir ao final'); bE.onclick = () => J.filme.tocar('epilogo', () => J.filme.tocar('creditos', volta)); const bC = el('button', { type: 'button' }, 'Créditos'); bC.onclick = () => J.filme.tocar('creditos', volta); cin.append(bE, bC); }
     cl.appendChild(cin);
   }
@@ -8845,7 +9048,7 @@ window.J = window.J || {};
 J.amigos = (() => {
   const PREFIXO = 'o-ouvinte-amigo-', MAX = 4, LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const C = () => J.cfg.d, $ = id => document.getElementById(id);
-  let peer = null, pronto = false, conectando = false, tentativas = 0, naChamada = false, pausada = false, mudo = false, visivel = false;
+  let pt = 'lista', ligarSel = null, pedido = null, salaConv = null, chatCom = null, peer = null, pronto = false, conectando = false, tentativas = 0, naChamada = false, pausada = false, mudo = false, visivel = false;
   const cons = new Map();          // id -> conexao de dados (aberta)
   const membros = new Map();       // id -> { nome, call, voz, mudo, fala }  (quem esta na chamada comigo)
   const convites = new Map();      // id -> { nome, membros }  (me chamaram)
@@ -8856,6 +9059,7 @@ J.amigos = (() => {
 
   // ---------- codigos ----------
   function meuCodigo() {
+    const pf = C().perfil, cp = pf && pf.id && String(pf.id).replace(/^OUV-/, ''); if (cp && /^[A-Z0-9]{4,8}$/.test(cp)) { if (C().amigoCodigo !== cp) { C().amigoCodigo = cp; J.cfg.salvar(); } return cp; }
     if (!C().amigoCodigo) { let s = ''; for (let i = 0; i < 6; i++) s += LETRAS[Math.floor(Math.random() * LETRAS.length)]; C().amigoCodigo = s; J.cfg.salvar(); }
     return C().amigoCodigo;
   }
@@ -8865,7 +9069,7 @@ J.amigos = (() => {
   const lista = () => { if (!Array.isArray(C().amigos)) C().amigos = []; return C().amigos; };
   const limpaNome = n => String(n || '').replace(/[<>]/g, '').trim().slice(0, 14) || 'Amigo';
   const nomeDe = id => { const a = lista().find(x => idDe(x.codigo) === id); if (a && a.nome) return a.nome; const m = membros.get(id); return (m && m.nome) || ('Amigo ' + codDe(id)); };
-  const meuNome = () => limpaNome(C().nome || 'Jogador');
+  const meuNome = () => limpaNome(C().nome || 'Jogador'), meuAv = () => (C().perfil && C().perfil.avatar) || 0;
   function aviso(t) { const p = $('apMsg'); if (p) p.textContent = t || ''; if (t && !visivel && J.legenda) J.legenda('[' + t + ']'); }
   function salvarAmigo(id, nome) {
     const cod = codDe(id); if (!/^[A-Z0-9]{4,8}$/.test(cod) || id === meuId()) return;
@@ -8895,7 +9099,7 @@ J.amigos = (() => {
     });
   }
   function prepararCon(c) {
-    c.on('open', () => { cons.set(c.peer, c); status.set(c.peer, 'on'); try { c.send({ t: 'oi', nome: meuNome() }); } catch (e) {} desenhar(); });
+    c.on('open', () => { cons.set(c.peer, c); status.set(c.peer, 'on'); try { c.send({ t: 'oi', nome: meuNome(), av: meuAv(), foto: J.okFoto((C().perfil || {}).foto) }); } catch (e) {} desenhar(); });
     c.on('data', m => receber(c.peer, m));
     c.on('close', () => { if (cons.get(c.peer) === c) cons.delete(c.peer); status.set(c.peer, 'off'); if (membros.has(c.peer)) removerMembro(c.peer); desenhar(); });
     c.on('error', () => {});
@@ -8918,12 +9122,14 @@ J.amigos = (() => {
   function receber(de, m) {
     if (!m || typeof m !== 'object') return;
     status.set(de, 'on');
-    if (m.t === 'oi') { const a = lista().find(x => idDe(x.codigo) === de); if (a && !a.nome && m.nome) { a.nome = limpaNome(m.nome); J.cfg.salvar(); } }
+    if (m.t === 'oi') { const a = lista().find(x => idDe(x.codigo) === de); if (a) { if (m.nome) a.nome = limpaNome(m.nome); a.av = +m.av || 0; a.foto = J.okFoto(m.foto); J.cfg.salvar(); } else if (visivel && !pedido && !ignorados.has(de) && lista().length < 20 && /^[A-Z0-9]{4,8}$/.test(codDe(de))) { pedido = { de, nome: limpaNome(m.nome), av: +m.av || 0, foto: J.okFoto(m.foto) }; J.audio.iniciar(); J.audio.som('chamada'); mostrarPedido(); } }
     else if (m.t === 'convite') {
       if (membros.has(de)) return;
       convites.set(de, { nome: limpaNome(m.nome), membros: (Array.isArray(m.membros) ? m.membros : []).slice(0, MAX).map(String).filter(x => x.startsWith(PREFIXO)) });
       J.audio.iniciar(); J.audio.som('chamada'); mostrarConvite(); if (J.legenda && !visivel) J.legenda('[' + limpaNome(m.nome) + ' está te chamando: abra o menu (Esc) para atender]');
     }
+    else if (m.t === 'chat') { const tx = String(m.txt || '').replace(/[<>]/g, '').trim().slice(0, 200), a = lista().find(x => idDe(x.codigo) === de); if (tx && a) { guardarMsg(de, false, tx); const aberto = !$('amigosPainel').classList.contains('oculto') && chatCom === de; if (!aberto) { naoLidas.set(de, (naoLidas.get(de) || 0) + 1); J.audio.som('tique'); if (J.legenda && !visivel) J.legenda('[' + limpaNome(a.nome) + ': ' + tx.slice(0, 40) + ']'); } } }
+    else if (m.t === 'sala') { const cd = String(m.cod || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); if (cd.length === 5 && visivel && document.body.dataset.tela === 'menu') { salaConv = { de, nome: limpaNome(m.nome), cod: cd }; J.audio.iniciar(); J.audio.som('chamada'); mostrarSala(); } }
     else if (m.t === 'cancelou') { convites.delete(de); mostrarConvite(); }
     else if (m.t === 'aceito') { if (!chamando.has(de)) return; chamando.delete(de); adicionarMembro(de, limpaNome(m.nome)); aviso(limpaNome(m.nome) + ' entrou na chamada.'); J.audio.som('pegar'); }
     else if (m.t === 'recusou') { if (chamando.delete(de)) { aviso(nomeDe(de) + ' não pode atender agora.'); fimSeVazia(); } }
@@ -9034,7 +9240,7 @@ J.amigos = (() => {
     desenhar();
   }
   function adicionarPorCodigo(txt) {
-    const cod = String(txt || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const cod = String(txt || '').toUpperCase().replace(/^\s*OUV-/, '').replace(/[^A-Z0-9]/g, '');
     if (cod.length < 4) { aviso('Digite o código de amigo (6 letras).'); return; }
     if (cod === meuCodigo()) { aviso('Esse é o seu próprio código.'); return; }
     if (lista().some(a => a.codigo === cod)) { aviso('Esse amigo já está na lista.'); return; }
@@ -9050,6 +9256,39 @@ J.amigos = (() => {
 
   // ---------- interface ----------
   function el(tag, attrs, txt) { const e = document.createElement(tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); if (txt !== undefined) e.textContent = txt; return e; }
+  const naoLidas = new Map();
+  const hist = cod => { const d = C(); if (!d.chats || typeof d.chats !== 'object') d.chats = {}; if (!Array.isArray(d.chats[cod])) d.chats[cod] = []; return d.chats[cod]; };
+  function guardarMsg(id, eu, tx) { const h = hist(codDe(id)); h.push({ e: eu ? 1 : 0, t: tx, h: Date.now() }); if (h.length > 40) h.splice(0, h.length - 40); J.cfg.salvar(); }
+  function enviarChat(id, tx) { tx = String(tx || '').replace(/[<>]/g, '').trim().slice(0, 200); if (!tx) return; const c = cons.get(id); if (!c || !c.open) { aviso('Seu amigo está offline. A mensagem não foi enviada.'); return; } try { c.send({ t: 'chat', txt: tx }); } catch (e) { return; } guardarMsg(id, true, tx); desenhar(); }
+  function abrirChat(id) { chatCom = id; naoLidas.delete(id); desenhar(); setTimeout(() => { const i = $('chTxt'); if (i) i.focus(); }, 50); }
+  function desenharChat() {
+    const ul = $('chMsgs'); if (!ul) return; ul.innerHTML = ''; $('chNome').textContent = nomeDe(chatCom);
+    const h = hist(codDe(chatCom)); if (!h.length) ul.appendChild(el('li', { class: 'vazio' }, 'Nenhuma mensagem ainda. Diga oi!'));
+    for (const m of h) ul.appendChild(el('li', { class: m.e ? 'eu' : '' }, m.t));
+    ul.scrollTop = ul.scrollHeight;
+  }
+  const ignorados = new Set();
+  function mostrarPedido() { // alguém te adicionou: aceitar faz a amizade valer dos dois lados
+    const box = $('amigoPedido'); if (!box) return; box.classList.toggle('oculto', !pedido); if (!pedido) return;
+    $('pedidoNome').textContent = pedido.nome;
+    $('bAceitarPedido').onclick = () => { const q = pedido; pedido = null; salvarAmigo(q.de, q.nome); const a = lista().find(x => idDe(x.codigo) === q.de); if (a) { a.av = q.av; a.foto = q.foto; J.cfg.salvar(); } mostrarPedido(); aviso(q.nome + ' agora é seu amigo.'); desenhar(); };
+    $('bIgnorarPedido').onclick = () => { ignorados.add(pedido.de); pedido = null; mostrarPedido(); };
+  }
+  let qrFeito = '';
+  function desenharQR() { // QR Code com o link do jogo + seu ID: quem escanear já te adiciona
+    const box = $('apQR'), url = location.protocol === 'file:' ? 'ouvinte-amigo:' + meuCodigo() : location.origin + location.pathname + '?amigo=' + meuCodigo();
+    if (!box || qrFeito === url) return;
+    const gerar = () => { box.innerHTML = ''; try { new window.QRCode(box, { text: url, width: 168, height: 168, colorDark: '#000000', colorLight: '#ffffff', correctLevel: window.QRCode.CorrectLevel.M }); qrFeito = url; } catch (e) { box.textContent = 'Não deu para gerar o QR Code.'; } };
+    if (window.QRCode) { gerar(); return; }
+    box.textContent = 'Carregando QR Code…';
+    const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; sc.onload = gerar; sc.onerror = () => { box.textContent = 'QR Code indisponível sem internet. Use o ID abaixo.'; }; document.head.appendChild(sc);
+  }
+  function mostrarSala() { // convite para entrar na sala de um amigo (como o "convidar" do Brawl Stars)
+    const box = $('amigoSala'); if (!box) return; box.classList.toggle('oculto', !salaConv); if (!salaConv) return;
+    $('salaNome').textContent = salaConv.nome;
+    $('bEntrarSala').onclick = () => { const c = salaConv.cod; salaConv = null; mostrarSala(); abrirPainel(false); $('codigo').value = c; $('bEntrar').click(); };
+    $('bRecusarSala').onclick = () => { salaConv = null; mostrarSala(); };
+  }
   function mostrarConvite() {
     const box = $('amigoConvite'); if (!box) return;
     const [id, cv] = [...convites.entries()][0] || [];
@@ -9063,6 +9302,7 @@ J.amigos = (() => {
     const n = membros.size + (naChamada ? 1 : 0);
     bola.classList.toggle('emChamada', naChamada); bola.classList.toggle('pausada', naChamada && pausada);
     $('amigosConta').textContent = n; $('amigosConta').classList.toggle('oculto', !naChamada);
+    { let t = 0; naoLidas.forEach(v => { t += v; }); const mb = $('amigosMsgs'); if (mb) { mb.textContent = t; mb.classList.toggle('oculto', !t); } }
     const hud = $('hudChamada'); if (hud) { hud.textContent = naChamada ? (pausada ? 'Chamada em pausa' : 'Na chamada: ' + n) : ''; hud.classList.toggle('oculto', !naChamada); }
     const painel = $('amigosPainel'); if (!painel || painel.classList.contains('oculto')) return;
     $('meuCodigoAmigo').textContent = meuCodigo();
@@ -9070,18 +9310,30 @@ J.amigos = (() => {
     $('amigosStatus').className = 'apStatus ' + (pronto ? 'on' : '');
     desenharMembros();
     // lista de amigos
+    painel.className = 'amigosPainel pt-' + (chatCom ? 'chat' : pt); if (chatCom) desenharChat();
+    $('apTitulo').textContent = pt === 'add' ? 'Adicionar amizade' : pt === 'ligar' ? 'Ligar' : 'Amizades'; if (pt === 'add') desenharQR();
     const al = $('apLista'); al.innerHTML = '';
-    if (!lista().length) al.appendChild(el('li', { class: 'vazio' }, 'Nenhum amigo ainda. Mande o seu código para um amigo, ou adicione o código dele aqui embaixo.'));
-    for (const a of lista()) {
-      const id = idDe(a.codigo), st = status.get(id) || '?', li = el('li', { class: 'amigo ' + st });
-      li.append(el('i', { class: 'ponto' }), el('span', { class: 'nome' }, a.nome || ('Amigo ' + a.codigo)), el('small', {}, st === 'on' ? 'online' : st === 'off' ? 'offline' : '…'));
+    const tot = lista().length, on = lista().filter(x => status.get(idDe(x.codigo)) === 'on').length;
+    $('apTitAmigos').textContent = tot ? 'Amigos · ' + on + '/' + tot + ' online' : 'Amigos';
+    if (!tot) al.appendChild(el('li', { class: 'vazio' }, 'Você não tem amizades neste momento.'));
+    else if (!on) al.appendChild(el('li', { class: 'vazio' }, 'Nenhum amigo conectado.'));
+    if (ligarSel && !lista().some(x => idDe(x.codigo) === ligarSel)) ligarSel = null;
+    for (const a of [...lista()].sort((x, y) => (status.get(idDe(y.codigo)) === 'on') - (status.get(idDe(x.codigo)) === 'on'))) {
+      const id = idDe(a.codigo), st = status.get(id) || '?', li = el('li', { class: 'amigo ' + st + (pt === 'ligar' && ligarSel === id ? ' sel' : '') });
+      if (J.avatarEl) li.append(J.avatarEl(a.av || 0, 46, a.foto)); const inf = el('span', { class: 'info' }); inf.append(el('span', { class: 'nome' }, a.nome || ('Amigo ' + a.codigo)), el('small', {}, membros.has(id) ? 'Na chamada de voz' : st === 'on' ? 'Online' : st === 'off' ? 'Offline' : 'Conectando…')); li.append(inf);
+      if (pt === 'ligar') { li.tabIndex = 0; li.onclick = () => { ligarSel = id; desenhar(); }; al.appendChild(li); continue; }
       const acoes = el('span', { class: 'acoes' });
-      if (!membros.has(id) && !chamando.has(id)) { const b = el('button', { type: 'button', class: 'mini chamar' }, 'Chamar'); b.disabled = !pronto || st === 'off'; b.onclick = () => chamar(a.codigo); acoes.appendChild(b); }
-      else acoes.appendChild(el('small', { class: 'na' }, membros.has(id) ? 'na chamada' : 'chamando…'));
+      if (J.rede && J.rede.codigo && document.body.dataset.tela === 'lobby' && st === 'on') { const iv = el('button', { type: 'button', class: 'mini convidar' }, 'Convidar para a sala'); iv.onclick = () => { const cc = cons.get(id); if (cc && cc.open) { cc.send({ t: 'sala', nome: meuNome(), cod: J.rede.codigo }); aviso('Convite enviado para ' + (a.nome || a.codigo) + '.'); } }; acoes.appendChild(iv); }
+      { const nl = naoLidas.get(id) || 0, bc = el('button', { type: 'button', class: 'mini chat' + (nl ? ' novo' : '') }, nl ? 'Chat (' + nl + ')' : 'Chat'); bc.onclick = () => abrirChat(id); acoes.appendChild(bc); }
+      if (membros.has(id) || chamando.has(id)) acoes.appendChild(el('small', { class: 'na' }, membros.has(id) ? 'na chamada' : 'chamando…'));
       const x = el('button', { type: 'button', class: 'mini tirar', 'aria-label': 'Remover ' + (a.nome || a.codigo), title: 'Remover' }, '×'); x.onclick = () => remover(a.codigo); acoes.appendChild(x);
       li.appendChild(acoes); al.appendChild(li);
     }
+    const sel = ligarSel && lista().find(x => idDe(x.codigo) === ligarSel), bv = $('bConvidarVoz');
+    bv.disabled = !(sel && status.get(ligarSel) === 'on' && !membros.has(ligarSel) && !chamando.has(ligarSel) && pronto);
+    bv.textContent = !sel ? 'Escolha um amigo' : status.get(ligarSel) !== 'on' ? (sel.nome || 'Amigo') + ' está offline' : 'Convidar ' + (sel.nome || 'amigo') + ' para uma chamada';
   }
+
   // so a parte "quem esta na chamada" (sem botoes: pode redesenhar sempre sem atrapalhar cliques)
   function desenharMembros() {
     const ch = $('apChamada'); if (!ch) return;
@@ -9105,13 +9357,21 @@ J.amigos = (() => {
   function abrirPainel(abrir) {
     const p = $('amigosPainel'); if (!p) return;
     const v = abrir === undefined ? p.classList.contains('oculto') : abrir;
-    p.classList.toggle('oculto', !v);
+    p.classList.toggle('oculto', !v); chatCom = null; pt = 'lista'; ligarSel = null; { const w = $('amigosCanto'); if (w) w.classList.toggle('painelAberto', v); }
     if (v) { meuCodigo(); if (!peer) ligar(); else if (pronto) verificarTodos(); desenhar(); }
   }
   function iniciarUI() {
     if (!$('bAmigos')) return;
     $('bAmigos').onclick = () => { J.audio.iniciar(); abrirPainel(); };
     $('bAmigosFechar').onclick = () => abrirPainel(false);
+    $('bAdicionar').onclick = () => { pt = 'add'; desenhar(); };
+    $('bLigar').onclick = () => { pt = 'ligar'; ligarSel = null; desenhar(); };
+    $('bAddCancelar').onclick = $('bLigarCancelar').onclick = () => { pt = 'lista'; ligarSel = null; desenhar(); };
+    $('bConvidarVoz').onclick = () => { const a = ligarSel && lista().find(x => idDe(x.codigo) === ligarSel); if (!a) return; chamar(a.codigo); pt = 'lista'; ligarSel = null; desenhar(); };
+    { const pend = (new URLSearchParams(location.search).get('amigo') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); if (pend.length >= 4) { const t = setInterval(() => { if (C().perfil) { clearInterval(t); adicionarPorCodigo(pend); try { history.replaceState(null, '', location.pathname); } catch (e) {} } }, 1000); } }
+    $('bChatVoltar').onclick = () => { chatCom = null; desenhar(); };
+    $('bChatVoz').onclick = () => { if (chatCom) chamar(codDe(chatCom)); };
+    $('formChat').addEventListener('submit', e => { e.preventDefault(); const i = $('chTxt'); if (chatCom) enviarChat(chatCom, i.value); i.value = ''; });
     $('bCopiarAmigo').onclick = async () => { try { await navigator.clipboard.writeText(meuCodigo()); aviso('Código copiado! Mande para o seu amigo.'); } catch (e) { aviso('Seu código: ' + meuCodigo()); } };
     $('formAmigo').addEventListener('submit', e => { e.preventDefault(); adicionarPorCodigo($('amigoCodigoNovo').value); $('amigoCodigoNovo').value = ''; });
     $('bMudo').onclick = alternarMudo; $('bDesligar').onclick = () => sair();
@@ -9348,7 +9608,7 @@ J.toque = (() => {
     const c = C(), n = J.HISTORIA.length, cap = Math.min(c.capitulo, n);
     $('moedasMenu').textContent = c.moedas + ' moedas'; $('nome').value = c.nome;
     $('histInfo').textContent = c.capitulo > n ? 'Todos os ' + n + ' capítulos completos' : (cap > 1 ? 'Continuar: ' : '') + J.HISTORIA[cap - 1].titulo;
-    $('avatar').textContent = (c.nome || 'J').trim().charAt(0).toUpperCase() || 'J';
+    if (J.pintarAvatar) J.pintarAvatar(); else $('avatar').textContent = (c.nome || 'J').trim().charAt(0).toUpperCase() || 'J';
     const mic = J.audio.micAtivo || c.micAtivo, podeMic = window.isSecureContext && navigator.mediaDevices;
     $('micChip').classList.toggle('on', !!mic && !!podeMic); $('micChipTxt').textContent = !podeMic ? 'mic só pelo site (https)' : mic ? 'microfone ligado' : 'sem microfone';
     if (!podeMic && J.mobile) msgMenu('Para usar o microfone no celular, abra o jogo pelo link do site (https://...), não pelo arquivo. Sem microfone, use o botão GRITAR.');
@@ -9371,12 +9631,133 @@ J.toque = (() => {
   const nome = () => ($('nome').value.trim().slice(0, 14) || 'Jogador');
   const msgMenu = (t, ok) => { $('msg').textContent = t || ''; $('msg').classList.toggle('ok', !!ok); };
   $('bAjuda').onclick = () => mostrar('ajuda'); $('bAjudaVoltar').onclick = () => mostrar('menu');
-  $('nome').addEventListener('input', () => { $('avatar').textContent = ($('nome').value.trim().charAt(0) || 'J').toUpperCase(); });
+  $('nome').addEventListener('input', () => { if (J.pintarAvatar) J.pintarAvatar($('nome').value); });
   // sons da interface: um tique ao passar o mouse e a musica comeca no primeiro clique
   let ultimoTique = 0;
   document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('.opcao, .carta, .cap button, .cartao button, .aba'); if (b && performance.now() - ultimoTique > 80) { ultimoTique = performance.now(); J.audio.som('tique'); } });
   document.addEventListener('pointerdown', () => { J.audio.iniciar(); if (!J.partida.ativo && tela !== null) J.audio.musica(true); }, { once: true });
-  $('nome').onchange = () => { C().nome = nome(); J.cfg.salvar(); };
+  // ---------- perfil: nome fictício ou login com o Google, com nick e ID (visual igual ao do resto do jogo) ----------
+const GOOGLE_CLIENT_ID = ''; // cole aqui o "ID do cliente" (OAuth, Aplicativo da Web) criado no Google Cloud para o botão do Google funcionar
+(function perfil() {
+  const D = () => J.cfg.d, E = id => document.getElementById(id), nome14 = n => String(n || '').replace(/[<>]/g, '').trim().slice(0, 14), inicial = n => (nome14(n)[0] || 'J').toUpperCase();
+  const gen = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join(''), novoId = () => 'OUV-' + (D().amigoCodigo || (D().amigoCodigo = gen())); // o ID do perfil é o mesmo código usado para adicionar amigos
+  const idDoGoogle = s => { let a = 2166136261, b = 5381; for (const ch of s) { a = Math.imul(a ^ ch.charCodeAt(0), 16777619) >>> 0; b = (Math.imul(b, 33) + ch.charCodeAt(0)) >>> 0; } return 'OUV-' + (a.toString(36) + b.toString(36)).toUpperCase().slice(0, 8); };
+  const css = document.createElement('style');
+  css.textContent = '#perfil .painel{width:min(520px,100%)}#perfil .grade{display:grid;gap:10px;margin:8px 0 12px}#perfil .idLinha{display:flex;align-items:center;justify-content:space-between;gap:10px}#perfil .idLinha code{font-family:"Special Elite","Courier New",monospace;font-size:22px;letter-spacing:3px;color:var(--papel)}#perfil .cartao>span{color:#7d776c;font-size:13px}#perfil #pfGoogle{min-height:44px;display:flex;justify-content:center}#perfil .perfil{margin-bottom:14px}#perfil p.dicaCodigo{margin:6px 0;min-height:1.2em}#perfil .fotos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0 14px;justify-items:center}#perfil .fotos button{padding:3px;min-height:0;width:100%;max-width:54px;aspect-ratio:1;border-radius:50%;background:none;border:2px solid transparent;display:grid;place-items:center}#perfil .fotos button.sel{border-color:var(--sangue);box-shadow:0 0 14px rgba(179,18,27,.45)}#perfil .fotos .avatar{width:100%!important;height:100%!important}#perfil #pfCod{margin:8px 0}.apLista .avatar{flex:none;margin-right:8px}#perfil .pfStats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#perfil .pfStats div{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border:1px solid #2e2522;border-radius:6px;background:rgba(10,8,7,.55)}#perfil .pfStats small{color:#7d776c;font-size:13px}#perfil .pfStats b{font-family:"Special Elite","Courier New",monospace;font-weight:normal;font-size:18px;letter-spacing:.5px;color:var(--papel)}';
+  document.head.appendChild(css);
+  const ic = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' + d + '</svg>', seta = '<i class="seta" aria-hidden="true"></i>';
+  const box = document.createElement('div'); box.id = 'perfil'; box.className = 'tela oculto'; box.style.zIndex = 9;
+  box.innerHTML = `<div class="painel"><i class="canto c1"></i><i class="canto c2"></i><i class="canto c3"></i><i class="canto c4"></i>
+    <h2>Seu perfil</h2><p class="sub" id="pfSub">Crie uma conta ou entre com o Google. Seu progresso fica salvo nela.</p>
+    <div id="pfLogin"><div class="secaoMenu"><span>Como entrar</span></div>
+    <div id="pfEscolha" class="grade">
+      <button type="button" class="opcao" id="pfBCriar">${ic('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>')}<span><b>Criar conta</b><small>Nome e senha. Seus saves ficam nela.</small></span>${seta}</button>
+      <button type="button" class="opcao" id="pfBEntrar">${ic('<path d="M10 17l5-5-5-5M15 12H4M20 4v16"/>')}<span><b>Entrar</b><small>Já tenho conta (nome e senha).</small></span>${seta}</button>
+      <button type="button" class="opcao" id="pfLog">${ic('<path d="M5 11h14v9H5z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')}<span><b>Entrar com Google</b><small>Mais rápido. O mesmo ID em qualquer aparelho.</small></span>${seta}</button>
+    </div>
+    <div id="pfForm" class="oculto"><div class="perfil" style="margin-bottom:10px"><label><span>Nome de usuário</span><input id="pfUser" type="text" maxlength="14" autocomplete="off"></label></div>
+      <div class="perfil" style="margin-bottom:10px"><label><span>Senha</span><input id="pfSenha" type="password" maxlength="40" autocomplete="off"></label></div>
+      <div class="botoes"><button type="button" class="forte" id="pfOk">Criar conta</button><button type="button" id="pfVoltarForm">Voltar</button></div></div>
+    <div id="pfLogBox" class="oculto"><div id="pfGoogle"></div><p class="dicaCodigo" id="pfGMsg">Toque no botão para entrar com a sua conta Google.</p><div class="botoes"><button type="button" id="pfGVoltar">Voltar</button></div></div></div>
+    <div class="secaoMenu"><span>Foto de perfil</span></div>
+    <div class="perfil"><span class="avatar" id="pfAvatar">J</span><div class="botoes" style="flex:1;margin:0"><button type="button" id="pfEnviar">Enviar minha foto</button></div></div>
+    <div class="fotos" id="pfFotos"></div><input id="pfArq" type="file" accept="image/*" hidden>
+    <div id="pfNickBox"><div class="secaoMenu"><span>Nick do jogo</span></div>
+    <div class="perfil" style="margin-bottom:12px"><label><span>Seu nick</span><input id="pfNick" type="text" maxlength="14" autocomplete="off"></label></div></div>
+    <div id="pfIdCard" class="cartao oculto"><span>ID do jogador</span><div class="idLinha"><code id="pfId">---</code><button type="button" class="mini" id="pfCopiar">Copiar</button></div></div>
+    <div id="pfStats" class="cartao oculto" style="margin-top:10px"><span>Seu progresso</span><div class="pfStats" id="pfStatsGrade"></div></div>
+    <div id="pfConta" class="cartao oculto" style="margin-top:10px"><span id="pfContaTxt">Conta</span><div class="botoes" style="margin:0"><button type="button" id="pfSair">Sair da conta</button></div></div>
+    <div style="display:none"><input id="pfCod" type="text" class="oculto" autocomplete="off"><button type="button" id="pfBackup">Copiar backup</button><button type="button" id="pfRestaurar">Restaurar backup</button></div>
+    <p class="dicaCodigo" id="pfErro"></p><div class="botoes"><button type="button" class="forte" id="pfSalvar">Salvar perfil</button><button type="button" id="pfFechar">Fechar</button></div></div>`;
+  document.body.appendChild(box);
+  const AV = [['#5a3a30', '<path d="M8 3h8v5l-2 2v10a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V10L8 8z"/><path d="M3 5l2 1M3 9h2M21 5l-2 1M21 9h-2"/>'], ['#3a4a5a', '<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/>'], ['#4a5a3a', '<rect x="3" y="8" width="18" height="12" rx="2"/><circle cx="16" cy="14" r="3"/><path d="M6 12h5M6 15h5M7 8l8-5"/>'], ['#5a3a5a', '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/><path d="M8 18l1-3h6l1 3"/>'], ['#5a5030', '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10M10 20v-5h4v5"/>'], ['#3a5a58', '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'], ['#5a2a2a', '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'], ['#3a3a5a', '<path d="M12 2c2 2.5 2 4 0 5-2-1-2-2.5 0-5z"/><rect x="9" y="9" width="6" height="12" rx="1"/>'], ['#4a4a4a', '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'], ['#5a4a3a', '<path d="M5 20V10a7 7 0 0 1 14 0v10l-2.3-2-2.4 2-2.3-2-2.3 2-2.4-2z"/><circle cx="10" cy="11" r="1"/><circle cx="14" cy="11" r="1"/>'], ['#2a4a3a', '<path d="M5 11a7 7 0 0 1 14 0c0 2-1 3.5-2.5 4.5V19h-9v-3.5C6 14.5 5 13 5 11z"/><circle cx="9.5" cy="11" r="1.4"/><circle cx="14.5" cy="11" r="1.4"/><path d="M10 19v-2M14 19v-2"/>'], ['#5a3a46', '<path d="M13 2L5 14h6l-1 8 9-13h-6z"/>']];
+  const pintarAv = (e, i, f) => { if (f && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f)) { e.style.background = 'center/cover url(' + f + ')'; e.innerHTML = ''; return; } i = AV[i] ? i : 0; e.style.background = 'radial-gradient(circle at 35% 30%,' + AV[i][0] + ',#120d0b)'; e.style.color = '#e6dccb'; e.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:60%;height:60%" aria-hidden="true">' + AV[i][1] + '</svg>'; };
+  J.avatarEl = (i, t, f) => { const s = document.createElement('span'); s.className = 'avatar'; s.style.cssText = 'width:' + t + 'px;height:' + t + 'px;animation:none;box-shadow:0 0 0 2px #120e0c,0 0 0 3px #6a1a1a'; pintarAv(s, i, f); return s; };
+  J.pintarAvatar = nm => { const a = E('avatar'), p = D().perfil; if (!a) return; if (p) pintarAv(a, p.avatar || 0, p.foto); else { a.removeAttribute('style'); a.textContent = inicial(nm !== undefined ? nm : D().nome); } };
+  let foto = 0;
+  const fotosSel = () => [...E('pfFotos').children].forEach((b, i) => b.classList.toggle('sel', !fotoUp && i === foto));
+  AV.forEach((_, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Foto ' + (i + 1)); b.appendChild(J.avatarEl(i, 44)); b.onclick = () => { foto = i; fotoUp = ''; mostrar(); }; E('pfFotos').appendChild(b); });
+  let modo = 'senha', acao = null, idG = null, idConv = '', botaoG = false, fotoUp = '', recarregar = false;
+  const dizer = (t, ruim) => { const e = E('pfErro'); e.textContent = t; e.style.color = ruim ? '#ffb0a0' : '#a6e0a0'; };
+  const logado = () => { const p = D().perfil; return !!(p && (p.tipo === 'senha' || p.tipo === 'google') && D().contaSenha); };
+  const mostrar = () => {
+    const lg = logado(), d = D();
+    E('pfLogin').classList.toggle('oculto', lg); E('pfNickBox').classList.toggle('oculto', lg); // com conta, some o "como entrar" e o nick
+    E('pfConta').classList.toggle('oculto', !lg); E('pfIdCard').classList.toggle('oculto', !lg); E('pfStats').classList.toggle('oculto', !lg);
+    E('pfSub').textContent = lg ? 'Sua conta está ativa. Seu progresso fica salvo nela.' : 'Crie uma conta ou entre com o Google. Seu progresso fica salvo nela.';
+    E('pfEscolha').classList.toggle('oculto', !!acao || modo === 'google'); E('pfForm').classList.toggle('oculto', !acao); E('pfLogBox').classList.toggle('oculto', modo !== 'google'); E('pfOk').textContent = acao === 'entrar' ? 'Entrar' : 'Criar conta';
+    if (lg) {
+      E('pfId').textContent = d.perfil.id; E('pfContaTxt').textContent = d.perfil.tipo === 'google' ? 'Conta Google · salva neste aparelho' : 'Conta ' + d.contaSenha + ' · salva neste aparelho';
+      const n = (J.HISTORIA || []).length, cap = Math.max(1, d.capitulo | 0), FI = J.FITAS || {}, FO = J.FOTOS || {}, col = (d.colecao || []).filter(id => FI[id] || FO[id]);
+      const lin = (t, v) => '<div><small>' + t + '</small><b>' + v + '</b></div>';
+      E('pfStatsGrade').innerHTML = lin('História', n && cap > n ? 'Completa' : 'Capítulo ' + cap + ' de ' + n) + lin('Moedas', '<i class="moeda"></i> ' + (d.moedas | 0)) + lin('Fitas', col.filter(id => FI[id]).length + ' de ' + Object.keys(FI).length) + lin('Fotos antigas', col.filter(id => FO[id]).length + ' de ' + Object.keys(FO).length);
+    }
+    pintarAv(E('pfAvatar'), foto, fotoUp); fotosSel();
+  };
+    const atualizar = () => { const p = D().perfil, c = E('bPerfil'); if (!c) return; E('bPerfilTxt').textContent = p ? 'ID ' + p.id : 'Criar perfil'; c.classList.toggle('on', !!p); J.pintarAvatar(); };
+  function abrir() { const p = D().perfil || {}; modo = 'senha'; acao = null; fotoUp = p.foto || ''; E('pfSenha').value = ''; E('pfUser').value = ''; idG = p.tipo === 'google' ? p.id : null; idConv = p.tipo === 'google' ? 'OUV-' + gen() : novoId(); foto = p.avatar || 0; E('pfNick').value = p.nick || D().nome || ''; dizer(''); mostrar(); box.classList.remove('oculto'); }
+  function loginGoogle() {
+    const m = E('pfGMsg'), G = () => window.google && window.google.accounts && window.google.accounts.id;
+    if (!GOOGLE_CLIENT_ID) { m.textContent = 'O login com o Google ainda não foi configurado neste jogo (falta o ID do Google). Por enquanto, use o nome fictício.'; return; }
+    if (botaoG) return;
+    const ir = () => { botaoG = true; G().initialize({ client_id: GOOGLE_CLIENT_ID, callback: r => { try { const b = r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)))); idG = idDoGoogle(p.sub); if (!E('pfNick').value.trim()) E('pfNick').value = nome14(p.given_name || p.name); m.textContent = 'Conectado com o Google!'; entrarGoogle(); } catch (e) { m.textContent = 'Não consegui ler a resposta do Google.'; } } }); G().renderButton(E('pfGoogle'), { theme: 'filled_black', size: 'large', locale: 'pt-BR' }); };
+    if (G()) { ir(); return; }
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ir; s.onerror = () => { m.textContent = 'Não consegui falar com o Google. Confira a internet.'; }; document.head.appendChild(s);
+  }
+  
+  J.okFoto = f => (typeof f === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{20,14000}$/.test(f)) ? f : '';
+  J.avatarCor = i => (AV[i] || AV[0])[0];
+  const CK = 'o-ouvinte-contas', lerC = () => { try { return JSON.parse(localStorage.getItem(CK) || '{}') || {}; } catch (e) { return {}; } }, gravC = o => { try { localStorage.setItem(CK, JSON.stringify(o)); } catch (e) {} };
+  const hs = async (t, sal) => { try { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(t), 'PBKDF2', false, ['deriveBits']), b = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(sal), iterations: 60000, hash: 'SHA-256' }, k, 256); return 'p' + Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { let a = 5381; for (const ch of sal + t) a = (Math.imul(a, 33) ^ ch.charCodeAt(0)) >>> 0; return 'f' + a.toString(36); } };
+  const espelhar = () => { const d = D(), p = d.perfil, o = lerC(), c = p && (p.tipo === 'senha' || p.tipo === 'google') && d.contaSenha && o[d.contaSenha]; if (!c) return; c.save = JSON.parse(JSON.stringify(d)); c.nome = p.nick; c.avatar = p.avatar; c.foto = p.foto || ''; gravC(o); }; // o save de cada conta fica guardado nela
+  const salvarOrig = J.cfg.salvar; J.cfg.salvar = () => { salvarOrig(); espelhar(); }; setInterval(espelhar, 8000);
+  function aplicar(chave, c, novo) {
+    J.cfg.salvar(); const d = D();
+    if (!novo && c.save) { Object.keys(d).forEach(k => delete d[k]); Object.assign(d, c.save); }
+    d.perfil = { tipo: c.tipo || 'senha', nick: c.nome, id: c.id, avatar: c.avatar | 0, foto: c.foto || '' }; d.nome = c.nome; d.amigoCodigo = c.id.replace(/^OUV-/, ''); d.contaSenha = chave; J.cfg.salvar();
+    // a conta ja vale: o painel continua aberto e passa a mostrar so foto, ID e progresso; o jogo recarrega ao fechar, para religar os amigos com o ID da conta
+    recarregar = true; acao = null; modo = 'senha'; E('pfUser').value = ''; E('pfSenha').value = ''; E('pfNick').value = c.nome; foto = c.avatar | 0; fotoUp = c.foto || '';
+    atualizar(); mostrar(); dizer(novo ? 'Conta criada! Se quiser, troque a foto e toque em Salvar perfil.' : 'Você entrou na sua conta.'); const pn = box.querySelector('.painel'); if (pn) pn.scrollTop = 0;
+  }
+  const lerForm = () => { const user = nome14(E('pfUser').value), senha = E('pfSenha').value; if (user.length < 2) { dizer('O nome de usuário precisa ter pelo menos 2 letras.', true); return null; } if (senha.length < 4) { dizer('A senha precisa ter pelo menos 4 caracteres.', true); return null; } return { user, senha, chave: user.toLowerCase() }; };
+  async function criarConta() { const f = lerForm(); if (!f) return; const o = lerC(); if (o[f.chave]) { dizer('Esse nome de usuário já existe neste aparelho. Use Entrar.', true); return; } const sal = gen(), c = { tipo: 'senha', nome: nome14(E('pfNick').value) || f.user, sal, hash: await hs(f.senha, sal), id: 'OUV-' + gen(), avatar: foto, foto: fotoUp, save: null }; o[f.chave] = c; gravC(o); aplicar(f.chave, c, true); }
+  async function entrarConta() { const f = lerForm(); if (!f) return; const c = lerC()[f.chave]; if (!c || !c.hash || await hs(f.senha, c.sal) !== c.hash) { dizer('Nome ou senha incorretos.', true); return; } aplicar(f.chave, c, false); }
+  function entrarGoogle() { const key = 'g:' + idG, o = lerC(); let c = o[key]; const novo = !c; if (!c) { c = { tipo: 'google', nome: nome14(E('pfNick').value) || 'Jogador', id: idG, avatar: foto, foto: fotoUp, save: null }; o[key] = c; gravC(o); } aplicar(key, c, novo); }
+  function sairConta() { // guarda o save da conta, volta ao estado de fábrica (mantendo só as configurações do aparelho) e pede o login de novo
+    espelhar(); const d = D(), keep = {}; ['qualidade', 'volume', 'volEfeitos', 'volAmbiente', 'volMusica', 'narrador', 'volNarrador', 'toque', 'sensToque', 'autoDesempenho', 'mostrarFps', 'semHD', 'mouseSens', 'inverterY', 'fov', 'agacharAlternar', 'legendas', 'legendaGrande', 'brilho', 'sustoSuave', 'granulado', 'tremor', 'altoContraste', 'micAtivo', 'micId', 'micPiso', 'micFala', 'micSens', 'vozProx', 'volVoz', 'volCelular'].forEach(k => { if (k in d) keep[k] = d[k]; });
+    const base = JSON.parse(JSON.stringify(J.cfg.PADRAO)); Object.keys(d).forEach(k => delete d[k]); Object.assign(d, base, keep); J.cfg.salvar(); dizer('Saindo…'); setTimeout(() => location.reload(), 300);
+  }
+  E('pfBCriar').onclick = () => { acao = 'criar'; modo = 'senha'; dizer(''); mostrar(); };
+  E('pfBEntrar').onclick = () => { acao = 'entrar'; modo = 'senha'; dizer(''); mostrar(); };
+  E('pfVoltarForm').onclick = () => { acao = null; dizer(''); mostrar(); };
+  E('pfGVoltar').onclick = () => { modo = 'senha'; mostrar(); };
+  E('pfOk').onclick = () => { if (acao === 'entrar') entrarConta(); else criarConta(); };
+  E('pfSair').onclick = sairConta;
+  E('pfEnviar').onclick = () => E('pfArq').click();
+  E('pfArq').onchange = () => { const f = E('pfArq').files[0]; if (!f) return; const im = new Image(), u = URL.createObjectURL(f); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 80; const q = Math.min(im.width, im.height); c.getContext('2d').drawImage(im, (im.width - q) / 2, (im.height - q) / 2, q, q, 0, 0, 80, 80); fotoUp = c.toDataURL('image/jpeg', 0.6); URL.revokeObjectURL(u); mostrar(); }; im.onerror = () => dizer('Não consegui abrir essa imagem.', true); im.src = u; E('pfArq').value = ''; };
+  E('pfLog').onclick = () => { modo = 'google'; mostrar(); loginGoogle(); };
+  E('pfNick').oninput = mostrar;
+  const fechar = () => { box.classList.add('oculto'); if (recarregar) { recarregar = false; setTimeout(() => location.reload(), 150); } };
+  E('pfFechar').onclick = fechar;
+  E('pfCopiar').onclick = async () => { const t = E('pfId').textContent; try { await navigator.clipboard.writeText(t); dizer('ID copiado.'); } catch (e) { dizer('Seu ID: ' + t); } };
+  E('pfSalvar').onclick = () => {
+    const lg = logado(), nick = nome14(E('pfNick').value) || (lg ? D().perfil.nick : '');
+    if (!lg) { dizer(nick.length < 2 ? 'Escolha um nick com pelo menos 2 letras.' : 'Crie uma conta ou entre com o Google para salvar o perfil.', true); return; }
+    const d = D(); d.perfil.nick = nick; d.perfil.avatar = foto; d.perfil.foto = fotoUp; d.nome = nick; J.cfg.salvar();
+    if (E('nome')) E('nome').value = nick; atualizar(); fechar();
+  };
+    const chip = E('bPerfil');
+  if (chip) { chip.onclick = abrir; chip.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } }; }
+  if (E('nome')) E('nome').addEventListener('change', () => { const p = D().perfil, n = nome14(E('nome').value); if (p && n) { p.nick = n; J.cfg.salvar(); atualizar(); } });
+  E('pfBackup').onclick = async () => { const t = btoa(unescape(encodeURIComponent(JSON.stringify(D())))); try { await navigator.clipboard.writeText(t); dizer('Backup copiado. Guarde esse código num lugar seguro.'); } catch (e) { E('pfCod').classList.remove('oculto'); E('pfCod').value = t; dizer('Copie o código acima e guarde.'); } };
+  E('pfRestaurar').onclick = () => { const c = E('pfCod'); if (c.classList.contains('oculto')) { c.classList.remove('oculto'); c.value = ''; dizer('Cole o backup e toque em Restaurar de novo.'); return; } try { const o = JSON.parse(decodeURIComponent(escape(atob(c.value.trim())))); if (!o || typeof o !== 'object') throw 0; const d = D(); Object.keys(d).forEach(k => delete d[k]); Object.assign(d, o); J.cfg.salvar(); dizer('Backup restaurado. Reiniciando…'); setTimeout(() => location.reload(), 800); } catch (e) { dizer('Esse backup não é válido.', true); } };
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* sem pedido de armazenamento fixo */ }
+  addEventListener('pagehide', () => J.cfg.salvar()); document.addEventListener('visibilitychange', () => { if (document.hidden) J.cfg.salvar(); });
+  atualizar();
+  const mn = E('menu'); // na primeira vez, o perfil abre quando o menu aparece
+  if (!D().perfil && mn) { const ob = new MutationObserver(() => { if (!mn.classList.contains('oculto')) { ob.disconnect(); if (!D().perfil) abrir(); } }); ob.observe(mn, { attributes: true, attributeFilter: ['class'] }); if (!mn.classList.contains('oculto')) { ob.disconnect(); abrir(); } }
+})();
+$('nome').onchange = () => { C().nome = nome(); J.cfg.salvar(); };
   function prepararAudio() { J.audio.iniciar(); if (C().micAtivo && !J.audio.micAtivo) J.audio.ativarMic(C().micId).catch(() => {}); }
   const meuBoneco = () => Object.assign({}, C().boneco);
 
@@ -9413,7 +9794,8 @@ J.toque = (() => {
     prepararAudio();
     J.ui.capitulos(n => {
       const ir = () => iniciarPartida({ modo: 'historia', capitulo: n, seed: Math.floor(Math.random() * 1e9), meuId: 'eu', nome: nome(), lista: [{ id: 'eu', nome: nome(), b: meuBoneco() }] });
-      if (n === 1 && !C().viuPrologo && J.filme) { C().viuPrologo = true; J.cfg.salvar(); J.filme.tocar('prologo', ir); } else ir(); // o prologo animado passa antes do primeiro capitulo
+      const cap = () => { const v = C().viuCaps = C().viuCaps || []; if (J.filme && !v.includes(n)) { v.push(n); J.cfg.salvar(); J.filme.tocar('cap' + n, ir); } else ir(); };
+      if (n === 1 && !C().viuPrologo && J.filme) { C().viuPrologo = true; J.cfg.salvar(); J.filme.tocar('prologo', cap); } else cap(); // o prologo animado passa antes do primeiro capitulo
     });
     mostrar('historia');
   };
@@ -9437,16 +9819,17 @@ J.toque = (() => {
   }
   $('modoSala').onchange = () => { salaCap = +$('modoSala').value || 0; J.rede.transmitir({ t: 'lobby', lista: lobby, cap: salaCap }); };
   function desenharLobby() {
-    desenharModo();
+    infoJog(); desenharModo();
     const ul = $('lobbyLista'); ul.innerHTML = '';
-    lobby.forEach((p, i) => { const li = document.createElement('li'); li.textContent = (i === 0 ? 'Anfitrião: ' : 'Jogador: ') + p.nome + (p.id === J.rede.id ? ' (você)' : ''); ul.appendChild(li); });
+    lobby.forEach((p, i) => { const li = document.createElement('li'); li.style.cssText = 'display:flex;align-items:center;gap:10px'; li.append(J.avatarEl(p.av | 0, 34, p.foto), (i === 0 ? 'Anfitrião: ' : 'Jogador: ') + p.nome + (p.id === J.rede.id ? ' (você)' : '')); ul.appendChild(li); });
     $('bComecar').classList.toggle('oculto', !J.rede.ehHost); $('lobbyEspera').classList.toggle('oculto', J.rede.ehHost); $('lobbyCod').textContent = J.rede.codigo || '';
   }
+  const meuPerfil = () => { const p = C().perfil || {}; return { av: (p.avatar | 0) % 12, foto: J.okFoto(p.foto) }; }, infoJog = () => { J.jogadoresInfo = {}; lobby.forEach(p => { J.jogadoresInfo[p.id] = p; }); };
   const limparB = b => (b && typeof b === 'object') ? { pele: String(b.pele || ''), roupa: String(b.roupa || ''), chapeu: String(b.chapeu || ''), lanterna: String(b.lanterna || ''), extra: String(b.extra || '') } : null;
-  const limparLista = l => (Array.isArray(l) ? l : []).slice(0, 4).map(p => ({ id: String(p.id), nome: String(p.nome || 'Jogador').slice(0, 14), b: limparB(p.b) }));
+  const limparLista = l => (Array.isArray(l) ? l : []).slice(0, 4).map(p => ({ id: String(p.id), nome: String(p.nome || 'Jogador').slice(0, 14), b: limparB(p.b), av: (+p.av | 0) % 12, foto: J.okFoto(p.foto) }));
   $('bCriar').onclick = async () => {
     prepararAudio(); C().nome = nome(); J.cfg.salvar(); msgMenu('Criando sala…');
-    try { await J.rede.criarSala(); emSala = true; salaCap = 0; lobby = [{ id: J.rede.id, nome: nome(), b: meuBoneco() }]; $('lobbyMsg').textContent = ''; desenharLobby(); mostrar('lobby'); msgMenu(''); }
+    try { await J.rede.criarSala(); emSala = true; salaCap = 0; lobby = [{ id: J.rede.id, nome: nome(), b: meuBoneco(), ...meuPerfil() }]; $('lobbyMsg').textContent = ''; desenharLobby(); mostrar('lobby'); msgMenu(''); }
     catch (e) { msgMenu(String(e)); J.rede.sair(); }
   };
   $('bEntrar').onclick = async () => {
@@ -9454,7 +9837,7 @@ J.toque = (() => {
     // aqui e so para entrar em sala: codigos de moedas ficam na loja
     if (cod.length !== 5) { msgMenu(cod ? 'Esse campo é só para o código da sala (5 letras). Códigos de moedas ficam na loja, em Personagem e loja.' : 'Digite o código da sala do seu amigo (5 letras).'); return; }
     prepararAudio(); C().nome = nome(); J.cfg.salvar(); msgMenu('Entrando na sala ' + cod + '…');
-    try { await J.rede.entrar(cod); emSala = true; J.rede.enviar({ t: 'oi', nome: nome(), b: meuBoneco() }); lobby = []; desenharLobby(); mostrar('lobby'); msgMenu(''); }
+    try { await J.rede.entrar(cod); emSala = true; J.rede.enviar({ t: 'oi', nome: nome(), b: meuBoneco(), ...meuPerfil() }); lobby = []; desenharLobby(); mostrar('lobby'); msgMenu(''); }
     catch (e) { msgMenu(String(e)); }
   };
   $('codigo').addEventListener('keydown', e => { if (e.key === 'Enter') $('bEntrar').click(); });
@@ -9466,14 +9849,14 @@ J.toque = (() => {
     if (J.rede.ehHost) {
       if (m.t === 'oi') {
         if (J.partida.ativo || lobby.length >= 4) { J.rede.enviarPara(de, { t: 'cheia', motivo: J.partida.ativo ? 'A partida já começou.' : 'A sala está cheia (máx. 4).' }); return; }
-        if (!lobby.find(p => p.id === de)) lobby.push({ id: de, nome: String(m.nome || 'Jogador').slice(0, 14), b: limparB(m.b) });
+        if (!lobby.find(p => p.id === de)) lobby.push({ id: de, nome: String(m.nome || 'Jogador').slice(0, 14), b: limparB(m.b), av: (+m.av | 0) % 12, foto: J.okFoto(m.foto) });
         J.rede.transmitir({ t: 'lobby', lista: lobby, cap: salaCap }); desenharLobby(); J.rede.sincronizarVoz(lobby.map(p => p.id)); return;
       }
       if (J.partida.ativo) J.partida.msg(m, de);
     } else {
       const capOk = c => { c = c | 0; return c >= 0 && c <= J.HISTORIA.length ? c : 0; };
       if (m.t === 'lobby') { lobby = limparLista(m.lista); salaCap = capOk(m.cap); desenharLobby(); J.rede.sincronizarVoz(lobby.map(p => p.id)); }
-      else if (m.t === 'comecar') { lobby = limparLista(m.lista); iniciarPartida({ modo: 'cliente', seed: m.seed | 0, meuId: J.rede.id, nome: nome(), lista: lobby, capitulo: capOk(m.cap) }); }
+      else if (m.t === 'comecar') { lobby = limparLista(m.lista); infoJog(); iniciarPartida({ modo: 'cliente', seed: m.seed | 0, meuId: J.rede.id, nome: nome(), lista: lobby, capitulo: capOk(m.cap) }); }
       else if (m.t === 'cheia') sairParaMenu(m.motivo);
       else if (m.t === 'saiu') { lobby = lobby.filter(p => p.id !== m.id); if (J.partida.ativo) J.partida.jogadorSaiu(m.id); else desenharLobby(); }
       else if (J.partida.ativo) J.partida.msg(m, de);
