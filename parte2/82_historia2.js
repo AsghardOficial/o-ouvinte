@@ -206,15 +206,20 @@
       const v = C.thomas, t = A.thomas;
       v.g.visible = true; v.re = undefined; v.giro = 0; v.naCurva(I.curva, I.L - 160); v.motorLigado(true);
       const ch = c.dirigir(v, I.L - 14, 8.5);
-      await c.cam([18, 2.2, 22], [14, 1.4, 17], 0, { fov: 44 });
-      c.acompanhar(() => [V(18, 2.2, 22), v.g.position.clone().add(V(0, 1, 0))]);
+      // do estacionamento, olhando a estrada: a caminhonete sobe e para na frente
+      const hp = P.terreno.altura(12.2, 13.8) + 1.6;
+      await c.cam([12.2, hp, 13.8], [16, hp - 2.5, 24], 0, { fov: 44 });
+      c.acompanhar(() => [V(12.2, hp, 13.8), v.g.position.clone().add(V(0, 1, 0))]);
       await ch;
       v.motorLigado(false); c.som('motor_desliga', { pos: v.g.position, vol: 0.7 });
       await c.esperar(1);
       t.mostrar(true); P.atores.desembarcar(t, v);
       const sobe = c.andar(t, [local(v, -1.6, 1.6), local(v, -1.5, 3.4), [10.2, 11.9]].concat(SUBIDA), 1.15);
-      c.acompanhar(seguirAtor(t, [2.6, 2.0, 3.2], [0, 1.2, 0]));
-      await c.esperar(6);
+      // do lado oeste do estacionamento: ele atravessa o cascalho ate a escada (a caminhonete do Ethan fica fora do caminho)
+      const ho = P.terreno.altura(6.0, 12.8) + 1.45;
+      c.acompanhar(() => [V(6.0, ho, 12.8), t.pos.clone().add(V(0, 1.5, 0))]);
+      // espera ele chegar ao pe da escada (ou 12 s) antes de cortar para a subida
+      await Promise.race([c.esperar(12), ate(() => Math.hypot(t.pos.x - 8.4, t.pos.z - 7.4) < 1.3)]);
       await c.cam([9.6, 1.4, 2.6], [7.7, 2.2, 0.5], 0, { fov: 50 });
       c.acompanhar(() => [V(9.6, 1.4, 2.6), t.pos.clone().add(V(0, 1.5, 0))]);
       await c.esperar(5);
