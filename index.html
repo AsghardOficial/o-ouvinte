@@ -1834,11 +1834,15 @@ J.audio = (() => {
     batida: ['porta_bate', 1.0, 3, 1], garrafa: ['vidro_garrafa', 1.0, 5, 0.9], vidroGrande: ['vidro_grande', 1.0, 6, 0.8], tiro: ['tiro', 1.3, 8, 0.6],
     tombo: ['tombo', 1.0, 4, 1], gemido: ['gemido', 0.8, 3, 1.2], trovao: ['trovao', 0.85], pagina: ['pagina', 0.5], martelo: ['martelo', 0.9, 3, 1],
     sussurro: ['sussurro', 0.6, 1.5, 1.4], estatica: ['estatica', 0.4, 1, 1.5], susto: ['susto', 0.75], batidas: ['batidas', 0.9, 2, 1],
-    arrasto: ['arrasto', 0.8, 2.5, 1], risada: ['risada', 0.55, 1.5, 1.2], gaveta: ['gaveta', 0.7, 1.5, 1.4], chave: ['chaves', 0.45], fita: ['fita', 0.7]
+    arrasto: ['arrasto', 0.8, 2.5, 1], risada: ['risada', 0.55, 1.5, 1.2], gaveta: ['gaveta', 0.7, 1.5, 1.4], chave: ['chaves', 0.45], fita: ['fita', 0.7],
+    portao: ['portao', 1.0, 4, 1]
   };
+  let pe = null; // onde o ouvinte esta (para saber o chao dos passos do proprio jogador)
   function somGravado(tipo, pos, F) {
     const g = GRAVADOS[tipo]; if (!g || !amostrasProntas) return false;
-    const nome = sorteio(g[0]); if (!nome) return false;
+    let base = g[0];
+    if ((tipo === 'passo' || tipo === 'passoMonstro') && J.audio.superficie) { const onde = pos || pe; if (onde && J.audio.superficie(onde) === 'grama' && amostra[base + '_grama1']) base += '_grama'; } // na grama molhada do quintal
+    const nome = sorteio(base); if (!nome) return false;
     let vol = g[1], lp = 0;
     if (tipo === 'passo' || tipo === 'tabua' || tipo === 'gaveta' || tipo === 'rangido') { vol *= 0.3 + F * 0.7; if (F < 0.6) lp = 900 + F * 3000; } // pisando leve: mais baixo e abafado
     else if (tipo === 'susto' || tipo === 'gemido' || tipo === 'garrafa' || tipo === 'sussurro' || tipo === 'batidas' || tipo === 'arrasto' || tipo === 'risada') vol *= Math.max(0.4, Math.min(1.2, F));
@@ -1980,6 +1984,7 @@ J.audio = (() => {
       const t = agora(); l.positionX.setTargetAtTime(p.x, t, 0.02); l.positionY.setTargetAtTime(p.y, t, 0.02); l.positionZ.setTargetAtTime(p.z, t, 0.02);
       l.forwardX.value = f.x; l.forwardY.value = f.y; l.forwardZ.value = f.z; l.upX.value = u.x; l.upY.value = u.y; l.upZ.value = u.z;
     } else { l.setPosition(p.x, p.y, p.z); l.setOrientation(f.x, f.y, f.z, u.x, u.y, u.z); }
+    pe = p;
   }
 
   // ---------- efeitos ----------
@@ -2179,7 +2184,7 @@ J.audio = (() => {
       if (amostrasProntas) climaGravado(clima);
       const proximo = () => {
         if (!clima) return;
-        const [tipo, txt] = SUSTOS[Math.floor(Math.random() * SUSTOS.length)], l = ctx.listener, a = Math.random() * Math.PI * 2, d = 8 + Math.random() * 9;
+        const lista = lugar === 'dentro' ? SUSTOS : SUSTOS.filter(x => x[0] !== 'tabua'), [tipo, txt] = lista[Math.floor(Math.random() * lista.length)], l = ctx.listener, a = Math.random() * Math.PI * 2, d = 8 + Math.random() * 9;
         const lx = l.positionX ? l.positionX.value : 0, ly = l.positionY ? l.positionY.value : 1, lz = l.positionZ ? l.positionZ.value : 0;
         const pos = { x: lx + Math.cos(a) * d, y: ly + (Math.random() < 0.4 ? 3 : 0), z: lz + Math.sin(a) * d };
         som(tipo, pos, 0.55 + Math.random() * 0.3); if (J.audio.aoSusto) J.audio.aoSusto(txt, pos);
@@ -2187,7 +2192,7 @@ J.audio = (() => {
       };
       clima.timer = setTimeout(proximo, 10000 + Math.random() * 8000);
     } else if (!on && clima) {
-      const c = clima; clima = null; clearTimeout(c.timer); const t = agora(); c.g.gain.setTargetAtTime(0.0001, t, 0.4);
+      const c = clima; clima = null; lugar = 'dentro'; clearTimeout(c.timer); const t = agora(); c.g.gain.setTargetAtTime(0.0001, t, 0.4);
       if (c.gravados) c.gravados.forEach(x => x.parar(1)); if (caca) { caca.parar(0.6); caca = null; cacaV = 0; }
       setTimeout(() => { c.fontes.forEach(s => { try { s.stop(); } catch (e) {} }); try { c.g.disconnect(); } catch (e) {} }, 1600);
     }
@@ -2198,6 +2203,26 @@ J.audio = (() => {
     const vento = tocar('vento', c.g, 0.0001, { loop: true, offset: Math.random() * 30 }), casa = tocar('casa', c.g, 0.0001, { loop: true, offset: Math.random() * 40 }), ten = tocar('tensao', c.g, 0.0001, { loop: true, offset: Math.random() * 40 });
     if (vento) vento.ganho.gain.setTargetAtTime(0.28, t, 2); if (casa) casa.ganho.gain.setTargetAtTime(0.8, t, 2); if (ten) ten.ganho.gain.setTargetAtTime(0.3, t, 3);
     c.drone.gain.setTargetAtTime(0.18, t, 2); if (vento && c.ventoProc) c.ventoProc.gain.setTargetAtTime(0.0001, t, 2); c.tensao = ten; c.gravados = [vento, casa, ten].filter(Boolean);
+    c.casaRec = casa; c.ventoRec = vento; if (lugar !== 'dentro') { const l2 = lugar; lugar = 'dentro'; mudarLugar(l2); }
+  }
+  // onde o jogador esta: 'dentro' (a casa rangendo e a chuva no telhado), 'fora' (chuva aberta, sapos, a calha) ou 'galpao' (debaixo do zinco)
+  let lugar = 'dentro';
+  function mudarLugar(novo) {
+    if (novo === lugar) return; lugar = novo;
+    const c = clima; if (!ctx || !c || !c.gravados) return;
+    const t = agora();
+    if (!c.fora && novo !== 'dentro') { c.fora = tocar('quintal', c.g, 0.0001, { loop: true, offset: Math.random() * 30 }); c.zinco = tocar('chuva_zinco', c.g, 0.0001, { loop: true, offset: Math.random() * 20 }); [c.fora, c.zinco].forEach(x => x && c.gravados.push(x)); }
+    if (c.fora) c.fora.ganho.gain.setTargetAtTime(novo === 'fora' ? 0.9 : novo === 'galpao' ? 0.3 : 0.0001, t, 1.0);
+    if (c.zinco) c.zinco.ganho.gain.setTargetAtTime(novo === 'galpao' ? 0.75 : 0.0001, t, 0.7);
+    if (c.casaRec) c.casaRec.ganho.gain.setTargetAtTime(novo === 'dentro' ? 0.8 : 0.0001, t, 1.5);
+    if (c.ventoRec) c.ventoRec.ganho.gain.setTargetAtTime(novo === 'fora' ? 0.4 : 0.28, t, 2);
+    if (chuvaRec) chuvaRec.ganho.gain.setTargetAtTime(novo === 'dentro' ? 0.2 : 0.06, t, 1.2);
+  }
+  // som em loop parado num lugar (o balanco rangendo): { vol(v), parar() } ou null se o som ainda nao chegou
+  function laco(nome, pos, vol, ref, queda, offset) {
+    if (!ctx || !amostrasProntas || !amostra[nome]) return null;
+    const r = tocar(nome, saidaEm(pos, ref || 2, queda || 1.2), vol || 0.0001, { loop: true, offset: offset || 0 }); if (!r) return null;
+    return { vol(v) { r.ganho.gain.setTargetAtTime(Math.max(0.0001, v), agora(), 0.15); }, parar() { r.parar(0.5); } };
   }
   function batimento(perigo, dt) {
     if (!ctx || perigo < 0.05) { proxBatida = 0; return; }
@@ -2237,7 +2262,7 @@ J.audio = (() => {
 
   return {
     iniciar, ativarMic, desativarMic, listarMics, lerMic, medir, ouvinte, som, caixaMusica, relogio, emissorMonstro, batimento, grito, vozRemota, vozFesta, medidorStream, musica, climaJogo, aoSusto: null,
-    prepararAmostras, trilha, perseguicao, get gravados() { return amostrasProntas; }, get tempoTrilha() { return trilhaAtual ? agora() - trilhaAtual.t0 : 0; },
+    prepararAmostras, trilha, perseguicao, lugar: mudarLugar, laco, superficie: null, get emPartida() { return !!clima; }, get gravados() { return amostrasProntas; }, get tempoTrilha() { return trilhaAtual ? agora() - trilhaAtual.t0 : 0; },
     passo(f, pos) { som('passo', pos, f); }, clique() { som('clique'); },
     get micAtivo() { return !!analisador; }, get stream() { return micStream; }, get nivel() { return nivel; }, get db() { return dbAgora; },
     set volume(v) { if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.03); }, set volumeVoz(v) { if (voz) voz.gain.setTargetAtTime(v, ctx.currentTime, 0.03); }, set volumeNarrador(v) { if (narr) narr.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
@@ -6846,7 +6871,7 @@ J.criarQuintal = function (cena, seed) {
   colisor(HX + 2.6, Z1 - 0.62, HX + 2.8, Z1 - 0.08, 0, 1.4); // caixa de correio
   const saida = { id: 'saida', camada: 0, x: HX, y: 0, z: Z1, horiz: true, aberta: false, ang: 0, alvo: 0, vel: 1.2, pivo, col: colisor(HX - 1.6, Z1 - 0.15, HX + 1.6, Z1 + 0.15, 0, 3), trancada: true, cadeados: [] };
   colisores.pop(); // o portao usa a colisao propria (some quando abre)
-  saida.destrancar = () => { saida.trancada = false; saida.aberta = true; saida.alvo = -1.6; corrente.visible = false; };
+  saida.destrancar = () => { saida.trancada = false; saida.aberta = true; saida.alvo = -1.6; corrente.visible = false; if (J.audio && J.audio.som) J.audio.som('portao', { x: HX, y: 1, z: Z1 }); };
   saida.mostrarCadeados = () => {};
   portas.push(saida);
   interativos.push({ id: 'portao', pos: new THREE.Vector3(HX + 1.4, 1.1, Z1 - 0.3), rotulo: 'corrente do portão' });
@@ -6896,7 +6921,12 @@ J.criarQuintal = function (cena, seed) {
     [-0.26, 0.26].forEach(x => { for (let k = 0; k < 24; k++) { e.set(0, k % 2 ? Math.PI / 2 : 0, 0); qq.setFromEuler(e); m4.compose(V3(x, -0.04 - k * 0.077, 0), qq, V3(1, 1, 1)); elos.setMatrixAt(i++, m4); } });
     elos.castShadow = true; balanco.add(elos); }
   const assento = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.045, 0.24), M({ map: E.tex.galpao(), roughness: 0.85 })); assento.position.y = -1.9; assento.castShadow = true; balanco.add(assento);
-  dinamicos.push({ atualizar(t) { balanco.rotation.x = Math.sin(t * 1.3) * (0.15 + Math.max(0, Math.sin(t * 0.17)) * 0.4); } });
+  let somBalanco = null; // o gancho rangendo (so durante a partida)
+  dinamicos.push({ atualizar(t) {
+    const amp = 0.15 + Math.max(0, Math.sin(t * 0.17)) * 0.4; balanco.rotation.x = Math.sin(t * 1.3) * amp;
+    if (!somBalanco && J.audio.emPartida && J.audio.laco) somBalanco = J.audio.laco('balanco', V3(BX, 2.4, BZ), 0.0001, 2.5, 1.3, t % (2 * Math.PI / 1.3));
+    if (somBalanco) somBalanco.vol(amp / 0.55 * 0.9);
+  } });
   E.varal(grupo, q(14), q(18), q(-5), dinamicos).forEach(([a, b, c, d]) => colisor(a, b, c, d, 0, 2.2));
 
   // ---------- caminho de terra batida com pedras ate o portao ----------
@@ -7053,6 +7083,9 @@ J.criarQuintal = function (cena, seed) {
     abrirPorta(id, aberta, rapido) { const p = portas.find(q2 => q2.id === id); if (!p || p.trancada) return null; p.aberta = aberta; p.alvo = aberta ? -1.7 : 0; p.vel = rapido ? 10 : 3.2; return p; },
     luzes(modo) { lampadas.forEach(l => l.modo = modo); },
     saiu: p => p.z > Z1 + 0.6 && Math.abs(p.x - HX) < 1.6,
+    // som: passos na grama (menos no galpao e na varanda) e o ambiente de fora / debaixo do zinco
+    superficie: p => (Math.abs(p.x - GX) < 3 && Math.abs(p.z - GZ) < 2.5) || (p.x > HX - 4.05 && p.x < HX + 4.05 && p.z > CD - 0.1 && p.z < CD + 2.95) ? null : 'grama',
+    lugarSom: p => (Math.abs(p.x - GX) < 3 && Math.abs(p.z - GZ) < 2.5) ? 'galpao' : 'fora',
     relampago,
     atualizar(t, dt, cam) {
       E.vento.value = t;
@@ -7065,7 +7098,7 @@ J.criarQuintal = function (cena, seed) {
     },
     spawns: [[HX - 1, CD + 1.6], [HX + 1, CD + 1.6], [HX - 1, CD + 3], [HX + 1, CD + 3]].map(([x, z]) => new THREE.Vector3(x, 0, z)),
     spawnMonstro: new THREE.Vector3(q(20), 0, q(-9)),
-    destruir() { cena.remove(grupo, hemi, lua, lua.target, chuva); if (cena.fog) cena.fog.density = densAntes; }
+    destruir() { cena.remove(grupo, hemi, lua, lua.target, chuva); if (cena.fog) cena.fog.density = densAntes; if (somBalanco) { somBalanco.parar(); somBalanco = null; } }
   };
 };
 
@@ -9031,6 +9064,7 @@ J.partida = (() => {
     }
     if (P.garrafas !== S.ultGarrafas) { S.ultGarrafas = P.garrafas; atualizarInventario(); }
     J.audio.ouvinte(cam);
+    J.audio.superficie = casa.superficie || null; if (J.audio.lugar) J.audio.lugar(casa.lugarSom ? casa.lugarSom(P.pos) : 'dentro');
   }
 
   // HUD: guarda o ultimo valor de cada campo e so mexe na pagina quando muda

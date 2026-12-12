@@ -698,11 +698,14 @@ def passo(r, pesado=False, rangir=False):
         i = n_(d)
         tt = t[:n - i]
         f = (60 if pesado else 105) * esc * (1 + 0.8 * np.exp(-tt / 0.012))
-        baque = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / (0.07 if pesado else 0.045))
+        tom = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / (0.07 if pesado else 0.045))
+        abafado = filtro(r.standard_normal(n - i), 'lowpass', 160 if pesado else 260) * np.exp(-tt / (0.05 if pesado else 0.03))
+        baque = tom * 0.45 + abafado * 2.2
+        sola = filtro(r.standard_normal(n - i), 'bandpass', [1500, 6000]) * np.exp(-tt / 0.003) * (0.05 if pesado else 0.15)
         imp = np.zeros(n - i)
         imp[0] = 1
         tabua = modos(imp, [(180 * esc, 8, 1), (410 * esc, 10, 0.7), (730 * esc, 12, 0.5), (1260 * esc, 14, 0.3), (2100 * esc, 16, 0.18)])
-        x[i:] += a * (baque * (1.3 if pesado else 0.8) + tabua * 1.6)
+        x[i:] += a * (baque * (1.3 if pesado else 0.8) + tabua * 1.6 + sola)
     raspa = filtro(r.standard_normal(n), 'bandpass', [900, 4000]) * np.exp(-np.maximum(0, t - 0.05) / 0.03) * (t > 0.04) * 0.08
     x += raspa
     if pesado:  # garras batendo na madeira
@@ -719,6 +722,219 @@ for _i in range(6):
     som(f'passo{_i + 1}')(lambda r, i=_i: passo(r, rangir=i >= 4))
 for _i in range(3):
     som(f'passo_monstro{_i + 1}')(lambda r, i=_i: passo(r, pesado=True, rangir=i == 2))
+
+
+# ------------------------------------------------------------------ QUINTAL (capitulo 4): grama molhada, chuva ao ar livre, zinco, portao, balanco
+def filtro_laco(x, tipo, f):
+    """Filtra um loop sem abrir degrau na emenda (aquece o filtro com o fim do proprio loop)."""
+    P = min(x.shape[-1], n_(1.0))
+    return filtro(np.concatenate([x[..., -P:], x], -1), tipo, f)[..., P:]
+
+
+def eco_laco(x, seg, molhado, r, escuro=0.5):
+    N = x.shape[-1]
+    h = ir(seg, r, 2, escuro)
+    w = np.stack([circular(signal.fftconvolve(x[c], h[c]), N) for c in range(2)])
+    return x * (1 - molhado * 0.4) + w * molhado
+
+
+def graos(n, r, taxa, banda, dur_grao=0.003, env_=None):
+    """Chiado granular: estalinhos curtos (capim quebrando, folhas, gotas miudas)."""
+    imp = np.zeros(n)
+    q = max(1, int(taxa * n / SR))
+    idx = r.integers(0, n, q)
+    imp[idx] = r.standard_normal(q)
+    if env_ is not None:
+        imp *= env_
+    ng = max(8, n_(dur_grao))
+    ker = r.standard_normal(ng) * np.exp(-tempo(ng) / (dur_grao / 3))
+    return filtro(signal.fftconvolve(imp, ker)[:n], 'bandpass', banda)
+
+
+def bolha(f, dur, r, sobe=8.0):
+    """Gota caindo na agua (Minnaert): seno que sobe um pouco e morre rapido."""
+    n = n_(dur)
+    t = tempo(n)
+    return np.sin(2 * np.pi * f * t * (1 + sobe * t)) * np.exp(-t / (dur / 4)) * np.minimum(1, t / 0.0004)
+
+
+def passo_grama(r, pesado=False):
+    n = n_(0.85 if pesado else 0.6)
+    t = tempo(n)
+    x = np.zeros(n)
+    esc = r.uniform(0.9, 1.1)
+    for d, a in ((0.0, 1.0), (r.uniform(0.06, 0.1), r.uniform(0.4, 0.65))):  # calcanhar e ponta
+        i = n_(d)
+        m = n - i
+        tt = t[:m]
+        baque = filtro(r.standard_normal(m), 'lowpass', (110 if pesado else 190) * esc) * np.exp(-tt / (0.06 if pesado else 0.035))
+        e = np.exp(-tt / (0.09 if pesado else 0.06)) * np.minimum(1, tt / 0.004)
+        capim = graos(m, r, 4000 if pesado else 2500, [1200, 6500], 0.0015, e)  # capim amassando (estalinhos)
+        agua = filtro(r.standard_normal(m), 'bandpass', [350, 1600]) * e * (0.5 + 0.5 * np.abs(curva(m, r, 40, periodica=False)))  # agua espremida
+        x[i:] += a * (baque * (16.0 if pesado else 9.0) + capim * 0.8 + agua * 0.9)
+    for _ in range(r.integers(3, 8 if pesado else 6)):  # gotinhas que espirram
+        colar(x, bolha(r.uniform(1800, 4200), r.uniform(0.02, 0.05), r) * r.uniform(0.05, 0.16), r.uniform(0.005, 0.18))
+    lev, i = n_(0.25 if pesado else 0.18), n_(0.3 if pesado else 0.22)  # o pe saindo do barro
+    if i + lev <= n:
+        tl = tempo(lev)
+        jan = np.sin(np.pi * tl / (lev / SR)) ** 2
+        x[i:i + lev] += filtro(r.standard_normal(lev), 'bandpass', [300, 1200]) * jan * (0.35 if pesado else 0.18)
+        x[i:i + lev] += graos(lev, r, 1500, [1500, 6000], 0.0015, jan) * 0.3
+    if pesado:  # garras rasgando o capim
+        for k in range(3):
+            j, L = n_(0.01 + k * r.uniform(0.02, 0.05)), n_(0.07)
+            if j + L <= n:
+                x[j:j + L] += graos(L, r, 14000, [2000, 6500], 0.0015, np.exp(-tempo(L) / 0.025)) * 0.6
+    return normal(reverb(fade(x, 0.0005, 0.04), 0.35, 0.06, r))  # ao ar livre: quase sem eco
+
+
+for _i in range(6):
+    som(f'passo_grama{_i + 1}')(lambda r, i=_i: passo_grama(r))
+for _i in range(3):
+    som(f'passo_monstro_grama{_i + 1}')(lambda r, i=_i: passo_grama(r, pesado=True))
+
+
+def coaxar(dur, taxa, f0, r):
+    """Sapo: trinado de pulsos graves."""
+    n = n_(dur)
+    t = tempo(n)
+    fase = np.cumsum(np.full(n, taxa) * (1 + 0.05 * np.sin(2 * np.pi * 0.7 * t)) / SR)
+    pul = np.sin(np.pi * (fase % 1)) ** 6
+    tom = sum(np.sin(2 * np.pi * f0 * k * t * (1 - 0.02 * t / dur) + r.uniform(0, 6)) / k ** 1.3 for k in range(1, 6))
+    e = np.minimum(1, t / 0.15) * np.minimum(1, (dur - t) / 0.3)
+    return tom * pul * e
+
+
+@som('quintal', cat='clima', loop=True, kbps=112, estereo=True)
+def s_quintal(r):
+    """Chuva ao ar livre: chiado aberto, gotas no capim e nas folhas, pingos grossos das arvores, a calha
+    escorrendo, o vento nas copas e sapos longe."""
+    S = 40
+    N = n_(S)
+    F = np.fft.rfft
+    forca = 1 + 0.2 * curva(N, r, 0.06)
+    out = espectral(N, r, lambda f: 1 / np.sqrt(f) / (1 + (480 / f) ** 3) / (1 + (f / 12000) ** 2), 2) * forca * 0.3
+    for c in range(2):  # gotas miudas no capim e nas folhas
+        imp = np.zeros(N)
+        q = S * 900
+        idx = r.integers(0, N, q)
+        imp[idx] = r.standard_normal(q) * forca[idx]
+        ker = r.standard_normal(n_(0.003)) * np.exp(-tempo(n_(0.003)) / 0.0008)
+        y = np.fft.irfft(F(imp) * F(np.pad(ker, (0, N - len(ker)))), N)
+        out[c] += filtro_laco(y, 'bandpass', [2200, 9000]) * 0.5
+    # vento nas copas (folhas chiando em rajadas)
+    raj = np.maximum(0.05, 0.35 + 0.65 * curva(N, r, 0.05))
+    out += espectral(N, r, lambda f: (f > 700) / (1 + (f / 6000) ** 2) / np.sqrt(f), 2) * raj * 0.16
+    # a calha da casa escorrendo (esquerda): agua corrida e bolhinhas
+    gl = np.zeros(N + n_(0.3))
+    t0 = 0.0
+    while t0 < S:
+        colar(gl, bolha(r.uniform(280, 900), r.uniform(0.02, 0.06), r, sobe=r.uniform(4, 14)) * r.uniform(0.2, 1), t0)
+        t0 += r.exponential(0.03)
+    gl = filtro_laco(circular(gl, N), 'lowpass', 2500) * 0.06
+    gl += espectral(N, r, lambda f: np.exp(-(np.log2(np.maximum(f, 1) / 900) / 0.9) ** 2)) * (0.6 + 0.3 * curva(N, r, 3)) * 0.02
+    out += panear(gl, -0.6)
+    # pingos grossos caindo das arvores (nas folhas e nas pocas)
+    buf = np.zeros((2, N + n_(1)))
+    for _ in range(int(S * 3.5)):
+        t0, p = r.uniform(0, S), r.uniform(-0.9, 0.9)
+        if r.random() < 0.5:
+            x = bolha(r.uniform(500, 1400), r.uniform(0.04, 0.09), r, sobe=r.uniform(2, 6)) * r.uniform(0.04, 0.12)
+        else:
+            L = n_(0.03)
+            x = filtro(r.standard_normal(L), 'bandpass', [700, 2600]) * np.exp(-tempo(L) / 0.006) * r.uniform(0.15, 0.35)
+        colar(buf, panear(x, p), t0)
+    out += circular(buf, N)
+    # sapos longe (cururu grave e uma perereca aguda)
+    sap = np.zeros((2, N + n_(4)))
+    for p, f0, taxa, per in ((-0.7, r.uniform(380, 460), 13, 8.5), (0.65, r.uniform(520, 600), 17, 11.0)):
+        t0 = r.uniform(0, 3)
+        while t0 < S:
+            colar(sap, panear(coaxar(r.uniform(1.4, 2.6), taxa * r.uniform(0.95, 1.05), f0, r), p), t0)
+            t0 += per * r.uniform(0.7, 1.3)
+    t0 = 1.0
+    while t0 < S:
+        for k in range(r.integers(2, 5)):
+            L = n_(0.05)
+            tl = tempo(L)
+            cr = np.sin(2 * np.pi * r.uniform(2300, 2700) * tl) * np.sin(np.pi * (tl * 90 % 1)) ** 4 * np.sin(np.pi * tl / (L / SR))
+            colar(sap, panear(cr * 0.5, 0.2), t0 + k * 0.14)
+        t0 += r.uniform(4, 9)
+    sap = reverb(filtro(sap, 'lowpass', 3000), 1.6, 0.55, r, 0.7)
+    out += circular(sap, N) * 0.05
+    out = eco_laco(out, 0.5, 0.12, r)  # a casa e o muro devolvem um pouco
+    return rms_alvo(filtro_laco(out, 'highpass', 70), -21)
+
+
+@som('chuva_zinco', cat='clima', loop=True, kbps=112, estereo=True)
+def s_chuva_zinco(r):
+    """Debaixo do telhado de zinco do galpao: chuva tamborilando na chapa e uma goteira no chao."""
+    S = 24
+    N = n_(S)
+    F = np.fft.rfft
+    forca = 1 + 0.18 * curva(N, r, 0.1)
+    out = espectral(N, r, lambda f: 1 / np.sqrt(f) / (1 + (900 / f) ** 2) / (1 + (f / 10000) ** 3), 2) * forca * 0.3
+    for c in range(2):
+        for k in range(9):
+            f = 1500 * 1.16 ** k * r.uniform(0.95, 1.05)
+            nk = n_(0.09)
+            t = tempo(nk)
+            ker = sum(np.sin(2 * np.pi * f * m * t + r.uniform(0, 6)) * np.exp(-t / (0.035 / (1 + i * 0.8))) / (1 + i) for i, m in enumerate((1, 1.58, 2.31, 3.07)))
+            ker = ker + filtro(r.standard_normal(nk), 'bandpass', [250, 800]) * np.exp(-t / 0.02) * 2.5  # a chapa batendo
+            ker *= np.minimum(1, t / 0.0005)
+            imp = np.zeros(N)
+            q = int(S * 70)
+            idx = r.integers(0, N, q)
+            np.add.at(imp, idx, r.pareto(2.2, q) * 0.12 * forca[idx])
+            out[c] += np.fft.irfft(F(imp) * F(np.pad(ker, (0, N - nk))), N)
+    out += espectral(N, r, lambda f: np.exp(-(np.log2(np.maximum(f, 1) / 220) / 0.7) ** 2), 2) * 0.12 * forca  # ronco grave da chapa
+    buf = np.zeros((2, N + n_(1)))
+    t0 = 0.4
+    while t0 < S:  # goteira na poca do chao
+        colar(buf, panear(bolha(r.uniform(900, 1300), 0.08, r, 3) * 0.35, 0.35), t0)
+        t0 += r.uniform(1.1, 1.6)
+    out += circular(buf, N)
+    out = eco_laco(out, 0.45, 0.25, r, 0.3)  # sala pequena de madeira
+    return rms_alvo(filtro_laco(out, 'highpass', 70), -19)
+
+
+@som('portao')
+def s_portao(r):
+    """Portao de ferro: a corrente correndo, o cadeado caindo, a dobradica enferrujada e o portao batendo."""
+    n = n_(3.6)
+    x = np.zeros(n)
+    for ini in (0.0, 0.16, 0.34):  # corrente sacudindo e escorregando
+        for _ in range(r.integers(4, 8)):
+            colar(x, metal(r.uniform(1300, 3800), 0.4, r, (1, 2.76, 5.4, 8.9), r.uniform(0.06, 0.2)) * r.uniform(0.25, 0.7), ini + r.uniform(0, 0.12))
+    L = n_(0.5)
+    x[:L] += filtro(r.standard_normal(L), 'bandpass', [1500, 5000]) * np.exp(-tempo(L) / 0.15) * 0.08
+    cai = metal(720, 0.6, r, (1, 2.4, 4.1, 6.3), 0.25) * 0.8  # o cadeado batendo no chao
+    cai[:n_(0.05)] += filtro(r.standard_normal(n_(0.05)), 'lowpass', 400) * np.exp(-tempo(n_(0.05)) / 0.01) * 1.5
+    colar(x, cai, 0.62)
+    gui = rangido(1.5, 280, 620, [(880, 30, 1), (1760, 35, 0.5), (2640, 35, 0.3)], r, irreg=0.18, ruido=0.03)  # dobradica guinchando
+    range_ = rangido(1.5, 60, 120, [(520, 20, 1), (1240, 25, 0.7), (1980, 28, 0.45)], r, irreg=0.4, ruido=0.05)  # ferrugem rangendo
+    vibra = rangido(1.5, 30, 50, [(180, 8, 1), (360, 10, 0.6)], r) * 0.3
+    colar(x, (gui * 0.6 + range_ * 0.45 + vibra), 0.95)
+    bate = metal(260, 1.2, r, (1, 2.32, 4.25, 6.63, 9.1), 0.6) * 0.9  # bate no batente
+    for _ in range(4):
+        colar(bate, metal(r.uniform(1500, 3500), 0.3, r, (1, 2.76, 5.4), 0.08) * 0.3, r.uniform(0.02, 0.2))
+    colar(x, bate, 2.45)
+    return normal(reverb(fade(x, 0.0005, 0.05), 0.6, 0.12, r))
+
+
+@som('balanco', cat='efeito', loop=True)
+def s_balanco(r):
+    """Uma ida e volta do balanco (4,833 s, o periodo do balanco no jogo): o gancho rangendo nas duas pontas."""
+    T = 2 * math.pi / 1.3
+    N = n_(T)
+    buf = np.zeros(N + n_(1.5))
+    for t0, f0, f1, k in ((0.15, 420, 650, 1.0), (T / 2 + 0.15, 600, 380, 0.88)):
+        g = rangido(r.uniform(0.75, 0.95), f0, f1, [(1100 * k, 40, 1), (2200 * k, 40, 0.5), (3300 * k, 40, 0.25)], r, irreg=0.15, ruido=0.03)
+        c = rangido(0.6, 20, 30, [(380, 8, 1), (820, 10, 0.4)], r) * 0.25  # a corrente rocando
+        colar(buf, g * 0.8 + np.pad(c, (0, max(0, len(g) - len(c))))[:len(g)], t0)
+        colar(buf, metal(r.uniform(2400, 3200), 0.3, r, (1, 2.76, 5.4), 0.06) * 0.15, t0 + 0.4)
+    y = circular(reverb(buf, 0.5, 0.1, r), N)
+    return rms_alvo(filtro_laco(y, 'highpass', 120), -22)
 
 
 # ------------------------------------------------------------------ O OUVINTE

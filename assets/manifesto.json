@@ -1249,6 +1249,16 @@
    "cat": "efeito",
    "dur": 3.7
   },
+  "balanco": {
+   "arquivo": "balanco.mp3",
+   "bytes": 64933,
+   "cat": "efeito",
+   "loop": [
+    0.25,
+    5.08322
+   ],
+   "dur": 5.333
+  },
   "batidas": {
    "arquivo": "batidas.mp3",
    "bytes": 32018,
@@ -1314,6 +1324,16 @@
     36.25
    ],
    "dur": 36.5
+  },
+  "chuva_zinco": {
+   "arquivo": "chuva_zinco.mp3",
+   "bytes": 343815,
+   "cat": "clima",
+   "loop": [
+    0.25,
+    24.25
+   ],
+   "dur": 24.5
   },
   "epilogo": {
    "arquivo": "epilogo.mp3",
@@ -1427,6 +1447,42 @@
    "cat": "efeito",
    "dur": 1.25
   },
+  "passo_grama1": {
+   "arquivo": "passo_grama1.mp3",
+   "bytes": 12270,
+   "cat": "efeito",
+   "dur": 0.95
+  },
+  "passo_grama2": {
+   "arquivo": "passo_grama2.mp3",
+   "bytes": 12270,
+   "cat": "efeito",
+   "dur": 0.95
+  },
+  "passo_grama3": {
+   "arquivo": "passo_grama3.mp3",
+   "bytes": 12270,
+   "cat": "efeito",
+   "dur": 0.95
+  },
+  "passo_grama4": {
+   "arquivo": "passo_grama4.mp3",
+   "bytes": 12270,
+   "cat": "efeito",
+   "dur": 0.95
+  },
+  "passo_grama5": {
+   "arquivo": "passo_grama5.mp3",
+   "bytes": 12270,
+   "cat": "efeito",
+   "dur": 0.95
+  },
+  "passo_grama6": {
+   "arquivo": "passo_grama6.mp3",
+   "bytes": 12270,
+   "cat": "efeito",
+   "dur": 0.95
+  },
   "passo_monstro1": {
    "arquivo": "passo_monstro1.mp3",
    "bytes": 11643,
@@ -1444,6 +1500,24 @@
    "bytes": 15718,
    "cat": "efeito",
    "dur": 1.25
+  },
+  "passo_monstro_grama1": {
+   "arquivo": "passo_monstro_grama1.mp3",
+   "bytes": 15091,
+   "cat": "efeito",
+   "dur": 1.2
+  },
+  "passo_monstro_grama2": {
+   "arquivo": "passo_monstro_grama2.mp3",
+   "bytes": 15091,
+   "cat": "efeito",
+   "dur": 1.2
+  },
+  "passo_monstro_grama3": {
+   "arquivo": "passo_monstro_grama3.mp3",
+   "bytes": 15091,
+   "cat": "efeito",
+   "dur": 1.2
   },
   "perseguicao": {
    "arquivo": "perseguicao.mp3",
@@ -1467,11 +1541,27 @@
    "cat": "efeito",
    "dur": 3.6
   },
+  "portao": {
+   "arquivo": "portao.mp3",
+   "bytes": 51140,
+   "cat": "efeito",
+   "dur": 4.2
+  },
   "prologo": {
    "arquivo": "prologo.mp3",
    "bytes": 1153193,
    "cat": "musica",
    "dur": 72.0
+  },
+  "quintal": {
+   "arquivo": "quintal.mp3",
+   "bytes": 567998,
+   "cat": "clima",
+   "loop": [
+    0.25,
+    40.25
+   ],
+   "dur": 40.5
   },
   "respiracao": {
    "arquivo": "respiracao.mp3",
