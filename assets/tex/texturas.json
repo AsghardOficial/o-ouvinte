@@ -1,4 +1,13 @@
 {
+ "asfalto": {
+  "media": [
+   0.02404,
+   0.02398,
+   0.02582
+  ],
+  "rug": 0.809,
+  "aspecto": 1.0
+ },
  "azulejo": {
   "media": [
    0.62173,
@@ -29,6 +38,15 @@
   "rug": 0.446,
   "tingir": true,
   "aspecto": 1.0
+ },
+ "casca": {
+  "media": [
+   0.04149,
+   0.03179,
+   0.02155
+  ],
+  "rug": 0.9163,
+  "aspecto": 2.0
  },
  "concreto": {
   "media": [
@@ -67,6 +85,16 @@
   ],
   "rug": 0.6832,
   "repete": "16 tabuas",
+  "aspecto": 1.0
+ },
+ "galpao": {
+  "media": [
+   0.1122,
+   0.09567,
+   0.07605
+  ],
+  "rug": 0.8063,
+  "repete": "8 tabuas verticais",
   "aspecto": 1.0
  },
  "gesso": {
@@ -277,6 +305,15 @@
   "tingir": true,
   "aspecto": 1.0
  },
+ "pedra": {
+  "media": [
+   0.0847,
+   0.07526,
+   0.05873
+  ],
+  "rug": 0.8216,
+  "aspecto": 1.0
+ },
  "pele_humana": {
   "media": [
    0.71666,
@@ -337,6 +374,16 @@
   "tingir": true,
   "aspecto": 1.0
  },
+ "telha": {
+  "media": [
+   0.1503,
+   0.03659,
+   0.01271
+  ],
+  "rug": 0.7518,
+  "repete": "3 pares x 5 fiadas",
+  "aspecto": 1.0
+ },
  "terra": {
   "media": [
    0.03988,
@@ -384,6 +431,16 @@
   ],
   "rug": 0.1959,
   "repete": "4x4",
+  "aspecto": 1.0
+ },
+ "zinco": {
+  "media": [
+   0.17097,
+   0.16752,
+   0.16838
+  ],
+  "rug": 0.5325,
+  "tingir": true,
   "aspecto": 1.0
  }
 }

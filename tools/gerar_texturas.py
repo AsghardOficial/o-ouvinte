@@ -1187,6 +1187,198 @@ def m_malha():
     rug = np.clip(0.92 - alca * 0.03, 0, 1)
     return salvar('malha', cor, normal(alt, 2.0), rug, {'tingir': True})
 
+
+# ------------------------------------------------------------------ exterior (quintal): telhado, casca, pedra, zinco, galpao, asfalto
+def m_telha():
+    """Telhado de telha colonial (capa e canal) de barro: 3 pares de colunas x 5 fiadas, limo nos canais e liquen nas capas."""
+    w = h = N
+    r = rng(1801)
+    ncol, nfil = 6, 5
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    cw = w / ncol
+    jit = espectral((h, w), 3.2, 1802) * 0.03 * cw
+    xx = (xs + jit) % w
+    col = (xx // cw).astype(int) % ncol
+    fx = (xx % cw) / cw
+    fil = (ys // (h / nfil)).astype(int) % nfil
+    fy = 1.0 - (ys % (h / nfil)) / (h / nfil)  # 0 = borda de baixo da telha, 1 = topo (coberto pela de cima)
+    capa = (col % 2 == 1)
+    dx = np.abs(fx - 0.5) * 2
+    alt_capa = 0.55 + 0.45 * np.sqrt(np.clip(1 - dx ** 2, 0, 1))
+    alt_canal = 0.12 + 0.3 * dx ** 2
+    alt = np.where(capa, alt_capa, alt_canal)
+    # cada telha sobe um pouco na borda de baixo (encosta na de baixo) e deixa sombra logo abaixo
+    alt = alt + (1 - fy) * 0.12
+    borda = ss(0.9, 1.0, fy)  # perto do topo da telha = logo abaixo da borda da telha de cima
+    idd = fil * ncol + col
+    tons = r.uniform(-1, 1, nfil * ncol)
+    tom = tons[idd]
+    c1, c2, c3 = hexrgb('#a4532e'), hexrgb('#6e321c'), hexrgb('#b8784a')
+    base = mistura(c1, c2, np.clip(0.5 + tom * 0.35, 0, 1))
+    base = mistura(base, c3, ss(0.6, 1.0, tom) * 0.35)
+    det = n01(espectral((h, w), 1.1, 1803, fmin=40))
+    base = base * (0.84 + det[..., None] * 0.28)
+    # sujeira escorrida nos canais, limo verde-escuro, liquen claro nas capas
+    escorre = n01(espectral((h, w), 1.6, 1804, ax=0.05, ay=1))
+    limo = ss(0.45, 0.85, escorre) * np.where(capa, 0.25, 0.9)
+    liq = ss(0.82, 0.9, n01(espectral((h, w), 2.4, 1805))) * np.where(capa, 1.0, 0.2) * (pontos((h, w), 900, 1806, 2, 7) > 0.2)
+    cor = mistura(base, hexrgb('#2a2a16'), limo * 0.55)
+    cor = mistura(cor, hexrgb('#a8ab90'), liq * 0.6)
+    sx = (fx - 0.5) * 2  # luz vindo da esquerda: a capa (convexa) clareia a esquerda, o canal (concavo) a direita
+    luz = np.where(capa, 1.05 - sx * 0.28 - dx ** 6 * 0.35, 0.62 + sx * 0.2 - (1 - dx) * 0.12)
+    cor = cor * luz[..., None]
+    cor = cor * (0.55 + 0.45 * ss(0.0, 0.35, alt))[..., None]  # fundo do canal mais escuro
+    cor = cor * (1 - borda * 0.45)[..., None]  # sombra da telha de cima
+    lasca = rachaduras((h, w), 40, 1807, passos=(2, 5), passo=(10, 30), larg=(1, 2), galhos=0)
+    cor = cor * (1 - lasca[..., None] * 0.3)
+    altura = alt - borda * 0.25 - lasca * 0.05 + det * 0.03
+    rug = np.clip(0.78 + limo * 0.12 - ss(0.5, 1.0, alt) * 0.1, 0, 1)
+    largo = np.where(capa, alt_capa, alt_canal) * 70 + (1 - fy) * 14  # curvatura das telhas (forma grande)
+    nor = normal(largo / K + altura * 3.0, 1.0)
+    return salvar('telha', cor, nor, rug, {'repete': '3 pares x 5 fiadas'})
+
+
+def m_casca():
+    """Casca de arvore (1:2): placas compridas com fendas fundas, liquen e musgo."""
+    w, h = N // 2, N
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    torce = espectral((h, w), 3.0, 1901, ax=0.5, ay=2.0)
+    u = xs / w * 7 + torce * 0.55
+    pl = np.floor(u)
+    p = u - pl
+    crista = ss(0.0, 0.3, p) * ss(1.0, 0.7, p)  # placas compridas separadas por fendas fundas
+    v = ys / h * 9 + espectral((h, w), 2.6, 1902) * 0.35 + (pl * 0.37) % 1
+    q = v - np.floor(v)
+    quebra = ss(0.0, 0.05, q) * ss(1.0, 0.95, q)
+    vert = n01(espectral((h, w), 2.2, 1903, ax=0.25, ay=3.0))
+    fenda = crista * (0.35 + 0.65 * quebra)
+    idd = ((pl.astype(int) % 7) * 9 + np.floor(v).astype(int) % 9)
+    tons = rng(1904).uniform(-1, 1, 63)[idd % 63]
+    base = mistura(hexrgb('#5e5144'), hexrgb('#3a2f26'), np.clip(0.5 + tons * 0.3 + (vert - 0.5) * 0.5, 0, 1))
+    det = n01(espectral((h, w), 0.9, 1905, fmin=40))
+    base = base * (0.8 + det[..., None] * 0.35)
+    liq = ss(0.7, 0.86, n01(espectral((h, w), 2.4, 1906))) * fenda
+    musgo = ss(0.72, 0.9, n01(espectral((h, w), 2.8, 1907)))
+    cor = mistura(base, hexrgb('#8e9478'), liq * 0.55)
+    cor = mistura(cor, hexrgb('#2e3a1a'), musgo * 0.5)
+    cor = cor * (0.25 + 0.75 * fenda)[..., None]
+    alt = fenda * 0.9 + det * 0.08 + vert * 0.15
+    rug = np.clip(0.9 - liq * 0.05 + (1 - fenda) * 0.05, 0, 1)
+    return salvar('casca', cor, normal(alt, 4.5), rug, {}, aspecto=2.0)
+
+
+def m_pedra():
+    """Alicerce de pedra (pedras irregulares com argamassa), umido."""
+    w = h = N
+    d1, d2, idd = worley((h, w), 7, 2001, cells_y=5)
+    arg = ss(0.03, 0.11, d2 - d1)
+    tons = rng(2002).uniform(0, 1, 7 * 5)[idd % 35]
+    c = mistura(hexrgb('#6e6a60'), hexrgb('#3e3a34'), tons)
+    c = mistura(c, hexrgb('#6a5644'), ss(0.7, 1.0, rng(2003).uniform(0, 1, 35)[idd % 35]) * 0.6)
+    det = n01(espectral((h, w), 1.0, 2004, fmin=30))
+    bossa = np.sqrt(np.clip(1 - d1 * 1.6, 0, 1))
+    cor = c * (0.75 + det[..., None] * 0.3 + bossa[..., None] * 0.15)
+    argamassa = np.ones((h, w, 3), np.float32) * hexrgb('#5a564e') * (0.8 + det[..., None] * 0.25)
+    cor = mistura(argamassa * 0.75, cor, arg)
+    musgo = ss(0.68, 0.88, n01(espectral((h, w), 2.4, 2005))) * (1 - arg * 0.6)
+    cor = mistura(cor, hexrgb('#2c3818'), musgo * 0.6)
+    alt = arg * (0.5 + bossa * 0.5) + det * 0.06
+    rug = np.clip(0.85 - bossa * 0.1 + (1 - arg) * 0.1, 0, 1)
+    return salvar('pedra', cor, normal(alt, 4.0), rug, {})
+
+
+def m_zinco():
+    """Telha de zinco (aco galvanizado) velha: cristais do galvanizado, ferrugem escorrida dos pregos."""
+    w = h = N
+    r = rng(2101)
+    d1, d2, idd = worley((h, w), 24, 2102)
+    cristal = rng(2103).uniform(-1, 1, 24 * 24 + 10)[idd % (24 * 24)]
+    base = np.ones((h, w, 3), np.float32) * hexrgb('#8a8c8e') * (0.92 + cristal[..., None] * 0.06)
+    escuro = n01(espectral((h, w), 2.4, 2104))
+    base = base * (0.75 + escuro[..., None] * 0.3)
+    # linhas de pregos (2 por repeticao) com ferrugem escorrendo para baixo
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    ferr = np.zeros((h, w), np.float32)
+    for linha in (0.22, 0.72):
+        y0 = linha * h
+        for k in range(8):
+            x0 = (k + 0.5) / 8 * w + r.uniform(-8, 8) * K
+            dx = np.abs(xs - x0)
+            dx = np.minimum(dx, w - dx)
+            dy = (ys - y0) % h
+            larg = (6 + dy / h * 30) * K
+            ferr = np.maximum(ferr, np.exp(-(dx / larg) ** 2) * np.exp(-dy / (h * r.uniform(0.15, 0.5))) * r.uniform(0.5, 1))
+    escorre = n01(espectral((h, w), 1.8, 2105, ax=0.06, ay=1))
+    ferr = np.clip(ferr * (0.6 + escorre * 0.8) + ss(0.75, 0.95, n01(espectral((h, w), 2.6, 2106))) * 0.8, 0, 1)
+    cor = mistura(base, hexrgb('#7a3e18'), ss(0.15, 0.7, ferr))
+    cor = mistura(cor, hexrgb('#3a1c0c'), ss(0.6, 1.0, ferr) * 0.6)
+    furos = pontos((h, w), 60, 2107, 2, 4)
+    cor = cor * (1 - furos[..., None] * 0.6)
+    alt = ferr * 0.08 + cristal * 0.01 - furos * 0.2
+    rug = np.clip(0.45 + ferr * 0.45 + escuro * 0.1, 0, 1)
+    return salvar('zinco', cor, normal(alt, 2.5), rug, {'tingir': True})
+
+
+def m_galpao():
+    """Tabuas verticais (8 por repeticao) de madeira acinzentada pelo tempo, frestas, nos e pregos enferrujados."""
+    w = h = N
+    r = rng(2201)
+    n_t = 8
+    pw = w // n_t
+    tomv = np.zeros((h, w), np.float32)
+    alt = np.zeros((h, w), np.float32)
+    var = np.zeros((h, w), np.float32)
+    xx = np.arange(pw, dtype=np.float32)[None, :]
+    for i in range(n_t):
+        t, s = veio((pw, h), 2210 + i, aneis=r.uniform(3, 6), torcao=r.uniform(1.0, 2.0), nos=int(r.integers(0, 3)))
+        tomv[:, i * pw:(i + 1) * pw] = (t * 0.7 + s * 0.3).T
+        borda = np.minimum(xx, pw - 1 - xx)
+        alt[:, i * pw:(i + 1) * pw] = ss(0, 7 * K, borda) * 0.9 + 0.1 - s.T * 0.08
+        var[:, i * pw:(i + 1) * pw] = r.uniform(-0.12, 0.12)
+    fresta = ss(0.3, 0.05, alt)
+    cinza = mistura(hexrgb('#7a756c'), hexrgb('#4a453e'), np.clip(tomv * 0.8 + var + 0.1, 0, 1))
+    marrom = mistura(hexrgb('#6a4e34'), hexrgb('#3a2a1c'), tomv)
+    agua = ss(0.4, 0.8, n01(espectral((h, w), 2.0, 2220, ax=0.3, ay=1)))
+    cor = mistura(cinza, marrom, agua * 0.45)
+    escorre = n01(espectral((h, w), 1.6, 2221, ax=0.05, ay=1))
+    cor = cor * (0.8 + escorre[..., None] * 0.25)
+    cor = cor * (1 - fresta[..., None] * 0.85)
+    # pregos enferrujados (2 por tabua, em 2 alturas) com escorrido
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    prego = np.zeros((h, w), np.float32)
+    for i in range(n_t):
+        for yy in (0.18, 0.68):
+            for lado in (0.3, 0.7):
+                cx, cy = (i + lado) * pw, yy * h + r.uniform(-6, 6) * K
+                d = np.sqrt((xs - cx) ** 2 + (ys - cy) ** 2)
+                prego = np.maximum(prego, ss(4 * K, 2 * K, d))
+                dy = ys - cy
+                ferr = np.exp(-((xs - cx) / (3 * K)) ** 2) * np.where(dy > 0, np.exp(-dy / (60 * K)), 0)
+                cor = mistura(cor, hexrgb('#5a2c12'), ferr * 0.5)
+    cor = mistura(cor, hexrgb('#2a1a10'), prego)
+    altura = alt - prego * 0.1 + tomv * 0.05
+    rug = np.clip(0.82 + fresta * 0.15 - agua * 0.05, 0, 1)
+    return salvar('galpao', cor, normal(altura, 3.5), rug, {'repete': '8 tabuas verticais'})
+
+
+def m_asfalto():
+    """Asfalto velho de rua do interior: brita aparente, rachaduras e remendos."""
+    w = h = N
+    base = n01(espectral((h, w), 1.6, 2301))
+    brita = pontos((h, w), 26000, 2302, 0.8, 2.6)
+    cor = np.ones((h, w, 3), np.float32) * hexrgb('#2c2c2e') * (0.8 + base[..., None] * 0.35)
+    cor = mistura(cor, hexrgb('#5a5856'), brita * 0.6)
+    remendo = ss(0.78, 0.82, n01(espectral((h, w), 3.0, 2303)))
+    cor = mistura(cor, hexrgb('#1a1a1c'), remendo * 0.7)
+    rach = rachaduras((h, w), 30, 2304, passos=(8, 20), passo=(10, 30), larg=(1.2, 3.0), galhos=0.3)
+    cor = cor * (1 - rach[..., None] * 0.7)
+    poca = ss(0.8, 0.86, n01(espectral((h, w), 2.8, 2305)))
+    cor = mistura(cor, cor * 0.5, poca)
+    alt = brita * 0.3 + base * 0.1 - rach * 0.5 + remendo * 0.05 - poca * 0.2
+    rug = np.clip(0.85 - poca * 0.8 - remendo * 0.1, 0.03, 1)
+    return salvar('asfalto', cor, normal(alt, 3.0), rug, {})
+
+
 MATERIAIS = {
     'nogueira': m_nogueira, 'carvalho': m_carvalho, 'veludo': m_veludo, 'esmalte': m_esmalte, 'metal': m_metal,
     'papelao': m_papelao, 'linho': m_linho, 'marmore': m_marmore_movel,
@@ -1196,6 +1388,7 @@ MATERIAIS = {
     'xadrez2': lambda: m_xadrez('xadrez2', '#bdb6a5', '#33402f', 1701),
     'tecido': m_tecido, 'tijolo': m_tijolo, 'grama': m_grama, 'terra': m_terra, 'fachada': m_fachada,
     'pele_monstro': m_pele_monstro,
+    'telha': m_telha, 'casca': m_casca, 'pedra': m_pedra, 'zinco': m_zinco, 'galpao': m_galpao, 'asfalto': m_asfalto,
     'pele_humana': m_pele_humana, 'lona': m_lona, 'jeans': m_jeans, 'couro': m_couro, 'cabelo': m_cabelo, 'malha': m_malha,
 }
 for _p in PAPEIS:
