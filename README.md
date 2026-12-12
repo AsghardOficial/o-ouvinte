@@ -13,6 +13,22 @@ Jogo de terror em primeira pessoa que roda no navegador. A casa dos Moura está 
     - As fitas tocam as gravações com as vozes dos personagens (Artur, Helena, Clara e Davi), com chiado de fita.
   - O último capítulo termina com o epílogo animado e os créditos.
   - Na tela de capítulos você pode reler a coleção, rever o prólogo e, depois de zerar, o final e os créditos.
+- **Modo história · Parte 2: A Torre de Kestrel Ridge.** É um capítulo extra, criado a partir de uma história original do autor do jogo, e se passa depois que a Parte 1 termina. Entra pelo cartão "Parte 2" na tela de capítulos.
+  - Outubro de 2009. Ethan Miller, 24 anos, assume a torre de vigia de incêndio da Companhia Florestal Norwood. O funcionário anterior, Michael Turner, "pediu demissão".
+  - São 5 dias e um epílogo, com cenas de cinema em 3D na chegada e no fim de cada dia.
+  - Personagens: Robert Hayes (o supervisor, pelo rádio), Daniel (morador da região), Thomas Reed (da manutenção) e Clara (a irmã, pelo celular). Michael aparece só em fotos, fitas e documentos.
+  - Tudo é em primeira pessoa e sem barras na tela.
+    - A torre tem 3 níveis: escadas, varanda, sala, cozinha, quarto, banheiro, cabine e passarela.
+    - Ao redor ficam a floresta, a estrada de terra, o estacionamento, o gerador e a caixa de correio.
+    - Há luzes que acendem e apagam, portas, a hora do dia e o clima: sol, neblina, chuva e tempestade com queda de energia.
+  - Os objetos funcionam:
+    - um computador de 2009 com e-mails, registros, arquivos protegidos e a ficha dos funcionários;
+    - o rádio com a central;
+    - o celular, com mensagens e respostas;
+    - o toca-fitas com as gravações do Michael;
+    - também o binóculo, a TV, a cafeteira, as gavetas, o caderno, a mochila e a lanterna.
+  - Todas as falas têm voz neural e legenda. Há 61 sons próprios, com som 3D.
+  - O jogo salva sozinho a cada passo. Depois de chegar a um dia, dá para escolher qualquer dia já liberado. Os controles de toque aparecem no celular.
 - **Sobreviver sozinho**: ache 5 chaves e fuja pela porta da frente.
 - **Multiplayer online** (PeerJS): sala para até 5 pessoas, com voz. Vocês podem jogar a sobrevivência ou um capítulo da história em grupo.
 - **Personagem e loja**: roupas, chapéus, acessórios, lanternas, peles e visuais do monstro.
@@ -46,6 +62,7 @@ python3 -m http.server 8000
 | `assets/personagem` | O explorador esculpido, com esqueleto, dedos articulados e olhos. Veste as roupas da loja. Duas versões: baixa e alta. |
 | `assets/voz` | Narração em duas vozes (`alex` e `dora`) e as 8 fitas cassete. Baixa só na hora de tocar. |
 | `assets/som` | 56 sons sintetizados, entre eles: chuva, vento, trovões, passos, tábuas, portas, respiração, rosnados e urros do monstro, sussurros e a trilha completa (menu, tensão, perseguição, caixinha de música, prólogo e epílogo). |
+| `assets/p2` | A Parte 2. Em `voz/`, as falas dos personagens e as 4 fitas do Michael. Em `som/`, os sons e a música da torre. `info.json` guarda a duração das falas e os tempos das legendas das fitas. |
 | `assets/manifesto.json` | Lista de tudo o que o carregador baixa. |
 
 ## Ferramentas (`tools/`)
@@ -62,6 +79,11 @@ Os assets são gerados por estes scripts Python, que usam `numpy`, `scipy`, `sci
   - A fonética do português (`g2p_ptbr.py`) foi portada das regras do [vozz](https://github.com/Pedro21062014/vozz) (Apache-2.0).
 - `gerar_sons.py`: sons e música. Para refazer só alguns, passe os nomes: `python3 tools/gerar_sons.py chuva urro1`.
 - `manifesto.py`: rode sempre que mudar algum asset.
+- Parte 2:
+  - O código fica em `parte2/*.js`, separado por sistema: mundo, torre, móveis, atores, clima, jogador, interface, PC, rádio, cinema, história e menu.
+  - `montar_parte2.py` junta esses arquivos dentro do `index.html`. Rode depois de mudar qualquer um deles.
+  - `gerar_vozes_p2.py` gera as falas e as fitas com o mesmo Kokoro: `KOKORO_DIR=/pasta python3 tools/gerar_vozes_p2.py`.
+  - `gerar_sons_p2.py` gera os sons.
 
 ## Controles
 
