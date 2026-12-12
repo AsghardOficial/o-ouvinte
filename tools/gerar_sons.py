@@ -1302,6 +1302,181 @@ def s_epilogo(r):
     return fade(normal(filtro(y, 'highpass', 30), 0.85), 0.01, 3.0)
 
 
+def drone(P, t0, dur, notas, ganho, corte=260, entra=4.0, sai=2.0):
+    """Zumbido grave de serras filtradas (tensao parada)."""
+    n = n_(dur)
+    tt = tempo(n)
+    x = filtro(sum(serra(hz(m), n, P.r, 4, 8) for m in notas), 'lowpass', corte)
+    e = np.clip(tt / entra, 0, 1) * np.clip((dur - tt) / sai, 0, 1)
+    P.por(np.stack([x * e * ganho, x * e * ganho]), t0)
+
+
+def coracao(P, t0, t1, ini, fim, vel0=0.3, vel1=0.6):
+    """Batidas de coracao (taiko abafado), acelerando de 'ini' para 'fim' segundos por batida."""
+    tb = t0
+    while tb < t1:
+        u = (tb - t0) / max(0.01, t1 - t0)
+        v = vel0 + (vel1 - vel0) * u
+        P.por(taiko(v, P.r, 52, 0.6), tb, 0, 0.8)
+        P.por(taiko(v * 0.7, P.r, 46, 0.6), tb + 0.2, 0, 0.6)
+        tb += ini + (fim - ini) * u
+
+
+def cluster(P, t0, dur, notas, ganho, trem=13):
+    n = n_(dur)
+    tt = tempo(n)
+    for m in notas:
+        x = serra(hz(m) * (1 + 0.04 * tt / dur), n, P.r, 3, 10) * (0.55 + 0.45 * np.sin(2 * np.pi * trem * tt))
+        P.por(panear(filtro(x, 'lowpass', 3800) * (tt / dur) ** 2 * ganho, P.r.uniform(-0.7, 0.7)), t0)
+
+
+def golpe(P, t, nota='A4'):
+    P.por(np.stack([boom(1.0, P.r, 38, 4.0)] * 2), t)
+    m = midi(nota)
+    P.por(cordas([m, m + 1, m + 7, m + 8], 0.2, 0.7, P.r, ataque=0.01, solta=3.0, brilho=5000), t)
+
+
+def batida_parede(P, t, forca=1.0):
+    n = n_(1.4)
+    imp = np.zeros(n)
+    imp[0] = forca
+    x = modos(imp, [(85, 4, 1), (150, 5, 0.8), (260, 6, 0.6), (420, 8, 0.35), (1100, 10, 0.1)])
+    P.por(np.stack([x, x]) * 0.9, t)
+
+
+@som('cap1', cat='musica', kbps=128, estereo=True)
+def s_cap1(r):
+    """Filme do capitulo 1 (a aposta): cenas em 0, 14, 27, 39 e 47 s; a lanterna apaga em 35.1."""
+    total = 53
+    P = Partitura(total, r)
+    bat = 60 / 80
+    C = 3 * bat
+    # 0-14: a caixinha de longe e cordas mornas, noite de rua
+    melodia(P, TEMA_A[:6], 0.4, bat, 0.32, 12, 'caixa', 0.3)
+    for ci, ac in enumerate(ACORDES_A[:6]):
+        P.por(cordas([midi(x) for x in ac], C, 0.06, r, ataque=1.4), 0.4 + ci * C)
+    # 14-27: a janela do porao: zumbido e notas soltas de piano
+    drone(P, 13.6, 14, (33, 40), 0.12)
+    for k, m in enumerate(('A2', 'E3', 'C3', 'B2', 'A2', 'G#2')):
+        P.por(piano(midi(m), 2.6, 0.32), 14.4 + k * 2.1, -0.2)
+    melodia(P, [TEMA_A[0], TEMA_A[1]], 20.0, bat * 1.3, 0.22, 12, 'caixa', 0.4, desafina=lambda tt: -40)
+    # 27-35: o porao: cordas subindo em cluster e coracao
+    cluster(P, 27.0, 8.1, (57, 58, 63, 64, 69), 0.08)
+    coracao(P, 27.4, 35.0, 1.1, 0.5, 0.25, 0.55)
+    golpe(P, 35.1)
+    # 39-47: hoje: piano sozinho, o tema devagar
+    melodia(P, TEMA_A[:3], 39.2, bat * 1.15, 0.42)
+    for k, m in enumerate(('A2', 'G#2', 'A2')):
+        P.por(piano(midi(m), 3 * bat * 1.15, 0.22), 39.2 + k * 3 * bat * 1.15, -0.3)
+    drone(P, 40.0, 7.5, (45, 52), 0.05, 400)
+    # 47: a cartela do capitulo
+    P.por(np.stack([boom(0.8, r, 40, 3.5)] * 2), 47.4)
+    P.por(caixinha(midi('E6'), 0.3, r, -60), 49.2, 0.3)
+    y = reverb(P.buf, 3.0, 0.4, r, 0.55)[:, :n_(total)]
+    return fade(normal(filtro(y, 'highpass', 30), 0.86), 0.01, 2.0)
+
+
+@som('cap2', cat='musica', kbps=128, estereo=True)
+def s_cap2(r):
+    """Filme do capitulo 2 (o radio): cenas em 0, 12.5, 24.5 e 40 s; a caixinha toca de 24.5 a 39."""
+    total = 46.5
+    P = Partitura(total, r)
+    bat = 60 / 84
+    C = 3 * bat
+    # 0-12.5: o radio: pulsos graves e um chiado ritmado
+    drone(P, 0.0, 12.6, (33, 45), 0.1, 300, 2.0)
+    n = n_(12.5)
+    tt = tempo(n)
+    ch = filtro(r.standard_normal(n), 'bandpass', [900, 3800]) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 1.7 * tt))) * 0.025 * np.clip((12.5 - tt) / 2, 0, 1)
+    P.por(np.stack([ch, ch]), 0.0)
+    for k in range(6):
+        P.por(piano(midi(('E2', 'F2')[k % 2]), 2.0, 0.28), 0.8 + k * 2.0, -0.3)
+    # 12.5-24.5: o Davi preso: cordas em re menor, baixas
+    for ci, ac in enumerate(ACORDES_B[:5]):
+        P.por(cordas([midi(x) for x in ac], C * 1.15, 0.08, r, ataque=1.5), 12.6 + ci * C * 1.15)
+    coracao(P, 13.0, 24.0, 1.3, 1.1, 0.18, 0.24)
+    # 24.5-39: a caixinha da Clara (limpa) e o grave chegando quando ele aparece
+    melodia(P, TEMA_A[:7], 24.6, bat, 0.5, 12, 'caixa', 0.15, desafina=lambda tt: -50 * max(0.0, (tt - 34) / 5) ** 1.4)
+    drone(P, 27.2, 12.5, (34, 40, 41), 0.12, 240, 5.0)
+    cluster(P, 33.0, 6.6, (64, 65, 70, 71), 0.05, 9)
+    # 40: a cartela
+    golpe(P, 40.3, 'D4')
+    P.por(caixinha(midi('A5'), 0.3, r, -70), 42.2, 0.3)
+    y = reverb(P.buf, 3.2, 0.42, r, 0.55)[:, :n_(total)]
+    return fade(normal(filtro(y, 'highpass', 30), 0.86), 0.01, 2.0)
+
+
+@som('cap3', cat='musica', kbps=128, estereo=True)
+def s_cap3(r):
+    """Filme do capitulo 3 (silencio): 1987 de 0 a 16 s, batidas na parede em 24.6, 25.8 e 27, o corredor de 29 a 42."""
+    total = 48.5
+    P = Partitura(total, r)
+    bat = 60 / 72
+    C = 3 * bat
+    # 0-16: 1987, o Artur emparedando: cordas tristes, piano e a colher de pedreiro
+    melodia(P, TEMA_A[8:13], 0.6, bat, 0.4)
+    for ci, ac in enumerate(ACORDES_A[8:14]):
+        P.por(cordas([midi(x) for x in ac], C, 0.08, r, ataque=1.4), 0.6 + ci * C)
+    for k in range(12):  # raspar de cimento e tijolo assentando
+        t0 = 1.0 + k * 1.2 + r.uniform(-0.1, 0.1)
+        nn = n_(0.35)
+        ras = filtro(r.standard_normal(nn), 'bandpass', [1200, 4200]) * np.sin(np.linspace(0, np.pi, nn)) * 0.05
+        P.por(np.stack([ras, ras]), t0, 0.3)
+        imp = np.zeros(n_(0.4))
+        imp[0] = 0.3
+        P.por(np.stack([modos(imp, [(420, 9, 1), (900, 12, 0.5)])] * 2) * 0.3, t0 + 0.5)
+    # 16-29: hoje: quase silencio e as tres batidas, devagar
+    drone(P, 16.0, 13.0, (33, 40), 0.06, 220, 3.0)
+    for t0 in (24.6, 25.8, 27.0):
+        batida_parede(P, t0)
+    # 29-42: o corredor: tremolo subindo e coracao acelerando; 40.2: a cabeca vira
+    cluster(P, 29.0, 11.2, (56, 57, 62, 63, 68), 0.08)
+    coracao(P, 30.0, 40.0, 1.2, 0.45, 0.2, 0.55)
+    golpe(P, 40.2, 'G#4')
+    # 42: a cartela
+    P.por(np.stack([boom(0.7, r, 40, 3.5)] * 2), 42.4)
+    P.por(caixinha(midi('C6'), 0.28, r, -50), 44.0, 0.3)
+    y = reverb(P.buf, 3.2, 0.42, r, 0.55)[:, :n_(total)]
+    return fade(normal(filtro(y, 'highpass', 30), 0.86), 0.01, 2.0)
+
+
+@som('cap4', cat='musica', kbps=128, estereo=True)
+def s_cap4(r):
+    """Filme do capitulo 4 (o quintal): fuga ate 12 s, o portao ate 24, ele sai da casa ate 38."""
+    total = 44.5
+    P = Partitura(total, r)
+    bat = 60 / 132
+    # 0-12: a fuga: tambores e spiccato em la menor
+    t = 0.3
+    k = 0
+    while t < 11.6:
+        P.por(taiko(0.55 if k % 4 == 0 else 0.32, r, 64 if k % 4 == 0 else 80), t, 0, 0.8)
+        m = midi(('A2', 'A2', 'C3', 'A2', 'E3', 'A2', 'D3', 'C3')[k % 8])
+        P.por(spiccato(m, 0.22, r), t, -0.2)
+        P.por(spiccato(m + 12, 0.14, r), t + bat / 2, 0.2)
+        t += bat
+        k += 1
+    P.por(cordas([midi(x) for x in ('A3', 'C4', 'E4')], 11.0, 0.1, r, ataque=0.6), 0.3)
+    # 12-24: o portao acorrentado: tudo cai, sobra a chuva e metal
+    drone(P, 12.0, 12.2, (33, 39), 0.1, 260, 1.0)
+    for t0 in (15.0, 16.6):
+        x = metal(310, 2.2, r, (1, 2.3, 3.9, 6.1), 0.5) * 0.06
+        P.por(np.stack([x, x]), t0)
+    melodia(P, [TEMA_A[3]], 18.4, 60 / 70, 0.25, 12, 'caixa', 0.3, desafina=lambda tt: -30)
+    # 24-38: ele sai pela porta dos fundos: metal com arco, grave e coracao
+    n = n_(13)
+    tt = tempo(n)
+    x = metal(196, 13, r, (1, 2.76, 5.4, 8.93), 3.0) * np.clip(tt / 4, 0, 1) * np.clip((13 - tt) / 2, 0, 1) * 0.08
+    P.por(np.stack([x, x]), 24.6)
+    drone(P, 24.0, 13.0, (31, 32, 38), 0.12, 230, 4.0)
+    coracao(P, 27.0, 36.0, 1.0, 0.55, 0.22, 0.5)
+    golpe(P, 36.2, 'F4')
+    # 38: a cartela
+    P.por(np.stack([boom(0.75, r, 40, 3.5)] * 2), 38.4)
+    P.por(caixinha(midi('A5'), 0.3, r, -40), 40.0, 0.3)
+    y = reverb(P.buf, 3.0, 0.4, r, 0.55)[:, :n_(total)]
+    return fade(normal(filtro(y, 'highpass', 30), 0.86), 0.01, 2.0)
+
 # ------------------------------------------------------------------ gravacao
 def gravar(nome):
     d = SONS[nome]

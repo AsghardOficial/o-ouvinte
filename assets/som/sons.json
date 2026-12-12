@@ -19,6 +19,22 @@
   ],
   "dur": 21.929
  },
+ "cap1": {
+  "cat": "musica",
+  "dur": 53.0
+ },
+ "cap2": {
+  "cat": "musica",
+  "dur": 46.5
+ },
+ "cap3": {
+  "cat": "musica",
+  "dur": 48.5
+ },
+ "cap4": {
+  "cat": "musica",
+  "dur": 44.5
+ },
  "casa": {
   "cat": "clima",
   "loop": [
