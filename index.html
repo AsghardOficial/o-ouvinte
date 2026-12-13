@@ -4139,93 +4139,158 @@ J.criarSkin = function (sk, lant, relaxado) {
   //  olhos brancos que brilham no escuro e um sorriso largo demais
   // ============================================================
   function roxo() {
-    const mPele = M(0x7446a8, { roughness: 0.5 }), mPeleEsc = M(0x5e3590, { roughness: 0.55 });
-    const mFarda = TX.material(TX.tecido(), { color: 0x3a2a5e, roughness: 0.85, relevo: 0.6 });
-    const mCalca = TX.material(TX.tecido(), { color: 0x241a3a, roughness: 0.88, relevo: 0.6 });
-    const mCouro = TX.material(TX.couro('#141018'), { roughness: 0.4 });
-    const mOuro = M(0xd8b04a, { metalness: 0.85, roughness: 0.3 });
-    const mOlho = new THREE.MeshBasicMaterial({ color: 0xf4f0ff });
+    const PC = J.pecas;
+        const mPeleM = TX.material(TX.peleLisa(), { color: 0x8b57c6, roughness: 0.5, relevo: 0.45 });
+    const mPeleEsc = TX.material(TX.peleLisa(), { color: 0x6c3e9e, roughness: 0.55, relevo: 0.5 });
+    const mFarda = TX.material(TX.tecido(), { color: 0x43316c, roughness: 0.82, relevo: 0.7 });
+    const mFardaEsc = TX.material(TX.tecido(), { color: 0x2c2048, roughness: 0.85, relevo: 0.7 });
+    const mCalca = TX.material(TX.tecido(), { color: 0x221a36, roughness: 0.86, relevo: 0.6 });
+    const mCouro = TX.material(TX.couro('#111015'), { roughness: 0.32 });
+    const mOuro = M(0xd9b24c, { metalness: 0.9, roughness: 0.28 });
+    const mPlast = M(0x141416, { roughness: 0.45 });
+    const mOlho = new THREE.MeshBasicMaterial({ color: 0xf6f2ff }); mOlho.userData.corLin = true;
     const torno = (pts, seg) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg || 32);
 
-    // ----- pernas longas e finas, calca com vinco e sapato social -----
+    // ----- pernas longas, calca social com vinco e barra, sapato de bico com sola -----
     const pernas = [-1, 1].map(s => {
-      const q = new THREE.Group(); q.position.set(s * 0.095, 0.56, 0); corpo.add(q);
-      add(q, new THREE.SphereGeometry(0.078, 14, 10), mCalca);
-      add(q, new THREE.CylinderGeometry(0.078, 0.064, 0.27, 14), mCalca, 0, -0.135, 0);
-      add(q, new THREE.BoxGeometry(0.004, 0.26, 0.004), mCalca, 0, -0.135, 0.07); // vinco
+      const q = new THREE.Group(); q.position.set(s * 0.092, 0.57, 0); corpo.add(q);
+      add(q, new THREE.SphereGeometry(0.08, 16, 12), mCalca);
+      add(q, torno([[0.08, 0], [0.078, -0.12], [0.068, -0.27]], 18), mCalca);
+      add(q, new THREE.BoxGeometry(0.003, 0.25, 0.006), mCalca, 0, -0.135, 0.074, -0.04);
       const joelho = new THREE.Group(); joelho.position.y = -0.27; q.add(joelho);
-      add(joelho, new THREE.SphereGeometry(0.064, 12, 10), mCalca);
-      add(joelho, new THREE.CylinderGeometry(0.064, 0.058, 0.25, 14), mCalca, 0, -0.125, 0);
-      const pe = new THREE.Group(); pe.position.y = -0.27; joelho.add(pe);
-      const sap = add(pe, new THREE.SphereGeometry(0.062, 16, 10), mCouro, 0, 0.0, 0.05); sap.scale.set(1, 0.6, 1.85);
-      add(pe, new THREE.BoxGeometry(0.12, 0.018, 0.24), M(0x0a0a0c), 0, -0.035, 0.05);
+      add(joelho, new THREE.SphereGeometry(0.066, 14, 10), mCalca);
+      add(joelho, torno([[0.066, 0], [0.062, -0.14], [0.06, -0.26]], 18), mCalca);
+      add(joelho, new THREE.BoxGeometry(0.003, 0.24, 0.006), mCalca, 0, -0.13, 0.061);
+      add(joelho, new THREE.CylinderGeometry(0.062, 0.064, 0.025, 18), mCalca, 0, -0.255, 0); // barra
+      const pe = new THREE.Group(); pe.position.y = -0.275; joelho.add(pe);
+      const bico = add(pe, new THREE.SphereGeometry(0.06, 20, 12), mCouro, 0, 0.0, 0.06); bico.scale.set(0.95, 0.55, 1.75);
+      add(pe, new THREE.SphereGeometry(0.058, 16, 10), mCouro, 0, 0.01, -0.02).scale.set(1, 0.75, 1);
+      add(pe, PC.caixaR(0.115, 0.016, 0.26, 0.006), M(0x0a0a0b, { roughness: 0.7 }), 0, -0.03, 0.045);
+      for (let k = 0; k < 3; k++) add(pe, new THREE.BoxGeometry(0.05, 0.004, 0.006), M(0x050506), 0, 0.024 - k * 0.002, 0.03 + k * 0.016, -0.5); // cadarco
       return { q, joelho };
     });
 
-    // ----- tronco magro: camisa de farda com distintivo dourado, bolsos, botoes e cinto -----
-    const tronco = new THREE.Group(); tronco.position.y = 0.56; corpo.add(tronco);
-    add(tronco, torno([[0.16, -0.06], [0.175, 0.0], [0.18, 0.05]]), mCalca).scale.z = 0.8;
-    add(tronco, new THREE.TorusGeometry(0.176, 0.016, 8, 36), mCouro, 0, 0.04, 0, Math.PI / 2).scale.set(1, 0.8, 1); // (o toro deitado: o y vira a profundidade)
-    add(tronco, new THREE.BoxGeometry(0.05, 0.036, 0.012), mOuro, 0, 0.04, 0.146);
+    // ----- tronco: camisa de farda com gola, carcela, bolsos, gravata, distintivo e cracha -----
+    const tronco = new THREE.Group(); tronco.position.y = 0.57; corpo.add(tronco);
+    add(tronco, torno([[0.155, -0.07], [0.172, 0.0], [0.176, 0.05]], 32), mCalca).scale.z = 0.78;
+    const PF = [[-0.01, 0.168], [0.12, 0.172], [0.3, 0.195], [0.42, 0.208], [0.5, 0.19], [0.55, 0.12]];
+    const zF = y => { for (let i = 0; i < PF.length - 1; i++) if (y <= PF[i + 1][0]) { const f = Math.max(0, (y - PF[i][0]) / (PF[i + 1][0] - PF[i][0])); return (PF[i][1] + (PF[i + 1][1] - PF[i][1]) * f) * 0.78; } return 0.09; };
+    const inclF = y => -Math.atan2(zF(y + 0.02) - zF(y - 0.02), 0.04);
+    // cinto com passadores, fivela, radio, chaveiro e porta-lanterna
+    add(tronco, new THREE.TorusGeometry(0.174, 0.017, 8, 40), mCouro, 0, 0.045, 0, Math.PI / 2).scale.set(1, 0.8, 1);
+    add(tronco, PC.caixaR(0.058, 0.04, 0.012, 0.004), mOuro, 0, 0.045, 0.142);
+    add(tronco, PC.caixaR(0.036, 0.022, 0.014, 0.003), mCouro, 0, 0.045, 0.145);
+    [-0.6, 0.6, 1.6, -1.6].forEach(a => add(tronco, new THREE.BoxGeometry(0.012, 0.05, 0.008), mCalca, Math.sin(a) * 0.176, 0.045, Math.cos(a) * 0.141, 0, a));
+    { // radio comunicador no quadril esquerdo
+      const r = new THREE.Group(); r.position.set(-0.17, 0.0, 0.04); r.rotation.y = -1.25; tronco.add(r);
+      add(r, PC.caixaR(0.05, 0.1, 0.03, 0.006), mPlast);
+      add(r, new THREE.CylinderGeometry(0.004, 0.006, 0.09, 8), mPlast, 0.015, 0.09, 0);
+      add(r, new THREE.CylinderGeometry(0.007, 0.007, 0.012, 10), mPlast, -0.012, 0.055, 0);
+      add(r, new THREE.BoxGeometry(0.03, 0.025, 0.004), M(0x203020, { roughness: 0.2, emissive: 0x0a200a }), 0, 0.02, 0.016);
+      add(r, new THREE.SphereGeometry(0.003, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff3020 }), 0.015, 0.045, 0.016);
+    }
+    { // chaveiro pendurado no quadril direito
+      const k = new THREE.Group(); k.position.set(0.15, 0.02, 0.09); k.rotation.y = 0.9; tronco.add(k);
+      add(k, new THREE.TorusGeometry(0.018, 0.0025, 6, 18), mOuro, 0, -0.02, 0);
+      [-0.5, 0, 0.45].forEach((a, i) => { const c = new THREE.Group(); c.position.set(Math.sin(a) * 0.012, -0.036, 0); c.rotation.z = a; k.add(c); add(c, new THREE.BoxGeometry(0.009, 0.034, 0.002), i === 1 ? mOuro : M(0xb8bcc2, { metalness: 0.9, roughness: 0.3 }), 0, -0.016, 0); });
+    }
     const peito = new THREE.Group(); peito.position.y = 0.05; tronco.add(peito);
-    const camisa = add(peito, torno([[0.17, -0.01], [0.175, 0.12], [0.2, 0.3], [0.215, 0.42], [0.2, 0.5], [0.13, 0.55], [0.06, 0.565], [0, 0.57]], 40), mFarda); camisa.scale.z = 0.78;
-    // a frente da camisa (perfil do torno x 0,78): a carcela e os botoes seguem a curva do peito
-    const PF = [[-0.01, 0.17], [0.12, 0.175], [0.3, 0.2], [0.42, 0.215], [0.5, 0.2], [0.55, 0.13]];
-    const zF = y => { for (let i = 0; i < PF.length - 1; i++) if (y <= PF[i + 1][0]) { const f = Math.max(0, (y - PF[i][0]) / (PF[i + 1][0] - PF[i][0])); return (PF[i][1] + (PF[i + 1][1] - PF[i][1]) * f) * 0.78; } return 0.1; };
-    for (let k = 0; k < 10; k++) { const y = 0.03 + k * 0.05; add(peito, new THREE.BoxGeometry(0.026, 0.052, 0.008), mFarda, 0, y, zF(y) + 0.003, -Math.atan2(zF(y + 0.02) - zF(y - 0.02), 0.04)); }
-    for (let k = 0; k < 5; k++) { const y = 0.06 + k * 0.1; add(peito, new THREE.CylinderGeometry(0.008, 0.008, 0.005, 10), mOuro, 0, y, zF(y) + 0.008, Math.PI / 2); }
+    const camisa = add(peito, torno([[0.168, -0.01], [0.172, 0.12], [0.195, 0.3], [0.208, 0.42], [0.19, 0.5], [0.12, 0.55], [0.055, 0.565], [0, 0.57]], 48), mFarda); camisa.scale.z = 0.78;
+    for (let k = 0; k < 10; k++) { const y = 0.03 + k * 0.05; add(peito, new THREE.BoxGeometry(0.024, 0.052, 0.006), mFarda, 0, y, zF(y) + 0.003, inclF(y)); }
+    for (let k = 0; k < 4; k++) { const y = 0.06 + k * 0.1; add(peito, new THREE.CylinderGeometry(0.0075, 0.0075, 0.005, 12), mOuro, 0.009, y, zF(y) + 0.007, Math.PI / 2 + inclF(y)); }
+    // gravata escura: tira que acompanha o peito, com o no embaixo da gola
+    for (let k = 0; k < 8; k++) { const y = 0.5 - k * 0.05, w = 0.03 + k * 0.004; add(peito, new THREE.BoxGeometry(w, 0.052, 0.007), mFardaEsc, 0, y, zF(y) + 0.008, inclF(y)); }
+    { const y = 0.13, ponta = new THREE.Shape(); ponta.moveTo(-0.031, 0); ponta.lineTo(0.031, 0); ponta.lineTo(0, -0.03); ponta.closePath(); add(peito, new THREE.ExtrudeGeometry(ponta, { depth: 0.006, bevelEnabled: false }), mFardaEsc, 0, y, zF(y) + 0.005, inclF(y)); }
+    add(peito, new THREE.SphereGeometry(0.018, 12, 8), mFardaEsc, 0, 0.535, zF(0.53) + 0.004).scale.set(1, 0.9, 0.6);
     [-1, 1].forEach(s => {
-      add(peito, new THREE.BoxGeometry(0.085, 0.085, 0.01), mFarda, s * 0.09, 0.36, 0.155, -0.12, s * 0.2);
-      add(peito, new THREE.BoxGeometry(0.09, 0.03, 0.014), mFarda, s * 0.09, 0.405, 0.16, -0.14, s * 0.2);
-      add(peito, new THREE.BoxGeometry(0.09, 0.06, 0.012), mFarda, s * 0.05, 0.54, 0.06, -0.8, 0, s * 0.6); // gola
-      add(peito, new THREE.BoxGeometry(0.1, 0.02, 0.06), mFarda, s * 0.19, 0.51, 0, 0, 0, s * -0.3); // dragona
+      const yb = 0.37, xb = s * 0.088, zb = zF(yb) - 0.006;
+      add(peito, PC.caixaR(0.08, 0.085, 0.012, 0.004), mFarda, xb, yb, zb, inclF(yb), s * 0.22);
+      add(peito, PC.caixaR(0.084, 0.03, 0.014, 0.004), mFarda, xb, yb + 0.045, zb + 0.008, inclF(yb) - 0.1, s * 0.22);
+      add(peito, new THREE.CylinderGeometry(0.0055, 0.0055, 0.004, 10), mOuro, xb, yb + 0.04, zb + 0.017, Math.PI / 2, s * 0.22);
+      const gola = add(peito, PC.caixaR(0.09, 0.055, 0.01, 0.006), mFarda, s * 0.045, 0.545, 0.075, -0.95, 0, s * 0.62); void gola;
+      add(peito, PC.caixaR(0.11, 0.02, 0.065, 0.006), mFarda, s * 0.175, 0.505, 0, 0, 0, s * -0.32); // dragona
+      add(peito, new THREE.CylinderGeometry(0.006, 0.006, 0.004, 10), mOuro, s * 0.2, 0.505, 0.022, 0, 0, s * -0.32);
     });
-    { // distintivo: estrela dourada no peito esquerdo
-      const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 0.014 : 0.032; i ? sh.lineTo(Math.cos(a) * r, -Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, -Math.sin(a) * r); }
-      const est = add(peito, new THREE.ExtrudeGeometry(sh, { depth: 0.006, bevelEnabled: true, bevelSize: 0.002, bevelThickness: 0.002, bevelSegments: 1 }), mOuro, 0.09, 0.44, 0.165, -0.12, 0.2);
-      void est;
+    { // distintivo: estrela de seis pontas, dourada, com o centro redondo (bolso esquerdo)
+      const sh = new THREE.Shape(); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.015 : 0.032; const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
+      const y = 0.45; add(peito, new THREE.ExtrudeGeometry(sh, { depth: 0.004, bevelEnabled: true, bevelSize: 0.0018, bevelThickness: 0.0018, bevelSegments: 2 }), mOuro, -0.088, y, zF(y) - 0.002, inclF(y), -0.22);
+      add(peito, new THREE.CylinderGeometry(0.011, 0.011, 0.008, 16), M(0xb8902c, { metalness: 0.9, roughness: 0.35 }), -0.088 + 0.0, y, zF(y) + 0.003, Math.PI / 2 + inclF(y), 0, 0);
+    }
+    { // cracha preto com o nome em letras brancas (bolso direito)
+      const tex = J.textura(256, 64, (g, w, h) => { g.fillStyle = '#0c0b10'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c8a64a'; g.lineWidth = 4; g.strokeRect(3, 3, w - 6, h - 6); g.fillStyle = '#efe9da'; g.font = 'bold 34px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SEGURANÇA', w / 2, h / 2 + 2); });
+      const y = 0.455; add(peito, new THREE.BoxGeometry(0.07, 0.018, 0.003), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4 }), 0.088, y, zF(y) - 0.0, inclF(y), 0.22);
     }
 
-    // ----- bracos compridos (manga longa) e maos roxas -----
+    // ----- bracos compridos: manga com remendo no ombro, punho abotoado e maos roxas -----
     const bracos = [-1, 1].map(s => {
-      const om = new THREE.Group(); om.position.set(s * 0.215, 0.49, 0); peito.add(om); om.rotation.z = s * 0.1;
-      add(om, new THREE.SphereGeometry(0.066, 14, 10), mFarda);
-      add(om, new THREE.CylinderGeometry(0.06, 0.054, 0.27, 14), mFarda, 0, -0.135, 0);
+      const om = new THREE.Group(); om.position.set(s * 0.192, 0.47, 0); peito.add(om); om.rotation.z = s * 0.09;
+      add(om, new THREE.SphereGeometry(0.057, 16, 12), mFarda).scale.set(1, 0.9, 0.95);
+      add(om, torno([[0.056, 0], [0.053, -0.12], [0.049, -0.27]], 18), mFarda);
+      const rem = add(om, new THREE.CylinderGeometry(0.03, 0.03, 0.006, 20), mFardaEsc, s * 0.053, -0.08, 0, 0, 0, Math.PI / 2); rem.scale.z = 1.3; // remendo no braco
+      add(om, new THREE.CylinderGeometry(0.018, 0.018, 0.007, 6), mOuro, s * 0.056, -0.08, 0, 0, 0, Math.PI / 2);
       const cot = new THREE.Group(); cot.position.y = -0.27; om.add(cot);
-      add(cot, new THREE.SphereGeometry(0.054, 12, 10), mFarda);
-      add(cot, new THREE.CylinderGeometry(0.054, 0.05, 0.22, 14), mFarda, 0, -0.11, 0);
-      add(cot, new THREE.CylinderGeometry(0.053, 0.053, 0.03, 14), mFarda, 0, -0.215, 0); // punho
-      const pulso = new THREE.Group(); pulso.position.y = -0.24; cot.add(pulso);
-      add(pulso, new THREE.CylinderGeometry(0.036, 0.04, 0.04, 12), mPele, 0, 0.0, 0);
-      const m = A.mao(pulso, mPele, s, { escala: 1.15, dedos: 4, curva: s < 0 ? 0.75 : 0.25, grossura: 0.85 });
+      add(cot, new THREE.SphereGeometry(0.055, 12, 10), mFarda);
+      add(cot, torno([[0.055, 0], [0.051, -0.12], [0.049, -0.21]], 18), mFarda);
+      add(cot, new THREE.CylinderGeometry(0.052, 0.052, 0.035, 18), mFarda, 0, -0.215, 0);
+      add(cot, new THREE.CylinderGeometry(0.005, 0.005, 0.004, 8), mOuro, 0, -0.215, 0.052, Math.PI / 2);
+      const pulso = new THREE.Group(); pulso.position.y = -0.245; cot.add(pulso);
+      add(pulso, new THREE.CylinderGeometry(0.034, 0.038, 0.035, 12), mPeleM, 0, 0.005, 0);
+      const m = A.mao(pulso, mPeleM, s, { escala: 1.12, dedos: 4, curva: s < 0 ? 0.75 : 0.35, grossura: 0.82 });
       return { om, cot, mao: m };
     });
     if (relaxado) { bracos[0].cot.rotation.x = -0.35; bracos[1].cot.rotation.x = -0.15; }
     else { bracos[0].om.rotation.x = -1.2; bracos[0].cot.rotation.x = -0.3; }
     porLanterna(bracos[0].mao.grupo, 1.1);
 
-    // ----- cabeca: careca, lisa e toda roxa; olhos brancos brilhando e sorriso de orelha a orelha -----
-    const cb = new THREE.Group(); cb.position.y = 1.33; cb.scale.setScalar(0.84); corpo.add(cb); cab.position.y = 1.33; corpo.add(cab);
-    add(cb, new THREE.CylinderGeometry(0.05, 0.06, 0.14, 14), mPele, 0, -0.15, 0);
-    const cr = add(cb, torno([[0.0, -0.17], [0.08, -0.165], [0.12, -0.12], [0.14, -0.03], [0.145, 0.05], [0.135, 0.12], [0.1, 0.18], [0.05, 0.205], [0, 0.21]], 40), mPele); cr.scale.z = 1.02;
-    [-1, 1].forEach(s => { const o = add(cb, new THREE.SphereGeometry(0.032, 12, 10), mPeleEsc, s * 0.142, 0.0, -0.01); o.scale.set(0.4, 1, 0.7); });
-    add(cb, new THREE.SphereGeometry(0.022, 12, 10), mPeleEsc, 0, -0.01, 0.142).scale.set(0.9, 1, 1.1); // nariz
+    // ----- cabeca no mesmo estilo do explorador: cranio, queixo, orelhas, olhos com palpebras, sobrancelhas, nariz, boca -----
+    const cb = new THREE.Group(); cb.position.y = 1.36; corpo.add(cb); cab.position.y = 1.36; corpo.add(cab);
+    add(cb, new THREE.CylinderGeometry(0.044, 0.05, 0.13, 14), mPeleM, 0, -0.16, -0.005); // pescoco fino
+    add(cb, new THREE.SphereGeometry(0.011, 10, 8), mPeleM, 0, -0.17, 0.042).scale.set(1, 1.3, 0.8); // pomo de adao
+    const cranio = add(cb, new THREE.SphereGeometry(0.13, 32, 24), mPeleM); cranio.scale.set(0.9, 1.08, 0.97); // rosto comprido
+    const queixo = add(cb, new THREE.SphereGeometry(0.085, 20, 14), mPeleM, 0, -0.075, 0.03); queixo.scale.set(0.85, 0.85, 0.9);
+    [-1, 1].forEach(s => add(cb, new THREE.SphereGeometry(0.026, 14, 10), mPeleM, s * 0.066, -0.022, 0.082).scale.set(0.9, 0.6, 0.55)); // macas do rosto
+    [-1, 1].forEach(s => { const o = add(cb, new THREE.SphereGeometry(0.03, 12, 10), mPeleEsc, s * 0.118, -0.005, -0.005); o.scale.set(0.45, 1, 0.75); });
+    // olhos claros (quase brancos) com palpebras que piscam, e um brilho fraco no escuro
+    const olhosR = [-1, 1].map(s => A.olho(cb, s * 0.045, 0.014, 0.098, { raio: 0.023, iris: 0xd8d0ee, pele: mPeleM, cilios: 0x2a1840, abertura: 0.3, ry: s * 0.14 }));
+    olhos.push(...olhosR);
     const brilhos = [];
-    [-1, 1].forEach(s => {
-      const fundo = add(cb, new THREE.SphereGeometry(0.03, 16, 12), M(0x1c0f2c, { roughness: 0.9 }), s * 0.05, 0.035, 0.118); fundo.scale.set(1.1, 0.8, 0.5); // olheira funda
-      const o = add(cb, new THREE.SphereGeometry(0.02, 14, 10), mOlho, s * 0.05, 0.035, 0.128); o.scale.set(1.15, 0.85, 0.6);
-      const h = J.halo ? J.halo(0xe8e0ff, 0.06) : null; if (h) { h.position.set(s * 0.05, 0.035, 0.14); cb.add(h); brilhos.push(h); }
-      add(cb, new THREE.BoxGeometry(0.05, 0.008, 0.01), mPeleEsc, s * 0.052, 0.068, 0.132, 0, 0, s * -0.2); // sobrancelha franzida
+    [-1, 1].forEach(s => { if (J.halo) { const h = J.halo(0xe6dcff, 0.05); h.position.set(s * 0.045, 0.014, 0.125); cb.add(h); brilhos.push(h); } });
+    [-1, 1].forEach(s => { // sobrancelhas grossas, franzidas para baixo no meio (cara de quem esta tramando algo)
+      const pts = []; for (let i = 0; i <= 5; i++) { const x = s * (0.016 + i * 0.011); pts.push(new THREE.Vector3(x, 0.05 + i * 0.0045 - Math.pow(i / 5, 2) * 0.006, 0.121 - Math.pow(x, 2) * 2.4)); }
+      add(cb, A.mecha(pts, 0.0062, false), mPeleEsc);
     });
-    // sorriso largo: faixa escura e dentes brancos, enrolados na curva do rosto (raio ~0,13 na altura da boca)
-    const RB = 0.131, naCara = (x, y, z) => { const a = x / RB; return [Math.sin(a) * (RB + z), y, Math.cos(a) * (RB + z)]; };
-    const curva = new THREE.Shape(); curva.moveTo(-0.075, 0.0); curva.quadraticCurveTo(0, -0.06, 0.075, 0.0); curva.quadraticCurveTo(0, -0.035, -0.075, 0.0);
-    const gb = new THREE.ShapeGeometry(curva, 16), pb = gb.attributes.position;
-    for (let k = 0; k < pb.count; k++) { const q = naCara(pb.getX(k), pb.getY(k), 0.002); pb.setXYZ(k, q[0], q[1], q[2]); }
-    gb.computeVertexNormals(); add(cb, gb, M(0x12081c, { roughness: 0.9, side: THREE.DoubleSide }), 0, -0.05, 0);
-    for (let k = -5; k <= 5; k++) { const x = k * 0.012, y = -0.05 - 0.03 * (1 - Math.pow(x / 0.075, 2)) + 0.006, q = naCara(x, y, 0.004); add(cb, new THREE.BoxGeometry(0.009, 0.012, 0.004), mBranco, q[0], q[1], q[2], 0, x / RB); }
+    // nariz comprido com ponte e narinas
+    add(cb, new THREE.CylinderGeometry(0.008, 0.012, 0.05, 10), mPeleM, 0, -0.002, 0.122, -0.3);
+    add(cb, new THREE.SphereGeometry(0.015, 14, 12), mPeleEsc, 0, -0.03, 0.132).scale.set(0.9, 1, 0.95);
+    [-1, 1].forEach(s => { add(cb, new THREE.SphereGeometry(0.009, 10, 8), mPeleEsc, s * 0.011, -0.035, 0.126); add(cb, new THREE.SphereGeometry(0.0038, 6, 5), M(0x1c0e2a, { roughness: 0.9 }), s * 0.0065, -0.04, 0.131).scale.set(1, 0.6, 1); });
+    // sorriso largo: arco escuro com os cantos subindo, labios roxo-escuros e uma fileira de dentes
+    const mLabio = M(0x5a2d86, { roughness: 0.35 });
+    // (a boca acompanha a curva do rosto: os cantos ficam mais para tras)
+    const ZB = 0.116, zb = x => ZB - x * x * 6;
+    const sorriso = new THREE.Group(); sorriso.position.set(0, -0.056, 0); cb.add(sorriso);
+    const arco = (r, esp, y, z, mat, sy) => { const g2 = new THREE.TorusGeometry(r, esp, 10, 28, Math.PI), q2 = g2.attributes.position; for (let k = 0; k < q2.count; k++) { const x = q2.getX(k); q2.setZ(k, q2.getZ(k) * 0.5 - x * x * 6); } g2.computeVertexNormals(); const m2 = add(sorriso, g2, mat, 0, y, z, 0, 0, Math.PI); m2.scale.y = sy; return m2; };
+    arco(0.036, 0.0105, 0, ZB - 0.002, M(0x14081e, { roughness: 0.9 }), 0.62); // dentro da boca
+    arco(0.0375, 0.0042, 0.0015, ZB + 0.002, mLabio, 0.6); // labio de cima
+    arco(0.0345, 0.0052, -0.009, ZB + 0.0, mLabio, 0.6); // labio de baixo
+    const mDente = M(0xeee8da, { roughness: 0.3 });
+    for (let i = 0; i < 12; i++) { const a = Math.PI + (i + 0.5) / 12 * Math.PI, x = Math.cos(a) * 0.033, y = Math.sin(a) * 0.033 * 0.62 + 0.0035; add(sorriso, new THREE.BoxGeometry(0.0052, 0.0072, 0.003), mDente, x, y, zb(x) + 0.004, 0, -x * 12); }
+    [-1, 1].forEach(s => add(sorriso, new THREE.SphereGeometry(0.0045, 8, 6), mPeleEsc, s * 0.041, 0.006, zb(0.041))); // covinhas nos cantos
+    // cabelo curto, tambem roxo (bem rente, aparece por baixo do quepe)
+    const calota = add(cb, new THREE.SphereGeometry(0.135, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), mPeleEsc, 0, 0.012, -0.012, -0.3); calota.scale.set(0.92, 1.1, 1.0);
 
-    // ----- animacao: anda meio curvado, balancando os bracos compridos -----
+    // ----- quepe de seguranca: copa larga, faixa escura com cordao dourado, aba preta envernizada e distintivo -----
+    const quepe = new THREE.Group(); quepe.position.set(0, 0.066, -0.008); quepe.rotation.x = -0.12; quepe.scale.setScalar(1.55); cb.add(quepe);
+    const copa = add(quepe, torno([[0.0755, 0.0], [0.0775, 0.032], [0.085, 0.046], [0.102, 0.066], [0.1, 0.078], [0.066, 0.086], [0, 0.088]], 40), mFarda);
+    add(quepe, torno([[0.077, 0.0], [0.078, 0.033]], 40), mFardaEsc);
+    const cordao = PC.tubo([[-0.07, 0.03, 0.05], [-0.035, 0.034, 0.078], [0, 0.035, 0.084], [0.035, 0.034, 0.078], [0.07, 0.03, 0.05]], 0.0028); add(quepe, cordao, mOuro);
+    [-1, 1].forEach(s => add(quepe, new THREE.SphereGeometry(0.005, 8, 6), mOuro, s * 0.071, 0.03, 0.05));
+    const aba = []; for (let i = 0; i <= 16; i++) { const a = Math.PI * (i / 16); aba.push([Math.cos(a) * 0.074, 0.06 + Math.sin(a) * 0.07]); }
+    for (let i = 16; i >= 0; i--) { const a = Math.PI * (i / 16); aba.push([Math.cos(a) * 0.07, 0.06 + Math.sin(a) * 0.012]); }
+    add(quepe, PC.placa(aba, 0.004, (x, z) => -Math.pow(Math.max(0, z - 0.06), 1.4) * 0.35 - x * x * 0.4), M(0x08080a, { roughness: 0.15, metalness: 0.2 }), 0, 0.004, 0);
+    { const sh = new THREE.Shape(); sh.moveTo(0, 0.022); sh.quadraticCurveTo(0.02, 0.02, 0.018, 0.0); sh.quadraticCurveTo(0.012, -0.016, 0, -0.022); sh.quadraticCurveTo(-0.012, -0.016, -0.018, 0); sh.quadraticCurveTo(-0.02, 0.02, 0, 0.022);
+      add(quepe, new THREE.ExtrudeGeometry(sh, { depth: 0.004, bevelEnabled: true, bevelSize: 0.0015, bevelThickness: 0.0015, bevelSegments: 2 }), mOuro, 0, 0.052, 0.088, -0.35); }
+
+    // ----- animacao: anda meio curvado, bracos compridos balancando, cabeca inclinada encarando -----
     animar = function (fase, mov, agachado, o) {
       const t = o && o.t !== undefined ? o.t : A.agora(), corrida = (o && o.corrida) || 0;
       const amp = (0.5 + corrida * 0.35) * mov, s = Math.sin(fase) * amp;
@@ -4233,11 +4298,13 @@ J.criarSkin = function (sk, lant, relaxado) {
       pernas[0].joelho.rotation.x = Math.max(0, -s) * 0.9 + 0.03; pernas[1].joelho.rotation.x = Math.max(0, s) * 0.9 + 0.03;
       bracos[1].om.rotation.x = -s * 0.8 + (mov < 0.1 ? Math.sin(t * 0.9) * 0.05 : 0);
       bracos[1].cot.rotation.x = -0.15 - Math.abs(s) * 0.3;
+      const resp = Math.sin(t * 1.6) * 0.008 * (1 - mov * 0.6); peito.scale.set(1 + resp, 1, 1 + resp * 1.5);
       corpo.position.y = agachado ? -0.26 : Math.abs(Math.cos(fase)) * mov * 0.02;
       tronco.rotation.x = agachado ? 0.3 : 0.06 + 0.1 * corrida * mov; tronco.rotation.y = Math.sin(fase) * 0.06 * mov;
       if (agachado) pernas.forEach(p => { p.q.rotation.x -= 0.95; p.joelho.rotation.x += 1.5; });
-      cb.rotation.y = mov < 0.1 ? Math.sin(t * 0.35) * 0.18 : 0; cb.rotation.z = mov < 0.1 ? Math.sin(t * 0.5) * 0.05 : 0; // inclina a cabeca, encarando
-      const pulso = 0.85 + Math.sin(t * 2.2) * 0.15; brilhos.forEach(h => h.scale.setScalar(0.06 * pulso)); // o brilho dos olhos pulsa devagar
+      cb.rotation.y = mov < 0.1 ? Math.sin(t * 0.35) * 0.18 : 0; cb.rotation.z = mov < 0.1 ? Math.sin(t * 0.5) * 0.06 : 0; cb.rotation.x = 0.06;
+      const pulso = 0.8 + Math.sin(t * 2.2) * 0.2; brilhos.forEach(h => h.scale.setScalar(0.05 * pulso)); // o brilho dos olhos pulsa
+      const k = piscar(t); olhos.forEach(e => { e.piscar(k); e.olhar(Math.sin(t * 0.37) * 0.2 * (1 - mov), 0); });
     };
     animar(0, 0, false, { t: 0 });
   }
