@@ -109,6 +109,8 @@ input[type=checkbox]{accent-color:var(--sangue);width:20px;height:20px;flex:none
 #config .marca input[type=checkbox]:checked{background:var(--sangue);border-color:var(--sangue)}
 #config .marca input[type=checkbox]:checked::after{transform:translateX(20px);background:#f3ece0}
 .presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.presets.duas{grid-template-columns:repeat(2,minmax(0,1fr))}
+.audicaoDificil .medidor b,.audicaoDificil #barBarulho~b{background:#ff9a2a;box-shadow:0 0 6px #ff9a2a;width:3px}
 .presets.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
 .preset{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:68px;padding:8px 4px;border-radius:9px;font-size:15px}
 .preset i{font-style:normal;font-size:22px}
@@ -1699,6 +1701,7 @@ J.cfg = (() => {
     tutorialFeito: false,
     // microfone
     micAtivo: false, micId: '', micPiso: -58, micFala: -30, micSens: 1, vozProx: true, volVoz: 1,
+    audicao: 'normal', // audicao do monstro: normal | dificil (quase nao escuta, mas quando ouve a voz CORRE atras)
     // controles
     mouseSens: 1, inverterY: false, fov: 72, agacharAlternar: false,
     // acessibilidade
@@ -5648,7 +5651,7 @@ J.criarCasa = function (cena, seed, opts) {
   }
 
   // ---------- grade de caminhos do monstro (3 andares, celulas de 0,5 m) ----------
-  const CEL = 0.5, NX = Math.ceil(W / CEL), NZ = Math.ceil(D / CEL), livre = {};
+  const CEL = 0.5, NX = Math.ceil(W / CEL), NZ = Math.ceil(D / CEL), NN = NX * NZ, livre = {}, folga = {};
   for (const c of [-1, 0, 1]) {
     const g = new Uint8Array(NX * NZ), p = PEGADA[c], y = yDe(c);
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
@@ -5659,40 +5662,136 @@ J.criarCasa = function (cena, seed, opts) {
       g[j * NX + i] = ok ? 1 : 0;
     }
     livre[c] = g;
+    // folga: quantas celulas ate a parede/movel mais perto. O monstro prefere o meio dos corredores e das portas
+    // (o corpo dele e curvado para a frente e os bracos sao compridos: rente a parede a cabeca e as maos entravam nela)
+    const f = new Uint8Array(NN).fill(9), fila = [];
+    for (let n = 0; n < NN; n++) if (!g[n]) { f[n] = 0; fila.push(n); }
+    for (let q = 0; q < fila.length; q++) {
+      const n = fila[q], i = n % NX, j = (n / NX) | 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= NX || b >= NZ) continue; const m = b * NX + a; if (f[m] > f[n] + 1) { f[m] = f[n] + 1; fila.push(m); } }
+    }
+    folga[c] = f;
   }
   const cel = (x, z) => [Math.max(0, Math.min(NX - 1, Math.floor(x / CEL))), Math.max(0, Math.min(NZ - 1, Math.floor(z / CEL)))];
-  const idN = (c, i, j) => (c + 1) * NX * NZ + j * NX + i;
-  const LIG = [[0, CXE, ESC.z1 + 0.6, 1, CXE, ESC.z0 - 0.6], [0, CXE, ESC.z0 - 0.6, -1, CXE, ESC.z1 + 0.6]].map(([c1, x1, z1, c2, x2, z2]) => [idN(c1, ...cel(x1, z1)), idN(c2, ...cel(x2, z2))]);
+  const idN = (c, i, j) => (c + 1) * NN + j * NX + i;
+  const LENE = ESC.z1 - ESC.z0, MEIOZ = (ESC.z0 + ESC.z1) / 2;
+  // ligacoes pela escada: [no de baixo/cima, no do outro andar, ponto exato no eixo da escada de cada lado]
+  const LIG = [[0, CXE, ESC.z1 + 0.6, 1, CXE, ESC.z0 - 0.6], [0, CXE, ESC.z0 - 0.6, -1, CXE, ESC.z1 + 0.6]].map(([c1, x1, z1, c2, x2, z2]) => [idN(c1, ...cel(x1, z1)), idN(c2, ...cel(x2, z2)), new THREE.Vector3(x1, yDe(c1), z1), new THREE.Vector3(x2, yDe(c2), z2)]);
+  const pontoLig = new Map(); LIG.forEach(([a, b, pa, pb]) => { pontoLig.set(a, pa); pontoLig.set(b, pb); });
+  const CUSTO_ESC = Math.hypot(LENE + 1.2, AND) / CEL;
   function maisProximoLivre(c, x, z) {
     let [i, j] = cel(x, z); if (livre[c][j * NX + i]) return [i, j];
-    for (let r = 1; r < 6; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < NX && b < NZ && livre[c][b * NX + a]) return [a, b]; }
+    for (let r = 1; r < 6; r++) { let melhor = null, dm = 1e9; for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < NX && b < NZ && livre[c][b * NX + a]) { const d = Math.hypot((a + 0.5) * CEL - x, (b + 0.5) * CEL - z); if (d < dm) { dm = d; melhor = [a, b]; } } } if (melhor) return melhor; }
+    return null;
+  }
+  // portas trancadas (modo historia) viram parede para o monstro: antes ele tracava um caminho por elas e ficava empurrando a porta
+  let chaveBloq = '', bloq = null;
+  function bloqueio() {
+    const tr = portas.filter(po => po.trancada && po.col), ch = tr.map(po => po.id).join(',');
+    if (ch === chaveBloq) return bloq;
+    chaveBloq = ch; bloq = null; if (!tr.length) return null;
+    bloq = new Uint8Array(3 * NN);
+    for (const po of tr) { const k = po.col; for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = (i + 0.5) * CEL, z = (j + 0.5) * CEL; if (x > k.x0 - 0.45 && x < k.x1 + 0.45 && z > k.z0 - 0.45 && z < k.z1 + 0.45) bloq[idN(po.camada, i, j)] = 1; } }
+    return bloq;
+  }
+  // A* com custo maior rente as paredes (fila de prioridade num vetor fixo: sem lixo na memoria)
+  const PEN = [9, 1.6, 0.55, 0.15, 0, 0, 0, 0, 0, 0];
+  const gC = new Float32Array(3 * NN), veio = new Int32Array(3 * NN), fechado = new Uint8Array(3 * NN);
+  let hN = new Int32Array(4096), hF = new Float32Array(4096), hT = 0;
+  function hPor(n, f) {
+    if (hT >= hN.length) { const a = new Int32Array(hN.length * 2), b = new Float32Array(hN.length * 2); a.set(hN); b.set(hF); hN = a; hF = b; }
+    let i = hT++; while (i > 0) { const pa = (i - 1) >> 1; if (hF[pa] <= f) break; hN[i] = hN[pa]; hF[i] = hF[pa]; i = pa; } hN[i] = n; hF[i] = f;
+  }
+  function hTirar() {
+    const n = hN[0], ln = hN[--hT], lf = hF[hT]; let i = 0;
+    for (;;) { let c = 2 * i + 1; if (c >= hT) break; if (c + 1 < hT && hF[c + 1] < hF[c]) c++; if (hF[c] >= lf) break; hN[i] = hN[c]; hF[i] = hF[c]; i = c; }
+    if (hT > 0) { hN[i] = ln; hF[i] = lf; } return n;
+  }
+  const VIZ = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];
+  const livreEm = (c, v) => { const [i, j] = cel(v.x, v.z); return !!livre[c][j * NX + i] && folga[c][j * NX + i] >= 2; };
+  // ponto em cima de uma das escadas: as duas pontas dela (no da grade + ponto exato no eixo) e a distancia ate cada uma
+  // (no meio da escada o "andar" arredondado era o errado: ele procurava a celula livre mais perto do outro lado do corrimao e travava)
+  function pontasEscada(p) {
+    if (!(p.x > ESC.x0 - 0.15 && p.x < ESC.x1 + 0.15 && p.z > ESC.z0 - 0.15 && p.z < ESC.z1 + 0.15)) return null;
+    const ys = AND * (ESC.z1 - p.z) / LENE, L = Math.abs(p.y - ys) <= Math.abs(p.y - (ys - AND)) ? LIG[0] : LIG[1];
+    return { lig: L, pontas: [{ n: L[0], v: L[2], d: Math.hypot(L[2].x - p.x, L[2].z - p.z) }, { n: L[1], v: L[3], d: Math.hypot(L[3].x - p.x, L[3].z - p.z) }] };
+  }
+  function aEstrela(inis, fim) {
+    const bl = bloqueio(), rf = fim % NN, bx = rf % NX + 0.5, bz = ((rf / NX) | 0) + 0.5;
+    gC.fill(Infinity); fechado.fill(0); hT = 0;
+    for (const q of inis) if (!(bl && bl[q.n]) && q.g < gC[q.n]) { gC[q.n] = q.g; veio[q.n] = q.n; hPor(q.n, q.g); }
+    while (hT > 0) {
+      const n = hTirar(); if (fechado[n]) continue; fechado[n] = 1; if (n === fim) break;
+      const c = Math.floor(n / NN) - 1, r = n % NN, i = r % NX, j = (r / NX) | 0, L = livre[c], F = folga[c], g0 = gC[n];
+      for (const [di, dj, cs] of VIZ) {
+        const a2 = i + di, b2 = j + dj; if (a2 < 0 || b2 < 0 || a2 >= NX || b2 >= NZ) continue; const r2 = b2 * NX + a2; if (!L[r2]) continue;
+        if (di && dj && (!L[j * NX + a2] || !L[b2 * NX + i])) continue;
+        const m = (c + 1) * NN + r2; if (fechado[m] || (bl && bl[m])) continue;
+        const g = g0 + cs * (1 + PEN[F[r2]]); if (g < gC[m]) { gC[m] = g; veio[m] = n; hPor(m, g + Math.hypot(a2 + 0.5 - bx, b2 + 0.5 - bz)); }
+      }
+      for (const [p, q2] of LIG) { const m = p === n ? q2 : q2 === n ? p : -1; if (m < 0 || fechado[m] || (bl && bl[m])) continue; const g = g0 + CUSTO_ESC, r2 = m % NN; if (g < gC[m]) { gC[m] = g; veio[m] = n; hPor(m, g + Math.hypot(r2 % NX + 0.5 - bx, ((r2 / NX) | 0) + 0.5 - bz)); } }
+    }
+    if (!fechado[fim]) return null;
+    const nos = []; let n = fim; for (let k = 0; k < 3 * NN; k++) { nos.push(n); if (veio[n] === n) break; n = veio[n]; } nos.reverse();
+    return { custo: gC[fim], nos };
+  }
+  function portaCruzada(p, q, c) {
+    for (const po of portas) {
+      if (po.camada !== c || !po.col || po.id === 'saida') continue; const k = po.col, cx = (k.x0 + k.x1) / 2, cz = (k.z0 + k.z1) / 2;
+      if (po.horiz) { if ((p.z - cz) * (q.z - cz) >= 0) continue; const x = p.x + (q.x - p.x) * (cz - p.z) / (q.z - p.z); if (x > k.x0 - 0.3 && x < k.x1 + 0.3) return po; }
+      else { if ((p.x - cx) * (q.x - cx) >= 0) continue; const z = p.z + (q.z - p.z) * (cx - p.x) / (q.x - p.x); if (z > k.z0 - 0.3 && z < k.z1 + 0.3) return po; }
+    }
     return null;
   }
   function caminho(a, b) {
-    const ca = camada(a.y), cb = camada(b.y), s = maisProximoLivre(ca, a.x, a.z), e = maisProximoLivre(cb, b.x, b.z);
-    if (!s || !e) return [];
-    const ini = idN(ca, s[0], s[1]), fim = idN(cb, e[0], e[1]), veio = new Int32Array(3 * NX * NZ).fill(-1), fila = [ini]; veio[ini] = ini;
-    for (let q = 0; q < fila.length; q++) {
-      const n = fila[q]; if (n === fim) break;
-      const c = Math.floor(n / (NX * NZ)) - 1, r = n % (NX * NZ), i = r % NX, j = (r / NX) | 0;
-      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-        const a2 = i + di, b2 = j + dj; if (a2 < 0 || b2 < 0 || a2 >= NX || b2 >= NZ || !livre[c][b2 * NX + a2]) continue;
-        if (di && dj && (!livre[c][j * NX + a2] || !livre[c][b2 * NX + i])) continue;
-        const m = idN(c, a2, b2); if (veio[m] < 0) { veio[m] = n; fila.push(m); }
+    const ea = pontasEscada(a), eb = pontasEscada(b);
+    if (ea && eb && ea.lig === eb.lig) return [b.clone()]; // os dois na mesma escada: e so subir/descer
+    let inis;
+    if (ea) inis = ea.pontas.map(q => ({ n: q.n, g: q.d / CEL }));
+    else { const ca = camada(a.y), s0 = maisProximoLivre(ca, a.x, a.z); if (!s0) return []; inis = [{ n: idN(ca, s0[0], s0[1]), g: 0 }]; }
+    let fins;
+    if (eb) fins = eb.pontas.map(q => ({ n: q.n, extra: q.d / CEL }));
+    else { const cb = camada(b.y), e0 = maisProximoLivre(cb, b.x, b.z); if (!e0) return []; fins = [{ n: idN(cb, e0[0], e0[1]), extra: 0 }]; }
+    let melhor = null;
+    for (const f of fins) { const r = aEstrela(inis, f.n); if (r && (!melhor || r.custo + f.extra < melhor.custo)) melhor = { custo: r.custo + f.extra, nos: r.nos }; }
+    if (!melhor) return [];
+    const nos = ea ? melhor.nos : melhor.nos.slice(1); // a celula onde ele ja esta nao entra (na escada, a ponta entra)
+    const pts = nos.map(n2 => { const c = Math.floor(n2 / NN) - 1, r = n2 % NN, pl = pontoLig.get(n2); return { v: pl ? pl.clone() : new THREE.Vector3((r % NX + 0.5) * CEL, yDe(c), (((r / NX) | 0) + 0.5) * CEL), c, fixo: false }; });
+    // porta: atravessa pelo MEIO do vao e de frente (a grade de 0,5 m caia na beirada da porta de 1,1 m e ele raspava no batente)
+    if (pts.length) {
+      const nova = []; let ant = { v: a, c: ea ? 'E' : camada(a.y) };
+      for (let k = 0; k < pts.length; k++) {
+        const q = pts[k], po = ant.c === q.c && q.c !== 'E' ? portaCruzada(ant.v, q.v, q.c) : null;
+        if (po) {
+          const k2 = po.col, cx = (k2.x0 + k2.x1) / 2, cz = (k2.z0 + k2.z1) / 2, nx = po.horiz ? 0 : Math.sign(q.v.x - ant.v.x), nz = po.horiz ? Math.sign(q.v.z - ant.v.z) : 0;
+          while (nova.length && !nova[nova.length - 1].fixo && Math.hypot(nova[nova.length - 1].v.x - cx, nova[nova.length - 1].v.z - cz) < 1.0) nova.pop();
+          for (const s0 of [-1, 1]) { let ok = null; for (const d of [0.85, 0.6, 0.4]) { const v = new THREE.Vector3(cx + nx * d * s0, yDe(q.c), cz + nz * d * s0); const [i, j] = cel(v.x, v.z); if (livre[q.c][j * NX + i] || d === 0.4) { ok = v; break; } } nova.push({ v: ok, c: q.c, fixo: true }); }
+          while (k < pts.length && !pts[k].fixo && Math.hypot(pts[k].v.x - cx, pts[k].v.z - cz) < 1.0 && k < pts.length - 1) k++;
+          ant = nova[nova.length - 1]; k--; continue;
+        }
+        nova.push(q); ant = q;
       }
-      for (const [p, q2] of LIG) { const m = p === n ? q2 : q2 === n ? p : -1; if (m >= 0 && veio[m] < 0) { veio[m] = n; fila.push(m); } }
+      pts.length = 0; pts.push(...nova);
     }
-    if (veio[fim] < 0) return [];
-    const nos = []; let n = fim; while (n !== ini) { nos.push(n); n = veio[n]; } nos.reverse();
-    const pts = nos.map(n2 => { const c = Math.floor(n2 / (NX * NZ)) - 1, r = n2 % (NX * NZ); return new THREE.Vector3((r % NX + 0.5) * CEL, yDe(c), (((r / NX) | 0) + 0.5) * CEL); });
-    // encurta: pula pontos em linha reta no mesmo andar
-    const out = []; let ult = a.clone();
+    if (ea) pts.unshift({ v: a.clone(), c: 'E', fixo: true });
+    if (eb) pts.push({ v: b.clone(), c: 'E', fixo: true });
+    // escada: chega e sai ALINHADO com o eixo dela (entrando de lado ele raspava o braco no corrimao e a cabeca na parede)
+    for (let k = 0; k < pts.length - 1; k++) {
+      if (pts[k].c === pts[k + 1].c) continue;
+      const A = pts[k], B = pts[k + 1]; A.fixo = B.fixo = true; let ins = 0;
+      if (A.c !== 'E') { const A2 = A.v.clone(); A2.z += Math.sign(A.v.z - MEIOZ) * 1.1; if (livreEm(A.c, A2) && !(k > 0 && pts[k - 1].v.distanceTo(A2) < 0.3)) { pts.splice(k, 0, { v: A2, c: A.c, fixo: true }); ins++; } }
+      if (B.c !== 'E') { const B2 = B.v.clone(); B2.z += Math.sign(B.v.z - MEIOZ) * 1.1; if (livreEm(B.c, B2) && k + ins + 2 < pts.length) pts.splice(k + ins + 2, 0, { v: B2, c: B.c, fixo: true }); }
+      k += ins + 1;
+    }
+    if (ea) pts.shift();
+    // encurta: pula pontos em linha reta no mesmo andar, mas sem passar rente a parede
+    const out = []; let ult = { v: a.clone(), c: ea ? 'E' : camada(a.y) };
     for (let k = 0; k < pts.length; k++) {
-      const prox = pts[k + 1];
-      if (prox && camada(prox.y) === camada(ult.y) && camada(pts[k].y) === camada(ult.y) && retaLivre(ult, prox)) continue;
-      out.push(pts[k]); ult = pts[k];
+      const pk = pts[k], prox = pts[k + 1];
+      if (!pk.fixo && prox && pk.c === ult.c && prox.c === ult.c && retaLivre(ult.v, prox.v, ult.c)) continue;
+      out.push(pk.v); ult = pk;
     }
-    if (out.length) out[out.length - 1].set(b.x, out[out.length - 1].y, b.z);
+    if (out.length && !eb) { const f = out[out.length - 1]; f.set(b.x, f.y, b.z); colidir(f, 0.34); } // o fim nunca fica dentro de parede/movel (ele ficava empurrando a parede para sempre)
     return out;
   }
   // MODO HISTORIA: nomes dos comodos aonde da para chegar ANDANDO a partir de 'p' sem passar por porta trancada
@@ -5716,10 +5815,34 @@ J.criarCasa = function (cena, seed, opts) {
     }
     return nomes;
   }
-  function retaLivre(a, b) {
-    const c = camada(a.y), n = Math.ceil(a.distanceTo(b) / 0.25);
-    for (let k = 1; k < n; k++) { const [i, j] = cel(a.x + (b.x - a.x) * k / n, a.z + (b.z - a.z) * k / n); if (!livre[c][j * NX + i]) return false; }
+  // reta livre no mesmo andar; com folga: so atalhos que passam a ~0,75 m das paredes (ou tao longe quanto as pontas permitem)
+  function retaLivre(a, b, c) {
+    if (c === undefined) c = camada(a.y);
+    const L = livre[c], F = folga[c], n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.25);
+    const [ia, ja] = cel(a.x, a.z), [ib, jb] = cel(b.x, b.z), min = Math.min(2, Math.max(1, F[ja * NX + ia]), Math.max(1, F[jb * NX + ib]));
+    for (let k = 1; k < n; k++) { const [i, j] = cel(a.x + (b.x - a.x) * k / n, a.z + (b.z - a.z) * k / n), r = j * NX + i; if (!L[r] || F[r] < min) return false; }
     return true;
+  }
+  // sonda: distancia ate a primeira parede/movel/porta fechada numa direcao (no plano, na altura y)
+  function raioCaixa(k, px, py, pz, dx, dz, max) {
+    if (py < k.y0 || py > k.y1) return max;
+    let t0 = 0, t1 = max;
+    if (Math.abs(dx) < 1e-6) { if (px < k.x0 || px > k.x1) return max; } else { let u = (k.x0 - px) / dx, v = (k.x1 - px) / dx; if (u > v) { const w = u; u = v; v = w; } if (u > t0) t0 = u; if (v < t1) t1 = v; }
+    if (Math.abs(dz) < 1e-6) { if (pz < k.z0 || pz > k.z1) return max; } else { let u = (k.z0 - pz) / dz, v = (k.z1 - pz) / dz; if (u > v) { const w = u; u = v; v = w; } if (u > t0) t0 = u; if (v < t1) t1 = v; }
+    return t0 <= t1 ? t0 : max;
+  }
+  function sonda(px, py, pz, dx, dz, max) {
+    let t = max; const x1 = px + dx * max, z1 = pz + dz * max; selo++;
+    for (let i = Math.floor(Math.min(px, x1) / BK); i <= Math.floor(Math.max(px, x1) / BK); i++) for (let j = Math.floor(Math.min(pz, z1) / BK); j <= Math.floor(Math.max(pz, z1) / BK); j++) {
+      const b = baldes.get(i * 1000 + j); if (b) for (const k of b) if (k._s !== selo) { k._s = selo; const u = raioCaixa(k, px, py, pz, dx, dz, t); if (u < t) t = u; }
+    }
+    for (const po of portas) if (po.col && (!po.aberta || po.trancada)) { const u = raioCaixa(po.col, px, py, pz, dx, dz, t); if (u < t) t = u; }
+    return t;
+  }
+  // espaco livre acima dos pes (descendo para o porao, o "teto" e a escada de cima)
+  function alturaLivre(x, z, y) {
+    if (naEscada(x, z)) { const ys = AND * (ESC.z1 - z) / LENE; if (ys > y + 0.4) return ys - 0.22 - y; }
+    return yDe(camada(y + 0.3)) + ALT - y;
   }
   function pontoAleatorio(c) { for (let k = 0; k < 200; k++) { const cc = c === undefined ? [-1, 0, 0, 1, 1][Math.floor(R() * 5)] : c, i = Math.floor(R() * NX), j = Math.floor(R() * NZ); if (livre[cc][j * NX + i]) return new THREE.Vector3((i + 0.5) * CEL, yDe(cc), (j + 0.5) * CEL); } return new THREE.Vector3(SX, 0, D - 3); }
 
@@ -5777,7 +5900,7 @@ J.criarCasa = function (cena, seed, opts) {
   function luzes(modo) { lampadas.forEach(l => l.modo = modo); }
 
   return {
-    grupo, camada, yDe, alturaChao, colidir, visao, caminho, pontoAleatorio, comodosAlcancaveis, comodo: (p) => { const r = comodo(camada(p.y), p.x, p.z); return r ? r[5] : ''; },
+    grupo, camada, yDe, alturaChao, colidir, visao, caminho, pontoAleatorio, comodosAlcancaveis, sonda, alturaLivre, naEscada, comodo: (p) => { const r = comodo(camada(p.y), p.x, p.z); return r ? r[5] : ''; },
     portas, saida, abrirPorta, gavetas, abrirGaveta, esconderijos, spots, interativos, tabuas, janelas, dinamicos, luzes, relampago, atualizar, extras, vitrine,
     semSombraLampadas() { luzesFixas.forEach(l => { l.castShadow = false; }); luzesFixas.length = 0; }, // ajuste automatico de desempenho
     mapa, escala: E, // posicao da planta antiga -> casa nova (o modo historia usa)
@@ -7044,17 +7167,46 @@ J.criarQuintal = function (cena, seed) {
   const centro = (i, j) => new THREE.Vector3(X0 + (i + 0.5) * CEL, 0, Z0 + (j + 0.5) * CEL);
   function perto(c) { let [i, j] = c; if (livre[j * NX + i]) return [i, j]; for (let r = 1; r < 8; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < NX && b < NZ && livre[b * NX + a]) return [a, b]; } return null; }
   function retaLivre(a, b) { const n = Math.ceil(a.distanceTo(b) / 0.25); for (let k = 1; k < n; k++) { const [i, j] = cel(a.x + (b.x - a.x) * k / n, a.z + (b.z - a.z) * k / n); if (!livre[j * NX + i]) return false; } return true; }
+  // porta do galpao: liga o lado de fora ao de dentro pelo MEIO do vao (a porta de 1 m nao cabia na grade e o monstro nunca entrava la)
+  const LIGQ = portas.filter(po => po.col && po.id !== 'saida').map(po => {
+    const k = po.col, cx = (k.x0 + k.x1) / 2, cz = (k.z0 + k.z1) / 2, h = (k.x1 - k.x0) > (k.z1 - k.z0), nx = h ? 0 : 1, nz = h ? 1 : 0;
+    const A = new THREE.Vector3(cx - nx * 0.85, 0, cz - nz * 0.85), B = new THREE.Vector3(cx + nx * 0.85, 0, cz + nz * 0.85), ca = perto(cel(A.x, A.z)), cb = perto(cel(B.x, B.z));
+    return ca && cb ? [ca[1] * NX + ca[0], cb[1] * NX + cb[0], A, B] : null;
+  }).filter(Boolean);
   function caminho(a, b) {
     const s = perto(cel(a.x, a.z)), e = perto(cel(b.x, b.z)); if (!s || !e) return [];
     const ini = s[1] * NX + s[0], fim = e[1] * NX + e[0], veio = new Int32Array(NX * NZ).fill(-1), fila = [ini]; veio[ini] = ini;
-    for (let q2 = 0; q2 < fila.length; q2++) { const n = fila[q2]; if (n === fim) break; const i = n % NX, j = (n / NX) | 0;
-      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const a2 = i + di, b2 = j + dj; if (a2 < 0 || b2 < 0 || a2 >= NX || b2 >= NZ || !livre[b2 * NX + a2]) continue; if (di && dj && (!livre[j * NX + a2] || !livre[b2 * NX + i])) continue; const m = b2 * NX + a2; if (veio[m] < 0) { veio[m] = n; fila.push(m); } } }
+    for (let q2 = 0; q2 < fila.length; q2++) {
+      const n = fila[q2]; if (n === fim) break; const i = n % NX, j = (n / NX) | 0;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const a2 = i + di, b2 = j + dj; if (a2 < 0 || b2 < 0 || a2 >= NX || b2 >= NZ || !livre[b2 * NX + a2]) continue; if (di && dj && (!livre[j * NX + a2] || !livre[b2 * NX + i])) continue; const m = b2 * NX + a2; if (veio[m] < 0) { veio[m] = n; fila.push(m); } }
+      for (const [u, v] of LIGQ) { const m = u === n ? v : v === n ? u : -1; if (m >= 0 && veio[m] < 0) { veio[m] = n; fila.push(m); } }
+    }
     if (veio[fim] < 0) return [];
-    const nos = []; let n = fim; while (n !== ini) { nos.push(centro(n % NX, (n / NX) | 0)); n = veio[n]; } nos.reverse();
+    const ids = []; let n = fim; while (n !== ini) { ids.push(n); n = veio[n]; } ids.reverse();
+    const nos = ids.map(id => ({ v: centro(id % NX, (id / NX) | 0), fixo: false }));
+    for (let k = 0; k < ids.length; k++) { // passou pela porta: usa os pontos exatos (de frente para o vao) e nao corta caminho ali
+      const ant = k ? ids[k - 1] : ini, L = LIGQ.find(([u, v]) => (u === ant && v === ids[k]) || (v === ant && u === ids[k]));
+      if (!L) continue; const [u, , A, B] = L, ida = u === ant;
+      if (k) nos[k - 1] = { v: (ida ? A : B).clone(), fixo: true }; else nos.splice(0, 0, { v: (ida ? A : B).clone(), fixo: true });
+      nos[k + (k ? 0 : 1)] = { v: (ida ? B : A).clone(), fixo: true };
+    }
     const out = []; let ult = a.clone();
-    for (let k = 0; k < nos.length; k++) { if (nos[k + 1] && retaLivre(ult, nos[k + 1])) continue; out.push(nos[k]); ult = nos[k]; }
-    if (out.length) out[out.length - 1].set(b.x, 0, b.z);
+    for (let k = 0; k < nos.length; k++) { if (!nos[k].fixo && nos[k + 1] && !nos[k + 1].fixo && retaLivre(ult, nos[k + 1].v)) continue; if (!nos[k].fixo && nos[k + 1] && nos[k + 1].fixo && retaLivre(ult, nos[k + 1].v)) continue; out.push(nos[k].v); ult = nos[k].v; }
+    if (out.length) { const f = out[out.length - 1]; f.set(b.x, 0, b.z); colidir(f, 0.34); } // o fim nunca fica dentro de parede/movel
     return out;
+  }
+  // sonda: distancia ate a primeira coisa solida numa direcao (no plano, na altura y) — a postura do monstro usa
+  function sonda(px, py, pz, dx, dz, max) {
+    let t = max;
+    const teste = k => {
+      if (py < k.y0 || py > k.y1) return; let t0 = 0, t1 = t;
+      if (Math.abs(dx) < 1e-6) { if (px < k.x0 || px > k.x1) return; } else { let u = (k.x0 - px) / dx, v = (k.x1 - px) / dx; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); }
+      if (Math.abs(dz) < 1e-6) { if (pz < k.z0 || pz > k.z1) return; } else { let u = (k.z0 - pz) / dz, v = (k.z1 - pz) / dz; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); }
+      if (t0 <= t1) t = t0;
+    };
+    for (const k of colisores) if (Math.abs(px - (k.x0 + k.x1) / 2) < (k.x1 - k.x0) / 2 + max + 0.1 && Math.abs(pz - (k.z0 + k.z1) / 2) < (k.z1 - k.z0) / 2 + max + 0.1) teste(k);
+    for (const po of portas) if (po.col && (!po.aberta || po.trancada)) teste(po.col);
+    return t;
   }
   function pontoAleatorio() { for (let k = 0; k < 300; k++) { const i = Math.floor(R() * NX), j = Math.floor(R() * NZ); if (livre[j * NX + i]) return centro(i, j); } return new THREE.Vector3(HX, 0, CD + 8); }
 
@@ -7076,7 +7228,7 @@ J.criarQuintal = function (cena, seed) {
   let proxRaio = 12 + R() * 15, flash = 0;
   function relampago() { flash = 0.35; setTimeout(() => J.audio.som('trovao'), 700 + Math.random() * 1000); if (J.legenda) J.legenda('[trovão]'); }
   return {
-    grupo, camada: () => 0, yDe: () => 0, alturaChao: () => 0, colidir, visao, caminho, pontoAleatorio,
+    grupo, camada: () => 0, yDe: () => 0, alturaChao: () => 0, colidir, visao, caminho, pontoAleatorio, sonda, _debug: { colisores },
     comodo: p => (Math.abs(p.x - GX) < 3 && Math.abs(p.z - GZ) < 2.5) ? 'Galpão' : p.z < 0 ? 'Quintal dos fundos' : p.z > CD ? 'Jardim da frente' : 'Lateral da casa',
     portas, saida, esconderijos, spots, interativos, tabuas: [], janelas, dinamicos, extras: {},
     mapa, escala: K, // posicoes do capitulo 4 (planta antiga) -> quintal maior
@@ -7685,7 +7837,7 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
     P.gritoV = k.KeyV && P.vivo ? Math.min(1, P.gritoV + dt * 3) : Math.max(0, P.gritoV - dt * 2);
     const mic = J.audio.lerMic(dt);
     P.falando = J.audio.micAtivo && mic > 0.12 && P.vivo; // mostra o icone de microfone para os amigos
-    P.barulho = Math.max(mic, P.ruidoPasso, P.gritoV * 0.95);
+    P.barulho = Math.max(mic, J.modoAudicao === 'dificil' ? Math.min(P.ruidoPasso, J.LIMIAR * 0.8) : P.ruidoPasso, P.gritoV * 0.95);
   }
 
   function alternarLanterna() {
@@ -7854,11 +8006,13 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
     tonto: 0, queda: 0, tEstado: 0, tGemido: 2 // atordoado pelo tiro: tempo que falta, quanto ja caiu (0..1)
   };
   M.cabeca = cabeca; // (o retrato do prologo enquadra a cabeca)
+  M.ossos = { cabeca, peito, tronco, pescoco, maos: bracos.map(b => b.ante.ponta) }; // (a postura perto da parede e os testes usam)
   try { M.emissor = J.audio.emissorMonstro(); } catch (e) { M.emissor = null; }
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const olho = () => V3(M.pos.x, M.pos.y + 2.0, M.pos.z);
   // VELOCIDADES (m/s). Voce anda a 2,6, corre a 5 e agachado vai a 1,4.
-  const VEL = { vagando: 1.05, procurando: 1.25, investigando: 1.7, cacaMin: 1.4, cacaMax: 3.6 };
+  const VEL = { vagando: 1.05, procurando: 1.25, investigando: 1.7, cacaMin: 1.4, cacaMax: 3.6, corrida: 4.6, investigaRapido: 2.6 };
+  const dificil = () => J.modoAudicao === 'dificil'; // audicao dificil: quase surdo, mas a voz acima da linha faz ele CORRER
   const FRESCO = 1500; // ms: sem ouvir nada por esse tempo, ele para de "correr atras" e so vai ate o ultimo lugar
   const limiar = () => (J.LIMIAR || 0.4);
   // pressa: quanto mais alto acima da linha do medidor, mais rapido ele corre (0 = na linha, 1 = gritando)
@@ -7870,7 +8024,28 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
     if (M.emissor) { if (e === 'ouvindo') M.emissor.estalo(); if (e === 'cacando' && antes !== 'cacando') M.emissor.urro(); }
   }
   function irPara(p) { M.caminho = casa.caminho(M.pos, p); return M.caminho.length > 0; }
+  // MEMORIA: onde ele ouviu gente nos ultimos minutos (vagando, ele volta a rondar esses lugares)
+  // e a TRILHA de cada um (os ultimos sons: para onde a pessoa estava indo quando ficou quieta)
+  const memoria = [], trilhas = new Map();
+  function lembrar(p, quem) {
+    const agora = performance.now();
+    if (!memoria.length || memoria[memoria.length - 1].p.distanceTo(p) > 2.5) memoria.push({ p: p.clone(), t: agora });
+    while (memoria.length > 12 || (memoria.length && agora - memoria[0].t > 150000)) memoria.shift();
+    if (quem === null || quem === undefined) return;
+    const tr = trilhas.get(quem) || []; if (!tr.length || tr[tr.length - 1].p.distanceTo(p) > 0.6) tr.push({ p: p.clone(), t: agora });
+    while (tr.length > 6 || (tr.length && agora - tr[0].t > 9000)) tr.shift(); trilhas.set(quem, tr);
+  }
+  function rumo(quem) { // direcao em que a pessoa andava (normalizada) ou null
+    const tr = trilhas.get(quem); if (!tr || tr.length < 2) return null;
+    const u = tr[tr.length - 1], a0 = tr.find(q => u.t - q.t < 6000 && q.p.distanceTo(u.p) > 1.2); if (!a0) return null;
+    const d = V3(u.p.x - a0.p.x, 0, u.p.z - a0.p.z); return d.lengthSq() > 0.01 ? d.normalize() : null;
+  }
   function vagar(jogadores) {
+    // volta a rondar onde ja ouviu alguem (sem pressa): quem fica escondido muito tempo no mesmo canto nao fica tranquilo
+    if (memoria.length && Math.random() < 0.4) {
+      const m = memoria[Math.floor(Math.random() * memoria.length)].p;
+      for (let k = 0; k < 8; k++) { const a = Math.random() * Math.PI * 2, r = 1.5 + Math.random() * 3, p = V3(m.x + Math.cos(a) * r, m.y, m.z + Math.sin(a) * r); if (p.distanceTo(M.pos) > 4 && irPara(p)) return; }
+    }
     // as vezes ele vaga para perto de onde tem gente (sem saber exatamente onde): a casa grande nao fica vazia de perigo
     const vivos = (jogadores || []).filter(j => j.vivo && !j.escondido);
     if (vivos.length && Math.random() < 0.25) {
@@ -7880,10 +8055,18 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
     for (let k = 0; k < 20; k++) { const p = casa.pontoAleatorio(); const d = p.distanceTo(M.pos); if (d > 5 && d < 30 && irPara(p)) return; }
   }
   // procura em volta do ultimo lugar onde ouviu: esconderijos perto (para escutar quem esta dentro) e alguns pontos ao redor
-  function planejarBusca(c) {
+  function planejarBusca(c, quem) {
     const andar = casa.camada(c.y), perto = [];
-    casa.esconderijos.filter(e => casa.camada(e.entrada.y) === andar && Math.hypot(e.entrada.x - c.x, e.entrada.z - c.z) < 7)
-      .sort((a, b) => Math.hypot(a.entrada.x - c.x, a.entrada.z - c.z) - Math.hypot(b.entrada.x - c.x, b.entrada.z - c.z)).slice(0, 2)
+    // PREVISAO: se a pessoa estava andando, procura primeiro mais a frente, na direcao em que ela ia
+    const dir = rumo(quem);
+    if (dir) for (const dist of [3.2, 5.8]) {
+      const p = V3(c.x + dir.x * dist, c.y, c.z + dir.z * dist), cam = casa.caminho(c, p); if (!cam.length) continue;
+      const u = cam[cam.length - 1]; let len = 0, ult = c; for (const q of cam) { len += Math.hypot(q.x - ult.x, q.z - ult.z); ult = q; }
+      if (len < dist * 1.9 + 2) perto.push({ p: V3(u.x, u.y, u.z), espera: 1.0 + Math.random() * 0.8, primeiro: dist < 4 ? 2 : 1 });
+    }
+    const alvoEsc = dir && perto.length ? perto[perto.length - 1].p : c; // esconderijos perto de onde ela provavelmente foi
+    casa.esconderijos.filter(e => casa.camada(e.entrada.y) === andar && Math.hypot(e.entrada.x - alvoEsc.x, e.entrada.z - alvoEsc.z) < 7)
+      .sort((a, b) => Math.hypot(a.entrada.x - alvoEsc.x, a.entrada.z - alvoEsc.z) - Math.hypot(b.entrada.x - alvoEsc.x, b.entrada.z - alvoEsc.z)).slice(0, 2)
       .forEach(e => perto.push({ p: V3(e.entrada.x, e.entrada.y, e.entrada.z), espera: 2.6 + Math.random() }));
     for (let k = 0; k < 14 && perto.length < 4; k++) {
       const a = Math.random() * Math.PI * 2, r = 2.5 + Math.random() * 4.5, p = V3(c.x + Math.cos(a) * r, c.y, c.z + Math.sin(a) * r);
@@ -7892,6 +8075,7 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
       if (len < r * 2.2 + 3) perto.push({ p, espera: 1.2 + Math.random() * 1.2 }); // so lugares que da para chegar sem dar a volta na casa
     }
     for (let i = perto.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [perto[i], perto[j]] = [perto[j], perto[i]]; }
+    perto.sort((a, b) => (b.primeiro || 0) - (a.primeiro || 0)); // a previsao vem antes (na ordem: mais perto, mais longe)
     M.pontos = perto;
   }
   function proximoPonto(jogadores) {
@@ -7902,18 +8086,22 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
   const rastro = new Map(); // ultima posicao de cada jogador (para saber quem esta andando)
 
   // ouviu alguma coisa: guarda ONDE foi o som e vai ate la (ele nao sabe onde voce esta depois)
-  M.ouvir = function (p, forca, quem) {
+  M.ouvir = function (p, forca, quem, tipo) {
     if (!M.ativo || M.estado === 'comendo' || M.estado === 'atordoado' || M.estado === 'levantando') return; // caido no chao ele nao escuta nada
     const d = p.distanceTo(M.pos), fator = casa.camada(p.y) !== casa.camada(M.pos.y) ? 0.55 : casa.visao(olho(), V3(p.x, p.y + 1.2, p.z)) ? 1 : 0.75;
-    const alcance = (6 + forca * 30) * fator;
+    const dif = dificil(), voz = dif && tipo === 'voz';
+    // dificil: o resto dos barulhos ele ouve bem menos; a VOZ acima da linha ele ouve de qualquer lugar da casa (ate de outro andar)
+    const alcance = voz ? 80 : (6 + forca * 30) * fator * (dif ? 0.55 : 1);
     if (d > alcance) return;
     const prioridade = forca * (1 - d / alcance) + 0.05, agora = performance.now();
     // ja esta correndo atras de um som forte: um som mais fraco de outro lugar nao tira a atencao dele
     if (M.som && agora - M.som.t < FRESCO && quem !== M.som.quem && prioridade < M.som.prioridade * 0.8) return;
-    M.som = { p: p.clone(), forca, prioridade, t: agora, quem };
-    M.pressa = M.estado === 'cacando' ? M.pressa * 0.35 + pressaDe(forca) * 0.65 : pressaDe(forca);
+    M.som = { p: p.clone(), forca, prioridade, t: agora, quem, voz };
+    lembrar(p, quem);
+    M.pressa = voz ? 1 : M.estado === 'cacando' ? M.pressa * 0.35 + pressaDe(forca) * 0.65 : pressaDe(forca);
+    if (voz) M.correr = agora; // ouviu a voz: sai em disparada
     if (M.estado !== 'cacando') {
-      M.reacao = M.estado === 'vagando' ? 0.6 : 0.25; // vira a cabeca para o som antes de sair correndo
+      M.reacao = voz ? 0.3 : M.estado === 'vagando' ? 0.6 : 0.25; // vira a cabeca para o som antes de sair correndo
       M.pontos = []; M.buscar = true; mudar('cacando'); irPara(M.som.p); M.recalc = 0.4; M.ultCaminho = agora;
     }
     if (M.onOuviu) M.onOuviu(quem, forca);
@@ -7938,8 +8126,9 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
       if (j.escondido || Math.abs(j.pos.y - M.pos.y) > 1.2 || M.estado === 'comendo') continue;
       const d = Math.hypot(j.pos.x - M.pos.x, j.pos.z - M.pos.z);
       if (d < 1.15) { pegar(j); return; }
-      if (d < 2.6 && ((!j.agachado && andou > 0.8 && andou < 40) || j.barulho > 0.12)) M.ouvir(j.pos, limiar() + 0.05, j.id);
-      else if (j.lanterna && d < 7) { const fx = -Math.sin(j.yaw), fz = -Math.cos(j.yaw), dx = M.pos.x - j.pos.x, dz = M.pos.z - j.pos.z; if ((fx * dx + fz * dz) / (d || 1) > 0.95 && casa.visao(olho(), V3(j.pos.x, j.pos.y + 1.2, j.pos.z))) M.ouvir(j.pos, limiar() + 0.1, j.id); }
+      const dif = dificil();
+      if (d < (dif ? 1.5 : 2.6) && ((!j.agachado && andou > (dif ? 1.5 : 0.8) && andou < 40) || j.barulho > (dif ? 0.3 : 0.12))) M.ouvir(j.pos, limiar() + 0.05, j.id);
+      else if (j.lanterna && d < (dif ? 4.5 : 7)) { const fx = -Math.sin(j.yaw), fz = -Math.cos(j.yaw), dx = M.pos.x - j.pos.x, dz = M.pos.z - j.pos.z; if ((fx * dx + fz * dz) / (d || 1) > 0.95 && casa.visao(olho(), V3(j.pos.x, j.pos.y + 1.2, j.pos.z))) M.ouvir(j.pos, limiar() + 0.1, j.id); }
     }
     // escondido e barulhento perto dele (mesmo andando): pega
     if (M.estado !== 'comendo') for (const j of vivos) if (j.escondido && j.barulho > limiar() && j.pos.distanceTo(M.pos) < 2.4) { pegar(j); return; }
@@ -7948,6 +8137,7 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
     if (M.estado === 'cacando') {
       // corre ate o ULTIMO lugar onde ouviu; enquanto voce continua fazendo barulho, ele atualiza o destino
       velAlvo = VEL.cacaMin + (VEL.cacaMax - VEL.cacaMin) * M.pressa;
+      if (M.som && M.som.voz && agora - M.som.t < FRESCO) velAlvo = VEL.corrida; // dificil: ouviu a voz = corre (quase tao rapido quanto voce correndo)
       if (M.reacao > 0) { M.reacao -= dt; velAlvo = 0; if (M.som) { let dr = Math.atan2(M.som.p.x - M.pos.x, M.som.p.z - M.pos.z) - M.ry; while (dr > Math.PI) dr -= Math.PI * 2; while (dr < -Math.PI) dr += Math.PI * 2; M.ry += dr * Math.min(1, dt * 5); } }
       M.recalc -= dt;
       if (M.som && M.som.t > M.ultCaminho && M.recalc <= 0) { irPara(M.som.p); M.recalc = 0.4; M.ultCaminho = M.som.t; }
@@ -7957,7 +8147,7 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
       }
       else if (!M.caminho.length && M.reacao <= 0) { mudar('ouvindo'); M.pausa = 2.6 + Math.random() * 1.4; }
     } else if (M.estado === 'investigando') {
-      velAlvo = VEL.investigando;
+      velAlvo = M.som && M.som.voz ? VEL.investigaRapido : VEL.investigando; // dificil: vai depressa ate onde ouviu a voz por ultimo
       if (!M.caminho.length) { mudar('ouvindo'); M.pausa = 3 + Math.random() * 1.5; } // chegou: fica parado escutando
     } else if (M.estado === 'procurando') {
       velAlvo = VEL.procurando;
@@ -7965,10 +8155,10 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
     } else if (M.estado === 'ouvindo' || M.estado === 'comendo') {
       velAlvo = 0; M.pausa -= dt;
       // parado escutando perto de um esconderijo: se quem esta la dentro fizer qualquer barulho, abre e pega
-      if (M.estado === 'ouvindo') for (const j of vivos) if (j.escondido && j.barulho > 0.12 && j.pos.distanceTo(M.pos) < 2.2) { pegar(j); return; }
+      if (M.estado === 'ouvindo') for (const j of vivos) if (j.escondido && j.barulho > (dificil() ? 0.3 : 0.12) && j.pos.distanceTo(M.pos) < (dificil() ? 1.6 : 2.2)) { pegar(j); return; }
       if (M.pausa <= 0) {
         if (M.estado === 'comendo') { M.pontos = []; M.buscar = false; mudar('vagando'); vagar(jogadores); }
-        else if (M.buscar && M.som) { M.buscar = false; planejarBusca(M.som.p); proximoPonto(jogadores); }
+        else if (M.buscar && M.som) { M.buscar = false; planejarBusca(M.som.p, M.som.quem); proximoPonto(jogadores); }
         else if (M.pontos.length) proximoPonto(jogadores);
         else { M.som = null; mudar('vagando'); vagar(jogadores); }
       }
@@ -7976,19 +8166,63 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
       if (!M.caminho.length) { if (Math.random() < 0.35) { mudar('ouvindo'); M.pausa = 2 + Math.random() * 2; } else vagar(jogadores); }
     }
     M.vel += (velAlvo - M.vel) * Math.min(1, dt * 3);
-    if (M.caminho.length && velAlvo > 0) {
-      const p = M.caminho[0], dx = p.x - M.pos.x, dz = p.z - M.pos.z, d = Math.hypot(dx, dz);
-      if (d < 0.3) M.caminho.shift();
-      else {
-        const passo = Math.min(d, M.vel * dt); M.pos.x += dx / d * passo; M.pos.z += dz / d * passo;
-        let dr = Math.atan2(dx, dz) - M.ry; while (dr > Math.PI) dr -= Math.PI * 2; while (dr < -Math.PI) dr += Math.PI * 2; M.ry += dr * Math.min(1, dt * 6);
-      }
-      casa.colidir(M.pos, 0.25);
-      M.pos.y = casa.alturaChao(M.pos.x, M.pos.z, M.pos.y);
-      // abre portas no caminho com um estrondo
-      for (const po of casa.portas) if (!po.aberta && !po.trancada && Math.abs(po.y - M.pos.y) < 1 && Math.hypot(po.x - M.pos.x, po.z - M.pos.z) < 1.1) { casa.abrirPorta(po.id, true, true); J.audio.som('batida', { x: po.x, y: po.y + 1.2, z: po.z }); if (M.onPorta) M.onPorta(po.id); }
-    }
+    if (M.caminho.length && velAlvo > 0) andar(dt);
+    else { M.tPreso = 0; M.presoN = 0; M.ancora.copy(M.pos); M.virando = 0; }
   };
+
+  // ANDAR: vira antes de sair andando (curva fechada = quase para e gira no lugar), abre a porta que esta no caminho,
+  // nao deixa o peito/cabeca entrar na parede e, se ficar preso, recalcula; preso de novo, recua e tenta outro caminho.
+  M.ancora = M.pos.clone(); M.tPreso = 0; M.presoN = 0;
+  const tmpC = new THREE.Vector3();
+  function portaNoCaminho(px, pz, dx, dz, dist) { // porta fechada cruzando os proximos 'dist' metros
+    for (const po of casa.portas) {
+      if (po.aberta || !po.col || Math.abs(po.y - M.pos.y) > 1.2) continue; const k = po.col, m = 0.3;
+      let t0 = 0, t1 = dist;
+      if (Math.abs(dx) < 1e-6) { if (px < k.x0 - m || px > k.x1 + m) continue; } else { let u = (k.x0 - m - px) / dx, v = (k.x1 + m - px) / dx; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); }
+      if (Math.abs(dz) < 1e-6) { if (pz < k.z0 - m || pz > k.z1 + m) continue; } else { let u = (k.z0 - m - pz) / dz, v = (k.z1 + m - pz) / dz; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); }
+      if (t0 <= t1) return po;
+    }
+    return null;
+  }
+  function destravar() {
+    const fim = M.caminho.length ? M.caminho[M.caminho.length - 1] : null;
+    if (!fim || Math.hypot(fim.x - M.pos.x, fim.z - M.pos.z) < 1.1 || M.presoN >= 4) { M.caminho = []; M.presoN = 0; return; } // chegou o mais perto que dava (ou desiste)
+    const alvo = fim.clone();
+    if (M.presoN >= 2) { // recua um pouco (para o lado de onde veio) e recalcula dali
+      const fx = Math.sin(M.ry), fz = Math.cos(M.ry), lado = M.presoN % 2 ? 1 : -1;
+      tmpC.set(M.pos.x - fx * 0.7 + fz * 0.4 * lado, M.pos.y, M.pos.z - fz * 0.7 - fx * 0.4 * lado); casa.colidir(tmpC, 0.3);
+      const resto = casa.caminho(tmpC, alvo); if (resto.length) { M.caminho = [tmpC.clone(), ...resto]; return; }
+    }
+    if (!irPara(alvo)) M.caminho = [];
+  }
+  function andar(dt) {
+    while (M.caminho.length) { const p = M.caminho[0]; if (Math.hypot(p.x - M.pos.x, p.z - M.pos.z) < (M.caminho.length > 1 ? 0.42 : 0.3)) M.caminho.shift(); else break; }
+    if (!M.caminho.length) return;
+    const p = M.caminho[0], dx = p.x - M.pos.x, dz = p.z - M.pos.z, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d;
+    let dr = Math.atan2(dx, dz) - M.ry; while (dr > Math.PI) dr -= Math.PI * 2; while (dr < -Math.PI) dr += Math.PI * 2; M.virando = Math.abs(dr);
+    const giro = (M.estado === 'cacando' ? 7.5 : 4.8) * dt; M.ry += Math.max(-giro, Math.min(giro, dr * Math.min(1, dt * 9)));
+    const alinhado = Math.max(0.1, Math.cos(Math.min(Math.abs(dr), Math.PI / 2))); // virado de lado: quase para e gira
+    // abre a porta que esta no caminho com um estrondo (antes so abria a menos de 1,1 m do meio dela: chegando de lado, ficava empurrando a porta)
+    const po = portaNoCaminho(M.pos.x, M.pos.z, ux, uz, Math.min(d, 1.6));
+    if (po) {
+      if (po.trancada) { M.presoN++; destravar(); return; }
+      casa.abrirPorta(po.id, true, true); J.audio.som('batida', { x: po.x, y: po.y + 1.2, z: po.z }); if (M.onPorta) M.onPorta(po.id);
+    }
+    const passo = Math.min(d, M.vel * alinhado * dt); M.pos.x += ux * passo; M.pos.z += uz * passo;
+    casa.colidir(M.pos, 0.25);
+    // o peito fica ~0,5 m a frente dos pes (ele anda curvado): empurra esse ponto tambem para fora das paredes
+    const fx = Math.sin(M.ry), fz = Math.cos(M.ry);
+    tmpC.set(M.pos.x + fx * 0.5, M.pos.y, M.pos.z + fz * 0.5); const cx = tmpC.x, cz = tmpC.z; casa.colidir(tmpC, 0.2);
+    M.pos.x += tmpC.x - cx; M.pos.z += tmpC.z - cz;
+    M.pos.y = casa.alturaChao(M.pos.x, M.pos.z, M.pos.y);
+    // preso? (encostado sem sair do lugar por 1 s olhando para onde quer ir)
+    M.tPreso += dt;
+    if (M.tPreso > 1.0) {
+      const mov = Math.hypot(M.pos.x - M.ancora.x, M.pos.z - M.ancora.z);
+      if (mov < 0.3 && Math.abs(dr) < 1.2 && M.vel > 0.3) { M.presoN++; destravar(); } else if (mov > 0.8) M.presoN = 0;
+      M.ancora.copy(M.pos); M.tPreso = 0;
+    }
+  }
 
   // tiro de espingarda: cai no chao e fica atordoado por 'seg' segundos (outro tiro renova o tempo)
   M.atordoar = function (seg) {
@@ -8000,6 +8234,8 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
   };
   M.aplicarRede = function (s) { M.destinoRede = s; if (s.st !== M.estado) mudar(s.st); };
   let ultX = M.pos.x, ultZ = M.pos.z, tranco = 0; M.espreita = 0; M.fareja = 0;
+  const SONDAS = [[0.32, 1.3], [-0.32, 1.3], [0.32, 0.75], [-0.32, 0.75], [0, 1.0], [0.3, 0.42], [-0.3, 0.42]]; // maos: [lado, altura]
+  M.tSonda = 0; M.agacha = 0; M.virando = 0; M.alvoPost = { aperto: 0, lado: 0, subir: 0, descer: 0, teto: 0, porta: 0, cabeca: 2.4 }; M.post = { aperto: 0, lado: 0, subir: 0, descer: 0, teto: 0, porta: 0, cabeca: 2.4 };
   M.animar = function (dt, t, ehHost) {
     if (!ehHost && M.destinoRede) {
       const s = M.destinoRede, k = Math.min(1, dt * 10);
@@ -8056,9 +8292,50 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
     const fj = M.fareja > 0 ? Math.sin(M.fareja / 1.5 * Math.PI) : 0;
     if (fj) { cabeca.rotation.x += -fj * 0.32 + Math.sin(t * 24) * 0.05 * fj; mandibula.rotation.x += fj * 0.06; }
     if (Q <= 0.01) bracos.forEach(b => { b.ombro.rotation.z += b.s * resp * 0.9; }); // os ombros sobem com a respiracao
-    // abaixa ao passar por portas (2,2 m)
-    const pertoPorta = casa.portas.some(po => Math.abs(po.y - M.pos.y) < 1 && Math.hypot(po.x - M.pos.x, po.z - M.pos.z) < 1.3);
-    corpo.position.y += ((pertoPorta ? -0.25 : 0) - Es * 0.12 - corpo.position.y) * Math.min(1, dt * 6);
+    // POSTURA perto da parede e na escada (antes a cabeca e os bracos atravessavam a parede e os degraus):
+    // sondas para a frente (na altura da cabeca, do peito e das maos) e para os lados, a inclinacao do chao logo a frente
+    // e o "teto" (descendo para o porao, o teto e a escada de cima). Recolhe os bracos, endireita o tronco e dobra os joelhos.
+    M.tSonda -= dt;
+    if (M.tSonda <= 0 && casa.sonda && Q < 0.5) {
+      M.tSonda = 0.07;
+      const fx = Math.sin(M.ry), fz = Math.cos(M.ry), lx = fz, lz = -fx, X = M.pos.x, Y = M.pos.y, Z = M.pos.z, cl = v => Math.max(0, Math.min(1, v));
+      let fr = 2.8, fm = 2.8, la = 1.2;
+      for (const h of [1.95, 1.4]) fr = Math.min(fr, casa.sonda(X, Y + h, Z, fx, fz, 2.8));
+      for (const [o, h] of SONDAS) fm = Math.min(fm, casa.sonda(X + lx * o, Y + h, Z + lz * o, fx, fz, 2.8));
+      for (const [f, h] of [[0, 1.3], [0, 0.7], [0, 0.4], [0.55, 1.3], [0.55, 0.7], [0.55, 0.4]]) la = Math.min(la, casa.sonda(X + fx * f, Y + h, Z + fz * f, lx, lz, 1.2), casa.sonda(X + fx * f, Y + h, Z + fz * f, -lx, -lz, 1.2));
+      const ya = casa.alturaChao(X + fx * 0.9, Z + fz * 0.9, Y) - Y;
+      const teto = casa.alturaLivre ? Math.min(casa.alturaLivre(X, Z, Y), casa.alturaLivre(X + fx * 0.7, Z + fz * 0.7, Y)) : 9;
+      // porta logo a frente (o batente tem 2,2 m e ele e mais alto): conta pela cabeca, que vai na frente do corpo
+      let dp = 9; for (const po of casa.portas) if (Math.abs(po.y - Y) < 1.2) dp = Math.min(dp, Math.hypot(po.x - X, po.z - Z), Math.hypot(po.x - X - fx * 0.75, po.z - Z - fz * 0.75));
+      const A = M.alvoPost; A.cabeca = fr; A.aperto = cl((2.6 - fm) / 1.1); A.lado = cl((1.0 - la) / 0.45); A.subir = cl(ya / 0.26); A.descer = cl(-ya / 0.26); A.teto = cl((2.9 - teto) / 0.5); A.porta = cl((1.55 - dp) / 0.6);
+    }
+    { const kP = Math.min(1, dt * 8); for (const k in M.alvoPost) M.post[k] += ((Q > 0.01 && k !== 'cabeca' ? 0 : M.alvoPost[k]) - M.post[k]) * kP; }
+    const { aperto, lado, subir, descer, teto, porta, cabeca: livreCab } = M.post;
+    if (Q < 0.01) {
+      // a cabeca nunca passa da parede: o quanto ele pode se curvar depende do espaco livre a frente da cabeca
+      const incAnim = tronco.rotation.x, incMax = Math.asin(Math.max(0, Math.min(1, (livreCab - 0.5) / 0.95)));
+      let inc = Math.min(incAnim, Math.max(0.12, incMax));
+      inc += (incAnim - inc) * porta; // na porta ele se curva (para passar embaixo do batente) mesmo perto da parede
+      inc -= (inc - baseInc * 0.35) * Math.max(descer * 0.5, teto * 0.75) * (1 - porta);
+      inc += porta * 0.18;
+      tronco.rotation.x = inc;
+      pescoco.rotation.x -= pescoco.rotation.x * aperto * 0.6;
+      // bracos: os alvos sao no MUNDO (o braco e filho do tronco: curvar o tronco tambem gira o braco)
+      const W = x => x - inc, ab = Math.max(aperto, Math.max(0, Math.min(1, (M.virando - 0.35) / 0.6)));
+      bracos.forEach((b, i) => {
+        const bal = (i ? sw : -sw) * 0.14 * a;
+        const mix = (ox, ax, k) => { if (k <= 0.001) return; b.ombro.rotation.x += (ox - b.ombro.rotation.x) * k; b.ante.rotation.x += (ax - b.ante.rotation.x) * k; };
+        mix(W(-0.12 + bal), -0.5, ab);                  // rente a parede: bracos soltos ao lado do corpo, sem esticar para a frente
+        mix(W(-0.45 + bal * 0.5), -1.0, subir * 0.85); // subindo: maos a frente, prontas para se apoiar (nao raspam nos degraus)
+        mix(W(-0.05 + bal), -0.35, descer * 0.5);       // descendo: bracos soltos, um pouco abertos para equilibrar
+        mix(W(-0.35), -1.25, porta * 0.9);              // agachado na porta: maos erguidas na frente do peito
+        b.ombro.rotation.z *= 1 - Math.max(lado, porta) * 0.88; // passagem estreita: bracos colados no corpo
+        if (descer > 0.01) b.ombro.rotation.z += b.s * 0.16 * descer * (1 - lado);
+      });
+      M.agacha = Math.max(teto, descer * 0.3, porta * 0.6);
+      pernas.forEach(p => { p.coxa.rotation.x -= M.agacha * 0.55; p.canela.rotation.x += M.agacha * 1.05; });
+    } else M.agacha = 0;
+    corpo.position.y += (-Es * 0.12 - M.agacha * 0.2 - corpo.position.y) * Math.min(1, dt * 8);
     if (M.emissor) { M.emissor.pos(M.pos.x, M.pos.y + 2.0, M.pos.z); M.emissor.intensidade(!M.ativo ? -0.35 : ({ cacando: 0.45 + 0.55 * M.pressa, investigando: 0.5, procurando: 0.35, comendo: 0.8, ouvindo: 0.15, vagando: 0.25, atordoado: -0.25, levantando: 0.35 }[M.estado] || 0.2)); }
   };
   M.rosto = function (v) { grupo.updateMatrixWorld(true); return pescoco.localToWorld(v.set(0, 0.3, 0.2)); }; // ponto do rosto (para o susto)
@@ -8606,6 +8883,16 @@ J.rede = (() => {
 // partida.js — regras: sobrevivencia (sozinho/online) e historia; itens, portas, esconderijos, rede, HUD, susto e fim
 window.J = window.J || {};
 J.LIMIAR = 0.4; // a linha do medidor: acima de 40% do microfone, ele ouve
+// AUDICAO DIFICIL: a linha sobe para 68% (falar normal e cochichar ficam abaixo dela; passos, tabuas e gavetas nunca chegam la).
+// So a voz que passa da linha chama o monstro, mas ai ele ouve de qualquer lugar da casa e vem CORRENDO.
+J.AUDICAO = { normal: 0.4, dificil: 0.68 };
+J.modoAudicao = 'normal';
+J.aplicarAudicao = function (modo) {
+  J.modoAudicao = modo === 'dificil' ? 'dificil' : 'normal'; J.LIMIAR = J.AUDICAO[J.modoAudicao];
+  document.querySelectorAll('.medidor b, #barBarulho ~ b').forEach(b => { b.style.left = (J.LIMIAR * 100) + '%'; });
+  document.body.classList.toggle('audicaoDificil', J.modoAudicao === 'dificil');
+};
+J.aplicarAudicao(J.cfg.d.audicao);
 
 J.partida = (() => {
   const $ = id => document.getElementById(id);
@@ -8987,7 +9274,7 @@ J.partida = (() => {
     if (meu) { meu.pos.copy(P.pos); Object.assign(meu, { ry: P.yaw, rx: P.pitch, l: P.lanterna ? 1 : 0, a: P.agachado ? 1 : 0, nv: P.vivo && !P.escapou ? P.barulho : 0, h: P.escondido ? P.escondido.id : -1, fa: P.falando && !P.escapou ? 1 : 0 }); }
     if (S.autoridade && !emCena && !(J.cinema && J.cinema.ativa)) { // (a cena pode ter comecado agora no roteiro)
       S.tSom -= dt;
-      if (S.tSom <= 0) { S.tSom = 0.2; for (const e of S.estados.values()) if (e.vivo && !e.esc && e.nv > J.LIMIAR) M.ouvir(e.pos, e.nv, e.id); }
+      if (S.tSom <= 0) { S.tSom = 0.2; for (const e of S.estados.values()) if (e.vivo && !e.esc && e.nv > J.LIMIAR) M.ouvir(e.pos, e.nv, e.id, 'voz'); }
       const lista = [...S.estados.values()].filter(e => !e.esc).map(e => ({ id: e.id, pos: e.pos, vivo: e.vivo, lanterna: !!e.l, yaw: e.ry, agachado: !!e.a, escondido: e.h >= 0 ? casa.esconderijos[e.h] : null, barulho: e.nv }));
       M.atualizarIA(dt, lista);
       verificarFim();
@@ -9056,7 +9343,7 @@ J.partida = (() => {
     hud('barBarulho', 'alto', P.barulho > J.LIMIAR);
     hud('barBateria', 'w', Math.round(P.bateria * 200) / 2 + '%');
     hud('barFolego', 'w', Math.round(P.folego * 200) / 2 + '%');
-    hud('micEstado', 't', J.audio.micAtivo ? (P.barulho > J.LIMIAR ? 'ELE OUVE' : P.falando ? 'falando baixo' : 'mic ligado') : 'sem mic (V grita)');
+    hud('micEstado', 't', J.audio.micAtivo ? (P.barulho > J.LIMIAR ? (J.modoAudicao === 'dificil' ? 'ELE OUVIU! CORRA' : 'ELE OUVE') : P.falando ? 'falando baixo' : 'mic ligado') : 'sem mic (V grita)');
     hud('micEstado', 'falando', !!P.falando);
     if ((S.hudTick = (S.hudTick || 0) + 1) % 10 === 0) { // o comodo e quantos estao vivos: 6 vezes por segundo basta
       let vivosN = 0; for (const e of S.estados.values()) if (e.vivo && !e.esc) vivosN++;
@@ -10508,6 +10795,18 @@ J.ui = (() => {
   function secao(titulo, ...filhos) { const s = el('section', { class: 'secao' }); if (titulo) s.appendChild(el('h3', {}, titulo)); s.append(...filhos); return s; }
   function medidorHTML() { const d = el('div', { class: 'medidorMic' }); d.innerHTML = '<div class="medidor"><i class="micBarra"></i><b style="left:' + (J.LIMIAR * 100) + '%"></b></div><p class="micTexto dica"></p>'; return d; }
 
+  // AUDICAO DO MONSTRO: normal, ou dificil (quase surdo; mas a voz acima da linha faz ele vir correndo)
+  function secaoAudicao(aoFechar) {
+    const atual = C().audicao === 'dificil' ? 'dificil' : 'normal', pre = el('div', { class: 'presets duas' });
+    [['normal', '👂', 'Normal'], ['dificil', '🏃', 'Difícil de ouvir']].forEach(([v, ic, nome]) => {
+      const b = el('button', { type: 'button', class: 'preset' + (atual === v ? ' ativa' : '') }); b.append(el('i', {}, ic), el('span', {}, nome));
+      b.onclick = () => { C().audicao = v; J.cfg.salvar(); J.aplicarAudicao(v); abrirConfig(aoFechar, 'mic'); }; pre.appendChild(b);
+    });
+    const txt = atual === 'dificil'
+      ? 'Difícil: ele quase não escuta. Passos, tábuas, gavetas, portas e falar normal passam batido, e a linha do medidor sobe. Mas se a sua voz passar da linha, ele ouve de qualquer lugar da casa e vem CORRENDO atrás de você.'
+      : 'Normal: ele ouve passos correndo, tábuas que rangem, gavetas e a sua voz acima da linha do medidor.';
+    return secao('Audição do monstro', pre, el('p', { class: 'dica' }, txt), el('p', { class: 'dica' }, 'Na sala online vale a escolha de quem criou a sala.'));
+  }
   function abrirConfig(aoFechar, aba) {
     const corpo = $('configCorpo'), abas = $('configAbas'), a = aba || 'som';
     const ABAS = { som: ['🔊', 'Som', 'Som'], mic: ['🎤', 'Microfone', 'Micro'], controles: ['🎮', 'Controles', 'Botões'], acess: ['👁', 'Acessibilidade', 'Acesso'], graf: ['🖥', 'Gráficos', 'Imagem'] };
@@ -10551,6 +10850,7 @@ J.ui = (() => {
       corpo.append(
         secao('Microfone', estado, bt, campo('Qual microfone', sel)),
         secao('Teste: fale algo', medidorHTML(), regulagem('Sensibilidade (mais alto = ele ouve mais fácil)', 'micSens', 0.4, 2.5, 0.05, vezes), cal),
+        secaoAudicao(aoFechar),
         secao('Amigos', marca('vozProx', 'Ouvir amigos pela voz do jogo (por proximidade)'), el('p', { class: 'dica' }, 'O volume da voz dos amigos fica na aba Som.')));
       loopMedidor();
     } else if (a === 'controles') {
@@ -11575,6 +11875,7 @@ $('nome').onchange = () => { C().nome = nome(); J.cfg.salvar(); };
   function iniciarPartida(o) {
     J.partida.parar(); aplicarQualidade();
     if (J.amigos) J.amigos.pausar(o.modo === 'host' || o.modo === 'cliente'); // na sala online a voz do jogo assume
+    J.aplicarAudicao(o.audicao || C().audicao);
     J.partida.iniciar(Object.assign({ cena, cenaMao, camera }, o));
     // dentro da casa a neblina esconde tudo depois de ~30 m: nem manda desenhar o que esta mais longe
     camera.far = J.partida._S && J.partida._S.casa && J.partida._S.casa.gavetas ? 38 : 90; camera.updateProjectionMatrix();
@@ -11661,7 +11962,7 @@ $('nome').onchange = () => { C().nome = nome(); J.cfg.salvar(); };
   $('codigo').addEventListener('keydown', e => { if (e.key === 'Enter') $('bEntrar').click(); });
   $('bCopiar').onclick = async () => { try { await navigator.clipboard.writeText(J.rede.codigo); $('lobbyMsg').textContent = 'Código copiado!'; } catch (e) { $('lobbyMsg').textContent = 'Código: ' + J.rede.codigo; } };
   $('bSairLobby').onclick = () => sairParaMenu();
-  $('bComecar').onclick = () => { const seed = Math.floor(Math.random() * 1e9); J.rede.transmitir({ t: 'comecar', seed, lista: lobby, cap: salaCap }); iniciarPartida({ modo: 'host', seed, meuId: J.rede.id, nome: nome(), lista: lobby, capitulo: salaCap }); };
+  $('bComecar').onclick = () => { const seed = Math.floor(Math.random() * 1e9), aud = C().audicao === 'dificil' ? 'dificil' : 'normal'; J.rede.transmitir({ t: 'comecar', seed, lista: lobby, cap: salaCap, aud }); iniciarPartida({ modo: 'host', seed, meuId: J.rede.id, nome: nome(), lista: lobby, capitulo: salaCap, audicao: aud }); };
   J.rede.on('msg', (m, de) => {
     if (!m || typeof m !== 'object') return;
     if (J.rede.ehHost) {
@@ -11674,7 +11975,7 @@ $('nome').onchange = () => { C().nome = nome(); J.cfg.salvar(); };
     } else {
       const capOk = c => { c = c | 0; return c >= 0 && c <= J.HISTORIA.length ? c : 0; };
       if (m.t === 'lobby') { lobby = limparLista(m.lista); salaCap = capOk(m.cap); desenharLobby(); J.rede.sincronizarVoz(lobby.map(p => p.id)); }
-      else if (m.t === 'comecar') { lobby = limparLista(m.lista); infoJog(); iniciarPartida({ modo: 'cliente', seed: m.seed | 0, meuId: J.rede.id, nome: nome(), lista: lobby, capitulo: capOk(m.cap) }); }
+      else if (m.t === 'comecar') { lobby = limparLista(m.lista); infoJog(); iniciarPartida({ modo: 'cliente', seed: m.seed | 0, meuId: J.rede.id, nome: nome(), lista: lobby, capitulo: capOk(m.cap), audicao: m.aud === 'dificil' ? 'dificil' : 'normal' }); }
       else if (m.t === 'cheia') sairParaMenu(m.motivo);
       else if (m.t === 'saiu') { lobby = lobby.filter(p => p.id !== m.id); if (J.partida.ativo) J.partida.jogadorSaiu(m.id); else desenharLobby(); }
       else if (J.partida.ativo) J.partida.msg(m, de);
