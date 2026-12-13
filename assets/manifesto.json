@@ -1229,11 +1229,11 @@
  "personagem": {
   "alta": {
    "arquivo": "explorador_alta.bin",
-   "bytes": 8318608
+   "bytes": 8053712
   },
   "baixa": {
    "arquivo": "explorador_baixa.bin",
-   "bytes": 2537740
+   "bytes": 2454692
   }
  },
  "sons": {

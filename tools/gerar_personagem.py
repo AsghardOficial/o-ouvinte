@@ -132,15 +132,14 @@ def esculpir_corpo():
     g.elip(C((0, -0.029, 0.1)), (0.0102, 0.0092, 0.0096), k=0.007)
     for s in LADOS:
         g.elip(C((s * 0.0122, -0.036, 0.09)), (0.0082, 0.0072, 0.0082), k=0.005)   # asas do nariz
-        g.sub(lambda P, s=s: sd_elipsoide(P, C((s * 0.0058, -0.0402, 0.0925)), np.array([0.0023, 0.0013, 0.0034]), Rx(0.35)), 0.0015)
+        g.sub(lambda P, s=s: sd_elipsoide(P, C((s * 0.0072, -0.0378, 0.0938)), np.array([0.0024, 0.0012, 0.0032]), Rx(0.55) @ Ry(s * 0.35)), 0.0015)
     # boca
-    g.elip(C((0, -0.0553, 0.087)), (0.0238, 0.0074, 0.0102), k=0.004)
-    g.elip(C((0, -0.0666, 0.0852)), (0.0212, 0.0092, 0.0112), k=0.004)
-    g.sub(lambda P: sd_capsula(P, C((0, -0.045, 0.0925)), C((0, -0.0505, 0.093)), 0.0011, 0.0011), 0.003)   # filtro
-    g.sub(lambda P: sd_elipsoide(P, C((0, -0.0602, 0.094)), np.array([0.0225, 0.0009, 0.012])), 0.0012)       # linha da boca
+    g.elip(C((0, -0.0553, 0.087)), (0.0212, 0.0074, 0.0102), k=0.004)
+    g.elip(C((0, -0.0666, 0.0852)), (0.019, 0.0092, 0.0112), k=0.004)
+    g.sub(lambda P: sd_elipsoide(P, C((0, -0.0602, 0.094)), np.array([0.0202, 0.0009, 0.012])), 0.0012)       # linha da boca
     g.sub(lambda P: sd_elipsoide(P, C((0, -0.076, 0.087)), np.array([0.015, 0.0028, 0.005])), 0.006)
     for s in LADOS:
-        g.sub(lambda P, s=s: sd_elipsoide(P, C((s * 0.0225, -0.06, 0.083)), np.array([0.0028, 0.0022, 0.004])), 0.002)
+        g.sub(lambda P, s=s: sd_elipsoide(P, C((s * 0.0202, -0.06, 0.083)), np.array([0.0028, 0.0022, 0.004])), 0.002)
     # olhos: orbita aberta para o globo (que o JS poe), palpebras com fenda amendoada
     for s in LADOS:
         Ec = C((s * 0.032, 0.0, 0.062))
@@ -179,6 +178,7 @@ def esculpir_corpo():
     g.elip(C((0, 0.047, -0.014)), (0.081, 0.099, 0.107), k=0.02)
     g.elip(C((0, 0.088, -0.004)), (0.07, 0.05, 0.088), k=0.03)
     g.elip(C((0, 0.017, -0.062)), (0.07, 0.075, 0.06), k=0.02)             # cobre a nuca
+    g.elip(C((0.006, 0.096, 0.03)), (0.062, 0.032, 0.058), k=0.03)          # volume do topete penteado para tras
     nos = np.array([0, 0.55, 0.95, 1.2, 1.45, 1.62, 1.95, 2.25, 2.6, math.pi])
     alt = np.array([0.074, 0.069, 0.058, 0.004, -0.012, 0.03, 0.03, -0.012, -0.05, -0.068])
 
@@ -194,15 +194,20 @@ def esculpir_corpo():
         g.add(lambda P, a=a, b=b, r=r: sd_capsula(P, C(a), C(b), r, r * 0.55), 0.008)
 
     def mechas(P):
+        # tufos penteados para tras: largura e fundura variam (nao ficam iguais como trilhos), fios finos por cima,
+        # e perto da linha do cabelo tudo afina (a borda nao fica serrilhada)
         q = P - C((0, 0.0, 0))
         ang = np.arctan2(q[..., 1] - 0.0, q[..., 0])
-        return (np.sin(ang * 46 + ruido3(P, 38, 5) * 3.2) * 0.0011 + np.sin(ang * 120 + ruido3(P, 80, 6) * 3) * 0.00038
-                + ruido3(P, 30, 8) * 0.0016)
+        t = np.sin(ang * 30 + ruido3(P, 22, 5) * 4.5)
+        tufo = np.sign(t) * np.abs(t) ** 0.6 * (0.65 + 0.35 * ruido3(P, 14, 9))
+        borda = np.clip(linha_cabelo(P) / 0.012, 0, 1)
+        return ((tufo * 0.0013 + np.sin(ang * 140 + ruido3(P, 90, 6) * 4) * 0.0003) * (0.3 + 0.7 * borda)
+                + ruido3(P, 30, 8) * 0.0014)
     g.desloc.append(mechas)
 
     # ---------- pescoco
     g = E.grupo('pescoco', R['pele'], ['cab', 'tronco'], cilindrica(T((0, 0.3, 0)), C((0, 0, 0)), 0.05, (0, 0, 1)), 0.015)
-    g.cap(T((0, 0.43, -0.008)), C((0, -0.07, -0.012)), 0.054, 0.05, k=0.02)
+    g.cap(T((0, 0.43, -0.008)), C((0, -0.07, -0.012)), 0.058, 0.053, k=0.02)
     for s in LADOS:
         g.cap(C((s * 0.045, -0.035, -0.03)), T((s * 0.014, 0.47, 0.04)), 0.0095, 0.008, k=0.018)  # esternocleidomastoideo
     g.elip(C((0, -0.128, 0.04)), (0.008, 0.012, 0.007), k=0.012)                                       # gogo
@@ -215,7 +220,7 @@ def esculpir_corpo():
     g.elip(T((0, 0.41, -0.006)), (0.19, 0.075, 0.11), k=0.05)
     for s in LADOS:
         g.cap(T((s * 0.05, 0.49, -0.012)), T((s * 0.19, 0.445, -0.01)), 0.048, 0.052, k=0.04)   # trapezio
-        g.elip(T((s * 0.08, 0.33, 0.06)), (0.085, 0.07, 0.06), k=0.04)                         # peito
+        g.elip(T((s * 0.08, 0.33, 0.052)), (0.08, 0.066, 0.052), k=0.045)                       # peito (jaqueta caindo reta, sem 'musculo')
         g.elip(T((s * 0.085, 0.33, -0.055)), (0.085, 0.11, 0.06), k=0.04)                      # omoplata
 
     g.sub(lambda P: (P[..., 1] - T((0, 0.026, 0))[1]), 0.004)                 # a jaqueta acaba acima do cinto
@@ -245,8 +250,12 @@ def esculpir_corpo():
         q = P - T((0, 0, 0))
         lado = np.clip((np.abs(q[..., 0]) - 0.1) / 0.06, 0, 1) * np.clip((0.22 - q[..., 1]) / 0.1, 0, 1)
         ziper = np.exp(-(q[..., 0] / 0.0035) ** 2) * (q[..., 2] > 0.05) * (q[..., 1] < 0.37) * (q[..., 1] > 0.03)
+        lateral = np.exp(-(np.arctan2(q[..., 2] + 0.01, np.abs(q[..., 0])) / 0.035) ** 2) * (q[..., 1] < 0.4) * (q[..., 1] > 0.05)
+        pala = np.exp(-((q[..., 1] - 0.395) / 0.0028) ** 2) * (q[..., 2] < -0.04)
+        cadarco = ((np.abs(q[..., 0]) > 0.0045) & (np.abs(q[..., 0]) < 0.0095)) * (q[..., 2] > 0.05) * (q[..., 1] < 0.37) * (q[..., 1] > 0.03)
         return (np.sin(q[..., 1] / 0.032 * 2 * math.pi + ruido3(P, 18, 9) * 2.5) * 0.0018 * lado + ziper * 0.0016
-                + ruido3(P, 16, 10) * 0.0016 + ruido3(P, 40, 11) * 0.0003)
+                - lateral * 0.0009 - pala * 0.0008 + cadarco * 0.0006
+                + ruido3(P, 16, 10) * 0.0014 + ruido3(P, 40, 11) * 0.0003)
     g.desloc.append(dobras_jaqueta)
 
     # ---------- camiseta (aparece no decote)
@@ -259,9 +268,9 @@ def esculpir_corpo():
     for i, s in enumerate(LADOS):
         om, co, pu = f'ombro{i}', f'cot{i}', f'pulso{i}'
         g = E.grupo(f'manga{i}', R['roupa'], [om, 'tronco', co], cilindrica(O(om, (0, 0, 0)), O(co, (0, 0, 0)), 0.055, (s, 0, 0)), 0.02)
-        g.elip(O(om, (0, -0.035, -0.003)), (0.068, 0.085, 0.07), B[om].R, k=0.03)
-        g.cap(O(om, (0, -0.03, 0)), O(om, (0, -0.27, 0)), 0.057, 0.049, k=0.03)
-        g.elip(O(om, (0, -0.14, 0.012)), (0.05, 0.09, 0.05), B[om].R, k=0.03)
+        g.elip(O(om, (0, -0.035, -0.003)), (0.063, 0.08, 0.065), B[om].R, k=0.03)
+        g.cap(O(om, (0, -0.03, 0)), O(om, (0, -0.27, 0)), 0.055, 0.048, k=0.03)
+        g.elip(O(om, (0, -0.14, 0.01)), (0.048, 0.09, 0.048), B[om].R, k=0.03)
         g.elip(O(co, (0, 0, -0.008)), (0.048, 0.05, 0.05), B[co].R, k=0.03)
         g.desloc.append(lambda P: ruido3(P, 20, 12) * 0.0016 + ruido3(P, 45, 13) * 0.0003)
         g = E.grupo(f'antebraco{i}', R['roupa'], [co, om, pu], cilindrica(O(co, (0, 0, 0)), O(pu, (0, 0, 0)), 0.045, (s, 0, 0)), 0.02)
@@ -319,6 +328,19 @@ def esculpir_corpo():
         g.box((s * 0.07, 0.85, -0.112), (0.045, 0.05, 0.004), 0.004, rot_de((0, 0, 1), unit((s * 0.25, 0.1, -1))), k=0.003)  # bolso de tras
     g.elip((0, 0.815, 0.008), (0.05, 0.035, 0.052), k=0.03)
 
+    def costuras_calca(P):
+        x, y, z = P[..., 0], P[..., 1], P[..., 2]
+        frente = z > 0.02
+        bolso = 0.0
+        for s in LADOS:  # boca do bolso: curva do cos ate a lateral
+            u = np.clip((s * x - 0.095) / 0.06, 0, 1)
+            yc = 0.892 - 0.068 * u ** 0.8
+            bolso = bolso + np.exp(-((y - yc) / 0.0024) ** 2) * (s * x > 0.093) * (s * x < 0.158)
+        bx = np.abs(x - 0.018 + np.clip((0.86 - y) / 0.04, 0, 1) * 0.018)
+        braguilha = np.exp(-(bx / 0.0022) ** 2) * (y < 0.894) * (y > 0.815) * (x > -0.004)
+        return -(bolso * frente) * 0.0011 - braguilha * frente * 0.0008
+    g.desloc.append(costuras_calca)
+
     def faixa(P, y0, a, b, esp, alt):
         q = P - np.array([0, y0, 0])
         e = np.sqrt((q[..., 0] / a) ** 2 + (q[..., 2] / b) ** 2)
@@ -351,9 +373,9 @@ def esculpir_corpo():
         g.desloc.append(rugas_coxa)
         g = E.grupo(f'canela{i}', R['calca'], [j_, q_, t_], cilindrica(O(j_, (0, 0, 0)), O(t_, (0, 0, 0)), 0.055, (s, 0, 0)), 0.025)
         g.elip(O(j_, (0, 0.0, 0.008)), (0.058, 0.06, 0.058), B[j_].R, k=0.025)
-        g.cap(O(j_, (0, 0, 0)), O(j_, (0, -0.33, 0)), 0.057, 0.051, k=0.03)
+        g.cap(O(j_, (0, 0, 0)), O(j_, (0, -0.33, 0)), 0.057, 0.0545, k=0.03)
         g.elip(O(j_, (0, -0.12, -0.018)), (0.055, 0.1, 0.055), B[j_].R, k=0.03)
-        g.anel(O(t_, (0, 0.118, 0.004)), 0.058, 0.061, 0.0115, B[t_].R, k=0.012)
+        g.anel(O(t_, (0, 0.116, 0.006)), 0.061, 0.064, 0.0105, B[t_].R, k=0.012)
         g.sub(lambda P, t_=t_: B[t_].local(P)[..., 1] - 0.104, 0.003)
 
         def rugas_canela(P, j_=j_, t_=t_):
@@ -362,7 +384,7 @@ def esculpir_corpo():
             joelho = np.exp(-((qj[..., 1] + 0.02) / 0.05) ** 2) * np.clip(-qj[..., 2] / 0.03, 0, 1)
             barra = np.exp(-((qt[..., 1] - 0.17) / 0.06) ** 2)
             return (np.sin(qj[..., 1] / 0.024 * 2 * math.pi + ruido3(P, 30, 21) * 2) * 0.0022 * joelho
-                    + np.sin(qt[..., 1] / 0.028 * 2 * math.pi + qt[..., 0] * 40 + ruido3(P, 22, 22) * 2.5) * 0.0032 * barra
+                    + np.sin(qt[..., 1] / 0.034 * 2 * math.pi + qt[..., 0] * 55 + ruido3(P, 14, 22) * 4) * 0.0019 * barra * (0.5 + 0.5 * ruido3(P, 10, 27))
                     + ruido3(P, 15, 23) * 0.0018 + ruido3(P, 36, 24) * 0.00035)
         g.desloc.append(rugas_canela)
         A = lambda p, t_=t_: O(t_, p)
@@ -438,7 +460,7 @@ def tons(E, V, N, LAB, REG):
     q = B['cab'].local(V)
     x, y, z = q[:, 0], q[:, 1], q[:, 2]
     tom[pele] *= 0.94
-    labios = np.exp(-((x / 0.0228) ** 2 + ((y + 0.061) / 0.0098) ** 2)) * (z > 0.078)
+    labios = np.exp(-((x / 0.0205) ** 2 + ((y + 0.061) / 0.0098) ** 2)) * (z > 0.078)
     tom *= 1 - labios[:, None] * np.array([0.1, 0.3, 0.27])
     boch = sum(np.exp(-(norma(V - C((s * 0.043, -0.032, 0.07))) / 0.02) ** 2) for s in LADOS)
     tom *= 1 - boch[:, None] * np.array([0.0, 0.08, 0.08])
@@ -465,6 +487,15 @@ def tons(E, V, N, LAB, REG):
     tom *= 1 - pn[:, None] * np.array([0.0, 0.08, 0.07])
     testa = np.clip((y - 0.035) / 0.03, 0, 1) * (z > 0.03) * pele
     tom *= 1 + testa[:, None] * np.array([0.03, 0.03, 0.025])
+    # sobrancelhas: pelos finos em volta do miolo (some aos poucos nas bordas e na ponta de fora)
+    axb = np.abs(x)
+    tb = np.clip((axb - 0.01) / 0.048, 0, 1)
+    ybr = 0.0268 + 0.0055 * np.sin(tb * math.pi * 0.85) - tb * 0.002
+    db = (y - ybr) / (0.0042 * (1 - 0.45 * tb) + 0.0011)
+    sob = (np.exp(-db ** 2) * np.clip((axb - 0.005) / 0.006, 0, 1) * np.clip((0.066 - axb) / 0.01, 0, 1)
+           * (z > 0.05) * pele)
+    pelos = 0.84 + 0.16 * ruido3(V, 70, 31)                     # leve variacao (pelos mais ralos aqui e ali)
+    tom *= 1 - np.clip(sob * pelos * 1.35, 0, 0.94)[:, None] * np.array([0.8, 0.83, 0.85])
     # sombra de barba (barba feita de ontem): buco, queixo e mandibula, acinzentada; some nos labios
     ylim = -0.042 + np.clip(np.abs(x) - 0.033, 0, 0.04) * 1.15   # a linha da barba sobe pela mandibula ate a costeleta
     yb = np.clip((ylim - y) / 0.011, 0, 1) * np.clip((y + 0.135) / 0.02, 0, 1)
@@ -475,7 +506,7 @@ def tons(E, V, N, LAB, REG):
     # cabelo: fios mais claros e mais escuros (o mesmo desenho das mechas) e raiz mais escura perto da pele
     cab = REG == R['cabelo']
     ang = np.arctan2(y, x)
-    fio = np.sin(ang * 46 + ruido3(V, 38, 5) * 3.2) * 0.5 + 0.5
+    fio = np.sin(ang * 30 + ruido3(V, 22, 5) * 4.5) * 0.5 + 0.5
     fio2 = np.sin(ang * 120 + ruido3(V, 80, 6) * 3) * 0.5 + 0.5
     luz = 0.78 + 0.26 * fio + 0.12 * fio2
     tom[cab] *= luz[cab, None]
@@ -515,11 +546,10 @@ def notas(E, V):
     ax = np.abs(q[:, 0])
     t = np.clip((ax - 0.01) / 0.048, 0, 1)
     yb = 0.0268 + 0.0055 * np.sin(t * math.pi * 0.85) - t * 0.002
-    esp = 0.0036 * (1 - 0.6 * t) + 0.0007
+    esp = 0.0026 * (1 - 0.6 * t) + 0.0005
     ponta = np.maximum(0.009 - ax, ax - 0.059)
     zona = (q[:, 2] > 0.05)
     fb = np.where(zona, np.maximum(np.abs(q[:, 1] - yb) - esp, ponta) * 0.5, np.inf)
-    S[:, R['cabelo']] = np.minimum(S[:, R['cabelo']], D[:, gi['cabeca']] + fb)
     return S
 
 
