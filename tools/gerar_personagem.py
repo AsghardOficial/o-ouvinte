@@ -115,24 +115,27 @@ def esculpir_corpo():
     g.elip(C((0, 0.023, 0.071)), (0.058, 0.013, 0.018), k=0.015)         # arcada das sobrancelhas
     g.elip(C((0, -0.03, 0.05)), (0.046, 0.04, 0.045), k=0.025)            # maxila
     g.elip(C((0, -0.058, 0.066)), (0.03, 0.024, 0.024), k=0.015)          # boca (volume)
-    g.elip(C((0, -0.08, 0.02)), (0.045, 0.025, 0.05), k=0.02)            # embaixo do queixo
-    g.elip(C((0, -0.098, 0.068)), (0.024, 0.019, 0.019), k=0.015)        # queixo
+    g.elip(C((0, -0.075, 0.02)), (0.047, 0.025, 0.05), k=0.02)           # embaixo do queixo
+    g.elip(C((0, -0.0905, 0.068)), (0.0255, 0.0185, 0.0195), k=0.015)    # queixo (mais curto e mais largo: rosto menos comprido)
+    for s in LADOS:
+        g.elip(C((s * 0.012, -0.093, 0.064)), (0.012, 0.013, 0.014), k=0.012)  # queixo quadrado (duas bossas)
     for s in LADOS:
         g.elip(C((s * 0.047, -0.012, 0.052)), (0.024, 0.016, 0.028), k=0.018)   # macas
         g.cap(C((s * 0.05, -0.008, 0.04)), C((s * 0.066, -0.004, 0.0)), 0.009, k=0.015)  # arco zigomatico
-        g.elip(C((s * 0.037, -0.036, 0.046)), (0.021, 0.024, 0.024), k=0.02)        # bochechas
-        g.cap(C((s * 0.055, -0.02, -0.005)), C((s * 0.03, -0.094, 0.055)), 0.013, 0.016, k=0.02)  # mandibula
-        g.elip(C((s * 0.051, -0.055, -0.01)), (0.012, 0.02, 0.017), k=0.02)      # angulo da mandibula
+        g.elip(C((s * 0.037, -0.036, 0.047)), (0.0235, 0.026, 0.026), k=0.022)      # bochechas
+        g.elip(C((s * 0.046, -0.05, 0.03)), (0.02, 0.024, 0.026), k=0.024)         # coxim da bochecha (tira o ar chupado)
+        g.cap(C((s * 0.057, -0.02, -0.006)), C((s * 0.032, -0.087, 0.054)), 0.0145, 0.016, k=0.022)  # mandibula
+        g.elip(C((s * 0.054, -0.052, -0.01)), (0.0135, 0.021, 0.018), k=0.022)    # angulo da mandibula
     # nariz
     g.cap(C((0, 0.014, 0.083)), C((0, -0.024, 0.099)), 0.0062, 0.0078, k=0.01)
     g.elip(C((0, -0.012, 0.086)), (0.0115, 0.022, 0.013), k=0.012)
-    g.elip(C((0, -0.029, 0.1)), (0.0092, 0.0088, 0.0092), k=0.007)
+    g.elip(C((0, -0.029, 0.1)), (0.0102, 0.0092, 0.0096), k=0.007)
     for s in LADOS:
-        g.elip(C((s * 0.0112, -0.036, 0.09)), (0.0075, 0.0068, 0.0078), k=0.005)   # asas do nariz
-        g.sub(lambda P, s=s: sd_elipsoide(P, C((s * 0.0058, -0.0405, 0.0935)), np.array([0.0026, 0.0016, 0.0042]), Rx(0.35)), 0.0015)
+        g.elip(C((s * 0.0122, -0.036, 0.09)), (0.0082, 0.0072, 0.0082), k=0.005)   # asas do nariz
+        g.sub(lambda P, s=s: sd_elipsoide(P, C((s * 0.0058, -0.0402, 0.0925)), np.array([0.0023, 0.0013, 0.0034]), Rx(0.35)), 0.0015)
     # boca
-    g.elip(C((0, -0.0555, 0.0868)), (0.024, 0.0066, 0.0094), k=0.004)
-    g.elip(C((0, -0.0662, 0.0848)), (0.0215, 0.0078, 0.0102), k=0.004)
+    g.elip(C((0, -0.0553, 0.087)), (0.0238, 0.0074, 0.0102), k=0.004)
+    g.elip(C((0, -0.0666, 0.0852)), (0.0212, 0.0092, 0.0112), k=0.004)
     g.sub(lambda P: sd_capsula(P, C((0, -0.045, 0.0925)), C((0, -0.0505, 0.093)), 0.0011, 0.0011), 0.003)   # filtro
     g.sub(lambda P: sd_elipsoide(P, C((0, -0.0602, 0.094)), np.array([0.0225, 0.0009, 0.012])), 0.0012)       # linha da boca
     g.sub(lambda P: sd_elipsoide(P, C((0, -0.076, 0.087)), np.array([0.015, 0.0028, 0.005])), 0.006)
@@ -193,8 +196,8 @@ def esculpir_corpo():
     def mechas(P):
         q = P - C((0, 0.0, 0))
         ang = np.arctan2(q[..., 1] - 0.0, q[..., 0])
-        return (np.sin(ang * 46 + ruido3(P, 38, 5) * 3.2) * 0.00055 + np.sin(ang * 120 + ruido3(P, 80, 6) * 3) * 0.0002
-                + ruido3(P, 30, 8) * 0.001)
+        return (np.sin(ang * 46 + ruido3(P, 38, 5) * 3.2) * 0.0011 + np.sin(ang * 120 + ruido3(P, 80, 6) * 3) * 0.00038
+                + ruido3(P, 30, 8) * 0.0016)
     g.desloc.append(mechas)
 
     # ---------- pescoco
@@ -435,8 +438,8 @@ def tons(E, V, N, LAB, REG):
     q = B['cab'].local(V)
     x, y, z = q[:, 0], q[:, 1], q[:, 2]
     tom[pele] *= 0.94
-    labios = np.exp(-((x / 0.022) ** 2 + ((y + 0.0605) / 0.0085) ** 2)) * (z > 0.078)
-    tom *= 1 - labios[:, None] * np.array([0.12, 0.32, 0.3])
+    labios = np.exp(-((x / 0.0228) ** 2 + ((y + 0.061) / 0.0098) ** 2)) * (z > 0.078)
+    tom *= 1 - labios[:, None] * np.array([0.1, 0.3, 0.27])
     boch = sum(np.exp(-(norma(V - C((s * 0.043, -0.032, 0.07))) / 0.02) ** 2) for s in LADOS)
     tom *= 1 - boch[:, None] * np.array([0.0, 0.08, 0.08])
     nariz = np.exp(-(norma(V - C((0, -0.033, 0.115))) / 0.012) ** 2)
@@ -453,8 +456,32 @@ def tons(E, V, N, LAB, REG):
         tom *= 1 - cil[:, None] * np.array([0.62, 0.64, 0.64])
         cl = np.exp(-((e - 1.0) / 0.16) ** 2) * (ye < -0.001) * (qe[:, 2] > 0.004) * (norma(qe) < 0.02)
         tom *= 1 - cl[:, None] * np.array([0.25, 0.3, 0.3])
-    orelha = sum(np.exp(-(norma(V - C((s * 0.08, -0.008, -0.016))) / 0.02) ** 2) for s in LADOS)
-    tom *= 1 - orelha[:, None] * np.array([0.0, 0.1, 0.1]) * pele[:, None]
+    orelha = sum(np.exp(-(norma(V - C((s * 0.08, -0.008, -0.016))) / 0.022) ** 2) for s in LADOS)
+    tom *= 1 - orelha[:, None] * np.array([0.0, 0.15, 0.15]) * pele[:, None]
+    # pele viva: rubor nas macas e na ponta do nariz, testa um pouco mais clara, olheira de leve
+    rubor = sum(np.exp(-(norma(V - C((s * 0.045, -0.025, 0.068))) / 0.03) ** 2) for s in LADOS) * pele
+    tom *= 1 - rubor[:, None] * np.array([0.0, 0.085, 0.095])
+    pn = np.exp(-(norma(V - C((0, -0.03, 0.104))) / 0.012) ** 2) * pele
+    tom *= 1 - pn[:, None] * np.array([0.0, 0.08, 0.07])
+    testa = np.clip((y - 0.035) / 0.03, 0, 1) * (z > 0.03) * pele
+    tom *= 1 + testa[:, None] * np.array([0.03, 0.03, 0.025])
+    # sombra de barba (barba feita de ontem): buco, queixo e mandibula, acinzentada; some nos labios
+    ylim = -0.042 + np.clip(np.abs(x) - 0.033, 0, 0.04) * 1.15   # a linha da barba sobe pela mandibula ate a costeleta
+    yb = np.clip((ylim - y) / 0.011, 0, 1) * np.clip((y + 0.135) / 0.02, 0, 1)
+    lado = np.clip((z + 0.012) / 0.03, 0, 1) * np.clip((0.074 - np.abs(x)) / 0.012, 0, 1)
+    barba = yb * lado * (1 - np.clip(labios * 2.2, 0, 1)) * pele
+    barba *= 0.75 + 0.25 * np.sin(V[:, 0] * 2100 + V[:, 1] * 1700) * np.sin(V[:, 2] * 1900)
+    tom *= 1 - barba[:, None] * np.array([0.29, 0.25, 0.165])
+    # cabelo: fios mais claros e mais escuros (o mesmo desenho das mechas) e raiz mais escura perto da pele
+    cab = REG == R['cabelo']
+    ang = np.arctan2(y, x)
+    fio = np.sin(ang * 46 + ruido3(V, 38, 5) * 3.2) * 0.5 + 0.5
+    fio2 = np.sin(ang * 120 + ruido3(V, 80, 6) * 3) * 0.5 + 0.5
+    luz = 0.78 + 0.26 * fio + 0.12 * fio2
+    tom[cab] *= luz[cab, None]
+    # a cor por vertice multiplica a cor LINEAR do material: na pele os tons acima (pensados no olho, em sRGB)
+    # quase sumiam na tela. Convertendo, rubor, labios, olheira e barba aparecem do jeito que foram pensados.
+    tom[pele] = tom[pele] ** 2.2
     for i in range(2):  # nos dos dedos avermelhados e unhas claras
         for k, (zz, yy, L, r, ab) in enumerate(DEDOS):
             for f in range(2):
