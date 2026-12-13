@@ -562,7 +562,7 @@ button.mini.chat.novo{border-color:#b3121b;color:#ffb0a0}
 </style>
 </head>
 <body>
-<div id="versaoJogo">1.2</div>
+<div id="versaoJogo">1.3</div>
 <div id="carregando"><h1>O OUVINTE</h1><div class="barraCarga"><i></i></div><p id="cargaTexto">Carregando o escuro… Dica: use fone de ouvido.</p></div>
 <div id="girarCel"><i></i><p>Gire o celular para jogar deitado</p></div>
 <div id="jogo"></div>
@@ -588,7 +588,7 @@ button.mini.chat.novo{border-color:#b3121b;color:#ffb0a0}
   <p class="sub">Uma casa abandonada. Uma coisa que <b>escuta</b>. Fale baixo.</p>
   <div class="perfil">
     <span class="avatar" id="avatar">J</span>
-    <label><span>Seu nome</span><input id="nome" type="text" maxlength="14" autocomplete="off"></label>
+    <label><span>Seu nome</span><input id="nome" type="text" maxlength="14" autocomplete="off" readonly tabindex="-1" title="Troque o nick no perfil"></label>
     <div class="chips"><span class="chip" id="bPerfil" role="button" tabindex="0" style="cursor:pointer"><i class="ponto"></i><em id="bPerfilTxt">Criar perfil</em></span><span class="chip" id="micChip"><i class="ponto"></i><em id="micChipTxt">sem microfone</em></span><span class="chip" id="qualChip"></span><span class="chip oculto" id="hdChip"><i class="ponto"></i><em id="hdChipTxt">HD</em></span></div>
   </div>
   <div class="secaoMenu mJogar"><span>Jogar</span></div>
@@ -13142,7 +13142,7 @@ const GOOGLE_CLIENT_ID = '893687747998-0hc67b8fgchko88pq51287cs6oda3f70.apps.goo
     <div class="perfil"><span class="avatar" id="pfAvatar">J</span><div class="botoes" style="flex:1;margin:0"><button type="button" id="pfEnviar">Enviar minha foto</button></div></div>
     <div class="fotos" id="pfFotos"></div><input id="pfArq" type="file" accept="image/*" hidden>
     <div id="pfNickBox"><div class="secaoMenu"><span>Nick do jogo</span></div>
-    <div class="perfil" style="margin-bottom:12px"><label><span>Seu nick</span><input id="pfNick" type="text" maxlength="14" autocomplete="off"></label></div></div>
+    <div class="perfil" style="margin-bottom:12px"><label><span>Seu nick</span><input id="pfNick" type="text" maxlength="14" autocomplete="off"></label></div><p class="dicaCodigo" id="pfNickAviso"></p></div>
     <div id="pfIdCard" class="cartao oculto"><span>ID do jogador</span><div class="idLinha"><code id="pfId">---</code><button type="button" class="mini" id="pfCopiar">Copiar</button></div></div>
     <div id="pfStats" class="cartao oculto" style="margin-top:10px"><span>Seu progresso</span><div class="pfStats" id="pfStatsGrade"></div></div>
     <div id="pfConta" class="cartao oculto" style="margin-top:10px"><span id="pfContaTxt">Conta</span><div class="botoes" style="margin:0"><button type="button" id="pfSair">Sair da conta</button></div></div>
@@ -13161,7 +13161,7 @@ const GOOGLE_CLIENT_ID = '893687747998-0hc67b8fgchko88pq51287cs6oda3f70.apps.goo
   const logado = () => { const p = D().perfil; return !!(p && (p.tipo === 'senha' || p.tipo === 'google') && D().contaSenha); };
   const mostrar = () => {
     const lg = logado(), d = D();
-    E('pfLogin').classList.toggle('oculto', lg); E('pfNickBox').classList.toggle('oculto', lg); // com conta, some o "como entrar" e o nick
+    E('pfLogin').classList.toggle('oculto', lg); E('pfNickBox').classList.toggle('oculto', false); E('pfNickAviso').textContent = lg ? (D().perfil.nickTrocas ? 'O nick já foi trocado. Ele não pode mudar de novo.' : 'O nick só pode ser trocado uma vez.') : 'Escolha seu nome. Depois de criar a conta, ele só pode ser trocado uma vez.'; E('pfNick').readOnly = lg && !!D().perfil.nickTrocas; // com conta, some o "como entrar" e o nick
     E('pfConta').classList.toggle('oculto', !lg); E('pfIdCard').classList.toggle('oculto', !lg); E('pfStats').classList.toggle('oculto', !lg);
     E('pfSub').textContent = lg ? 'Sua conta está ativa. Seu progresso fica salvo nela.' : 'Crie uma conta ou entre com o Google. Seu progresso fica salvo nela.';
     E('pfEscolha').classList.toggle('oculto', !!acao || modo === 'google'); E('pfForm').classList.toggle('oculto', !acao); E('pfLogBox').classList.toggle('oculto', modo !== 'google'); E('pfOk').textContent = acao === 'entrar' ? 'Entrar' : 'Criar conta';
@@ -13179,7 +13179,7 @@ const GOOGLE_CLIENT_ID = '893687747998-0hc67b8fgchko88pq51287cs6oda3f70.apps.goo
     const m = E('pfGMsg'), G = () => window.google && window.google.accounts && window.google.accounts.id;
     if (!GOOGLE_CLIENT_ID) { m.textContent = 'O login com o Google ainda não foi configurado neste jogo (falta o ID do Google). Por enquanto, use o nome fictício.'; return; }
     if (botaoG) return;
-    const ir = () => { botaoG = true; G().initialize({ client_id: GOOGLE_CLIENT_ID, callback: r => { try { const b = r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)))); idG = idDoGoogle(p.sub); if (!E('pfNick').value.trim()) E('pfNick').value = nome14(p.given_name || p.name); m.textContent = 'Conectado com o Google!'; entrarGoogle(); } catch (e) { m.textContent = 'Não consegui ler a resposta do Google.'; } } }); G().renderButton(E('pfGoogle'), { theme: 'filled_black', size: 'large', locale: 'pt-BR' }); };
+    const ir = () => { botaoG = true; G().initialize({ client_id: GOOGLE_CLIENT_ID, callback: r => { try { const b = r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)))); idG = idDoGoogle(p.sub); if (nome14(E('pfNick').value).length < 2) { gPend = true; m.textContent = 'Conectado com o Google! Agora escolha seu nome no campo Seu nick e toque em Confirmar nome.'; E('pfGConfirmar').classList.remove('oculto'); return; } m.textContent = 'Conectado com o Google!'; entrarGoogle(); } catch (e) { m.textContent = 'Não consegui ler a resposta do Google.'; } } }); G().renderButton(E('pfGoogle'), { theme: 'filled_black', size: 'large', locale: 'pt-BR' }); };
     if (G()) { ir(); return; }
     const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ir; s.onerror = () => { m.textContent = 'Não consegui falar com o Google. Confira a internet.'; }; document.head.appendChild(s);
   }
@@ -13188,20 +13188,22 @@ const GOOGLE_CLIENT_ID = '893687747998-0hc67b8fgchko88pq51287cs6oda3f70.apps.goo
   J.avatarCor = i => (AV[i] || AV[0])[0];
   const CK = 'o-ouvinte-contas', lerC = () => { try { return JSON.parse(localStorage.getItem(CK) || '{}') || {}; } catch (e) { return {}; } }, gravC = o => { try { localStorage.setItem(CK, JSON.stringify(o)); } catch (e) {} };
   const hs = async (t, sal) => { try { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(t), 'PBKDF2', false, ['deriveBits']), b = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(sal), iterations: 60000, hash: 'SHA-256' }, k, 256); return 'p' + Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { let a = 5381; for (const ch of sal + t) a = (Math.imul(a, 33) ^ ch.charCodeAt(0)) >>> 0; return 'f' + a.toString(36); } };
-  const espelhar = () => { const d = D(), p = d.perfil, o = lerC(), c = p && (p.tipo === 'senha' || p.tipo === 'google') && d.contaSenha && o[d.contaSenha]; if (!c) return; c.save = JSON.parse(JSON.stringify(d)); c.nome = p.nick; c.avatar = p.avatar; c.foto = p.foto || ''; gravC(o); }; // o save de cada conta fica guardado nela
+  const espelhar = () => { const d = D(), p = d.perfil, o = lerC(), c = p && (p.tipo === 'senha' || p.tipo === 'google') && d.contaSenha && o[d.contaSenha]; if (!c) return; c.save = JSON.parse(JSON.stringify(d)); c.nome = p.nick; c.avatar = p.avatar; c.foto = p.foto || ''; c.nickTrocas = p.nickTrocas | 0; gravC(o); }; // o save de cada conta fica guardado nela
   const salvarOrig = J.cfg.salvar; J.cfg.salvar = () => { salvarOrig(); espelhar(); }; setInterval(espelhar, 8000);
   function aplicar(chave, c, novo) {
     J.cfg.salvar(); const d = D();
     if (!novo && c.save) { Object.keys(d).forEach(k => delete d[k]); Object.assign(d, c.save); }
-    d.perfil = { tipo: c.tipo || 'senha', nick: c.nome, id: c.id, avatar: c.avatar | 0, foto: c.foto || '' }; d.nome = c.nome; d.amigoCodigo = c.id.replace(/^OUV-/, ''); d.contaSenha = chave; J.cfg.salvar();
+    d.perfil = { tipo: c.tipo || 'senha', nick: c.nome, id: c.id, avatar: c.avatar | 0, foto: c.foto || '', nickTrocas: c.nickTrocas | 0 }; d.nome = c.nome; d.amigoCodigo = c.id.replace(/^OUV-/, ''); d.contaSenha = chave; J.cfg.salvar();
     // a conta ja vale: o painel continua aberto e passa a mostrar so foto, ID e progresso; o jogo recarrega ao fechar, para religar os amigos com o ID da conta
     recarregar = true; acao = null; modo = 'senha'; E('pfUser').value = ''; E('pfSenha').value = ''; E('pfNick').value = c.nome; foto = c.avatar | 0; fotoUp = c.foto || '';
     atualizar(); mostrar(); dizer(novo ? 'Conta criada! Se quiser, troque a foto e toque em Salvar perfil.' : 'Você entrou na sua conta.'); const pn = box.querySelector('.painel'); if (pn) pn.scrollTop = 0;
   }
   const lerForm = () => { const user = nome14(E('pfUser').value), senha = E('pfSenha').value; if (user.length < 2) { dizer('O nome de usuário precisa ter pelo menos 2 letras.', true); return null; } if (senha.length < 4) { dizer('A senha precisa ter pelo menos 4 caracteres.', true); return null; } return { user, senha, chave: user.toLowerCase() }; };
-  async function criarConta() { const f = lerForm(); if (!f) return; const o = lerC(); if (o[f.chave]) { dizer('Esse nome de usuário já existe neste aparelho. Use Entrar.', true); return; } const sal = gen(), c = { tipo: 'senha', nome: nome14(E('pfNick').value) || f.user, sal, hash: await hs(f.senha, sal), id: 'OUV-' + gen(), avatar: foto, foto: fotoUp, save: null }; o[f.chave] = c; gravC(o); aplicar(f.chave, c, true); }
+  async function criarConta() { const f = lerForm(); if (!f) return; const o = lerC(); if (o[f.chave]) { dizer('Esse nome de usuário já existe neste aparelho. Use Entrar.', true); return; } const sal = gen(), c = { tipo: 'senha', nome: nome14(E('pfNick').value) || f.user, sal, hash: await hs(f.senha, sal), id: 'OUV-' + gen(), avatar: foto, foto: fotoUp, save: null, nickTrocas: 0 }; o[f.chave] = c; gravC(o); aplicar(f.chave, c, true); }
   async function entrarConta() { const f = lerForm(); if (!f) return; const c = lerC()[f.chave]; if (!c || !c.hash || await hs(f.senha, c.sal) !== c.hash) { dizer('Nome ou senha incorretos.', true); return; } aplicar(f.chave, c, false); }
-  function entrarGoogle() { const key = 'g:' + idG, o = lerC(); let c = o[key]; const novo = !c; if (!c) { c = { tipo: 'google', nome: nome14(E('pfNick').value) || 'Jogador', id: idG, avatar: foto, foto: fotoUp, save: null }; o[key] = c; gravC(o); } aplicar(key, c, novo); }
+  let gPend = false;
+  function entrarGoogle() { const key = 'g:' + idG, o = lerC(); let c = o[key]; const novo = !c; if (!c) { const nm = nome14(E('pfNick').value); if (nm.length < 2) { dizer('Escolha seu nome antes de continuar.', true); return; } c = { tipo: 'google', nome: nm, id: idG, avatar: foto, foto: fotoUp, save: null, nickTrocas: 0 }; o[key] = c; gravC(o); } aplicar(key, c, novo); }
+  const gConfirmar = document.createElement('button'); gConfirmar.type = 'button'; gConfirmar.id = 'pfGConfirmar'; gConfirmar.className = 'forte oculto'; gConfirmar.textContent = 'Confirmar nome'; gConfirmar.onclick = () => { if (!gPend) return; if (nome14(E('pfNick').value).length < 2) { dizer('Escolha um nome com pelo menos 2 letras.', true); return; } gPend = false; gConfirmar.classList.add('oculto'); entrarGoogle(); }; E('pfLogBox').appendChild(gConfirmar);
   function sairConta() { // guarda o save da conta, volta ao estado de fábrica (mantendo só as configurações do aparelho) e pede o login de novo
     espelhar(); const d = D(), keep = {}; ['qualidade', 'volume', 'volEfeitos', 'volAmbiente', 'volMusica', 'narrador', 'volNarrador', 'toque', 'sensToque', 'autoDesempenho', 'mostrarFps', 'semHD', 'mouseSens', 'inverterY', 'fov', 'agacharAlternar', 'legendas', 'legendaGrande', 'brilho', 'sustoSuave', 'granulado', 'tremor', 'altoContraste', 'micAtivo', 'micId', 'micPiso', 'micFala', 'micSens', 'vozProx', 'volVoz', 'volCelular'].forEach(k => { if (k in d) keep[k] = d[k]; });
     const base = JSON.parse(JSON.stringify(J.cfg.PADRAO)); Object.keys(d).forEach(k => delete d[k]); Object.assign(d, base, keep); J.cfg.salvar(); dizer('Saindo…'); setTimeout(() => location.reload(), 300);
@@ -13222,12 +13224,11 @@ const GOOGLE_CLIENT_ID = '893687747998-0hc67b8fgchko88pq51287cs6oda3f70.apps.goo
   E('pfSalvar').onclick = () => {
     const lg = logado(), nick = nome14(E('pfNick').value) || (lg ? D().perfil.nick : '');
     if (!lg) { dizer(nick.length < 2 ? 'Escolha um nick com pelo menos 2 letras.' : 'Crie uma conta ou entre com o Google para salvar o perfil.', true); return; }
-    const d = D(); d.perfil.nick = nick; d.perfil.avatar = foto; d.perfil.foto = fotoUp; d.nome = nick; J.cfg.salvar();
+    const d = D(); if (lg && nick !== d.perfil.nick) { if (d.perfil.nickTrocas) { dizer('O nick já foi trocado. Ele não pode mudar de novo.', true); return; } d.perfil.nickTrocas = 1; } d.perfil.nick = nick; d.perfil.avatar = foto; d.perfil.foto = fotoUp; d.nome = nick; J.cfg.salvar();
     if (E('nome')) E('nome').value = nick; atualizar(); fechar();
   };
     const chip = E('bPerfil');
   if (chip) { chip.onclick = abrir; chip.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } }; }
-  if (E('nome')) E('nome').addEventListener('change', () => { const p = D().perfil, n = nome14(E('nome').value); if (p && n) { p.nick = n; J.cfg.salvar(); atualizar(); } });
   E('pfBackup').onclick = async () => { const t = btoa(unescape(encodeURIComponent(JSON.stringify(D())))); try { await navigator.clipboard.writeText(t); dizer('Backup copiado. Guarde esse código num lugar seguro.'); } catch (e) { E('pfCod').classList.remove('oculto'); E('pfCod').value = t; dizer('Copie o código acima e guarde.'); } };
   E('pfRestaurar').onclick = () => { const c = E('pfCod'); if (c.classList.contains('oculto')) { c.classList.remove('oculto'); c.value = ''; dizer('Cole o backup e toque em Restaurar de novo.'); return; } try { const o = JSON.parse(decodeURIComponent(escape(atob(c.value.trim())))); if (!o || typeof o !== 'object') throw 0; const d = D(); Object.keys(d).forEach(k => delete d[k]); Object.assign(d, o); J.cfg.salvar(); dizer('Backup restaurado. Reiniciando…'); setTimeout(() => location.reload(), 800); } catch (e) { dizer('Esse backup não é válido.', true); } };
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* sem pedido de armazenamento fixo */ }
@@ -13236,7 +13237,6 @@ const GOOGLE_CLIENT_ID = '893687747998-0hc67b8fgchko88pq51287cs6oda3f70.apps.goo
   const mn = E('menu'); // na primeira vez, o perfil abre quando o menu aparece
   if (!D().perfil && mn) { const ob = new MutationObserver(() => { if (!mn.classList.contains('oculto')) { ob.disconnect(); if (!D().perfil) abrir(); } }); ob.observe(mn, { attributes: true, attributeFilter: ['class'] }); if (!mn.classList.contains('oculto')) { ob.disconnect(); abrir(); } }
 })();
-$('nome').onchange = () => { C().nome = nome(); J.cfg.salvar(); };
   function prepararAudio() { J.audio.iniciar(); if (C().micAtivo && !J.audio.micAtivo) J.audio.ativarMic(C().micId).catch(() => {}); }
   const meuBoneco = () => Object.assign({}, C().boneco);
 
