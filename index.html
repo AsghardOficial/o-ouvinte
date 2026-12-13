@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#050505">
 <title>O Ouvinte</title>
+<!-- icone do app (tela de inicio do iPhone/Android): para trocar, substitua icone.png e icone-180.png por outra imagem quadrada -->
+<link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" type="image/png" href="icone.png"><meta name="apple-mobile-web-app-title" content="O Ouvinte"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="Jogo de terror em 3D no navegador chamado O Ouvinte. Você entra na casa dos Moura atrás do irmão Davi e precisa escapar de um monstro que escuta tudo. São quatro capítulos, com prólogo, aberturas e epílogo animados, narrador e fitas cassete para colecionar. Parecido com jogos de terror de casa assombrada e de esconde-esconde.">
 
 <style>
@@ -228,20 +230,21 @@ body:not(.comArma) .btoque[data-acao=atirar]{display:none}
 .telaPC .modoToque #objetivo{font-size:16px;top:12px;width:min(48vw,620px)}.telaPC .modoToque #feed{top:74px;font-size:14px}
 .telaPC .modoToque #espectador{font-size:18px}
 @keyframes pulsar{50%{transform:scale(1.08)}}
-/* CELULAR DEITADO (tela baixa): o menu vira duas colunas do mesmo painel, sem rolagem, como no computador */
+/* CELULAR DEITADO (tela baixa): o menu e uma coluna estreita no meio da tela; arrasta para baixo para ver loja e configuracoes */
 @media(orientation:landscape) and (max-height:540px) and (min-width:700px){
-#menu.tela{padding:10px calc(10px + env(safe-area-inset-right)) 10px calc(10px + env(safe-area-inset-left))}
-#menu .menuCentro{width:min(980px,calc(100% - 130px));height:min(100%,500px);flex-wrap:wrap;align-content:stretch;column-gap:14px;padding:16px 24px 12px}
-#menu .menuCentro>*{width:calc(50% - 14px)}
-#menu .opcao{gap:10px;padding:8px 10px 8px 12px}#menu .opcao b{font-size:17px;white-space:normal;overflow:visible;text-overflow:clip}#menu .opcao>svg{width:36px;height:36px;padding:7px}#menu .opcao small{font-size:14px}
-#menu .menuCentro>h1{order:1}#menu .menuCentro>.ondaTitulo{order:2}#menu .menuCentro>.sub{order:3}#menu .menuCentro>.perfil{order:4}
-#menu .menuCentro>.mVoce{order:5;margin-top:auto}#menu .menuCentro>.gVoce{order:6}
-#menu .menuCentro::after{content:"";order:7;flex-basis:100%;width:0;margin:0}
-#menu .menuCentro>.mJogar{order:8}#menu .menuCentro>.gJogar{order:9}#menu .menuCentro>.mAmigos{order:10}#menu .menuCentro>.blocoOnline{order:11}
-#menu .menuCentro>.ajudaLink{order:12;margin-top:auto}#menu .menuCentro>.versao{order:13}#menu .menuCentro>.msg{order:14}
-#menu .menuCentro>.msg:empty{display:none}
-#menu .menuCentro h1{font-size:44px}
-#menu .menuCentro .canto{display:block}
+#menu.tela{align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px calc(12px + env(safe-area-inset-right)) 28px calc(12px + env(safe-area-inset-left))}
+#menu .menuCentro{width:min(430px,calc(100% - 170px));margin:auto;padding:14px 18px 12px;gap:7px}
+#menu .opcao{gap:10px;padding:7px 10px 7px 12px}#menu .opcao b{font-size:16px;white-space:normal;overflow:visible;text-overflow:clip}#menu .opcao>svg{width:34px;height:34px;padding:7px}#menu .opcao small{font-size:13px}
+#menu .menuCentro h1{font-size:36px}
+#menu .menuCentro .canto{display:none}
+#menu .grade{grid-template-columns:1fr;gap:7px}#menu .grade .opcao{min-height:54px}
+}
+/* CELULAR EM PE: painel mais estreito, no meio, e o fim da lista sobe acima da bolinha dos amigos */
+@media(orientation:portrait) and (max-width:600px){
+#menu.tela{align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 0 96px;background:rgba(3,3,3,.55)}
+#menu .menuCentro{width:min(360px,calc(100% - 44px));margin:auto;padding:14px 14px 12px;gap:7px}
+#menu .opcao{gap:10px;padding:7px 9px 7px 10px}#menu .opcao b{font-size:16px}#menu .opcao>svg{width:32px;height:32px;padding:6px}#menu .opcao small{font-size:13px}
+#menu .menuCentro h1{font-size:34px}
 }
 #girarCel{display:none;position:fixed;inset:0;z-index:20;background:#050505;color:var(--osso);align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;font-size:22px;padding:30px}
 #girarCel i{width:46px;height:80px;border:3px solid var(--osso);border-radius:8px;animation:girarCel 2s infinite}
@@ -2952,7 +2955,8 @@ J.CATALOGO = {
     { id: 'skinNerd', nome: 'Cartoon22', tipo: 'nerd', cor: 0xffc928, mao: 0x161616, manga: 0xffc928, exclusivo: true, preco: 0 },
     { id: 'skinPombo', nome: 'Pombolá', tipo: 'pombo', cor: 0x8d939c, mao: 0x161616, manga: 0x8d939c, exclusivo: true, preco: 0 },
     { id: 'skinUni', nome: 'Unicórnio', tipo: 'unicornio', cor: 0xf3c43a, mao: 0x161616, manga: 0xf3c43a, exclusivo: true, preco: 0 },
-    { id: 'skinMarq', nome: 'Marquinhos', tipo: 'cabeloAzul', cor: 0xf3c43a, mao: 0x161616, manga: 0xf3c43a, exclusivo: true, preco: 0 }
+    { id: 'skinMarq', nome: 'Marquinhos', tipo: 'cabeloAzul', cor: 0xf3c43a, mao: 0x161616, manga: 0xf3c43a, exclusivo: true, preco: 0 },
+    { id: 'skinRoxo', nome: 'Cara Roxo', tipo: 'roxo', cor: 0x6a3f9c, mao: 0x7446a8, manga: 0x3a2a5e, exclusivo: true, preco: 0 }
   ]
 };
 J.peca = (cat, id) => J.CATALOGO[cat].find(i => i.id === id) || J.CATALOGO[cat][0];
@@ -3669,7 +3673,7 @@ J.criarSkin = function (sk, lant, relaxado) {
     add(lg, new THREE.BoxGeometry(0.012 * k, 0.018 * k, 0.008 * k), M(0x0e0e0e), 0, 0.03 * k, 0.021 * k);
   }
 
-  if (sk.tipo === 'gru') gruzinho(); else amarelinho(sk.tipo);
+  if (sk.tipo === 'gru') gruzinho(); else if (sk.tipo === 'roxo') roxo(); else amarelinho(sk.tipo);
   return { grupo: g, cab, lanterna, lente, animar, corLuz: lant.luz };
 
   // ============================================================
@@ -4126,6 +4130,114 @@ J.criarSkin = function (sk, lant, relaxado) {
       if (agachado) pernas.forEach(p => { p.q.rotation.x -= 0.95; p.joelho.rotation.x += 1.5; });
       cb.rotation.y = mov < 0.1 ? Math.sin(t * 0.4) * 0.12 : 0; cb.rotation.x = Math.sin(fase * 2) * 0.02 * mov;
       const k = piscar(t); olhos.forEach(e => { e.piscar(k); e.olhar(Math.sin(t * 0.37) * 0.2 * (1 - mov), 0); });
+    };
+    animar(0, 0, false, { t: 0 });
+  }
+
+  // ============================================================
+  //  CARA ROXO: homem alto e magro, todo roxo, de uniforme de seguranca noturno,
+  //  olhos brancos que brilham no escuro e um sorriso largo demais
+  // ============================================================
+  function roxo() {
+    const mPele = M(0x7446a8, { roughness: 0.5 }), mPeleEsc = M(0x5e3590, { roughness: 0.55 });
+    const mFarda = TX.material(TX.tecido(), { color: 0x3a2a5e, roughness: 0.85, relevo: 0.6 });
+    const mCalca = TX.material(TX.tecido(), { color: 0x241a3a, roughness: 0.88, relevo: 0.6 });
+    const mCouro = TX.material(TX.couro('#141018'), { roughness: 0.4 });
+    const mOuro = M(0xd8b04a, { metalness: 0.85, roughness: 0.3 });
+    const mOlho = new THREE.MeshBasicMaterial({ color: 0xf4f0ff });
+    const torno = (pts, seg) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg || 32);
+
+    // ----- pernas longas e finas, calca com vinco e sapato social -----
+    const pernas = [-1, 1].map(s => {
+      const q = new THREE.Group(); q.position.set(s * 0.095, 0.56, 0); corpo.add(q);
+      add(q, new THREE.SphereGeometry(0.078, 14, 10), mCalca);
+      add(q, new THREE.CylinderGeometry(0.078, 0.064, 0.27, 14), mCalca, 0, -0.135, 0);
+      add(q, new THREE.BoxGeometry(0.004, 0.26, 0.004), mCalca, 0, -0.135, 0.07); // vinco
+      const joelho = new THREE.Group(); joelho.position.y = -0.27; q.add(joelho);
+      add(joelho, new THREE.SphereGeometry(0.064, 12, 10), mCalca);
+      add(joelho, new THREE.CylinderGeometry(0.064, 0.058, 0.25, 14), mCalca, 0, -0.125, 0);
+      const pe = new THREE.Group(); pe.position.y = -0.27; joelho.add(pe);
+      const sap = add(pe, new THREE.SphereGeometry(0.062, 16, 10), mCouro, 0, 0.0, 0.05); sap.scale.set(1, 0.6, 1.85);
+      add(pe, new THREE.BoxGeometry(0.12, 0.018, 0.24), M(0x0a0a0c), 0, -0.035, 0.05);
+      return { q, joelho };
+    });
+
+    // ----- tronco magro: camisa de farda com distintivo dourado, bolsos, botoes e cinto -----
+    const tronco = new THREE.Group(); tronco.position.y = 0.56; corpo.add(tronco);
+    add(tronco, torno([[0.16, -0.06], [0.175, 0.0], [0.18, 0.05]]), mCalca).scale.z = 0.8;
+    add(tronco, new THREE.TorusGeometry(0.176, 0.016, 8, 36), mCouro, 0, 0.04, 0, Math.PI / 2).scale.set(1, 0.8, 1); // (o toro deitado: o y vira a profundidade)
+    add(tronco, new THREE.BoxGeometry(0.05, 0.036, 0.012), mOuro, 0, 0.04, 0.146);
+    const peito = new THREE.Group(); peito.position.y = 0.05; tronco.add(peito);
+    const camisa = add(peito, torno([[0.17, -0.01], [0.175, 0.12], [0.2, 0.3], [0.215, 0.42], [0.2, 0.5], [0.13, 0.55], [0.06, 0.565], [0, 0.57]], 40), mFarda); camisa.scale.z = 0.78;
+    // a frente da camisa (perfil do torno x 0,78): a carcela e os botoes seguem a curva do peito
+    const PF = [[-0.01, 0.17], [0.12, 0.175], [0.3, 0.2], [0.42, 0.215], [0.5, 0.2], [0.55, 0.13]];
+    const zF = y => { for (let i = 0; i < PF.length - 1; i++) if (y <= PF[i + 1][0]) { const f = Math.max(0, (y - PF[i][0]) / (PF[i + 1][0] - PF[i][0])); return (PF[i][1] + (PF[i + 1][1] - PF[i][1]) * f) * 0.78; } return 0.1; };
+    for (let k = 0; k < 10; k++) { const y = 0.03 + k * 0.05; add(peito, new THREE.BoxGeometry(0.026, 0.052, 0.008), mFarda, 0, y, zF(y) + 0.003, -Math.atan2(zF(y + 0.02) - zF(y - 0.02), 0.04)); }
+    for (let k = 0; k < 5; k++) { const y = 0.06 + k * 0.1; add(peito, new THREE.CylinderGeometry(0.008, 0.008, 0.005, 10), mOuro, 0, y, zF(y) + 0.008, Math.PI / 2); }
+    [-1, 1].forEach(s => {
+      add(peito, new THREE.BoxGeometry(0.085, 0.085, 0.01), mFarda, s * 0.09, 0.36, 0.155, -0.12, s * 0.2);
+      add(peito, new THREE.BoxGeometry(0.09, 0.03, 0.014), mFarda, s * 0.09, 0.405, 0.16, -0.14, s * 0.2);
+      add(peito, new THREE.BoxGeometry(0.09, 0.06, 0.012), mFarda, s * 0.05, 0.54, 0.06, -0.8, 0, s * 0.6); // gola
+      add(peito, new THREE.BoxGeometry(0.1, 0.02, 0.06), mFarda, s * 0.19, 0.51, 0, 0, 0, s * -0.3); // dragona
+    });
+    { // distintivo: estrela dourada no peito esquerdo
+      const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 0.014 : 0.032; i ? sh.lineTo(Math.cos(a) * r, -Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, -Math.sin(a) * r); }
+      const est = add(peito, new THREE.ExtrudeGeometry(sh, { depth: 0.006, bevelEnabled: true, bevelSize: 0.002, bevelThickness: 0.002, bevelSegments: 1 }), mOuro, 0.09, 0.44, 0.165, -0.12, 0.2);
+      void est;
+    }
+
+    // ----- bracos compridos (manga longa) e maos roxas -----
+    const bracos = [-1, 1].map(s => {
+      const om = new THREE.Group(); om.position.set(s * 0.215, 0.49, 0); peito.add(om); om.rotation.z = s * 0.1;
+      add(om, new THREE.SphereGeometry(0.066, 14, 10), mFarda);
+      add(om, new THREE.CylinderGeometry(0.06, 0.054, 0.27, 14), mFarda, 0, -0.135, 0);
+      const cot = new THREE.Group(); cot.position.y = -0.27; om.add(cot);
+      add(cot, new THREE.SphereGeometry(0.054, 12, 10), mFarda);
+      add(cot, new THREE.CylinderGeometry(0.054, 0.05, 0.22, 14), mFarda, 0, -0.11, 0);
+      add(cot, new THREE.CylinderGeometry(0.053, 0.053, 0.03, 14), mFarda, 0, -0.215, 0); // punho
+      const pulso = new THREE.Group(); pulso.position.y = -0.24; cot.add(pulso);
+      add(pulso, new THREE.CylinderGeometry(0.036, 0.04, 0.04, 12), mPele, 0, 0.0, 0);
+      const m = A.mao(pulso, mPele, s, { escala: 1.15, dedos: 4, curva: s < 0 ? 0.75 : 0.25, grossura: 0.85 });
+      return { om, cot, mao: m };
+    });
+    if (relaxado) { bracos[0].cot.rotation.x = -0.35; bracos[1].cot.rotation.x = -0.15; }
+    else { bracos[0].om.rotation.x = -1.2; bracos[0].cot.rotation.x = -0.3; }
+    porLanterna(bracos[0].mao.grupo, 1.1);
+
+    // ----- cabeca: careca, lisa e toda roxa; olhos brancos brilhando e sorriso de orelha a orelha -----
+    const cb = new THREE.Group(); cb.position.y = 1.33; cb.scale.setScalar(0.84); corpo.add(cb); cab.position.y = 1.33; corpo.add(cab);
+    add(cb, new THREE.CylinderGeometry(0.05, 0.06, 0.14, 14), mPele, 0, -0.15, 0);
+    const cr = add(cb, torno([[0.0, -0.17], [0.08, -0.165], [0.12, -0.12], [0.14, -0.03], [0.145, 0.05], [0.135, 0.12], [0.1, 0.18], [0.05, 0.205], [0, 0.21]], 40), mPele); cr.scale.z = 1.02;
+    [-1, 1].forEach(s => { const o = add(cb, new THREE.SphereGeometry(0.032, 12, 10), mPeleEsc, s * 0.142, 0.0, -0.01); o.scale.set(0.4, 1, 0.7); });
+    add(cb, new THREE.SphereGeometry(0.022, 12, 10), mPeleEsc, 0, -0.01, 0.142).scale.set(0.9, 1, 1.1); // nariz
+    const brilhos = [];
+    [-1, 1].forEach(s => {
+      const fundo = add(cb, new THREE.SphereGeometry(0.03, 16, 12), M(0x1c0f2c, { roughness: 0.9 }), s * 0.05, 0.035, 0.118); fundo.scale.set(1.1, 0.8, 0.5); // olheira funda
+      const o = add(cb, new THREE.SphereGeometry(0.02, 14, 10), mOlho, s * 0.05, 0.035, 0.128); o.scale.set(1.15, 0.85, 0.6);
+      const h = J.halo ? J.halo(0xe8e0ff, 0.06) : null; if (h) { h.position.set(s * 0.05, 0.035, 0.14); cb.add(h); brilhos.push(h); }
+      add(cb, new THREE.BoxGeometry(0.05, 0.008, 0.01), mPeleEsc, s * 0.052, 0.068, 0.132, 0, 0, s * -0.2); // sobrancelha franzida
+    });
+    // sorriso largo: faixa escura e dentes brancos, enrolados na curva do rosto (raio ~0,13 na altura da boca)
+    const RB = 0.131, naCara = (x, y, z) => { const a = x / RB; return [Math.sin(a) * (RB + z), y, Math.cos(a) * (RB + z)]; };
+    const curva = new THREE.Shape(); curva.moveTo(-0.075, 0.0); curva.quadraticCurveTo(0, -0.06, 0.075, 0.0); curva.quadraticCurveTo(0, -0.035, -0.075, 0.0);
+    const gb = new THREE.ShapeGeometry(curva, 16), pb = gb.attributes.position;
+    for (let k = 0; k < pb.count; k++) { const q = naCara(pb.getX(k), pb.getY(k), 0.002); pb.setXYZ(k, q[0], q[1], q[2]); }
+    gb.computeVertexNormals(); add(cb, gb, M(0x12081c, { roughness: 0.9, side: THREE.DoubleSide }), 0, -0.05, 0);
+    for (let k = -5; k <= 5; k++) { const x = k * 0.012, y = -0.05 - 0.03 * (1 - Math.pow(x / 0.075, 2)) + 0.006, q = naCara(x, y, 0.004); add(cb, new THREE.BoxGeometry(0.009, 0.012, 0.004), mBranco, q[0], q[1], q[2], 0, x / RB); }
+
+    // ----- animacao: anda meio curvado, balancando os bracos compridos -----
+    animar = function (fase, mov, agachado, o) {
+      const t = o && o.t !== undefined ? o.t : A.agora(), corrida = (o && o.corrida) || 0;
+      const amp = (0.5 + corrida * 0.35) * mov, s = Math.sin(fase) * amp;
+      pernas[0].q.rotation.x = s; pernas[1].q.rotation.x = -s;
+      pernas[0].joelho.rotation.x = Math.max(0, -s) * 0.9 + 0.03; pernas[1].joelho.rotation.x = Math.max(0, s) * 0.9 + 0.03;
+      bracos[1].om.rotation.x = -s * 0.8 + (mov < 0.1 ? Math.sin(t * 0.9) * 0.05 : 0);
+      bracos[1].cot.rotation.x = -0.15 - Math.abs(s) * 0.3;
+      corpo.position.y = agachado ? -0.26 : Math.abs(Math.cos(fase)) * mov * 0.02;
+      tronco.rotation.x = agachado ? 0.3 : 0.06 + 0.1 * corrida * mov; tronco.rotation.y = Math.sin(fase) * 0.06 * mov;
+      if (agachado) pernas.forEach(p => { p.q.rotation.x -= 0.95; p.joelho.rotation.x += 1.5; });
+      cb.rotation.y = mov < 0.1 ? Math.sin(t * 0.35) * 0.18 : 0; cb.rotation.z = mov < 0.1 ? Math.sin(t * 0.5) * 0.05 : 0; // inclina a cabeca, encarando
+      const pulso = 0.85 + Math.sin(t * 2.2) * 0.15; brilhos.forEach(h => h.scale.setScalar(0.06 * pulso)); // o brilho dos olhos pulsa devagar
     };
     animar(0, 0, false, { t: 0 });
   }
@@ -11505,10 +11617,11 @@ J.ui = (() => {
     CARTOON22: { item: ['skin', 'skinNerd'], vestir: true, txt: 'Skin exclusiva liberada: Cartoon22, o nerd!' },
     POMBOLA: { item: ['skin', 'skinPombo'], vestir: true, txt: 'Skin exclusiva liberada: o Pombolá!' },
     UNICORNIOS: { item: ['skin', 'skinUni'], vestir: true, txt: 'Skin exclusiva liberada: o Unicórnio!' },
-    MARQUINHOS: { item: ['skin', 'skinMarq'], vestir: true, txt: 'Skin exclusiva liberada: o Marquinhos de cabelo azul!' }
+    MARQUINHOS: { item: ['skin', 'skinMarq'], vestir: true, txt: 'Skin exclusiva liberada: o Marquinhos de cabelo azul!' },
+    PURPLENIGHTS: { item: ['skin', 'skinRoxo'], vestir: true, txt: 'Skin exclusiva liberada: o Cara Roxo, o guarda da noite!' }
   };
   // jeitos parecidos de escrever (com ou sem espaco, acento, "tung", "sarru"...) valem o mesmo codigo
-  const APELIDOS = { TUNGTUNGSAHUR: 'TUMTUMSAHUR', TUNGTUNGTUNGSAHUR: 'TUMTUMSAHUR', TUMTUMTUMSAHUR: 'TUMTUMSAHUR', TUMTUMSARRU: 'TUMTUMSAHUR', TUMTUMSARU: 'TUMTUMSAHUR', TUNTUNSAHUR: 'TUMTUMSAHUR', GRUZINHO: 'GRUZINHOPOBRE', GRUZINHOPOBREE: 'GRUZINHOPOBRE', CARTOON: 'CARTOON22', CARTOONVINTEEDOIS: 'CARTOON22', POMBO: 'POMBOLA', OPOMBO: 'POMBOLA', POMBOFORTE: 'POMBOLA', POMBOLAA: 'POMBOLA', UNICORNIO: 'UNICORNIOS', MARQUINHO: 'MARQUINHOS' };
+  const APELIDOS = { PURPLENIGHT: 'PURPLENIGHTS', PURPLENIGTHS: 'PURPLENIGHTS', PURPLENITES: 'PURPLENIGHTS', PURPLEGUY: 'PURPLENIGHTS', TUNGTUNGSAHUR: 'TUMTUMSAHUR', TUNGTUNGTUNGSAHUR: 'TUMTUMSAHUR', TUMTUMTUMSAHUR: 'TUMTUMSAHUR', TUMTUMSARRU: 'TUMTUMSAHUR', TUMTUMSARU: 'TUMTUMSAHUR', TUNTUNSAHUR: 'TUMTUMSAHUR', GRUZINHO: 'GRUZINHOPOBRE', GRUZINHOPOBREE: 'GRUZINHOPOBRE', CARTOON: 'CARTOON22', CARTOONVINTEEDOIS: 'CARTOON22', POMBO: 'POMBOLA', OPOMBO: 'POMBOLA', POMBOFORTE: 'POMBOLA', POMBOLAA: 'POMBOLA', UNICORNIO: 'UNICORNIOS', MARQUINHO: 'MARQUINHOS' };
   const normalizar = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   // devolve { ok, msg, item?, usado?, desconhecido? } (desconhecido: nao e codigo de moedas; pode ser codigo de sala)
   function resgatar(texto) {
