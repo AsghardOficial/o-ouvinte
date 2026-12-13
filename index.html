@@ -13113,7 +13113,7 @@ J.criarProvador = function (cena) {
   document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('.opcao, .carta, .cap button, .cartao button, .aba'); if (b && performance.now() - ultimoTique > 80) { ultimoTique = performance.now(); J.audio.som('tique'); } });
   document.addEventListener('pointerdown', () => { J.audio.iniciar(); if (!J.partida.ativo && tela !== null) J.audio.musica(true); }, { once: true });
   // ---------- perfil: nome fictício ou login com o Google, com nick e ID (visual igual ao do resto do jogo) ----------
-const GOOGLE_CLIENT_ID = '913403706658-3etih702olrfm8sp97quosp9i72142s6.apps.googleusercontent.com'; // cole aqui o "ID do cliente" (OAuth, Aplicativo da Web) criado no Google Cloud para o botão do Google funcionar
+const GOOGLE_CLIENT_ID = '0hc67b8fgchko88pq51287cs6oda3f70.apps.googleusercontent.com'; // cole aqui o "ID do cliente" (OAuth, Aplicativo da Web) criado no Google Cloud para o botão do Google funcionar
 (function perfil() {
   const D = () => J.cfg.d, E = id => document.getElementById(id), nome14 = n => String(n || '').replace(/[<>]/g, '').trim().slice(0, 14), inicial = n => (nome14(n)[0] || 'J').toUpperCase();
   const gen = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join(''), novoId = () => 'OUV-' + (D().amigoCodigo || (D().amigoCodigo = gen())); // o ID do perfil é o mesmo código usado para adicionar amigos
