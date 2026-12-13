@@ -3658,7 +3658,7 @@ J.criarSkin = function (sk, lant, relaxado) {
   const g = new THREE.Group(), corpo = new THREE.Group(); g.add(corpo);
   const cab = new THREE.Group(); // so a luz da lanterna dos amigos acompanha a cabeca
   const piscar = A.piscador(), olhos = [];
-  let lanterna = null, lente = null, animar = () => {};
+  let lanterna = null, lente = null, animar = () => {}, bracosSk = null;
   const mPreto = M(0x141414, { roughness: 0.45 }), mBranco = M(0xf6f3ec, { roughness: 0.25 });
   const mMetal = TX.material(TX.metal(), { color: 0xd8dce2, metalness: 0.9, roughness: 0.28 });
 
@@ -3674,7 +3674,7 @@ J.criarSkin = function (sk, lant, relaxado) {
   }
 
   if (sk.tipo === 'gru') gruzinho(); else if (sk.tipo === 'roxo') roxo(); else amarelinho(sk.tipo);
-  return { grupo: g, cab, lanterna, lente, animar, corLuz: lant.luz };
+  return { grupo: g, cab, lanterna, lente, animar, corLuz: lant.luz, bracos: bracosSk };
 
   // ============================================================
   //  AMARELINHOS DE MACACAO
@@ -3795,6 +3795,7 @@ J.criarSkin = function (sk, lant, relaxado) {
     if (relaxado) { bracos[0].cot.rotation.x = -0.45; bracos[1].cot.rotation.x = -0.2; }
     else { bracos[0].om.rotation.x = -1.25; bracos[0].om.rotation.z = -0.05; bracos[0].cot.rotation.x = -0.25; }
     porLanterna(bracos[0].mao.grupo, 1.1);
+    bracosSk = bracos.map(b => ({ ombro: b.om, cot: b.cot, mao: b.mao.grupo }));
     if (azul) { // relogio de pulso no braco esquerdo
       const rel = new THREE.Group(); rel.position.y = -0.1; bracos[1].cot.add(rel);
       add(rel, new THREE.CylinderGeometry(0.03, 0.03, 0.022, 16, 1, true), M(0x2a2a2a, { side: THREE.DoubleSide }));
@@ -4068,6 +4069,7 @@ J.criarSkin = function (sk, lant, relaxado) {
     if (relaxado) { bracos[0].cot.rotation.x = -0.45; bracos[1].cot.rotation.x = -0.2; }
     else { bracos[0].om.rotation.x = -1.2; bracos[0].cot.rotation.x = -0.3; }
     porLanterna(bracos[0].mao.grupo, 1.2);
+    bracosSk = bracos.map(b => ({ ombro: b.om, cot: b.cot, mao: b.mao.grupo }));
 
     // ----- cabeca: cranio redondo, orelhas, nariz de batata, olhos que piscam -----
     const cb = new THREE.Group(); cb.position.y = 1.23; cb.scale.setScalar(1.14); corpo.add(cb); cab.position.y = 1.23; corpo.add(cab);
@@ -4241,6 +4243,7 @@ J.criarSkin = function (sk, lant, relaxado) {
     if (relaxado) { bracos[0].cot.rotation.x = -0.35; bracos[1].cot.rotation.x = -0.15; }
     else { bracos[0].om.rotation.x = -1.2; bracos[0].cot.rotation.x = -0.3; }
     porLanterna(bracos[0].mao.grupo, 1.1);
+    bracosSk = bracos.map(b => ({ ombro: b.om, cot: b.cot, mao: b.mao.grupo }));
 
     // ----- cabeca no mesmo estilo do explorador: cranio, queixo, orelhas, olhos com palpebras, sobrancelhas, nariz, boca -----
     const cb = new THREE.Group(); cb.position.y = 1.36; corpo.add(cb); cab.position.y = 1.36; corpo.add(cab);
@@ -4834,9 +4837,124 @@ J.criarMoveis = function (ctx) {
     me.castShadow = me.receiveShadow = true; gv.add(me);
     // puxador de latao (concha) no meio da frente
     const pux = new THREE.Mesh(new THREE.BoxGeometry(Math.min(0.11, w * 0.3), 0.018, 0.022), latao()); pux.position.set(0, 0.008, d / 2 + 0.011); pux.castShadow = true; gv.add(pux);
+    const deco = ctx.gaveta ? recheio(gv, w, h, d) : null;
     const [dx, dz] = girar(0, 1, rot);
-    if (ctx.gaveta) ctx.gaveta({ obj: gv, dir: { x: dx, z: dz }, curso: d * 0.72 * K, esc: K, pos: ponto(x, y, z, rot, lx, ly, lz + d / 2 + 0.02), base: ponto(x, y, z, rot, lx, ly - h / 2 + 0.03, lz + 0.03), largura: w * K, alt: h * K });
+    if (ctx.gaveta) ctx.gaveta({ obj: gv, deco, dir: { x: dx, z: dz }, curso: d * 0.72 * K, esc: K, pos: ponto(x, y, z, rot, lx, ly, lz + d / 2 + 0.02), base: ponto(x, y, z, rot, lx, ly - h / 2 + 0.03, lz + 0.03), largura: w * K, alt: h * K });
     return gv;
+  }
+  // ---------- DENTRO DAS GAVETAS: papeis velhos, envelope, foto, lapis, carretel, botoes, fosforos ----------
+  // Tudo numa ou duas malhas por gaveta (cor por vertice), que so aparecem com a gaveta aberta: nao pesa no celular.
+  // Os papeis ficam no fundo (o item da gaveta fica deitado por cima); as miudezas ficam la atras, longe do item.
+  const linear = c => new THREE.Color(c).convertSRGBToLinear();
+  function juntarCor(pecas) {
+    let n = 0; pecas.forEach(p => n += p.geo.attributes.position.count);
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), cor = new Float32Array(n * 3); let a = 0;
+    for (const { geo, cor: c } of pecas) {
+      const k = geo.attributes.position.count; pos.set(geo.attributes.position.array, a * 3); nor.set(geo.attributes.normal.array, a * 3);
+      if (geo.attributes.uv) uv.set(geo.attributes.uv.array, a * 2);
+      for (let i = 0; i < k; i++) { cor[(a + i) * 3] = c.r; cor[(a + i) * 3 + 1] = c.g; cor[(a + i) * 3 + 2] = c.b; }
+      a += k; geo.dispose();
+    }
+    const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); bg.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    bg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); bg.setAttribute('color', new THREE.BufferAttribute(cor, 3)); bg.computeBoundingSphere(); return bg;
+  }
+  // folha de caderno velha: pauta azul apagada, margem vermelha, letra corrida a lapis, manchas de tempo
+  const mPapel = () => M('papelVelho', () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map: J.textura(256, 256, (gg, W, H) => {
+    gg.fillStyle = '#ffffff'; gg.fillRect(0, 0, W, H);
+    gg.strokeStyle = 'rgba(70,110,170,.25)'; gg.lineWidth = 1; for (let y = 34; y < H; y += 14) { gg.beginPath(); gg.moveTo(0, y); gg.lineTo(W, y); gg.stroke(); }
+    gg.strokeStyle = 'rgba(190,60,60,.28)'; gg.beginPath(); gg.moveTo(30, 0); gg.lineTo(30, H); gg.stroke();
+    gg.strokeStyle = 'rgba(45,38,32,.5)'; gg.lineWidth = 1.1;
+    for (let y = 31; y < H - 20; y += 14) { if (Math.random() < 0.22) continue; let x = 36 + Math.random() * 6; gg.beginPath(); gg.moveTo(x, y); const fim = 70 + Math.random() * (W - 90); while (x < fim) { x += 2 + Math.random() * 4; gg.lineTo(x, y - Math.random() * 6); if (Math.random() < 0.12) { x += 5; gg.moveTo(x, y); } } gg.stroke(); }
+    T.manchas(gg, W, H, 7, 'rgba(120,85,35,.22)', 34); T.grao(gg, W, H, 16);
+  }) }));
+  const mMiudo = () => M('miudezas', () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.05 }));
+  function recheio(gv, w, h, d) {
+    const R = Math.random, yb = -h / 2 + 0.026, papeis = [], miudos = [], e = new THREE.Euler(), m4 = new THREE.Matrix4();
+    const poe = (lista, geo, cor, x, y, z, ry, rx, rz) => { geo = geo.index ? geo.toNonIndexed() : geo; e.set(rx || 0, ry || 0, rz || 0); m4.makeRotationFromEuler(e).setPosition(x, y, z); geo.applyMatrix4(m4); lista.push({ geo, cor: linear(cor) }); };
+    const iw = w - 0.06, id = d - 0.07; // por dentro das paredes da gaveta
+    // papeis velhos (1 a 3 folhas, uma meio torta por cima da outra)
+    const pw = Math.min(0.2, iw * 0.7), pd = Math.min(0.27, id * 0.7), tons = ['#ddd0ac', '#d2c196', '#e2d8bc', '#c8b386'];
+    const nP = 1 + Math.floor(R() * 3);
+    for (let k = 0; k < nP; k++) poe(papeis, new THREE.BoxGeometry(pw, 0.0008, pd), tons[Math.floor(R() * tons.length)], (R() - 0.5) * (iw - pw), yb + 0.0005 + k * 0.0009, (R() - 0.5) * (id - pd), (R() - 0.5) * 0.45);
+    let yTopo = yb + 0.0005 + nP * 0.0009;
+    if (R() < 0.5) { const ew = Math.min(0.16, iw * 0.6), ed = Math.min(0.1, id * 0.4); poe(papeis, new THREE.BoxGeometry(ew, 0.0014, ed), R() < 0.5 ? '#cdb689' : '#d9cfb8', (R() - 0.5) * (iw - ew), yTopo + 0.0007, (R() - 0.5) * (id - ed), (R() - 0.5) * 0.6); yTopo += 0.0014; }
+    if (R() < 0.3) poe(papeis, new THREE.BoxGeometry(0.09, 0.001, 0.065), '#5a4632', (R() - 0.5) * (iw - 0.1), yTopo + 0.0005, (R() - 0.5) * (id - 0.08), (R() - 0.5) * 0.8); // foto velha virada
+    // miudezas no fundo da gaveta (la atras: o item fica no meio, em cima dos papeis)
+    const zf = -d / 2 + 0.05, lado = (m) => (R() - 0.5) * Math.max(0, iw - m);
+    if (R() < 0.55 && iw > 0.17) { // lapis sextavado, com a ponta apontada
+      const x = lado(0.17), z = zf + R() * 0.015, ry = (R() - 0.5) * 0.3, cor = ['#d8a420', '#2d5a3a', '#8a2a20'][Math.floor(R() * 3)];
+      const corpo = new THREE.CylinderGeometry(0.0042, 0.0042, 0.14, 6); corpo.rotateZ(Math.PI / 2); poe(miudos, corpo, cor, x, yb + 0.0042, z, ry);
+      const ponta = new THREE.ConeGeometry(0.0042, 0.02, 6); ponta.rotateZ(-Math.PI / 2); ponta.translate(0.08, 0, 0); poe(miudos, ponta, '#d9b98a', x, yb + 0.0042, z, ry);
+      const graf = new THREE.ConeGeometry(0.0014, 0.006, 6); graf.rotateZ(-Math.PI / 2); graf.translate(0.0875, 0, 0); poe(miudos, graf, '#2a2a2a', x, yb + 0.0042, z, ry);
+      const bor = new THREE.CylinderGeometry(0.0044, 0.0044, 0.012, 8); bor.rotateZ(Math.PI / 2); bor.translate(-0.076, 0, 0); poe(miudos, bor, '#c97a7a', x, yb + 0.0042, z, ry);
+    }
+    if (R() < 0.35) { // carretel de linha
+      const x = lado(0.05), z = zf + 0.005, cor = ['#7a1f2a', '#24406a', '#e0d8c0', '#3a5a2a'][Math.floor(R() * 4)];
+      poe(miudos, new THREE.CylinderGeometry(0.014, 0.014, 0.024, 12), cor, x, yb + 0.014, z, 0, 0, Math.PI / 2);
+      [-1, 1].forEach(sx => poe(miudos, new THREE.CylinderGeometry(0.017, 0.017, 0.003, 12), '#9a7a4a', x + sx * 0.0135, yb + 0.017, z, 0, 0, Math.PI / 2));
+    }
+    if (R() < 0.4) { const n = 2 + Math.floor(R() * 3), cor = ['#e8e0cc', '#3a2a20', '#6a6a6a'][Math.floor(R() * 3)]; for (let k = 0; k < n; k++) poe(miudos, new THREE.CylinderGeometry(0.008, 0.008, 0.003, 10), cor, lado(0.03), yb + 0.0015, zf + R() * 0.03); } // botoes soltos
+    if (R() < 0.3) { const x = lado(0.06); poe(miudos, new THREE.BoxGeometry(0.052, 0.015, 0.036), '#8a2a1a', x, yb + 0.0075, zf + 0.01, (R() - 0.5) * 0.6); } // caixa de fosforos
+    if (R() < 0.2) poe(miudos, new THREE.CylinderGeometry(0.011, 0.011, 0.06, 10), '#e6dcc4', lado(0.07), yb + 0.011, zf + 0.012, (R() - 0.5) * 0.5, 0, Math.PI / 2); // toco de vela
+    const g = new THREE.Group(); g.visible = false; gv.add(g);
+    if (papeis.length) { const me = new THREE.Mesh(juntarCor(papeis), mPapel()); me.receiveShadow = true; g.add(me); }
+    if (miudos.length) { const me = new THREE.Mesh(juntarCor(miudos), mMiudo()); me.castShadow = true; me.receiveShadow = true; g.add(me); }
+    return g;
+  }
+  // ---------- EM CIMA DOS MOVEIS: vaso com flores secas, jarra, porta-retrato, potes de cozinha, perfumes, livros ----------
+  // (pecas estaticas: a casa junta tudo depois em poucas malhas)
+  const ceramica = c => M('cer' + c, () => mat({ map: hdTex('esmalte', liso(c, 10)), roughness: 0.3 }, 1.0, { clearcoat: 0.6, clearcoatRoughness: 0.15 }));
+  const ENFEITES = {
+    vaso(g, lx, ly, lz) { // vaso de ceramica esmaltada com rosas secas e galhinhos
+      const cor = ['#2c3e5c', '#5f6e52', '#cfc6ae', '#7a3b2a'][Math.floor(Math.random() * 4)];
+      malha(g, torno([[0.045, 0], [0.058, 0.025], [0.07, 0.08], [0.062, 0.14], [0.038, 0.19], [0.032, 0.215], [0.04, 0.235], [0.036, 0.24], [0.0, 0.23]], 18), ceramica(cor), lx, ly, lz);
+      const caule = M('caule', () => new THREE.MeshStandardMaterial({ color: 0x3d3a22, roughness: 0.9 })), folha = M('folhaSeca', () => new THREE.MeshStandardMaterial({ color: 0x4a4a2a, roughness: 0.9 }));
+      const rosas = [M('rosa1', () => new THREE.MeshStandardMaterial({ color: 0x5e1a22, roughness: 0.8 })), M('rosa2', () => new THREE.MeshStandardMaterial({ color: 0x8a5a3a, roughness: 0.85 })), M('rosa3', () => new THREE.MeshStandardMaterial({ color: 0x9a8aa8, roughness: 0.85 }))];
+      const n = 5 + Math.floor(Math.random() * 3);
+      for (let k = 0; k < n; k++) {
+        const a = k / n * Math.PI * 2 + Math.random() * 0.5, inc = 0.12 + Math.random() * 0.22, alt = 0.2 + Math.random() * 0.14;
+        const tx = Math.sin(inc) * Math.cos(a) * alt, tz = Math.sin(inc) * Math.sin(a) * alt, ty = Math.cos(inc) * alt;
+        const c = cil(g, 0.0025, 0.003, alt, caule, lx + tx / 2, ly + 0.2 + ty / 2, lz + tz / 2, 5); c.rotation.set(Math.sin(a) * inc, 0, -Math.cos(a) * inc);
+        const r = malha(g, new THREE.SphereGeometry(0.019, 9, 7), rosas[k % 3], lx + tx, ly + 0.2 + ty, lz + tz); r.scale.set(1, 0.8, 1);
+        const f = malha(g, new THREE.SphereGeometry(0.014, 6, 4), folha, lx + tx * 0.6 + 0.01, ly + 0.2 + ty * 0.6, lz + tz * 0.6); f.scale.set(1.4, 0.3, 0.7); f.rotation.y = a;
+      }
+    },
+    jarra(g, lx, ly, lz) { // jarra de agua de louca, com asa
+      const lo = ceramica(['#e8e2d2', '#d8dce0'][Math.floor(Math.random() * 2)]);
+      malha(g, torno([[0.05, 0], [0.062, 0.03], [0.066, 0.09], [0.055, 0.16], [0.045, 0.19], [0.05, 0.215], [0.056, 0.225], [0.05, 0.226], [0.0, 0.21]], 18), lo, lx, ly, lz);
+      const asa = new THREE.TorusGeometry(0.045, 0.007, 6, 14, Math.PI); asa.rotateZ(-Math.PI / 2); malha(g, asa, lo, lx - 0.058, ly + 0.13, lz);
+      const bico = malha(g, new THREE.ConeGeometry(0.018, 0.035, 8, 1, true), lo, lx + 0.055, ly + 0.215, lz); bico.rotation.z = -1.2;
+      if (Math.random() < 0.6) { const cp = malha(g, torno([[0.03, 0], [0.036, 0.01], [0.04, 0.09], [0.0, 0.004]], 14), ceramica('#cfd6d8'), lx + 0.13, ly, lz + 0.02); cp.castShadow = true; } // copo do lado
+    },
+    retrato(g, lx, ly, lz) { // porta-retrato de moldura dourada, inclinado no apoio
+      const pr = new THREE.Group(); pr.position.set(lx, ly, lz); pr.rotation.y = (Math.random() - 0.5) * 0.5; g.add(pr);
+      const k = Math.floor(Math.random() * 16), mold = Math.random() < 0.5 ? latao() : m.madeira();
+      const q = new THREE.Group(); q.position.y = 0.085; q.rotation.x = -0.17; pr.add(q);
+      box(q, 0.13, 0.17, 0.012, mold, 0, 0, 0, 0.003);
+      const ft = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.135), M('ret' + k, () => new THREE.MeshStandardMaterial({ map: T.retrato(k), roughness: 0.7 }))); ft.position.z = 0.0065; ft.userData.estatico = true; q.add(ft);
+      const ap = box(pr, 0.03, 0.15, 0.006, mold, 0, 0.07, -0.04, 0); ap.rotation.x = 0.35;
+    },
+    potes(g, lx, ly, lz) { // latas de mantimento esmaltadas (tres alturas), com tampa e faixa clara
+      const cor = ['#7a2a20', '#2a4a6a', '#c8c0a8'][Math.floor(Math.random() * 3)], lt = ceramica(cor), faixa = ceramica('#e6dcc0');
+      [[0, 0.17, 0.06], [0.14, 0.14, 0.055], [0.26, 0.11, 0.048]].forEach(([dx, hh, r]) => {
+        cil(g, r, r, hh, lt, lx + dx, ly + hh / 2, lz, 16); cil(g, r + 0.002, r + 0.002, 0.03, faixa, lx + dx, ly + hh * 0.55, lz, 16);
+        cil(g, r + 0.004, r + 0.004, 0.012, lt, lx + dx, ly + hh + 0.006, lz, 16); malha(g, new THREE.SphereGeometry(0.012, 8, 6), latao(), lx + dx, ly + hh + 0.016, lz);
+      });
+    },
+    perfumes(g, lx, ly, lz) { // frascos de perfume de vidro e uma caixinha de joias
+      const vidro = M('vidroPerf', () => new THREE.MeshStandardMaterial({ color: 0xb8a070, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.55 })), tampa = latao();
+      [[0, 0.045, 0.028], [0.07, 0.06, 0.022], [0.035, 0.035, 0.02]].forEach(([dx, hh, r], i) => {
+        const f = malha(g, torno([[r, 0], [r, hh * 0.85], [r * 0.4, hh], [0, hh]], 12), vidro, lx + dx, ly, lz + (i === 2 ? 0.05 : 0)); f.castShadow = false;
+        cil(g, r * 0.35, r * 0.35, 0.018, tampa, lx + dx, ly + hh + 0.009, lz + (i === 2 ? 0.05 : 0), 8);
+      });
+      box(g, 0.11, 0.05, 0.08, m.madeira(), lx + 0.17, ly + 0.025, lz + 0.01, 0.004); box(g, 0.115, 0.012, 0.085, M('veludoCx', () => new THREE.MeshStandardMaterial({ color: 0x5a1a2a, roughness: 1 })), lx + 0.17, ly + 0.056, lz + 0.01, 0.003);
+    },
+    livros(g, lx, ly, lz) { const cores = ['#4a1a1a', '#1a2a4a', '#2a3a1a', '#5a4a2a']; let yy = 0; for (let k = 0; k < 3; k++) { const hh = 0.028 + (k % 2) * 0.012, b = box(g, 0.2 - k * 0.02, hh, 0.15 - (k % 2) * 0.015, m.tecido(cores[(k + Math.floor(Math.random() * 4)) % 4]), lx, ly + yy + hh / 2, lz); b.rotation.y = (Math.random() - 0.5) * 0.3; yy += hh; } }
+  };
+  // escolhe enfeites para um tampo (lista de [x, z] locais livres); o lugar do item fica do outro lado
+  function enfeitar(g, ly, pontos, opcoes) {
+    const ops = opcoes.slice();
+    pontos.forEach(([lx, lz]) => { const k = Math.floor(Math.random() * ops.length), nome = ops.splice(k, 1)[0] || 'vaso'; ENFEITES[nome](g, lx, ly, lz); });
   }
   // fileira de portas almofadadas (moldura + almofada levantada + puxador), da altura y0 ate y1, com a frente em z
   function portas(g, w, y0, y1, z, mt) {
@@ -4941,7 +5059,8 @@ J.criarMoveis = function (ctx) {
       box(g, w, 2.0, 0.04, mm, 0, 1.0, -0.16); [-1, 1].forEach(s => box(g, 0.04, 2.0, 0.35, mm, s * w / 2, 1.0, 0));
       // livros com 6 cores fixas (cada cor e um material: poucas cores = menos desenhos para a placa de video)
       const LIV = ['#5a1c1c', '#1c2c4c', '#2c3c1c', '#5c4a2a', '#3c1c3c', '#2a2622'];
-      for (let k = 0; k < 5; k++) { const yy = 0.05 + k * 0.47; box(g, w, 0.03, 0.35, mm, 0, yy, 0); if (k < 4) { let px = -w / 2 + 0.06; while (px < w / 2 - 0.08) { const lw = 0.03 + Math.random() * 0.05, lh = 0.22 + Math.random() * 0.15, ci = Math.floor(Math.random() * LIV.length); if (Math.random() > 0.12) box(g, lw, lh, 0.24, M('liv' + ci, () => mat({ map: hdTex('linho', liso(LIV[ci], 12)), roughness: 0.85 }, 0.35)), px + lw / 2, yy + 0.015 + lh / 2, 0.02, 0); px += lw + 0.005; } } }
+      for (let k = 0; k < 5; k++) { const yy = 0.05 + k * 0.47; box(g, w, 0.03, 0.35, mm, 0, yy, 0); if (k < 4) { let px = -w / 2 + 0.06; while (px < w / 2 - 0.08) { const lw = 0.03 + Math.random() * 0.05, lh = 0.22 + Math.random() * 0.15, ci = Math.floor(Math.random() * LIV.length); if (nome && k === 2 && Math.abs(px + lw / 2) < 0.26) { px += lw + 0.005; continue; } // vao livre onde o item fica
+          if (Math.random() > 0.12) box(g, lw, lh, 0.24, M('liv' + ci, () => mat({ map: hdTex('linho', liso(LIV[ci], 12)), roughness: 0.85 }, 0.35)), px + lw / 2, yy + 0.015 + lh / 2, 0.02, 0); px += lw + 0.005; } } }
       colide(x, y, z, rot, w / 2, 0.18, 0, 2.0); if (nome) spot(nome, x, y, z, rot, 0, 1.0, 0.1);
     },
     cama(x, y, z, rot, casal, nome) {
@@ -4991,6 +5110,7 @@ J.criarMoveis = function (ctx) {
       [-1, 1].forEach(s => box(g, 0.03, H - 0.04, D, mm, s * (W / 2 - 0.015), H / 2 - 0.02, 0)); box(g, W, H - 0.04, 0.02, mm, 0, H / 2 - 0.02, -D / 2 + 0.01);
       for (let k = 0; k < 3; k++) { if (k) box(g, W - 0.06, 0.015, D - 0.02, mm, 0, 0.08 + hg * k, 0); gaveta(g, x, y, z, rot, 0, 0.08 + hg * (k + 0.5), 0.02, W - 0.075, hg - 0.02, D - 0.04, m.clara()); }
       if (!semEspelho) { box(g, 0.86, 0.96, 0.03, latao(), 0, 1.36, -0.21); box(g, 0.76, 0.86, 0.01, m.espelho(), 0, 1.36, -0.19); }
+      if (!ctx.semEnfeites) enfeitar(g, H, nome === 'comodaSala' ? [[-0.44, -0.07]] : [[-0.42, -0.07], [-0.17, -0.1]], ['vaso', 'retrato', 'jarra', 'livros']); // (a da sala ja tem castical no meio)
       colide(x, y, z, rot, 0.6, 0.25, 0, 0.9); if (nome) spot(nome, x, y, z, rot, 0.3, 0.87, 0);
     },
     // criado-mudo com uma gaveta, um nicho aberto e abajur
@@ -5009,6 +5129,8 @@ J.criarMoveis = function (ctx) {
       box(g, w - 0.1, hg, 0.02, mm, 0, h - 0.045 - hg / 2, -d / 2 + 0.06);
       for (let k = 0; k <= n; k++) box(g, 0.02, hg, d - 0.08, mm, -w / 2 + 0.05 + k * lg, h - 0.045 - hg / 2, 0);
       for (let k = 0; k < n; k++) gaveta(g, x, y, z, rot, -w / 2 + 0.05 + lg * (k + 0.5), h - 0.045 - hg / 2, 0.02, lg - 0.03, hg - 0.01, d - 0.1, m.clara());
+      const ENF = { escrivaninhaHospede: ['vaso', 'livros'], corredor2: ['jarra', 'vaso'], penteadeira: ['perfumes'], penteadeiraHospede: ['perfumes'] };
+      if (!ctx.semEnfeites && ENF[nome]) enfeitar(g, h, [[-w * 0.3, -d * 0.12]], ENF[nome]);
       colide(x, y, z, rot, w / 2, d / 2, 0, h); if (nome) spot(nome, x, y, z, rot, w * 0.25, h + 0.02, 0);
     },
     lareira(x, y, z, rot, nome) {
@@ -5127,6 +5249,7 @@ J.criarMoveis = function (ctx) {
         for (let k = 0; k < nGav; k++) gaveta(g, x, y, z, rot, -w / 2 + 0.01 + lg * (k + 0.5), 0.78, 0.02, lg - 0.04, 0.17, 0.54, mc);
       }
       box(g, w + 0.02, 0.04, 0.62, m.marmore(), 0, 0.9, 0, 0.008);
+      if (!ctx.semEnfeites && (nome === 'balcao' || nome === 'balcao3')) enfeitar(g, 0.92, [[-w / 2 + 0.12, -0.17]], ['potes']); // um conjunto de latas por cozinha (nao em todo balcao)
       colide(x, y, z, rot, w / 2, 0.3, 0, 0.92); if (nome) spot(nome, x, y, z, rot, 0, 0.94, 0);
     },
     fogao(x, y, z, rot) {
@@ -5177,7 +5300,7 @@ J.criarMoveis = function (ctx) {
     caldeira(x, y, z, rot) { const g = base(x, y, z, rot); cil(g, 0.5, 0.5, 1.8, m.lata(), 0, 0.9, 0, 18); cil(g, 0.08, 0.08, 1.3, m.lata(), 0.25, 2.4, 0); cil(g, 0.06, 0.06, 1.3, m.lata(), -0.25, 2.4, 0); box(g, 0.3, 0.3, 0.05, m.escuro(), 0, 0.5, 0.5); colide(x, y, z, rot, 0.5, 0.5, 0, 3); },
     prateleira(x, y, z, rot, nome) {
       const g = base(x, y, z, rot); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(g, 0.04, 1.8, 0.04, m.metal(), a * 0.58, 0.9, b * 0.2));
-      for (let k = 0; k < 4; k++) { box(g, 1.2, 0.03, 0.45, m.metal(), 0, 0.2 + k * 0.5, 0); for (let i = 0; i < 4; i++) if (Math.random() > 0.3) cil(g, 0.05, 0.05, 0.16, M('pote', () => new THREE.MeshStandardMaterial({ color: 0x6a5a30, transparent: true, opacity: 0.8, roughness: 0.2 })), -0.45 + i * 0.3, 0.3 + k * 0.5, 0); }
+      for (let k = 0; k < 4; k++) { box(g, 1.2, 0.03, 0.45, m.metal(), 0, 0.2 + k * 0.5, 0); for (let i = 0; i < 4; i++) if (Math.random() > 0.3 && !(nome && k === 2 && i >= 1 && i <= 2)) cil(g, 0.05, 0.05, 0.16, M('pote', () => new THREE.MeshStandardMaterial({ color: 0x6a5a30, transparent: true, opacity: 0.8, roughness: 0.2 })), -0.45 + i * 0.3, 0.3 + k * 0.5, 0); }
       colide(x, y, z, rot, 0.6, 0.23, 0, 1.8); if (nome) spot(nome, x, y, z, rot, 0.15, 1.22, 0.05);
     },
     caixa(x, y, z, rot, s) { s = s || 1; const g = base(x, y, z, rot); box(g, 0.55 * s, 0.42 * s, 0.5 * s, m.papelao(), 0, 0.21 * s, 0); box(g, 0.56 * s, 0.01, 0.08, M('fit', () => new THREE.MeshStandardMaterial({ color: 0xb5a37a })), 0, 0.42 * s + 0.005, 0); colide(x, y, z, rot, 0.28 * s, 0.26 * s, 0, 0.42 * s); },
@@ -6516,6 +6639,7 @@ J.criarCasa = function (cena, seed, opts) {
     for (const g of gavetas) if (g.abre !== g.alvo) { // gavetas deslizando
       g.abre = g.alvo > g.abre ? Math.min(g.alvo, g.abre + dt * 3.2) : Math.max(g.alvo, g.abre - dt * 3.2);
       g.desloc = g.curso * g.abre * g.abre * (3 - 2 * g.abre); g.obj.position.z = g.z0 + g.desloc / (g.esc || 1);
+      if (g.deco) g.deco.visible = g.abre > 0.01; // o que tem dentro so e desenhado com a gaveta aberta
     }
     for (const p of portas) { if (Math.abs(p.ang - p.alvo) > 0.001) { const d = p.alvo - p.ang; p.ang += Math.sign(d) * Math.min(Math.abs(d), p.vel * dt); p.pivo.rotation.y = p.ang; } }
     for (const o of dinamicos) o.atualizar(t, dt, cam);
@@ -8235,11 +8359,29 @@ J.modeloItem = (() => {
     if (r) g.add(r.g.clone());
     const halo = r ? r.halo : 0xffc070, tam = r ? r.tam : 0.7;
     // brilho bem visivel (pulsa em partida.js) para o item ser achado no escuro
-    const h = J.halo(halo, tam * 1.35); h.material.opacity = 0.95; h.position.y = 0.06; g.add(h); g.userData.halo = h; g.userData.tamHalo = tam * 1.35;
+    // (mais fraco que antes: o item fica parado na mesa e da para ver o objeto de verdade por baixo do brilho)
+    const h = J.halo(halo, tam * 0.95); h.material.opacity = 0.5; h.position.y = 0.06; g.add(h); g.userData.halo = h; g.userData.tamHalo = tam * 0.95;
     return g;
   }
   // a garrafa que voa quando o jogador joga (mesma forma do item, centrada para girar no ar)
   modeloItem.garrafaVoando = () => { const r = montar('garrafa'), geo = r.g.children[1].geometry.clone(); geo.translate(0, -0.115, 0); const m = new THREE.Mesh(geo, r.g.children[1].material); m.castShadow = true; return m; };
+  // moedas antigas de latao gastas (face com anel e numero), em pilhinha: 1 a 4 moedas
+  let matMoeda = null;
+  modeloItem.moedas = (n) => {
+    if (!matMoeda) matMoeda = new THREE.MeshStandardMaterial({ color: 0xe0c070, metalness: 0.55, roughness: 0.38, emissive: 0x1a1206, map: J.textura(64, 64, (gg, w, h) => {
+      gg.fillStyle = '#b8b0a0'; gg.fillRect(0, 0, w, h); gg.strokeStyle = '#7a705e'; gg.lineWidth = 3; gg.beginPath(); gg.arc(32, 32, 26, 0, 7); gg.stroke();
+      gg.fillStyle = '#857a66'; gg.font = 'bold 26px serif'; gg.textAlign = 'center'; gg.textBaseline = 'middle'; gg.fillText('5', 32, 34);
+      for (let i = 0; i < 40; i++) { gg.fillStyle = 'rgba(60,50,30,' + (Math.random() * 0.25) + ')'; gg.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    }) });
+    const g = new THREE.Group(), pilha = new THREE.Group(), geo = new THREE.CylinderGeometry(0.0135, 0.0135, 0.0022, 20);
+    const lugares = [[0, 0, 0, 0], [0.019, 0, 0.008, 0], [0.002, 0.0023, 0.001, 0.05], [0.004, 0.0046, -0.002, 0.08]].slice(0, Math.max(1, Math.min(4, n | 0)));
+    if (n === 4) { lugares[1] = [0.001, 0.0023, 0.002, 0]; lugares[2] = [0.003, 0.0046, -0.001, 0]; lugares[3] = [0.024, 0, 0.006, 0]; }
+    lugares.forEach(([x, y, z, inc], i) => { const m = new THREE.Mesh(geo, matMoeda); m.position.set(x, 0.0011 + y, z); m.rotation.set(inc, i * 1.3, inc * 0.5); m.castShadow = true; m.receiveShadow = true; pilha.add(m); });
+    g.add(pilha);
+    const h = J.halo(0xffd890, 0.32); h.material.opacity = 0.4; h.position.y = 0.02; g.add(h); g.userData.halo = h; g.userData.tamHalo = 0.32; // um brilhinho de metal quando a luz pega
+    return g;
+  };
+  modeloItem.peca = tipo => { const r = montar(tipo); return r ? r.g.clone() : null; }; // so o objeto, sem o brilho
   modeloItem.tipos = Object.keys(MODELOS);
   return modeloItem;
 })();
@@ -8999,10 +9141,11 @@ J.cinema = (() => {
   let at = null;
   const tmpP = new THREE.Vector3(), tmpO = new THREE.Vector3();
 
-  function tocar(tomadas, cam, aoFim) {
-    if (!tomadas || !tomadas.length || !cam) { if (aoFim) aoFim(); return; }
+  // op (opcional): { cada(tTotal, dt): chamado a cada quadro, limpar(): sempre no fim (ate pulando), fadeIni: segundos do escuro inicial }
+  function tocar(tomadas, cam, aoFim, op) {
+    if (!tomadas || !tomadas.length || !cam) { if (op && op.limpar) op.limpar(); if (aoFim) aoFim(); return; }
     if (at) terminar(true);
-    at = { tomadas, i: -1, t: 0, dur: 0, fala: null, cam, aoFim, fovAntes: cam.fov, feitos: new Set() };
+    at = { tomadas, i: -1, t: 0, dur: 0, fala: null, cam, aoFim, fovAntes: cam.fov, feitos: new Set(), op: op || {}, total: 0 };
     if (J.audio.prepararFalas) J.audio.prepararFalas(tomadas.map(falaDe).filter(Boolean)).catch(() => {});
     $('cinema').classList.remove('oculto'); document.body.classList.add('emCena');
     proxima();
@@ -9040,7 +9183,8 @@ J.cinema = (() => {
     if (!at) return false;
     const s = at.tomadas[at.i]; if (!s) { terminar(); return false; }
     // relogio de verdade (nao o dt limitado do jogo): em aparelho lento a cena continua junto com a voz do narrador
-    const agoraR = performance.now() / 1000; at.t += Math.min(0.25, Math.max(dt, agoraR - (at.ultR || agoraR))); at.ultR = agoraR;
+    const agoraR = performance.now() / 1000, passo = Math.min(0.25, Math.max(dt, agoraR - (at.ultR || agoraR))); at.t += passo; at.total += passo; at.ultR = agoraR;
+    if (at.op.cada) try { at.op.cada(at.total, passo); } catch (e) { console.error(e); }
     if (at.palavras) at.palavras.forEach(w => { if (at.t >= w[1] && !w[2]) { w[2] = 1; w[0].classList.add('dita'); } });
     const k = suave(Math.min(1, at.t / at.dur));
     tmpP.copy(V(s.de)).lerp(V(s.para || s.de), k); tmpO.copy(V(s.olhar)).lerp(V(s.olharPara || s.olhar), k);
@@ -9049,7 +9193,8 @@ J.cinema = (() => {
     const fov = s.fov || at.fovAntes; if (Math.abs(at.cam.fov - fov) > 0.01) { at.cam.fov += (fov - at.cam.fov) * Math.min(1, dt * 3); at.cam.updateProjectionMatrix(); }
     (s.eventos || []).forEach((ev, j) => { if (!at.feitos.has(j) && at.t >= ev[0]) { at.feitos.add(j); try { ev[1](); } catch (e) { console.error(e); } } });
     // escurece na entrada da cena e no fim das tomadas marcadas com fadeFim
-    let f = 0; if (at.i === 0 && at.t < 0.8) f = 1 - at.t / 0.8;
+    const fi = at.op.fadeIni !== undefined ? at.op.fadeIni : 0.8;
+    let f = 0; if (at.i === 0 && at.t < fi) f = 1 - at.t / fi;
     if (s.fadeFim && at.t > at.dur - 0.9) f = Math.max(f, Math.min(1, (at.t - (at.dur - 0.9)) / 0.9));
     $('cinemaFade').style.opacity = f.toFixed(3);
     if (at.t >= at.dur) proxima();
@@ -9058,6 +9203,7 @@ J.cinema = (() => {
   function terminar(semAviso) {
     if (!at) return; const a = at; at = null;
     if (a.fala) a.fala.parar(0.5);
+    if (a.op.limpar) try { a.op.limpar(); } catch (e) { console.error(e); }
     $('cinema').classList.add('oculto'); document.body.classList.remove('emCena'); $('cinemaFade').style.opacity = 0;
     if (a.cam.fov !== a.fovAntes) { a.cam.fov = a.fovAntes; a.cam.updateProjectionMatrix(); }
     if (!semAviso && a.aoFim) a.aoFim();
@@ -9106,14 +9252,20 @@ J.sortearLugares = function (casa, itens, seed, regras) {
   const pontoDe = s => new THREE.Vector3(s.x, s.y - 1, s.z);
   const info = Object.keys(casa.spots).sort().filter(n => !(regras.semSpots || []).includes(n)).map(n => { const s = casa.spots[n]; return { n, s, comodo: casa.comodo(pontoDe(s)), andar: casa.camada(s.y - 1) }; });
   const cabe = (tipo, s) => !s.gaveta || (!J.GRANDES.includes(tipo) && !(tipo === 'caixaMusica' && s.gaveta.alt < 0.17) && !(tipo === 'alicate' && s.gaveta.largura < 0.5));
+  // coisa grande nao fica equilibrada na borda da pia ou da banheira (ficaria meio no ar em cima da cuba)
+  const pequeno = n => /^(pia|banheira)/.test(n), grandeDemais = (tipo, c) => (J.GRANDES.includes(tipo) || tipo === 'caixaMusica' || tipo === 'alicate') && pequeno(c.n);
   for (const it of itens) {
     const onde = it.onde || 'casa';
-    let cand = info.filter(c => !usados.has(c.n) && cabe(it.tipo, c.s) && !(regras.semGavetas && c.s.gaveta));
+    let cand = info.filter(c => !usados.has(c.n) && cabe(it.tipo, c.s) && !grandeDemais(it.tipo, c) && !(regras.semGavetas && c.s.gaveta));
     if (onde in ANDAR) cand = cand.filter(c => c.andar === ANDAR[onde]);
     else if (onde !== 'casa') cand = cand.filter(c => c.comodo === onde);
     if (onde === 'casa' || onde in ANDAR) cand = cand.filter(c => !(regras.semComodos || []).includes(c.comodo) && (!regras.alcancaveis || regras.alcancaveis.has(c.comodo)));
     if (!cand.length) { const r = it.reserva && casa.spots[it.reserva]; if (r) { usados.add(it.reserva); res[it.id] = { spot: it.reserva, comodo: casa.comodo(pontoDe(r)), gaveta: !!r.gaveta }; } continue; }
-    const novos = cand.filter(c => !comodosUsados.has(c.comodo)), lista = novos.length ? novos : cand; // espalha: um comodo diferente para cada item
+    const novos = cand.filter(c => !comodosUsados.has(c.comodo)); let lista = novos.length ? novos : cand; // espalha: um comodo diferente para cada item
+    if (regras.gavetaChance !== undefined) { // uma parte cai dentro de gavetas (o resto fica em cima dos moveis)
+      const gav = lista.filter(c => c.s.gaveta), fora = lista.filter(c => !c.s.gaveta), sorte = R();
+      lista = gav.length && (sorte < regras.gavetaChance || !fora.length) ? gav : fora.length ? fora : lista;
+    }
     const c = lista[Math.floor(R() * lista.length)];
     usados.add(c.n); comodosUsados.add(c.comodo); res[it.id] = { spot: c.n, comodo: c.comodo, gaveta: !!c.s.gaveta };
   }
@@ -9131,10 +9283,10 @@ J.HISTORIA = [
     itens: [['mochila', 'mochila', 'sofa', 'mochila do Davi', 'terreo'], ['chaveQ', 'chave', 'escrivaninha', 'chave pequena'], ['radio', 'radio', 'camaCrianca', 'rádio do Davi', 'Quarto da criança'], ['g1', 'garrafa', 'balcao', 'garrafa vazia'], ['b1', 'bilhete', 'aparador'], ['b2', 'bilhete', 'geladeira'], ['b3', 'bilhete', 'bau'],
       ['f1', 'fita', 'comoda', 'fita cassete'], ['f2', 'fita', 'mesaCozinha', 'fita cassete'], ['ft1', 'foto', 'corredorCima', 'fotografia']],
     passos: [
-      { t: 'Procure pistas do Davi no térreo (os itens brilham)', ate: { pegou: 'mochila' }, depois: [['bilhete', 'Mochila do Davi', 'Um papel dobrado: "Entrei pela janela do porão. Tem alguém sussurrando lá embaixo. Vou ligar a energia pra enxergar melhor."'], ['som', 'sussurro', [16, -1, 8]]] },
-      { t: 'Ligue a energia no quadro do porão', ate: { usou: 'quadro' }, depois: [['luzes', 'acesa'], ['esperar', 2.5], ['luzes', 'apagada'], ['monstro', { ativo: true, pos: [11, 1, 8] }], ['urro'], ['cena', 'monstroAcorda'], ['aviso', 'Alguma coisa acordou lá em cima…'], ['legenda', '[rugido no andar de cima]'], ['esperar', 4], ['luzes', 'normal']] },
-      { t: 'A porta do quarto da criança está trancada. Procure a chave pequena pela casa', ate: { pegou: 'chaveQ' }, depois: [['destrancar', [15, 1, 12.5]], ['aviso', 'Você pegou a chave do quarto da criança.']] },
-      { t: 'Vá até o quarto da criança, no andar de cima, e ache o rádio do Davi', ate: { pegou: 'radio' }, depois: [['som', 'estatica'], ['legenda', '[rádio chiando] "…não fala nada… ele tá ouvindo…"'], ['esperar', 3.5], ['fim']] }
+      { t: 'Procure pistas do Davi no térreo (os itens brilham)', ate: { pegou: 'mochila' }, depois: [['anim', 'mochila'], ['bilhete', 'Mochila do Davi', 'Um papel dobrado: "Entrei pela janela do porão. Tem alguém sussurrando lá embaixo. Vou ligar a energia pra enxergar melhor."'], ['som', 'sussurro', [16, -1, 8]]] },
+      { t: 'Ligue a energia no quadro do porão', ate: { usou: 'quadro' }, depois: [['anim', 'quadro', 'quadro'], ['luzes', 'acesa'], ['esperar', 2.5], ['luzes', 'apagada'], ['monstro', { ativo: true, pos: [11, 1, 8] }], ['urro'], ['cena', 'monstroAcorda'], ['aviso', 'Alguma coisa acordou lá em cima…'], ['legenda', '[rugido no andar de cima]'], ['esperar', 4], ['luzes', 'normal']] },
+      { t: 'A porta do quarto da criança está trancada. Procure a chave pequena pela casa', ate: { pegou: 'chaveQ' }, depois: [['anim', 'chave'], ['destrancar', [15, 1, 12.5]], ['aviso', 'Você pegou a chave do quarto da criança.']] },
+      { t: 'Vá até o quarto da criança, no andar de cima, e ache o rádio do Davi', ate: { pegou: 'radio' }, depois: [['anim', 'radio'], ['som', 'estatica'], ['legenda', '[rádio chiando] "…não fala nada… ele tá ouvindo…"'], ['esperar', 3.5], ['fim']] }
     ]
   },
   {
@@ -9146,10 +9298,10 @@ J.HISTORIA = [
     itens: [['p1', 'pilha', 'balcao2', 'pilha'], ['p2', 'pilha', 'pia2', 'pilha'], ['p3', 'pilha', 'costura', 'pilha'], ['caixa', 'caixaMusica', 'bau', 'caixinha de música'], ['chaveP', 'chave', 'comoda', 'chave da caldeira'], ['g1', 'garrafa', 'mesaCozinha', 'garrafa vazia'], ['g2', 'garrafa', 'corredorCima', 'garrafa vazia'], ['b4', 'bilhete', 'escrivaninha'], ['b5', 'bilhete', 'rouparia'],
       ['f3', 'fita', 'sofa', 'fita cassete'], ['f4', 'fita', 'aparador', 'fita cassete'], ['ft2', 'foto', 'camaCrianca', 'fotografia']],
     passos: [
-      { t: 'Ache 3 pilhas para o rádio (procure nas gavetas e em cima dos móveis)', ate: { tipo: 'pilha', n: 3 }, depois: [['som', 'estatica'], ['legenda', '[rádio] "…tô no porão… atrás da parede… a chave da caldeira tá {onde:chaveP}…"']] },
-      { t: 'Ache a caixinha de música da Clara', ate: { pegou: 'caixa' } },
-      { t: 'Deixe a caixinha tocando na mesa de jantar para distrair o Ouvinte', ate: { usou: 'mesaJantar' }, antes: [['interativo', 'mesaJantar', 'mesaJantar', 'deixar a caixinha na mesa']], depois: [['caixaMusica', 'mesaJantar'], ['cena', 'caixa'], ['aviso', 'A música começou. Ele vai até lá…']] },
-      { t: 'Pegue a chave da caldeira ({onde:chaveP}, disse o Davi)', ate: { pegou: 'chaveP' }, depois: [['destrancar', [18, -1, 3.5]]] },
+      { t: 'Ache 3 pilhas para o rádio (procure nas gavetas e em cima dos móveis)', ate: { tipo: 'pilha', n: 3 }, depois: [['anim', 'pilhas'], ['som', 'estatica'], ['legenda', '[rádio] "…tô no porão… atrás da parede… a chave da caldeira tá {onde:chaveP}…"']] },
+      { t: 'Ache a caixinha de música da Clara', ate: { pegou: 'caixa' }, depois: [['anim', 'caixa']] },
+      { t: 'Deixe a caixinha tocando na mesa de jantar para distrair o Ouvinte', ate: { usou: 'mesaJantar' }, antes: [['interativo', 'mesaJantar', 'mesaJantar', 'deixar a caixinha na mesa']], depois: [['anim', 'mesa', 'mesaJantar'], ['caixaMusica', 'mesaJantar'], ['cena', 'caixa'], ['aviso', 'A música começou. Ele vai até lá…']] },
+      { t: 'Pegue a chave da caldeira ({onde:chaveP}, disse o Davi)', ate: { pegou: 'chaveP' }, depois: [['anim', 'chave'], ['destrancar', [18, -1, 3.5]]] },
       { t: 'Abra a sala da caldeira, no porão', ate: { entrou: [21, -1, 3.5, 2.5] }, depois: [['legenda', '[choro abafado atrás da parede]'], ['esperar', 2.5], ['fim']] }
     ]
   },
@@ -9161,8 +9313,8 @@ J.HISTORIA = [
     itens: [['pe', 'pecabra', 'bancada', 'pé de cabra'], ['g1', 'garrafa', 'prateleiraPorao', 'garrafa vazia'], ['g2', 'garrafa', 'corredor', 'garrafa vazia'], ['g3', 'garrafa', 'mesaCentro', 'garrafa vazia'], ['b6', 'bilhete', 'deposito'],
       ['f5', 'fita', 'comoda', 'fita cassete'], ['f6', 'fita', 'sofa', 'fita cassete'], ['ft3', 'foto', 'escrivaninha', 'polaroid']],
     passos: [
-      { t: 'Ache um pé de cabra pela casa para quebrar a parede', ate: { pegou: 'pe' } },
-      { t: 'Quebre a parede de tijolos (vai fazer muito barulho!)', ate: { usou: 'parede' }, depois: [['martelo'], ['quebrarParede'], ['davi'], ['cena', 'davi'], ['destrancarSaida'], ['aviso', 'Ele ouviu! Se esconda ou corra!']] },
+      { t: 'Ache um pé de cabra pela casa para quebrar a parede', ate: { pegou: 'pe' }, depois: [['anim', 'pecabra']] },
+      { t: 'Quebre a parede de tijolos (vai fazer muito barulho!)', ate: { usou: 'parede' }, depois: [['anim', 'parede', 'parede'], ['martelo'], ['quebrarParede'], ['davi'], ['cena', 'davi'], ['destrancarSaida'], ['aviso', 'Ele ouviu! Se esconda ou corra!']] },
       { t: 'Fuja com o Davi pela porta da frente!', ate: { escapou: true }, depois: [['fim']] }
     ]
   },
@@ -9178,11 +9330,11 @@ J.HISTORIA = [
       ['alicate', 'alicate', 'bancadaGalpao', 'alicate de corte', 'Galpão'], ['g1', 'garrafa', 'varanda', 'garrafa vazia'], ['g2', 'garrafa', 'lenha', 'garrafa vazia'], ['g3', 'garrafa', 'jardim', 'garrafa vazia'], ['b7', 'bilhete', 'casinha2'],
       ['f7', 'fita', 'poco2', 'fita cassete'], ['f8', 'fita', 'lenha2', 'fita cassete'], ['ft4', 'foto', 'carro2', 'recorte de jornal']],
     passos: [
-      { t: 'Missão 1/5 · O galpão dos fundos está trancado. Ache a chave do galpão pelo quintal', ate: { pegou: 'chaveG' }, antes: [['davi']], depois: [['destrancar', [-9, 0, -7.5]], ['aviso', 'A chave do galpão! Mas o Davi diz que o rádio do carro ainda funciona…']] },
-      { t: 'Missão 2/5 · Ache 3 pilhas pelo quintal para o rádio do carro velho', ate: { tipo: 'pilha', n: 3 }, depois: [['legenda', '[Davi, sussurrando] "Liga o rádio do carro. Ele vai atrás do barulho e a gente entra no galpão."']] },
-      { t: 'Missão 3/5 · Ligue o rádio do carro velho para atrair o Ouvinte para longe do galpão', ate: { usou: 'radioCarro' }, antes: [['interativo', 'radioCarro', 'carro', 'ligar o rádio do carro']], depois: [['chamariz', 'carro', 30], ['aviso', 'O rádio chiou alto! Ele vai até o carro. Corra para o galpão, rápido!']] },
-      { t: 'Missão 4/5 · Entre no galpão e pegue o alicate de corte', ate: { pegou: 'alicate' }, depois: [['barulho', [-9, 0, -8.5], 0.9], ['aviso', 'Uma lata caiu da prateleira! Ele ouviu. Saia do galpão!', 4]] },
-      { t: 'Missão 5/5 · Corte a corrente do portão (vai fazer barulho!)', ate: { usou: 'portao' }, depois: [['barulho', [12, 0, 38], 1], ['destrancarSaida'], ['aviso', 'A corrente caiu! Ele ouviu. Corra para a rua!']] },
+      { t: 'Missão 1/5 · O galpão dos fundos está trancado. Ache a chave do galpão pelo quintal', ate: { pegou: 'chaveG' }, antes: [['davi']], depois: [['anim', 'chave'], ['destrancar', [-9, 0, -7.5]], ['aviso', 'A chave do galpão! Mas o Davi diz que o rádio do carro ainda funciona…']] },
+      { t: 'Missão 2/5 · Ache 3 pilhas pelo quintal para o rádio do carro velho', ate: { tipo: 'pilha', n: 3 }, depois: [['anim', 'pilhas3'], ['legenda', '[Davi, sussurrando] "Liga o rádio do carro. Ele vai atrás do barulho e a gente entra no galpão."']] },
+      { t: 'Missão 3/5 · Ligue o rádio do carro velho para atrair o Ouvinte para longe do galpão', ate: { usou: 'radioCarro' }, antes: [['interativo', 'radioCarro', 'carro', 'ligar o rádio do carro']], depois: [['anim', 'radioCarro', 'radioCarro'], ['chamariz', 'carro', 30], ['aviso', 'O rádio chiou alto! Ele vai até o carro. Corra para o galpão, rápido!']] },
+      { t: 'Missão 4/5 · Entre no galpão e pegue o alicate de corte', ate: { pegou: 'alicate' }, depois: [['anim', 'alicate'], ['barulho', [-9, 0, -8.5], 0.9], ['aviso', 'Uma lata caiu da prateleira! Ele ouviu. Saia do galpão!', 4]] },
+      { t: 'Missão 5/5 · Corte a corrente do portão (vai fazer barulho!)', ate: { usou: 'portao' }, depois: [['anim', 'portao', 'portao'], ['barulho', [12, 0, 38], 1], ['destrancarSaida'], ['aviso', 'A corrente caiu! Ele ouviu. Corra para a rua!']] },
       { t: 'Fuja pelo portão com o Davi!', ate: { escapou: true }, depois: [['fim']] }
     ]
   }
@@ -9255,6 +9407,179 @@ J.CENAS = {
   })
 };
 
+// ---------- animacao de missao: ao concluir uma missao, uma cena curta em terceira pessoa mostra o personagem fazendo a tarefa ----------
+// (colocando as pilhas no radio, puxando a alavanca do quadro, quebrando a parede...). Depois o jogo volta ao normal.
+// Bracos: [ergue (negativo = para a frente/cima), gira para o meio do corpo, cotovelo (negativo dobra), pulso, gira o pulso]
+J.ANIMS = (() => {
+  const REP = [-0.08, 0, -0.32, 0, 0], REPE = [0.02, 0, -0.22, 0, 0]; // bracos soltos
+  const PEITO = [-0.38, 0.55, -1.55, 0.15, 0], OLHO = [-0.72, 0.6, -1.95, 0.25, 0], BOLSO = [0.16, -0.1, -0.4, 0, 0];
+  const FRENTE = [-1.3, 0.25, -0.3, 0.1, 0], ALTO = [-2.6, 0.35, -0.6, 0, 0], ORELHA = [-1.35, 0.45, -2.5, 0.3, 0];
+  const BOTA = [-0.5, 0.7, -1.25, 0.2, 0], BOTA2 = [-0.48, 0.74, -1.17, 0.2, 0]; // a mao direita encaixando algo no radio da outra mao
+  const gira = (b, g) => [b[0], b[1], b[2], b[3], g];
+  const aBaixo = (b, d) => [b[0] + d, b[1], b[2], b[3], b[4]];
+  const RADIO = [[0, Math.PI / 2, 0, 0], [3.6, Math.PI / 2, 0, 0], [4.3, 0, -0.5, 0]]; // deitado (tampa das pilhas para cima) e depois em pe no ouvido
+  return {
+    chave: { dur: 4.4, texto: 'Você confere a chave e guarda no bolso.', k: [[0, REP, REPE, 0.05], [0.45, REP, REPE, 0.1], [1.3, OLHO, REPE, 0.42], [2.0, gira(OLHO, 0.9), REPE, 0.45], [2.6, gira(OLHO, -0.3), REPE, 0.45], [3.15, PEITO, REPE, 0.3], [3.75, BOLSO, REPE, 0.12], [4.4, REP, REPE, 0.05]],
+      props: [{ tipo: 'chave', mao: 0, de: 0, ate: 3.7, rot: [0, 0, 1.2] }], ev: [[1.3, 'chave'], [3.7, 'chave']] },
+    mochila: { dur: 4.8, texto: 'Dentro da mochila do Davi, um papel dobrado…', k: [[0, REP, PEITO, 0.35], [0.7, REP, PEITO, 0.4], [1.4, BOTA, PEITO, 0.5], [1.9, BOTA2, PEITO, 0.5], [2.7, OLHO, aBaixo(PEITO, 0.15), 0.4], [4.8, OLHO, aBaixo(PEITO, 0.2), 0.38]],
+      props: [{ tipo: 'mochila', mao: 1, de: 0, ate: 99, esc: 0.75, ereto: [0.15, 0.3, 0], pos: [0, -0.05, 0.02], off: [0, -0.13, 0.05] }, { tipo: 'bilhete', mao: 0, de: 2.0, ate: 99, ereto: [-1.2, 0, 0] }], ev: [[1.4, 'pegar'], [2.4, 'pagina']] },
+    radio: { dur: 4.6, texto: 'O rádio do Davi. No meio do chiado, uma voz…', k: [[0, PEITO, REPE, 0.35], [1.0, PEITO, REPE, 0.4], [2.0, ORELHA, REPE, 0.05], [4.6, ORELHA, REPE, 0.05]],
+      props: [{ tipo: 'radio', mao: 0, de: 0, ate: 99, ereto: [[0, 0, 0.4, 0], [1.0, 0, 0.4, 0], [2.0, 0, 1.2, 0]] }], ev: [[2.2, 'estatica'], [3.4, 'estatica']] },
+    pilhas: { dur: 5.4, texto: 'Você encaixa as pilhas no rádio do Davi…', k: [[0, REP, PEITO, 0.4], [0.5, BOLSO, PEITO, 0.4], [1.0, BOTA, PEITO, 0.45], [1.25, BOTA2, PEITO, 0.48],
+      [1.6, BOLSO, PEITO, 0.42], [2.05, BOTA, PEITO, 0.45], [2.3, BOTA2, PEITO, 0.48], [2.6, BOLSO, PEITO, 0.42], [3.05, BOTA, PEITO, 0.45], [3.3, BOTA2, PEITO, 0.48],
+      [3.7, REP, PEITO, 0.4], [4.4, REP, ORELHA, 0.05], [5.4, REP, ORELHA, 0.05]],
+      props: [{ tipo: 'radio', mao: 1, de: 0, ate: 99, ereto: RADIO }, { tipo: 'pilha', mao: 0, de: 0.55, ate: 1.3, ereto: [1.2, 0, 0] }, { tipo: 'pilha', mao: 0, de: 1.65, ate: 2.35, ereto: [1.2, 0, 0] }, { tipo: 'pilha', mao: 0, de: 2.65, ate: 3.35, ereto: [1.2, 0, 0] }],
+      ev: [[1.25, 'clique'], [2.3, 'clique'], [3.3, 'clique'], [3.9, 'estatica'], [4.7, 'estatica']] },
+    pilhas3: { dur: 3.9, texto: 'Três pilhas. O rádio do carro vai funcionar.', k: [[0, REP, REPE, 0.05], [1.0, OLHO, REPE, 0.42], [2.5, OLHO, REPE, 0.45], [3.2, BOLSO, REPE, 0.12], [3.9, REP, REPE, 0.05]],
+      props: [{ tipo: 'pilha', mao: 0, de: 0, ate: 3.2, pos: [-0.022, -0.075, 0.05], ereto: [0, 0, 1.5] }, { tipo: 'pilha', mao: 0, de: 0, ate: 3.2, pos: [0, -0.075, 0.05], ereto: [0, 0, 1.5] }, { tipo: 'pilha', mao: 0, de: 0, ate: 3.2, pos: [0.022, -0.075, 0.05], ereto: [0, 0, 1.5] }], ev: [[1.0, 'pegar']] },
+    caixa: { dur: 4.2, texto: 'A caixinha de música da Clara.', k: [[0, REP, REPE, 0.1], [1.0, PEITO, PEITO, 0.5], [3.4, PEITO, PEITO, 0.52], [4.2, PEITO, PEITO, 0.5]],
+      props: [{ tipo: 'caixaMusica', corpo: [[0, 0.05, 1.0, 0.27], [1.0, 0, 1.2, 0.32], [4.2, 0, 1.2, 0.32]], de: 0, ate: 99 }], ev: [[0.9, 'pegar'], [2.0, 'tique'], [2.5, 'tique'], [3.0, 'tique']] },
+    mesa: { dur: 4.2, alvo: 0.62, texto: 'Você dá corda na caixinha e deixa ela na mesa.', k: [[0, PEITO, PEITO, 0.5], [1.4, aBaixo(FRENTE, 0.35), aBaixo(FRENTE, 0.35), 0.6], [2.0, aBaixo(FRENTE, 0.35), aBaixo(FRENTE, 0.35), 0.6], [2.5, gira(aBaixo(FRENTE, 0.4), 0.8), REPE, 0.6], [2.9, gira(aBaixo(FRENTE, 0.4), -0.4), REPE, 0.6], [3.4, gira(aBaixo(FRENTE, 0.4), 0.8), REPE, 0.6], [4.2, REP, REPE, 0.3]],
+      props: [{ tipo: 'caixaMusica', corpo: [[0, 0, 1.2, 0.32], [1.4, 'alvo'], [4.2, 'alvo']], de: 0, ate: 99 }], ev: [[1.4, 'gaveta'], [2.5, 'tique'], [2.9, 'tique'], [3.4, 'tique']] },
+    quadro: { dur: 3.4, alvo: 0.5, texto: 'Você puxa a alavanca do quadro de energia.', k: [[0, REP, REPE, 0], [0.9, [-2.15, 0.15, -0.5, 0.2, 0], REPE, -0.2], [1.3, [-2.15, 0.15, -0.5, 0.2, 0], REPE, -0.2], [1.75, [-1.4, 0.15, -0.3, 0.1, 0], REPE, -0.05], [2.6, [-1.4, 0.15, -0.3, 0.1, 0], REPE, -0.05], [3.4, REP, REPE, 0]],
+      ev: [[1.7, 'estalo'], [1.75, 'clique']] },
+    pecabra: { dur: 4.0, texto: 'Um pé de cabra pesado. Serve.', k: [[0, REP, REPE, 0.1], [1.0, OLHO, REPE, 0.35], [2.0, PEITO, PEITO, 0.35], [4.0, aBaixo(PEITO, 0.1), aBaixo(PEITO, 0.1), 0.25]],
+      props: [{ tipo: 'pecabra', mao: 0, de: 0, ate: 99, pos: [0, -0.06, 0.04], eixo: [[0, 0, -1, 0.15], [0.5, 0, -1, 0.3], [1.0, 0.2, 0.9, 0.4], [2.0, 0.55, 0.75, 0.35], [4.0, 0.55, 0.75, 0.35]] }], ev: [[0.9, 'pegar']] },
+    parede: { dur: 3.9, alvo: 0.85, texto: 'Você golpeia a parede com toda a força.', k: [[0, REP, REPE, 0], [0.55, ALTO, ALTO, -0.2], [0.95, aBaixo(FRENTE, 0.1), aBaixo(FRENTE, 0.1), 0.1], [1.45, ALTO, ALTO, -0.2], [1.85, aBaixo(FRENTE, 0.1), aBaixo(FRENTE, 0.1), 0.1], [2.35, ALTO, ALTO, -0.2], [2.75, aBaixo(FRENTE, 0.1), aBaixo(FRENTE, 0.1), 0.1], [3.9, PEITO, PEITO, 0.2]],
+      props: [{ tipo: 'pecabra', mao: 0, de: 0, ate: 99, pos: [0, -0.06, 0.04], ponta: 0.25, eixo: [[0, 0, -1, 0.3], [0.55, 0, 0.45, -0.9], [0.75, 0, 1, 0.15], [0.95, 0, -0.2, 1], [1.2, 0, 0.8, 0.6], [1.45, 0, 0.45, -0.9], [1.65, 0, 1, 0.15], [1.85, 0, -0.2, 1], [2.1, 0, 0.8, 0.6], [2.35, 0, 0.45, -0.9], [2.55, 0, 1, 0.15], [2.75, 0, -0.2, 1], [3.9, 0.55, 0.75, 0.35]] }], ev: [[0.95, 'martelo'], [1.85, 'martelo'], [2.75, 'martelo']], tremor: [0.95, 1.85, 2.75] },
+    radioCarro: { dur: 3.6, alvo: 0.6, texto: 'Você encaixa as pilhas e liga o rádio do carro.', k: [[0, REP, REPE, 0.1], [0.4, BOLSO, REPE, 0.1], [1.1, aBaixo(FRENTE, 0.15), REPE, 0.35], [1.5, aBaixo(FRENTE, 0.15), REPE, 0.35], [1.9, gira(aBaixo(FRENTE, 0.15), 1.2), REPE, 0.35], [2.9, gira(aBaixo(FRENTE, 0.15), 1.2), REPE, 0.3], [3.6, REP, REPE, 0.1]],
+      props: [{ tipo: 'pilha', mao: 0, de: 0.45, ate: 1.45, ereto: [1.4, 0, 0] }], ev: [[1.45, 'clique'], [1.9, 'clique'], [2.1, 'estatica'], [2.9, 'estatica']] },
+    alicate: { dur: 3.8, texto: 'O alicate de corte. Dá para cortar a corrente.', k: [[0, REP, REPE, 0.05], [1.1, OLHO, REPE, 0.4], [2.6, gira(OLHO, 0.5), REPE, 0.42], [3.8, PEITO, REPE, 0.3]],
+      props: [{ tipo: 'alicate', mao: 0, de: 0, ate: 99, ponta: 0.3, eixo: [[0, 0, -1, 0.2], [0.4, 0, -1, 0.2], [1.1, 0.35, 0.8, 0.5], [2.6, 0.2, 0.85, 0.5], [3.8, 0.3, 0.3, 1]] }], ev: [[1.0, 'pegar']] },
+    portao: { dur: 3.6, alvo: 0.55, texto: 'Você aperta o alicate com toda a força na corrente…', k: [[0, PEITO, REPE, 0.2], [0.9, [-1.25, 0.5, -0.55, 0.2, 0], [-1.2, 0.5, -0.55, 0.2, 0], 0.25], [2.2, [-1.25, 0.5, -0.5, 0.2, 0], [-1.2, 0.5, -0.5, 0.2, 0], 0.28], [2.6, [-1.0, 0.35, -0.4, 0.1, 0], [-0.8, 0.35, -0.4, 0.1, 0], 0.2], [3.6, REP, REPE, 0.05]],
+      props: [{ tipo: 'alicate', mao: 0, de: 0, ate: 99, ponta: 0.3, eixo: [[0, 0.3, 0.3, 1], [0.9, 0, 0.05, 1], [2.6, 0, 0.05, 1], [3.6, 0, -1, 0.2]] }], vibra: [1.0, 2.2, 0.06], ev: [[1.0, 'estalo'], [2.3, 'estalo'], [2.45, 'portao']] }
+  };
+})();
+
+// ponto em qualquer formato (Vector3, {x,y,z} ou [x,y,z]) vira um Vector3 novo
+J.vec3 = p => p.isVector3 ? p.clone() : Array.isArray(p) ? new THREE.Vector3(p[0], p[1], p[2]) : new THREE.Vector3(p.x, p.y, p.z);
+// monta o personagem do jogador fazendo uma das J.ANIMS: { g, quadro(t), alt, kA }. alvoMundo: o que ele usa (para pousar a caixinha na mesa)
+J.poseAnim = function (tipo, boneco, alvoMundo, aoSom) {
+  const A = J.ANIMS[tipo], V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const bn = J.criarBoneco(boneco || J.cfg.d.boneco, { relaxado: true }), g = bn.grupo;
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  if (bn.lanterna && bn.lanterna.parent) bn.lanterna.parent.visible = false; // as maos ficam livres para a tarefa
+  g.updateMatrixWorld(true);
+  const caixaB = new THREE.Box3().setFromObject(g), alt = Math.max(0.7, caixaB.max.y - g.position.y), kA = alt / 1.85; // skins baixinhas: tudo na escala delas
+  const br = bn.bracos || [], baseZ = br.map(b => b.ombro.rotation.z), ws = V(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), eu = new THREE.Euler();
+  // objetos: na mao (vira junto com o pulso), "em pe" na mao (so a posicao segue a mao: radio, pilha, caixinha) ou presos ao corpo
+  const props = (A.props || []).map(p => {
+    const m = J.modeloItem.peca(p.tipo); if (!m) return null;
+    m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(V());
+    m.position.sub(c); const piv = new THREE.Group(); piv.add(m); piv.visible = false;
+    m.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    const tam = bb.getSize(V()), eixoM = tam.x >= tam.y && tam.x >= tam.z ? V(1, 0, 0) : tam.y >= tam.z ? V(0, 1, 0) : V(0, 0, 1), compr = Math.max(tam.x, tam.y, tam.z);
+    if (p.ponta) m.position.addScaledVector(eixoM, compr * p.ponta); // a mao fica no cabo, nao no meio
+    if (p.corpo) { g.add(piv); piv.userData.base = bb.min.y - c.y; if (p.rot) piv.rotation.set(...p.rot); } // (base: para pousar certinho na mesa)
+    else {
+      const mao = br[p.mao || 0] && br[p.mao || 0].mao; if (!mao) return null;
+      mao.add(piv); piv.position.set(...(p.pos || [0, -0.075, 0.05])); if (p.rot) piv.rotation.set(...p.rot);
+      mao.getWorldScale(ws); piv.scale.setScalar((p.esc || 1) / (ws.x || 1));
+    }
+    return { p, piv, eixoM };
+  }).filter(Boolean);
+  const suave = k => k * k * (3 - 2 * k);
+  function amostra(K, t) { // interpola os quadros-chave
+    let i = 0; while (i < K.length - 1 && K[i + 1][0] <= t) i++;
+    const a = K[i], b = K[Math.min(i + 1, K.length - 1)], u = b[0] > a[0] ? suave(Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0])))) : 0;
+    return { a, b, u };
+  }
+  const feitos = new Set(), pMao = V();
+  function quadro(t) {
+    bn.animar(0, 0, false, { t: performance.now() / 1000 }); // respira e pisca; os bracos a gente poe por cima
+    const { a, b, u } = amostra(A.k, t), mix = (x, y) => x.map((v, j) => v + ((y[j] || 0) - v) * u);
+    const vib = A.vibra && t > A.vibra[0] && t < A.vibra[1] ? Math.sin(t * 47) * A.vibra[2] : 0;
+    [mix(a[1], b[1]), mix(a[2], b[2])].forEach((v, i) => {
+      const q = br[i]; if (!q) return;
+      q.ombro.rotation.order = 'YXZ'; q.ombro.rotation.set(v[0], (i ? -1 : 1) * v[1], baseZ[i]); q.cot.rotation.x = v[2] + vib; q.mao.rotation.x = v[3]; q.mao.rotation.y = (i ? -1 : 1) * (v[4] || 0);
+    });
+    if (bn.cab) bn.cab.rotation.x = a[3] + (b[3] - a[3]) * u;
+    g.updateMatrixWorld(true);
+    const alvoL = alvoMundo ? g.worldToLocal(alvoMundo.clone()) : null;
+    for (const o of props) {
+      o.piv.visible = t >= o.p.de && t < o.p.ate;
+      if (o.p.corpo) { // trajeto no corpo: [t, x, y, z] em metros de uma pessoa normal ('alvo' = em cima do que ele usa)
+        const r = amostra(o.p.corpo, t), pos = e => e[1] === 'alvo' && alvoL ? [alvoL.x, alvoL.y - 0.1 - o.piv.userData.base, alvoL.z] : e[1] === 'alvo' ? [0, 0.8, 0.55] : [e[1] * kA, e[2] * kA, e[3] * kA];
+        const p0 = pos(r.a), p1 = pos(r.b); o.piv.position.set(p0[0] + (p1[0] - p0[0]) * r.u, p0[1] + (p1[1] - p0[1]) * r.u, p0[2] + (p1[2] - p0[2]) * r.u);
+      } else if (o.p.eixo) { // ferramenta comprida: aponta para onde a cena pede (para tras na hora de erguer, para a frente no golpe)
+        const r = amostra(o.p.eixo, t), d = V(r.a[1], r.a[2], r.a[3]).normalize().lerp(V(r.b[1], r.b[2], r.b[3]).normalize(), r.u).normalize();
+        o.piv.parent.getWorldQuaternion(qa).invert(); g.getWorldQuaternion(qb); qb.multiply(new THREE.Quaternion().setFromUnitVectors(o.eixoM, d));
+        o.piv.quaternion.copy(qa.multiply(qb));
+      } else if (o.p.ereto) { // fica em pe, virado como o corpo (com uma inclinacao), onde quer que a mao esteja
+        let e = o.p.ereto; if (Array.isArray(e[0])) { const r = amostra(e, t); e = [1, 2, 3].map(j => r.a[j] + (r.b[j] - r.a[j]) * r.u); }
+        o.piv.parent.getWorldQuaternion(qa).invert(); g.getWorldQuaternion(qb); eu.set(e[0], e[1], e[2]); qb.multiply(new THREE.Quaternion().setFromEuler(eu));
+        o.piv.quaternion.copy(qa.multiply(qb));
+        if (o.p.off) { // pendurado abaixo da mao (no corpo: x para o lado, y para cima, z para a frente)
+          const pm = o.piv.parent.localToWorld(V(...(o.p.pos || [0, -0.075, 0.05]))), d = V(...o.p.off).applyQuaternion(g.getWorldQuaternion(qb));
+          o.piv.position.copy(o.piv.parent.worldToLocal(pm.add(d)));
+        }
+      }
+    }
+    for (const [te, som] of A.ev || []) if (t >= te && !feitos.has(te + som)) {
+      feitos.add(te + som); const m = br[0] && br[0].mao; if (m) m.getWorldPosition(pMao); else g.getWorldPosition(pMao);
+      if (aoSom) aoSom(som, pMao.clone());
+    }
+  }
+  return { g, bn, quadro, alt, kA, A };
+};
+
+// tipo: uma das J.ANIMS. h: { casa, cena, camera, jog, alvo (Vector3 do que ele usa, opcional), texto (opcional) }. Devolve a duracao.
+J.animMissao = function (tipo, h) {
+  const A = J.ANIMS[tipo], P = h.jog && h.jog.P;
+  if (!A || !J.cinema || !h.camera || !P) return 0;
+  const casa = h.casa, V = (x, y, z) => new THREE.Vector3(x, y, z);
+  // onde o personagem fica: no lugar do jogador. Numa tarefa com alvo (quadro, parede, portao...) ele chega perto e olha para ele
+  const base = P.pos.clone(); let ry = P.yaw + Math.PI;
+  if (h.alvo) {
+    const dx = h.alvo.x - base.x, dz = h.alvo.z - base.z, d = Math.hypot(dx, dz), quer = A.alvo || 0.6;
+    if (d > 0.05) ry = Math.atan2(dx, dz);
+    for (let s = d - quer; s > 0.02; s -= 0.05) { // do mais perto para o mais longe: o primeiro lugar livre (sem movel nem parede no caminho)
+      const q = V(base.x + dx / d * s, base.y, base.z + dz / d * s), q0 = q.clone();
+      if (casa.colidir) casa.colidir(q, 0.24);
+      if (q.distanceTo(q0) < 0.01 && (!casa.visao || casa.visao(V(base.x, base.y + 1, base.z), V(q.x, q.y + 1, q.z)))) { base.copy(q); if (casa.alturaChao) base.y = casa.alturaChao(base.x, base.z, base.y + 0.3); break; }
+    }
+  }
+  const som = (nome, p) => J.audio.som(nome, h.alvo && (nome === 'martelo' || nome === 'portao') ? h.alvo : p, nome === 'martelo' ? 0.8 : 0.6);
+  const pose = J.poseAnim(tipo, null, h.alvo, som), g = pose.g, alt = pose.alt, kA = pose.kA;
+  g.position.copy(base); g.rotation.y = ry; h.cena.add(g); pose.quadro(0);
+  // camera: procura em volta do personagem um lugar livre (sem parede nem movel) de onde ele aparece inteiro
+  const frente = V(Math.sin(ry), 0, Math.cos(ry)), peito = base.clone().add(V(0, alt * 0.68, 0)), maos = base.clone().add(V(0, alt * 0.64, 0)).addScaledVector(frente, 0.22 * kA);
+  // (a visao e conferida ate o personagem, nao ate o alvo: o portao e a parede contam como obstaculo)
+  const solta = c => { const q = c.clone(); if (casa.colidir) casa.colidir(q, 0.16); return q.distanceTo(c) < 0.02; };
+  function lugar(angs, r, y, ver) { // o primeiro angulo da lista que tem espaco; sem espaco, o que deixa a camera mais longe
+    let melhor = null;
+    angs.forEach((ang, n) => {
+      for (const k of [1, 0.85, 0.7, 0.55]) {
+        const a = ry + ang * Math.PI / 180, rr = r * k * Math.max(0.75, kA), c = V(base.x + Math.sin(a) * rr, base.y + y, base.z + Math.cos(a) * rr);
+        if (!solta(c)) continue;
+        const ve = !casa.visao || casa.visao(c, ver), nota = k - n * 0.03 - (k < 0.8 ? 1 : 0) - (ve ? 0 : 3);
+        if (!melhor || nota > melhor.nota) melhor = { c, nota };
+        if (ve) break;
+      }
+    });
+    return melhor ? melhor.c : V(base.x - frente.x * 0.9, base.y + alt * 1.05, base.z - frente.z * 0.9); // sem lugar nenhum: por cima do ombro
+  }
+  const ate = (c, o, f) => c.clone().lerp(o, f), arr = v => [v.x, v.y, v.z];
+  let tomadas;
+  if (h.alvo) {
+    const meio = peito.clone().lerp(h.alvo, 0.45), olhoAlvo = h.alvo.clone().lerp(maos, 0.3);
+    const c1 = lugar([80, -80, 60, -60, 100, -100, 40, -40, 130, -130], 2.3, alt * 0.85, peito), c2 = lugar([125, -125, 140, -140, 105, -105, 155, -155], 1.5, alt * 1.02, maos); // por cima do ombro, de lado (de costas esconde as maos)
+    const corte = A.dur * 0.5;
+    tomadas = [{ de: arr(c1), para: arr(ate(c1, meio, 0.12)), olhar: arr(meio), dur: corte, texto: h.texto || A.texto }, { de: arr(c2), para: arr(ate(c2, olhoAlvo, 0.1)), olhar: arr(olhoAlvo), dur: A.dur - corte }];
+  } else {
+    const c1 = lugar([35, -35, 55, -55, 15, -15, 80, -80, 120, -120], 2.0, alt * 0.8, peito), c2 = lugar([-40, 40, -25, 25, -60, 60, 0, 90, -90], 1.45, alt * 0.75, maos);
+    const corte = A.dur * 0.48;
+    tomadas = [{ de: arr(c1), para: arr(ate(c1, peito, 0.15)), olhar: arr(peito), dur: corte, texto: h.texto || A.texto }, { de: arr(c2), para: arr(ate(c2, maos, 0.1)), olhar: arr(maos), dur: A.dur - corte }];
+  }
+  if (A.tremor) A.tremor.forEach(te => { const s = te < tomadas[0].dur ? tomadas[0] : tomadas[1], t0 = te < tomadas[0].dur ? te : te - tomadas[0].dur; (s.eventos = s.eventos || []).push([t0, () => { s.tremor = 0.02; setTimeout(() => { s.tremor = 0; }, 160); }]); });
+  let limpo = false;
+  J.cinema.tocar(tomadas, h.camera, h.aoFim || null, {
+    fadeIni: 0.35, cada: t => pose.quadro(t),
+    limpar: () => { if (limpo) return; limpo = true; h.cena.remove(g); }
+  });
+  return A.dur;
+};
+
 // motor do roteiro. ctx: { casa, monstro, jog, cena, objetivo, aviso, legenda, bilhete, colocarItem, fim, camera, cinemaOk }
 J.criarRoteiro = function (n, ctx) {
   const cap = J.HISTORIA[n - 1], AND = J.ANDAR, casa = ctx.casa;
@@ -9320,7 +9645,10 @@ J.criarRoteiro = function (n, ctx) {
     }
     else if (tipo === 'caixaMusica') {
       const s = casa.spots[x], p = new THREE.Vector3(s.x, s.y, s.z); caixa = { p, tempo: 25, som: J.audio.caixaMusica(p) };
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.12), new THREE.MeshStandardMaterial({ color: 0x8a5a3a })); m.position.set(s.x, s.y + 0.05, s.z); ctx.cena.add(m); caixa.mesh = m;
+      let m = J.modeloItem.peca && J.modeloItem.peca('caixaMusica');
+      if (m) { m.position.set(0, 0, 0); m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(new THREE.Vector3()); m.position.set(s.x - c.x, s.y - bb.min.y, s.z - c.z); }
+      else { m = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.12), new THREE.MeshStandardMaterial({ color: 0x8a5a3a })); m.position.set(s.x, s.y + 0.05, s.z); }
+      ctx.cena.add(m); caixa.mesh = m;
       for (let k = casa.interativos.length - 1; k >= 0; k--) if (casa.interativos[k].temp) casa.interativos.splice(k, 1);
     } else if (tipo === 'martelo') { const pp = casa.extras.parede.pos; J.audio.som('martelo', pp); setTimeout(() => J.audio.som('martelo', pp), 450); setTimeout(() => J.audio.som('martelo', pp), 900); if (!espelho) ctx.monstro.ouvir(pp, 1.0, 'parede'); }
     else if (tipo === 'quebrarParede') { const pa = casa.extras.parede.mesh; pa.material = new THREE.MeshBasicMaterial({ color: 0x050302 }); }
@@ -9328,6 +9656,9 @@ J.criarRoteiro = function (n, ctx) {
       davi = J.criarBoneco({ pele: 'pele0', roupa: 'roupa2', chapeu: 'chapeu1', lanterna: 'lant0' }); davi.grupo.scale.setScalar(0.72);
       const pp = casa.extras.parede ? casa.extras.parede.pos.clone().add(new THREE.Vector3(0.6, -1.2, 0)) : ctx.jog.P.pos.clone().add(new THREE.Vector3(0.8, 0, 0.8));
       davi.grupo.position.copy(pp); ctx.cena.add(davi.grupo); davi.fase = 0; ctx.legenda(casa.extras.parede ? '[Davi, sussurrando] "Eu sabia que você vinha."' : '[Davi, sussurrando] "Não solta a minha mão."', true);
+    } else if (tipo === 'anim') { // cena curta do personagem fazendo a missao (online: cada um ve o seu personagem; a fila espera)
+      const P = ctx.jog && ctx.jog.P, it = y ? casa.interativos.find(q => q.id === y) : null;
+      if (ctx.cinemaOk && J.animMissao && P && P.vivo && !P.escapou && !P.escondido) { const d = J.animMissao(x, { casa, cena: ctx.cena, camera: ctx.camera, jog: ctx.jog, alvo: it ? J.vec3(it.pos) : null }); if (!espelho && d) espera = d + 0.1; }
     } else if (tipo === 'cena') { // cena de cinema no meio do capitulo: a fila espera ela terminar
       const c = prepararCenas(), t = c && c.meio && c.meio[x];
       if (t) { J.cinema.tocar(t, ctx.camera); if (!espelho) espera = J.cinema.duracao(t) + 0.1; }
@@ -9354,10 +9685,10 @@ J.criarRoteiro = function (n, ctx) {
     iniciar() {
       // sorteia um lugar novo para cada item e bilhete (a cada partida muda; online, todos sorteiam igual)
       // primeiro tranca as portas do capitulo; depois sorteia so em comodos aonde da para chegar andando desde o comeco,
-      // e nunca dentro de gaveta (o item fica a vista, brilhando)
+      // (alguns caem dentro de gavetas: a frente da gaveta brilha; os grandes nunca, nao cabem)
       (cap.trancar || []).forEach(a => { const p = portaEm(a); if (p) { p.trancada = true; p.aberta = false; p.alvo = 0; } });
       const alcancaveis = casa.comodosAlcancaveis ? casa.comodosAlcancaveis(v3(cap.inicio)) : null;
-      lugar = J.sortearLugares(casa, cap.itens.map(([id, tipo, reserva, , onde]) => ({ id, tipo, reserva, onde })), (ctx.seed || 0) + n * 101, { semComodos: cap.semComodos, semSpots: cap.semSpots, alcancaveis, semGavetas: true });
+      lugar = J.sortearLugares(casa, cap.itens.map(([id, tipo, reserva, , onde]) => ({ id, tipo, reserva, onde })), (ctx.seed || 0) + n * 101, { semComodos: cap.semComodos, semSpots: cap.semSpots, alcancaveis, gavetaChance: 0.3 });
       for (const it of cap.itens) {
         const [id, tipo, reserva, rotulo] = it, spot = (lugar[id] && lugar[id].spot) || reserva;
         if (tipo === 'bilhete') ctx.colocarItem({ id, tipo, spot, rotulo: 'bilhete', bilhete: J.BILHETES[id] });
@@ -9589,20 +9920,106 @@ J.partida = (() => {
   function removerRemoto(r) { if (r.luz) { r.luz.intensity = 0; r.bn.cab.remove(r.luz); S.cena.add(r.luz); S.luzesLivres.push(r.luz); } S.cena.remove(r.g); }
 
   // ---------- itens ----------
+  // Os itens ficam parados, apoiados de verdade: deitados na superficie (os grandes deitados de lado), virados para um lado qualquer,
+  // e nunca atravessando livros, potes ou abajures (procura um pedaco plano e livre perto do lugar sorteado).
+  const POSE = { garrafa: [0, 0, Math.PI / 2], mochila: [-Math.PI / 2, 0, 0], radio: [-Math.PI / 2, 0, 0] };
+  const rc = new THREE.Raycaster(), BAIXO = new THREE.Vector3(0, -1, 0), CIMA = new THREE.Vector3(0, 1, 0);
+  let malhasCasa = null;
+  function malhasPerto(x, z, r) {
+    if (!malhasCasa) {
+      malhasCasa = []; S.casa.grupo.updateMatrixWorld(true);
+      S.casa.grupo.traverseVisible(o => {
+        if (!o.isMesh || o.isInstancedMesh || !o.geometry) return;
+        const mt = [].concat(o.material)[0]; if (mt && mt.transparent && mt.opacity < 0.5) return;
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        malhasCasa.push({ o, b: o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld) });
+      });
+    }
+    return malhasCasa.filter(m => m.b.min.x < x + r && m.b.max.x > x - r && m.b.min.z < z + r && m.b.max.z > z - r);
+  }
+  // so os triangulos da casa perto do lugar, numa malha pequena: os raios ficam muito mais rapidos (a casa e fundida em pedacos enormes)
+  const tA = new THREE.Vector3(), tB = new THREE.Vector3(), tC = new THREE.Vector3(), mDupla = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  function localPerto(x, y, z, r) {
+    const pts = [], y0 = y - 1.4, y1 = y + 0.9, x0 = x - r, x1 = x + r, z0 = z - r, z1 = z + r;
+    for (const m of malhasPerto(x, z, r)) {
+      if (m.b.min.y > y1 || m.b.max.y < y0) continue;
+      const o = m.o, pos = o.geometry.attributes.position, idx = o.geometry.index, n = idx ? idx.count : pos.count, mw = o.matrixWorld, fixo = mw.equals(IDENT);
+      for (let i = 0; i + 2 < n; i += 3) {
+        tA.fromBufferAttribute(pos, idx ? idx.getX(i) : i); tB.fromBufferAttribute(pos, idx ? idx.getX(i + 1) : i + 1); tC.fromBufferAttribute(pos, idx ? idx.getX(i + 2) : i + 2);
+        if (!fixo) { tA.applyMatrix4(mw); tB.applyMatrix4(mw); tC.applyMatrix4(mw); }
+        if ((tA.x < x0 && tB.x < x0 && tC.x < x0) || (tA.x > x1 && tB.x > x1 && tC.x > x1) || (tA.z < z0 && tB.z < z0 && tC.z < z0) || (tA.z > z1 && tB.z > z1 && tC.z > z1) || (tA.y < y0 && tB.y < y0 && tC.y < y0) || (tA.y > y1 && tB.y > y1 && tC.y > y1)) continue;
+        pts.push(tA.x, tA.y, tA.z, tB.x, tB.y, tB.z, tC.x, tC.y, tC.z);
+      }
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const me = new THREE.Mesh(geo, mDupla); me.updateMatrixWorld(true); return me;
+  }
+  const IDENT = new THREE.Matrix4();
+  function raio(local, x, y, z, dir, longe) { rc.set(V(x, y, z), dir); rc.far = longe; const h = local.raycast ? (() => { const r = []; local.raycast(rc, r); r.sort((a, b) => a.distance - b.distance); return r; })() : []; return h.length ? h[0] : null; }
+  // deita o modelo (pose), gira (yaw) e poe a base dele em y = 0; devolve o tamanho visto de cima
+  function posarItem(mesh, tipo, yaw, esc) {
+    const mod = mesh.children[0]; mesh.rotation.set(0, yaw, 0); mesh.scale.setScalar(esc || 1); mesh.position.set(0, 0, 0);
+    if (!mod) return { cx: 0, cz: 0, hx: 0.05, hz: 0.05, alt: 0.05 };
+    const p = POSE[tipo]; if (p) mod.rotation.set(p[0], p[1], p[2]);
+    mod.position.set(0, 0, 0); mesh.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(mod); mod.position.y = -b.min.y / (esc || 1);
+    const h = mesh.userData.halo; if (h) h.position.y = (b.max.y - b.min.y) / (esc || 1) * 0.5 + 0.02;
+    return { cx: (b.min.x + b.max.x) / 2, cz: (b.min.z + b.max.z) / 2, hx: (b.max.x - b.min.x) / 2, hz: (b.max.z - b.min.z) / 2, alt: b.max.y - b.min.y };
+  }
+  function pousar(it, s) {
+    let hsh = 0; for (const c of it.id) hsh = (hsh * 31 + c.charCodeAt(0)) | 0; // o mesmo jeito para todos online
+    const yaw = ((hsh >>> 0) % 628) / 100, f = posarItem(it.mesh, it.tipo, yaw, 1);
+    const lista = localPerto(s.x, s.y, s.z, 0.9), topo = s.y + 0.45;
+    const cands = [[0, 0]]; for (const r of [0.1, 0.2, 0.3]) for (let k = 0; k < 8; k++) cands.push([Math.cos(k * Math.PI / 4) * r, Math.sin(k * Math.PI / 4) * r]);
+    // 5 x 5 pontos embaixo do item: se algum bater numa vela, pote ou livro, a altura muda e esse lugar nao serve
+    const pts = [[0, 0]]; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (a || b) pts.push([a / 2, b / 2]);
+    let melhor = null;
+    for (const [ox, oz] of cands) {
+      const x = s.x + ox, z = s.z + oz, hs = [];
+      for (const [a, b] of pts) { const h = raio(lista, x + f.cx + a * f.hx * 0.9, topo, z + f.cz + b * f.hz * 0.9, BAIXO, 1.3); hs.push(h ? h.point.y : null); }
+      if (hs[0] === null) continue;
+      if (Math.abs(hs[0] - s.y) > 0.32) continue; // caiu para fora do movel
+      const plano = hs.every(h => h !== null && Math.abs(h - hs[0]) < 0.035);
+      if (!plano) { if (!melhor) melhor = { x, z, y: Math.max(...hs.filter(h => h !== null && h - hs[0] < 0.25)) }; continue; }
+      const y = Math.max(...hs);
+      if (raio(lista, x + f.cx, y + 0.005, z + f.cz, CIMA, f.alt + 0.01)) continue; // nao cabe (prateleira de cima)
+      melhor = { x, z, y, ok: true }; break;
+    }
+    if (!melhor) melhor = { x: s.x, z: s.z, y: s.y };
+    lista.geometry.dispose();
+    it.mesh.position.set(melhor.x, melhor.y + 0.002, melhor.z); it.x = melhor.x; it.y = melhor.y; it.z = melhor.z;
+  }
   function colocarItem(o) {
     const s = S.casa.spots[o.spot]; if (!s) return;
-    const mesh = J.modeloItem(o.tipo); S.cena.add(mesh);
+    const mesh = o.tipo === 'moeda' ? J.modeloItem.moedas(o.n) : J.modeloItem(o.tipo); S.cena.add(mesh);
     const it = Object.assign({ x: s.x, y: s.y, z: s.z, mesh, pego: false }, o);
     { const cd = S.historia && S.capitulo ? J.HISTORIA[S.capitulo - 1] : null; if (cd) { const k = cd.passos.findIndex(q => q.ate && ((q.ate.pegou && q.ate.pegou === o.id) || (q.ate.tipo && q.ate.tipo === o.tipo))); if (k > 0) it.passoMin = k; } } // item da missão k só existe a partir da missão k
     if (s.gaveta) { // dentro de uma gaveta: so aparece (e so da para pegar) com ela aberta
-      it.gaveta = s.gaveta; it.base = { x: s.x, y: s.y, z: s.z };
-      mesh.position.set(s.x, s.y + 0.02, s.z); mesh.rotation.y = Math.atan2(s.gaveta.dir.x, s.gaveta.dir.z) + 0.35; mesh.scale.setScalar(0.9);
+      it.gaveta = s.gaveta; it.base = { x: s.x, y: s.y - 0.001, z: s.z }; // deitado no fundo da gaveta (por cima dos papeis velhos)
+      const fz = posarItem(mesh, o.tipo, Math.atan2(s.gaveta.dir.x, s.gaveta.dir.z), 0.9);
+      if (Math.max(fz.hx, fz.hz) < 0.1) mesh.rotation.y += 0.35; // os pequenos ficam meio tortos, como se tivessem sido jogados ali
+      mesh.position.set(s.x, it.base.y, s.z);
       if (mesh.userData.halo) mesh.userData.halo.visible = false;
-      // gaveta fechada com item dentro: a frente da gaveta brilha (da para saber qual abrir)
+      // gaveta fechada com item dentro: a frente da gaveta brilha (da para saber qual abrir); moeda nao: e surpresa
+      if (o.tipo !== 'moeda') {
       const g = s.gaveta, cor = mesh.userData.halo ? mesh.userData.halo.material.color.getHex() : 0xffc070;
       it.haloGaveta = J.halo(cor, 0.55); it.haloGaveta.material.opacity = 0.85; it.haloGaveta.position.set(g.pos.x + g.dir.x * 0.04, g.pos.y, g.pos.z + g.dir.z * 0.04); S.cena.add(it.haloGaveta);
-    } else mesh.position.set(s.x, s.y + 0.05, s.z);
+      }
+    } else pousar(it, s);
     S.itens.push(it);
+  }
+  // ---------- moedas escondidas nas gavetas (vao para a loja) ----------
+  // 1 moeda = 5, 2 = 10, 3 = 15, 4 = 20. Quanto mais moedas, mais rara: a maioria das gavetas fica vazia.
+  // O sorteio usa a semente da partida: online, todo mundo ve as mesmas moedas nas mesmas gavetas.
+  const MOEDAS = [[4, 0.008], [3, 0.02], [2, 0.045], [1, 0.1]];
+  function espalharMoedas(seed) {
+    const gav = S.casa.gavetas; if (!gav || !gav.length) return;
+    const usadas = new Set(S.itens.filter(i => i.gaveta).map(i => i.gaveta.id)), R = J.rng(((seed | 0) >>> 0) + 9091);
+    gav.forEach((g, k) => {
+      const r = R(); if (usadas.has(g.id) || !S.casa.spots['gav' + k]) return;
+      let acum = 0, n = 0; for (const [q, p] of MOEDAS) { acum += p; if (r < acum) { n = q; break; } }
+      if (n) colocarItem({ id: 'moeda' + k, tipo: 'moeda', spot: 'gav' + k, rotulo: (n === 1 ? '1 moeda' : n + ' moedas') + ' (+' + n * 5 + ')', n, valor: n * 5 });
+    });
   }
   function itemPego(id, quem, pid) {
     const it = S.itens.find(i => i.id === id); if (!it || it.pego) return; it.pego = true; it.mesh.visible = false; if (it.haloGaveta) it.haloGaveta.visible = false;
@@ -9612,7 +10029,8 @@ J.partida = (() => {
       feed((eu ? 'Você' : quem) + ' achou uma chave (' + S.chaves + '/5)'); if (eu) S.moedas += 15;
       if (S.chaves >= 5) abrirSaida();
     } else if (eu) {
-      if (it.tipo === 'pilha') { S.jog.P.bateria = Math.min(1, S.jog.P.bateria + 0.6); J.audio.som('pegar'); if (S.modo !== 'historia') S.moedas += 2; }
+      if (it.tipo === 'moeda') { J.audio.som('moeda'); J.cfg.ganhar(it.valor | 0); S.moedasAchadas = (S.moedasAchadas | 0) + (it.valor | 0); aviso('+' + it.valor + ' moedas para a loja!', 2.5); }
+      else if (it.tipo === 'pilha') { S.jog.P.bateria = Math.min(1, S.jog.P.bateria + 0.6); J.audio.som('pegar'); if (S.modo !== 'historia') S.moedas += 2; }
       else if (it.tipo === 'garrafa') { S.jog.P.garrafas++; J.audio.som('pegar'); aviso('Garrafa: aperte G para jogar e distrair o monstro', 3); }
       else if (it.tipo === 'bilhete') { J.audio.som('pagina'); if (!J.cfg.d.bilhetes.includes(id)) { J.cfg.d.bilhetes.push(id); J.cfg.salvar(); } lerBilhete(it.bilhete[0], it.bilhete[1]); }
       else if (it.tipo === 'fita' || it.tipo === 'foto') { // colecionaveis: fitas cassete e fotos (moedas so na primeira vez)
@@ -9623,7 +10041,7 @@ J.partida = (() => {
       }
       else J.audio.som('chave');
     }
-    if (S.historia && !['pilha', 'garrafa', 'bilhete', 'fita', 'foto'].includes(it.tipo)) { S.meus.add(id); if (!eu && quem) feed(quem + ' pegou: ' + it.rotulo); } // itens da historia sao do time
+    if (S.historia && !['pilha', 'garrafa', 'bilhete', 'fita', 'foto', 'moeda'].includes(it.tipo)) { S.meus.add(id); if (!eu && quem) feed(quem + ' pegou: ' + it.rotulo); } // itens da historia sao do time
     if (S.roteiro && S.autoridade) S.roteiro.evento({ tipo: 'pegou', id, itemTipo: it.tipo });
     atualizarInventario();
   }
@@ -9725,6 +10143,7 @@ J.partida = (() => {
       $('objetivo').textContent = 'Ache as 5 chaves dos cadeados da porta da frente. Fale baixo.';
       S.monstro.pausa = 6; S.monstro.estado = 'ouvindo';
     }
+    espalharMoedas(o.seed); // moedas surpresa nas gavetas vazias (historia e sobrevivencia)
     for (const p of o.lista) {
       const sp = S.casa.spawns[o.lista.indexOf(p) % 4];
       S.estados.set(p.id, { id: p.id, nome: p.nome, pos: sp.clone(), ry: 0, rx: 0, l: 1, a: 0, nv: 0, vivo: true, esc: false, h: -1 });
@@ -9830,7 +10249,7 @@ J.partida = (() => {
     if (tipo === 'historia') {
       titulo = 'CAPÍTULO COMPLETO';
       const primeira = S.capitulo === J.cfg.d.capitulo; S.moedas += primeira ? 100 : 30;
-      if (primeira && S.capitulo < J.HISTORIA.length) { J.cfg.d.capitulo = S.capitulo + 1; texto += ' O próximo capítulo foi liberado.'; }
+      if (primeira) { J.cfg.d.capitulo = S.capitulo + 1; texto += S.capitulo < J.HISTORIA.length ? ' O próximo capítulo foi liberado.' : ' A Parte 2 foi liberada!'; }
     } else if (tipo === 'morte') { titulo = S.modo === 'historia' || S.modo === 'solo' ? 'VOCÊ FOI OUVIDO' : 'TODOS FORAM OUVIDOS'; texto = texto || 'Ele escutou cada passo. Tente falar mais baixo.'; }
     else if (S.modo === 'solo') { titulo = 'VOCÊ ESCAPOU'; texto = 'Você saiu da casa em ' + Math.round(S.tempo) + ' segundos.'; S.moedas += 60; }
     else { titulo = esc === total ? 'TODOS ESCAPARAM' : esc + ' DE ' + total + ' ESCAPARAM'; texto = eu.escapou ? 'Você escapou.' : 'Você foi pego, mas alguém saiu vivo.'; S.moedas += (eu.escapou ? 60 : 0) + 20; }
@@ -9911,9 +10330,8 @@ J.partida = (() => {
     for (const it of S.itens) if (!it.pego) {
       if ((it.passoMin | 0) > (J._passoHist | 0)) { it.mesh.visible = false; if (it.haloGaveta) it.haloGaveta.visible = false; continue; } if (!it.mesh.visible) it.mesh.visible = true;
       const pulso = 1 + Math.sin(t * 3.2 + it.x) * 0.18, h = it.mesh.userData.halo; // o brilho pulsa devagar
-      if (it.gaveta) { const g = it.gaveta; it.x = it.base.x + g.dir.x * g.desloc; it.z = it.base.z + g.dir.z * g.desloc; it.mesh.position.set(it.x, it.base.y + 0.02, it.z); if (h) { h.visible = g.abre > 0.5; h.scale.setScalar(it.mesh.userData.tamHalo * pulso); } if (it.haloGaveta) { it.haloGaveta.visible = g.abre <= 0.5; it.haloGaveta.scale.setScalar(0.55 * pulso); } continue; }
+      if (it.gaveta) { const g = it.gaveta; it.x = it.base.x + g.dir.x * g.desloc; it.z = it.base.z + g.dir.z * g.desloc; it.mesh.position.set(it.x, it.base.y, it.z); if (h) { h.visible = g.abre > 0.5; h.scale.setScalar(it.mesh.userData.tamHalo * pulso); } if (it.haloGaveta) { it.haloGaveta.visible = g.abre <= 0.5; it.haloGaveta.scale.setScalar(0.55 * pulso); } continue; }
       if (h) h.scale.setScalar(it.mesh.userData.tamHalo * pulso);
-      it.mesh.rotation.y = t * 1.5; it.mesh.position.y = it.y + 0.06 + Math.sin(t * 2 + it.x) * 0.03;
     }
     if (S.roteiro) S.roteiro.atualizar(dt, t);
     // fugir pela porta da frente
@@ -11725,6 +12143,15 @@ J.ui = (() => {
     '<path d="M50 30h24v-3H50z" fill="#0b0b0c"/><rect x="53" y="15" width="18" height="12" fill="#0b0b0c"/><rect x="55" y="17" width="6" height="6" fill="#ffc46a"/><rect x="63" y="17" width="6" height="6" fill="#f0b458"/><path d="M50 15l12-6 12 6z" fill="#0b0b0c"/>' +
     '<g fill="#07090a">' + Array.from({ length: 13 }, (_, i) => { const x = i * 9 - 2 + (i % 3) * 2, h = 18 + ((i * 7) % 11); return `<path d="M${x} 72L${x + 4} ${72 - h}L${x + 8} 72z"/>`; }).join('') + '</g></svg>';
   function cartaoParte2(box, aoParte2) {
+    const c = C(), n = J.HISTORIA.length, livreP2 = c.capitulo > n; // so depois de terminar todos os capitulos da Parte 1
+    if (!livreP2) {
+      box.appendChild(el('h3', { class: 'capSecao' }, 'Parte 2'));
+      const d = el('div', { class: 'cap parte2 bloqueado' }), arte = el('span', { class: 'arte' }); arte.innerHTML = ARTE_P2;
+      d.append(arte, el('b', {}, 'A Torre de Kestrel Ridge'), el('small', {}, 'Termine todos os ' + n + ' capítulos da Parte 1 para liberar.'),
+        el('small', { class: 'estado' }, 'Bloqueado · ' + Math.min(Math.max(0, c.capitulo - 1), n) + ' de ' + n + ' capítulos completos'));
+      const b = el('button', { type: 'button' }, 'Bloqueado'); b.disabled = true; d.appendChild(b); box.appendChild(d);
+      return;
+    }
     let max = 1, fim = false; try { max = Number(localStorage.getItem('ouvinte_parte2_max')) || 1; fim = !!localStorage.getItem('ouvinte_parte2_fim'); } catch (e) {}
     let salvo = null; try { salvo = JSON.parse(localStorage.getItem('ouvinte_parte2') || 'null'); } catch (e) {}
     box.appendChild(el('h3', { class: 'capSecao' }, 'Parte 2'));
@@ -12842,7 +13269,7 @@ $('nome').onchange = () => { C().nome = nome(); J.cfg.salvar(); };
   // a historia comeca direto: o texto da introducao aparece na cena de cinema de abertura
   // a Parte 2 roda em cima de tudo, com canvas, laco e som proprios; ao sair volta para a lista de capitulos
   const entrarParte2 = async () => {
-    if (!J.p2 || !J.p2.jogo) return;
+    if (!J.p2 || !J.p2.jogo || !(C().capitulo > J.HISTORIA.length)) return; // bloqueada ate terminar todos os capitulos
     prepararAudio(); J.audio.iniciar(); mostrar('parte2'); if (J.amigos) J.amigos.mostrarBola(false); J.audio.musica(false); if (J.audio.climaJogo) J.audio.climaJogo(false);
     J.p2.jogo.aoSair = () => { $('bHistoria').onclick(); };
     try { await J.p2.jogo.entrar(); } catch (e) { console.error(e); J.p2.jogo.sair(); }
