@@ -4269,11 +4269,9 @@ J.criarSkin = function (sk, lant, relaxado) {
     const ZB = 0.116, zb = x => ZB - x * x * 6;
     const sorriso = new THREE.Group(); sorriso.position.set(0, -0.056, 0); cb.add(sorriso);
     const arco = (r, esp, y, z, mat, sy) => { const g2 = new THREE.TorusGeometry(r, esp, 10, 28, Math.PI), q2 = g2.attributes.position; for (let k = 0; k < q2.count; k++) { const x = q2.getX(k); q2.setZ(k, q2.getZ(k) * 0.5 - x * x * 6); } g2.computeVertexNormals(); const m2 = add(sorriso, g2, mat, 0, y, z, 0, 0, Math.PI); m2.scale.y = sy; return m2; };
-    arco(0.036, 0.0105, 0, ZB - 0.002, M(0x14081e, { roughness: 0.9 }), 0.62); // dentro da boca
-    arco(0.0375, 0.0042, 0.0015, ZB + 0.002, mLabio, 0.6); // labio de cima
-    arco(0.0345, 0.0052, -0.009, ZB + 0.0, mLabio, 0.6); // labio de baixo
-    const mDente = M(0xeee8da, { roughness: 0.3 });
-    for (let i = 0; i < 12; i++) { const a = Math.PI + (i + 0.5) / 12 * Math.PI, x = Math.cos(a) * 0.033, y = Math.sin(a) * 0.033 * 0.62 + 0.0035; add(sorriso, new THREE.BoxGeometry(0.0052, 0.0072, 0.003), mDente, x, y, zb(x) + 0.004, 0, -x * 12); }
+    // sorriso de boca fechada: uma linha escura curvada com os cantos subindo e o labio de baixo
+    arco(0.036, 0.0032, 0.001, ZB + 0.002, M(0x1a0c26, { roughness: 0.8 }), 0.55);
+    arco(0.031, 0.0048, -0.0065, ZB - 0.0005, mLabio, 0.5);
     [-1, 1].forEach(s => add(sorriso, new THREE.SphereGeometry(0.0045, 8, 6), mPeleEsc, s * 0.041, 0.006, zb(0.041))); // covinhas nos cantos
     // cabelo curto, tambem roxo (bem rente, aparece por baixo do quepe)
     const calota = add(cb, new THREE.SphereGeometry(0.135, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), mPeleEsc, 0, 0.012, -0.012, -0.3); calota.scale.set(0.92, 1.1, 1.0);
