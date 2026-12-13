@@ -203,7 +203,7 @@ body.naLoja #amigosCanto{display:none}
 .loja .carta{min-height:88px}
 }
 /* controles de toque (celular) */
-#toque{position:fixed;inset:0;z-index:3;touch-action:none;-webkit-user-select:none}
+#toque{position:fixed;inset:0;z-index:3;touch-action:none;-webkit-user-select:none}.telaPC #toque{zoom:var(--zt,1)}
 #joyBase{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(217,212,199,.35);background:rgba(0,0,0,.28);display:none;pointer-events:none}#joyBase.visivel{display:block}
 #joyPino{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(217,212,199,.5);transform:translate(-50%,-50%)}
 .btoque{position:absolute;width:62px;height:62px;min-height:0;padding:0;border-radius:50%;border:2px solid rgba(217,212,199,.4);background:rgba(10,8,6,.55);color:var(--osso);font-size:11px;letter-spacing:.5px;display:grid;place-items:center}
@@ -223,7 +223,26 @@ body:not(.comArma) .btoque[data-acao=atirar]{display:none}
 .modoToque #objetivo{font-size:13px;top:8px;width:min(52vw,520px)}
 .modoToque #feed{top:64px;left:12px;right:auto;align-items:flex-start;text-align:left;font-size:12px}
 .modoToque #espectador{bottom:auto;top:28%;font-size:16px}.modoToque #legendas{bottom:auto;top:16%}
+/* celular deitado com a tela virtual (.telaPC): HUD com as letras e medidas do computador (os medidores so sobem para o canto de cima, porque embaixo ficam os botoes) */
+.telaPC .modoToque #medidores{width:min(240px,26vw);font-size:13px;gap:7px;top:12px}.telaPC .modoToque #inventario{font-size:16px}
+.telaPC .modoToque #objetivo{font-size:16px;top:12px;width:min(48vw,620px)}.telaPC .modoToque #feed{top:74px;font-size:14px}
+.telaPC .modoToque #espectador{font-size:18px}
 @keyframes pulsar{50%{transform:scale(1.08)}}
+/* CELULAR DEITADO (tela baixa): o menu vira duas colunas do mesmo painel, sem rolagem, como no computador */
+@media(orientation:landscape) and (max-height:540px) and (min-width:700px){
+#menu.tela{padding:10px calc(10px + env(safe-area-inset-right)) 10px calc(10px + env(safe-area-inset-left))}
+#menu .menuCentro{width:min(980px,calc(100% - 130px));height:min(100%,500px);flex-wrap:wrap;align-content:stretch;column-gap:14px;padding:16px 24px 12px}
+#menu .menuCentro>*{width:calc(50% - 14px)}
+#menu .opcao{gap:10px;padding:8px 10px 8px 12px}#menu .opcao b{font-size:17px;white-space:normal;overflow:visible;text-overflow:clip}#menu .opcao>svg{width:36px;height:36px;padding:7px}#menu .opcao small{font-size:14px}
+#menu .menuCentro>h1{order:1}#menu .menuCentro>.ondaTitulo{order:2}#menu .menuCentro>.sub{order:3}#menu .menuCentro>.perfil{order:4}
+#menu .menuCentro>.mVoce{order:5;margin-top:auto}#menu .menuCentro>.gVoce{order:6}
+#menu .menuCentro::after{content:"";order:7;flex-basis:100%;width:0;margin:0}
+#menu .menuCentro>.mJogar{order:8}#menu .menuCentro>.gJogar{order:9}#menu .menuCentro>.mAmigos{order:10}#menu .menuCentro>.blocoOnline{order:11}
+#menu .menuCentro>.ajudaLink{order:12;margin-top:auto}#menu .menuCentro>.versao{order:13}#menu .menuCentro>.msg{order:14}
+#menu .menuCentro>.msg:empty{display:none}
+#menu .menuCentro h1{font-size:44px}
+#menu .menuCentro .canto{display:block}
+}
 #girarCel{display:none;position:fixed;inset:0;z-index:20;background:#050505;color:var(--osso);align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;font-size:22px;padding:30px}
 #girarCel i{width:46px;height:80px;border:3px solid var(--osso);border-radius:8px;animation:girarCel 2s infinite}
 @keyframes girarCel{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -563,19 +582,19 @@ button.mini.chat.novo{border-color:#b3121b;color:#ffb0a0}
     <label><span>Seu nome</span><input id="nome" type="text" maxlength="14" autocomplete="off"></label>
     <div class="chips"><span class="chip" id="bPerfil" role="button" tabindex="0" style="cursor:pointer"><i class="ponto"></i><em id="bPerfilTxt">Criar perfil</em></span><span class="chip" id="micChip"><i class="ponto"></i><em id="micChipTxt">sem microfone</em></span><span class="chip" id="qualChip"></span><span class="chip oculto" id="hdChip"><i class="ponto"></i><em id="hdChipTxt">HD</em></span></div>
   </div>
-  <div class="secaoMenu"><span>Jogar</span></div>
-  <div class="grade">
+  <div class="secaoMenu mJogar"><span>Jogar</span></div>
+  <div class="grade gJogar">
     <button id="bHistoria" class="opcao destaque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 10h5"/></svg><span><b>Modo história</b><small id="histInfo">Capítulo 1</small><span class="progresso" id="histProg" aria-hidden="true"></span></span><i class="seta" aria-hidden="true"></i></button>
     <button id="bSolo" class="opcao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg><span><b>Sobreviver sozinho</b><small>Ache 5 chaves e fuja</small><small class="premio"><i class="moeda"></i>+60 se escapar</small></span><i class="seta" aria-hidden="true"></i></button>
   </div>
-  <div class="secaoMenu"><span>Com amigos</span></div>
+  <div class="secaoMenu mAmigos"><span>Com amigos</span></div>
   <div class="blocoOnline">
     <button id="bCriar" class="opcao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2 5 5"/></svg><span><b>Criar sala online</b><small>Até 4 amigos, com voz</small></span><em class="selo"><i class="aoVivo"></i>VOZ</em><i class="seta" aria-hidden="true"></i></button>
     <div class="linha"><span class="campoSala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg><input id="codigo" type="text" placeholder="SALA" maxlength="5" autocomplete="off" spellcheck="false" aria-label="Código da sala"></span><button id="bEntrar">Entrar</button></div>
     <p class="dicaCodigo">Código da sala do amigo (5 letras).</p>
   </div>
-  <div class="secaoMenu"><span>Você</span></div>
-  <div class="grade">
+  <div class="secaoMenu mVoce"><span>Você</span></div>
+  <div class="grade gVoce">
     <button id="bLoja" class="opcao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6a2 2 0 1 1 2 2c-1 .5-2 1-2 2v1"/><path d="M12 11L3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5z"/></svg><span><b>Personagem e loja</b><small><i class="moeda"></i><span id="moedasMenu"></span></small></span><i class="seta" aria-hidden="true"></i></button>
     <button id="bConfig" class="opcao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span><b>Configurações</b><small id="configInfo">Som, microfone, gráficos</small></span><i class="seta" aria-hidden="true"></i></button>
   </div>
@@ -1691,6 +1710,37 @@ J.ESCALA = 1.5;
 // celular/tablet: tela de toque sem mouse
 J.mobile = (() => { try { return matchMedia('(hover: none) and (pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); } catch (e) { return false; } })();
 
+// CELULAR DEITADO COM A CARA DO COMPUTADOR: a tela do celular deitado tem so 340-420 px de altura, e com as letras e
+// paineis no tamanho do PC tudo ficava enorme (painel cobrindo a tela, menu com rolagem, HUD gigante).
+// Aqui a pagina e montada numa "tela virtual" de ALT px de altura (como um notebook pequeno) e o navegador encolhe
+// tudo junto: menu, paineis e HUD ficam com a mesma proporcao do computador. Os botoes de toque crescem de volta
+// (J.zoomToque) e continuam do tamanho do dedo. A imagem 3D usa J.escalaCel para nao gastar mais placa de video.
+J.escalaCel = 1; J.zoomToque = 1;
+J.ajustarTela = (() => {
+  const ALT = 470, NORMAL = 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
+  let atual = '', largIdeal = 0;
+  return function () {
+    const meta = document.querySelector('meta[name=viewport]'); if (!meta || !J.mobile) return;
+    const deitado = innerWidth > innerHeight, curto = Math.min(screen.width || 9999, screen.height || 9999);
+    const quer = deitado && curto < ALT - 10 && !(J.cfg && J.cfg.d && J.cfg.d.telaGrande);
+    if (!quer) {
+      if (atual !== NORMAL) { atual = NORMAL; meta.setAttribute('content', NORMAL); }
+      if (atual === NORMAL && (!deitado || !largIdeal)) largIdeal = deitado ? innerWidth : 0;
+      J.escalaCel = J.zoomToque = 1; document.documentElement.classList.remove('telaPC'); document.documentElement.style.removeProperty('--zt');
+      return;
+    }
+    if (atual === NORMAL || !atual) largIdeal = innerWidth; // ainda na escala 1: largura real da tela deitada
+    const larg = Math.round(ALT * innerWidth / innerHeight), m = /width=(\d+)/.exec(atual);
+    if (!m || Math.abs(+m[1] - larg) > 6) { atual = 'width=' + larg + ',user-scalable=no,viewport-fit=cover'; meta.setAttribute('content', atual); }
+    const ideal = (document.fullscreenElement || document.webkitFullscreenElement || !largIdeal) ? Math.max(screen.width, screen.height) : largIdeal;
+    J.escalaCel = Math.max(0.5, Math.min(1, ideal / larg)); J.zoomToque = 1 / J.escalaCel;
+    document.documentElement.classList.add('telaPC'); document.documentElement.style.setProperty('--zt', J.zoomToque.toFixed(3));
+  };
+})();
+J.ajustarTela();
+addEventListener('resize', () => J.ajustarTela());
+addEventListener('orientationchange', () => setTimeout(() => J.ajustarTela(), 250));
+
 // Ultra e Maximo ligam os mesmos efeitos; o Maximo ainda usa texturas 4K, sombras 4096, monstro ultra e supersampling
 J.ehUltra = () => !!J.cfg && (J.cfg.d.qualidade === 'ultra' || J.cfg.d.qualidade === 'maximo');
 J.ehMaximo = () => !!J.cfg && J.cfg.d.qualidade === 'maximo';
@@ -1705,7 +1755,7 @@ J.cfg = (() => {
     // controles
     mouseSens: 1, inverterY: false, fov: 72, agacharAlternar: false,
     // acessibilidade
-    legendas: true, legendaGrande: false, brilho: 1, sustoSuave: false, granulado: true, tremor: true, altoContraste: false,
+    legendas: true, legendaGrande: false, telaGrande: false, brilho: 1, sustoSuave: false, granulado: true, tremor: true, altoContraste: false,
     // graficos e som (baixa | alta | ultra) e controles de toque (auto | sim | nao)
     qualidade: J.mobile ? 'baixa' : 'alta', volume: J.mobile ? 0.55 : 0.9, volEfeitos: 1, volAmbiente: 1, volMusica: 1, narrador: 'alex', volNarrador: 1, toque: 'auto', sensToque: 1, autoDesempenho: true, mostrarFps: false, semHD: false,
     // perfil
@@ -11047,7 +11097,7 @@ J.ui = (() => {
     } else if (a === 'acess') {
       corpo.append(
         secao('Legendas', marca('legendas', 'Legendas dos sons (passos, portas, monstro)'), marca('legendaGrande', 'Legendas grandes')),
-        secao('Tela', regulagem('Brilho', 'brilho', 0.7, 1.8, 0.05, pct, aplicarAcessibilidade), marca('altoContraste', 'Medidores em alto contraste')),
+        secao('Tela', regulagem('Brilho', 'brilho', 0.7, 1.8, 0.05, pct, aplicarAcessibilidade), marca('altoContraste', 'Medidores em alto contraste'), ...(J.mobile ? [marca('telaGrande', 'Letras e painéis grandes no celular deitado (desligado = igual ao computador)', () => J.ajustarTela())] : [])),
         secao('Conforto', marca('sustoSuave', 'Susto suave (sem clarão vermelho e grito mais baixo)'), marca('tremor', 'Balanço e tremor da câmera'), marca('granulado', 'Efeito de filme granulado')));
     } else {
       const NIV = [['baixa', 'Baixa', 'Celular e PC fraco: sem sombras, menos efeitos.'], ['alta', 'Alta', 'Sombra da lanterna, poeira no feixe e relevo nas paredes. Leve o bastante para a maioria dos PCs.'], ['ultra', 'Ultra', 'Brilho forte nas luzes (bloom), sombras das lâmpadas e dos amigos, relevo nas paredes, filtro de cinema e imagem em alta resolução. Precisa de placa de vídeo boa.'], ['maximo', 'Máximo', 'Tudo do Ultra e mais: texturas 4K (pele, roupas e assoalho), monstro ultra detalhado, sombras 4096, imagem com supersampling, mais poeira no feixe e cor de cinema. Para placas de vídeo fortes.']];
@@ -11718,7 +11768,7 @@ J.toque = (() => {
     for (const t of e.changedTouches) {
       if (t.clientX < innerWidth * 0.42 && idJoy === null) {
         idJoy = t.identifier; ox = t.clientX; oy = t.clientY;
-        base.style.left = ox + 'px'; base.style.top = oy + 'px'; base.classList.add('visivel'); pino.style.transform = 'translate(-50%,-50%)';
+        const Z = J.zoomToque || 1; base.style.left = ox / Z + 'px'; base.style.top = oy / Z + 'px'; base.classList.add('visivel'); pino.style.transform = 'translate(-50%,-50%)';
       } else if (idOlhar === null) { idOlhar = t.identifier; ux = t.clientX; uy = t.clientY; t0 = performance.now(); mov = 0; }
     }
   }
@@ -11726,12 +11776,12 @@ J.toque = (() => {
     e.preventDefault();
     for (const t of e.changedTouches) {
       if (t.identifier === idJoy) {
-        let dx = t.clientX - ox, dy = t.clientY - oy; const d = Math.hypot(dx, dy);
-        if (d > R) { dx *= R / d; dy *= R / d; }
-        J.entrada.eixo.x = dx / R; J.entrada.eixo.y = -dy / R;
-        pino.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+        const Z = J.zoomToque || 1, RZ = R * Z; let dx = t.clientX - ox, dy = t.clientY - oy; const d = Math.hypot(dx, dy);
+        if (d > RZ) { dx *= RZ / d; dy *= RZ / d; }
+        J.entrada.eixo.x = dx / RZ; J.entrada.eixo.y = -dy / RZ;
+        pino.style.transform = `translate(calc(-50% + ${dx / Z}px), calc(-50% + ${dy / Z}px))`;
       } else if (t.identifier === idOlhar) {
-        const dx = t.clientX - ux, dy = t.clientY - uy, k = 2.2 * J.cfg.d.sensToque;
+        const dx = t.clientX - ux, dy = t.clientY - uy, k = 2.2 * J.cfg.d.sensToque * (J.escalaCel || 1);
         mov += Math.abs(dx) + Math.abs(dy); J.partida.olhar(dx * k, dy * k); ux = t.clientX; uy = t.clientY;
       }
     }
@@ -11740,7 +11790,7 @@ J.toque = (() => {
     e.preventDefault();
     for (const t of e.changedTouches) {
       if (t.identifier === idJoy) { idJoy = null; J.entrada.eixo.x = 0; J.entrada.eixo.y = 0; base.classList.remove('visivel'); }
-      else if (t.identifier === idOlhar) { idOlhar = null; if (performance.now() - t0 < 250 && mov < 12) J.partida.trocarEspiar(); }
+      else if (t.identifier === idOlhar) { idOlhar = null; if (performance.now() - t0 < 250 && mov < 12 * (J.zoomToque || 1)) J.partida.trocarEspiar(); }
     }
   }
   function mostrar(v) {
@@ -11767,7 +11817,7 @@ J.toque = (() => {
 (() => {
   const $ = id => document.getElementById(id), C = () => J.cfg.d;
   if (!window.THREE) { $('carregando').textContent = 'Não deu para carregar o 3D. Conecte-se à internet e abra o jogo de novo.'; return; }
-  document.body.classList.toggle('celular', J.mobile);
+  document.body.classList.toggle('celular', J.mobile); J.ajustarTela(); // agora com as configuracoes carregadas (opcao 'letras grandes')
 
   // ---------- 3D ----------
   const renderer = new THREE.WebGLRenderer({ antialias: !J.mobile || C().qualidade !== 'baixa', powerPreference: 'high-performance' });
@@ -11789,7 +11839,7 @@ J.toque = (() => {
   let pos = null; // pos-processamento do modo ultra
   let fpsAmostras = [], fpsT0 = 0, fpsUlt = 0, ultimoMenu = 0;
   // desempenho: resolucao de cada qualidade e o "ajuste automatico" que baixa tudo se o PC nao aguentar
-  let nivelAuto = 0; const prBase = () => { const q = C().qualidade, dpr = window.devicePixelRatio || 1; return q === 'maximo' ? Math.min(Math.max(dpr, 1.5), 2.5) : q === 'ultra' ? Math.min(dpr, 2) : q === 'alta' ? Math.min(dpr, 1.25) : Math.min(dpr, 1); };
+  let nivelAuto = 0; const prBase = () => { const q = C().qualidade, dpr = window.devicePixelRatio || 1; return (J.escalaCel || 1) * (q === 'maximo' ? Math.min(Math.max(dpr, 1.5), 2.5) : q === 'ultra' ? Math.min(dpr, 2) : q === 'alta' ? Math.min(dpr, 1.25) : Math.min(dpr, 1)); }; // no celular com a tela virtual: mesma quantidade de pixels de antes
   // a resolucao fica SEMPRE a da qualidade escolhida (imagem nitida); o ajuste automatico corta outras coisas
   let lentos = 0;
   const prAtual = () => prBase();
@@ -11819,7 +11869,7 @@ J.toque = (() => {
     if (J.legenda) J.legenda('[efeitos ajustados para o jogo rodar melhor]');
   }
   J.aoMudarQualidade = () => { nivelAuto = 0; aplicarQualidade(); };
-  function redimensionar() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); camMenu.aspect = camera.aspect; camMenu.updateProjectionMatrix(); if (pos) pos.setSize(innerWidth, innerHeight); }
+  function redimensionar() { renderer.setPixelRatio(prAtual()); renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); camMenu.aspect = camera.aspect; camMenu.updateProjectionMatrix(); if (pos) pos.setSize(innerWidth, innerHeight); }
 
   // cena do menu: o quintal dos Moura de noite, na chuva, com o Ouvinte parado no gramado olhando para voce
   const cenaMenu = new THREE.Scene(); cenaMenu.background = new THREE.Color(0x05070b); cenaMenu.fog = new THREE.FogExp2(0x05070b, 0.05);
@@ -16894,7 +16944,7 @@ J.p2 = J.p2 || {};
     renderer = new THREE.WebGLRenderer({ canvas, antialias: !baixa, powerPreference: 'high-performance' });
     renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = baixa ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, baixa ? 1 : (q === 'ultra' || q === 'maximo' ? 2 : 1.5)));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, baixa ? 1 : (q === 'ultra' || q === 'maximo' ? 2 : 1.5)) * (J.escalaCel || 1));
     G.renderer = renderer;
     cena = new THREE.Scene(); P.cena = cena;
     camera = new THREE.PerspectiveCamera(J.cfg.d.fov || 72, 1, 0.05, 4000); camera.rotation.order = 'YXZ'; P.camera = camera; cena.add(camera);
@@ -16914,7 +16964,7 @@ J.p2 = J.p2 || {};
   function redimensionar() { if (!renderer) return; renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
   G.aplicarQualidade = () => {
     if (!renderer) return; const q = J.cfg.d.qualidade, baixa = q === 'baixa';
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, baixa ? 1 : (q === 'ultra' || q === 'maximo' ? 2 : 1.5)));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, baixa ? 1 : (q === 'ultra' || q === 'maximo' ? 2 : 1.5)) * (J.escalaCel || 1));
     renderer.shadowMap.enabled = true; P.clima.sol().castShadow = !baixa || !J.mobile; redimensionar();
   };
 
