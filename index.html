@@ -562,7 +562,7 @@ button.mini.chat.novo{border-color:#b3121b;color:#ffb0a0}
 </style>
 </head>
 <body>
-<div id="versaoJogo">1.6</div>
+<div id="versaoJogo">1.7</div>
 <div id="carregando"><h1>O OUVINTE</h1><div class="barraCarga"><i></i></div><p id="cargaTexto">Carregando o escuro… Dica: use fone de ouvido.</p></div>
 <div id="girarCel"><i></i><p>Gire o celular para jogar deitado</p></div>
 <div id="jogo"></div>
@@ -13551,7 +13551,7 @@ J.criarProvador = function (cena) {
 const GOOGLE_CLIENT_ID = '893687747998-0hc67b8fgchko88pq51287cs6oda3f70.apps.googleusercontent.com'; // cole aqui o "ID do cliente" (OAuth, Aplicativo da Web) criado no Google Cloud para o botão do Google funcionar
 // ---------- nuvem: a conta e o progresso ficam guardados no Firebase (Auth + Firestore pela API REST, sem baixar o SDK) ----------
 // Para ligar: no Firebase, Configurações do projeto > Seus apps > app da Web; copie o apiKey e o projectId para cá.
-const FIREBASE = window.__FB_TESTE || null; // ex.: { apiKey: 'AIza...', projectId: 'o-ouvinte-1234' }
+const FIREBASE = window.__FB_TESTE || { apiKey: 'AIzaSyDlz0lLeHwWzviuAGTeq5JjHxC8rkxlYyE', projectId: 'o-ouvinte' };
 // configuracoes deste aparelho: nao vao para a nuvem e nao mudam quando troca de conta
 J.CFG_APARELHO = ['qualidade', 'volume', 'volEfeitos', 'volAmbiente', 'volMusica', 'narrador', 'volNarrador', 'toque', 'sensToque', 'autoDesempenho', 'mostrarFps', 'semHD', 'mouseSens', 'inverterY', 'fov', 'agacharAlternar', 'legendas', 'legendaGrande', 'telaGrande', 'brilho', 'sustoSuave', 'granulado', 'tremor', 'altoContraste', 'micAtivo', 'micId', 'micPiso', 'micFala', 'micSens', 'vozProx', 'volVoz', 'volCelular'];
 J.nuvem = (() => {
