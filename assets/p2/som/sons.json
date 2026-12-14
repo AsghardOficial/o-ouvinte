@@ -1,0 +1,282 @@
+{
+ "armario_abre": {
+  "cat": "efeito",
+  "dur": 1.1
+ },
+ "armario_fecha": {
+  "cat": "efeito",
+  "dur": 0.95
+ },
+ "batida": {
+  "cat": "efeito",
+  "dur": 2.0
+ },
+ "binoculo": {
+  "cat": "efeito",
+  "dur": 0.2
+ },
+ "cafeteira": {
+  "cat": "efeito",
+  "dur": 5.0
+ },
+ "caixa_metal": {
+  "cat": "efeito",
+  "dur": 1.4
+ },
+ "carro_porta": {
+  "cat": "efeito",
+  "dur": 1.5
+ },
+ "celular_cai": {
+  "cat": "efeito",
+  "dur": 0.85
+ },
+ "celular_toque": {
+  "cat": "efeito",
+  "loop": [
+   0.25,
+   2.25
+  ],
+  "dur": 2.5
+ },
+ "celular_vibra": {
+  "cat": "efeito",
+  "dur": 1.4
+ },
+ "correio": {
+  "cat": "efeito",
+  "dur": 2.17
+ },
+ "cortina": {
+  "cat": "efeito",
+  "dur": 1.6
+ },
+ "descarga": {
+  "cat": "efeito",
+  "dur": 4.0
+ },
+ "despertador": {
+  "cat": "efeito",
+  "dur": 2.87
+ },
+ "fita_chiado": {
+  "cat": "ambiente",
+  "loop": [
+   0.25,
+   4.25
+  ],
+  "dur": 4.5
+ },
+ "fita_play": {
+  "cat": "efeito",
+  "dur": 0.7
+ },
+ "fita_stop": {
+  "cat": "efeito",
+  "dur": 0.1
+ },
+ "floresta_dia": {
+  "cat": "ambiente",
+  "loop": [
+   0.25,
+   24.25
+  ],
+  "dur": 24.5
+ },
+ "floresta_noite": {
+  "cat": "ambiente",
+  "loop": [
+   0.25,
+   24.25
+  ],
+  "dur": 24.5
+ },
+ "freio": {
+  "cat": "efeito",
+  "dur": 2.4
+ },
+ "galho": {
+  "cat": "efeito",
+  "dur": 2.1
+ },
+ "geladeira_abre": {
+  "cat": "efeito",
+  "dur": 1.0
+ },
+ "geladeira_fecha": {
+  "cat": "efeito",
+  "dur": 1.0
+ },
+ "geladeira_zumbido": {
+  "cat": "ambiente",
+  "loop": [
+   0.25,
+   6.25
+  ],
+  "dur": 6.5
+ },
+ "gerador_liga": {
+  "cat": "efeito",
+  "dur": 5.85
+ },
+ "interruptor": {
+  "cat": "efeito",
+  "dur": 0.04
+ },
+ "lanterna_clique": {
+  "cat": "efeito",
+  "dur": 0.04
+ },
+ "maçaneta": {
+  "cat": "efeito",
+  "dur": 1.15
+ },
+ "motor": {
+  "cat": "ambiente",
+  "loop": [
+   0.25,
+   3.25
+  ],
+  "dur": 3.5
+ },
+ "motor_desliga": {
+  "cat": "efeito",
+  "dur": 1.8
+ },
+ "motor_longe": {
+  "cat": "efeito",
+  "dur": 11.5
+ },
+ "parafuso": {
+  "cat": "efeito",
+  "dur": 3.75
+ },
+ "passo_cascalho": {
+  "cat": "efeito",
+  "dur": 0.4
+ },
+ "passo_madeira": {
+  "cat": "efeito",
+  "dur": 0.95
+ },
+ "passo_terra": {
+  "cat": "efeito",
+  "dur": 0.35
+ },
+ "passos_escada": {
+  "cat": "efeito",
+  "dur": 4.316
+ },
+ "pc_clique": {
+  "cat": "efeito",
+  "dur": 0.03
+ },
+ "pc_email": {
+  "cat": "efeito",
+  "dur": 2.48
+ },
+ "pc_entrar": {
+  "cat": "efeito",
+  "dur": 3.57
+ },
+ "pc_erro": {
+  "cat": "efeito",
+  "dur": 2.05
+ },
+ "pc_liga": {
+  "cat": "efeito",
+  "dur": 2.5
+ },
+ "pc_zumbido": {
+  "cat": "ambiente",
+  "loop": [
+   0.25,
+   6.25
+  ],
+  "dur": 6.5
+ },
+ "pegar": {
+  "cat": "efeito",
+  "dur": 0.35
+ },
+ "porta_abre": {
+  "cat": "efeito",
+  "dur": 1.83
+ },
+ "porta_fecha": {
+  "cat": "efeito",
+  "dur": 1.55
+ },
+ "queda_energia": {
+  "cat": "efeito",
+  "dur": 3.4
+ },
+ "radio_bip": {
+  "cat": "efeito",
+  "dur": 0.28
+ },
+ "radio_chiado": {
+  "cat": "ambiente",
+  "loop": [
+   0.25,
+   4.25
+  ],
+  "dur": 4.5
+ },
+ "radio_estalo": {
+  "cat": "efeito",
+  "dur": 0.35
+ },
+ "radio_knob": {
+  "cat": "efeito",
+  "dur": 0.355
+ },
+ "radio_ptt": {
+  "cat": "efeito",
+  "dur": 0.3
+ },
+ "relogio": {
+  "cat": "efeito",
+  "dur": 6.6
+ },
+ "sms": {
+  "cat": "efeito",
+  "dur": 0.31
+ },
+ "susto": {
+  "cat": "efeito",
+  "dur": 2.8
+ },
+ "tabua": {
+  "cat": "efeito",
+  "dur": 1.5
+ },
+ "tecla": {
+  "cat": "efeito",
+  "dur": 0.035
+ },
+ "tema_p2": {
+  "cat": "musica",
+  "loop": [
+   0.25,
+   35.80556
+  ],
+  "dur": 36.056
+ },
+ "torneira": {
+  "cat": "efeito",
+  "dur": 3.1
+ },
+ "tv_desliga": {
+  "cat": "efeito",
+  "dur": 0.8
+ },
+ "tv_liga": {
+  "cat": "efeito",
+  "dur": 1.2
+ },
+ "vento_torre": {
+  "cat": "ambiente",
+  "dur": 7.0
+ }
+}

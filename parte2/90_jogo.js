@@ -1,0 +1,205 @@
+// parte2/jogo.js — liga tudo: renderizador proprio (canvas separado do jogo principal), cena, camera, laco,
+// controles (teclado, mouse travado, toque), som ambiente por hora/tempo, salvar e continuar, menu da Parte 2.
+(function (P) {
+  const G = P.jogo = { ativo: false, modo: 'fora', pronto: false };
+  let renderer, cena, camera, canvas, ultimo = 0, rafId = 0, travado = false, construido = false;
+  const CHAVE = 'ouvinte_parte2';
+  P.estadoNovo = () => ({ dia: 1, passo: 0, minutos: 9 * 60 + 40, tempo: 'limpo', energia: true, inv: [], flags: {}, registros: [], lidos: [], msgs: [], objetivo: '', semSinal: false, luzes: {}, versao: 1 });
+  P.estado = Object.assign(P.estado || {}, P.estadoNovo());
+  P.hora = () => { const m = Math.floor(P.estado.minutos) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  P.definirHora = (hhmm, tempo, seg) => {
+    const [h, m] = String(hhmm).split(':').map(Number); P.estado.minutos = h * 60 + (m || 0);
+    if (tempo) P.estado.tempo = tempo;
+    P.clima.definir(P.estado.minutos / 60, P.estado.tempo, seg || 0);
+  };
+  G.relogioCorre = true;
+
+  // ---------------------------------------------------------------- construcao
+  function construir() {
+    if (construido) return; construido = true;
+    const q = J.cfg.d.qualidade || 'alta', baixa = q === 'baixa' || J.mobile;
+    canvas = document.createElement('canvas'); canvas.className = 'p2tela';
+    P.ui.raiz.insertBefore(canvas, P.ui.raiz.firstChild);
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !baixa, powerPreference: 'high-performance' });
+    renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = baixa ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, baixa ? 1 : (q === 'ultra' || q === 'maximo' ? 2 : 1.5)) * (J.escalaCel || 1));
+    G.renderer = renderer;
+    cena = new THREE.Scene(); P.cena = cena;
+    camera = new THREE.PerspectiveCamera(J.cfg.d.fov || 72, 1, 0.05, 4000); camera.rotation.order = 'YXZ'; P.camera = camera; cena.add(camera);
+    P.clima.criar(cena, baixa ? 'baixa' : q);
+    P.terreno.criar(cena, baixa ? 'baixa' : q);
+    P.torre.criar(cena);
+    if (P.atmos) P.atmos.criar(cena, baixa ? 'baixa' : q, canvas);
+    P.moveis.criar(cena);
+    P.jog.criar(camera, cena);
+    if (P.historia && P.historia.construir) P.historia.construir(cena);
+    J.corrigirCores(cena);
+    if (J.hd) { J.hd.aplicar(cena); J.hd.quando('tex', () => J.hd.aplicar(cena)); }
+    G.fusao = P.fundir(P.torre.raiz, 5);
+    // junta a geometria parada da torre (menos chamadas de desenho)
+    redimensionar(); addEventListener('resize', redimensionar);
+    G.pronto = true;
+  }
+  function redimensionar() { if (!renderer) return; renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+  G.aplicarQualidade = () => {
+    if (!renderer) return; const q = J.cfg.d.qualidade, baixa = q === 'baixa';
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, baixa ? 1 : (q === 'ultra' || q === 'maximo' ? 2 : 1.5)) * (J.escalaCel || 1));
+    renderer.shadowMap.enabled = true; P.clima.sol().castShadow = !baixa || !J.mobile; redimensionar();
+  };
+
+  // ---------------------------------------------------------------- som ambiente
+  const amb = { dia: null, noite: null, vento: null, chuva: null, geladeira: null, pc: null };
+  function ambiente(dt) {
+    const W = P.clima.misturaAtual || {}, noite = P.clima.ehNoite, dentro = P.jog.dentro(), cin = P.cinema && P.cinema.ativa;
+    const alvoDia = !noite && W.chuva < 0.1 ? (dentro ? 0.25 : 0.6) : 0, alvoNoite = noite && W.chuva < 0.1 ? (dentro ? 0.22 : 0.55) : 0;
+    const alvoVento = Math.min(1, 0.15 + (W.vento || 0) * 0.6) * (dentro ? 0.45 : 1) * (P.jog.pos.y > 8 ? 1.2 : 1);
+    const alvoChuva = (W.chuva || 0) * (dentro ? 0.55 : 1);
+    if (!amb.dia) { amb.dia = P.audio.laco('floresta_dia', { vol: 0 }); amb.noite = P.audio.laco('floresta_noite', { vol: 0 }); amb.vento = P.audio.laco('vento', { vol: 0 }); amb.chuva = P.audio.laco('chuva', { vol: 0 }); amb.geladeira = P.audio.laco('geladeira_zumbido', { pos: P.V3(3.37, 7, -2.5), vol: 0.35, canal: 'sfx', ref: 1, roll: 1.6 }); }
+    amb.dia.vol(alvoDia, 1.5); amb.noite.vol(alvoNoite, 1.5); amb.vento.vol(alvoVento, 1.2); amb.chuva.vol(alvoChuva, 1.2);
+    amb.geladeira.vol(P.estado.energia === false ? 0.0001 : 0.35, 0.3);
+    P.audio.abafar(dentro && !cin);
+  }
+  function pararAmbiente() { for (const k in amb) { if (amb[k]) amb[k].parar(0.6); amb[k] = null; } }
+
+  // ---------------------------------------------------------------- laco
+  let acumRel = 0;
+  function quadro(agora) {
+    rafId = requestAnimationFrame(quadro);
+    const dt = Math.min(0.05, Math.max(0, (agora - ultimo) / 1000)) * (G.acelera || 1); ultimo = agora; const t = agora / 1000;
+    if (!G.ativo) return;
+    const pausado = G.modo === 'pausa' || G.modo === 'menu';
+    const cin = P.cinema && P.cinema.ativa;
+    if (!pausado) {
+      if (G.relogioCorre && !cin && G.modo === 'jogo' && !(P.rede && P.rede.ativa && !P.rede.host)) { acumRel += dt; if (acumRel > 2) { acumRel = 0; P.estado.minutos += 1; if (Math.floor(P.estado.minutos) % 5 === 0) P.clima.definir(P.estado.minutos / 60, P.estado.tempo, 4); } }
+      // carros e pessoas andam antes da camera: a camera de cinema presa num carro nao fica um quadro atrasada
+      P.torre.atualizarPortas(dt); P.moveis.atualizar(dt, t); P.atores.atualizar(dt, t); if (P.radio) P.radio.atualizar(dt, t);
+      if (cin) P.cinema.atualizar(dt, t);
+      else if (G.modo === 'jogo') P.jog.atualizar(dt, t, P.ui.modalAberto() || !travado && !G.semTrava);
+      if (P.historia && P.historia.atualizar) P.historia.atualizar(dt, t);
+      if (P.rede && P.rede.ativa) P.rede.atualizar(dt, t);
+      if (G.modo === 'jogo' && !cin && !P.ui.modalAberto()) { const m = P.mundo.mira(camera); P.ui.dica(m ? m.txt : null); G.miraAtual = m; } else { P.ui.dica(null); G.miraAtual = null; }
+      ambiente(dt);
+    } else if (G.modo === 'menu') menuCamera(dt, t);
+    P.clima.atualizar(pausado ? dt * 0.2 : dt, t, camera, renderer);
+    if (P.atmos) P.atmos.atualizar(dt, t, camera);
+    P.audio.ouvinte(camera);
+    if (P.luzTremor) P.luzTremor(dt, t);
+    if (P.terreno.atualizar) P.terreno.atualizar(camera);
+    renderer.render(cena, camera);
+  }
+  // camera do menu: volta lenta em volta da torre ao entardecer
+  function menuCamera(dt, t) {
+    const a = Math.sin(t * 0.035) * 0.55 + 0.9, r = 16.5;
+    camera.position.set(Math.cos(a) * r, 3.2 + Math.sin(t * 0.1) * 0.3, Math.sin(a) * r + 2);
+    camera.lookAt(-1.5 + Math.sin(a) * 2, 8.4, 0); camera.fov = 50; camera.updateProjectionMatrix();
+  }
+
+  // ---------------------------------------------------------------- entrada
+  function tecla(e, baixo) {
+    if (!G.ativo) return;
+    const k = e.code;
+    if (G.modo === 'menu') return;
+    P.jog.teclas[k] = baixo;
+    if (!baixo) { if ((k === 'KeyB') && P.jog.binoculo) P.jog.usarBinoculo(false); if (k === 'Space' && P.cinema) P.cinema.segurarPular(false); return; }
+    if (e.repeat) { if (['Tab', 'Space'].includes(k)) e.preventDefault(); return; }
+    if (P.cinema && P.cinema.ativa) { if (k === 'Space' || k === 'Enter') { e.preventDefault(); P.cinema.segurarPular(true); } return; }
+    if (P.pcOS && P.pcOS.aberto) return; // o computador cuida do teclado
+    if (P.ui.modalAberto()) {
+      if (k === 'Escape' || k === 'KeyE' || k === 'Tab' || (k === 'KeyQ' && P.ui._celAberto)) { e.preventDefault(); P.ui.fecharModal(); }
+      return;
+    }
+    if (G.modo !== 'jogo') return;
+    if (k === 'KeyE') { e.preventDefault(); usar(); }
+    else if (k === 'Tab' || k === 'KeyI') { e.preventDefault(); P.ui.inventario(); }
+    else if (k === 'KeyQ') { e.preventDefault(); if (!(P.tel && P.tel.atender())) abrirCelular(); }
+    else if (k === 'KeyF') P.jog.alternarLanterna();
+    else if (k === 'KeyB') P.jog.usarBinoculo(true);
+    else if (k === 'KeyJ') P.ui.aviso(P.estado.objetivo || 'Nada urgente agora.', 'Agora', 5);
+    if (['Space', 'Tab', 'ArrowUp', 'ArrowDown'].includes(k)) e.preventDefault();
+  }
+  function abrirCelular() { P.ui._celAberto = true; P.ui.celular(() => { P.ui._celAberto = false; }); }
+  G.abrirCelular = abrirCelular;
+  function usar() {
+    const m = G.miraAtual; if (!m) return;
+    try { m.it.usar(); } catch (err) { console.error(err); }
+  }
+  G.usar = usar;
+  function mouseMove(e) {
+    if (!G.ativo || G.modo !== 'jogo' || (P.cinema && P.cinema.ativa && !P.cinema.olharLivre)) return;
+    if (document.pointerLockElement === canvas) { const dx = e.movementX || 0, dy = e.movementY || 0; if (Math.abs(dx) > 200 || Math.abs(dy) > 200) return; if (P.cinema && P.cinema.ativa) P.cinema.olhar(dx, dy); else P.jog.olhar(dx, dy); }
+    else if (G.semTrava && G.arrastando) { P.jog.olhar((e.clientX - G.ux) * 1.4, (e.clientY - G.uy) * 1.4); G.ux = e.clientX; G.uy = e.clientY; }
+  }
+  function mouseDown(e) {
+    if (!G.ativo || G.modo !== 'jogo') return;
+    if (e.target !== canvas) return;
+    if (!travado && !G.semTrava && !P.ui.modalAberto()) { G.prenderMouse(); return; }
+    if (G.semTrava) { G.arrastando = true; G.ux = e.clientX; G.uy = e.clientY; }
+    if (e.button === 2) P.jog.usarBinoculo(true);
+    else if (e.button === 0 && travado && G.miraAtual) usar();
+  }
+  function mouseUp(e) { G.arrastando = false; if (e.button === 2 && P.jog.binoculo) P.jog.usarBinoculo(false); }
+  G.prenderMouse = () => {
+    if (!canvas || P.ui.modalAberto() || (P.toque && P.toque.ativo)) return;
+    if (G.semTrava) return;
+    try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+  };
+  G.soltarMouse = () => { if (document.pointerLockElement === canvas) { G._soltandoDeProposito = true; document.exitPointerLock(); } };
+  function mudouTrava() {
+    if (!G.ativo) return;
+    travado = document.pointerLockElement === canvas;
+    if (travado) { G._soltandoDeProposito = false; if (G._cliqueTela) { G._cliqueTela.remove(); G._cliqueTela = null; } return; }
+    if (G._soltandoDeProposito) { G._soltandoDeProposito = false; return; }
+    if (G.modo === 'jogo' && !P.ui.modalAberto()) G.pausar();
+  }
+  function erroTrava() { if (!G.ativo || G.modo !== 'jogo') return; G.semTrava = true; P.ui.aviso('Arraste com o mouse para olhar.', 'Controles', 4); }
+
+  // ---------------------------------------------------------------- entrar, sair, pausar
+  G.entrar = async function (emGrupo) {
+    P.ui.criar(); P.ui.mostrar(true);
+    P.audio.iniciar(); P.audio.volumes();
+    if (!construido) { const c = P.ui.el('div', 'carregando', 'Montando a torre…'); P.ui.raiz.appendChild(c); await new Promise(r => setTimeout(r, 60)); construir(); c.remove(); }
+    G.emSala = !!emGrupo; G.ativo = true; ultimo = performance.now(); cancelAnimationFrame(rafId); rafId = requestAnimationFrame(quadro);
+    if (!G._eventos) {
+      G._eventos = true;
+      addEventListener('keydown', e => tecla(e, true)); addEventListener('keyup', e => tecla(e, false));
+      document.addEventListener('mousemove', mouseMove); canvas.addEventListener('mousedown', mouseDown); addEventListener('mouseup', mouseUp);
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+      document.addEventListener('pointerlockchange', mudouTrava); document.addEventListener('pointerlockerror', erroTrava);
+      addEventListener('blur', () => { for (const k in P.jog.teclas) P.jog.teclas[k] = false; });
+    }
+    if (P.toque) P.toque.iniciar(canvas);
+    ['floresta_dia', 'floresta_noite', 'passo_madeira', 'passo_cascalho', 'passo_terra', 'vento', 'chuva', 'trovao1', 'trovao2', 'trovao3', 'tema_p2'].forEach(n => P.audio.carregar(n));
+    if (emGrupo) { G.modo = 'menu'; P.ui.miraVisivel(false); P.ui.preto(0, 1.2); P.audio.silenciar(false, 1); P.clima.definir(18.35, 'limpo', 0); ['cabine', 'externa', 'sala'].forEach(k => P.torre.luzes[k] && P.torre.luzes[k].ligar(true, true)); return; } // na sala a historia comeca quando todos entram
+    P.menu.abrir();
+  };
+  G.sair = function () {
+    if (P.rede && P.rede.ativa) P.rede.parar();
+    G.ativo = false; G.emSala = false; G.modo = 'fora'; cancelAnimationFrame(rafId);
+    if (P.cinema) P.cinema.parar(); P.audio.pararTudo(); pararAmbiente(); P.audio.silenciar(true, 0.3);
+    G.soltarMouse(); P.ui.mostrar(false); if (P.ui.modalAberto()) P.ui.fecharModal(true);
+    if (P.historia && P.historia.parar) P.historia.parar();
+    if (G.aoSair) G.aoSair();
+  };
+  G.jogar = function () { G.modo = 'jogo'; if (P.toque) P.toque.mostrar(true); P.ui.miraVisivel(true); P.audio.silenciar(false, 0.6); G.prenderMouse(); };
+  G.pausar = function () { if (G.modo !== 'jogo') return; if (P.rede && P.rede.ativa) { if (P.toque) P.toque.mostrar(false); P.menu.pausa(); return; } /* na sala o mundo nao para */ G.modo = 'pausa'; if (P.toque) P.toque.mostrar(false); P.audio.silenciar(true, 0.4); P.menu.pausa(); };
+  G.voltar = function () { G.modo = 'jogo'; if (P.toque) P.toque.mostrar(true); P.audio.silenciar(false, 0.4); G.prenderMouse(); };
+
+  // ---------------------------------------------------------------- salvar
+  G.salvar = function (mudo) {
+    if (P.rede && P.rede.ativa) return; // na sala nao mexe no progresso salvo do modo sozinho
+    try {
+      const luzes = {}; for (const k in P.torre.luzes) luzes[k] = P.torre.luzes[k].ligada;
+      const j = P.jog.pos, e = Object.assign({}, P.estado, { inv: P.inv.lista.slice(), msgs: P.cel.msgs.slice(), luzes, jog: [j.x, j.y, j.z, P.jog.yaw], salvoEm: Date.now() });
+      localStorage.setItem(CHAVE, JSON.stringify(e));
+      if (!mudo) P.ui.aviso('Progresso salvo.', null, 2);
+    } catch (err) {}
+  };
+  G.carregar = function () { try { const s = localStorage.getItem(CHAVE); return s ? JSON.parse(s) : null; } catch (e) { return null; } };
+  G.apagar = () => { try { localStorage.removeItem(CHAVE); } catch (e) {} };
+  G.restaurar = function (s) {
+    P.estado = Object.assign(P.estadoNovo(), s);
+    P.inv.lista = (s.inv || []).slice(); P.cel.msgs = (s.msgs || []).slice();
+  };
+  G.renderer = null;
+})(J.p2);

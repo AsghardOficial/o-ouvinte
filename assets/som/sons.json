@@ -1,0 +1,342 @@
+{
+ "arranhao": {
+  "cat": "monstro",
+  "dur": 2.4
+ },
+ "arrasto": {
+  "cat": "efeito",
+  "dur": 3.7
+ },
+ "balanco": {
+  "cat": "efeito",
+  "loop": [
+   0.25,
+   5.08322
+  ],
+  "dur": 5.333
+ },
+ "batidas": {
+  "cat": "efeito",
+  "dur": 2.6
+ },
+ "caixinha": {
+  "cat": "musica",
+  "loop": [
+   0.25,
+   21.67857
+  ],
+  "dur": 21.929
+ },
+ "cap1": {
+  "cat": "musica",
+  "dur": 53.0
+ },
+ "cap2": {
+  "cat": "musica",
+  "dur": 46.5
+ },
+ "cap3": {
+  "cat": "musica",
+  "dur": 48.5
+ },
+ "cap4": {
+  "cat": "musica",
+  "dur": 44.5
+ },
+ "casa": {
+  "cat": "clima",
+  "loop": [
+   0.25,
+   44.25
+  ],
+  "dur": 44.5
+ },
+ "chaves": {
+  "cat": "efeito",
+  "dur": 1.6
+ },
+ "chuva": {
+  "cat": "clima",
+  "loop": [
+   0.25,
+   36.25
+  ],
+  "dur": 36.5
+ },
+ "chuva_zinco": {
+  "cat": "clima",
+  "loop": [
+   0.25,
+   24.25
+  ],
+  "dur": 24.5
+ },
+ "epilogo": {
+  "cat": "musica",
+  "dur": 62.0
+ },
+ "estalo": {
+  "cat": "monstro",
+  "dur": 1.6
+ },
+ "estatica": {
+  "cat": "efeito",
+  "dur": 3.0
+ },
+ "farejar": {
+  "cat": "monstro",
+  "dur": 2.1
+ },
+ "fita": {
+  "cat": "efeito",
+  "dur": 1.6
+ },
+ "gaveta": {
+  "cat": "efeito",
+  "dur": 1.45
+ },
+ "gemido1": {
+  "cat": "monstro",
+  "dur": 3.4
+ },
+ "gemido2": {
+  "cat": "monstro",
+  "dur": 2.8
+ },
+ "grito": {
+  "cat": "monstro",
+  "dur": 3.1
+ },
+ "martelo": {
+  "cat": "efeito",
+  "dur": 1.6
+ },
+ "menu": {
+  "cat": "musica",
+  "loop": [
+   0.25,
+   140.25
+  ],
+  "dur": 140.5
+ },
+ "pagina": {
+  "cat": "efeito",
+  "dur": 1.1
+ },
+ "passo1": {
+  "cat": "efeito",
+  "dur": 0.9
+ },
+ "passo2": {
+  "cat": "efeito",
+  "dur": 0.9
+ },
+ "passo3": {
+  "cat": "efeito",
+  "dur": 0.9
+ },
+ "passo4": {
+  "cat": "efeito",
+  "dur": 0.9
+ },
+ "passo5": {
+  "cat": "efeito",
+  "dur": 1.25
+ },
+ "passo6": {
+  "cat": "efeito",
+  "dur": 1.25
+ },
+ "passo_grama1": {
+  "cat": "efeito",
+  "dur": 0.95
+ },
+ "passo_grama2": {
+  "cat": "efeito",
+  "dur": 0.95
+ },
+ "passo_grama3": {
+  "cat": "efeito",
+  "dur": 0.95
+ },
+ "passo_grama4": {
+  "cat": "efeito",
+  "dur": 0.95
+ },
+ "passo_grama5": {
+  "cat": "efeito",
+  "dur": 0.95
+ },
+ "passo_grama6": {
+  "cat": "efeito",
+  "dur": 0.95
+ },
+ "passo_monstro1": {
+  "cat": "efeito",
+  "dur": 0.9
+ },
+ "passo_monstro2": {
+  "cat": "efeito",
+  "dur": 0.9
+ },
+ "passo_monstro3": {
+  "cat": "efeito",
+  "dur": 1.25
+ },
+ "passo_monstro_grama1": {
+  "cat": "efeito",
+  "dur": 1.2
+ },
+ "passo_monstro_grama2": {
+  "cat": "efeito",
+  "dur": 1.2
+ },
+ "passo_monstro_grama3": {
+  "cat": "efeito",
+  "dur": 1.2
+ },
+ "perseguicao": {
+  "cat": "musica",
+  "loop": [
+   0.25,
+   43.88637
+  ],
+  "dur": 44.136
+ },
+ "porta_bate": {
+  "cat": "efeito",
+  "dur": 2.9
+ },
+ "porta_range": {
+  "cat": "efeito",
+  "dur": 3.6
+ },
+ "portao": {
+  "cat": "efeito",
+  "dur": 4.2
+ },
+ "prologo": {
+  "cat": "musica",
+  "dur": 72.0
+ },
+ "quintal": {
+  "cat": "clima",
+  "loop": [
+   0.25,
+   40.25
+  ],
+  "dur": 40.5
+ },
+ "respiracao": {
+  "cat": "monstro",
+  "loop": [
+   0.25,
+   5.85
+  ],
+  "dur": 6.1
+ },
+ "risada": {
+  "cat": "efeito",
+  "dur": 4.4
+ },
+ "rosnado": {
+  "cat": "monstro",
+  "loop": [
+   0.25,
+   4.25
+  ],
+  "dur": 4.5
+ },
+ "sussurro1": {
+  "cat": "efeito",
+  "dur": 4.5
+ },
+ "sussurro2": {
+  "cat": "efeito",
+  "dur": 4.5
+ },
+ "sussurro3": {
+  "cat": "efeito",
+  "dur": 4.5
+ },
+ "susto1": {
+  "cat": "efeito",
+  "dur": 6.0
+ },
+ "susto2": {
+  "cat": "efeito",
+  "dur": 6.0
+ },
+ "susto3": {
+  "cat": "efeito",
+  "dur": 6.0
+ },
+ "tabua1": {
+  "cat": "efeito",
+  "dur": 1.35
+ },
+ "tabua2": {
+  "cat": "efeito",
+  "dur": 1.7
+ },
+ "tabua3": {
+  "cat": "efeito",
+  "dur": 2.3
+ },
+ "tensao": {
+  "cat": "musica",
+  "loop": [
+   0.25,
+   48.25
+  ],
+  "dur": 48.5
+ },
+ "tiro": {
+  "cat": "efeito",
+  "dur": 4.0
+ },
+ "tombo": {
+  "cat": "efeito",
+  "dur": 2.4
+ },
+ "trovao1": {
+  "cat": "clima",
+  "dur": 8.0
+ },
+ "trovao2": {
+  "cat": "clima",
+  "dur": 8.0
+ },
+ "trovao3": {
+  "cat": "clima",
+  "dur": 8.0
+ },
+ "urro1": {
+  "cat": "monstro",
+  "dur": 4.6
+ },
+ "urro2": {
+  "cat": "monstro",
+  "dur": 4.0
+ },
+ "urro3": {
+  "cat": "monstro",
+  "dur": 5.0
+ },
+ "vento": {
+  "cat": "clima",
+  "loop": [
+   0.25,
+   36.25
+  ],
+  "dur": 36.5
+ },
+ "vidro_garrafa": {
+  "cat": "efeito",
+  "dur": 2.3
+ },
+ "vidro_grande": {
+  "cat": "efeito",
+  "dur": 3.1
+ }
+}
