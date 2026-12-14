@@ -72,6 +72,44 @@ J.p2 = J.p2 || {};
     }
     manchas(g, w, h, 40, 'rgba(10,14,8,.25)', 50); grao(g, w, h, 18);
   }, null);
+  // tabuas verticais pintadas (verde de cabine de vigia): pinceladas, frestas, lascas mostrando a madeira, sujeira embaixo
+  const rgbDe = c => { const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  P.texPintada = (nome, cor, lascas) => P.tex('pint' + nome, 512, 512, (g, w, h) => {
+    const [r0, g0, b0] = rgbDe(cor), N = 8, L = w / N;
+    for (let i = 0; i < N; i++) {
+      const k = 0.93 + R() * 0.12, x0 = i * L;
+      g.fillStyle = `rgb(${r0 * k | 0},${g0 * k | 0},${b0 * k | 0})`; g.fillRect(x0, 0, L, h);
+      // veio da madeira aparecendo por baixo da tinta
+      for (let q = 0; q < 22; q++) { g.strokeStyle = `rgba(20,30,15,${0.03 + R() * 0.05})`; g.lineWidth = 1 + R() * 2.5; g.beginPath(); const x = x0 + R() * L; g.moveTo(x, 0); g.bezierCurveTo(x + R() * 10 - 5, h * 0.33, x + R() * 10 - 5, h * 0.66, x + R() * 8 - 4, h); g.stroke(); }
+      // pinceladas
+      for (let q = 0; q < 30; q++) { g.strokeStyle = R() < 0.5 ? `rgba(255,255,240,${0.02 + R() * 0.035})` : `rgba(0,0,0,${0.02 + R() * 0.03})`; g.lineWidth = 0.6 + R() * 1.4; const x = x0 + R() * L, y = R() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + R() * 2 - 1, y + 40 + R() * 160); g.stroke(); }
+      // nos de madeira marcando a tinta
+      if (R() < 0.45) { const x = x0 + 12 + R() * (L - 24), y = R() * h; g.fillStyle = 'rgba(30,26,12,.18)'; g.beginPath(); g.ellipse(x, y, 4 + R() * 3, 8 + R() * 6, 0, 0, 7); g.fill(); }
+      // lascas de tinta (madeira clara por baixo), mais nas beiradas
+      const nl = (lascas || 1) * (4 + R() * 8);
+      for (let q = 0; q < nl; q++) { const borda = R() < 0.6, x = borda ? x0 + (R() < 0.5 ? 2 + R() * 6 : L - 8 + R() * 6) : x0 + R() * L, y = R() * h, rw = 1.5 + R() * 5, rh = 2 + R() * 10;
+        g.fillStyle = `rgba(${150 + R() * 40 | 0},${115 + R() * 30 | 0},${70 + R() * 20 | 0},${0.55 + R() * 0.35})`; g.beginPath(); g.ellipse(x, y, rw, rh, R() * 0.4, 0, 7); g.fill(); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 0.7; g.stroke(); }
+      // fresta entre tabuas (sombra) e quina com luz
+      g.fillStyle = 'rgba(8,10,6,.82)'; g.fillRect(x0, 0, 3, h); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x0 + 3, 0, 3, h); g.fillStyle = 'rgba(255,255,230,.1)'; g.fillRect(x0 + 6, 0, 2, h);
+      // pregos
+      [h * 0.12, h * 0.62].forEach(y => { g.fillStyle = 'rgba(40,36,30,.75)'; g.beginPath(); g.arc(x0 + L / 2, y + R() * 6, 2, 0, 7); g.fill(); });
+    }
+    manchas(g, w, h, 26, 'rgba(25,22,10,.10)', 60); manchas(g, w, h, 12, 'rgba(255,250,230,.05)', 50);
+    grao(g, w, h, 10);
+  }, null);
+  P.texPintadaB = nome => P.tex('pintB' + nome, 256, 256, (g, w, h) => {
+    g.fillStyle = '#b0b0b0'; g.fillRect(0, 0, w, h); const L = w / 8;
+    for (let i = 0; i < 8; i++) { const x0 = i * L; g.fillStyle = '#000'; g.fillRect(x0, 0, 2, h); g.fillStyle = '#5a5a5a'; g.fillRect(x0 + 2, 0, 1, h); g.fillStyle = '#d0d0d0'; g.fillRect(x0 + 3, 0, 1, h);
+      for (let q = 0; q < 12; q++) { g.strokeStyle = `rgba(0,0,0,${0.05 + R() * 0.08})`; g.lineWidth = 1; const x = x0 + R() * L; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + R() * 4 - 2, h); g.stroke(); } }
+    grao(g, w, h, 8);
+  }, null);
+  // madeira lisa com veio comprido (molduras, vigas, moveis)
+  P.texGrao = (nome, cor, escuro) => P.tex('grao' + nome, 256, 512, (g, w, h) => {
+    const [r0, g0, b0] = rgbDe(cor); g.fillStyle = cor; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 70; i++) { const k = 0.7 + R() * 0.5; g.strokeStyle = `rgba(${r0 * k * (escuro || 0.55) | 0},${g0 * k * (escuro || 0.55) | 0},${b0 * k * (escuro || 0.55) | 0},${0.12 + R() * 0.28})`; g.lineWidth = 0.6 + R() * 2.4; g.beginPath(); const x = R() * w; g.moveTo(x, 0); g.bezierCurveTo(x + R() * 14 - 7, h * 0.3, x + R() * 14 - 7, h * 0.7, x + R() * 10 - 5, h); g.stroke(); }
+    for (let i = 0; i < 3; i++) { const x = R() * w, y = R() * h; for (let k = 5; k > 0; k--) { g.strokeStyle = `rgba(60,30,10,${0.12 + 0.05 * k})`; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, k * 2.2, k * 5, 0, 0, 7); g.stroke(); } }
+    manchas(g, w, h, 14, 'rgba(255,240,200,.06)', 50); grao(g, w, h, 12);
+  }, null);
   P.texMetalPintado = (cor, nome) => P.tex('mp' + nome, 256, 256, (g, w, h) => {
     g.fillStyle = cor; g.fillRect(0, 0, w, h); manchas(g, w, h, 20, 'rgba(110,60,25,.35)', 18); manchas(g, w, h, 30, 'rgba(0,0,0,.15)', 30); grao(g, w, h, 12);
   }, null);
@@ -203,6 +241,31 @@ J.p2 = J.p2 || {};
       const me = new THREE.Mesh(bg, m); me.castShadow = sombra; me.receiveShadow = true; me.userData.fundido = true; raiz.add(me); feitos++;
     }
     return { removidos: mortos.length, criados: feitos };
+  };
+
+  // junta as pecas paradas de um grupo (inclusive interativo) em uma malha por material, no espaco do proprio grupo.
+  // 'manter': objetos que mexem ou somem sozinhos (ficam separados). Pula transparente, invisivel e subgrupo dinamico.
+  P.fundirGrupo = function (g, manter) {
+    manter = manter || []; g.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), M4 = new THREE.Matrix4(), baldes = new Map();
+    g.traverse(o => {
+      if (!o.isMesh || o.children.length || o.userData.naoFundir || Array.isArray(o.material) || o.material.transparent) return;
+      for (let p = o; p && p !== g; p = p.parent) { if (manter.includes(p) || !p.visible || (p !== o && p.userData.dinamico)) return; }
+      const a = o.geometry.attributes; if (!a.uv || !a.normal || !a.position) return;
+      const k = o.material.uuid; if (!baldes.has(k)) baldes.set(k, { m: o.material, os: [], sombra: false }); const b = baldes.get(k); b.os.push(o); if (o.castShadow) b.sombra = true;
+    });
+    let n = 0;
+    for (const { m, os, sombra } of baldes.values()) {
+      if (os.length < 2) continue;
+      const gs = os.map(o => { const q = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); q.applyMatrix4(M4.multiplyMatrices(inv, o.matrixWorld)); return q; });
+      let c = 0; gs.forEach(q => c += q.attributes.position.count);
+      const pos = new Float32Array(c * 3), nor = new Float32Array(c * 3), uv = new Float32Array(c * 2); let i = 0;
+      gs.forEach(q => { pos.set(q.attributes.position.array, i * 3); nor.set(q.attributes.normal.array, i * 3); uv.set(q.attributes.uv.array, i * 2); i += q.attributes.position.count; q.dispose(); });
+      const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); bg.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); bg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); bg.computeBoundingSphere();
+      const me = new THREE.Mesh(bg, m); me.castShadow = sombra; me.receiveShadow = true; g.add(me);
+      os.forEach(o => o.parent.remove(o)); n += os.length;
+    }
+    return n;
   };
 
   // ---------------- audio (usa o mesmo AudioContext do jogo, ja destravado pelo clique) ----------------

@@ -11,8 +11,9 @@
   function mats() {
     const lamb = P.texLambri();
     return {
-      madeira: P.matTex(lamb, 0x9a7650, { roughness: 0.55 }),
-      madeiraEsc: P.matTex(P.texTabuas(), 0x6a4a30, { roughness: 0.5 }),
+      madeira: P.matTex(P.texGrao('movel', '#a4744a'), 0xffffff, { roughness: 0.52 }),
+      madeiraEsc: P.matTex(P.texGrao('movelEsc', '#6e4a2c', 0.5), 0xffffff, { roughness: 0.5 }),
+      brancoPint: P.matTex(P.texPintada('branco', '#e4ded0', 0.5), 0xffffff, { roughness: 0.55 }),
       branco: P.mat(0xe8e4da, { roughness: 0.35 }),
       bege: P.mat(0xcfc6ae, { roughness: 0.5 }),
       inox: P.mat(0xb8bcc0, { roughness: 0.25, metalness: 0.85 }),
@@ -300,16 +301,43 @@
   }
 
   // ======================= cabine de observacao =======================
+  // junta varias caixas [w,h,d,x,y,z,ry] numa malha so (teclas, grades, pinazios): uma chamada de desenho
+  function caixasJuntas(pai, lista, mat, sombra) {
+    const pos = [], nor = [], uv = [];
+    lista.forEach(([w, h, d, x, y, z, ry]) => { const g = P.uvCaixa(new THREE.BoxGeometry(w, h, d), w, h, d, 0.5).toNonIndexed(); if (ry) g.rotateY(ry); g.translate(x, y, z); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); uv.push(...g.attributes.uv.array); g.dispose(); });
+    const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    const m = new THREE.Mesh(bg, mat); m.castShadow = !!sombra; m.receiveShadow = true; pai.add(m); return m;
+  }
+  // tronco de piramide (traseira do monitor de tubo): frente larga em z=0, fundo estreito em -prof
+  function tronco(pai, wF, hF, wT, hT, prof, mat, x, y, z) {
+    const g = new THREE.CylinderGeometry(wT / Math.SQRT2, wF / Math.SQRT2, prof, 4, 1); g.rotateY(Math.PI / 4); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = (p.getZ(i) + prof / 2) / prof, k = (hF / wF) * t + (hT / wT) * (1 - t); p.setY(i, p.getY(i) * k); } g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat); m.position.set(x, y, z - prof / 2); m.castShadow = true; m.receiveShadow = true; pai.add(m); return m;
+  }
+  const tubo = (pai, pts, r, mat, seg) => { const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => P.V3(p[0], p[1], p[2]))), seg || 16, r, 5), mat); t.castShadow = false; pai.add(t); return t; };
+  const rotulo = (nome, fundo, faixa, txt, sub) => mc('lata' + nome, () => P.matTex(P.tex('lata' + nome, 256, 128, (g, w, h) => {
+    g.fillStyle = fundo; g.fillRect(0, 0, w, h); g.fillStyle = faixa; g.fillRect(0, h * 0.32, w, h * 0.4);
+    g.fillStyle = '#fff'; g.font = 'bold 26px Georgia'; g.textAlign = 'center'; for (const x of [w * 0.25, w * 0.75]) { g.fillText(txt, x, h * 0.6); g.font = '13px Georgia'; g.fillText(sub, x, h * 0.86); g.font = 'bold 26px Georgia'; }
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6); P.grao(g, w, h, 14);
+  }, null), 0xffffff, { roughness: 0.45, metalness: 0.2 }));
+
   function cabine() {
-    // mesas em L (sul e leste)
+    const bege = mc('bege', () => P.mat(0xd9d1bb, { roughness: 0.48 })), begeEsc = mc('begeEsc', () => P.mat(0xbdb49c, { roughness: 0.55 })), grafite = mc('grafite', () => P.mat(0x242526, { roughness: 0.5 }));
+    const tampo = mc('tampo', () => P.matTex(P.texGrao('tampo', '#9a6a40'), 0xffffff, { roughness: 0.4 }));
+    const ferro = mc('ferro', () => P.mat(0x1d1d1c, { roughness: 0.62, metalness: 0.55 })), latao = M.latao, inox = M.inox;
+    // ---------- mesas em L (sul e leste): tampo grosso, saia, pes e gaveteiro ----------
     const mesaS = grupo(0, Y2, 0);
-    P.bloco(mesaS, -0.9, 0.72, 2.28, 2.93, 0.76, 2.93, M.madeira, 0.9); P.bloco(mesaS, 2.28, 0.72, -1.0, 2.93, 0.76, 2.28, M.madeira, 0.9);
-    [[-0.86, 2.32], [-0.86, 2.88], [2.32, -0.96], [2.88, -0.96]].forEach(([x, z]) => P.bloco(mesaS, x - 0.03, 0, z - 0.03, x + 0.03, 0.72, z + 0.03, M.madeiraEsc, 1));
-    // gaveteiro da mesa (com o caderno de Michael)
-    P.bloco(mesaS, -0.85, 0.2, 2.3, -0.35, 0.72, 2.9, M.madeiraEsc, 0.6);
-    const gav = grupo(-0.6, 0.6, 2.3, 0, mesaS); P.caixa(gav, 0.46, 0.14, 0.04, M.madeira, 0, 0, 0); P.caixa(gav, 0.12, 0.02, 0.03, M.metal, 0, 0, -0.03);
+    P.bloco(mesaS, -0.9, 0.72, 2.26, 2.93, 0.765, 2.93, tampo, 0.9); P.bloco(mesaS, 2.26, 0.72, -1.0, 2.93, 0.765, 2.26, tampo, 0.9);
+    P.bloco(mesaS, -0.32, 0.63, 2.28, 2.28, 0.72, 2.31, M.madeira, 0.9); P.bloco(mesaS, 2.28, 0.63, -0.96, 2.31, 0.72, 2.26, M.madeira, 0.9);
+    P.bloco(mesaS, -0.86, 0.63, 2.88, 2.9, 0.72, 2.91, M.madeira, 0.9); P.bloco(mesaS, 2.88, 0.63, -0.96, 2.91, 0.72, 2.88, M.madeira, 0.9);
+    [[2.3, 2.3], [2.88, 2.88], [2.3, -0.96], [2.88, -0.96], [-0.3, 2.88]].forEach(([x, z]) => P.bloco(mesaS, x - 0.028, 0, z - 0.028, x + 0.028, 0.72, z + 0.028, M.madeiraEsc, 1));
+    // gaveteiro (a gaveta de cima e a do caderno de Michael)
+    P.bloco(mesaS, -0.86, 0.02, 2.3, -0.34, 0.72, 2.9, M.madeira, 0.6); P.bloco(mesaS, -0.86, 0, 2.32, -0.34, 0.05, 2.9, M.madeiraEsc, 0.6);
+    [[0.38, 0.2], [0.16, 0.2]].forEach(([y, hh]) => { P.caixa(mesaS, 0.47, hh, 0.02, M.madeira, -0.6, y, 2.29); P.caixa(mesaS, 0.12, 0.018, 0.025, latao, -0.6, y + 0.04, 2.272); });
+    const gav = grupo(-0.6, 0.6, 2.3, 0, mesaS); P.caixa(gav, 0.47, 0.15, 0.04, M.madeira, 0, 0, 0); P.caixa(gav, 0.12, 0.018, 0.03, latao, 0, 0.02, -0.03);
     const gavFundo = P.caixa(gav, 0.42, 0.1, 0.5, P.mat(0x4a3420), 0, -0.01, 0.27); gavFundo.castShadow = false;
     const caderno = P.caixa(gav, 0.17, 0.02, 0.24, P.mat(0x2a3a5a, { roughness: 0.8 }), 0.02, 0.04, 0.25); Mv.cadernoMesh = caderno;
+    [[-0.12, 0.03, 0.3, 0.3], [0.13, 0.025, 0.12, 0.2]].forEach(([x, y, z, r]) => { const l = P.cil(gav, 0.004, 0.004, 0.17, P.mat(0xd8b040), x, y, z, 6, 0, Math.PI / 2); l.rotation.y = r; l.castShadow = false; });
     let gavAberta = false;
     Mv.gaveta = { abrir(v) { gavAberta = v; }, get aberta() { return gavAberta; } };
     P.mundo.reg('gaveta', gav, () => gavAberta ? 'Fechar a gaveta' : 'Abrir a gaveta', () => { gavAberta = !gavAberta; P.audio.tocar('gaveta', { pos: P.V3(-0.6, Y2 + 0.6, 2.3), vol: 0.8 }); if (gavAberta && P.historia && P.historia.aoGaveta) P.historia.aoGaveta(); });
@@ -317,110 +345,216 @@
     P.mundo.reg('caderno', caderno, () => (gavAberta && caderno.visible) ? 'Pegar o caderno' : null, () => { if (P.historia && P.historia.aoCaderno) P.historia.aoCaderno(); }, { dist: 2 });
     col(-0.9, Y2, 2.25, 2.93, Y2 + 0.78, 2.93); col(2.25, Y2, -1.0, 2.93, Y2 + 0.78, 2.28);
 
-    // ---------- computador: monitor de tubo bege, gabinete, teclado, mouse ----------
-    const pc = grupo(0.45, Y2 + 0.76, 2.6, Math.PI);
-    const mBege = P.mat(0xd6cfbc, { roughness: 0.55 });
-    P.caixa(pc, 0.44, 0.38, 0.1, mBege, 0, 0.27, 0.0); const traseira = P.caixa(pc, 0.36, 0.3, 0.3, mBege, 0, 0.25, -0.18); traseira.scale.set(1, 1, 1);
-    P.caixa(pc, 0.18, 0.04, 0.2, mBege, 0, 0.02, -0.05); P.caixa(pc, 0.08, 0.06, 0.08, mBege, 0, 0.06, -0.05);
-    const telaPC = tela(0.36, 0.28, 512, 400); telaPC.m.position.set(0, 0.275, 0.051); pc.add(telaPC.m);
-    P.caixa(pc, 0.02, 0.012, 0.01, new THREE.MeshBasicMaterial({ color: 0x40ff60 }), 0.18, 0.1, 0.052);
-    const tecl = grupo(0.45, Y2 + 0.765, 2.38, Math.PI); P.caixa(tecl, 0.46, 0.025, 0.16, mBege, 0, 0.012, 0);
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 14; c++) { const k = P.caixa(tecl, 0.026, 0.012, 0.026, P.mat(0xe8e2d2), -0.2 + c * 0.031, 0.03, -0.05 + r * 0.032); k.castShadow = false; }
-    const mouse = P.caixa(raiz, 0.06, 0.03, 0.1, mBege, 0.85, Y2 + 0.78, 2.4); mouse.scale.set(1, 1, 1);
-    const gab = grupo(1.3, Y2, 2.6, Math.PI); P.caixa(gab, 0.2, 0.44, 0.46, mBege, 0, 0.22, 0); P.caixa(gab, 0.14, 0.04, 0.01, P.mat(0x888070), 0, 0.36, 0.231);
-    const ledPC = P.caixa(gab, 0.012, 0.012, 0.01, new THREE.MeshBasicMaterial({ color: 0x30ff40 }), 0.05, 0.3, 0.232); Mv.ledPC = ledPC;
-    Mv.pc = { tela: telaPC, grupo: pc, pos: P.V3(0.45, Y2 + 1.05, 2.5) };
+    // ---------- computador: monitor de tubo bege (traseira em tronco), gabinete torre, teclado, mouse ----------
+    const pc = grupo(0.45, Y2 + 0.765, 2.52, Math.PI);
+    P.cil(pc, 0.115, 0.125, 0.018, bege, 0, 0.009, -0.08, 28); P.caixa(pc, 0.1, 0.06, 0.12, begeEsc, 0, 0.045, -0.08);
+    P.caixa(pc, 0.44, 0.39, 0.07, bege, 0, 0.29, 0.015);
+    tronco(pc, 0.4, 0.35, 0.22, 0.17, 0.3, bege, 0, 0.29, -0.02);
+    caixasJuntas(pc, [[0.37, 0.016, 0.008, 0, 0.29 + 0.143, 0.051], [0.37, 0.016, 0.008, 0, 0.29 - 0.143, 0.051], [0.016, 0.3, 0.008, -0.177, 0.29, 0.051], [0.016, 0.3, 0.008, 0.177, 0.29, 0.051], [0.08, 0.016, 0.004, -0.11, 0.115, 0.051]].concat([...Array(9)].map((_, i) => [0.006, 0.004, 0.16, -0.08 + i * 0.02, 0.43, -0.12])), grafite);
+    const telaPC = tela(0.34, 0.27, 512, 400); telaPC.m.position.set(0, 0.29, 0.0515); pc.add(telaPC.m);
+    P.cil(pc, 0.009, 0.009, 0.006, begeEsc, 0.15, 0.115, 0.052, 12, Math.PI / 2);
+    P.caixa(pc, 0.012, 0.006, 0.004, new THREE.MeshBasicMaterial({ color: 0x40ff60 }), 0.178, 0.115, 0.052);
+    const tecl = grupo(0.45, Y2 + 0.765, 2.32, Math.PI);
+    P.caixa(tecl, 0.47, 0.024, 0.175, bege, 0, 0.012, 0);
+    const teclas = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 14; c++) teclas.push([0.026, 0.012, 0.026, -0.2 + c * 0.031, 0.029, -0.058 + r * 0.031]);
+    teclas.push([0.17, 0.012, 0.026, -0.01, 0.029, 0.066]); for (let c = 0; c < 12; c++) teclas.push([0.024, 0.01, 0.02, -0.19 + c * 0.034, 0.028, -0.083]);
+    caixasJuntas(tecl, teclas, mc('teclas', () => P.mat(0xebe5d4, { roughness: 0.5 })));
+    caixasJuntas(tecl, [[0.026, 0.012, 0.026, -0.2 + 13 * 0.031, 0.0291, -0.058 + 2 * 0.031], [0.055, 0.012, 0.026, -0.2 + 12.5 * 0.031, 0.0291, -0.058 + 3 * 0.031]], begeEsc);
+    tubo(raiz, [[0.45, Y2 + 0.78, 2.41], [0.47, Y2 + 0.77, 2.5], [0.3, Y2 + 0.77, 2.82], [0.2, Y2 + 0.6, 2.88]], 0.004, M.preto, 12);
+    P.caixa(raiz, 0.23, 0.004, 0.19, mc('mousepad', () => P.mat(0x223050, { roughness: 0.95 })), 0.9, Y2 + 0.767, 2.42);
+    const mouse = P.esfera(raiz, 0.03, bege, 0.9, Y2 + 0.775, 2.42, 1, 0.45, 1.6); mouse.castShadow = false;
+    tubo(raiz, [[0.9, Y2 + 0.78, 2.47], [0.92, Y2 + 0.77, 2.6], [0.75, Y2 + 0.77, 2.8], [0.6, Y2 + 0.6, 2.88]], 0.0035, M.preto, 12);
+    const gab = grupo(1.3, Y2, 2.6, Math.PI); P.caixa(gab, 0.2, 0.44, 0.46, bege, 0, 0.22, 0);
+    caixasJuntas(gab, [[0.17, 0.05, 0.006, 0, 0.37, 0.231], [0.17, 0.05, 0.006, 0, 0.313, 0.231], [0.1, 0.03, 0.006, 0, 0.255, 0.231]], begeEsc);
+    caixasJuntas(gab, [[0.13, 0.004, 0.004, 0, 0.36, 0.235], [0.08, 0.004, 0.004, 0, 0.25, 0.235]].concat([...Array(6)].map((_, i) => [0.14, 0.006, 0.004, 0, 0.04 + i * 0.014, 0.232])), grafite);
+    P.cil(gab, 0.016, 0.016, 0.008, begeEsc, 0, 0.17, 0.233, 14, Math.PI / 2);
+    const ledPC = P.caixa(gab, 0.012, 0.012, 0.01, new THREE.MeshBasicMaterial({ color: 0x30ff40 }), 0.05, 0.13, 0.233); Mv.ledPC = ledPC;
+    tubo(raiz, [[1.3, Y2 + 0.3, 2.85], [1.0, Y2 + 0.2, 2.88], [0.5, Y2 + 0.6, 2.88], [0.45, Y2 + 0.85, 2.84]], 0.006, M.preto, 14);
+    Mv.pc = { tela: telaPC, grupo: pc, pos: P.V3(0.45, Y2 + 1.05, 2.45) };
+    P.fundirGrupo(pc); P.fundirGrupo(tecl); P.fundirGrupo(gab, [ledPC]);
     P.mundo.reg('pc', pc, () => P.historia && P.historia.dicaPC ? P.historia.dicaPC() : 'Usar o computador', () => { if (P.pcOS) P.pcOS.abrir(); }, { dist: 2.0 });
     P.mundo.int('pc').obj = pc; tecl.traverse(m => { m.userData.interativo = P.mundo.int('pc'); });
-    // luminaria de mesa (luz propria)
-    const lum = grupo(-0.55, Y2 + 0.76, 2.7);
-    P.cil(lum, 0.08, 0.09, 0.03, M.verde, 0, 0.015, 0, 14); const braco = P.cil(lum, 0.012, 0.012, 0.42, M.verde, 0, 0.22, 0, 6); braco.rotation.x = -0.25;
-    const cup = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.14, 16, 1, true), P.mat(0x3a5a3a, { side: THREE.DoubleSide, metalness: 0.4, roughness: 0.4 })); cup.position.set(0, 0.44, -0.12); cup.rotation.x = 0.6; lum.add(cup);
+    // ---------- luminaria de mesa articulada (verde, branca por dentro) ----------
+    const lum = grupo(-0.55, Y2 + 0.765, 2.7);
+    P.cil(lum, 0.08, 0.095, 0.028, M.verde, 0, 0.014, 0, 20);
+    const b1 = P.cil(lum, 0.01, 0.01, 0.3, M.inox, 0, 0.17, 0.04, 8); b1.rotation.x = 0.28; const b2 = P.cil(lum, 0.009, 0.009, 0.24, M.inox, 0, 0.37, -0.02, 8); b2.rotation.x = -0.9;
+    P.esfera(lum, 0.018, M.verde, 0, 0.31, 0.08);
+    const cupG = new THREE.ConeGeometry(0.1, 0.15, 20, 1, true);
+    const cup = new THREE.Mesh(cupG, P.mat(0x2f5a3c, { side: THREE.FrontSide, metalness: 0.3, roughness: 0.35 })); cup.position.set(0, 0.43, -0.13); cup.rotation.x = 0.7; lum.add(cup);
+    const cupD = new THREE.Mesh(cupG, P.mat(0xf0ece0, { side: THREE.BackSide, roughness: 0.4 })); cupD.position.copy(cup.position); cupD.rotation.copy(cup.rotation); lum.add(cupD);
     const Llum = P.torre.luz('luminaria', -0.55, Y2 + 1.12, 2.55, 0xffd8a0, 1.1, 3.5, 'nada');
     Llum.g.visible = false;
+    const lampLum = P.esfera(lum, 0.03, Llum.mat, 0, 0.4, -0.16); lampLum.castShadow = false;
+    P.fundirGrupo(lum);
     P.mundo.reg('luminaria', lum, () => Llum.ligada ? 'Apagar a luminária' : 'Acender a luminária', () => Llum.ligar(!Llum.ligada));
-    // livro de ocorrencias (oficial) e caneca
-    const livro = P.caixa(raiz, 0.3, 0.03, 0.22, P.mat(0x6a2020, { roughness: 0.7 }), -0.15, Y2 + 0.775, 2.5); livro.rotation.y = 0.15;
+    // ---------- livro de ocorrencias, caneca, porta-lapis, garrafa termica, papeis ----------
+    const livro = P.caixa(raiz, 0.3, 0.03, 0.22, P.mat(0x6a2020, { roughness: 0.7 }), -0.12, Y2 + 0.78, 2.5); livro.rotation.y = 0.15;
     P.mundo.reg('livro', livro, () => 'Livro de ocorrências', () => P.ui.documento('livro_ocorrencias'));
-    const can = P.cil(raiz, 0.04, 0.036, 0.09, P.mat(0xe8e0d0, { roughness: 0.3 }), 1.0, Y2 + 0.805, 2.7, 14);
+    const can = grupo(1.04, Y2 + 0.765, 2.66, 0.6); P.cil(can, 0.04, 0.036, 0.095, P.mat(0xe8e0d0, { roughness: 0.25 }), 0, 0.0475, 0, 18);
+    const alca = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.007, 6, 14), P.mat(0xe8e0d0, { roughness: 0.25 })); alca.position.set(0.043, 0.05, 0); can.add(alca);
+    P.cil(can, 0.035, 0.035, 0.004, P.mat(0x2a1408, { roughness: 0.1 }), 0, 0.085, 0, 16);
+    const lapis = grupo(-0.2, Y2 + 0.765, 2.8); P.cil(lapis, 0.035, 0.032, 0.1, M.verde, 0, 0.05, 0, 14);
+    [[0.01, 0.2, 0.1], [-0.012, -0.15, 0.2], [0.005, 0.1, -0.2], [-0.01, -0.05, -0.12]].forEach(([x, rz, rx], i) => { const l = P.cil(lapis, 0.004, 0.004, 0.17, P.mat([0xd8b040, 0x2a3a8a, 0xd8b040, 0xb02020][i]), x, 0.12, 0, 6, rx, rz); l.castShadow = false; });
+    const term = grupo(1.22, Y2 + 0.765, 2.82); P.cil(term, 0.042, 0.042, 0.28, mc('termica', () => P.mat(0x2e5a3a, { roughness: 0.35, metalness: 0.3 })), 0, 0.14, 0, 16); P.cil(term, 0.044, 0.044, 0.07, M.inox, 0, 0.315, 0, 16); P.cil(term, 0.044, 0.044, 0.012, M.inox, 0, 0.012, 0, 16);
+    for (let i = 0; i < 4; i++) { const f = P.caixa(raiz, 0.21, 0.002, 0.29, M.papel, 1.42 + i * 0.03, Y2 + 0.767 + i * 0.002, 2.4 + i * 0.02); f.rotation.y = 0.2 * i - 0.2; f.castShadow = false; }
+    // prancheta com a escala de servico perto do radio
+    const pran = grupo(2.55, Y2 + 0.767, 1.55, -1.4); P.caixa(pran, 0.23, 0.006, 0.32, P.mat(0x7a5a3a, { roughness: 0.7 }), 0, 0.003, 0); P.caixa(pran, 0.21, 0.002, 0.28, M.papel, 0, 0.007, 0.01); P.caixa(pran, 0.08, 0.012, 0.025, M.inox, 0, 0.01, -0.14);
     // ---------- toca-fitas portatil ----------
-    const tf = grupo(1.75, Y2 + 0.76, 2.62, Math.PI);
+    const tf = grupo(1.75, Y2 + 0.765, 2.62, Math.PI);
     P.caixa(tf, 0.34, 0.14, 0.09, P.mat(0x2b2b2e, { roughness: 0.4 }), 0, 0.07, 0);
     P.caixa(tf, 0.16, 0.09, 0.005, P.mat(0x111111, { roughness: 0.1 }), -0.06, 0.075, 0.046);
     const carretel = [-0.1, -0.02].map(x => { const c = P.cil(tf, 0.014, 0.014, 0.004, P.mat(0xe8e8e8), x, 0.075, 0.049, 8, Math.PI / 2); return c; });
-    [0.07, 0.11, 0.15].forEach((x, i) => P.cil(tf, 0.03, 0.03, 0.005, P.mat(0x555555, { metalness: 0.5 }), x, 0.075, 0.047, 16, Math.PI / 2));
-    for (let i = 0; i < 5; i++) P.caixa(tf, 0.035, 0.015, 0.03, P.mat(0x777777), -0.13 + i * 0.045, 0.148, 0.01);
-    const alca = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.008, 6, 16, Math.PI), P.mat(0x111111)); alca.position.set(0, 0.14, -0.02); tf.add(alca);
+    [0.07, 0.11, 0.15].forEach(x => P.cil(tf, 0.03, 0.03, 0.005, P.mat(0x555555, { metalness: 0.5 }), x, 0.075, 0.047, 16, Math.PI / 2));
+    caixasJuntas(tf, [...Array(5)].map((_, i) => [0.035, 0.015, 0.03, -0.13 + i * 0.045, 0.148, 0.01]), P.mat(0x777777));
+    const alcaTf = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.008, 6, 16, Math.PI), P.mat(0x111111)); alcaTf.position.set(0, 0.14, -0.02); tf.add(alcaTf);
     Mv.tocaFitas = { grupo: tf, carretel, tocando: false, pos: P.V3(1.75, Y2 + 0.85, 2.6) };
+    P.fundirGrupo(tf, carretel);
     P.mundo.reg('toca_fitas', tf, () => P.historia && P.historia.dicaFitas ? P.historia.dicaFitas() : 'Toca-fitas', () => { if (P.fitas) P.fitas.abrir(); });
-    // ---------- radio base (frequencia, ponteiros, microfone no gancho) ----------
-    const rd = grupo(2.62, Y2 + 0.76, 0.55, -Math.PI / 2);
-    P.caixa(rd, 0.5, 0.18, 0.32, P.mat(0x2c3034, { roughness: 0.45, metalness: 0.3 }), 0, 0.09, 0);
-    P.caixa(rd, 0.48, 0.16, 0.01, P.mat(0x1a1c1e), 0, 0.09, 0.161);
-    const disp = tela(0.16, 0.05, 256, 80); disp.m.position.set(-0.1, 0.12, 0.167); rd.add(disp.m);
-    const knobs = [0.08, 0.16, 0.21].map((x, i) => { const k = P.cil(rd, i ? 0.02 : 0.03, i ? 0.02 : 0.03, 0.025, M.preto, x, 0.09, 0.176, 16, Math.PI / 2); return k; });
-    for (let i = 0; i < 6; i++) P.caixa(rd, 0.012, 0.03, 0.006, P.mat(0x555555), -0.2 + i * 0.022, 0.04, 0.166);
-    const ledTx = P.esfera(rd, 0.007, new THREE.MeshBasicMaterial({ color: 0x220000 }), 0.21, 0.15, 0.168);
-    const ledRx = P.esfera(rd, 0.007, new THREE.MeshBasicMaterial({ color: 0x002200 }), 0.18, 0.15, 0.168);
-    // alto-falante externo e microfone de mao com fio
-    const af = P.caixa(rd, 0.14, 0.14, 0.12, P.mat(0x2c3034), -0.42, 0.07, 0.02); af.rotation.y = 0.3;
-    const mic = grupo(0.33, 0.12, 0.08, 0, rd); P.caixa(mic, 0.06, 0.1, 0.035, M.preto, 0, 0, 0); P.caixa(mic, 0.015, 0.03, 0.01, P.mat(0x444444), 0.031, 0.01, 0);
-    const fio = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([P.V3(0.33, 0.07, 0.08), P.V3(0.3, 0.0, 0.18), P.V3(0.25, 0.02, 0.2), P.V3(0.2, 0.05, 0.16)]), 20, 0.005, 5), M.preto); rd.add(fio);
-    // antena do radio saindo pela janela (cabo no teto)
-    Mv.radio = { grupo: rd, disp, ledTx, ledRx, knobs, mic, pos: P.V3(2.62, Y2 + 0.95, 0.55) };
+    // ---------- radio base: caixa de metal, painel com alto-falante, mostrador, medidor de sinal, botoes; microfone de mesa ----------
+    const rd = grupo(2.58, Y2 + 0.765, 0.55, -Math.PI / 2);
+    const caixaR = mc('caixaRadio', () => P.matTex(P.texMetalPintado('#40443e', 'radio'), 0xffffff, { roughness: 0.5, metalness: 0.4 }));
+    P.caixa(rd, 0.5, 0.17, 0.3, caixaR, 0, 0.085, 0);
+    P.caixa(rd, 0.48, 0.15, 0.01, mc('painelR', () => P.mat(0x1c1e1d, { roughness: 0.55 })), 0, 0.085, 0.152);
+    const grelha = P.placaTexto(0.12, 0.11, 128, (g, w, h) => { g.fillStyle = '#2a2c2b'; g.fillRect(0, 0, w, h); g.fillStyle = '#060606'; for (let y = 6; y < h; y += 9) for (let x = 6 + (y % 18 ? 4 : 0); x < w; x += 9) { g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); } }); grelha.position.set(-0.165, 0.085, 0.158); rd.add(grelha);
+    const disp = tela(0.13, 0.042, 256, 80); disp.m.position.set(-0.02, 0.122, 0.158); rd.add(disp.m);
+    const medidor = P.placaTexto(0.075, 0.045, 128, (g, w, h) => { g.fillStyle = '#e8c890'; g.fillRect(0, 0, w, h); g.strokeStyle = '#222'; g.lineWidth = 1.5; g.beginPath(); g.arc(w / 2, h * 1.25, h * 1.0, -2.3, -0.84); g.stroke(); for (let i = 0; i <= 10; i++) { const a = -2.3 + i * 0.146; g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * h, h * 1.25 + Math.sin(a) * h); g.lineTo(w / 2 + Math.cos(a) * h * 0.84, h * 1.25 + Math.sin(a) * h * 0.84); g.stroke(); } g.fillStyle = '#a02020'; g.fillRect(w * 0.7, 6, w * 0.22, 3); g.fillStyle = '#222'; g.font = 'bold 11px sans-serif'; g.fillText('S', 8, h - 6); }, { emissive: new THREE.Color(0x5a4020), emissiveIntensity: 0.6 });
+    medidor.position.set(0.12, 0.122, 0.158); rd.add(medidor);
+    const agulha = P.caixa(rd, 0.002, 0.03, 0.002, M.preto, 0.105, 0.115, 0.16); agulha.rotation.z = 0.5; agulha.castShadow = false;
+    caixasJuntas(rd, [...Array(5)].map((_, i) => [0.018, 0.012, 0.008, -0.07 + i * 0.024, 0.05, 0.16]), P.mat(0x8a8a86, { roughness: 0.4 }));
+    const knobs = [[0.08, 0.04, 0.03], [0.15, 0.04, 0.02], [0.2, 0.04, 0.02]].map(([x, y, r]) => { const k = P.cil(rd, r, r * 1.08, 0.024, M.preto, x, y, 0.17, 18, Math.PI / 2); P.caixa(rd, 0.003, r * 0.8, 0.003, M.inox, x, y + r * 0.45, 0.183).castShadow = false; return k; });
+    const ledTx = P.esfera(rd, 0.006, new THREE.MeshBasicMaterial({ color: 0x220000 }), 0.2, 0.135, 0.16);
+    const ledRx = P.esfera(rd, 0.006, new THREE.MeshBasicMaterial({ color: 0x002200 }), 0.2, 0.112, 0.16);
+    [-1, 1].forEach(s => { P.caixa(rd, 0.012, 0.12, 0.012, inox, s * 0.232, 0.085, 0.19); P.caixa(rd, 0.012, 0.012, 0.035, inox, s * 0.232, 0.14, 0.172); P.caixa(rd, 0.012, 0.012, 0.035, inox, s * 0.232, 0.03, 0.172); });
+    caixasJuntas(rd, [...Array(10)].map((_, i) => [0.006, 0.12, 0.03, -0.2 + i * 0.044, 0.085, -0.165]), ferro);
+    // alto-falante externo
+    const af = grupo(-0.42, 0, 0.02, 0.35, rd); P.caixa(af, 0.15, 0.14, 0.12, caixaR, 0, 0.07, 0); const gr2 = grelha.clone(); gr2.scale.set(1.05, 1.05, 1); gr2.position.set(0, 0.07, 0.061); af.add(gr2);
+    // microfone de mesa (base pesada, haste, capsula e tecla)
+    const mic = grupo(0.36, 0, 0.12, -0.3, rd);
+    P.cil(mic, 0.055, 0.065, 0.025, ferro, 0, 0.0125, 0, 20); P.caixa(mic, 0.03, 0.012, 0.05, inox, 0, 0.03, 0.03);
+    P.cil(mic, 0.007, 0.007, 0.12, inox, 0, 0.085, 0, 8);
+    const cap = P.cil(mic, 0.024, 0.026, 0.075, mc('micCap', () => P.mat(0x3a3c3a, { roughness: 0.35, metalness: 0.6 })), 0, 0.16, 0.015, 16, Math.PI / 2 - 0.35); cap.castShadow = false;
+    P.cil(mic, 0.027, 0.027, 0.01, inox, 0, 0.172, 0.05, 16, Math.PI / 2 - 0.35);
+    tubo(rd, [[0.36, 0.01, 0.06], [0.3, 0.004, 0.0], [0.22, 0.004, -0.08], [0.15, 0.06, -0.16]], 0.004, M.preto, 14);
+    tubo(raiz, [[2.75, Y2 + 0.8, 0.55], [2.86, Y2 + 0.74, 0.62], [2.88, Y2 + 0.3, 0.7], [2.9, Y2 + 0.02, 0.9]], 0.007, M.preto, 14);
+    Mv.radio = { grupo: rd, disp, ledTx, ledRx, knobs, mic, pos: P.V3(2.6, Y2 + 0.95, 0.55) };
+    P.fundirGrupo(rd, [ledTx, ledRx]);
     P.mundo.reg('radio', rd, () => P.historia && P.historia.dicaRadio ? P.historia.dicaRadio() : 'Rádio', () => { if (P.radio) P.radio.abrir(); });
     // ---------- binoculo ----------
-    const bin = grupo(2.6, Y2 + 0.78, -0.55, 0.4);
+    const bin = grupo(2.6, Y2 + 0.785, -0.55, 0.4);
     [-0.045, 0.045].forEach(x => { P.cil(bin, 0.032, 0.03, 0.16, M.preto, x, 0.03, 0, 14, Math.PI / 2); P.cil(bin, 0.036, 0.036, 0.03, P.mat(0x111111), x, 0.03, 0.08, 14, Math.PI / 2); });
     P.caixa(bin, 0.05, 0.02, 0.06, M.preto, 0, 0.05, 0);
     Mv.binoculo = bin;
+    P.fundirGrupo(bin);
     P.mundo.reg('binoculo', bin, () => 'Pegar o binóculo', () => { bin.visible = false; P.inv.adicionar('binoculo'); P.ui.aviso('Binóculo guardado. Segure o botão direito (ou B) para usar.'); if (P.historia && P.historia.aoPegar) P.historia.aoPegar('binoculo'); });
-    // ---------- localizador de incendios no centro (mapa redondo com mira) ----------
-    const lf = grupo(-0.15, Y2, -0.45);
-    P.cil(lf, 0.1, 0.16, 1.0, M.madeiraEsc, 0, 0.5, 0, 12);
-    const mapaLoc = P.placaTexto(0.9, 0.9, 512, (g, w, h) => {
-      g.fillStyle = '#d8ccaa'; g.beginPath(); g.arc(w / 2, h / 2, w / 2, 0, 7); g.fill();
-      g.strokeStyle = 'rgba(110,90,50,.45)'; g.lineWidth = 1.2; [[0.35, 0.4], [0.68, 0.62], [0.3, 0.72], [0.7, 0.28]].forEach(([cx, cy]) => { for (let k = 1; k < 7; k++) { g.beginPath(); for (let a = 0; a <= 6.3; a += 0.15) { const rr = k * 13 * (1 + 0.18 * Math.sin(a * 3 + k + cx * 9)); const x = w * cx + Math.cos(a) * rr * 1.3, y = h * cy + Math.sin(a) * rr; a ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); g.stroke(); } });
-      g.strokeStyle = '#7a4a2a'; g.lineWidth = 3; g.beginPath(); g.moveTo(w / 2, h / 2); g.bezierCurveTo(w * 0.6, h * 0.7, w * 0.65, h * 0.8, w * 0.7, h); g.stroke();
-      g.strokeStyle = '#333'; g.lineWidth = 1; for (let a = 0; a < 360; a += 5) { const r = w / 2, l = a % 30 ? 8 : 18, ar = a * Math.PI / 180; g.beginPath(); g.moveTo(w / 2 + Math.cos(ar) * r, h / 2 + Math.sin(ar) * r); g.lineTo(w / 2 + Math.cos(ar) * (r - l), h / 2 + Math.sin(ar) * (r - l)); g.stroke(); }
-      g.fillStyle = '#222'; g.font = 'bold 18px serif'; g.textAlign = 'center'; g.fillText('N', w / 2, 34); g.fillText('S', w / 2, h - 22); g.fillText('L', w - 30, h / 2 + 6); g.fillText('O', 30, h / 2 + 6);
-      g.fillStyle = '#a02020'; g.beginPath(); g.arc(w * 0.62, h * 0.3, 5, 0, 7); g.fill(); g.font = '12px serif'; g.fillText('X 03/09', w * 0.62, h * 0.3 - 10);
+
+    // ---------- localizador de incendios no centro: pedestal de madeira, mesa redonda de metal, mapa, anel de graus e miras ----------
+    const lf = grupo(0, Y2, -0.3);
+    P.caixa(lf, 0.15, 0.9, 0.15, M.madeiraEsc, 0, 0.47, 0);
+    caixasJuntas(lf, [[0.66, 0.07, 0.11, 0, 0.035, 0], [0.11, 0.07, 0.66, 0, 0.035, 0], [0.56, 0.05, 0.56, 0, 0.93, 0]], M.madeiraEsc, true);
+    [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2, br = P.caixa(lf, 0.04, 0.32, 0.04, M.madeiraEsc, Math.cos(a) * 0.16, 0.2, Math.sin(a) * 0.16); br.rotation.set(Math.sin(a) * 0.62, 0, -Math.cos(a) * 0.62); });
+    P.cil(lf, 0.475, 0.475, 0.035, mc('aluFundido', () => P.mat(0x4a4c4a, { roughness: 0.45, metalness: 0.7 })), 0, 0.975, 0, 48);
+    const mapaLoc = P.placaTexto(0.8, 0.8, 1024, (g, w, h) => {
+      const R = Math.random, cx = w / 2, cy = h / 2;
+      g.fillStyle = '#d8cfae'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 46; i++) { const x = R() * w, y = R() * h, r = 40 + R() * 120, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(110,146,84,.5)'); gr.addColorStop(1, 'rgba(110,146,84,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+      g.fillStyle = 'rgba(70,120,170,.55)'; g.beginPath(); g.ellipse(w * 0.27, h * 0.66, 70, 38, 0.5, 0, 7); g.fill();
+      [[0.32, 0.3, 11], [0.7, 0.36, 9], [0.62, 0.72, 12], [0.2, 0.45, 7], [0.5, 0.5, 6], [0.82, 0.6, 8]].forEach(([px, py, n]) => { for (let k = 1; k <= n; k++) { g.strokeStyle = k % 5 ? 'rgba(130,78,34,.62)' : 'rgba(100,56,20,.95)'; g.lineWidth = k % 5 ? 1.2 : 2.2; g.beginPath(); for (let a = 0; a <= 6.35; a += 0.12) { const rr = k * 13 * (1 + 0.22 * Math.sin(a * 3 + k * 0.7 + px * 9) + 0.1 * Math.sin(a * 7 + py * 5)); const x = w * px + Math.cos(a) * rr * 1.25, y = h * py + Math.sin(a) * rr; a ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); g.stroke(); } });
+      g.strokeStyle = '#3a72a8'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, h * 0.82); g.bezierCurveTo(w * 0.2, h * 0.7, w * 0.3, h * 0.72, w * 0.27, h * 0.66); g.moveTo(w * 0.27, h * 0.66); g.bezierCurveTo(w * 0.45, h * 0.55, w * 0.6, h * 0.95, w, h * 0.88); g.stroke();
+      g.strokeStyle = 'rgba(40,30,20,.35)'; g.lineWidth = 1; for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(i * w / 8, 0); g.lineTo(i * w / 8, h); g.moveTo(0, i * h / 8); g.lineTo(w, i * h / 8); g.stroke(); }
+      g.fillStyle = 'rgba(40,30,20,.55)'; g.font = '15px serif'; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) g.fillText(String(i + j * 8 + 1), i * w / 8 + 6, j * h / 8 + 18);
+      g.strokeStyle = '#7a2a1a'; g.lineWidth = 3; g.setLineDash([12, 7]); g.beginPath(); g.moveTo(cx, cy); g.bezierCurveTo(w * 0.58, h * 0.68, w * 0.66, h * 0.82, w * 0.74, h); g.stroke(); g.setLineDash([]);
+      g.fillStyle = '#1a1a1a'; g.beginPath(); g.moveTo(cx, cy - 12); g.lineTo(cx - 10, cy + 8); g.lineTo(cx + 10, cy + 8); g.closePath(); g.fill();
+      g.strokeStyle = '#b01818'; g.lineWidth = 4; g.beginPath(); g.moveTo(w * 0.62 - 10, h * 0.3 - 10); g.lineTo(w * 0.62 + 10, h * 0.3 + 10); g.moveTo(w * 0.62 + 10, h * 0.3 - 10); g.lineTo(w * 0.62 - 10, h * 0.3 + 10); g.stroke();
+      g.fillStyle = '#b01818'; g.font = 'bold 22px serif'; g.textAlign = 'center'; g.fillText('03/09', w * 0.62, h * 0.3 - 18);
+      for (let a = 0; a < 360; a += 10) { const ar = (a - 90) * Math.PI / 180; g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(ar) * w, cy + Math.sin(ar) * w); g.stroke(); }
       P.grao(g, w, h, 12);
-    });
-    mapaLoc.rotation.x = -Math.PI / 2; mapaLoc.position.y = 1.02; lf.add(mapaLoc);
-    P.cil(lf, 0.47, 0.47, 0.03, M.latao, 0, 1.0, 0, 32);
-    const anel = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.015, 6, 40), M.latao); anel.rotation.x = Math.PI / 2; anel.position.y = 1.05; lf.add(anel);
-    const mira = grupo(0, 1.05, 0, 0.7, lf); P.caixa(mira, 0.02, 0.16, 0.02, M.latao, 0.44, 0.08, 0); P.caixa(mira, 0.02, 0.16, 0.02, M.latao, -0.44, 0.08, 0); P.cil(mira, 0.003, 0.003, 0.88, M.latao, 0, 0.13, 0, 4, 0, Math.PI / 2);
-    col(-0.65, Y2, -0.95, 0.35, Y2 + 1.1, 0.05);
+      g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.arc(cx, cy, w / 2 - 2, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over';
+    }, { alphaTest: 0.5, roughness: 0.55 });
+    mapaLoc.rotation.x = -Math.PI / 2; mapaLoc.position.y = 0.9935; lf.add(mapaLoc);
+    const escala = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.472, 96, 1), new THREE.MeshStandardMaterial({ map: P.tex('anelGraus', 1024, 1024, (g, w, h) => {
+      const cx = w / 2, R0 = w / 2 * 0.4 / 0.472; g.fillStyle = '#8e7340'; g.beginPath(); g.arc(cx, cx, w / 2, 0, 7); g.fill();
+      g.strokeStyle = '#151515'; g.fillStyle = '#151515';
+      for (let a = 0; a < 360; a++) { const ar = (a - 90) * Math.PI / 180, l = a % 10 ? (a % 5 ? 10 : 18) : 28; g.lineWidth = a % 10 ? 1.4 : 2.4; g.beginPath(); g.moveTo(cx + Math.cos(ar) * (w / 2 - 2), cx + Math.sin(ar) * (w / 2 - 2)); g.lineTo(cx + Math.cos(ar) * (w / 2 - 2 - l), cx + Math.sin(ar) * (w / 2 - 2 - l)); g.stroke(); }
+      g.font = 'bold 20px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (let a = 0; a < 360; a += 10) { const ar = (a - 90) * Math.PI / 180, rr = (w / 2 + R0) / 2 - 8; g.save(); g.translate(cx + Math.cos(ar) * rr, cx + Math.sin(ar) * rr); g.rotate(ar + Math.PI / 2); g.fillText(String(a), 0, 0); g.restore(); }
+      P.grao(g, w, h, 10);
+    }, null), roughness: 0.45, metalness: 0.3 }));
+    escala.rotation.x = -Math.PI / 2; escala.position.y = 0.995; escala.rotation.z = Math.PI / 2; lf.add(escala);
+    const anel = new THREE.Mesh(new THREE.TorusGeometry(0.474, 0.012, 8, 64), mc('aluClaro', () => P.mat(0xb8b6ae, { roughness: 0.3, metalness: 0.85 }))); anel.rotation.x = Math.PI / 2; anel.position.y = 0.998; lf.add(anel);
+    const mira = grupo(0, 0.998, 0, 0.7, lf);
+    P.caixa(mira, 0.07, 0.012, 0.05, M.inox, 0.45, 0.004, 0); P.caixa(mira, 0.07, 0.012, 0.05, M.inox, -0.45, 0.004, 0);
+    P.caixa(mira, 0.008, 0.17, 0.008, M.inox, 0.45, 0.09, 0.022); P.caixa(mira, 0.008, 0.17, 0.008, M.inox, 0.45, 0.09, -0.022); P.caixa(mira, 0.008, 0.008, 0.052, M.inox, 0.45, 0.175, 0);
+    P.cil(mira, 0.0012, 0.0012, 0.16, M.preto, 0.45, 0.09, 0, 4);
+    P.caixa(mira, 0.006, 0.12, 0.045, M.inox, -0.45, 0.066, 0); P.caixa(mira, 0.007, 0.03, 0.006, M.preto, -0.448, 0.1, 0);
+    P.cil(mira, 0.0012, 0.0012, 0.9, M.preto, 0, 0.012, 0, 4, 0, Math.PI / 2);
+    [0.25, -0.25].forEach(z => P.cil(lf, 0.014, 0.014, 0.03, M.preto, 0, 0.97, z * 1.93, 10, Math.PI / 2));
+    col(-0.5, Y2, -0.8, 0.5, Y2 + 1.1, 0.2);
+    P.fundirGrupo(lf);
     P.mundo.reg('localizador', lf, () => 'Localizador de incêndios', () => P.ui.pensar('Um X marcado a lápis vermelho no mapa: 03/09. Não tem nenhum incêndio registrado nessa data.'));
-    // ---------- cadeira de escritorio giratoria ----------
-    const cad = grupo(0.45, Y2, 1.6, Math.PI);
-    P.cil(cad, 0.03, 0.03, 0.4, M.metal, 0, 0.25, 0, 8);
-    for (let i = 0; i < 5; i++) { const p = P.caixa(cad, 0.04, 0.03, 0.3, M.preto, Math.sin(i * 1.256) * 0.13, 0.05, Math.cos(i * 1.256) * 0.13); p.rotation.y = i * 1.256; }
-    P.caixa(cad, 0.46, 0.08, 0.44, P.mat(0x2a3040, { roughness: 0.9 }), 0, 0.48, 0); P.caixa(cad, 0.42, 0.5, 0.06, P.mat(0x2a3040, { roughness: 0.9 }), 0, 0.8, -0.22);
-    Mv.cadeiraPC = cad; cad.userData.dinamico = true;
-    // ---------- arquivo de aco e armario baixo (com a caixa escondida) ----------
+    // ---------- tapete oval trancado embaixo do localizador ----------
+    const tap = new THREE.Mesh(new THREE.CircleGeometry(1, 64), P.matTex(P.tex('tapeteTrancado', 512, 512, (g, w, h) => {
+      const cores = ['#5e3026', '#4a5440', '#8a7450', '#3a4048', '#6a4a30', '#552822', '#7a6a4c', '#3c3a32'], R = Math.random;
+      for (let r = w / 2; r > 0; r -= 9) { g.fillStyle = cores[Math.floor(R() * cores.length)]; g.beginPath(); g.arc(w / 2, h / 2, r, 0, 7); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.5; g.stroke();
+        g.strokeStyle = 'rgba(255,240,210,.12)'; g.lineWidth = 2; for (let a = 0; a < 6.28; a += 0.05) { g.beginPath(); g.arc(w / 2, h / 2, r - 4, a, a + 0.025); g.stroke(); } }
+      P.grao(g, w, h, 18);
+    }, null), 0xffffff, { roughness: 1 }));
+    tap.rotation.x = -Math.PI / 2; tap.scale.set(1.25, 0.95, 1); tap.position.set(0.05, Y2 + 0.014, -0.25); tap.receiveShadow = true; raiz.add(tap);
+    // ---------- banquinho de raio (pes de vidro) ----------
+    const banq = grupo(0.95, Y2, -1.05, 0.3);
+    const vidroIso = mc('isolador', () => new THREE.MeshStandardMaterial({ color: 0x4f9a78, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.82 }));
+    P.caixa(banq, 0.38, 0.035, 0.38, M.madeira, 0, 0.6, 0);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const p = P.caixa(banq, 0.04, 0.55, 0.04, M.madeira, a * 0.15, 0.36, b * 0.15); p.rotation.set(b * 0.08, 0, -a * 0.08); const iso = P.cil(banq, 0.035, 0.045, 0.075, vidroIso, a * 0.17, 0.0375, b * 0.17, 14); iso.userData.fundirVidro = true; P.esfera(banq, 0.033, vidroIso, a * 0.17, 0.078, b * 0.17, 1, 0.5, 1).userData.fundirVidro = true; });
+    caixasJuntas(banq, [[0.32, 0.03, 0.03, 0, 0.25, 0.165], [0.32, 0.03, 0.03, 0, 0.25, -0.165], [0.03, 0.03, 0.32, 0.165, 0.25, 0], [0.03, 0.03, 0.32, -0.165, 0.25, 0]], M.madeira);
+    col(0.72, Y2, -1.28, 1.18, Y2 + 0.62, -0.82);
+    P.fundirGrupo(banq);
+    P.mundo.reg('banquinho', banq, () => 'Banquinho', () => P.ui.pensar('Um banquinho de madeira com pés de vidro. É para subir nele quando cai raio perto da torre.'));
+    // ---------- cadeira giratoria de madeira (encosto de ripas) ----------
+    const cad = grupo(0.45, Y2, 1.72, 0);
+    for (let i = 0; i < 5; i++) { const a = i * 1.2566, p = P.caixa(cad, 0.035, 0.03, 0.3, ferro, Math.sin(a) * 0.14, 0.05, Math.cos(a) * 0.14); p.rotation.y = a; P.esfera(cad, 0.022, M.preto, Math.sin(a) * 0.28, 0.022, Math.cos(a) * 0.28); }
+    P.cil(cad, 0.025, 0.03, 0.38, ferro, 0, 0.25, 0, 10); P.cil(cad, 0.09, 0.09, 0.03, ferro, 0, 0.44, 0, 14);
+    const assento = P.caixa(cad, 0.46, 0.05, 0.43, M.madeira, 0, 0.48, 0.02); assento.scale.set(1, 1, 1);
+    const encG = new THREE.CylinderGeometry(0.3, 0.3, 0.09, 20, 1, true, Math.PI - 1.0, 2.0);
+    const enc = new THREE.Mesh(encG, P.mat(0x8a5e38, { roughness: 0.5, side: THREE.DoubleSide, map: M.madeira.map })); enc.position.set(0, 0.86, 0.12); cad.add(enc);
+    [-0.6, -0.3, 0, 0.3, 0.6].forEach(a => P.cil(cad, 0.009, 0.009, 0.34, M.madeira, Math.sin(a) * 0.28, 0.66, 0.12 - Math.cos(a) * 0.28, 6));
+    [-1, 1].forEach(s => { P.caixa(cad, 0.05, 0.03, 0.32, M.madeira, s * 0.25, 0.7, -0.01); P.cil(cad, 0.01, 0.01, 0.2, M.madeira, s * 0.25, 0.6, 0.1, 6); });
+    P.fundirGrupo(cad); Mv.cadeiraPC = cad; cad.userData.dinamico = true;
+
+    // ---------- arquivo de aco (verde-oliva, gavetas com puxador e etiqueta) e lampiao em cima ----------
     const arq = grupo(2.62, Y2, -2.62, -Math.PI / 2);
-    P.caixa(arq, 0.5, 0.95, 0.55, P.mat(0x7a8070, { roughness: 0.4, metalness: 0.6 }), 0, 0.475, 0);
-    for (let i = 0; i < 3; i++) { P.caixa(arq, 0.46, 0.27, 0.02, P.mat(0x868c7c, { roughness: 0.4, metalness: 0.6 }), 0, 0.17 + i * 0.3, 0.28); P.caixa(arq, 0.12, 0.02, 0.03, M.inox, 0, 0.26 + i * 0.3, 0.3); P.caixa(arq, 0.08, 0.035, 0.005, M.papel, 0, 0.21 + i * 0.3, 0.293); }
-    col(2.3, Y2, -2.93, 2.93, Y2 + 0.95, -2.3);
+    const aco = mc('acoArq', () => P.matTex(P.texMetalPintado('#5f6a58', 'arquivo'), 0xffffff, { roughness: 0.42, metalness: 0.55 }));
+    P.caixa(arq, 0.5, 0.88, 0.55, aco, 0, 0.44, 0);
+    for (let i = 0; i < 3; i++) { const y = 0.16 + i * 0.28; P.caixa(arq, 0.46, 0.25, 0.018, aco, 0, y, 0.282); P.caixa(arq, 0.14, 0.022, 0.03, M.inox, 0, y + 0.05, 0.3); P.caixa(arq, 0.09, 0.045, 0.006, M.inox, 0, y - 0.04, 0.293); P.caixa(arq, 0.075, 0.032, 0.003, M.papel, 0, y - 0.04, 0.297); }
+    col(2.3, Y2, -2.93, 2.93, Y2 + 0.9, -2.3);
+    P.fundirGrupo(arq);
     P.mundo.reg('arquivo', arq, () => 'Arquivo de aço', () => { P.audio.tocar('gaveta', { pos: P.V3(2.6, Y2 + 0.6, -2.6), vol: 0.8 }); if (P.historia && P.historia.aoArquivo) P.historia.aoArquivo(); else P.ui.documento('pasta_arquivo'); });
+    const lamp = grupo(2.6, Y2 + 0.88, -2.66, 0.4);
+    P.cil(lamp, 0.07, 0.075, 0.07, mc('lampiao', () => P.mat(0x7a1a14, { roughness: 0.4, metalness: 0.5 })), 0, 0.035, 0, 16);
+    P.cil(lamp, 0.045, 0.045, 0.13, mc('vidroLamp', () => new THREE.MeshStandardMaterial({ color: 0xe8e4d4, roughness: 0.1, transparent: true, opacity: 0.45 })), 0, 0.135, 0, 16).userData.fundirVidro = true;
+    [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2; P.cil(lamp, 0.004, 0.004, 0.15, M.inox, Math.cos(a) * 0.05, 0.135, Math.sin(a) * 0.05, 4); });
+    P.cil(lamp, 0.05, 0.065, 0.04, mc('lampiao', () => null), 0, 0.22, 0, 16); P.cil(lamp, 0.003, 0.003, 0.08, M.inox, 0, 0.27, 0, 4);
+    const alcaL = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.003, 4, 16, Math.PI), M.inox); alcaL.position.y = 0.25; lamp.add(alcaL);
+    // ---------- armario baixo branco (com a caixa escondida) e mantimentos em cima ----------
     const arm = grupo(-1.0, Y2, -2.66);
-    P.caixa(arm, 1.2, 0.88, 0.5, M.madeira, 0, 0.44, 0); P.caixa(arm, 1.14, 0.82, 0.44, P.mat(0x2a1e14, { side: THREE.BackSide }), 0, 0.44, 0.02);
+    P.caixa(arm, 1.2, 0.84, 0.5, M.brancoPint, 0, 0.44, 0); P.caixa(arm, 1.14, 0.8, 0.44, P.mat(0x2a1e14, { side: THREE.BackSide }), 0, 0.44, 0.02);
+    P.caixa(arm, 1.26, 0.035, 0.54, tampo, 0, 0.8775, 0.01); P.caixa(arm, 1.2, 0.06, 0.48, M.madeiraEsc, 0, 0.03, 0.02);
     P.caixa(arm, 1.1, 0.02, 0.44, M.madeiraEsc, 0, 0.44, 0.02);
     const pastas = []; for (let i = 0; i < 6; i++) pastas.push(P.caixa(arm, 0.06, 0.3, 0.3, P.mat([0x2a4a6a, 0x6a2a2a, 0x3a5a3a][i % 3], { roughness: 0.7 }), -0.4 + i * 0.08, 0.62, 0.02));
-    const caixaFitas = grupo(0.25, 0.04, 0.02, 0.1, arm);
+    const caixaFitas = grupo(0.25, 0.06, 0.02, 0.1, arm);
     P.caixa(caixaFitas, 0.38, 0.2, 0.28, P.mat(0x8a6a44, { roughness: 0.95 }), 0, 0.1, 0);
     P.caixa(caixaFitas, 0.39, 0.03, 0.29, P.mat(0x7a5a36), 0, 0.215, 0);
     const etq = P.placaTexto(0.14, 0.05, 128, (g, w, h) => { g.fillStyle = '#f0e8c8'; g.fillRect(0, 0, w, h); g.fillStyle = '#222'; g.font = 'bold 20px monospace'; g.fillText('M.T.', 34, 31); });
     etq.position.set(0, 0.12, 0.142); caixaFitas.add(etq);
     caixaFitas.visible = false; Mv.caixaFitas = caixaFitas;
-    // fundo falso: uma tabua solta no piso do armario
-    const tabSolta = P.caixa(arm, 1.1, 0.02, 0.44, M.madeiraEsc, 0, 0.03, 0.02); Mv.tabuaSolta = tabSolta;
-    const armPortas = [-1, 1].map(s => { const piv = grupo(s * 0.6, 0, 0.25, 0, arm); piv.userData.dinamico = true; P.caixa(piv, 0.59, 0.84, 0.03, M.madeiraEsc, -s * 0.295, 0.44, 0.015); P.caixa(piv, 0.02, 0.1, 0.03, M.metal, -s * 0.54, 0.6, 0.04); return piv; });
+    const tabSolta = P.caixa(arm, 1.1, 0.02, 0.44, M.madeiraEsc, 0, 0.07, 0.02); Mv.tabuaSolta = tabSolta;
+    const armPortas = [-1, 1].map(s => { const piv = grupo(s * 0.6, 0, 0.25, 0, arm); piv.userData.dinamico = true;
+      P.caixa(piv, 0.59, 0.76, 0.028, M.brancoPint, -s * 0.295, 0.44, 0.014);
+      caixasJuntas(piv, [[0.59, 0.06, 0.012, -s * 0.295, 0.79, 0.032], [0.59, 0.06, 0.012, -s * 0.295, 0.09, 0.032], [0.06, 0.64, 0.012, -s * 0.03, 0.44, 0.032], [0.06, 0.64, 0.012, -s * 0.56, 0.44, 0.032]], M.brancoPint);
+      P.esfera(piv, 0.016, latao, -s * 0.53, 0.56, 0.05); return piv; });
     let armAberto = false;
     Mv.armario = { get aberto() { return armAberto; }, abrir(v) { armAberto = v; } };
     col(-1.6, Y2, -2.93, -0.4, Y2 + 0.9, -2.38);
+    P.fundirGrupo(arm, [tabSolta, caixaFitas]);
     P.mundo.reg('armario', arm, () => armAberto ? (P.historia && P.historia.dicaArmario ? P.historia.dicaArmario() : 'Fechar o armário') : 'Abrir o armário', () => {
       if (armAberto && P.historia && P.historia.aoArmarioAberto && P.historia.aoArmarioAberto()) return;
       armAberto = !armAberto; P.audio.tocar(armAberto ? 'armario_abre' : 'armario_fecha', { pos: P.V3(-1, Y2 + 0.5, -2.5), vol: 0.7 }) || P.audio.tocar('gaveta', { pos: P.V3(-1, Y2 + 0.5, -2.5), vol: 0.6 });
@@ -428,14 +562,42 @@
     });
     Mv.animArmario = dt => armPortas.forEach((p, i) => { const alvo = armAberto ? (i ? -1.8 : 1.8) : 0; p.rotation.y += (alvo - p.rotation.y) * Math.min(1, dt * 6); });
     P.mundo.reg('caixa_fitas', caixaFitas, () => caixaFitas.visible ? 'Pegar a caixa' : null, () => { if (P.historia && P.historia.aoCaixaFitas) P.historia.aoCaixaFitas(); });
-    // ---------- estante baixa com fichários ----------
+    // latas e potes em cima do armario
+    const latas = [['feijao', '#7a2a20', '#d8b048', 'FEIJÃO', 'cozido'], ['pessego', '#d88a2a', '#5a2a18', 'PÊSSEGO', 'em calda'], ['sopa', '#e8e2d0', '#a02020', 'SOPA', 'de legumes'], ['cafe', '#2a3a5a', '#c8a050', 'CAFÉ', 'torrado e moído']];
+    [[-1.5, -2.74, 0.05, 0.12, 0], [-1.41, -2.76, 0.05, 0.12, 0], [-1.45, -2.66, 0.05, 0.12, 2], [-1.32, -2.7, 0.05, 0.12, 1], [-1.2, -2.74, 0.065, 0.16, 3], [-0.62, -2.72, 0.05, 0.12, 2]].forEach(([x, z, r, h, k]) => { const L = latas[k], m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 18, 1, true), rotulo(L[0], L[1], L[2], L[3], L[4])); m.position.set(x, Y2 + 0.895 + h / 2, z); m.rotation.y = Math.random() * 6; m.castShadow = true; raiz.add(m); P.cil(raiz, r, r, 0.004, M.inox, x, Y2 + 0.895 + h, z, 18); });
+    const pote = P.cil(raiz, 0.055, 0.055, 0.15, mc('pote', () => new THREE.MeshStandardMaterial({ color: 0xd8c8a0, roughness: 0.1, transparent: true, opacity: 0.55 })), -0.85, Y2 + 0.97, -2.72, 16); pote.userData.fundirVidro = true;
+    P.cil(raiz, 0.058, 0.058, 0.03, latao, -0.85, Y2 + 1.06, -2.72, 16);
+    // ---------- estante baixa com ficharios, caixa de primeiros socorros e livros ----------
     const es = grupo(-2.75, Y2, 1.0, Math.PI / 2);
-    P.caixa(es, 2.0, 0.88, 0.32, M.madeira, 0, 0.44, 0);
-    for (let i = 0; i < 16; i++) { const f = P.caixa(es, 0.07, 0.3, 0.26, P.mat([0x2a3a6a, 0x1a1a1a, 0x6a6a2a, 0x7a2a2a][i % 4], { roughness: 0.6 }), -0.9 + i * 0.075 + (i > 7 ? 0.2 : 0), 0.62, 0.02); f.castShadow = false; }
-    P.caixa(es, 0.25, 0.25, 0.25, P.mat(0xe8e0c8), 0.8, 0.22, 0);
+    P.caixa(es, 2.0, 0.025, 0.32, tampo, 0, 0.87, 0); P.caixa(es, 2.0, 0.025, 0.3, M.madeira, 0, 0.45, 0); P.caixa(es, 2.0, 0.05, 0.3, M.madeiraEsc, 0, 0.025, 0);
+    [-0.99, 0, 0.99].forEach(x => P.caixa(es, 0.025, 0.86, 0.32, M.madeira, x, 0.43, 0)); P.caixa(es, 2.0, 0.86, 0.012, M.madeira, 0, 0.43, -0.155);
+    const fich = []; for (let i = 0; i < 18; i++) fich.push([0.065, 0.3, 0.26, -0.92 + i * 0.07 + (i > 8 ? 0.12 : 0), 0.62, 0.01]);
+    caixasJuntas(es, fich.filter((_, i) => i % 3 === 0), P.mat(0x2a3a6a, { roughness: 0.6 })); caixasJuntas(es, fich.filter((_, i) => i % 3 === 1), P.mat(0x1a1a1a, { roughness: 0.6 })); caixasJuntas(es, fich.filter((_, i) => i % 3 === 2), P.mat(0x7a2a2a, { roughness: 0.6 }));
+    const livros = []; for (let i = 0; i < 14; i++) { const hh = 0.2 + Math.random() * 0.1; livros.push([0.04 + Math.random() * 0.02, hh, 0.2, -0.9 + i * 0.065, 0.05 + hh / 2, 0.02]); }
+    caixasJuntas(es, livros.filter((_, i) => i % 2), P.mat(0x5a4a2a, { roughness: 0.7 })); caixasJuntas(es, livros.filter((_, i) => !(i % 2)), P.mat(0x3a4a3a, { roughness: 0.7 }));
+    P.caixa(es, 0.3, 0.3, 0.26, P.mat(0xe8e0c8), 0.6, 0.18, 0);
+    const ps = grupo(-0.55, 0.885, 0, 0.1, es); P.caixa(ps, 0.3, 0.16, 0.12, P.mat(0xe8e4dc, { roughness: 0.4 }), 0, 0.08, 0); P.caixa(ps, 0.03, 0.09, 0.005, P.mat(0xc01818), 0, 0.08, 0.062); P.caixa(ps, 0.09, 0.03, 0.005, P.mat(0xc01818), 0, 0.08, 0.062);
+    caixasJuntas(es, [[0.24, 0.035, 0.17, 0.3, 0.9, 0], [0.22, 0.03, 0.16, 0.31, 0.93, 0, 0.2], [0.2, 0.04, 0.15, 0.29, 0.965, 0, -0.1]], P.mat(0x6a3a2a, { roughness: 0.7 }));
     col(-2.93, Y2, 0.0, -2.57, Y2 + 0.9, 2.0);
+    P.fundirGrupo(es);
     P.mundo.reg('fichario', es, () => 'Fichários', () => P.ui.documento('fichario'));
-    // ---------- calendario, mapa na parede, relogio ----------
+    // ---------- fogao a lenha de ferro no canto sudoeste, com chamine atravessando o telhado ----------
+    const fg = grupo(-2.2, Y2, 2.42, Math.PI);
+    P.bloco(raiz, -2.62, Y2 + 0.01, 1.98, -1.75, Y2 + 0.022, 2.9, mc('chapaChao', () => P.mat(0x8a8a84, { roughness: 0.4, metalness: 0.75 })), 1);
+    P.caixa(fg, 0.44, 0.36, 0.5, ferro, 0, 0.34, 0); P.caixa(fg, 0.48, 0.03, 0.54, ferro, 0, 0.535, 0);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => P.caixa(fg, 0.04, 0.16, 0.04, ferro, a * 0.19, 0.08, b * 0.22));
+    P.caixa(fg, 0.26, 0.2, 0.02, ferro, -0.02, 0.34, 0.255); P.caixa(fg, 0.12, 0.07, 0.006, mc('vidroFogao', () => P.mat(0x1a0d06, { roughness: 0.1, emissive: new THREE.Color(0x3a1206), emissiveIntensity: 0.4 })), -0.02, 0.36, 0.266);
+    P.caixa(fg, 0.07, 0.018, 0.03, M.inox, 0.13, 0.36, 0.275); P.cil(fg, 0.03, 0.03, 0.02, ferro, 0.0, 0.21, 0.26, 12, Math.PI / 2);
+    const chal = grupo(0.1, 0.55, 0.1, 0.6, fg); P.cil(chal, 0.09, 0.1, 0.12, mc('chaleira', () => P.mat(0x24452f, { roughness: 0.25, metalness: 0.15 })), 0, 0.06, 0, 18); P.esfera(chal, 0.09, mc('chaleira', () => null), 0, 0.12, 0, 1, 0.5, 1); const bico = P.cil(chal, 0.012, 0.02, 0.1, mc('chaleira', () => null), 0.1, 0.1, 0, 8, 0, -0.9); bico.castShadow = false;
+    const xc = -2.2, zc = 2.6, topoCh = TETO + 1.15;
+    P.cil(raiz, 0.065, 0.065, topoCh - (Y2 + 0.55), ferro, xc, (Y2 + 0.55 + topoCh) / 2, zc, 14);
+    P.cil(raiz, 0.075, 0.075, 0.05, ferro, xc, Y2 + 0.75, zc, 14); P.cil(raiz, 0.12, 0.12, 0.012, ferro, xc, TETO + 0.1, zc, 16);
+    const chapeu = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.1, 14), ferro); chapeu.position.set(xc, topoCh + 0.12, zc); chapeu.castShadow = true; raiz.add(chapeu);
+    [0, 1, 2].forEach(i => { const a = i * 2.09; P.cil(raiz, 0.005, 0.005, 0.1, ferro, xc + Math.cos(a) * 0.07, topoCh + 0.04, zc + Math.sin(a) * 0.07, 4); });
+    col(-2.48, Y2, 2.13, -1.92, Y2 + 0.62, 2.93);
+    P.fundirGrupo(fg);
+    P.mundo.reg('fogao_lenha', fg, () => 'Fogão a lenha', () => P.ui.pensar('Um fogãozinho a lenha. Está frio há dias. A lenha fica lá embaixo, no galpão.'));
+    // ---------- calendario, mapa do setor, relogio (em cima da porta), quadros e escala de risco de incendio ----------
     const cal = P.placaTexto(0.34, 0.48, 256, (g, w, h) => {
       g.fillStyle = '#f4efe0'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a4a2a'; g.fillRect(0, 0, w, 150);
       g.fillStyle = '#e8e0c0'; g.font = 'bold 22px Georgia'; g.textAlign = 'center'; g.fillText('Companhia Florestal Norwood', w / 2, 34);
@@ -445,7 +607,7 @@
       for (let d = 1; d <= 31; d++) { const c = (d + 3) % 7, r = Math.floor((d + 3) / 7); g.fillStyle = '#333'; g.fillText(String(d).padStart(2, ' '), 14 + c * 33, 212 + r * 28); if (d >= 12 && d <= 16) { g.strokeStyle = '#b02020'; g.lineWidth = 2; g.beginPath(); g.moveTo(10 + c * 33, 200 + r * 28); g.lineTo(38 + c * 33, 216 + r * 28); g.stroke(); } }
       P.grao(g, w, h, 10);
     });
-    cal.position.set(2.915, Y2 + 0.5, -1.65); cal.rotation.y = -Math.PI / 2; raiz.add(cal);
+    cal.position.set(2.912, Y2 + 0.5, -1.65); cal.rotation.y = -Math.PI / 2; raiz.add(cal);
     P.mundo.reg('calendario', cal, () => 'Calendário', () => P.ui.pensar('Outubro de 2009. Alguém riscou os dias até o dia 16 de setembro na folha de trás... e parou.'));
     const mapa = P.placaTexto(0.9, 0.62, 512, (g, w, h) => {
       g.fillStyle = '#d8d0b0'; g.fillRect(0, 0, w, h);
@@ -457,19 +619,36 @@
       g.fillStyle = '#d04040'; [[0.3, 0.3], [0.72, 0.55], [0.44, 0.75]].forEach(([x, y]) => { g.beginPath(); g.arc(w * x, h * y, 4, 0, 7); g.fill(); });
       P.grao(g, w, h, 12);
     });
-    mapa.position.set(-2.915, Y2 + 0.48, -0.8); mapa.rotation.y = Math.PI / 2; raiz.add(mapa);
+    mapa.position.set(-2.912, Y2 + 0.48, -0.8); mapa.rotation.y = Math.PI / 2; raiz.add(mapa);
     P.mundo.reg('mapa', mapa, () => 'Mapa do setor', () => P.ui.pensar('Três alfinetes vermelhos no mapa, longe de qualquer trilha. Não têm legenda.'));
-    const rel = grupo(0.45, Y2 + 2.52, 2.915, Math.PI); rel.userData.dinamico = true;
-    const face = P.placaTexto(0.26, 0.26, 256, (g, w, h) => { g.fillStyle = '#f4f0e4'; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 2, 0, 7); g.fill(); g.fillStyle = '#222'; g.textAlign = 'center'; g.font = 'bold 24px Georgia'; for (let i = 1; i <= 12; i++) { const a = i / 12 * Math.PI * 2 - Math.PI / 2; g.fillText(i, w / 2 + Math.cos(a) * 96, h / 2 + Math.sin(a) * 96 + 8); } }, { transparent: true });
-    rel.add(face); face.position.z = 0.012;
-    const aro = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.012, 6, 30), P.mat(0x222222)); rel.add(aro); aro.position.z = 0.01;
+    const rel = grupo(-2.89, Y2 + 2.24, -2.0, Math.PI / 2); rel.userData.dinamico = true;
+    const face = P.placaTexto(0.2, 0.2, 256, (g, w, h) => { g.fillStyle = '#f4f0e4'; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 2, 0, 7); g.fill(); g.fillStyle = '#222'; g.textAlign = 'center'; g.font = 'bold 26px Georgia'; for (let i = 1; i <= 12; i++) { const a = i / 12 * Math.PI * 2 - Math.PI / 2; g.fillText(i, w / 2 + Math.cos(a) * 94, h / 2 + Math.sin(a) * 94 + 9); } g.lineWidth = 2; for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, l = i % 5 ? 6 : 12; g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * 124, h / 2 + Math.sin(a) * 124); g.lineTo(w / 2 + Math.cos(a) * (124 - l), h / 2 + Math.sin(a) * (124 - l)); g.stroke(); } }, { transparent: true });
+    rel.add(face); face.position.z = 0.014;
+    const aro = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.014, 8, 32), M.madeiraEsc); rel.add(aro); aro.position.z = 0.012;
+    P.cil(rel, 0.104, 0.104, 0.012, M.madeira, 0, 0, 0.006, 28, Math.PI / 2);
     const ph = new THREE.Group(), pm = new THREE.Group(); ph.position.z = pm.position.z = 0.02; rel.add(ph, pm);
-    P.caixa(ph, 0.012, 0.07, 0.004, M.preto, 0, 0.03, 0); P.caixa(pm, 0.008, 0.1, 0.004, M.preto, 0, 0.045, 0);
+    P.caixa(ph, 0.01, 0.055, 0.003, M.preto, 0, 0.024, 0); P.caixa(pm, 0.007, 0.08, 0.003, M.preto, 0, 0.036, 0);
     Mv.relogio = { ph, pm };
-    // extintor e caixa de primeiros socorros perto da porta
-    const ex = grupo(-2.75, Y2, -2.75); P.cil(ex, 0.07, 0.07, 0.45, P.mat(0xb01818, { roughness: 0.3 }), 0, 0.25, 0, 14);
-    // papeis e mapa enrolado na mesa
-    for (let i = 0; i < 4; i++) { const f = P.caixa(raiz, 0.21, 0.002, 0.29, M.papel, 1.25 + i * 0.03, Y2 + 0.762 + i * 0.002, 2.45 + i * 0.02); f.rotation.y = 0.2 * i - 0.2; f.castShadow = false; }
+    const quadro = (x, z, ry, w, h, desenhar) => { const q = grupo(x, Y2 + 0.52, z, ry); P.caixa(q, w + 0.05, h + 0.05, 0.02, M.madeiraEsc, 0, 0, 0); const p = P.placaTexto(w, h, 384, desenhar); p.position.z = 0.0105; q.add(p); return q; };
+    quadro(0.35, -2.908, 0, 0.3, 0.22, (g, w, h) => {
+      g.fillStyle = '#f2ead2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#6a5a2a'; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20); g.lineWidth = 1.5; g.strokeRect(18, 18, w - 36, h - 36);
+      g.fillStyle = '#2a2a1a'; g.textAlign = 'center'; g.font = 'bold 26px Georgia'; g.fillText('CERTIFICADO', w / 2, 62); g.font = 'italic 15px Georgia'; g.fillText('Curso de Observação e Detecção de Incêndios', w / 2, 98);
+      g.font = '14px Georgia'; g.fillText('Companhia Florestal Norwood · 2006', w / 2, 128); g.strokeStyle = '#333'; g.beginPath(); g.moveTo(w * 0.6, 220); g.lineTo(w * 0.88, 220); g.stroke();
+      g.fillStyle = '#a02020'; g.beginPath(); g.arc(70, 210, 22, 0, 7); g.fill(); P.grao(g, w, h, 10);
+    });
+    quadro(1.15, -2.908, 0, 0.32, 0.24, (g, w, h) => {
+      g.fillStyle = '#f0ece0'; g.fillRect(0, 0, w, h); g.fillStyle = '#222'; g.textAlign = 'center'; g.font = 'bold 22px sans-serif'; g.fillText('RISCO DE INCÊNDIO HOJE', w / 2, 34);
+      const faixas = [['BAIXO', '#2a8a3a'], ['MODERADO', '#2a5aa8'], ['ALTO', '#e0c020'], ['MUITO ALTO', '#e07a1a'], ['EXTREMO', '#c01a1a']], fw = (w - 40) / 5;
+      faixas.forEach(([t, c], i) => { g.fillStyle = c; g.fillRect(20 + i * fw, 60, fw - 4, 120); g.save(); g.translate(20 + i * fw + fw / 2, 120); g.rotate(-Math.PI / 2); g.fillStyle = i === 2 ? '#222' : '#fff'; g.font = 'bold 15px sans-serif'; g.fillText(t, 0, 5); g.restore(); });
+      g.fillStyle = '#111'; g.beginPath(); g.moveTo(20 + 2.5 * fw, 196); g.lineTo(20 + 2.5 * fw - 14, 220); g.lineTo(20 + 2.5 * fw + 14, 220); g.fill(); P.grao(g, w, h, 10);
+    });
+    // extintor na parede perto da porta (suporte, valvula, alca e mangueira)
+    const ex = grupo(-2.78, Y2 + 0.06, -2.76);
+    const vermelho = mc('extintor', () => P.mat(0xb01818, { roughness: 0.28, metalness: 0.2 }));
+    P.cil(ex, 0.075, 0.075, 0.42, vermelho, 0, 0.21, 0, 18); P.esfera(ex, 0.075, vermelho, 0, 0.42, 0, 1, 0.5, 1);
+    P.cil(ex, 0.022, 0.022, 0.05, M.inox, 0, 0.47, 0, 10); P.caixa(ex, 0.12, 0.012, 0.025, M.preto, 0.03, 0.51, 0); P.caixa(ex, 0.1, 0.01, 0.022, M.preto, 0.02, 0.49, 0).rotation.z = -0.25;
+    tubo(ex, [[0.01, 0.48, 0.02], [0.06, 0.45, 0.07], [0.08, 0.3, 0.08], [0.07, 0.15, 0.07]], 0.008, M.preto, 12);
+    const rotEx = P.placaTexto(0.08, 0.12, 64, (g, w, h) => { g.fillStyle = '#f0f0e8'; g.fillRect(0, 0, w, h); g.fillStyle = '#b01818'; g.fillRect(0, 0, w, 18); g.fillStyle = '#222'; g.font = 'bold 9px sans-serif'; g.fillText('PQS', 20, 50); g.fillText('ABC', 20, 66); }); rotEx.position.set(0.0546, 0.22, 0.0546); rotEx.rotation.y = Math.PI / 4; ex.add(rotEx);
   }
 
   // ======================= varanda e caixa do sistema antigo =======================

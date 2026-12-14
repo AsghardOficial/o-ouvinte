@@ -147,7 +147,7 @@
     tmp.hemiC.copy(a.hemiC).lerp(b.hemiC, k); tmp.hemiT.copy(a.hemiT).lerp(b.hemiT, k);
     return { iSol: P.lerp(a.iSol, b.iSol, k), iHemi: P.lerp(a.iHemi, b.iHemi, k), estrelas: P.lerp(a.estrelas, b.estrelas, k), exp: P.lerp(a.exp, b.exp, k) };
   }
-  const cinzaC = new THREE.Color(), nebW = new THREE.Color();
+  const cinzaC = new THREE.Color(), nebW = new THREE.Color(); const quente = new THREE.Color(0xffc488).convertSRGBToLinear();
   const solDir = new THREE.Vector3(), luaDir = new THREE.Vector3();
   C.atualizar = function (dt, t, cam, renderer) {
     // transicao suave de hora/tempo
@@ -201,7 +201,7 @@
     }
     if (molhado) C.texGotas.offset.y = (C.texGotas.offset.y + dt * 0.02) % 1;
     C.ehNoite = noite || C.hora > 19.2 || C.hora < 5.4;
-    if (P.torre && P.torre.preench) { const dia = Math.max(0, q.iSol * W.sol / 2.9) * 0.75 + q.iHemi * W.hemi * 0.25 + fl * 0.8; P.torre.preench.forEach((l, i) => { l.intensity = dia * (i === 2 ? 1.1 : 0.8); l.color.copy(tmp.hemiC).lerp(tmp.sol, 0.4); }); }
+    if (P.torre && P.torre.preench) { const dia = Math.max(0, q.iSol * W.sol / 2.9) * 0.75 + q.iHemi * W.hemi * 0.25 + fl * 0.8; const Lc = P.torre.luzes && P.torre.luzes.cabine, ric = Lc && Lc.int ? Lc.luz.intensity / Lc.int * 0.42 : 0; P.torre.preench.forEach((l, i) => { const r = i === 2 ? ric : 0; l.intensity = dia * (i === 2 ? 1.1 : 0.8) + r; l.color.copy(tmp.hemiC).lerp(tmp.sol, 0.4); if (r > 0) l.color.lerp(quente, r / (r + dia + 1e-3)); }); }
     C.flash = fl;
     return q;
   };
