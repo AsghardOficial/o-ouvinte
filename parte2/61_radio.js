@@ -59,10 +59,12 @@
       R._lembrar = setInterval(() => { if (!R.pendente) return; P.audio.tocar('radio_bip', { pos: P.moveis.radio.pos, vol: 0.7 }); if (o.lembrete && !P.jog.naCabine()) P.ui.legenda('Rádio', P.FALAS[o.lembrete] ? P.FALAS[o.lembrete][1] : '…', { radio: true, dur: 3 }); }, 9000);
     });
   };
-  R.abrir = async function () {
+  R.abrir = async function (remoto) {
     if (R.aberto) return;
+    if (remoto && !R.pendente) return; // outro jogador atendeu e a minha chamada ainda nao existe
     if (P.estado.energia === false) { P.ui.pensar('Sem energia, o rádio não liga.'); return; }
     if (R.pendente) {
+      if (!remoto && P.rede && P.rede.ativa) P.rede.avisar({ t: 'p2radio' }); // em grupo, todo mundo ouve a conversa
       const p = R.pendente; R.pendente = null; clearInterval(R._lembrar);
       if (chamadaLaco) { chamadaLaco.parar(0.3); chamadaLaco = null; }
       P.moveis.radio.ledRx.material.color.set(0x002200);
@@ -123,7 +125,7 @@
       P.audio.bip(500, 0.15, 0.05, 'sine');
     },
     cancelar() { P.tel._atender = null; if (P.tel._toque) { P.tel._toque.parar(0.1); P.tel._toque = null; } },
-    atender() { if (P.tel._atender) { const r = P.tel._atender; P.tel._atender = null; r(); return true; } return false; }
+    atender(remoto) { if (P.tel._atender) { if (!remoto && P.rede && P.rede.ativa) P.rede.avisar({ t: 'p2tel' }); const r = P.tel._atender; P.tel._atender = null; r(); return true; } return false; }
   };
 
   // toque sintetizado (se o arquivo do toque nao existir)
@@ -155,8 +157,9 @@
     const f = el('div', 'fechar', 'FECHAR  [E]'); f.style.color = '#a89a78'; f.onclick = () => P.ui.fecharModal(); box.appendChild(f);
     P.ui.abrirModal(box);
   };
-  F.tocar = function (id) {
-    F.parar();
+  F.tocar = function (id, remoto) {
+    if (!remoto && P.rede && P.rede.ativa) P.rede.avisar({ t: 'p2fita', id });
+    F.parar(false, true);
     const f = P.FITAS[id], TF = P.moveis.tocaFitas, pos = TF.pos;
     P.audio.tocar('fita_play', { pos, vol: 0.8 }) || P.audio.tocar('fita', { pos, vol: 0.6 });
     TF.tocando = true;
@@ -176,8 +179,8 @@
     };
     P.audio.carregar('voz/fita_' + id).then(b => setTimeout(() => comecar(b), 500));
   };
-  F.parar = function (fim) {
-    const s = F.tocando; if (!s) return; F.tocando = null; s.timers.forEach(clearTimeout);
+  F.parar = function (fim, remoto) {
+    const s = F.tocando; if (!s) return; if (!fim && !remoto && P.rede && P.rede.ativa) P.rede.avisar({ t: 'p2fitaparar' }); F.tocando = null; s.timers.forEach(clearTimeout);
     if (s.som) s.som.parar(0.1); if (s.chiado) s.chiado.parar(0.1);
     P.moveis.tocaFitas.tocando = false; P.ui.legenda(null);
     P.audio.tocar('fita_stop', { pos: P.moveis.tocaFitas.pos, vol: 0.7 }) || P.audio.tocar('fita', { pos: P.moveis.tocaFitas.pos, vol: 0.5 });

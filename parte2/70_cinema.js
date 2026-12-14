@@ -93,10 +93,10 @@
     } else if (seguir) { const r = seguir(dt, Cn.tempo); if (r) { camPos.copy(r[0]); camAlvo.copy(r[1]); } }
     aplicarCam(dt);
   };
-  Cn.segurarPular = v => { segurando = v; if (v) P.ui.botaoPular(true); };
+  Cn.segurarPular = v => { if (P.rede && P.rede.ativa) return; segurando = v; if (v) P.ui.botaoPular(true); };
   Cn.olhar = () => {};
   Cn.pular = function () {
-    if (!Cn.ativa || Cn.pulando || !Cn.podePular) return;
+    if (!Cn.ativa || Cn.pulando || !Cn.podePular || (P.rede && P.rede.ativa)) return; // em grupo as cenas passam para todos juntos
     Cn.pulando = true; P.ui.botaoPular(false);
     falasAtivas.forEach(f => f.parar()); falasAtivas = [];
     P.ui.legenda(null);
@@ -112,7 +112,7 @@
     o = o || {};
     Cn.ativa = true; Cn.pulando = false; Cn.tempo = 0; Cn.podePular = o.podePular !== false; tween = null; seguir = null; tremor = o.tremor === undefined ? 0.6 : o.tremor;
     P.ui.miraVisivel(false); P.ui.dica(null); P.ui.faixas(o.faixas !== false);
-    if (Cn.podePular) setTimeout(() => { if (Cn.ativa && !Cn.pulando) { P.ui.botaoPular(true); setTimeout(() => P.ui.botaoPular(false), 3500); } }, 1500);
+    if (Cn.podePular && !(P.rede && P.rede.ativa)) setTimeout(() => { if (Cn.ativa && !Cn.pulando) { P.ui.botaoPular(true); setTimeout(() => P.ui.botaoPular(false), 3500); } }, 1500);
     const fovAntes = P.camera.fov;
     camPos.copy(P.camera.position); camAlvo.copy(P.camera.position).add(P.V3(0, 0, -1).applyQuaternion(P.camera.quaternion));
     const c = {

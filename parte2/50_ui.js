@@ -249,8 +249,11 @@
   // ---------- escolhas de dialogo (1, 2, 3 ou clique) ----------
   U.escolher = (opcoes) => new Promise(res => {
     const box = el('div', 'escolhas');
-    const fim = i => { document.removeEventListener('keydown', tecla, true); box.remove(); U._escolha = null; if (P.jogo) P.jogo.prenderMouse(); res(i); };
-    U._escolha = () => { document.removeEventListener('keydown', tecla, true); box.remove(); U._escolha = null; };
+    const fechar = () => { document.removeEventListener('keydown', tecla, true); box.remove(); U._escolha = null; if (P.jogo) P.jogo.prenderMouse(); };
+    // na sala a escolha de quem clicar primeiro vale para todos: o clique vai ao anfitriao e a resposta volta para cada um
+    const mp = P.rede && P.rede.ativa ? P.rede.novaEscolha(opcoes, i => { fechar(); res(i); }) : null;
+    const fim = i => { if (mp) { mp.enviar(i); return; } fechar(); res(i); };
+    U._escolha = () => { document.removeEventListener('keydown', tecla, true); box.remove(); U._escolha = null; if (mp) mp.cancelar(); };
     opcoes.forEach((t, i) => { const b = el('button'); b.append(el('b', '', String(i + 1)), document.createTextNode(t)); b.onclick = () => fim(i); box.appendChild(b); });
     const tecla = e => { const n = parseInt(e.key, 10); if (n >= 1 && n <= opcoes.length) { e.preventDefault(); e.stopPropagation(); fim(n - 1); } };
     document.addEventListener('keydown', tecla, true);

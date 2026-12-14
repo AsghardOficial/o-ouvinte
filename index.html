@@ -562,7 +562,7 @@ button.mini.chat.novo{border-color:#b3121b;color:#ffb0a0}
 </style>
 </head>
 <body>
-<div id="versaoJogo">1.5</div>
+<div id="versaoJogo">1.6</div>
 <div id="carregando"><h1>O OUVINTE</h1><div class="barraCarga"><i></i></div><p id="cargaTexto">Carregando o escuro… Dica: use fone de ouvido.</p></div>
 <div id="girarCel"><i></i><p>Gire o celular para jogar deitado</p></div>
 <div id="jogo"></div>
@@ -640,6 +640,7 @@ button.mini.chat.novo{border-color:#b3121b;color:#ffb0a0}
   <p class="sub">Mande o código para os amigos. Eles abrem o mesmo jogo, digitam o código e clicam em "Entrar na sala". Até 4 pessoas.</p>
   <button id="bCopiar">Copiar código</button>
   <label class="campo" id="modoSalaCampo"><span>Modo de jogo</span><select id="modoSala"></select></label>
+  <label class="campo oculto" id="diaSalaCampo"><span>Começar no dia</span><select id="diaSala"></select></label>
   <p id="modoSalaTexto" class="dica oculto"></p>
   <ul id="lobbyLista" class="lista"></ul>
   <p id="lobbyEspera" class="sub oculto">Esperando o anfitrião começar…</p>
@@ -13860,7 +13861,7 @@ J.nuvem = (() => {
     $('cliqueTexto').textContent = J.toque.ativo ? 'Toque em Jogar. Use fone de ouvido. Joystick à esquerda, arraste à direita para olhar.' : 'Clique em Jogar. Use fone de ouvido. Fale baixo.';
     mostrar('clique');
   }
-  function sairParaMenu(texto) { if (document.pointerLockElement) document.exitPointerLock(); J.partida.parar(); J.rede.sair(); pos = null; emSala = false; lobby = []; if (J.amigos) J.amigos.pausar(false); mostrar('menu'); msgMenu(texto || ''); }
+  function sairParaMenu(texto) { if (document.pointerLockElement) document.exitPointerLock(); if (J.p2 && J.p2.jogo && J.p2.jogo.emSala) { J.p2.jogo.aoSair = null; J.p2.jogo.sair(); } J.partida.parar(); J.rede.sair(); pos = null; emSala = false; lobby = []; if (J.amigos) J.amigos.pausar(false); mostrar('menu'); msgMenu(texto || ''); }
   J.aoFim = (titulo, texto, moedas, final) => {
     if (document.pointerLockElement) document.exitPointerLock();
     travado = false;
@@ -13880,6 +13881,15 @@ J.nuvem = (() => {
     try { await J.p2.jogo.entrar(); } catch (e) { console.error(e); J.p2.jogo.sair(); }
   };
   J.entrarParte2 = entrarParte2;
+  // a Parte 2 em grupo: o anfitriao e os amigos entram na mesma torre (a sala continua aberta, com a voz)
+  const entrarParte2Sala = async o => {
+    if (!J.p2 || !J.p2.jogo) return;
+    prepararAudio(); J.audio.iniciar(); mostrar('parte2'); if (J.amigos) { J.amigos.pausar(true); J.amigos.mostrarBola(false); } J.audio.musica(false); if (J.audio.climaJogo) J.audio.climaJogo(false);
+    J.p2.rede.aoSair = txt => sairParaMenu(txt);
+    J.p2.jogo.aoSair = () => sairParaMenu();
+    J.p2.rede.preparar(o);
+    try { await J.p2.jogo.entrar(true); J.p2.rede.pronto(); } catch (e) { console.error(e); sairParaMenu('Não deu para abrir a Parte 2.'); }
+  };
   $('bHistoria').onclick = () => {
     prepararAudio();
     J.ui.capitulos(n => {
@@ -13897,7 +13907,9 @@ J.nuvem = (() => {
 
   // ---------- sala online ----------
   let salaCap = 0; // 0 = sobrevivencia; 1..4 = capitulo da historia jogado em grupo
-  const nomeModo = c => c > 0 && J.HISTORIA[c - 1] ? 'História online: ' + J.HISTORIA[c - 1].titulo : 'Sobrevivência: ache 5 chaves e fujam';
+  let salaDia = 1; // dia em que a Parte 2 em grupo comeca
+  const p2Liberada = () => !!(J.p2 && J.p2.jogo && C().capitulo > J.HISTORIA.length);
+  const nomeModo = c => c === 9 ? 'Parte 2 em grupo: A Torre de Kestrel Ridge' + (salaDia > 1 ? ' (dia ' + salaDia + ')' : '') : c > 0 && J.HISTORIA[c - 1] ? 'História online: ' + J.HISTORIA[c - 1].titulo : 'Sobrevivência: ache 5 chaves e fujam';
   function desenharModo() {
     const sel = $('modoSala'), host = J.rede.ehHost;
     $('modoSalaCampo').classList.toggle('oculto', !host); $('modoSalaTexto').classList.toggle('oculto', host);
@@ -13905,9 +13917,13 @@ J.nuvem = (() => {
       sel.innerHTML = ''; const op = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; if (v === salaCap) o.selected = true; sel.appendChild(o); };
       op(0, 'Sobrevivência (ache 5 chaves)');
       for (let n = 1; n <= Math.min(C().capitulo, J.HISTORIA.length); n++) op(n, 'História: ' + J.HISTORIA[n - 1].titulo);
+      if (p2Liberada()) op(9, 'Parte 2: A Torre de Kestrel Ridge');
+      const dc = $('diaSalaCampo'), ds = $('diaSala'); dc.classList.toggle('oculto', salaCap !== 9);
+      if (salaCap === 9) { let max = 1; try { max = Math.min(5, Number(localStorage.getItem('ouvinte_parte2_max')) || 1); } catch (e) {} ds.innerHTML = ''; for (let d = 1; d <= max; d++) { const o = document.createElement('option'); o.value = d; o.textContent = 'Dia ' + d; if (d === salaDia) o.selected = true; ds.appendChild(o); } }
     } else $('modoSalaTexto').textContent = 'Modo: ' + nomeModo(salaCap);
   }
-  $('modoSala').onchange = () => { salaCap = +$('modoSala').value || 0; J.rede.transmitir({ t: 'lobby', lista: lobby, cap: salaCap }); };
+  $('modoSala').onchange = () => { salaCap = +$('modoSala').value || 0; if (salaCap !== 9) salaDia = 1; desenharModo(); J.rede.transmitir({ t: 'lobby', lista: lobby, cap: salaCap, dia: salaDia }); };
+  $('diaSala').onchange = () => { salaDia = +$('diaSala').value || 1; J.rede.transmitir({ t: 'lobby', lista: lobby, cap: salaCap, dia: salaDia }); };
   function desenharLobby() {
     infoJog(); desenharModo();
     const ul = $('lobbyLista'); ul.innerHTML = '';
@@ -13933,26 +13949,32 @@ J.nuvem = (() => {
   $('codigo').addEventListener('keydown', e => { if (e.key === 'Enter') $('bEntrar').click(); });
   $('bCopiar').onclick = async () => { try { await navigator.clipboard.writeText(J.rede.codigo); $('lobbyMsg').textContent = 'Código copiado!'; } catch (e) { $('lobbyMsg').textContent = 'Código: ' + J.rede.codigo; } };
   $('bSairLobby').onclick = () => sairParaMenu();
-  $('bComecar').onclick = () => { const seed = Math.floor(Math.random() * 1e9), aud = C().audicao === 'dificil' ? 'dificil' : 'normal'; J.rede.transmitir({ t: 'comecar', seed, lista: lobby, cap: salaCap, aud }); iniciarPartida({ modo: 'host', seed, meuId: J.rede.id, nome: nome(), lista: lobby, capitulo: salaCap, audicao: aud }); };
+  $('bComecar').onclick = () => { const seed = Math.floor(Math.random() * 1e9), aud = C().audicao === 'dificil' ? 'dificil' : 'normal';
+    if (salaCap === 9) { if (!p2Liberada()) return; J.rede.transmitir({ t: 'comecar', seed, lista: lobby, cap: 9, dia: salaDia }); entrarParte2Sala({ modo: 'host', lista: lobby, dia: salaDia }); return; }
+    J.rede.transmitir({ t: 'comecar', seed, lista: lobby, cap: salaCap, aud }); iniciarPartida({ modo: 'host', seed, meuId: J.rede.id, nome: nome(), lista: lobby, capitulo: salaCap, audicao: aud }); };
   J.rede.on('msg', (m, de) => {
     if (!m || typeof m !== 'object') return;
     if (J.rede.ehHost) {
       if (m.t === 'oi') {
-        if (J.partida.ativo || lobby.length >= 4) { J.rede.enviarPara(de, { t: 'cheia', motivo: J.partida.ativo ? 'A partida já começou.' : 'A sala está cheia (máx. 4).' }); return; }
+        const noP2 = !!(J.p2 && J.p2.jogo && J.p2.jogo.emSala && J.p2.rede.comecou);
+        if (J.partida.ativo || noP2 || lobby.length >= 4) { J.rede.enviarPara(de, { t: 'cheia', motivo: J.partida.ativo || noP2 ? 'A partida já começou.' : 'A sala está cheia (máx. 4).' }); return; }
         if (!lobby.find(p => p.id === de)) lobby.push({ id: de, nome: String(m.nome || 'Jogador').slice(0, 14), b: limparB(m.b), av: (+m.av | 0) % 12, foto: J.okFoto(m.foto) });
         J.rede.transmitir({ t: 'lobby', lista: lobby, cap: salaCap }); desenharLobby(); J.rede.sincronizarVoz(lobby.map(p => p.id)); return;
       }
+      if (typeof m.t === 'string' && m.t.startsWith('p2')) { if (J.p2 && J.p2.rede) J.p2.rede.msg(m, de); return; }
       if (J.partida.ativo) J.partida.msg(m, de);
     } else {
-      const capOk = c => { c = c | 0; return c >= 0 && c <= J.HISTORIA.length ? c : 0; };
-      if (m.t === 'lobby') { lobby = limparLista(m.lista); salaCap = capOk(m.cap); desenharLobby(); J.rede.sincronizarVoz(lobby.map(p => p.id)); }
+      if (typeof m.t === 'string' && m.t.startsWith('p2')) { if (J.p2 && J.p2.rede) J.p2.rede.msg(m, de); return; }
+      const capOk = c => { c = c | 0; return c === 9 || (c >= 0 && c <= J.HISTORIA.length) ? c : 0; };
+      if (m.t === 'lobby') { lobby = limparLista(m.lista); salaCap = capOk(m.cap); salaDia = Math.max(1, Math.min(5, m.dia | 0 || 1)); desenharLobby(); J.rede.sincronizarVoz(lobby.map(p => p.id)); }
+      else if (m.t === 'comecar' && capOk(m.cap) === 9) { lobby = limparLista(m.lista); infoJog(); entrarParte2Sala({ modo: 'cliente', lista: lobby, dia: Math.max(1, Math.min(5, m.dia | 0 || 1)) }); }
       else if (m.t === 'comecar') { lobby = limparLista(m.lista); infoJog(); iniciarPartida({ modo: 'cliente', seed: m.seed | 0, meuId: J.rede.id, nome: nome(), lista: lobby, capitulo: capOk(m.cap), audicao: m.aud === 'dificil' ? 'dificil' : 'normal' }); }
       else if (m.t === 'cheia') sairParaMenu(m.motivo);
-      else if (m.t === 'saiu') { lobby = lobby.filter(p => p.id !== m.id); if (J.partida.ativo) J.partida.jogadorSaiu(m.id); else desenharLobby(); }
+      else if (m.t === 'saiu') { lobby = lobby.filter(p => p.id !== m.id); if (J.p2 && J.p2.jogo && J.p2.jogo.emSala) J.p2.rede.saiu(m.id); else if (J.partida.ativo) J.partida.jogadorSaiu(m.id); else desenharLobby(); }
       else if (J.partida.ativo) J.partida.msg(m, de);
     }
   });
-  J.rede.on('saiu', id => { lobby = lobby.filter(p => p.id !== id); J.rede.transmitir({ t: 'saiu', id }); if (J.partida.ativo) J.partida.jogadorSaiu(id); else { J.rede.transmitir({ t: 'lobby', lista: lobby, cap: salaCap }); desenharLobby(); } });
+  J.rede.on('saiu', id => { lobby = lobby.filter(p => p.id !== id); J.rede.transmitir({ t: 'saiu', id }); if (J.p2 && J.p2.jogo && J.p2.jogo.emSala) J.p2.rede.saiu(id); else if (J.partida.ativo) J.partida.jogadorSaiu(id); else { J.rede.transmitir({ t: 'lobby', lista: lobby, cap: salaCap }); desenharLobby(); } });
   J.rede.on('caiu', () => { if (emSala && !J.rede.ehHost) sairParaMenu('A conexão com o anfitrião caiu.'); });
 
   // ---------- controles ----------
@@ -17771,8 +17793,11 @@ J.p2 = J.p2 || {};
   // ---------- escolhas de dialogo (1, 2, 3 ou clique) ----------
   U.escolher = (opcoes) => new Promise(res => {
     const box = el('div', 'escolhas');
-    const fim = i => { document.removeEventListener('keydown', tecla, true); box.remove(); U._escolha = null; if (P.jogo) P.jogo.prenderMouse(); res(i); };
-    U._escolha = () => { document.removeEventListener('keydown', tecla, true); box.remove(); U._escolha = null; };
+    const fechar = () => { document.removeEventListener('keydown', tecla, true); box.remove(); U._escolha = null; if (P.jogo) P.jogo.prenderMouse(); };
+    // na sala a escolha de quem clicar primeiro vale para todos: o clique vai ao anfitriao e a resposta volta para cada um
+    const mp = P.rede && P.rede.ativa ? P.rede.novaEscolha(opcoes, i => { fechar(); res(i); }) : null;
+    const fim = i => { if (mp) { mp.enviar(i); return; } fechar(); res(i); };
+    U._escolha = () => { document.removeEventListener('keydown', tecla, true); box.remove(); U._escolha = null; if (mp) mp.cancelar(); };
     opcoes.forEach((t, i) => { const b = el('button'); b.append(el('b', '', String(i + 1)), document.createTextNode(t)); b.onclick = () => fim(i); box.appendChild(b); });
     const tecla = e => { const n = parseInt(e.key, 10); if (n >= 1 && n <= opcoes.length) { e.preventDefault(); e.stopPropagation(); fim(n - 1); } };
     document.addEventListener('keydown', tecla, true);
@@ -18343,10 +18368,12 @@ J.p2 = J.p2 || {};
       R._lembrar = setInterval(() => { if (!R.pendente) return; P.audio.tocar('radio_bip', { pos: P.moveis.radio.pos, vol: 0.7 }); if (o.lembrete && !P.jog.naCabine()) P.ui.legenda('Rádio', P.FALAS[o.lembrete] ? P.FALAS[o.lembrete][1] : '…', { radio: true, dur: 3 }); }, 9000);
     });
   };
-  R.abrir = async function () {
+  R.abrir = async function (remoto) {
     if (R.aberto) return;
+    if (remoto && !R.pendente) return; // outro jogador atendeu e a minha chamada ainda nao existe
     if (P.estado.energia === false) { P.ui.pensar('Sem energia, o rádio não liga.'); return; }
     if (R.pendente) {
+      if (!remoto && P.rede && P.rede.ativa) P.rede.avisar({ t: 'p2radio' }); // em grupo, todo mundo ouve a conversa
       const p = R.pendente; R.pendente = null; clearInterval(R._lembrar);
       if (chamadaLaco) { chamadaLaco.parar(0.3); chamadaLaco = null; }
       P.moveis.radio.ledRx.material.color.set(0x002200);
@@ -18407,7 +18434,7 @@ J.p2 = J.p2 || {};
       P.audio.bip(500, 0.15, 0.05, 'sine');
     },
     cancelar() { P.tel._atender = null; if (P.tel._toque) { P.tel._toque.parar(0.1); P.tel._toque = null; } },
-    atender() { if (P.tel._atender) { const r = P.tel._atender; P.tel._atender = null; r(); return true; } return false; }
+    atender(remoto) { if (P.tel._atender) { if (!remoto && P.rede && P.rede.ativa) P.rede.avisar({ t: 'p2tel' }); const r = P.tel._atender; P.tel._atender = null; r(); return true; } return false; }
   };
 
   // toque sintetizado (se o arquivo do toque nao existir)
@@ -18439,8 +18466,9 @@ J.p2 = J.p2 || {};
     const f = el('div', 'fechar', 'FECHAR  [E]'); f.style.color = '#a89a78'; f.onclick = () => P.ui.fecharModal(); box.appendChild(f);
     P.ui.abrirModal(box);
   };
-  F.tocar = function (id) {
-    F.parar();
+  F.tocar = function (id, remoto) {
+    if (!remoto && P.rede && P.rede.ativa) P.rede.avisar({ t: 'p2fita', id });
+    F.parar(false, true);
     const f = P.FITAS[id], TF = P.moveis.tocaFitas, pos = TF.pos;
     P.audio.tocar('fita_play', { pos, vol: 0.8 }) || P.audio.tocar('fita', { pos, vol: 0.6 });
     TF.tocando = true;
@@ -18460,8 +18488,8 @@ J.p2 = J.p2 || {};
     };
     P.audio.carregar('voz/fita_' + id).then(b => setTimeout(() => comecar(b), 500));
   };
-  F.parar = function (fim) {
-    const s = F.tocando; if (!s) return; F.tocando = null; s.timers.forEach(clearTimeout);
+  F.parar = function (fim, remoto) {
+    const s = F.tocando; if (!s) return; if (!fim && !remoto && P.rede && P.rede.ativa) P.rede.avisar({ t: 'p2fitaparar' }); F.tocando = null; s.timers.forEach(clearTimeout);
     if (s.som) s.som.parar(0.1); if (s.chiado) s.chiado.parar(0.1);
     P.moveis.tocaFitas.tocando = false; P.ui.legenda(null);
     P.audio.tocar('fita_stop', { pos: P.moveis.tocaFitas.pos, vol: 0.7 }) || P.audio.tocar('fita', { pos: P.moveis.tocaFitas.pos, vol: 0.5 });
@@ -18563,10 +18591,10 @@ J.p2 = J.p2 || {};
     } else if (seguir) { const r = seguir(dt, Cn.tempo); if (r) { camPos.copy(r[0]); camAlvo.copy(r[1]); } }
     aplicarCam(dt);
   };
-  Cn.segurarPular = v => { segurando = v; if (v) P.ui.botaoPular(true); };
+  Cn.segurarPular = v => { if (P.rede && P.rede.ativa) return; segurando = v; if (v) P.ui.botaoPular(true); };
   Cn.olhar = () => {};
   Cn.pular = function () {
-    if (!Cn.ativa || Cn.pulando || !Cn.podePular) return;
+    if (!Cn.ativa || Cn.pulando || !Cn.podePular || (P.rede && P.rede.ativa)) return; // em grupo as cenas passam para todos juntos
     Cn.pulando = true; P.ui.botaoPular(false);
     falasAtivas.forEach(f => f.parar()); falasAtivas = [];
     P.ui.legenda(null);
@@ -18582,7 +18610,7 @@ J.p2 = J.p2 || {};
     o = o || {};
     Cn.ativa = true; Cn.pulando = false; Cn.tempo = 0; Cn.podePular = o.podePular !== false; tween = null; seguir = null; tremor = o.tremor === undefined ? 0.6 : o.tremor;
     P.ui.miraVisivel(false); P.ui.dica(null); P.ui.faixas(o.faixas !== false);
-    if (Cn.podePular) setTimeout(() => { if (Cn.ativa && !Cn.pulando) { P.ui.botaoPular(true); setTimeout(() => P.ui.botaoPular(false), 3500); } }, 1500);
+    if (Cn.podePular && !(P.rede && P.rede.ativa)) setTimeout(() => { if (Cn.ativa && !Cn.pulando) { P.ui.botaoPular(true); setTimeout(() => P.ui.botaoPular(false), 3500); } }, 1500);
     const fovAntes = P.camera.fov;
     camPos.copy(P.camera.position); camAlvo.copy(P.camera.position).add(P.V3(0, 0, -1).applyQuaternion(P.camera.quaternion));
     const c = {
@@ -18943,7 +18971,9 @@ J.p2 = J.p2 || {};
   function w(pr) {
     return new Promise((res, rej) => { const e = { rej }; pend.add(e); Promise.resolve(pr).then(v => { if (!pend.has(e)) return; pend.delete(e); res(v); }, err => { pend.delete(e); rej(err); }); });
   }
-  const ate = cond => w(new Promise(res => esperas.push({ cond, res })));
+  const ate = cond => w(new Promise(res => { const e = { cond, res }; if (H.mp) H.mp.gate(e); esperas.push(e); }));
+  const ateLocal = cond => w(new Promise(res => esperas.push({ cond, res }))); // espera sem sincronizar com a sala
+  H.ateLocal = ateLocal;
   const seg = s => { let t = 0; return ate(dt => (t += dt) >= s); };
   H.ate = ate; H.seg = seg;
   const fl = () => P.estado.flags;
@@ -19075,6 +19105,19 @@ J.p2 = J.p2 || {};
     P.cel.respostas = {};
   }
   H.sincronizar = sincronizar;
+  // so a parte visual de sincronizar(): o que outro jogador pegou/abriu aparece para todos
+  H.atualizarVisuais = function () {
+    const e = P.estado, f = e.flags, M = P.moveis; if (!M || !M.binoculo) return;
+    M.binoculo.visible = !P.inv.tem('binoculo');
+    M.cadernoMesh.visible = !P.inv.tem('caderno');
+    M.caixaFitas.visible = !!f.tabuaLevantada && !f.pegouFitas;
+    M.tabuaSolta.position.y = f.tabuaLevantada ? 0.12 : 0.03; M.tabuaSolta.rotation.x = f.tabuaLevantada ? 0.5 : 0;
+    M.envelope.visible = e.dia === 3 && !!f.envelopeChegou && !P.inv.tem('fotos');
+    M.caixaFerramentas.visible = e.dia >= 4 && !!f.ferramentas;
+    if (H.fotoMesa) H.fotoMesa.visible = e.dia >= 3 && !P.inv.tem('foto');
+    M.caixaJuncao.aberta = !!f.juncaoAberta; M.caixaJuncao.ledRele.visible = !!f.juncaoAberta;
+    if (!(P.pcOS && P.pcOS.aberto)) dadosPC();
+  };
   // computador: o que aparece em cada dia
   function dadosPC() {
     const D = P.pcOS.dados, e = P.estado, lidos = e.flags.emLidos || [];
@@ -19142,6 +19185,8 @@ J.p2 = J.p2 || {};
           e.dia++; e.passo = 0; e.objetivo = ''; marcarMaxDia(e.dia); sincronizar();
           continue;
         }
+        if (H.mp && await H.mp.antesDoPasso()) { if (s !== sessao) return; continue; } // na sala: espera o anfitriao (ou pula para onde ele esta)
+        if (s !== sessao) return;
         const p = lista[e.passo]; H.dia = e.dia; H.passo = e.passo;
         if (H._vozDia !== e.dia) { H._vozDia = e.dia; precarregarVozes(e.dia); }
         if (e.passo > 0 || e.dia > 1) P.jogo.salvar(true);
@@ -19149,10 +19194,19 @@ J.p2 = J.p2 || {};
         await p.fn();
         if (s !== sessao) return;
         vigias = [];
+        if (H.mp) { await H.mp.fimDoPasso(p); if (s !== sessao) return; }
         e.passo++;
       }
     } catch (err) { if (err !== CANCEL) console.error('historia', err); }
   }
+  H.irPara = function (dia, passo) {
+    H.parar();
+    const e = P.estado, mudou = e.dia !== dia;
+    e.dia = dia; e.passo = passo;
+    if (mudou) { e.objetivo = ''; marcarMaxDia(dia); sincronizar(); }
+    P.jog.livre = true; P.ui.preto(0, 0.5);
+    rodar(sessao);
+  };
   H.parar = function () {
     sessao++; pend.forEach(e => e.rej(CANCEL)); pend.clear(); esperas = []; vigias = [];
     P.dialogo.cancelar = true; setTimeout(() => { P.dialogo.cancelar = false; }, 0);
@@ -19171,7 +19225,7 @@ J.p2 = J.p2 || {};
   // ================================================================ laco (esperas, vigias, comodos, tremor de luz)
   H.atualizar = function (dt, t) {
     if (limite !== null && P.estado.minutos > limite) P.estado.minutos = limite;
-    for (let i = esperas.length - 1; i >= 0; i--) { const e = esperas[i]; let ok = false; try { ok = e.cond(dt, t); } catch (err) { console.error(err); } if (ok) { esperas.splice(i, 1); e.res(); } }
+    for (let i = esperas.length - 1; i >= 0; i--) { const e = esperas[i]; let ok = false; try { ok = e.cond(dt, t); } catch (err) { console.error(err); } if (H.mp && e.mpKey) ok = H.mp.libera(e, ok); if (ok) { esperas.splice(i, 1); e.res(); } }
     for (const v of vigias.slice()) v(dt, t);
     if (H.luzVulto) { H.luzVulto.atualizar(dt, t); H.luzSegunda.atualizar(dt, t); }
     // a lanterna do vulto segue o grupo dele
@@ -20229,6 +20283,7 @@ J.p2 = J.p2 || {};
 
   H.fimDoJogo = async function () {
     try { localStorage.setItem('ouvinte_parte2_max', '6'); localStorage.setItem('ouvinte_parte2_fim', '1'); } catch (e) {}
+    if (P.rede && P.rede.ativa) { H.parar(); P.ui.preto(0, 1.5); P.menu.creditos(() => P.rede.sair('A história terminou. Obrigado por jogar junto!')); return; } // em grupo: creditos e volta ao menu
     P.jogo.apagar();
     H.parar();
     P.ui.preto(0, 1.5);
@@ -20312,12 +20367,13 @@ J.p2 = J.p2 || {};
     const pausado = G.modo === 'pausa' || G.modo === 'menu';
     const cin = P.cinema && P.cinema.ativa;
     if (!pausado) {
-      if (G.relogioCorre && !cin && G.modo === 'jogo') { acumRel += dt; if (acumRel > 2) { acumRel = 0; P.estado.minutos += 1; if (Math.floor(P.estado.minutos) % 5 === 0) P.clima.definir(P.estado.minutos / 60, P.estado.tempo, 4); } }
+      if (G.relogioCorre && !cin && G.modo === 'jogo' && !(P.rede && P.rede.ativa && !P.rede.host)) { acumRel += dt; if (acumRel > 2) { acumRel = 0; P.estado.minutos += 1; if (Math.floor(P.estado.minutos) % 5 === 0) P.clima.definir(P.estado.minutos / 60, P.estado.tempo, 4); } }
       // carros e pessoas andam antes da camera: a camera de cinema presa num carro nao fica um quadro atrasada
       P.torre.atualizarPortas(dt); P.moveis.atualizar(dt, t); P.atores.atualizar(dt, t); if (P.radio) P.radio.atualizar(dt, t);
       if (cin) P.cinema.atualizar(dt, t);
       else if (G.modo === 'jogo') P.jog.atualizar(dt, t, P.ui.modalAberto() || !travado && !G.semTrava);
       if (P.historia && P.historia.atualizar) P.historia.atualizar(dt, t);
+      if (P.rede && P.rede.ativa) P.rede.atualizar(dt, t);
       if (G.modo === 'jogo' && !cin && !P.ui.modalAberto()) { const m = P.mundo.mira(camera); P.ui.dica(m ? m.txt : null); G.miraAtual = m; } else { P.ui.dica(null); G.miraAtual = null; }
       ambiente(dt);
     } else if (G.modo === 'menu') menuCamera(dt, t);
@@ -20395,11 +20451,11 @@ J.p2 = J.p2 || {};
   function erroTrava() { if (!G.ativo || G.modo !== 'jogo') return; G.semTrava = true; P.ui.aviso('Arraste com o mouse para olhar.', 'Controles', 4); }
 
   // ---------------------------------------------------------------- entrar, sair, pausar
-  G.entrar = async function () {
+  G.entrar = async function (emGrupo) {
     P.ui.criar(); P.ui.mostrar(true);
     P.audio.iniciar(); P.audio.volumes();
     if (!construido) { const c = P.ui.el('div', 'carregando', 'Montando a torre…'); P.ui.raiz.appendChild(c); await new Promise(r => setTimeout(r, 60)); construir(); c.remove(); }
-    G.ativo = true; ultimo = performance.now(); cancelAnimationFrame(rafId); rafId = requestAnimationFrame(quadro);
+    G.emSala = !!emGrupo; G.ativo = true; ultimo = performance.now(); cancelAnimationFrame(rafId); rafId = requestAnimationFrame(quadro);
     if (!G._eventos) {
       G._eventos = true;
       addEventListener('keydown', e => tecla(e, true)); addEventListener('keyup', e => tecla(e, false));
@@ -20410,21 +20466,24 @@ J.p2 = J.p2 || {};
     }
     if (P.toque) P.toque.iniciar(canvas);
     ['floresta_dia', 'floresta_noite', 'passo_madeira', 'passo_cascalho', 'passo_terra', 'vento', 'chuva', 'trovao1', 'trovao2', 'trovao3', 'tema_p2'].forEach(n => P.audio.carregar(n));
+    if (emGrupo) { G.modo = 'menu'; P.ui.miraVisivel(false); P.ui.preto(0, 1.2); P.audio.silenciar(false, 1); P.clima.definir(18.35, 'limpo', 0); ['cabine', 'externa', 'sala'].forEach(k => P.torre.luzes[k] && P.torre.luzes[k].ligar(true, true)); return; } // na sala a historia comeca quando todos entram
     P.menu.abrir();
   };
   G.sair = function () {
-    G.ativo = false; G.modo = 'fora'; cancelAnimationFrame(rafId);
+    if (P.rede && P.rede.ativa) P.rede.parar();
+    G.ativo = false; G.emSala = false; G.modo = 'fora'; cancelAnimationFrame(rafId);
     if (P.cinema) P.cinema.parar(); P.audio.pararTudo(); pararAmbiente(); P.audio.silenciar(true, 0.3);
     G.soltarMouse(); P.ui.mostrar(false); if (P.ui.modalAberto()) P.ui.fecharModal(true);
     if (P.historia && P.historia.parar) P.historia.parar();
     if (G.aoSair) G.aoSair();
   };
   G.jogar = function () { G.modo = 'jogo'; if (P.toque) P.toque.mostrar(true); P.ui.miraVisivel(true); P.audio.silenciar(false, 0.6); G.prenderMouse(); };
-  G.pausar = function () { if (G.modo !== 'jogo') return; G.modo = 'pausa'; if (P.toque) P.toque.mostrar(false); P.audio.silenciar(true, 0.4); P.menu.pausa(); };
+  G.pausar = function () { if (G.modo !== 'jogo') return; if (P.rede && P.rede.ativa) { if (P.toque) P.toque.mostrar(false); P.menu.pausa(); return; } /* na sala o mundo nao para */ G.modo = 'pausa'; if (P.toque) P.toque.mostrar(false); P.audio.silenciar(true, 0.4); P.menu.pausa(); };
   G.voltar = function () { G.modo = 'jogo'; if (P.toque) P.toque.mostrar(true); P.audio.silenciar(false, 0.4); G.prenderMouse(); };
 
   // ---------------------------------------------------------------- salvar
   G.salvar = function (mudo) {
+    if (P.rede && P.rede.ativa) return; // na sala nao mexe no progresso salvo do modo sozinho
     try {
       const luzes = {}; for (const k in P.torre.luzes) luzes[k] = P.torre.luzes[k].ligada;
       const j = P.jog.pos, e = Object.assign({}, P.estado, { inv: P.inv.lista.slice(), msgs: P.cel.msgs.slice(), luzes, jog: [j.x, j.y, j.z, P.jog.yaw], salvoEm: Date.now() });
@@ -20499,7 +20558,8 @@ J.p2 = J.p2 || {};
     bt('Continuar', () => { limpar(); P.jogo.voltar(); });
     bt('Configurações', () => Mn.config(Mn.pausa));
     bt('Controles', () => Mn.controles(Mn.pausa));
-    bt('Salvar e voltar ao menu', () => { P.jogo.salvar(); limpar(); P.historia.parar(); Mn.abrir(); });
+    if (P.rede && P.rede.ativa) { col.insertBefore(el('p', 'nota', 'Na sala o jogo continua para todos enquanto você está no menu.'), nav); bt('Sair da sala', () => { limpar(); P.rede.sair(); }); }
+    else bt('Salvar e voltar ao menu', () => { P.jogo.salvar(); limpar(); P.historia.parar(); Mn.abrir(); });
     col.appendChild(nav); m.appendChild(col); montar(m);
   };
   Mn.fechar = limpar;
@@ -20549,6 +20609,329 @@ J.p2 = J.p2 || {};
     const v = el('button', 'p2b', 'Voltar'); v.style.marginTop = '24px'; v.onclick = () => { wrap.remove(); voltar(); }; c.appendChild(v);
     wrap.appendChild(c); montar(wrap);
   };
+})(J.p2);
+
+// parte2/rede.js — a Parte 2 em grupo (ate 4 pessoas na mesma torre, pela sala online).
+// Como funciona:
+//  - Cada jogador roda a historia no proprio aparelho (as cenas, vozes e atores sao iguais para todos).
+//  - O anfitriao manda no ritmo: dia, passo, relogio e clima. Os "portoes" da historia (esperas como "abra a porta",
+//    "leia as mensagens") abrem quando QUALQUER jogador cumpre o que falta; o anfitriao avisa todo mundo.
+//  - O mundo e compartilhado: flags da historia, mochila, luzes, portas, TV, gaveta, energia.
+//  - Radio, celular e toca-fitas tocam a conversa para todos; as escolhas de dialogo valem para o grupo.
+//  - Cada um enxerga os outros como bonecos (com nome, lanterna e agachado) e ouve a voz deles no espaco.
+(function (P) {
+  const R = P.rede = { ativa: false, host: false, meuId: null, lista: [], remotos: new Map(), ponteiro: 0, emPasso: false, comecou: false, aoSair: null };
+  const H = P.historia;
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const el = (...a) => P.ui.el(...a);
+  const ptr = (d, p) => d * 1000 + p;
+  const pk = () => P.estado.dia + '.' + P.estado.passo;
+  const tx = (m) => { if (R.host) J.rede.transmitir(m); else J.rede.enviar(m); };
+  let liberados = new Set(), ords = {}, escolhas = new Map(), prontos = new Set(), fins = new Map();
+  let ultimo = {}, tPoll = 0, tPos = 0, tRel = 0, tBucket = -1, snapUlt = null, overlay = null, euPronto = false, fallback = null;
+
+  const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+  const j = v => JSON.stringify(v);
+
+  // ================================================================ entrada e saida
+  // o = { modo: 'host' | 'cliente', lista: [{id, nome, b, av, foto}], dia }
+  R.preparar = function (o) {
+    R.ativa = true; R.host = o.modo === 'host'; R.meuId = J.rede.id; R.lista = (o.lista || []).slice(); R.dia = o.dia || 1; R.comecou = false;
+    R.ponteiro = 0; R.emPasso = false; liberados = new Set(); ords = {}; escolhas = new Map(); prontos = new Set(); fins = new Map(); ultimo = {};
+    snapUlt = null; euPronto = false; tPoll = tPos = tRel = 0; tBucket = -1;
+    H.mp = R.gates;
+  };
+  // o mundo ja esta montado: mostra o botao de entrar (precisa do clique para travar o mouse e liberar o som)
+  R.pronto = function () {
+    ligarTeleporte();
+    R.lista.forEach(p => { if (p.id !== R.meuId) avatar(p); });
+    desenharOverlay();
+  };
+  function desenharOverlay() {
+    if (overlay) overlay.remove();
+    const m = el('div', 'menu'), col = el('div', 'col'); overlay = m;
+    col.append(el('div', 'sup', 'Modo história · Parte 2 · em grupo'), el('h1', '', 'A Torre de Kestrel Ridge'),
+      el('p', 'nota', 'Todos ficam na mesma torre e vivem a mesma história. Quem cumprir o que falta faz o dia andar para o grupo todo. Use fone de ouvido: dá para ouvir os amigos falando.'));
+    const status = el('p', 'nota', ''); status.style.color = '#c9b98a'; col.appendChild(status);
+    const nav = el('nav');
+    const b = el('button', '', 'Entrar na torre'); nav.appendChild(b);
+    const sair = el('button', '', 'Sair da sala'); sair.onclick = () => R.sair(); nav.appendChild(sair);
+    col.appendChild(nav); m.appendChild(col); P.ui.ui.modais.appendChild(m);
+    b.onclick = () => {
+      if (euPronto) return; euPronto = true; b.disabled = true; P.audio.bip(700, 0.03, 0.03, 'sine');
+      P.jogo.prenderMouse();
+      if (R.host) { prontos.add(R.meuId); R.statusOverlay(); if (R.lista.every(p => prontos.has(p.id))) comecar(); } else { J.rede.enviar({ t: 'p2pronto' }); R.statusOverlay(); }
+    };
+    R.statusOverlay = () => {
+      const falta = R.lista.filter(p => !prontos.has(p.id) && p.id !== R.meuId || (p.id === R.meuId && !euPronto));
+      if (!euPronto) status.textContent = 'Quando estiver pronto, clique em "Entrar na torre".';
+      else if (R.host) {
+        status.textContent = falta.length ? 'Esperando: ' + falta.map(p => p.nome).join(', ') + '…' : 'Todos prontos!';
+        if (!nav.querySelector('.agora')) { const a = el('button', 'agora', 'Começar agora'); a.onclick = () => comecar(); nav.insertBefore(a, sair); }
+      } else status.textContent = 'Esperando o anfitrião comecar…';
+    };
+    R.statusOverlay();
+  }
+  function comecar() {
+    if (R.comecou) return; R.comecou = true;
+    if (overlay) { overlay.remove(); overlay = null; }
+    if (R.host) J.rede.transmitir({ t: 'p2vai', dia: R.dia });
+    P.audio.silenciar(false, 0.6);
+    H.iniciar({ dia: R.dia, passo: 0, novoDia: true });
+    semear();
+  }
+  R.parar = function () {
+    if (!R.ativa) return;
+    R.ativa = false; H.mp = null; euPronto = false; R.comecou = false; clearTimeout(fallback);
+    if (overlay) { overlay.remove(); overlay = null; }
+    R.remotos.forEach(r => { if (r.g.parent) r.g.parent.remove(r.g); }); R.remotos.clear();
+    desligarTeleporte();
+  };
+  // sair da sala (menu de pausa, fim da historia): quem abriu a Parte 2 em grupo trata a volta ao menu
+  R.sair = function (txt) { const f = R.aoSair; R.parar(); if (f) f(txt); };
+  R.saiu = function (id) {
+    const r = R.remotos.get(id); if (r) { if (r.g.parent) r.g.parent.remove(r.g); R.remotos.delete(id); }
+    R.lista = R.lista.filter(p => p.id !== id); prontos.delete(id);
+    if (!R.comecou && overlay) R.statusOverlay();
+    if (R.host && R.comecou) { tx({ t: 'p2eu', i: id, fora: 1 }); }
+  };
+
+  // quando alguem entra no mesmo ponto, ninguem fica em cima do outro
+  const ORIG_TP = P.jog.teleportar;
+  function ligarTeleporte() {
+    if (P.jog.teleportar === ligado) return;
+    P.jog.teleportar = ligado;
+  }
+  function desligarTeleporte() { P.jog.teleportar = ORIG_TP; }
+  function ligado(x, y, z, yaw, pitch) {
+    const i = Math.max(0, R.lista.findIndex(p => p.id === R.meuId)), k = [0, 0.6, -0.6, 1.2][i] || 0;
+    const ang = yaw || 0; // lado direito de quem olha para 'yaw'
+    ORIG_TP(x + Math.cos(ang) * k, y, z - Math.sin(ang) * k, yaw, pitch);
+  }
+
+  // ================================================================ bonecos dos outros jogadores
+  function nomeSprite(nome) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
+    g.fillStyle = 'rgba(10,8,6,.62)'; g.beginPath(); g.roundRect ? g.roundRect(4, 8, 248, 48, 14) : g.rect(4, 8, 248, 48); g.fill();
+    g.fillStyle = '#efe6cf'; g.font = '26px "Special Elite", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(nome).slice(0, 14), 128, 33);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, fog: false })); s.scale.set(0.95, 0.24, 1); s.position.y = 2.05; s.renderOrder = 10;
+    return s;
+  }
+  function avatar(info) {
+    let r = R.remotos.get(info.id); if (r) return r;
+    const b = Object.assign({ skin: 'skin0' }, info.b || {});
+    const bn = J.criarBoneco(b, { relaxado: true }), g = bn.grupo;
+    g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    if (bn.lente) bn.lente.visible = false;
+    if (bn.lanterna && bn.lanterna.parent) bn.lanterna.parent.visible = false;
+    const cone = J.criarCone ? J.criarCone(bn.corLuz || 0xfff1d6, 9, 0.42, 0.05) : null;
+    if (cone) { cone.position.set(-0.205, -0.38, 0.64); cone.rotation.y = Math.PI; cone.visible = false; bn.cab.add(cone); }
+    J.corrigirCores(g);
+    const tag = nomeSprite(info.nome || 'Jogador'); g.add(tag);
+    g.visible = false; P.cena.add(g);
+    r = { id: info.id, nome: info.nome, bn, g, cone, tag, pos: g.position, alvo: V3(0, 0, 0), ry: 0, alvoRy: 0, rx: 0, fase: 0, mov: 0, t: Math.random() * 9, l: 0, a: 0, visto: false, ant: V3(0, 0, 0) };
+    R.remotos.set(info.id, r); return r;
+  }
+  function posRemota(id, m) {
+    if (id === R.meuId) return;
+    const info = R.lista.find(p => p.id === id); if (!info) return;
+    const r = avatar(info);
+    if (m.fora) { r.visto = false; return; }
+    r.alvo.set(+m.x || 0, +m.y || 0, +m.z || 0); r.alvoRy = (+m.ry || 0) + Math.PI; r.rx = +m.rx || 0; r.l = m.l ? 1 : 0; r.a = m.a ? 1 : 0;
+    if (!r.visto) { r.visto = true; r.pos.copy(r.alvo); r.ant.copy(r.alvo); r.ry = r.alvoRy; }
+  }
+  const angulo = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
+
+  // ================================================================ laco (chamado a cada quadro)
+  R.atualizar = function (dt, t) {
+    if (!R.ativa) return;
+    const cin = P.cinema && P.cinema.ativa;
+    // meus dados para os outros (10 por segundo)
+    tPos += dt;
+    if (tPos > 0.1 && R.comecou) {
+      tPos = 0; const q = P.jog, r2 = v => Math.round(v * 100) / 100;
+      tx({ t: 'p2eu', i: R.meuId, x: r2(q.pos.x), y: r2(q.pos.y), z: r2(q.pos.z), ry: r2(q.yaw), rx: r2(q.pitch), l: q.lanterna ? 1 : 0, a: q.agachado > 0.5 ? 1 : 0 });
+    }
+    // os outros
+    const euPos = P.jog.pos;
+    R.remotos.forEach(r => {
+      const vis = r.visto && !cin;
+      r.g.visible = vis;
+      if (!r.visto) return;
+      const k = 1 - Math.exp(-dt * 12);
+      r.ant.copy(r.pos); r.pos.lerp(r.alvo, k);
+      const d = Math.hypot(r.pos.x - r.ant.x, r.pos.z - r.ant.z), vel = dt > 0 ? d / dt : 0;
+      r.fase += d / 1.25 * Math.PI * 2; r.mov += (Math.min(1, vel / 1.4) - r.mov) * Math.min(1, dt * 8);
+      r.t += dt; r.ry += angulo(r.alvoRy - r.ry) * Math.min(1, dt * 10);
+      r.g.rotation.y = r.ry; r.bn.cab.rotation.x = -r.rx * 0.8;
+      r.bn.animar(r.fase, r.mov, !!r.a, { t: r.t });
+      if (r.bn.lanterna && r.bn.lanterna.parent) r.bn.lanterna.parent.visible = !!r.l;
+      if (r.cone) r.cone.visible = !!r.l && vis;
+      r.tag.visible = vis && r.pos.distanceTo(euPos) < 16;
+      const voz = J.rede.vozDe(r.id); if (voz) { voz.pos(r.pos.x, r.pos.y + 1.6, r.pos.z); voz.vol(1); }
+    });
+    if (!R.comecou) return;
+    // estado compartilhado do mundo (4 vezes por segundo)
+    tPoll += dt; if (tPoll > 0.25) { tPoll = 0; enviarMudancas(); }
+    // o anfitriao manda o relogio e o clima
+    if (R.host) { tRel += dt; if (tRel > 1) { tRel = 0; J.rede.transmitir({ t: 'p2rel', m: Math.round(P.estado.minutos * 10) / 10, c: P.estado.tempo }); } }
+  };
+
+  // ================================================================ estado compartilhado
+  function coletar() {
+    const out = {}, e = P.estado, f = e.flags || {};
+    for (const k in f) out['f.' + k] = f[k];
+    out.inv = P.inv.lista.slice();
+    for (const k in P.torre.luzes) out['lz.' + k] = !!P.torre.luzes[k].ligada;
+    P.torre.portas.forEach(p => { out['pt.' + p.id] = !!p.aberta; });
+    const M = P.moveis; if (M) {
+      if (M.tv) out.tv = !!M.tv.ligada;
+      if (M.gaveta) out.gav = !!M.gaveta.aberta;
+      if (M.armario) out.arm = !!M.armario.aberto;
+      if (M.geladeira && M.geladeira.aberta !== undefined) out.gel = !!M.geladeira.aberta;
+    }
+    out.en = e.energia !== false;
+    return out;
+  }
+  function semear() { ultimo = {}; const o = coletar(); for (const k in o) ultimo[k] = j(o[k]); }
+  function enviarMudancas() {
+    const o = coletar(), d = {}; let n = 0;
+    for (const k in o) { const s = j(o[k]); if (ultimo[k] !== s) { ultimo[k] = s; d[k] = o[k]; n++; } }
+    if (n) tx({ t: 'p2est', d });
+  }
+  function aplicar(d) {
+    const e = P.estado, f = e.flags = e.flags || {}, M = P.moveis; let visual = false;
+    for (const k in d) {
+      const v = d[k];
+      if (k.startsWith('f.')) {
+        const n = k.slice(2), cur = f[n];
+        if (Array.isArray(v) && Array.isArray(cur)) v.forEach(x => { if (!cur.some(y => j(y) === j(x))) cur.push(x); }); // no mesmo array (a historia guarda a referencia)
+        else f[n] = v;
+        ultimo[k] = j(f[n]); visual = true;
+      } else if (k === 'inv') { if (Array.isArray(v)) { v.forEach(id => { if (!P.inv.tem(id)) P.inv.lista.push(id); }); ultimo.inv = j(P.inv.lista); visual = true; } }
+      else if (k.startsWith('lz.')) { const L = P.torre.luzes[k.slice(3)]; if (L && L.ligada !== !!v) { L.ligar(!!v, true); e.luzes = e.luzes || {}; e.luzes[k.slice(3)] = !!v; } ultimo[k] = j(!!v); }
+      else if (k.startsWith('pt.')) { const p = P.torre.portas.find(x => String(x.id) === k.slice(3)); if (p && p.aberta !== !!v && !p.trancada) p.abrir(!!v); if (p) ultimo[k] = j(p.aberta); }
+      else if (k === 'tv' && M && M.tv) { if (M.tv.ligada !== !!v) { M.tv.ligar(!!v); if (H.aoTV) H.aoTV(!!v); } ultimo.tv = j(M.tv.ligada); }
+      else if (k === 'gav' && M && M.gaveta) { M.gaveta.abrir(!!v); ultimo.gav = j(!!v); }
+      else if (k === 'arm' && M && M.armario) { M.armario.abrir(!!v); ultimo.arm = j(!!v); }
+      else if (k === 'gel' && M && M.geladeira) { M.geladeira.abrir(!!v); ultimo.gel = j(!!v); }
+      else if (k === 'en') { if ((e.energia !== false) !== !!v) { e.energia = !!v; P.torre.aplicarLuzes(); } ultimo.en = j(!!v); }
+    }
+    if (visual && H.atualizarVisuais) H.atualizarVisuais();
+  }
+  function aplicarRelogio(m, c) {
+    const e = P.estado, mudouTempo = c && c !== e.tempo;
+    if (Math.abs(e.minutos - m) > 0.4) e.minutos = m;
+    if (c) e.tempo = c;
+    const bucket = Math.floor(m / 5);
+    if (mudouTempo || bucket !== tBucket) { tBucket = bucket; P.clima.definir(e.minutos / 60, e.tempo, 4); }
+  }
+
+  // ================================================================ portoes da historia (ate) e passos
+  R.gates = {
+    gate(e) { const k0 = pk() + ':' + hash(String(e.cond)); ords[k0] = (ords[k0] || 0) + 1; e.mpKey = k0 + '#' + ords[k0]; },
+    libera(e, ok) {
+      if (ok && !e.relatado) { e.relatado = true; if (R.host) liberar(e.mpKey); else J.rede.enviar({ t: 'p2c', k: e.mpKey }); }
+      return liberados.has(e.mpKey);
+    },
+    async antesDoPasso() {
+      const e = P.estado, meu = ptr(e.dia, e.passo);
+      if (R.host) {
+        R.emPasso = true; R.ponteiro = meu; clearTimeout(fallback);
+        J.rede.transmitir({ t: 'p2paso', d: e.dia, p: e.passo, s: coletar(), m: Math.round(e.minutos * 10) / 10, c: e.tempo });
+        return false;
+      }
+      while (R.ativa && R.ponteiro < meu) await H.ateLocal(() => !R.ativa || R.ponteiro >= meu);
+      if (!R.ativa) return false;
+      if (R.ponteiro > meu) { // ficou para tras: vai para onde o anfitriao esta
+        if (snapUlt) aplicar(snapUlt);
+        const d = Math.floor(R.ponteiro / 1000), p = R.ponteiro % 1000, mudou = d !== e.dia;
+        e.dia = d; e.passo = p; if (mudou) { e.objetivo = ''; H.sincronizar(); }
+        return true;
+      }
+      R.emPasso = true; return false;
+    },
+    async fimDoPasso(p) {
+      R.emPasso = false; const k = pk();
+      if (!R.host) { J.rede.enviar({ t: 'p2fim', k }); return; }
+      if (p && p.cena) { // cena de cinema: espera os outros terminarem (ate 8 s) para ninguem perder o final
+        const t0 = performance.now();
+        await H.ateLocal(() => { if (!R.ativa || performance.now() - t0 > 8000) return true; const f = fins.get(k); return J.rede.clientes.every(id => f && f.has(id)); });
+      }
+    }
+  };
+  function liberar(k) { if (liberados.has(k)) return; liberados.add(k); J.rede.transmitir({ t: 'p2g', k }); }
+
+  // escolhas de dialogo: a primeira resposta do grupo vale para todos
+  R.novaEscolha = function (opcoes, cb) {
+    const k0 = pk() + ':esc:' + hash(opcoes.join('|')); ords[k0] = (ords[k0] || 0) + 1; const k = k0 + '#' + ords[k0];
+    const reg = { cb, feito: false }; escolhas.set(k, reg);
+    const ja = escolhas.get(k + '!'); if (ja !== undefined) setTimeout(() => resolverEscolha(k, ja), 0);
+    return { enviar: i => { if (R.host) decidir(k, i); else J.rede.enviar({ t: 'p2esc', k, i }); }, cancelar: () => escolhas.delete(k) };
+  };
+  function decidir(k, i) { if (escolhas.get(k + '!') !== undefined) return; escolhas.set(k + '!', i); J.rede.transmitir({ t: 'p2escok', k, i }); resolverEscolha(k, i); }
+  function resolverEscolha(k, i) { const reg = escolhas.get(k); if (!reg || reg.feito) return; reg.feito = true; escolhas.delete(k); reg.cb(i); }
+
+  // avisos de acoes que valem para todos (radio atendido, celular, fita)
+  R.avisar = function (m) { tx(m); };
+
+  // ================================================================ mensagens
+  R.msg = function (m, de) {
+    if (!R.ativa || !m) return;
+    const t = m.t;
+    // --- o que o anfitriao recebe
+    if (R.host) {
+      if (t === 'p2pronto') {
+        prontos.add(de); if (R.statusOverlay && !R.comecou) R.statusOverlay();
+        if (R.comecou) { // chegou atrasado: entra na hora do grupo
+          J.rede.enviarPara(de, { t: 'p2vai', dia: P.estado.dia, passo: P.estado.passo, tarde: 1, s: coletar(), m: P.estado.minutos, c: P.estado.tempo, lib: [...liberados].filter(k => k.startsWith(pk() + ':')) });
+        } else if (euPronto && R.lista.every(p => prontos.has(p.id))) comecar();
+      }
+      else if (t === 'p2c') liberar(String(m.k));
+      else if (t === 'p2esc') decidir(String(m.k), m.i | 0);
+      else if (t === 'p2fim') {
+        const k = String(m.k); if (!fins.has(k)) fins.set(k, new Set()); fins.get(k).add(de);
+        // o anfitriao travou numa espera que so os outros resolvem: depois de um tempo segue junto com eles
+        if (R.emPasso && k === pk()) { clearTimeout(fallback); fallback = setTimeout(() => { if (R.ativa && R.emPasso && pk() === k) H.irPara(P.estado.dia, P.estado.passo + 1); }, 7000); }
+      }
+      else if (t === 'p2eu') { posRemota(de, m); J.rede.transmitir(Object.assign({}, m, { i: de }), de); }
+      else if (t === 'p2est') { aplicar(m.d || {}); J.rede.transmitir(m, de); }
+      else if (t === 'p2radio' || t === 'p2tel' || t === 'p2fita' || t === 'p2fitaparar') { remoto(m); J.rede.transmitir(m, de); }
+      return;
+    }
+    // --- o que os outros jogadores recebem do anfitriao
+    if (t === 'p2vai') {
+      if (R.comecou) return;
+      R.comecou = true; if (overlay) { overlay.remove(); overlay = null; }
+      P.audio.silenciar(false, 0.6);
+      if (m.tarde) { (m.lib || []).forEach(k => liberados.add(String(k))); }
+      H.iniciar({ dia: m.dia || 1, passo: m.passo || 0, novoDia: true });
+      semear(); if (m.s) { snapUlt = m.s; aplicar(m.s); }
+      if (m.m !== undefined) aplicarRelogio(+m.m, m.c);
+    }
+    else if (t === 'p2paso') {
+      const novo = ptr(m.d | 0, m.p | 0); snapUlt = m.s || snapUlt;
+      if (novo > R.ponteiro) R.ponteiro = novo;
+      if (m.s) aplicar(m.s);
+      if (m.m !== undefined) aplicarRelogio(+m.m, m.c);
+      // ainda estou num passo antigo: pulo para o do anfitriao
+      if (R.emPasso && R.comecou && novo > ptr(P.estado.dia, P.estado.passo)) { R.emPasso = false; H.irPara(m.d | 0, m.p | 0); }
+    }
+    else if (t === 'p2g') liberados.add(String(m.k));
+    else if (t === 'p2escok') { escolhas.set(String(m.k) + '!', m.i | 0); resolverEscolha(String(m.k), m.i | 0); }
+    else if (t === 'p2rel') { if (R.comecou) aplicarRelogio(+m.m, m.c); }
+    else if (t === 'p2eu') { posRemota(String(m.i), m); }
+    else if (t === 'p2est') aplicar(m.d || {});
+    else if (t === 'p2radio' || t === 'p2tel' || t === 'p2fita' || t === 'p2fitaparar') remoto(m);
+  };
+  function remoto(m) {
+    if (!R.comecou) return;
+    if (m.t === 'p2radio' && P.radio) P.radio.abrir(true);
+    else if (m.t === 'p2tel' && P.tel) P.tel.atender(true);
+    else if (m.t === 'p2fita' && P.fitas && P.FITAS[String(m.id)]) P.fitas.tocar(String(m.id), true);
+    else if (m.t === 'p2fitaparar' && P.fitas) P.fitas.parar(false, true);
+  }
 })(J.p2);
 
 J.p2.p2info = {"falas":{"e_d1_05":1.183,"r_d1_06":6.117,"x_d5_01":3.125,"c_d1_01":1.282,"e_d1_01":5.777,"c_d1_02":2.88,"e_d1_02":4.111,"c_d1_03":4.906,"e_d1_03":2.877,"c_d1_04":3.836,"e_d1_04":2.288,"r_d1_00":3.498,"r_d1_01":4.538,"e_d1_06":4.245,"r_d1_02":7.255,"r_d1_03":10.416,"r_d1_04":8.712,"e_d1_07a":2.038,"r_d1_05a":7.977,"e_d1_07b":3.036,"r_d1_07":9.859,"r_d1_08":3.534,"r_d1_09":8.033,"e_d1_08":3.7,"r_d1_10":4.357,"e_chama_central":3.69,"d_d2_01":1.676,"e_d2_01":2.775,"d_d2_02":6.495,"e_d2_02a":4.104,"d_d2_03a":9.73,"e_d2_02b":2.104,"d_d2_03b":8.101,"e_d2_03":2.186,"d_d2_04":1.164,"d_d2_05":2.662,"d_d2_06":2.958,"r_d2_00":2.773,"r_d2_01":6.301,"e_d2_04":6.555,"r_d2_02":6.985,"e_d2_05a":5.054,"r_d2_03a":5.917,"e_d2_05b":2.269,"r_d2_03b":3.465,"r_d2_04":7.841,"r_d2_05":1.61,"x_d2_01":1.917,"e_d2_06":4.467,"d_d3_01":6.708,"e_d3_01":2.886,"d_d3_02":8.729,"e_d3_02a":1.556,"d_d3_03a":5.914,"e_d3_02b":2.248,"d_d3_03b":2.245,"d_d3_04":6.329,"e_d3_03":1.988,"d_d3_05":3.485,"t_d4_01":7.591,"e_d4_01":3.445,"t_d4_02":4.636,"t_d4_03":7.148,"e_d4_02a":2.621,"t_d4_04a":2.775,"e_d4_02b":2.34,"t_d4_04b":4.173,"t_d4_05":7.611,"e_d4_03a":0.736,"t_d4_06a":3.279,"e_d4_03b":1.888,"t_d4_06b":3.691,"t_d4_07":12.637,"t_d4_08":12.69,"t_d4_09":7.396,"e_d4_04":1.128,"t_d4_10":9.284,"t_d4_11":5.524,"m_d4_01":4.711,"m_d4_02":2.588,"e_d4_05":0.797,"r_d4_00":1.409,"r_d4_01":8.757,"e_d4_06":4.364,"r_d4_02":1.533,"r_d5_00":2.255,"r_d5_01":4.67,"e_d5_01":3.834,"r_d5_02":5.979,"e_d5_02a":4.183,"r_d5_03a":5.187,"e_d5_02b":1.995,"r_d5_03b":0.661,"r_d5_04":3.597,"r_d5_05":1.533,"m_d5_01":3.006,"e_ep_01":1.597},"fitas":{"fita_22ago":[[1.1,7.9],[8.8,14.2],[15.1,21.21],[22.11,27.85]],"fita_03set":[[1.1,7.62],[8.52,15.98],[16.88,19.9],[20.8,26.17]],"fita_ultima":[[1.1,7.83],[8.73,14.76],[15.66,23.09],[23.99,28.94],[29.84,33.0]],"fita_proximo":[[1.1,6.53],[7.43,15.39],[16.29,21.34],[22.24,24.86]]}};

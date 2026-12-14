@@ -71,12 +71,13 @@
     const pausado = G.modo === 'pausa' || G.modo === 'menu';
     const cin = P.cinema && P.cinema.ativa;
     if (!pausado) {
-      if (G.relogioCorre && !cin && G.modo === 'jogo') { acumRel += dt; if (acumRel > 2) { acumRel = 0; P.estado.minutos += 1; if (Math.floor(P.estado.minutos) % 5 === 0) P.clima.definir(P.estado.minutos / 60, P.estado.tempo, 4); } }
+      if (G.relogioCorre && !cin && G.modo === 'jogo' && !(P.rede && P.rede.ativa && !P.rede.host)) { acumRel += dt; if (acumRel > 2) { acumRel = 0; P.estado.minutos += 1; if (Math.floor(P.estado.minutos) % 5 === 0) P.clima.definir(P.estado.minutos / 60, P.estado.tempo, 4); } }
       // carros e pessoas andam antes da camera: a camera de cinema presa num carro nao fica um quadro atrasada
       P.torre.atualizarPortas(dt); P.moveis.atualizar(dt, t); P.atores.atualizar(dt, t); if (P.radio) P.radio.atualizar(dt, t);
       if (cin) P.cinema.atualizar(dt, t);
       else if (G.modo === 'jogo') P.jog.atualizar(dt, t, P.ui.modalAberto() || !travado && !G.semTrava);
       if (P.historia && P.historia.atualizar) P.historia.atualizar(dt, t);
+      if (P.rede && P.rede.ativa) P.rede.atualizar(dt, t);
       if (G.modo === 'jogo' && !cin && !P.ui.modalAberto()) { const m = P.mundo.mira(camera); P.ui.dica(m ? m.txt : null); G.miraAtual = m; } else { P.ui.dica(null); G.miraAtual = null; }
       ambiente(dt);
     } else if (G.modo === 'menu') menuCamera(dt, t);
@@ -154,11 +155,11 @@
   function erroTrava() { if (!G.ativo || G.modo !== 'jogo') return; G.semTrava = true; P.ui.aviso('Arraste com o mouse para olhar.', 'Controles', 4); }
 
   // ---------------------------------------------------------------- entrar, sair, pausar
-  G.entrar = async function () {
+  G.entrar = async function (emGrupo) {
     P.ui.criar(); P.ui.mostrar(true);
     P.audio.iniciar(); P.audio.volumes();
     if (!construido) { const c = P.ui.el('div', 'carregando', 'Montando a torre…'); P.ui.raiz.appendChild(c); await new Promise(r => setTimeout(r, 60)); construir(); c.remove(); }
-    G.ativo = true; ultimo = performance.now(); cancelAnimationFrame(rafId); rafId = requestAnimationFrame(quadro);
+    G.emSala = !!emGrupo; G.ativo = true; ultimo = performance.now(); cancelAnimationFrame(rafId); rafId = requestAnimationFrame(quadro);
     if (!G._eventos) {
       G._eventos = true;
       addEventListener('keydown', e => tecla(e, true)); addEventListener('keyup', e => tecla(e, false));
@@ -169,21 +170,24 @@
     }
     if (P.toque) P.toque.iniciar(canvas);
     ['floresta_dia', 'floresta_noite', 'passo_madeira', 'passo_cascalho', 'passo_terra', 'vento', 'chuva', 'trovao1', 'trovao2', 'trovao3', 'tema_p2'].forEach(n => P.audio.carregar(n));
+    if (emGrupo) { G.modo = 'menu'; P.ui.miraVisivel(false); P.ui.preto(0, 1.2); P.audio.silenciar(false, 1); P.clima.definir(18.35, 'limpo', 0); ['cabine', 'externa', 'sala'].forEach(k => P.torre.luzes[k] && P.torre.luzes[k].ligar(true, true)); return; } // na sala a historia comeca quando todos entram
     P.menu.abrir();
   };
   G.sair = function () {
-    G.ativo = false; G.modo = 'fora'; cancelAnimationFrame(rafId);
+    if (P.rede && P.rede.ativa) P.rede.parar();
+    G.ativo = false; G.emSala = false; G.modo = 'fora'; cancelAnimationFrame(rafId);
     if (P.cinema) P.cinema.parar(); P.audio.pararTudo(); pararAmbiente(); P.audio.silenciar(true, 0.3);
     G.soltarMouse(); P.ui.mostrar(false); if (P.ui.modalAberto()) P.ui.fecharModal(true);
     if (P.historia && P.historia.parar) P.historia.parar();
     if (G.aoSair) G.aoSair();
   };
   G.jogar = function () { G.modo = 'jogo'; if (P.toque) P.toque.mostrar(true); P.ui.miraVisivel(true); P.audio.silenciar(false, 0.6); G.prenderMouse(); };
-  G.pausar = function () { if (G.modo !== 'jogo') return; G.modo = 'pausa'; if (P.toque) P.toque.mostrar(false); P.audio.silenciar(true, 0.4); P.menu.pausa(); };
+  G.pausar = function () { if (G.modo !== 'jogo') return; if (P.rede && P.rede.ativa) { if (P.toque) P.toque.mostrar(false); P.menu.pausa(); return; } /* na sala o mundo nao para */ G.modo = 'pausa'; if (P.toque) P.toque.mostrar(false); P.audio.silenciar(true, 0.4); P.menu.pausa(); };
   G.voltar = function () { G.modo = 'jogo'; if (P.toque) P.toque.mostrar(true); P.audio.silenciar(false, 0.4); G.prenderMouse(); };
 
   // ---------------------------------------------------------------- salvar
   G.salvar = function (mudo) {
+    if (P.rede && P.rede.ativa) return; // na sala nao mexe no progresso salvo do modo sozinho
     try {
       const luzes = {}; for (const k in P.torre.luzes) luzes[k] = P.torre.luzes[k].ligada;
       const j = P.jog.pos, e = Object.assign({}, P.estado, { inv: P.inv.lista.slice(), msgs: P.cel.msgs.slice(), luzes, jog: [j.x, j.y, j.z, P.jog.yaw], salvoEm: Date.now() });

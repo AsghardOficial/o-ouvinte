@@ -535,6 +535,7 @@
 
   H.fimDoJogo = async function () {
     try { localStorage.setItem('ouvinte_parte2_max', '6'); localStorage.setItem('ouvinte_parte2_fim', '1'); } catch (e) {}
+    if (P.rede && P.rede.ativa) { H.parar(); P.ui.preto(0, 1.5); P.menu.creditos(() => P.rede.sair('A história terminou. Obrigado por jogar junto!')); return; } // em grupo: creditos e volta ao menu
     P.jogo.apagar();
     H.parar();
     P.ui.preto(0, 1.5);

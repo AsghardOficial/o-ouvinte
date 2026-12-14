@@ -15,7 +15,9 @@
   function w(pr) {
     return new Promise((res, rej) => { const e = { rej }; pend.add(e); Promise.resolve(pr).then(v => { if (!pend.has(e)) return; pend.delete(e); res(v); }, err => { pend.delete(e); rej(err); }); });
   }
-  const ate = cond => w(new Promise(res => esperas.push({ cond, res })));
+  const ate = cond => w(new Promise(res => { const e = { cond, res }; if (H.mp) H.mp.gate(e); esperas.push(e); }));
+  const ateLocal = cond => w(new Promise(res => esperas.push({ cond, res }))); // espera sem sincronizar com a sala
+  H.ateLocal = ateLocal;
   const seg = s => { let t = 0; return ate(dt => (t += dt) >= s); };
   H.ate = ate; H.seg = seg;
   const fl = () => P.estado.flags;
@@ -147,6 +149,19 @@
     P.cel.respostas = {};
   }
   H.sincronizar = sincronizar;
+  // so a parte visual de sincronizar(): o que outro jogador pegou/abriu aparece para todos
+  H.atualizarVisuais = function () {
+    const e = P.estado, f = e.flags, M = P.moveis; if (!M || !M.binoculo) return;
+    M.binoculo.visible = !P.inv.tem('binoculo');
+    M.cadernoMesh.visible = !P.inv.tem('caderno');
+    M.caixaFitas.visible = !!f.tabuaLevantada && !f.pegouFitas;
+    M.tabuaSolta.position.y = f.tabuaLevantada ? 0.12 : 0.03; M.tabuaSolta.rotation.x = f.tabuaLevantada ? 0.5 : 0;
+    M.envelope.visible = e.dia === 3 && !!f.envelopeChegou && !P.inv.tem('fotos');
+    M.caixaFerramentas.visible = e.dia >= 4 && !!f.ferramentas;
+    if (H.fotoMesa) H.fotoMesa.visible = e.dia >= 3 && !P.inv.tem('foto');
+    M.caixaJuncao.aberta = !!f.juncaoAberta; M.caixaJuncao.ledRele.visible = !!f.juncaoAberta;
+    if (!(P.pcOS && P.pcOS.aberto)) dadosPC();
+  };
   // computador: o que aparece em cada dia
   function dadosPC() {
     const D = P.pcOS.dados, e = P.estado, lidos = e.flags.emLidos || [];
@@ -214,6 +229,8 @@
           e.dia++; e.passo = 0; e.objetivo = ''; marcarMaxDia(e.dia); sincronizar();
           continue;
         }
+        if (H.mp && await H.mp.antesDoPasso()) { if (s !== sessao) return; continue; } // na sala: espera o anfitriao (ou pula para onde ele esta)
+        if (s !== sessao) return;
         const p = lista[e.passo]; H.dia = e.dia; H.passo = e.passo;
         if (H._vozDia !== e.dia) { H._vozDia = e.dia; precarregarVozes(e.dia); }
         if (e.passo > 0 || e.dia > 1) P.jogo.salvar(true);
@@ -221,10 +238,19 @@
         await p.fn();
         if (s !== sessao) return;
         vigias = [];
+        if (H.mp) { await H.mp.fimDoPasso(p); if (s !== sessao) return; }
         e.passo++;
       }
     } catch (err) { if (err !== CANCEL) console.error('historia', err); }
   }
+  H.irPara = function (dia, passo) {
+    H.parar();
+    const e = P.estado, mudou = e.dia !== dia;
+    e.dia = dia; e.passo = passo;
+    if (mudou) { e.objetivo = ''; marcarMaxDia(dia); sincronizar(); }
+    P.jog.livre = true; P.ui.preto(0, 0.5);
+    rodar(sessao);
+  };
   H.parar = function () {
     sessao++; pend.forEach(e => e.rej(CANCEL)); pend.clear(); esperas = []; vigias = [];
     P.dialogo.cancelar = true; setTimeout(() => { P.dialogo.cancelar = false; }, 0);
@@ -243,7 +269,7 @@
   // ================================================================ laco (esperas, vigias, comodos, tremor de luz)
   H.atualizar = function (dt, t) {
     if (limite !== null && P.estado.minutos > limite) P.estado.minutos = limite;
-    for (let i = esperas.length - 1; i >= 0; i--) { const e = esperas[i]; let ok = false; try { ok = e.cond(dt, t); } catch (err) { console.error(err); } if (ok) { esperas.splice(i, 1); e.res(); } }
+    for (let i = esperas.length - 1; i >= 0; i--) { const e = esperas[i]; let ok = false; try { ok = e.cond(dt, t); } catch (err) { console.error(err); } if (H.mp && e.mpKey) ok = H.mp.libera(e, ok); if (ok) { esperas.splice(i, 1); e.res(); } }
     for (const v of vigias.slice()) v(dt, t);
     if (H.luzVulto) { H.luzVulto.atualizar(dt, t); H.luzSegunda.atualizar(dt, t); }
     // a lanterna do vulto segue o grupo dele

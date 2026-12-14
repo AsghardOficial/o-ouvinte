@@ -56,7 +56,8 @@
     bt('Continuar', () => { limpar(); P.jogo.voltar(); });
     bt('Configurações', () => Mn.config(Mn.pausa));
     bt('Controles', () => Mn.controles(Mn.pausa));
-    bt('Salvar e voltar ao menu', () => { P.jogo.salvar(); limpar(); P.historia.parar(); Mn.abrir(); });
+    if (P.rede && P.rede.ativa) { col.insertBefore(el('p', 'nota', 'Na sala o jogo continua para todos enquanto você está no menu.'), nav); bt('Sair da sala', () => { limpar(); P.rede.sair(); }); }
+    else bt('Salvar e voltar ao menu', () => { P.jogo.salvar(); limpar(); P.historia.parar(); Mn.abrir(); });
     col.appendChild(nav); m.appendChild(col); montar(m);
   };
   Mn.fechar = limpar;
