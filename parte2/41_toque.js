@@ -11,7 +11,7 @@
     canvas.addEventListener('touchmove', mov, { passive: false });
     canvas.addEventListener('touchend', fim, { passive: false }); canvas.addEventListener('touchcancel', fim, { passive: false });
     ui = P.ui.el('div', 'toqueUI'); P.ui.raiz.appendChild(ui);
-    base = P.ui.el('div'); base.style.cssText = 'position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:none;pointer-events:none';
+    base = P.ui.el('div'); base.style.cssText = 'transform:scale(var(--tb,1));position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:none;pointer-events:none';
     pino = P.ui.el('div'); pino.style.cssText = 'position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.3)'; base.appendChild(pino); ui.appendChild(base);
     const bt = (txt, css, fn) => { const b = P.ui.el('div', 'bt', txt); b.style.cssText += css; b.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); T.ativo = true; fn(); }, { passive: false }); ui.appendChild(b); return b; };
     bt('USAR', 'right:22px;bottom:120px;width:76px;height:76px', () => { if (P.cinema && P.cinema.ativa) { P.cinema.segurarPular(true); setTimeout(() => P.cinema.segurarPular(false), 900); } else P.jogo.usar(); });
@@ -34,9 +34,9 @@
     e.preventDefault();
     for (const t of e.changedTouches) {
       if (t.identifier === dedoMov) {
-        let dx = t.clientX - ox, dy = t.clientY - oy; const d = Math.hypot(dx, dy), m = 48;
+        let dx = t.clientX - ox, dy = t.clientY - oy; const tb = J.aplicarTamToque ? J.aplicarTamToque() : 1, d = Math.hypot(dx, dy), m = 48 * tb;
         if (d > m) { dx *= m / d; dy *= m / d; }
-        T.eixo.x = dx / m; T.eixo.y = -dy / m; pino.style.transform = `translate(${dx}px,${dy}px)`;
+        T.eixo.x = dx / m; T.eixo.y = -dy / m; pino.style.transform = `translate(${dx / tb}px,${dy / tb}px)`;
       } else if (t.identifier === dedoOlhar) {
         const dx = t.clientX - lx, dy = t.clientY - ly; lx = t.clientX; ly = t.clientY; moveu += Math.abs(dx) + Math.abs(dy);
         if (P.jogo.modo === 'jogo') { if (P.cinema && P.cinema.ativa) { if (P.cinema.olharLivre) P.cinema.olhar(dx * 2.2, dy * 2.2); } else P.jog.olhar(dx * 2.2, dy * 2.2); }

@@ -106,7 +106,7 @@
   #p2 .pular.on{opacity:1}
   #p2 .cel .respostas{margin-top:8px;border-top:1px dashed #6a7a50;padding-top:6px}#p2 .cel .respostas small{display:block;opacity:.7}#p2 .cel .respostas button{display:block;width:100%;margin-top:4px;background:#2c3420;color:#cfe0a8;border:1px solid #6a7a50;font:11px monospace;padding:4px;text-align:left;cursor:pointer}
   #p2 .toqueUI{position:absolute;inset:0;pointer-events:none}
-  #p2 .toqueUI .bt{position:absolute;pointer-events:auto;width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#ddd;font:600 13px system-ui;display:flex;align-items:center;justify-content:center}
+  #p2 .toqueUI .bt{zoom:var(--tb,1);position:absolute;pointer-events:auto;width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#ddd;font:600 13px system-ui;display:flex;align-items:center;justify-content:center}
   @media (max-width:700px){#p2 .menu h1{font-size:38px}#p2 .legenda{font-size:17px}}
   @media (max-height:560px){#p2 .menu .col{max-height:100%;overflow:auto;padding:12px 0}#p2 .menu h1{font-size:32px;margin:6px 0 4px}#p2 .menu .nota{font-size:12.5px;margin:0 0 10px}#p2 .menu nav button{font-size:17px;padding:3px 0}#p2 .menu .rod{display:none}}
   `;
