@@ -4,22 +4,23 @@
   const C = P.clima = { hora: 10.5, tempo: 'limpo', alvo: null, mistura: 0, relampago: 0, proxRaio: 6, vento: 0.3 };
   // quadros-chave do dia: [hora, topo, horizonte, neblina, corSol, intSol, hemiCeu, hemiChao, intHemi, estrelas, exposicao]
   const QUADROS = [
-    [0, '#03050b', '#0b1018', '#06090c', '#8aa0d0', 0.16, '#2a3858', '#070806', 0.14, 1, 1.25],
-    [4.6, '#05070e', '#101722', '#0a0d12', '#8aa0d0', 0.12, '#2a3858', '#070806', 0.13, 1, 1.25],
-    [5.6, '#2a3a62', '#c8866a', '#6a6068', '#ff9a60', 0.6, '#6a7898', '#2a2418', 0.32, 0.3, 1.1],
+    [0, '#0b1228', '#1d2a44', '#18233a', '#8ea6dc', 0.3, '#3a4e7c', '#0a0c10', 0.26, 1, 1.3],
+    [4.6, '#0c1329', '#202c46', '#1a253c', '#8ea6dc', 0.26, '#3a4e7c', '#0a0c10', 0.24, 1, 1.3],
+    [5.6, '#2c3864', '#d88a62', '#6c5c66', '#ff9a60', 0.6, '#6a7898', '#2a2418', 0.32, 0.3, 1.1],
     [6.6, '#4a72a8', '#e8b890', '#a8a4a0', '#ffd0a0', 1.6, '#9ab0d0', '#3a3424', 0.5, 0, 1.0],
     [8.5, '#4f7fba', '#bccbd6', '#a9b6be', '#fff2dc', 2.5, '#a8c0e0', '#4a4230', 0.62, 0, 0.95],
     [12.5, '#467ab8', '#c4d2dc', '#b6c2cc', '#fffaf0', 2.9, '#b0c8e8', '#4e4634', 0.68, 0, 0.92],
-    [16, '#527cb0', '#d8ccb0', '#bab8b0', '#ffe8c0', 2.4, '#b0bcd0', '#4e4430', 0.6, 0, 0.95],
-    [17.6, '#3e5486', '#d8946a', '#8a7a70', '#ffa060', 1.3, '#8a90b0', '#3a2c20', 0.45, 0, 1.0],
-    [18.4, '#1c2640', '#9a6250', '#3c3836', '#ff7a48', 0.35, '#5a6080', '#201812', 0.3, 0.2, 1.1],
-    [19.3, '#0a1024', '#2a2a44', '#161824', '#8aa0d0', 0.12, '#2a3858', '#0a0a08', 0.18, 0.7, 1.2],
-    [21, '#04060d', '#0c111a', '#07090d', '#8aa0d0', 0.16, '#2a3858', '#070806', 0.14, 1, 1.25],
-    [24, '#03050b', '#0b1018', '#06090c', '#8aa0d0', 0.16, '#2a3858', '#070806', 0.14, 1, 1.25]
+    [16, '#527cb0', '#e0c8a0', '#bcb4a8', '#ffe0b0', 2.3, '#b0bcd0', '#4e4430', 0.6, 0, 0.95],
+    [17.5, '#46588c', '#f0a060', '#a88070', '#ff9a50', 1.6, '#9a90a8', '#3a2c20', 0.5, 0, 1.0],
+    [18.3, '#2c3460', '#f47a3a', '#8a5040', '#ff7234', 0.75, '#6a6888', '#2a1810', 0.38, 0.05, 1.08],
+    [18.9, '#141c42', '#5a4048', '#2c2a3c', '#ff6430', 0.3, '#46486c', '#141014', 0.26, 0.12, 1.15],
+    [19.6, '#0e1838', '#2e3a60', '#1e2842', '#8ea6dc', 0.22, '#34466e', '#0c0e12', 0.24, 0.6, 1.25],
+    [21, '#0b1228', '#1d2a44', '#18233a', '#8ea6dc', 0.3, '#3a4e7c', '#0a0c10', 0.26, 1, 1.3],
+    [24, '#0b1228', '#1d2a44', '#18233a', '#8ea6dc', 0.3, '#3a4e7c', '#0a0c10', 0.26, 1, 1.3]
   ];
   // tempo: multiplicadores e neblina
   const TEMPOS = {
-    limpo: { nuvem: 0.15, sol: 1, hemi: 1, neb: 0.00078, cinza: 0, chuva: 0, vento: 0.25 },
+    limpo: { nuvem: 0.3, sol: 1, hemi: 1, neb: 0.00078, cinza: 0, chuva: 0, vento: 0.25 },
     nublado: { nuvem: 0.85, sol: 0.3, hemi: 1.05, neb: 0.0014, cinza: 0.55, chuva: 0, vento: 0.45 },
     neblina: { nuvem: 0.9, sol: 0.22, hemi: 1.1, neb: 0.028, cinza: 0.75, chuva: 0, vento: 0.1, nebCor: '#9aa0a2' },
     chuva: { nuvem: 1, sol: 0.12, hemi: 0.9, neb: 0.006, cinza: 0.75, chuva: 0.6, vento: 0.7 },
@@ -38,23 +39,33 @@
     // ---------- ceu ----------
     uCeu = {
       topo: { value: new THREE.Color() }, horiz: { value: new THREE.Color() }, baixo: { value: new THREE.Color() },
-      solDir: { value: new THREE.Vector3(0, 1, 0) }, solCor: { value: new THREE.Color() }, luaDir: { value: new THREE.Vector3(0, 1, 0) },
-      estrelas: { value: 0 }, nuvens: { value: 0.2 }, tempo: { value: 0 }, flash: { value: 0 }, cinza: { value: 0 }
+      solDir: { value: new THREE.Vector3(0, 1, 0) }, solReal: { value: new THREE.Vector3(0, 1, 0) }, crepCor: { value: new THREE.Color() }, solCor: { value: new THREE.Color() }, luaDir: { value: new THREE.Vector3(0, 1, 0) },
+      estrelas: { value: 0 }, noiteK: { value: 0 }, nuvens: { value: 0.2 }, tempo: { value: 0 }, flash: { value: 0 }, cinza: { value: 0 }
     };
     const mCeu = new THREE.ShaderMaterial({
       uniforms: uCeu, side: THREE.BackSide, depthWrite: false, fog: false,
       vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w * 0.99999; }',
       fragmentShader: `
-        uniform vec3 topo, horiz, baixo, solCor, solDir, luaDir; uniform float estrelas, nuvens, tempo, flash, cinza; varying vec3 vDir;
+        uniform vec3 topo, horiz, baixo, solCor, solDir, solReal, crepCor, luaDir; uniform float estrelas, noiteK, nuvens, tempo, flash, cinza; varying vec3 vDir;
         float h21(vec2 p){ p = fract(p*vec2(233.34, 851.73)); p += dot(p, p+23.45); return fract(p.x*p.y); }
         float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
         float fbm(vec2 p){ float s=0.0, a=0.5; for(int i=0;i<5;i++){ s+=a*vn(p); p*=2.03; a*=0.5; } return s; }
         void main(){
           vec3 d = normalize(vDir); float y = d.y;
-          vec3 c = mix(horiz, topo, pow(clamp(y,0.0,1.0), 0.55));
+          vec3 sd = normalize(solReal); float crep = smoothstep(0.5, 0.0, sd.y) * smoothstep(-0.3, -0.02, sd.y) * (1.0 - cinza * 0.8);
+          float baixoSol = smoothstep(0.42, 0.0, sd.y) * (1.0 - noiteK) * (1.0 - cinza * 0.8);
+          vec2 hd = normalize(d.xz + vec2(1e-4)), hs = normalize(sd.xz + vec2(1e-4));
+          float lado = pow(max(dot(hd, hs), 0.0), 3.0);
+          // no crepusculo a faixa clara do horizonte fica fina e o alto do ceu azul fundo (sem virar roxo)
+          float gy = pow(clamp(y,0.0,1.0), mix(0.55, 0.3, crep));
+          vec3 meio = mix(horiz, topo, 0.5); meio = mix(meio, vec3(dot(meio, vec3(0.3,0.5,0.2))), crep * 0.6);
+          vec3 c = gy < 0.5 ? mix(horiz, meio, gy * 2.0) : mix(meio, topo, gy * 2.0 - 1.0);
           c = mix(c, baixo, smoothstep(0.02, -0.12, y));
           float s = max(dot(d, normalize(solDir)), 0.0);
           c += solCor * (pow(s, 900.0) * 6.0 + pow(s, 12.0) * 0.25 + pow(s, 3.0) * 0.08) * (1.0 - cinza * 0.85);
+          // brilho do por do sol espalhado no horizonte do lado do sol (continua um pouco depois que o sol some)
+          c += crepCor * (lado * 0.85 + 0.08) * exp(-max(y, 0.0) * mix(7.0, 11.0, crep)) * crep * (1.0 - cinza * 0.8) * 0.75;
+          c = mix(c, c * vec3(0.86, 0.92, 1.08), crep * (1.0 - lado) * 0.35);
           // estrelas e lua
           if (estrelas > 0.01 && y > 0.0) {
             vec2 g = d.xz / (y + 0.25) * 160.0; float e = h21(floor(g)); float br = smoothstep(0.996, 1.0, e) * (0.5 + 0.5*sin(tempo*2.0 + e*90.0));
@@ -62,11 +73,16 @@
             float l = dot(d, normalize(luaDir)); c += vec3(0.85,0.88,0.95) * smoothstep(0.9993, 0.9996, l) * estrelas * (1.0 - nuvens*0.8);
             c += vec3(0.25,0.3,0.4) * pow(max(l,0.0), 60.0) * 0.4 * estrelas;
           }
-          // nuvens (camada plana projetada)
+          // nuvens (camada plana projetada): de dia brancas, no por do sol com a barriga acesa, de noite azuladas com a borda clara da lua
           if (y > -0.02) {
             vec2 uv = d.xz / (y + 0.12) * 1.6 + vec2(tempo*0.006, tempo*0.002);
             float n = fbm(uv); float cob = smoothstep(1.0 - nuvens, 1.0 - nuvens + 0.35, n + nuvens*0.25);
-            vec3 cn = mix(horiz * 1.05, mix(topo, horiz, 0.5) * 0.85, 0.5) + solCor * pow(s, 4.0) * 0.15;
+            vec2 rumo = normalize(solDir.xz + vec2(1e-4)) * 0.09;
+            float borda = clamp((n - fbm(uv + rumo)) * 5.0 + 0.45, 0.0, 1.0);
+            vec3 cDia = horiz * 1.1 + solCor * 0.03 * borda;
+            vec3 cPor = mix(mix(topo, horiz, 0.45) * 0.55, solCor * 0.85 + horiz * 0.35, clamp(borda * 0.85 + pow(s, 2.0) * 0.7, 0.0, 1.0));
+            vec3 cNoite = mix(horiz * 0.62, horiz * 1.45 + vec3(0.012, 0.016, 0.026), borda);
+            vec3 cn = mix(mix(cDia, cPor, baixoSol), cNoite, noiteK);
             c = mix(c, cn, cob * smoothstep(-0.02, 0.15, y) * 0.92);
           }
           c += vec3(0.6,0.65,0.8) * flash;
@@ -162,15 +178,15 @@
     if (W.raios) { C.proxRaio -= dt; if (C.proxRaio <= 0) { C.raio(); C.proxRaio = 5 + Math.random() * 12; } }
     const fl = C.relampago > 0 ? (C.relampago > 0.6 || (C.relampago > 0.25 && C.relampago < 0.4) ? 1 : 0.3) * C.relampago : 0;
     uCeu.topo.value.copy(tmp.topo); uCeu.horiz.value.copy(tmp.horiz); uCeu.baixo.value.copy(tmp.neb);
-    uCeu.solDir.value.copy(noite ? luaDir : solDir); uCeu.solCor.value.copy(tmp.sol).multiplyScalar(noite ? 0.15 : 1);
-    uCeu.luaDir.value.copy(luaDir); uCeu.estrelas.value = q.estrelas * (1 - W.nuvem * 0.9); uCeu.nuvens.value = W.nuvem; uCeu.tempo.value = t; uCeu.flash.value = fl * 0.8; uCeu.cinza.value = W.cinza;
+    uCeu.solDir.value.copy(noite ? luaDir : solDir); uCeu.solReal.value.copy(solDir); uCeu.crepCor.value.copy(tmp.sol); uCeu.solCor.value.copy(tmp.sol).multiplyScalar(noite ? 0.15 : 1);
+    uCeu.luaDir.value.copy(luaDir); uCeu.estrelas.value = q.estrelas * (1 - W.nuvem * 0.9); uCeu.noiteK.value = q.estrelas; uCeu.nuvens.value = W.nuvem; uCeu.tempo.value = t; uCeu.flash.value = fl * 0.8; uCeu.cinza.value = W.cinza;
     ceu.position.copy(cam.position);
     // luz principal: sol de dia, lua de noite (sombra acompanha a torre)
     const dirL = noite ? luaDir : solDir;
     sol.position.set(1 + dirL.x * 60, 5 + dirL.y * 60, 1 + dirL.z * 60);
     sol.color.copy(tmp.sol); sol.intensity = q.iSol * W.sol * (noite ? 0.9 : 1) + fl * 2.5;
     hemi.color.copy(tmp.hemiC); hemi.groundColor.copy(tmp.hemiT); hemi.intensity = q.iHemi * W.hemi + fl * 1.8;
-    cena.fog.color.copy(tmp.neb); cena.fog.density = W.neb * (noite ? 1.6 : 1);
+    cena.fog.color.copy(tmp.neb); cena.fog.density = W.neb * (noite ? 2.3 : 1);
     if (renderer) renderer.toneMappingExposure = q.exp * (P.cfgBrilho || 1);
     // chuva
     const fc = W.chuva; chuva.visible = fc > 0.02;

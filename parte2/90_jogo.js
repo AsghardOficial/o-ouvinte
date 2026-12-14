@@ -30,6 +30,7 @@
     P.clima.criar(cena, baixa ? 'baixa' : q);
     P.terreno.criar(cena, baixa ? 'baixa' : q);
     P.torre.criar(cena);
+    if (P.atmos) P.atmos.criar(cena, baixa ? 'baixa' : q, canvas);
     P.moveis.criar(cena);
     P.jog.criar(camera, cena);
     if (P.historia && P.historia.construir) P.historia.construir(cena);
@@ -80,6 +81,7 @@
       ambiente(dt);
     } else if (G.modo === 'menu') menuCamera(dt, t);
     P.clima.atualizar(pausado ? dt * 0.2 : dt, t, camera, renderer);
+    if (P.atmos) P.atmos.atualizar(dt, t, camera);
     P.audio.ouvinte(camera);
     if (P.luzTremor) P.luzTremor(dt, t);
     if (P.terreno.atualizar) P.terreno.atualizar(camera);
