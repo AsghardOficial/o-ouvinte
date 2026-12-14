@@ -363,7 +363,12 @@
     caixasJuntas(tecl, [[0.026, 0.012, 0.026, -0.2 + 13 * 0.031, 0.0291, -0.058 + 2 * 0.031], [0.055, 0.012, 0.026, -0.2 + 12.5 * 0.031, 0.0291, -0.058 + 3 * 0.031]], begeEsc);
     tubo(raiz, [[0.45, Y2 + 0.78, 2.41], [0.47, Y2 + 0.77, 2.5], [0.3, Y2 + 0.77, 2.82], [0.2, Y2 + 0.6, 2.88]], 0.004, M.preto, 12);
     P.caixa(raiz, 0.23, 0.004, 0.19, mc('mousepad', () => P.mat(0x223050, { roughness: 0.95 })), 0.9, Y2 + 0.767, 2.42);
-    const mouse = P.esfera(raiz, 0.03, bege, 0.9, Y2 + 0.775, 2.42, 1, 0.45, 1.6); mouse.castShadow = false;
+    // mouse: casco em meia-cúpula achatada, botões separados por um vinco e rodinha
+    const mouse = new THREE.Mesh(new THREE.SphereGeometry(1, 22, 10, 0, Math.PI * 2, 0, Math.PI / 2), bege);
+    mouse.scale.set(0.03, 0.02, 0.05); mouse.position.set(0.9, Y2 + 0.769, 2.42); raiz.add(mouse);
+    const msc = mc('mouseVinco', () => P.mat(0x8a8270, { roughness: 0.7 }));
+    P.caixa(raiz, 0.0016, 0.004, 0.03, msc, 0.9, Y2 + 0.785, 2.452);
+    P.cil(raiz, 0.0055, 0.0055, 0.0042, M.preto, 0.9, Y2 + 0.785, 2.448, 12, 0, Math.PI / 2);
     tubo(raiz, [[0.9, Y2 + 0.78, 2.47], [0.92, Y2 + 0.77, 2.6], [0.75, Y2 + 0.77, 2.8], [0.6, Y2 + 0.6, 2.88]], 0.0035, M.preto, 12);
     const gab = grupo(1.3, Y2, 2.6, Math.PI); P.caixa(gab, 0.2, 0.44, 0.46, bege, 0, 0.22, 0);
     caixasJuntas(gab, [[0.17, 0.05, 0.006, 0, 0.37, 0.231], [0.17, 0.05, 0.006, 0, 0.313, 0.231], [0.1, 0.03, 0.006, 0, 0.255, 0.231]], begeEsc);
