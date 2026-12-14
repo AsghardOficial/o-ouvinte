@@ -23,7 +23,7 @@
     renderer = new THREE.WebGLRenderer({ canvas, antialias: !baixa, powerPreference: 'high-performance' });
     renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = baixa ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, baixa ? 1 : (q === 'ultra' || q === 'maximo' ? 2 : 1.5)));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, baixa ? 1 : (q === 'ultra' || q === 'maximo' ? 2 : 1.5)) * (J.escalaCel || 1));
     G.renderer = renderer;
     cena = new THREE.Scene(); P.cena = cena;
     camera = new THREE.PerspectiveCamera(J.cfg.d.fov || 72, 1, 0.05, 4000); camera.rotation.order = 'YXZ'; P.camera = camera; cena.add(camera);
@@ -43,7 +43,7 @@
   function redimensionar() { if (!renderer) return; renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
   G.aplicarQualidade = () => {
     if (!renderer) return; const q = J.cfg.d.qualidade, baixa = q === 'baixa';
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, baixa ? 1 : (q === 'ultra' || q === 'maximo' ? 2 : 1.5)));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, baixa ? 1 : (q === 'ultra' || q === 'maximo' ? 2 : 1.5)) * (J.escalaCel || 1));
     renderer.shadowMap.enabled = true; P.clima.sol().castShadow = !baixa || !J.mobile; redimensionar();
   };
 
@@ -82,6 +82,7 @@
     P.clima.atualizar(pausado ? dt * 0.2 : dt, t, camera, renderer);
     P.audio.ouvinte(camera);
     if (P.luzTremor) P.luzTremor(dt, t);
+    if (P.terreno.atualizar) P.terreno.atualizar(camera);
     renderer.render(cena, camera);
   }
   // camera do menu: volta lenta em volta da torre ao entardecer

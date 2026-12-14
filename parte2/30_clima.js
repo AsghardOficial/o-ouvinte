@@ -19,7 +19,7 @@
   ];
   // tempo: multiplicadores e neblina
   const TEMPOS = {
-    limpo: { nuvem: 0.15, sol: 1, hemi: 1, neb: 0.00055, cinza: 0, chuva: 0, vento: 0.25 },
+    limpo: { nuvem: 0.15, sol: 1, hemi: 1, neb: 0.00078, cinza: 0, chuva: 0, vento: 0.25 },
     nublado: { nuvem: 0.85, sol: 0.3, hemi: 1.05, neb: 0.0014, cinza: 0.55, chuva: 0, vento: 0.45 },
     neblina: { nuvem: 0.9, sol: 0.22, hemi: 1.1, neb: 0.028, cinza: 0.75, chuva: 0, vento: 0.1, nebCor: '#9aa0a2' },
     chuva: { nuvem: 1, sol: 0.12, hemi: 0.9, neb: 0.006, cinza: 0.75, chuva: 0.6, vento: 0.7 },
