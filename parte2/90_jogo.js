@@ -66,6 +66,7 @@
   let acumRel = 0;
   function quadro(agora) {
     rafId = requestAnimationFrame(quadro);
+    if (J.fpsPula && J.fpsPula(agora, ultimo)) return; // limite de quadros escolhido em Ajustes > Graficos
     const dt = Math.min(0.05, Math.max(0, (agora - ultimo) / 1000)) * (G.acelera || 1); ultimo = agora; const t = agora / 1000;
     if (!G.ativo) return;
     const pausado = G.modo === 'pausa' || G.modo === 'menu';
