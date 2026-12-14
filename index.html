@@ -562,7 +562,7 @@ button.mini.chat.novo{border-color:#b3121b;color:#ffb0a0}
 </style>
 </head>
 <body>
-<div id="versaoJogo">1.3</div>
+<div id="versaoJogo">1.4</div>
 <div id="carregando"><h1>O OUVINTE</h1><div class="barraCarga"><i></i></div><p id="cargaTexto">Carregando o escuro… Dica: use fone de ouvido.</p></div>
 <div id="girarCel"><i></i><p>Gire o celular para jogar deitado</p></div>
 <div id="jogo"></div>
@@ -630,7 +630,7 @@ button.mini.chat.novo{border-color:#b3121b;color:#ffb0a0}
     <p>Abra as gavetas (E): chaves, pilhas e bilhetes podem estar lá dentro, em cima das camas, mesas e prateleiras. A cada partida tudo muda de lugar. Demorou muito? Aparece uma dica.</p>
     <p>Garrafas quebram longe e chamam o monstro para lá. Não aponte a lanterna para ele de perto: ele sente a luz.</p>
     <p>Em alguma parede da casa tem uma vitrine de vidro com uma espingarda e 2 cartuchos. Quebrar o vidro faz barulho! Um tiro certeiro derruba o monstro: ele fica atordoado no chão por 60 segundos.</p>
-    <p>Algumas tábuas do chão rangem. Agachado, você faz menos barulho.</p>
+    <p>Algumas tábuas do chão rangem quando você anda em pé. Agachado, você não faz barulho nenhum: ele não te escuta andando (só não encoste nele nem aponte a lanterna para ele).</p>
   </div>
   <button id="bAjudaVoltar" class="forte">Entendi</button>
 </div></div>
@@ -2124,6 +2124,18 @@ J.audio = (() => {
       [0, 0.35, 0.7].forEach(o2 => { const o = osc('square', 900), g = ctx.createGain(); env(g, t + o2, 0.12, 0.002, 0.08); o.connect(g).connect(sfx); o.start(t + o2); o.stop(t + o2 + 0.1); });
     } else if (tipo === 'tique') { const o = osc('sine', 2300), g = ctx.createGain(); env(g, t, 0.02, 0.001, 0.03); o.connect(g).connect(sfx); o.start(t); o.stop(t + 0.05); }
     else if (tipo === 'clique') { const o = osc('square', 1800), g = ctx.createGain(); env(g, t, 0.06, 0.001, 0.03); o.connect(g).connect(sfx); o.start(t); o.stop(t + 0.05); }
+    else if (tipo === 'plastico') { // trava de plastico (tampa das pilhas, pilha encaixando): estalo seco e curto
+      const s = saidaEm(pos, 1, 1.5); rajada(s, t, 0.016, 3400, 1.6, 0.55 * F, 'bandpass'); rajada(s, t + 0.003, 0.03, 1300, 2, 0.22 * F, 'bandpass');
+      const o = osc('sine', 230), g = ctx.createGain(); env(g, t, 0.1 * F, 0.001, 0.03); o.connect(g).connect(s); o.start(t); o.stop(t + 0.06);
+    } else if (tipo === 'deslize') { // plastico raspando em plastico (a tampa deslizando)
+      const s = saidaEm(pos, 1, 1.5), n = fonteRuido(), b = filtro('bandpass', 1500, 2.2), g = ctx.createGain();
+      b.frequency.setValueAtTime(1000, t); b.frequency.linearRampToValueAtTime(2400, t + 0.15); env(g, t, 0.14 * F, 0.03, 0.13); n.connect(b).connect(g).connect(s); n.start(t, Math.random()); n.stop(t + 0.3);
+    } else if (tipo === 'mola') { // a ponta da pilha encostando na mola de metal: um "tlim" curtinho
+      const s = saidaEm(pos, 1, 1.5); [3150, 4720, 6240].forEach((f, i) => { const o = osc('sine', f * (0.97 + Math.random() * 0.06)), g = ctx.createGain(); env(g, t, (0.045 - i * 0.011) * F, 0.001, 0.08 + i * 0.03); o.connect(g).connect(s); o.start(t); o.stop(t + 0.2); });
+      rajada(s, t, 0.02, 5200, 1.5, 0.15 * F, 'bandpass');
+    } else if (tipo === 'botaoRadio') { // botao de liga/volume girando: dois estalinhos de mola
+      [0, 0.07].forEach((d, i) => rajada(sfx, t + d, 0.012, i ? 2600 : 3800, 3, (i ? 0.25 : 0.4) * F, 'bandpass'));
+    }
     else if (tipo === 'martelo') { const s = saidaEm(pos, 3, 1); rajada(s, t, 0.35, 220, 0.9, 1.5, 'lowpass'); rajada(s, t, 0.12, 1800, 2, 0.6); }
     else if (tipo === 'sussurro') {
       const s = saidaEm(pos, 1.5, 1.4);
@@ -2706,13 +2718,14 @@ J.anat = (() => {
   function mao(pai, mat, s, o) {
     o = o || {}; const k = o.escala || 1, nD = o.dedos || 4, grossa = o.grossura || 1;
     const h = new THREE.Group(); pai.add(h);
-    const palma = add(h, new THREE.SphereGeometry(0.038 * k, 16, 12), mat, 0, -0.036 * k, 0); palma.scale.set(1.05 * grossa, 1.2, 0.52 * grossa);
-    add(h, new THREE.CylinderGeometry(0.03 * k * grossa, 0.034 * k * grossa, 0.03 * k, 12), mat, 0, -0.004 * k, 0).scale.z = 0.75; // pulso
+    const palma = add(h, new THREE.SphereGeometry(0.038 * k, 16, 12), mat, 0, -0.036 * k, 0); palma.scale.set(1.05 * grossa, 1.2, (o.nos ? 0.44 : 0.52) * grossa);
+    add(h, new THREE.CylinderGeometry(0.03 * k * grossa, 0.034 * k * grossa, 0.03 * k, o.nos ? 18 : 12), mat, 0, -0.004 * k, 0).scale.z = o.nos ? 0.5 : 0.75; // pulso (de perto: achatado como a palma, sem quina sobrando)
     const larg = 0.064 * k * grossa, dedos = [];
     const comps = nD === 4 ? [0.82, 1, 0.94, 0.72] : [0.95, 1, 0.9];
     for (let i = 0; i < nD; i++) {
       const fx = (i / (nD - 1) - 0.5) * larg * 0.82, comp = comps[i] * 0.024 * k * (o.compDedo || 1), raio = 0.0085 * k * grossa * (nD === 3 ? 1.35 : 1);
       const base = new THREE.Group(); base.position.set(fx, -0.074 * k, 0.003 * k); base.rotation.z = (i / (nD - 1) - 0.5) * -0.12; h.add(base);
+      if (o.nos) { add(h, new THREE.SphereGeometry(0.0105 * k * grossa, 10, 8), mat, fx, -0.066 * k, -0.006 * k).scale.set(1, 0.9, 0.8); add(h, new THREE.CylinderGeometry(0.0042 * k, 0.0062 * k, 0.05 * k, 6), mat, fx * 0.55, -0.04 * k, -0.0105 * k, 0, 0, (i / (nD - 1) - 0.5) * 0.35).scale.z = 0.5; } // nos dos dedos e tendoes nas costas da mao
       let elo = base; const seg = [];
       for (let f = 0; f < 3; f++) {
         const j = new THREE.Group(); elo.add(j);
@@ -2733,8 +2746,17 @@ J.anat = (() => {
     add(p2, new THREE.CylinderGeometry(rp, rp * 0.9, 0.022 * k, 10), mat, 0, -0.011 * k, 0);
     add(p2, new THREE.SphereGeometry(rp * 0.92, 10, 8), mat, 0, -0.022 * k, 0);
     const ctl = {
-      grupo: h, dedos,
-      fechar(v) { for (const seg of dedos) seg.forEach((j, f) => { j.rotation.x = -v * (f === 0 ? 0.9 : 1.2); }); p2.rotation.x = -0.25 - v * 0.6; }
+      grupo: h, dedos, polegar: pol, polegar2: p2,
+      fechar(v) { for (const seg of dedos) seg.forEach((j, f) => { j.rotation.x = -v * (f === 0 ? 0.9 : 1.2); }); p2.rotation.x = -0.25 - v * 0.6; },
+      // cada dedo com a sua curva (indicador, medio, anelar, minimo) e o polegar: [dobra, abre para o lado]
+      // polegar: [dobra da ponta, oposicao] (oposicao 0: ao lado da palma; 1: virado para a frente dos dedos, para fazer pinca)
+      pose(c, pol2) {
+        dedos.forEach((seg, i) => { const v = c[Math.min(i, c.length - 1)]; seg.forEach((j, f) => { j.rotation.x = -v * (f === 0 ? 0.95 : f === 1 ? 1.25 : 0.95); }); });
+        if (!pol2) return;
+        const op = pol2[1] || 0, d = new THREE.Vector3(-s * (0.55 - 0.85 * op), -0.78 + 0.12 * op, 0.28 + 0.5 * op).normalize().negate();
+        const z = new THREE.Vector3(s * 0.012, -0.08 * k, 0.035 * k).sub(pol.position); z.addScaledVector(d, -z.dot(d)).normalize();
+        pol.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(d.clone().cross(z), d, z)); p2.rotation.x = -0.1 - pol2[0] * 0.95;
+      }
     };
     ctl.fechar(o.curva === undefined ? 0.25 : o.curva);
     return ctl;
@@ -3037,7 +3059,7 @@ J.criarBoneco = function (b, opts) {
   // ----- bracos: ombro, cotovelo, punho e mao com dedos -----
   const mao = (pai, s) => {
     const h = new THREE.Group(); h.position.y = -0.02; pai.add(h);
-    J.anat.mao(h, mPele, s, { escala: 0.95, dedos: 4, curva: s < 0 && !relaxado ? 0.85 : 0.3 });
+    h.userData.ctl = J.anat.mao(h, mPele, s, { escala: 0.95, dedos: 4, curva: s < 0 && !relaxado ? 0.85 : 0.3 }); // (os dedos fecham nas cenas)
     return h;
   };
   const bracos = [-1, 1].map(s => {
@@ -3228,31 +3250,59 @@ J.criarBoneco = function (b, opts) {
     }
   }
 
-  // animacao: andar/correr com joelho dobrando na hora certa, braco livre balancando, tronco girando,
-  // respiracao (mais rapida correndo), piscadas e olhar em volta quando parado. o: { t, corrida (0..1) }
+  // animacao: andar e correr como gente. A perna de apoio fica no chao com o pe chato; a que vem para a frente dobra o
+  // joelho e levanta a ponta do pe; o calcanhar toca primeiro e a ponta empurra no fim do passo. Os bracos balancam ao
+  // contrario das pernas, o tronco gira e compensa o quadril, o corpo vai para o lado da perna de apoio. Parado, o peso
+  // passa devagar de uma perna para a outra; agachar e levantar e suave (sem pulo). Respira (mais rapido correndo),
+  // pisca e olha em volta quando parado. o: { t, corrida (0..1) }
   const baseLant = { x: bracos[0].ombro.rotation.x, c: bracos[0].cot.rotation.x };
+  const baseRel = { x: bracos[0].ombro.rotation.x, c: bracos[0].cot.rotation.x, c1: bracos[1].cot.rotation.x }, DOIS_PI = Math.PI * 2;
+  let agK = 0, tUlt = null;
   function animar(fase, mov, agachado, o) {
     const t = o && o.t !== undefined ? o.t : J.anat.agora(), corrida = (o && o.corrida) || 0;
-    const amp = (0.62 + corrida * 0.35) * mov, s = Math.sin(fase) * amp;
-    pernas[0].quadril.rotation.x = s; pernas[1].quadril.rotation.x = -s;
-    // o joelho dobra quando a perna volta (fase de balanco), mais ainda correndo
-    const dobra = 1.0 + corrida * 0.9;
-    pernas[0].joelho.rotation.x = Math.max(0, -Math.sin(fase - 0.4)) * amp * dobra + 0.04; pernas[1].joelho.rotation.x = Math.max(0, Math.sin(fase - 0.4)) * amp * dobra + 0.04;
-    bracos[1].ombro.rotation.x = -s * (0.75 + corrida * 0.4) + (mov < 0.1 ? Math.sin(t * 1.1) * 0.03 : 0);
-    bracos[1].cot.rotation.x = -0.25 - Math.abs(s) * 0.3 - corrida * 0.9 * mov;
-    if (!relaxado) { bracos[0].ombro.rotation.x = baseLant.x + Math.sin(fase * 2) * 0.035 * mov; bracos[0].cot.rotation.x = baseLant.c - corrida * 0.2 * mov; }
-    corpo.position.y = agachado ? -0.32 : Math.abs(Math.cos(fase)) * (0.035 + corrida * 0.035) * mov;
+    const dt = tUlt === null ? 1 : Math.min(0.1, Math.abs(t - tUlt)); tUlt = t;
+    agK += ((agachado ? 1 : 0) - agK) * Math.min(1, dt * 8);
+    const ag = agK * agK * (3 - 2 * agK), parado = 1 - Math.min(1, mov * 2), andando = Math.min(1, mov * 3);
+    const amp = (0.62 + corrida * 0.35) * mov * (1 - 0.35 * ag), s = Math.sin(fase) * amp, c = Math.cos(fase);
+    const peso = Math.sin(t * 0.8) * parado;
+    pernas.forEach((p, i) => {
+      const fi = (((fase + i * Math.PI) % DOIS_PI) + DOIS_PI) % DOIS_PI, si = Math.sin(fi), ci = Math.cos(fi);
+      const q = si * amp - 1.2 * ag; // (+: perna para tras)
+      const balanco = Math.max(0, -Math.cos(fi + 0.5)); // o joelho dobra no comeco do balanco (a perna vindo para a frente)
+      const carga = fi > 4.71 ? Math.max(0, Math.sin((fi - 4.71) * 2)) : 0; // e um pouquinho quando o pe recebe o peso
+      const k = 0.04 + (balanco * (0.72 + 0.8 * corrida) * (1 - 0.45 * ag) + carga * 0.14) * mov + 1.9 * ag + 0.05 * (1 + (i ? -peso : peso)) * parado;
+      p.quadril.rotation.x = q; p.joelho.rotation.x = k;
+      if (p.tornoz) {
+        const apoio = 1 - (1 - Math.max(0, Math.min(1, (ci + 0.2) * 3))) * andando; // pe no chao
+        const calc = Math.pow(Math.max(0, -si), 8) * (ci > -0.3 ? 1 : 0), ponta = Math.pow(Math.max(0, si), 4) * Math.max(0, ci + 0.4);
+        p.tornoz.rotation.x = apoio * -(q + k) + (1 - apoio) * (-0.12 - 0.15 * balanco) - (0.2 * calc - 0.45 * ponta) * mov;
+      }
+    });
+    // o corpo sobe e desce a cada passo e vai um pouco para o lado da perna de apoio; agachado desce e vai para tras
+    corpo.position.set(-0.014 * c * mov + 0.006 * peso, Math.abs(c) * (0.035 + corrida * 0.035) * mov * (1 - 0.5 * ag) - 0.34 * ag, -0.08 * ag);
     tronco.rotation.y = Math.sin(fase) * (0.08 + corrida * 0.05) * mov;
-    tronco.rotation.x = agachado ? 0.32 : 0.02 * mov + 0.2 * corrida * mov;
-    if (hd) { const a = tronco.rotation.x; cab.position.set(0, 0.92 + Math.cos(a) * 0.68, Math.sin(a) * 0.68); } // a cabeca vai junto quando o tronco inclina
+    tronco.rotation.x = 0.42 * ag + 0.02 * mov + 0.2 * corrida * mov;
+    tronco.rotation.z = 0.02 * c * mov - 0.012 * peso; // os ombros compensam o quadril
+    { const a = tronco.rotation.x; cab.position.set(0, 0.92 + Math.cos(a) * 0.68, Math.sin(a) * 0.68); } // a cabeca vai junto quando o tronco inclina
+    cab.rotation.z = -0.5 * tronco.rotation.z;
+    // bracos: balancam ao contrario das pernas (o esquerdo vai para a frente junto com a perna direita) e o cotovelo dobra na ida
+    const bE = s * (0.75 + corrida * 0.4) + (mov < 0.1 ? Math.sin(t * 1.1) * 0.03 : 0);
+    bracos[1].ombro.rotation.x = bE;
+    bracos[1].cot.rotation.x = (relaxado ? baseRel.c1 : -0.25) - Math.max(0, -bE) * 0.5 - corrida * 0.9 * mov;
+    if (!relaxado) { bracos[0].ombro.rotation.x = baseLant.x + Math.sin(fase * 2) * 0.035 * mov; bracos[0].cot.rotation.x = baseLant.c - corrida * 0.2 * mov; }
+    else { const bD = -s * (0.7 + corrida * 0.4); bracos[0].ombro.rotation.x = baseRel.x + bD; bracos[0].cot.rotation.x = baseRel.c - Math.max(0, -bD) * 0.5 - corrida * 0.8 * mov; }
     const resp = Math.sin(t * (2.0 + corrida * 3)) * (0.008 + corrida * 0.006) * (1 - mov * 0.4);
     tronco.scale.set(1 + resp, 1 + resp * 0.4, 1 + resp * 1.4);
-    if (agachado) { pernas.forEach(p => { p.quadril.rotation.x -= 0.95; p.joelho.rotation.x += 1.55; }); }
-    const k = piscar(t), parado = 1 - Math.min(1, mov * 2);
-    olhos.forEach(e => { e.piscar(k); e.olhar(Math.sin(t * 0.37) * 0.28 * parado, Math.sin(t * 0.53 + 1) * 0.1 * parado); });
+    const kp = piscar(t);
+    olhos.forEach(e => { e.piscar(kp); e.olhar(Math.sin(t * 0.37) * 0.28 * parado, Math.sin(t * 0.53 + 1) * 0.1 * parado); });
+  }
+  // fecha a mao i (0: direita) em volta do que ela segura: v 0 (aberta) a 1 (fechada)
+  function fecharMao(i, v) {
+    if (hd) { hd.fechar(i, v, 0.15 + v * 0.55); return; }
+    const c = bracos[i] && bracos[i].mao.userData.ctl; if (c) c.fechar(v);
   }
   animar(0, 0, false, { t: 0 });
-  return { grupo: g, cab, lanterna, lente, animar, corLuz: lant.luz, hd: !!hd, pernas, bracos, tronco, corpo, olhos };
+  return { grupo: g, cab, lanterna, lente, animar, fecharMao, corLuz: lant.luz, hd: !!hd, pernas, bracos, tronco, corpo, olhos };
 };
 
 // Mao segurando a lanterna em primeira pessoa (canto inferior esquerdo) — lanterna detalhada
@@ -3302,6 +3352,45 @@ J.criarMaoLanterna = function (b) {
   m(new THREE.CylinderGeometry(0.05, 0.065, 0.45, 14), manga, -0.13, -0.11, 0.35, R - 0.3, 0, 0.35);
   m(new THREE.TorusGeometry(0.048, 0.012, 8, 16), manga, -0.072, -0.045, 0.15, 0.3, 0.35, 0);
   return { grupo: g, lente: lenteMat, halo, corLuz: lp.luz, forca: lp.forca || 1, bateria: lp.bateria || 1 };
+};
+
+// As duas maos com os antebracos, em primeira pessoa (cenas de perto, como as pilhas no radio): mangas da roupa do
+// boneco (ou da skin), pele da cor dele, dedos que dobram um por um. A esquerda e o espelho da direita.
+// Cada lado: { ante (antebraco: +Y vai do pulso para o cotovelo), mao (origem no pulso, dedos para -Y, palma para +Z), ctl, lado }
+J.maosFP = function (b) {
+  b = Object.assign({}, J.cfg.d.boneco, b || {});
+  const sk = b.skin && b.skin !== 'skin0' ? J.CATALOGO.skin.find(s => s.id === b.skin) : null, TX = J.texturas;
+  const roupa = J.peca('roupa', b.roupa), corPele = sk ? sk.mao : J.peca('pele', b.pele).cor;
+  const mPele = TX.material(TX.pele(), { color: corPele, roughness: 0.5, relevo: 0.22 });
+  const mManga = sk ? new THREE.MeshStandardMaterial({ color: sk.manga, roughness: 0.85, map: J.texTecido() })
+    : ((J.matRoupaColecao && J.matRoupaColecao(roupa)) || (roupa.brilho ? TX.material(TX.couro('#e8e8e8'), { color: roupa.cor, roughness: 0.4, metalness: 0.05, relevo: 0.35 }) : TX.material(TX.tecido(), { color: roupa.cor, roughness: 0.86, relevo: 0.9 })));
+  const g = new THREE.Group();
+  const mk = (geo, m, pai, x, y, z, rx) => { const me = new THREE.Mesh(geo, m); me.position.set(x || 0, y || 0, z || 0); if (rx) me.rotation.x = rx; me.castShadow = me.receiveShadow = true; pai.add(me); return me; };
+  // manga com pregas: o tecido amassa perto do punho e no meio do antebraco
+  const geoManga = (() => {
+    const geo = new THREE.CylinderGeometry(0.039, 0.05, 0.44, 24, 14), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), u = (y + 0.22) / 0.44;
+      const prega = Math.sin(a * 3 + u * 9) * 0.05 * Math.exp(-u * 2.2) + Math.sin(a * 2 - u * 14) * 0.025 + Math.sin(u * 31) * 0.012 * (1 - u);
+      p.setX(i, x * (1 + prega)); p.setZ(i, z * (1 + prega));
+    }
+    geo.translate(0, 0.22 + 0.03, 0); geo.computeVertexNormals(); return geo;
+  })();
+  const lados = [1, -1].map(lado => {
+    const ante = new THREE.Group(); g.add(ante);
+    mk(new THREE.CylinderGeometry(0.0255, 0.029, 0.05, 20), mPele, ante, 0, 0.025, 0).scale.z = 0.62; // pulso (aparece quando a mao dobra): achatado como um pulso de verdade
+    mk(new THREE.SphereGeometry(0.028, 20, 14), mPele, ante).scale.set(1, 0.85, 0.58); // a junta do pulso, arredondada
+    mk(geoManga, mManga, ante);
+    mk(new THREE.TorusGeometry(0.0375, 0.008, 8, 24), mManga, ante, 0, 0.032, 0, Math.PI / 2); // barra do punho
+    mk(new THREE.CircleGeometry(0.0375, 20), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 1, side: THREE.DoubleSide }), ante, 0, 0.034, 0, Math.PI / 2); // o escuro de dentro da manga
+    const mao = new THREE.Group(); g.add(mao);
+    const dentro = new THREE.Group(); mao.add(dentro); if (lado < 0) dentro.scale.x = -1;
+    const ctl = J.anat.mao(dentro, mPele, 1, { escala: 0.97, dedos: 4, curva: 0.3, nos: true });
+    dentro.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    return { ante, mao, ctl, lado };
+  });
+  if (J.corrigirCores) J.corrigirCores(g);
+  return { grupo: g, dir: lados[0], esq: lados[1] };
 };
 
 </script>
@@ -8385,6 +8474,91 @@ J.modeloItem = (() => {
     return g;
   };
   modeloItem.peca = tipo => { const r = montar(tipo); return r ? r.g.clone() : null; }; // so o objeto, sem o brilho
+  // ---- radio do Davi aberto para a cena das pilhas (primeira pessoa): tampa de tras que desliza e sai, compartimento
+  // com as molas e os contatos, as marcas de + e - no fundo, botao de ligar que gira, luz verde e o visor que acende.
+  // Frente para +Z, em pe para +Y, base em y=0 (igual ao radio do item, so um pouco mais encorpado para caber 3 pilhas)
+  const texFundoPilhas = () => memo('fundoPilhas', () => tela(256, 384, (g, w, h) => {
+    g.fillStyle = '#3a3c3f'; g.fillRect(0, 0, w, h); grao(g, w, h, 8);
+    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3;
+    for (let k = 0; k < 3; k++) { // as tres pilhas desenhadas em relevo, cada uma virada para um lado
+      const y = h - (k + 0.5) * h / 3, mais = 1; // (a mola fica do lado do -)
+      g.strokeStyle = 'rgba(170,174,180,.45)'; g.lineWidth = 4; g.strokeRect(40, y - 34, w - 80, 68);
+      g.fillStyle = 'rgba(170,174,180,.5)'; g.font = 'bold 54px Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('+', w / 2 + mais * 82, y + 2); g.fillText('−', w / 2 - mais * 82, y); g.font = 'bold 22px Arial,sans-serif'; g.fillText('1,5V', w / 2, y + 2);
+    }
+    g.fillStyle = 'rgba(200,204,208,.35)'; g.font = '15px Arial,sans-serif'; g.textAlign = 'center'; g.fillText('3 × 1,5 V', w / 2, 14);
+  }));
+  const texTampaPilhas = () => memo('tampaPilhas', () => tela(256, 384, (g, w, h) => {
+    g.fillStyle = '#26282a'; g.fillRect(0, 0, w, h); grao(g, w, h, 9); manchas(g, w, h, 10, 'rgba(0,0,0,.3)', 30);
+    g.fillStyle = 'rgba(205,208,200,.75)'; g.textAlign = 'center'; g.font = 'bold 26px Arial,sans-serif'; g.fillText('PILHAS', w / 2, h * 0.52);
+    g.font = '18px Arial,sans-serif'; g.fillText('3 × 1,5 V  TAM. C', w / 2, h * 0.6);
+    g.beginPath(); g.moveTo(w / 2 - 22, h * 0.68); g.lineTo(w / 2 + 22, h * 0.68); g.lineTo(w / 2, h * 0.76); g.closePath(); g.fill(); // seta: desliza para baixo
+    g.font = 'bold 16px Arial,sans-serif'; g.fillText('ABRIR', w / 2, h * 0.82);
+    g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 6; g.strokeRect(5, 5, w - 10, h - 10); // borda gasta
+  }));
+  const texLcdLuz = () => memo('lcdLuz', () => tela(128, 64, (g, w, h) => {
+    const gr = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w * 0.6); gr.addColorStop(0, 'rgba(170,255,120,1)'); gr.addColorStop(0.7, 'rgba(120,220,80,.75)'); gr.addColorStop(1, 'rgba(60,140,40,.2)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  }));
+  modeloItem.radioPilhas = () => {
+    const W = 0.07, H = 0.158, ZT = -0.023, ZF = 0.023, ZJ = 0.006; // traseira, frente e a junta das duas metades
+    const pl = memo('mRadioPl', () => M({ color: 0x2a2c2e, roughness: 0.55, envMap: ambiente(), envMapIntensity: 0.4 }));
+    const plEsc = memo('mRadioPlEsc', () => M({ color: 0x1d1e20, roughness: 0.7, envMap: ambiente(), envMapIntensity: 0.25 }));
+    const g = new THREE.Group(), add = (m, x, y, z) => { m.position.set(x || 0, y || 0, z || 0); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+    // frente: alto-falante, visor e teclas
+    add(new THREE.Mesh(caixaR(W, H, ZF - ZJ, 0.0075, 6), [pl, pl, pl, pl, memo('mRadioFrente', () => M({ map: texRadio(), roughness: 0.5, emissive: 0x050505 })), pl]), 0, H / 2, (ZF + ZJ) / 2);
+    // traseira: uma peca so, com a abertura do compartimento (as bordas arredondadas e a junta com a frente aparecem)
+    const AB = { x0: -0.0285, x1: 0.0285, y0: 0.02, y1: 0.108 }, bs = 0.0016;
+    const ret = (p, x0, y0, x1, y1, r) => { p.moveTo(x0 + r, y0); p.lineTo(x1 - r, y0); p.quadraticCurveTo(x1, y0, x1, y0 + r); p.lineTo(x1, y1 - r); p.quadraticCurveTo(x1, y1, x1 - r, y1); p.lineTo(x0 + r, y1); p.quadraticCurveTo(x0, y1, x0, y1 - r); p.lineTo(x0, y0 + r); p.quadraticCurveTo(x0, y0, x0 + r, y0); return p; };
+    const sh = ret(new THREE.Shape(), -W / 2 + bs, bs, W / 2 - bs, H - bs, 0.0072); sh.holes.push(ret(new THREE.Path(), AB.x0, AB.y0, AB.x1, AB.y1, 0.0025));
+    const geoT = new THREE.ExtrudeGeometry(sh, { depth: ZJ - ZT - 2 * bs, bevelEnabled: true, bevelThickness: bs, bevelSize: bs, bevelSegments: 2, curveSegments: 5 });
+    add(new THREE.Mesh(geoT, pl), 0, 0, ZT + bs);
+    // fundo do compartimento (marcas de + e -), os dois trilhos entre as pilhas e a fitinha de puxar
+    const ZC = ZJ - 0.0006; // fundo
+    const fundo = add(new THREE.Mesh(new THREE.PlaneGeometry(AB.x1 - AB.x0, AB.y1 - AB.y0), memo('mFundoPilhas', () => M({ map: texFundoPilhas(), roughness: 0.75 }))), 0, (AB.y0 + AB.y1) / 2, ZC); fundo.rotation.y = Math.PI; // (virado para tras)
+    const passo = (AB.y1 - AB.y0) / 3, RP = 0.017 * 0.78, ZP = ZC - RP - 0.0003; // pilhas tamanho C (a pilha do jogo em 78%)
+    for (let k = 1; k < 3; k++) add(new THREE.Mesh(caixaR(AB.x1 - AB.x0 - 0.012, 0.0022, 0.0045, 0.0008, 2), plEsc), 0, AB.y0 + k * passo, ZC - 0.0022);
+    const fita = add(new THREE.Mesh(new THREE.PlaneGeometry(0.008, AB.y1 - AB.y0 + 0.004), memo('mFitaPilhas', () => M({ color: 0x8a1a16, roughness: 0.9, side: THREE.DoubleSide }))), 0.013, (AB.y0 + AB.y1) / 2 - 0.002, ZC - 0.0003); fita.rotation.y = Math.PI;
+    // molas (lado do -) e chapinhas (lado do +), alternando como no desenho do fundo
+    const aco = memo('mAcoPilhas', () => metal(0xc8ccd2, 0.28, { envMapIntensity: 1.5 })), lat = memo('mLataoPilhas', () => metal(0xd2b25a, 0.3));
+    const geoMola = memo('geoMola', () => { const pts = []; for (let i = 0; i <= 120; i++) { const u = i / 120, a = u * Math.PI * 2 * 4.5, r = 0.0062 - u * 0.0026; pts.push(V3(u * -0.0095, Math.cos(a) * r, Math.sin(a) * r)); } return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.00055, 5, false); });
+    const vagas = [], molas = [];
+    for (let k = 0; k < 3; k++) {
+      const y = AB.y0 + (k + 0.5) * passo, lado = 1; // a mola fica do lado +X (a pilha entra com o + para -X)
+      const mola = new THREE.Mesh(geoMola, aco); mola.position.set(lado * (AB.x1 - 0.0004), y, ZP); mola.rotation.y = lado > 0 ? 0 : Math.PI; mola.castShadow = true; g.add(mola);
+      const base = add(new THREE.Mesh(new THREE.CylinderGeometry(0.0062, 0.0062, 0.0006, 16), aco), lado * (AB.x1 - 0.0003), y, ZP); base.rotation.z = Math.PI / 2;
+      const chapa = add(new THREE.Mesh(caixaR(0.0008, 0.016, 0.014, 0.0003, 2), lat), -lado * (AB.x1 - 0.0004), y, ZP);
+      void chapa;
+      molas.push({ mola, lado, compr: 0.0095 }); // (scale.x: 1 solta, ~0.6 com a pilha)
+      // onde a pilha fica encaixada: o + encosta na chapinha, o - aperta a mola
+      const cx = -lado * (AB.x1 - 0.0008 - 0.0259);
+      vagas.push({ pos: V3(cx, y, ZP), rotY: lado > 0 ? Math.PI : 0, lado });
+    }
+    // tampa: desliza para baixo (destrava) e sai para tras
+    const tampa = new THREE.Group(); tampa.position.set(0, (AB.y0 + AB.y1) / 2, ZT - 0.0011); g.add(tampa);
+    const TW = AB.x1 - AB.x0 + 0.006, TH = AB.y1 - AB.y0 + 0.006;
+    const mT = memo('mTampaPilhas', () => M({ map: texTampaPilhas(), roughness: 0.6, envMap: ambiente(), envMapIntensity: 0.35 }));
+    const placa = new THREE.Mesh(caixaR(TW, TH, 0.0022, 0.001, 3), [pl, pl, pl, pl, pl, mT]); placa.castShadow = placa.receiveShadow = true; tampa.add(placa);
+    for (let k = 0; k < 6; k++) { const fr = new THREE.Mesh(caixaR(0.034, 0.0013, 0.0012, 0.0005, 2), plEsc); fr.position.set(0, TH / 2 - 0.007 - k * 0.0033, -0.0016); fr.castShadow = true; tampa.add(fr); } // frisos para o dedo
+    // clipe de cinto em cima da tampa, antena, botao de liga/volume, luz e o botao de falar do lado
+    const clipe = add(new THREE.Mesh(caixaR(0.034, 0.046, 0.0032, 0.0012, 3), plEsc), 0, 0.134, ZT - 0.0045);
+    add(new THREE.Mesh(caixaR(0.02, 0.008, 0.005, 0.0015, 2), plEsc), 0, 0.152, ZT - 0.0022); void clipe;
+    const borr = memo('mAntena', () => M({ map: texBorracha('#1a1a1a'), roughness: 0.9 }));
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.0062, 0.0068, 0.012, 14), plEsc), -0.017, H + 0.006, -0.002);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0062, 0.1, 12), borr), -0.017, H + 0.062, -0.002);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.0044, 10, 8), borr), -0.017, H + 0.112, -0.002);
+    const botao = new THREE.Group(); botao.position.set(0.015, H, 0); g.add(botao);
+    const serr = memo('mBotaoRadio', () => M({ map: texBorracha('#3a3a3e'), roughness: 0.5, metalness: 0.3, envMap: ambiente(), envMapIntensity: 0.6 }));
+    const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.0078, 0.0082, 0.013, 20), serr); bt.position.y = 0.0065; bt.castShadow = true; botao.add(bt);
+    const marca = new THREE.Mesh(new THREE.BoxGeometry(0.0012, 0.0014, 0.005), M({ color: 0xe8e2d0, roughness: 0.6 })); marca.position.set(0, 0.0132, 0.0045); botao.add(marca);
+    const led = add(new THREE.Mesh(new THREE.SphereGeometry(0.0026, 10, 8), M({ color: 0x0c160e, emissive: 0x000000, roughness: 0.2 })), 0.026, H - 0.003, ZF - 0.005);
+    add(new THREE.Mesh(caixaR(0.0075, 0.04, 0.02, 0.003, 3), M({ color: 0x111112, roughness: 0.8 })), -W / 2 - 0.0018, H * 0.62, ZJ);
+    // luz do visor (acende quando liga): por cima do visor desenhado na frente
+    const luzLcd = add(new THREE.Mesh(new THREE.PlaneGeometry(0.0375, 0.0172), new THREE.MeshBasicMaterial({ map: texLcdLuz(), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })), 0, 0.0566, ZF + 0.0004);
+    luzLcd.castShadow = false;
+    return { g, tampa, botao, led, luzLcd, vagas, molas, W, H, ZT, ZF, raioPilha: RP, escPilha: 0.78 };
+  };
+  // pilha centrada (eixo em X, o + para +X) para a cena das pilhas
+  modeloItem.pilhaSolta = (esc) => { const m = modeloItem.peca('pilha'), p = new THREE.Group(); if (!m) return p; m.position.y = -0.017; p.add(m); p.scale.setScalar(esc || 1); m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return p; };
   modeloItem.tipos = Object.keys(MODELOS);
   return modeloItem;
 })();
@@ -8539,7 +8713,8 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
       const f = P.agachado ? 0.08 : P.correndo ? 0.85 : 0.3;
       J.audio.passo(f); P.ruidoPasso = Math.max(P.ruidoPasso, P.agachado ? 0 : P.correndo ? 0.7 : 0.18);
       const tb = casa.tabuas.find(b => Math.abs(b.y - P.pos.y) < 0.5 && Math.hypot(b.x - P.pos.x, b.z - P.pos.z) < 0.6);
-      if (tb) { J.audio.som('tabua', { x: tb.x, y: tb.y + 0.1, z: tb.z }, P.agachado ? 0.3 : 1); P.ruidoPasso = Math.max(P.ruidoPasso, P.agachado ? 0.22 : 0.55); if (P.onTabua) P.onTabua(); }
+      // agachado voce pisa devagar: a tabua so estala baixinho (o monstro nao escuta nada)
+      if (tb) { J.audio.som('tabua', { x: tb.x, y: tb.y + 0.1, z: tb.z }, P.agachado ? 0.14 : 1); if (!P.agachado) { P.ruidoPasso = Math.max(P.ruidoPasso, 0.55); if (P.onTabua) P.onTabua(); } }
     }
     // bateria
     const bm = mao.bateria;
@@ -8627,13 +8802,13 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
   // cena de cinema: a lanterna da mao some, mas uma luz suave acompanha a camera (senao a casa fica preta e nao se ve nada)
   const dirCena = new THREE.Vector3();
   function apagarParaCena() {
-    luzMao.intensity = 0; luzRebote.intensity = 0; cone.visible = false;
+    luzMao.intensity = 0; luzRebote.intensity = 0; cone.visible = false; suporte.visible = false; // (a camada da mao pode ter a cena em primeira pessoa)
     camera.getWorldDirection(dirCena);
     luz.position.copy(camera.position); luz.position.y += 0.25; alvo.position.copy(camera.position).addScaledVector(dirCena, 10);
     luz.intensity = forca * 0.6;
     brilho.position.copy(camera.position); brilho.distance = 12; brilho.intensity = 0.9;
   }
-  return { P, luz, colocar, olhar, atualizar, alternarLanterna, esconder, jogarGarrafa, destruir, apagarParaCena, darArma, atirar, espalharCacos, get corLuz() { return mao.corLuz; } };
+  return { P, luz, cenaMao, colocar, olhar, atualizar, alternarLanterna, esconder, jogarGarrafa, destruir, apagarParaCena, darArma, atirar, espalharCacos, get corLuz() { return mao.corLuz; } };
 };
 
 </script>
@@ -8904,7 +9079,7 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
       return;
     }
     const vivos = jogadores.filter(j => j.vivo), agora = performance.now();
-    // sentidos de perto: encostou = pegou. Andando em pe ou cochichando colado nele, ele escuta (agachado e quieto, nao).
+    // sentidos de perto: encostou = pegou. Andando em pe ou cochichando colado nele, ele escuta (agachado e quieto, nao: andar agachado nao faz barulho nenhum).
     // Lanterna apontada para ele de perto: ele sente a luz e vai ate onde ela veio.
     for (const j of vivos) {
       const u = rastro.get(j.id), andou = u ? Math.hypot(j.pos.x - u.x, j.pos.z - u.z) / Math.max(dt, 0.001) : 0;
@@ -9162,8 +9337,9 @@ J.cinema = (() => {
   }
   function proxima() {
     if (at.fala) { at.fala.parar(0.6); at.fala = null; }
-    at.i++; at.t = 0; at.feitos = new Set();
+    const antes = at.tomadas[at.i]; at.i++; at.t = 0; at.feitos = new Set();
     const s = at.tomadas[at.i];
+    if (antes && antes.camera && s) { at.cam.fov = s.fov || at.fovAntes; at.cam.updateProjectionMatrix(); } // depois da primeira pessoa: corte seco
     if (!s) { terminar(); return; }
     // com narrador: a tomada dura pelo menos o tempo da fala (a camera so anda mais devagar)
     const id = falaDe(s), d = id ? J.audio.durFala(id) : 0;
@@ -9189,11 +9365,19 @@ J.cinema = (() => {
     const agoraR = performance.now() / 1000, passo = Math.min(0.25, Math.max(dt, agoraR - (at.ultR || agoraR))); at.t += passo; at.total += passo; at.ultR = agoraR;
     if (at.op.cada) try { at.op.cada(at.total, passo); } catch (e) { console.error(e); }
     if (at.palavras) at.palavras.forEach(w => { if (at.t >= w[1] && !w[2]) { w[2] = 1; w[0].classList.add('dita'); } });
-    const k = suave(Math.min(1, at.t / at.dur));
-    tmpP.copy(V(s.de)).lerp(V(s.para || s.de), k); tmpO.copy(V(s.olhar)).lerp(V(s.olharPara || s.olhar), k);
-    if (s.tremor) tmpP.add(new THREE.Vector3((Math.random() - 0.5) * s.tremor, (Math.random() - 0.5) * s.tremor, (Math.random() - 0.5) * s.tremor));
-    at.cam.position.copy(tmpP); at.cam.lookAt(tmpO); at.cam.updateMatrixWorld();
-    const fov = s.fov || at.fovAntes; if (Math.abs(at.cam.fov - fov) > 0.01) { at.cam.fov += (fov - at.cam.fov) * Math.min(1, dt * 3); at.cam.updateProjectionMatrix(); }
+    if (s.camera) { try { s.camera(at.cam, at.t, passo); } catch (e) { console.error(e); } } // a tomada move a camera sozinha (primeira pessoa)
+    else {
+      const k = suave(Math.min(1, at.t / at.dur));
+      tmpP.copy(V(s.de)).lerp(V(s.para || s.de), k); tmpO.copy(V(s.olhar)).lerp(V(s.olharPara || s.olhar), k);
+      if (s.tremor) tmpP.add(new THREE.Vector3((Math.random() - 0.5) * s.tremor, (Math.random() - 0.5) * s.tremor, (Math.random() - 0.5) * s.tremor));
+      if (s.mao) { // camera na mao: balanca devagar, como alguem filmando
+        const a = s.mao, q = at.total;
+        tmpP.x += (Math.sin(q * 0.83) + Math.sin(q * 2.1 + 1) * 0.25) * a; tmpP.y += Math.sin(q * 1.13 + 1) * a * 0.6; tmpP.z += Math.sin(q * 0.71 + 2) * a;
+        tmpO.x += Math.sin(q * 0.57 + 0.5) * a * 1.2; tmpO.y += Math.sin(q * 0.93 + 1.7) * a * 0.8;
+      }
+      at.cam.position.copy(tmpP); at.cam.up.set(0, 1, 0); at.cam.lookAt(tmpO); at.cam.updateMatrixWorld();
+      const fov = s.fov || at.fovAntes; if (Math.abs(at.cam.fov - fov) > 0.01) { at.cam.fov += (fov - at.cam.fov) * Math.min(1, dt * 3); at.cam.updateProjectionMatrix(); }
+    }
     (s.eventos || []).forEach((ev, j) => { if (!at.feitos.has(j) && at.t >= ev[0]) { at.feitos.add(j); try { ev[1](); } catch (e) { console.error(e); } } });
     // escurece na entrada da cena e no fim das tomadas marcadas com fadeFim
     const fi = at.op.fadeIni !== undefined ? at.op.fadeIni : 0.8;
@@ -9222,7 +9406,7 @@ J.cinema = (() => {
   }
   document.addEventListener('DOMContentLoaded', () => {});
   setTimeout(() => { const b = $('bPularCena'); if (b) b.onclick = e => { e.stopPropagation(); pular(); }; }, 0);
-  return { tocar, atualizar, pular, terminar, get ativa() { return !!at; }, duracao: tomadas => (tomadas || []).reduce((a, s) => { const id = falaDe(s), d = id ? J.audio.durFala(id) : 0; return a + Math.max(s.dur, d ? d + (s.fadeFim ? 1.6 : 0.9) : 0); }, 0) };
+  return { tocar, atualizar, pular, terminar, get ativa() { return !!at; }, get fp() { const s = at && at.tomadas[at.i]; return !!(s && s.fp); }, duracao: tomadas => (tomadas || []).reduce((a, s) => { const id = falaDe(s), d = id ? J.audio.durFala(id) : 0; return a + Math.max(s.dur, d ? d + (s.fadeFim ? 1.6 : 0.9) : 0); }, 0) };
 })();
 
 </script>
@@ -9481,23 +9665,57 @@ J.poseAnim = function (tipo, boneco, alvoMundo, aoSom) {
     }
     return { p, piv, eixoM };
   }).filter(Boolean);
-  const suave = k => k * k * (3 - 2 * k);
+  const suave = k => k * k * k * (k * (k * 6 - 15) + 10); // (acelera e freia devagar, como um movimento de verdade)
   function amostra(K, t) { // interpola os quadros-chave
     let i = 0; while (i < K.length - 1 && K[i + 1][0] <= t) i++;
     const a = K[i], b = K[Math.min(i + 1, K.length - 1)], u = b[0] > a[0] ? suave(Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0])))) : 0;
     return { a, b, u };
   }
   const feitos = new Set(), pMao = V();
+  // camada do corpo: o peso passa de uma perna para a outra, o tronco inclina para onde as maos trabalham e gira para a
+  // mao que mais mexe, os joelhos dobram quando as maos descem e a cada golpe, a cabeca acompanha o que a mao segura e
+  // os dedos fecham em volta do objeto
+  const temCorpo = !!(bn.tronco && bn.corpo && bn.pernas && bn.cab), golpes = (A.ev || []).filter(e => e[1] === 'martelo' || e[1] === 'estalo').map(e => e[0]);
+  const FECHA = { radio: 0.5, mochila: 0.85, bilhete: 0.5, pilha: 0.68, chave: 0.62, pecabra: 0.86, alicate: 0.86 }, fecho = [0.3, 0.3], tF = V(), tL = V();
+  let olharY = 0, tAnt = null;
   function quadro(t) {
-    bn.animar(0, 0, false, { t: performance.now() / 1000 }); // respira e pisca; os bracos a gente poe por cima
-    const { a, b, u } = amostra(A.k, t), mix = (x, y) => x.map((v, j) => v + ((y[j] || 0) - v) * u);
+    const dtq = tAnt === null ? 0.016 : Math.max(0, Math.min(0.1, t - tAnt)); tAnt = t;
+    bn.animar(0, 0, false, { t: performance.now() / 1000 }); // respira, pisca e o peso passa de uma perna para a outra; os bracos a gente poe por cima
+    // o cotovelo e o pulso chegam um tiquinho depois do ombro (o movimento "escorre" pelo braco)
+    const S0 = amostra(A.k, t), S1 = amostra(A.k, t - 0.05), S2 = amostra(A.k, t - 0.1);
+    const val = (S, i, j) => { const x = S.a[i + 1][j] || 0, y = S.b[i + 1][j] || 0; return x + (y - x) * S.u; };
     const vib = A.vibra && t > A.vibra[0] && t < A.vibra[1] ? Math.sin(t * 47) * A.vibra[2] : 0;
-    [mix(a[1], b[1]), mix(a[2], b[2])].forEach((v, i) => {
+    [0, 1].forEach(i => {
       const q = br[i]; if (!q) return;
-      q.ombro.rotation.order = 'YXZ'; q.ombro.rotation.set(v[0], (i ? -1 : 1) * v[1], baseZ[i]); q.cot.rotation.x = v[2] + vib; q.mao.rotation.x = v[3]; q.mao.rotation.y = (i ? -1 : 1) * (v[4] || 0);
+      q.ombro.rotation.order = 'YXZ'; q.ombro.rotation.set(val(S0, i, 0), (i ? -1 : 1) * val(S0, i, 1), baseZ[i]);
+      q.cot.rotation.x = val(S1, i, 2) + vib; q.mao.rotation.x = val(S2, i, 3); q.mao.rotation.y = (i ? -1 : 1) * val(S2, i, 4);
     });
-    if (bn.cab) bn.cab.rotation.x = a[3] + (b[3] - a[3]) * u;
+    if (bn.cab) bn.cab.rotation.x = S1.a[3] + (S1.b[3] - S1.a[3]) * S1.u;
+    if (temCorpo) {
+      const tr = bn.tronco, oR = br[0] ? br[0].ombro.rotation.x : 0, oL = br[1] ? br[1].ombro.rotation.x : 0, oM = Math.min(oR, oL);
+      const frente = Math.max(0, Math.min(1, (-oM - 0.3) / 1.0)) * Math.max(0, Math.min(1, (2.3 + oM) / 0.5)); // bracos esticados para a frente (para cima nao conta)
+      const cima = Math.max(0, Math.min(1, (-oM - 2.0) / 0.6)), lado = Math.max(-1, Math.min(1, (oL - oR) * 0.7)); // lado +: a direita trabalha mais
+      let imp = 0; for (const tg of golpes) if (t >= tg) imp += Math.exp(-(t - tg) * 7) * Math.min(1, (t - tg) * 25);
+      const dobra = 0.05 * frente + 0.12 * imp + 0.03 * cima;
+      bn.pernas.forEach(p => { p.joelho.rotation.x += dobra * 2; p.quadril.rotation.x -= dobra; if (p.tornoz) p.tornoz.rotation.x = -(p.quadril.rotation.x + p.joelho.rotation.x); });
+      bn.corpo.position.y -= dobra * 0.07;
+      tr.rotation.x += 0.12 * frente - 0.07 * cima + 0.06 * imp;
+      tr.rotation.y += -0.1 * lado + 0.03 * Math.sin(t * 0.55);
+      const inc = tr.rotation.x; bn.cab.position.y = 0.92 + Math.cos(inc) * 0.68; bn.cab.position.z = Math.sin(inc) * 0.68;
+    }
     g.updateMatrixWorld(true);
+    if (temCorpo) { // a cabeca vira para o que a mao segura (se estiver na frente dele)
+      let foco = null; for (const o of props) if (o.piv.visible) { foco = o.piv; break; }
+      let yA = 0;
+      if (foco) { foco.getWorldPosition(tF); bn.cab.getWorldPosition(tL); g.worldToLocal(tF); g.worldToLocal(tL); tF.sub(tL); if (tF.z > 0.1) yA = Math.max(-0.55, Math.min(0.55, Math.atan2(tF.x, tF.z))) * 0.8; }
+      olharY += (yA - olharY) * Math.min(1, dtq * 4);
+      bn.cab.rotation.y = olharY + 0.04 * Math.sin(t * 0.7);
+      bn.cab.updateMatrixWorld(true);
+    }
+    if (bn.fecharMao) for (let i = 0; i < 2; i++) { // os dedos fecham em volta do que a mao segura
+      let alvoF = 0.28; for (const o of props) if (o.piv.visible) { if (o.p.corpo) alvoF = Math.max(alvoF, 0.5); else if ((o.p.mao || 0) === i) alvoF = FECHA[o.p.tipo] || 0.75; }
+      fecho[i] += (alvoF - fecho[i]) * Math.min(1, dtq * 10); bn.fecharMao(i, fecho[i]);
+    }
     const alvoL = alvoMundo ? g.worldToLocal(alvoMundo.clone()) : null;
     for (const o of props) {
       o.piv.visible = t >= o.p.de && t < o.p.ate;
@@ -9531,6 +9749,18 @@ J.animMissao = function (tipo, h) {
   const A = J.ANIMS[tipo], P = h.jog && h.jog.P;
   if (!A || !J.cinema || !h.camera || !P) return 0;
   const casa = h.casa, V = (x, y, z) => new THREE.Vector3(x, y, z);
+  // as pilhas no radio do Davi: em primeira pessoa, nas maos do personagem (a camera fica nos olhos dele)
+  if (tipo === 'pilhas' && J.cenaPilhasFP && h.jog.cenaMao) {
+    let fp = null;
+    try { fp = J.cenaPilhasFP({ camera: h.camera, camada: h.jog.cenaMao, olho: h.camera.position.clone(), yaw: P.yaw, pitch: P.pitch, fovJogo: h.camera.fov, sombras: J.cfg.d.qualidade !== 'baixa' }); } catch (e) { console.error(e); fp = null; }
+    if (fp) {
+      let limpoFP = false;
+      J.cinema.tocar([{ fp: true, dur: fp.dur, texto: h.texto || A.texto, camera: fp.camera, eventos: fp.eventos }], h.camera, h.aoFim || null, {
+        fadeIni: 0.2, limpar: () => { if (limpoFP) return; limpoFP = true; fp.limpar(); }
+      });
+      return fp.dur;
+    }
+  }
   // onde o personagem fica: no lugar do jogador. Numa tarefa com alvo (quadro, parede, portao...) ele chega perto e olha para ele
   const base = P.pos.clone(); let ry = P.yaw + Math.PI;
   if (h.alvo) {
@@ -9568,11 +9798,11 @@ J.animMissao = function (tipo, h) {
     const meio = peito.clone().lerp(h.alvo, 0.45), olhoAlvo = h.alvo.clone().lerp(maos, 0.3);
     const c1 = lugar([80, -80, 60, -60, 100, -100, 40, -40, 130, -130], 2.3, alt * 0.85, peito), c2 = lugar([125, -125, 140, -140, 105, -105, 155, -155], 1.5, alt * 1.02, maos); // por cima do ombro, de lado (de costas esconde as maos)
     const corte = A.dur * 0.5;
-    tomadas = [{ de: arr(c1), para: arr(ate(c1, meio, 0.12)), olhar: arr(meio), dur: corte, texto: h.texto || A.texto }, { de: arr(c2), para: arr(ate(c2, olhoAlvo, 0.1)), olhar: arr(olhoAlvo), dur: A.dur - corte }];
+    tomadas = [{ de: arr(c1), para: arr(ate(c1, meio, 0.12)), olhar: arr(meio), dur: corte, texto: h.texto || A.texto, mao: 0.012 }, { de: arr(c2), para: arr(ate(c2, olhoAlvo, 0.1)), olhar: arr(olhoAlvo), dur: A.dur - corte, mao: 0.01 }];
   } else {
     const c1 = lugar([35, -35, 55, -55, 15, -15, 80, -80, 120, -120], 2.0, alt * 0.8, peito), c2 = lugar([-40, 40, -25, 25, -60, 60, 0, 90, -90], 1.45, alt * 0.75, maos);
     const corte = A.dur * 0.48;
-    tomadas = [{ de: arr(c1), para: arr(ate(c1, peito, 0.15)), olhar: arr(peito), dur: corte, texto: h.texto || A.texto }, { de: arr(c2), para: arr(ate(c2, maos, 0.1)), olhar: arr(maos), dur: A.dur - corte }];
+    tomadas = [{ de: arr(c1), para: arr(ate(c1, peito, 0.15)), olhar: arr(peito), dur: corte, texto: h.texto || A.texto, mao: 0.012 }, { de: arr(c2), para: arr(ate(c2, maos, 0.1)), olhar: arr(maos), dur: A.dur - corte, mao: 0.01 }];
   }
   if (A.tremor) A.tremor.forEach(te => { const s = te < tomadas[0].dur ? tomadas[0] : tomadas[1], t0 = te < tomadas[0].dur ? te : te - tomadas[0].dur; (s.eventos = s.eventos || []).push([t0, () => { s.tremor = 0.02; setTimeout(() => { s.tremor = 0; }, 160); }]); });
   let limpo = false;
@@ -9581,6 +9811,207 @@ J.animMissao = function (tipo, h) {
     limpar: () => { if (limpo) return; limpo = true; h.cena.remove(g); }
   });
   return A.dur;
+};
+
+// ===== Cena das pilhas em primeira pessoa =====
+// A camera fica nos olhos do personagem: a mao esquerda segura o radio do Davi e vira ele de costas, a direita abre a
+// tampa, encaixa as tres pilhas uma por uma (o lado do - aperta a mola), fecha a tampa, o radio volta de frente e liga.
+// Tudo e montado no "espaco do corpo" (origem nos olhos, x para a direita, y para cima, z para tras) e desenhado na
+// camada da mao (por cima da casa: nada atravessa parede nem movel). h: { camera, camada, olho, yaw, pitch, boneco, sombras }
+// No comeco a camera sai de onde o jogador estava olhando e as maos sobem; no fim as maos descem e a camera volta
+// para o mesmo lugar: a cena entra e sai do jogo sem corte.
+J.cenaPilhasFP = function (h) {
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), Qa = (eixo, a) => new THREE.Quaternion().setFromAxisAngle(eixo, a);
+  const R = J.modeloItem.radioPilhas(), MF = J.maosFP(h.boneco), DIR = MF.dir, ESQ = MF.esq;
+  const corpo = new THREE.Group(), palco = new THREE.Group(); corpo.add(palco); palco.add(MF.grupo); // (palco: as maos e o que elas seguram)
+  const radio = new THREE.Group(); R.g.position.y = -R.H / 2; radio.add(R.g); palco.add(radio); // origem no meio do radio
+  const pilhas = [0, 1, 2].map(() => { const p = J.modeloItem.pilhaSolta(R.escPilha); p.visible = false; palco.add(p); return p; });
+  // luz so das maos: uma quente de cima (como a lanterna presa no peito), uma fria de lado e um recorte por tras do radio
+  const luzes = new THREE.Group(); corpo.add(luzes);
+  const chave = new THREE.SpotLight(0xffdcb0, 2.6, 2.4, 0.62, 0.8, 1.3); chave.position.set(0.26, 0.3, 0.1); chave.target.position.set(0, -0.23, -0.33); luzes.add(chave, chave.target);
+  if (h.sombras) { chave.castShadow = true; chave.shadow.mapSize.set(1024, 1024); chave.shadow.camera.near = 0.1; chave.shadow.camera.far = 1.3; chave.shadow.bias = -0.0005; chave.shadow.normalBias = 0.0015; chave.shadow.radius = 3; }
+  const fria = new THREE.PointLight(0x90a4d0, 0.45, 1.6, 1.5); fria.position.set(-0.42, 0.0, -0.12); luzes.add(fria);
+  const recorte = new THREE.PointLight(0xffc890, 0.55, 1.1, 1.5); recorte.position.set(0.1, 0.1, -0.7); luzes.add(recorte);
+  h.camada.add(corpo); if (J.corrigirCores) J.corrigirCores(corpo);
+
+  // ---------- ferramentas: pose = { p, q } ----------
+  const comp = (a, b) => ({ p: b.p.clone().applyQuaternion(a.q).add(a.p), q: a.q.clone().multiply(b.q) });
+  const inv = a => { const q = a.q.clone().invert(); return { p: a.p.clone().negate().applyQuaternion(q), q }; };
+  const mix = (a, b, k) => ({ p: a.p.clone().lerp(b.p, k), q: a.q.clone().slerp(b.q, k) });
+  const pos = (o, a) => { o.position.copy(a.p); o.quaternion.copy(a.q); };
+  const mx = new THREE.Matrix4();
+  const baseDe = (a, b) => { const x = a.clone().normalize(), y = b.clone().addScaledVector(x, -b.dot(x)).normalize(); return new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)); };
+  // rotacao que leva a1 para a2 e b1 (a parte perpendicular) para b2
+  const alinhar = (a1, b1, a2, b2) => new THREE.Quaternion().setFromRotationMatrix(baseDe(a2, b2).multiply(baseDe(a1, b1).transpose()));
+  // mao: dedos apontando para F, palma virada para N. objeto: em pe para Y, frente para Z
+  const qMao = (F, N) => alinhar(V(0, -1, 0), V(0, 0, 1), F, N), qObj = (Y, Z) => alinhar(V(0, 1, 0), V(0, 0, 1), Y, Z);
+  const suave = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k), ent = (t, a, b) => suave((t - a) / (b - a));
+  const vaiE = (t, a, b) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k >= 1 ? 1 : 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); }; // chega, passa um tiquinho e volta
+  const arco = (t, a, b) => Math.sin(Math.PI * Math.max(0, Math.min(1, (t - a) / (b - a))));
+  // pontas do polegar e dos dedos no espaco da mao, para uma pose dos dedos
+  function pontas(M, c, pl) {
+    M.ctl.pose(c, pl); corpo.updateMatrixWorld(true);
+    const im = new THREE.Matrix4().copy(M.mao.matrixWorld).invert(), pt = (o, y) => o.localToWorld(V(0, y, 0)).applyMatrix4(im);
+    return { dedos: M.ctl.dedos.map(seg => pt(seg[2].children.find(c => c.isGroup), -0.004)), pol: pt(M.ctl.polegar2, -0.027) };
+  }
+
+  // ---------- linha do tempo (segundos) ----------
+  const T = { virar1: [1.0, 1.75], entraT: [1.8, 2.25], desliza: [2.25, 2.55], tira: [2.55, 2.75], saiT: [2.75, 3.1], pilha0: 3.1, porPilha: 1.12,
+    voltaT: [6.5, 6.9], encosta: [6.9, 7.02], fecha: [7.02, 7.3], saiT2: [7.3, 7.62], virar2: [7.62, 8.25], botao: [8.0, 8.42], liga: 8.5, desce: 9.0, fim: 9.55 };
+  const PILHA = { chega: 0.36, entra: 0.76 }; // em cada pilha: vem ate em cima do radio, encaixa, a mao solta e sai
+
+  // ---------- mao esquerda e o radio nela ----------
+  // palma para cima, dedos para a direita: o radio deitado na palma, comprido para o lado do polegar (a antena vai para a frente)
+  const L0 = { p: V(-0.06, -0.272, -0.335), q: qMao(V(0.96, 0.08, -0.26), V(0.05, 0.62, 0.78)) };
+  const radioNaMao = (giro, ergue) => ({ p: V(0.024, -0.05, 0.046 + ergue), q: qObj(V(1, 0, 0), V(0, 0, 1)).multiply(Qa(V(0, 1, 0), giro)) }); // giro 0: frente para cima; PI: costas
+  function maoEsq(t) {
+    const r = Math.sin(t * 1.9) * 0.0028, entra = 1 - vaiE(t, 0, 0.8), fim = 0.6 * ent(t, T.liga + 0.1, T.desce);
+    const p = L0.p.clone().add(V(0.004 * Math.sin(t * 0.7), -0.06 * entra + r + 0.03 * fim, 0.015 * fim));
+    const inc = 0.12 * ent(t, T.entraT[0] - 0.3, T.entraT[1]) * (1 - ent(t, T.virar2[0], T.virar2[1])); // inclina um pouco para a direita (mao direita trabalhando)
+    return { p, q: Qa(V(0, 0, -1), inc * 0.5 + 0.12 * fim).multiply(Qa(V(1, 0, 0), inc - 0.18 * fim)).multiply(L0.q) };
+  }
+
+  // ---------- pilhas: caminho de encaixe no espaco do radio (origem no meio dele) ----------
+  const FORA = V(0, 0, -1); // para fora do compartimento (as costas)
+  // u 0..1: chega inclinada com o - para baixo, o - aperta a mola, o + abaixa e encaixa
+  const CAM = [[0, 0.05, 0, 0.62], [0.32, 0.0135, 0.0042, 0.5], [0.62, 0.0045, 0.0045, 0.2], [0.84, 0.0004, 0.0012, 0.02], [1, 0, 0, 0]];
+  function caminho(k, u) {
+    let i = 0; while (i < CAM.length - 2 && CAM[i + 1][0] <= u) i++;
+    const a = CAM[i], b = CAM[i + 1], kk = suave((u - a[0]) / (b[0] - a[0])), L = j => a[j] + (b[j] - a[j]) * kk;
+    const v = R.vagas[k], o = L(1), s = L(2), beta = L(3);
+    return { p: v.pos.clone().addScaledVector(FORA, o).add(V(v.lado * s, -R.H / 2, 0)), q: Qa(V(0, 1, 0), -v.lado * beta).multiply(Qa(V(0, 1, 0), v.rotY)), o, s, beta };
+  }
+  // mao direita pegando a pilha pela ponta do +: polegar, indicador e medio em volta da ponta, a pilha saindo da palma
+  // para o lado da mola. A mao fica de lado, a direita do compartimento (a camera ve a mao de quina e a pilha inteira)
+  const DEDOS_PILHA = [0.5, 0.56, 0.84, 0.9], POL_PILHA = [0.45, 0.65];
+  const pin = pontas(DIR, DEDOS_PILHA, POL_PILHA), tri = [pin.pol, pin.dedos[0], pin.dedos[1]];
+  const centroPin = V(tri.reduce((a, v) => a + v.x, 0) / 3, tri.reduce((a, v) => a + v.y, 0) / 3, Math.min(...tri.map(v => v.z)) - 0.003 + 0.0234);
+  // em eixos do radio: a pilha aponta o - para a mola (+X, saindo da palma); os dedos descem para dentro do radio
+  const qPegaPilha = alinhar(V(0, 0, 1), V(0, -1, 0), V(1, 0, 0), V(0, 0.35, 0.94));
+  const pilhaNaMao = k => ({ p: centroPin, q: qPegaPilha.clone().invert().multiply(Qa(V(0, 1, 0), R.vagas[k].rotY)) }); // (a mesma pilha, vista da mao)
+  const maoDaPilha = (pp, k) => comp(pp, inv(pilhaNaMao(k)));
+  // tampa: a mao abraca o lado direito do radio (dedos por baixo) e o polegar empurra os frisos para baixo;
+  // depois a tampa sai grudada no polegar
+  const DEDOS_TAMPA = [0.55, 0.62, 0.7, 0.76], POL_TAMPA = [0.08, 0.35];
+  const pinT = pontas(DIR, DEDOS_TAMPA, POL_TAMPA);
+  const qTampa = qMao(V(0.15, 0.2, 0.97), V(0.97, 0.05, -0.15)), ptT = pinT.pol.clone().applyQuaternion(qTampa);
+  const tampaFechada = R.tampa.position.clone().add(V(0, -R.H / 2, 0)), friso = V(0, 0.03, -0.0115); // ponta do polegar em cima dos frisos
+  const maoDaTampa = tp => comp(tp, { p: friso.clone().sub(ptT), q: qTampa });
+  // botao de ligar (em cima do radio): a mao vem por cima, polegar na frente e indicador e medio atras da serrilha, gira e solta
+  const kcB = R.botao.position.clone().add(V(0, 0.0065 - R.H / 2, 0)); // meio do botao (no espaco do radio, origem no meio dele)
+  const fecharB = k => ({ d: [0.5 + 0.25 * k, 0.56 + 0.25 * k, 0.86 + 0.08 * k, 0.9 + 0.08 * k], p: [0.45 + 0.3 * k, 0.65 + 0.25 * k] });
+  let kB = 0.5; // fecha a pinca ate a medida do botao (1,6 cm mais a grossura dos dedos)
+  for (let lo = 0, hi = 1, i = 0; i < 14; i++) { kB = (lo + hi) / 2; const f = fecharB(kB), q = pontas(DIR, f.d, f.p); if (q.pol.distanceTo(q.dedos[0].clone().add(q.dedos[1]).multiplyScalar(0.5)) > 0.03) lo = kB; else hi = kB; }
+  const POSE_B = fecharB(kB), pinB = pontas(DIR, POSE_B.d, POSE_B.p), cB = pinB.pol.clone().add(pinB.dedos[0]).add(pinB.dedos[1]).multiplyScalar(1 / 3);
+  const qBotao = alinhar(V(0, 0, 1), V(0, -1, 0), V(-0.55, -0.83, 0), V(-0.83, 0.55, -0.25)); // a mao vem pela direita: palma para baixo e para a esquerda, polegar na frente
+  const maoNoBotao = (giro, sobe) => { const q = Qa(V(0, 1, 0), giro).multiply(qBotao); return { p: kcB.clone().add(V(0, sobe, 0)).sub(cB.clone().applyQuaternion(q)), q }; };
+  if (h.dbg) console.log('DBG pinca pilha', JSON.stringify(tri.map(v => v.toArray().map(x => +x.toFixed(3)))), JSON.stringify(centroPin.toArray().map(v => +v.toFixed(3))));
+  const FORA_D = { p: V(0.3, -0.54, -0.16), q: qMao(V(-0.35, 0.75, -0.55), V(-0.5, -0.45, -0.3)) }; // mao direita fora da tela
+
+  function quadro(t, dt) {
+    const L = maoEsq(t), giro = Math.PI * (ent(t, T.virar1[0], T.virar1[1]) + ent(t, T.virar2[0], T.virar2[1]));
+    const ergue = 0.016 * (arco(t, T.virar1[0], T.virar1[1]) + arco(t, T.virar2[0], T.virar2[1]));
+    pos(ESQ.mao, L);
+    const RD = comp(L, radioNaMao(giro, ergue)); pos(radio, RD);
+    const abre = Math.max(arco(t, T.virar1[0] - 0.05, T.virar1[1]), arco(t, T.virar2[0] - 0.05, T.virar2[1]));
+    ESQ.ctl.pose([0.62 - 0.35 * abre, 0.66 - 0.38 * abre, 0.7 - 0.4 * abre, 0.74 - 0.4 * abre], [0.35 - 0.2 * abre, 0.25]);
+    // ----- mao direita -----
+    let D = FORA_D, dedos = [0.3, 0.35, 0.45, 0.5], pol = [0.3, 0.2];
+    const tampaEm = (desce, sai) => ({ p: tampaFechada.clone().add(V(0, -0.0125 * desce, 0)).addScaledVector(FORA, 0.016 * sai), q: new THREE.Quaternion() });
+    let tampa = tampaEm(0, 0), tampaVis = true; // (no espaco do radio)
+    const naMaoT = Dm => comp(inv(RD), comp(Dm, inv({ p: friso.clone().sub(ptT), q: qTampa }))); // tampa grudada no polegar
+    if (t >= T.entraT[0] && t < T.saiT[1]) { // abre a tampa
+      const tp = tampaEm(ent(t, T.desliza[0], T.desliza[1]), ent(t, T.tira[0], T.tira[1])), noDedo = comp(RD, maoDaTampa(tp));
+      if (t < T.entraT[1]) D = mix(FORA_D, noDedo, vaiE(t, T.entraT[0], T.entraT[1]));
+      else if (t < T.saiT[0]) D = noDedo;
+      else D = mix(noDedo, FORA_D, ent(t, T.saiT[0], T.saiT[1]));
+      tampa = t < T.saiT[0] ? tp : naMaoT(D); tampaVis = t < T.saiT[1] - 0.03;
+      dedos = DEDOS_TAMPA; pol = POL_TAMPA;
+    } else if (t >= T.saiT[1] && t < T.voltaT[0]) tampaVis = false;
+    else if (t >= T.voltaT[0] && t < T.saiT2[1]) { // poe a tampa de volta e fecha
+      const tp = t < T.encosta[0] ? null : tampaEm(1 - ent(t, T.fecha[0], T.fecha[1]), 1 - ent(t, T.encosta[0], T.encosta[1])), alvoT = comp(RD, maoDaTampa(tampaEm(1, 1)));
+      if (t < T.voltaT[1]) { D = mix(FORA_D, alvoT, vaiE(t, T.voltaT[0], T.voltaT[1])); tampa = naMaoT(D); }
+      else if (t < T.saiT2[0]) { D = comp(RD, maoDaTampa(tp || tampaEm(1, 1))); tampa = tp || tampaEm(1, 1); }
+      else { D = mix(comp(RD, maoDaTampa(tampaEm(0, 0))), FORA_D, ent(t, T.saiT2[0], T.saiT2[1])); tampa = tampaEm(0, 0); }
+      dedos = DEDOS_TAMPA; pol = POL_TAMPA;
+    }
+    // pilhas
+    for (let k = 0; k < 3; k++) {
+      const pi = pilhas[k], f = t - (T.pilha0 + k * T.porPilha), mo = R.molas[k];
+      if (f < 0) { pi.visible = false; mo.mola.scale.x = 1; continue; }
+      pi.visible = true;
+      const u = f < PILHA.chega ? 0 : f < PILHA.entra ? (f - PILHA.chega) / (PILHA.entra - PILHA.chega) : 1;
+      const c = caminho(k, u), pp = comp(RD, c);
+      if (f < PILHA.chega) { const Dp = mix(FORA_D, maoDaPilha(pp, k), vaiE(f, 0, PILHA.chega)); D = Dp; pos(pi, comp(Dp, pilhaNaMao(k))); dedos = DEDOS_PILHA; pol = POL_PILHA; }
+      else {
+        pos(pi, pp);
+        if (f < PILHA.entra) { D = maoDaPilha(pp, k); dedos = DEDOS_PILHA; pol = POL_PILHA; }
+        else if (f < T.porPilha) { // solta, da uma apertadinha com o dedo e vai buscar a proxima
+          const solto = maoDaPilha(pp, k), ab = ent(f, PILHA.entra, PILHA.entra + 0.1), aperta = arco(f, PILHA.entra + 0.04, PILHA.entra + 0.16), sobe = ent(f, PILHA.entra + 0.12, PILHA.entra + 0.24);
+          const fora = FORA.clone().applyQuaternion(RD.q);
+          D = mix({ p: solto.p.clone().addScaledVector(fora, 0.03 * sobe - 0.003 * aperta), q: solto.q }, FORA_D, ent(f, PILHA.entra + 0.16, T.porPilha));
+          dedos = DEDOS_PILHA.map((v, i) => v - (i < 2 ? 0.3 : 0.1) * ab); pol = [POL_PILHA[0] - 0.3 * ab, POL_PILHA[1] + 0.2 * ab];
+        }
+      }
+      // mola: o - da pilha aperta quando ja esta la dentro do compartimento
+      const neg = mo.lado * (c.p.x) + 0.0242 * Math.cos(c.beta), funda = Math.max(0, Math.min(1, 1 - (c.o - 0.0242 * Math.sin(c.beta) - 0.002) / 0.006));
+      mo.mola.scale.x = 1 - (1 - Math.max(0.5, Math.min(1, (0.0281 - neg) / mo.compr))) * funda;
+    }
+    // liga: a mao pega o botao por cima com tres dedos, gira a serrilha, solta e vai embora
+    let pesoB = 0;
+    if (t >= T.botao[0]) {
+      const gira = ent(t, T.liga - 0.12, T.liga + 0.06), solta = ent(t, T.liga + 0.16, T.liga + 0.3), abre = Math.max(1 - ent(t, T.botao[1] - 0.14, T.botao[1] + 0.02), solta);
+      const noBotao = comp(RD, maoNoBotao(-0.7 * gira, 0.012 * solta + 0.012 * (1 - ent(t, T.botao[1] - 0.1, T.botao[1] + 0.04))));
+      if (t < T.botao[1]) { pesoB = vaiE(t, T.botao[0], T.botao[1]); D = mix(FORA_D, noBotao, pesoB); }
+      else if (t < T.liga + 0.3) { pesoB = 1; D = noBotao; }
+      else { pesoB = 1 - ent(t, T.liga + 0.3, T.liga + 0.8); D = mix(noBotao, FORA_D, 1 - pesoB); }
+      R.botao.rotation.y = -0.7 * gira;
+      dedos = POSE_B.d.map(v => v - (v - 0.22) * abre); pol = [POSE_B.p[0] - 0.35 * abre, POSE_B.p[1] - 0.15 * abre];
+    }
+    // a tampa (no espaco do radio, o modelo tem a base em y=0)
+    R.tampa.visible = tampaVis; R.tampa.position.copy(tampa.p).add(V(0, R.H / 2, 0)); R.tampa.quaternion.copy(tampa.q);
+    pos(DIR.mao, D); DIR.ctl.pose(dedos, pol);
+    // antebracos: do pulso ate um cotovelo la embaixo, fora da tela
+    const pb = Math.max(0, Math.min(1, pesoB)); // no botao o cotovelo direito sobe e vai para o lado (o braco nao passa na frente do radio)
+    for (const [M, cot, rel] of [[ESQ, V(-0.2, -0.56, -0.1), V(-0.13, -0.21, 0.13)], [DIR, V(0.26, -0.6, -0.05).lerp(V(0.32, -0.5, -0.1), pb), V(0.17, -0.19, 0.12).lerp(V(0.2, -0.22, 0.1), pb)]]) {
+      const w = M.mao.position, c = cot.clone().lerp(w.clone().add(rel), 0.6);
+      // o pulso dobra no maximo uns 40 graus: se o cotovelo pedir mais, o antebraco acompanha a mao
+      let d = c.sub(w).normalize(); const dh = V(0, 1, 0).applyQuaternion(M.mao.quaternion), ang = d.angleTo(dh), eixo = dh.clone().cross(d);
+      if (ang > 0.7 && eixo.lengthSq() > 1e-8) d = dh.clone().applyAxisAngle(eixo.normalize(), 0.7);
+      M.ante.position.copy(w); M.ante.quaternion.copy(qObj(d, V(0, 0, 1).applyQuaternion(M.mao.quaternion)));
+    }
+    // ligado: luz verde e o visor aceso
+    // entrada e saida: as maos sobem do peito no comeco e descem no fim
+    const some = 1 - ent(t, 0, 0.75) + ent(t, T.desce, T.fim);
+    palco.position.set(0, -0.3 * some, 0.06 * some);
+    const on = t >= T.liga ? Math.min(1, (t - T.liga) / 0.15) : 0;
+    R.led.material.emissive.setRGB(0.1 * on, 0.9 * on, 0.25 * on); R.luzLcd.material.opacity = on * (0.55 + 0.05 * Math.sin(t * 40));
+    return RD;
+  }
+  // ---------- camera nos olhos: respira e acompanha o que as maos fazem ----------
+  const alvoSuave = V(-0.015, -0.221, -0.326), tmp = V();
+  corpo.position.copy(h.olho); corpo.rotation.set(0, h.yaw, 0); corpo.updateMatrixWorld(true);
+  const qJogo = new THREE.Quaternion().setFromEuler(new THREE.Euler(h.pitch || 0, h.yaw, 0, 'YXZ')); // para onde o jogador olhava
+  function camera(cam, t, dt) {
+    const RD = quadro(t, dt);
+    tmp.copy(RD.p).lerp(DIR.mao.position, (t > T.botao[0] - 0.2 && t < T.liga + 0.5 ? 0.32 : 0.15) * (DIR.mao.position.y > -0.45 ? 1 : 0)); // o radio, puxando um pouco para a mao que trabalha
+    alvoSuave.lerp(tmp, Math.min(1, (dt || 0.016) * 2.6));
+    corpo.updateMatrixWorld(true);
+    cam.position.copy(corpo.localToWorld(V(Math.sin(t * 0.5) * 0.003, Math.sin(t * 1.9) * 0.0025, 0)));
+    cam.up.set(0, 1, 0); cam.lookAt(corpo.localToWorld(alvoSuave.clone()));
+    cam.rotateZ(Math.sin(t * 0.6) * 0.012);
+    const volta = Math.max(1 - ent(t, 0, 0.8), ent(t, T.desce + 0.05, T.fim)); if (volta > 0) cam.quaternion.slerp(qJogo, volta);
+    const fov = 46 + (h.fovJogo ? (h.fovJogo - 46) * volta : 0); if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    cam.updateMatrixWorld();
+  }
+  // sons nos momentos certos (primeira pessoa: direto no ouvido)
+  const som = (n, f) => () => J.audio.som(n, null, f);
+  const eventos = [[T.desliza[0] + 0.02, som('deslize', 0.9)], [T.desliza[1] - 0.02, som('plastico', 0.8)], [T.tira[0] + 0.04, som('deslize', 0.45)]];
+  for (let k = 0; k < 3; k++) { const t0 = T.pilha0 + k * T.porPilha; eventos.push([t0 + PILHA.chega + 0.12, som('mola', 0.9)], [t0 + PILHA.entra - 0.03, som('plastico', 0.75)]); }
+  eventos.push([T.encosta[1], som('plastico', 0.35)], [T.fecha[0] + 0.02, som('deslize', 0.9)], [T.fecha[1] - 0.02, som('plastico', 0.95)], [T.liga - 0.06, som('botaoRadio', 1)], [T.liga + 0.06, () => J.audio.som('estatica', null, 0.7)]);
+  function limpar() { if (corpo.parent) corpo.parent.remove(corpo); corpo.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  quadro(0, 0);
+  return { dur: T.fim, camera, quadro, eventos, limpar, corpo, R, MF };
 };
 
 // motor do roteiro. ctx: { casa, monstro, jog, cena, objetivo, aviso, legenda, bilhete, colocarItem, fim, camera, cinemaOk }
@@ -10326,7 +10757,7 @@ J.partida = (() => {
     // cena de cinema: a camera segue o roteiro; o jogador e o monstro esperam; a mao some
     const emCena = !!(J.cinema && J.cinema.ativa);
     if (emCena) J.cinema.atualizar(dt);
-    S.cenaMao.visible = !emCena;
+    S.cenaMao.visible = !emCena || !!J.cinema.fp; // (cena em primeira pessoa: as maos do personagem ficam na camada da mao)
     if (emCena) S.jog.apagarParaCena(); // a lanterna nao fica "pendurada" no ar durante a cena
     if (S.sustoT <= 0 && !emCena) S.jog.atualizar(dt, t);
     casa.atualizar(t, dt, cam);
@@ -13117,6 +13548,116 @@ J.criarProvador = function (cena) {
   document.addEventListener('pointerdown', () => { J.audio.iniciar(); if (!J.partida.ativo && tela !== null) J.audio.musica(true); }, { once: true });
   // ---------- perfil: nome fictício ou login com o Google, com nick e ID (visual igual ao do resto do jogo) ----------
 const GOOGLE_CLIENT_ID = '893687747998-0hc67b8fgchko88pq51287cs6oda3f70.apps.googleusercontent.com'; // cole aqui o "ID do cliente" (OAuth, Aplicativo da Web) criado no Google Cloud para o botão do Google funcionar
+// ---------- nuvem: a conta e o progresso ficam guardados no Firebase (Auth + Firestore pela API REST, sem baixar o SDK) ----------
+// Para ligar: no Firebase, Configurações do projeto > Seus apps > app da Web; copie o apiKey e o projectId para cá.
+const FIREBASE = window.__FB_TESTE || null; // ex.: { apiKey: 'AIza...', projectId: 'o-ouvinte-1234' }
+// configuracoes deste aparelho: nao vao para a nuvem e nao mudam quando troca de conta
+J.CFG_APARELHO = ['qualidade', 'volume', 'volEfeitos', 'volAmbiente', 'volMusica', 'narrador', 'volNarrador', 'toque', 'sensToque', 'autoDesempenho', 'mostrarFps', 'semHD', 'mouseSens', 'inverterY', 'fov', 'agacharAlternar', 'legendas', 'legendaGrande', 'telaGrande', 'brilho', 'sustoSuave', 'granulado', 'tremor', 'altoContraste', 'micAtivo', 'micId', 'micPiso', 'micFala', 'micSens', 'vozProx', 'volVoz', 'volCelular'];
+J.nuvem = (() => {
+  const ativa = !!(FIREBASE && FIREBASE.apiKey && FIREBASE.projectId), emu = ativa && FIREBASE.emu; // emu: so nos testes (emuladores do Firebase)
+  const URL_AUTH = (emu ? emu.auth + '/identitytoolkit.googleapis.com' : 'https://identitytoolkit.googleapis.com') + '/v1/accounts:';
+  const URL_TOKEN = (emu ? emu.auth + '/securetoken.googleapis.com' : 'https://securetoken.googleapis.com') + '/v1/token';
+  const URL_DB = ativa ? (emu ? emu.db : 'https://firestore.googleapis.com') + '/v1/projects/' + encodeURIComponent(FIREBASE.projectId) + '/databases/(default)/documents/contas/' : '';
+  const SK = 'o-ouvinte-nuvem', P2 = ['ouvinte_parte2', 'ouvinte_parte2_max', 'ouvinte_parte2_fim'];
+  let ses = null, ultimo = null, enviando = null, segurar = false, tLogo = 0;
+  try { ses = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) { ses = null; }
+  if (!ativa) ses = null;
+  const guardar = () => { try { if (ses) localStorage.setItem(SK, JSON.stringify(ses)); else localStorage.removeItem(SK); } catch (e) {} };
+  const erro = (msg, codigo) => { const e = new Error(msg); e.codigo = codigo; return e; };
+  async function pedir(url, op, ms) {
+    const ac = typeof AbortController !== 'undefined' ? new AbortController() : null, t = ac ? setTimeout(() => ac.abort(), ms || 12000) : 0;
+    try { const r = await fetch(url, Object.assign(ac && !op.keepalive ? { signal: ac.signal } : {}, op)); let j = null; try { j = await r.json(); } catch (e) {} return { ok: r.ok, status: r.status, j }; }
+    catch (e) { throw erro('Sem conexão com a nuvem. Confira a internet e tente de novo.', 'rede'); }
+    finally { if (t) clearTimeout(t); }
+  }
+  const ERROS = {
+    EMAIL_EXISTS: ['Esse nome de usuário já existe. Se for seu, toque em Entrar.', 'existe'],
+    INVALID_LOGIN_CREDENTIALS: ['Nome ou senha incorretos.', 'credenciais'], INVALID_PASSWORD: ['Nome ou senha incorretos.', 'credenciais'], EMAIL_NOT_FOUND: ['Nome ou senha incorretos.', 'credenciais'],
+    TOO_MANY_ATTEMPTS_TRY_LATER: ['Muitas tentativas seguidas. Espere alguns minutos e tente de novo.', 'tentativas'],
+    USER_DISABLED: ['Essa conta foi desativada.', 'desativada'],
+    OPERATION_NOT_ALLOWED: ['Esse jeito de entrar está desligado no Firebase.', 'desligado'],
+    INVALID_IDP_RESPONSE: ['o Firebase ainda não aceita o login do Google deste jogo', 'google'], INVALID_ID_TOKEN: ['o Firebase ainda não aceita o login do Google deste jogo', 'google'], FEDERATED_USER_ID_ALREADY_LINKED: ['essa conta do Google já está ligada a outra conta', 'google'],
+    CHAVE: ['A chave do Firebase colocada no jogo está errada.', 'chave']
+  };
+  async function auth(metodo, corpo) {
+    const r = await pedir(URL_AUTH + metodo + '?key=' + encodeURIComponent(FIREBASE.apiKey), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ returnSecureToken: true }, corpo)) });
+    if (!r.ok || !r.j || !r.j.localId) {
+      const m = String((r.j && r.j.error && r.j.error.message) || ''), k = m.split(/[\s:]/)[0], x = ERROS[k] || (/API.?KEY/i.test(m) ? ERROS.CHAVE : null);
+      throw x ? erro(x[0], x[1]) : erro('A nuvem recusou (' + (k || r.status) + ').', 'outro');
+    }
+    return { uid: r.j.localId, tok: r.j.idToken, rt: r.j.refreshToken, exp: Date.now() + ((+r.j.expiresIn) || 3600) * 1000 - 60000 };
+  }
+  // o nome de usuario vira um e-mail interno (nenhum e-mail e enviado); a senha ganha um prefixo para sempre ter 6 letras ou mais
+  const emailDe = u => { const n = String(u || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/\s+/g, '_').replace(/[^a-z0-9_-]/g, ''); return n.length >= 2 ? n + '@jogadores.o-ouvinte.example.com' : null; };
+  const senhaDe = s => 'ouvinte:' + s;
+  async function criar(user, senha) { const em = emailDe(user); if (!em) throw erro('Use letras ou números no nome de usuário.', 'nome'); return auth('signUp', { email: em, password: senhaDe(senha) }); }
+  async function entrar(user, senha) { const em = emailDe(user); if (!em) throw erro('Nome ou senha incorretos.', 'credenciais'); return auth('signInWithPassword', { email: em, password: senhaDe(senha) }); }
+  async function google(cred) { return auth('signInWithIdp', { postBody: 'id_token=' + encodeURIComponent(cred) + '&providerId=google.com', requestUri: location.origin && location.origin !== 'null' ? location.origin : 'http://localhost', returnIdpCredential: true }); }
+  async function token(s) {
+    if (s.tok && Date.now() < s.exp) return s.tok;
+    const r = await pedir(URL_TOKEN + '?key=' + encodeURIComponent(FIREBASE.apiKey), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(s.rt) });
+    if (!r.ok || !r.j || !r.j.id_token) throw erro('A sessão na nuvem expirou. Saia da conta e entre de novo.', 'sessao');
+    s.tok = r.j.id_token; s.rt = r.j.refresh_token || s.rt; s.exp = Date.now() + ((+r.j.expires_in) || 3600) * 1000 - 60000; if (s === ses) guardar(); return s.tok;
+  }
+  const erroDb = r => { const st = r.j && r.j.error && r.j.error.status; return st === 'PERMISSION_DENIED' ? erro('a nuvem recusou o acesso (falta liberar as regras do Firestore)', 'regras') : erro('a nuvem não respondeu direito (' + (st || r.status) + ')', 'outro'); };
+  async function ler(s) {
+    s = s || ses; if (!s) return null;
+    const r = await pedir(URL_DB + encodeURIComponent(s.uid), { headers: { Authorization: 'Bearer ' + await token(s) } });
+    if (r.status === 404) return null;
+    if (!r.ok) throw erroDb(r);
+    const txt = r.j && r.j.fields && r.j.fields.dados && r.j.fields.dados.stringValue; let pk = null; try { pk = JSON.parse(txt); } catch (e) {}
+    return pk && pk.d ? { pk, txt, t: r.j.updateTime } : null;
+  }
+  // o que vai para a nuvem: o save inteiro (menos as configuracoes do aparelho) e o progresso da Parte 2
+  function pacote() { const d = J.cfg.d, o = {}; for (const k of Object.keys(d)) if (!J.CFG_APARELHO.includes(k) && k !== 'contaSenha') o[k] = d[k]; const pk = { v: 1, d: o }; P2.forEach(k => { try { pk[k] = localStorage.getItem(k); } catch (e) {} }); return pk; }
+  function aplicarPacote(pk) {
+    const d = J.cfg.d, fica = {}, chave = d.contaSenha; J.CFG_APARELHO.forEach(k => { if (k in d) fica[k] = d[k]; });
+    Object.keys(d).forEach(k => delete d[k]); Object.assign(d, JSON.parse(JSON.stringify(J.cfg.PADRAO)), JSON.parse(JSON.stringify(pk.d)), fica); if (chave) d.contaSenha = chave;
+    P2.forEach(k => { try { if (pk[k] === null || pk[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, String(pk[k])); } catch (e) {} });
+  }
+  async function enviar(forcar, saindo) {
+    if (!ses || segurar || !J.cfg.d.perfil || J.cfg.d.contaSenha !== ses.chave) return false;
+    const txt = JSON.stringify(pacote()); if (!forcar && txt === ultimo) return true;
+    if (enviando && !saindo) { await enviando; if (txt === ultimo) return true; }
+    const s = ses;
+    const vai = (async () => {
+      try {
+        const r = await pedir(URL_DB + encodeURIComponent(s.uid), { method: 'PATCH', keepalive: !!saindo && txt.length < 60000, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await token(s) }, body: JSON.stringify({ fields: { dados: { stringValue: txt }, em: { integerValue: String(Date.now()) } } }) });
+        if (!r.ok) throw erroDb(r);
+        ultimo = txt; if (r.j && r.j.updateTime && ses === s) { s.base = r.j.updateTime; guardar(); }
+        return true;
+      } catch (e) { console.warn('nuvem: não salvou', e.message); return false; }
+      finally { if (enviando === vai) enviando = null; }
+    })();
+    enviando = vai; return vai;
+  }
+  const logo = () => { if (!ses) return; clearTimeout(tLogo); tLogo = setTimeout(() => enviar(false), 2500); };
+  // liga a conta deste aparelho a conta da nuvem (base = versao da nuvem que este aparelho ja tem)
+  function ligar(s, chave, base, txt) { ses = { uid: s.uid, tok: s.tok, rt: s.rt, exp: s.exp, chave, base: base || null }; ultimo = txt || null; segurar = false; guardar(); }
+  function sair() { ses = null; ultimo = null; segurar = false; guardar(); }
+  // ao abrir o jogo: se outro aparelho salvou depois, traz o progresso de la; se nao, manda o deste
+  async function iniciar(aviso) {
+    if (!ativa || !ses || J.cfg.d.contaSenha !== ses.chave) return;
+    segurar = true; let doc;
+    try { doc = await ler(); } catch (e) { segurar = false; console.warn('nuvem:', e.message); return; }
+    const local = JSON.stringify(pacote());
+    if (!doc || doc.t === ses.base || doc.txt === local) { if (doc) { ses.base = doc.t; guardar(); ultimo = doc.txt; } segurar = false; enviar(!doc); return; }
+    let ja = null; try { ja = sessionStorage.getItem('o-ouvinte-puxou'); } catch (e) {}
+    if (ja === doc.t) { ses.base = doc.t; guardar(); ultimo = doc.txt; segurar = false; return; } // ja trouxe essa versao (nao fica recarregando)
+    const trazer = () => {
+      if (J.partida && J.partida.ativo) { setTimeout(trazer, 2000); return; } // no meio de uma partida: espera voltar ao menu
+      aplicarPacote(doc.pk); ses.base = doc.t; guardar(); try { sessionStorage.setItem('o-ouvinte-puxou', doc.t); } catch (e) {}
+      J.cfg.salvar(); if (aviso) aviso(); setTimeout(() => location.reload(), 900);
+    };
+    trazer();
+  }
+  if (ativa) {
+    setInterval(() => enviar(false), 20000);
+    addEventListener('pagehide', () => enviar(false, true));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) enviar(false, true); });
+  }
+  return { ativa, criar, entrar, google, ler, ligar, sair, enviar, logo, iniciar, pacote, aplicarPacote, get sessao() { return ses; }, ligada: chave => !!(ses && chave && ses.chave === chave) };
+})();
 (function perfil() {
   const D = () => J.cfg.d, E = id => document.getElementById(id), nome14 = n => String(n || '').replace(/[<>]/g, '').trim().slice(0, 14), inicial = n => (nome14(n)[0] || 'J').toUpperCase();
   const gen = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join(''), novoId = () => 'OUV-' + (D().amigoCodigo || (D().amigoCodigo = gen())); // o ID do perfil é o mesmo código usado para adicionar amigos
@@ -13158,15 +13699,16 @@ const GOOGLE_CLIENT_ID = '893687747998-0hc67b8fgchko88pq51287cs6oda3f70.apps.goo
   AV.forEach((_, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Foto ' + (i + 1)); b.appendChild(J.avatarEl(i, 44)); b.onclick = () => { foto = i; fotoUp = ''; mostrar(); }; E('pfFotos').appendChild(b); });
   let modo = 'senha', acao = null, idG = null, idConv = '', botaoG = false, fotoUp = '', recarregar = false;
   const dizer = (t, ruim) => { const e = E('pfErro'); e.textContent = t; e.style.color = ruim ? '#ffb0a0' : '#a6e0a0'; };
+  let podeSalvar = true; try { localStorage.setItem('o-ouvinte-teste', '1'); podeSalvar = localStorage.getItem('o-ouvinte-teste') === '1'; localStorage.removeItem('o-ouvinte-teste'); } catch (e) { podeSalvar = false; }
   const logado = () => { const p = D().perfil; return !!(p && (p.tipo === 'senha' || p.tipo === 'google') && D().contaSenha); };
   const mostrar = () => {
     const lg = logado(), d = D();
     E('pfLogin').classList.toggle('oculto', lg); E('pfNickBox').classList.toggle('oculto', false); E('pfNickAviso').textContent = lg ? (D().perfil.nickTrocas ? 'O nick já foi trocado. Ele não pode mudar de novo.' : 'O nick só pode ser trocado uma vez.') : 'Escolha seu nome. Depois de criar a conta, ele só pode ser trocado uma vez.'; E('pfNick').readOnly = lg && !!D().perfil.nickTrocas; // com conta, some o "como entrar" e o nick
     E('pfConta').classList.toggle('oculto', !lg); E('pfIdCard').classList.toggle('oculto', !lg); E('pfStats').classList.toggle('oculto', !lg);
-    E('pfSub').textContent = lg ? 'Sua conta está ativa. Seu progresso fica salvo nela.' : 'Crie uma conta ou entre com o Google. Seu progresso fica salvo nela.';
+    E('pfSub').textContent = !podeSalvar ? 'Atenção: este navegador está bloqueando o salvamento (navegação privada ou cookies bloqueados). Seu progresso some quando fechar.' : lg ? 'Sua conta está ativa. Seu progresso fica salvo nela.' : J.nuvem.ativa ? 'Crie uma conta ou entre com o Google. Seu progresso fica salvo na nuvem e vale em qualquer aparelho.' : 'Crie uma conta ou entre com o Google. Seu progresso fica salvo nela.';
     E('pfEscolha').classList.toggle('oculto', !!acao || modo === 'google'); E('pfForm').classList.toggle('oculto', !acao); E('pfLogBox').classList.toggle('oculto', modo !== 'google'); E('pfOk').textContent = acao === 'entrar' ? 'Entrar' : 'Criar conta';
     if (lg) {
-      E('pfId').textContent = d.perfil.id; E('pfContaTxt').textContent = d.perfil.tipo === 'google' ? 'Conta Google · salva neste aparelho' : 'Conta ' + d.contaSenha + ' · salva neste aparelho';
+      E('pfId').textContent = d.perfil.id; E('pfContaTxt').textContent = (d.perfil.tipo === 'google' ? 'Conta Google' : 'Conta ' + d.contaSenha) + (J.nuvem.ligada(d.contaSenha) ? ' · salva na nuvem (vale em qualquer aparelho)' : J.nuvem.ativa ? ' · salva só neste aparelho. Para guardar na nuvem, toque em Sair da conta e entre de novo.' : ' · salva só neste aparelho');
       const n = (J.HISTORIA || []).length, cap = Math.max(1, d.capitulo | 0), FI = J.FITAS || {}, FO = J.FOTOS || {}, col = (d.colecao || []).filter(id => FI[id] || FO[id]);
       const lin = (t, v) => '<div><small>' + t + '</small><b>' + v + '</b></div>';
       E('pfStatsGrade').innerHTML = lin('História', n && cap > n ? 'Completa' : 'Capítulo ' + cap + ' de ' + n) + lin('Moedas', '<i class="moeda"></i> ' + (d.moedas | 0)) + lin('Fitas', col.filter(id => FI[id]).length + ' de ' + Object.keys(FI).length) + lin('Fotos antigas', col.filter(id => FO[id]).length + ' de ' + Object.keys(FO).length);
@@ -13174,12 +13716,12 @@ const GOOGLE_CLIENT_ID = '893687747998-0hc67b8fgchko88pq51287cs6oda3f70.apps.goo
     pintarAv(E('pfAvatar'), foto, fotoUp); fotosSel();
   };
     const atualizar = () => { const p = D().perfil, c = E('bPerfil'); if (!c) return; E('bPerfilTxt').textContent = p ? 'ID ' + p.id : 'Criar perfil'; c.classList.toggle('on', !!p); J.pintarAvatar(); };
-  function abrir() { const p = D().perfil || {}; modo = 'senha'; acao = null; fotoUp = p.foto || ''; E('pfSenha').value = ''; E('pfUser').value = ''; idG = p.tipo === 'google' ? p.id : null; idConv = p.tipo === 'google' ? 'OUV-' + gen() : novoId(); foto = p.avatar || 0; E('pfNick').value = p.nick || D().nome || ''; dizer(''); mostrar(); box.classList.remove('oculto'); }
+  function abrir() { const p = D().perfil || {}; modo = 'senha'; acao = null; fotoUp = p.foto || ''; E('pfSenha').value = ''; E('pfUser').value = ''; idG = p.tipo === 'google' ? p.id : null; idConv = p.tipo === 'google' ? 'OUV-' + gen() : novoId(); foto = p.avatar || 0; E('pfNick').value = p.nick || ''; E('pfNick').placeholder = 'Escolha seu nome'; gPend = false; E('pfGConfirmar').classList.add('oculto'); dizer(''); mostrar(); box.classList.remove('oculto'); }
   function loginGoogle() {
     const m = E('pfGMsg'), G = () => window.google && window.google.accounts && window.google.accounts.id;
     if (!GOOGLE_CLIENT_ID) { m.textContent = 'O login com o Google ainda não foi configurado neste jogo (falta o ID do Google). Por enquanto, use o nome fictício.'; return; }
     if (botaoG) return;
-    const ir = () => { botaoG = true; G().initialize({ client_id: GOOGLE_CLIENT_ID, callback: r => { try { const b = r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)))); idG = idDoGoogle(p.sub); if (nome14(E('pfNick').value).length < 2) { gPend = true; m.textContent = 'Conectado com o Google! Agora escolha seu nome no campo Seu nick e toque em Confirmar nome.'; E('pfGConfirmar').classList.remove('oculto'); return; } m.textContent = 'Conectado com o Google!'; entrarGoogle(); } catch (e) { m.textContent = 'Não consegui ler a resposta do Google.'; } } }); G().renderButton(E('pfGoogle'), { theme: 'filled_black', size: 'large', locale: 'pt-BR' }); };
+    const ir = () => { botaoG = true; G().initialize({ client_id: GOOGLE_CLIENT_ID, callback: r => { try { const b = r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)))); idG = idDoGoogle(p.sub); credG = r.credential; } catch (e) { m.textContent = 'Não consegui ler a resposta do Google.'; return; } continuarGoogle(); } }); G().renderButton(E('pfGoogle'), { theme: 'filled_black', size: 'large', locale: 'pt-BR' }); };
     if (G()) { ir(); return; }
     const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ir; s.onerror = () => { m.textContent = 'Não consegui falar com o Google. Confira a internet.'; }; document.head.appendChild(s);
   }
@@ -13188,30 +13730,89 @@ const GOOGLE_CLIENT_ID = '893687747998-0hc67b8fgchko88pq51287cs6oda3f70.apps.goo
   J.avatarCor = i => (AV[i] || AV[0])[0];
   const CK = 'o-ouvinte-contas', lerC = () => { try { return JSON.parse(localStorage.getItem(CK) || '{}') || {}; } catch (e) { return {}; } }, gravC = o => { try { localStorage.setItem(CK, JSON.stringify(o)); } catch (e) {} };
   const hs = async (t, sal) => { try { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(t), 'PBKDF2', false, ['deriveBits']), b = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(sal), iterations: 60000, hash: 'SHA-256' }, k, 256); return 'p' + Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { let a = 5381; for (const ch of sal + t) a = (Math.imul(a, 33) ^ ch.charCodeAt(0)) >>> 0; return 'f' + a.toString(36); } };
-  const espelhar = () => { const d = D(), p = d.perfil, o = lerC(), c = p && (p.tipo === 'senha' || p.tipo === 'google') && d.contaSenha && o[d.contaSenha]; if (!c) return; c.save = JSON.parse(JSON.stringify(d)); c.nome = p.nick; c.avatar = p.avatar; c.foto = p.foto || ''; c.nickTrocas = p.nickTrocas | 0; gravC(o); }; // o save de cada conta fica guardado nela
-  const salvarOrig = J.cfg.salvar; J.cfg.salvar = () => { salvarOrig(); espelhar(); }; setInterval(espelhar, 8000);
+  const espelhar = () => { const d = D(), p = d.perfil, o = lerC(), c = p && (p.tipo === 'senha' || p.tipo === 'google') && d.contaSenha && o[d.contaSenha]; if (!c) return; c.save = JSON.parse(JSON.stringify(d)); c.nome = p.nick; c.avatar = p.avatar; c.foto = p.foto || ''; c.nickTrocas = p.nickTrocas | 0; c.p2 = lerP2(); gravC(o); }; // o save de cada conta fica guardado nela
+  const P2K = ['ouvinte_parte2', 'ouvinte_parte2_max', 'ouvinte_parte2_fim'];
+  function lerP2() { const o = {}; P2K.forEach(k => { try { o[k] = localStorage.getItem(k); } catch (e) {} }); return o; }
+  function porP2(o) { P2K.forEach(k => { try { if (o && o[k] !== null && o[k] !== undefined) localStorage.setItem(k, String(o[k])); else localStorage.removeItem(k); } catch (e) {} }); }
+  const salvarOrig = J.cfg.salvar; J.cfg.salvar = () => { salvarOrig(); espelhar(); J.nuvem.logo(); }; setInterval(espelhar, 8000);
+  const ganharOrig = J.cfg.ganhar; J.cfg.ganhar = n => { ganharOrig(n); espelhar(); J.nuvem.logo(); };
   function aplicar(chave, c, novo) {
     J.cfg.salvar(); const d = D();
-    if (!novo && c.save) { Object.keys(d).forEach(k => delete d[k]); Object.assign(d, c.save); }
+    if (!novo && c.save) { Object.keys(d).forEach(k => delete d[k]); Object.assign(d, c.save); if (c.p2) porP2(c.p2); }
     d.perfil = { tipo: c.tipo || 'senha', nick: c.nome, id: c.id, avatar: c.avatar | 0, foto: c.foto || '', nickTrocas: c.nickTrocas | 0 }; d.nome = c.nome; d.amigoCodigo = c.id.replace(/^OUV-/, ''); d.contaSenha = chave; J.cfg.salvar();
     // a conta ja vale: o painel continua aberto e passa a mostrar so foto, ID e progresso; o jogo recarrega ao fechar, para religar os amigos com o ID da conta
     recarregar = true; acao = null; modo = 'senha'; E('pfUser').value = ''; E('pfSenha').value = ''; E('pfNick').value = c.nome; foto = c.avatar | 0; fotoUp = c.foto || '';
     atualizar(); mostrar(); dizer(novo ? 'Conta criada! Se quiser, troque a foto e toque em Salvar perfil.' : 'Você entrou na sua conta.'); const pn = box.querySelector('.painel'); if (pn) pn.scrollTop = 0;
   }
   const lerForm = () => { const user = nome14(E('pfUser').value), senha = E('pfSenha').value; if (user.length < 2) { dizer('O nome de usuário precisa ter pelo menos 2 letras.', true); return null; } if (senha.length < 4) { dizer('A senha precisa ter pelo menos 4 caracteres.', true); return null; } return { user, senha, chave: user.toLowerCase() }; };
-  async function criarConta() { const f = lerForm(); if (!f) return; const o = lerC(); if (o[f.chave]) { dizer('Esse nome de usuário já existe neste aparelho. Use Entrar.', true); return; } const sal = gen(), c = { tipo: 'senha', nome: nome14(E('pfNick').value) || f.user, sal, hash: await hs(f.senha, sal), id: 'OUV-' + gen(), avatar: foto, foto: fotoUp, save: null, nickTrocas: 0 }; o[f.chave] = c; gravC(o); aplicar(f.chave, c, true); }
-  async function entrarConta() { const f = lerForm(); if (!f) return; const c = lerC()[f.chave]; if (!c || !c.hash || await hs(f.senha, c.sal) !== c.hash) { dizer('Nome ou senha incorretos.', true); return; } aplicar(f.chave, c, false); }
-  let gPend = false;
-  function entrarGoogle() { const key = 'g:' + idG, o = lerC(); let c = o[key]; const novo = !c; if (!c) { const nm = nome14(E('pfNick').value); if (nm.length < 2) { dizer('Escolha seu nome antes de continuar.', true); return; } c = { tipo: 'google', nome: nm, id: idG, avatar: foto, foto: fotoUp, save: null, nickTrocas: 0 }; o[key] = c; gravC(o); } aplicar(key, c, novo); }
-  const gConfirmar = document.createElement('button'); gConfirmar.type = 'button'; gConfirmar.id = 'pfGConfirmar'; gConfirmar.className = 'forte oculto'; gConfirmar.textContent = 'Confirmar nome'; gConfirmar.onclick = () => { if (!gPend) return; if (nome14(E('pfNick').value).length < 2) { dizer('Escolha um nome com pelo menos 2 letras.', true); return; } gPend = false; gConfirmar.classList.add('oculto'); entrarGoogle(); }; E('pfLogBox').appendChild(gConfirmar);
-  function sairConta() { // guarda o save da conta, volta ao estado de fábrica (mantendo só as configurações do aparelho) e pede o login de novo
-    espelhar(); const d = D(), keep = {}; ['qualidade', 'volume', 'volEfeitos', 'volAmbiente', 'volMusica', 'narrador', 'volNarrador', 'toque', 'sensToque', 'autoDesempenho', 'mostrarFps', 'semHD', 'mouseSens', 'inverterY', 'fov', 'agacharAlternar', 'legendas', 'legendaGrande', 'brilho', 'sustoSuave', 'granulado', 'tremor', 'altoContraste', 'micAtivo', 'micId', 'micPiso', 'micFala', 'micSens', 'vozProx', 'volVoz', 'volCelular'].forEach(k => { if (k in d) keep[k] = d[k]; });
-    const base = JSON.parse(JSON.stringify(J.cfg.PADRAO)); Object.keys(d).forEach(k => delete d[k]); Object.assign(d, base, keep); J.cfg.salvar(); dizer('Saindo…'); setTimeout(() => location.reload(), 300);
+  // a conta deste aparelho passa a ter o progresso que veio da nuvem (as configuracoes do aparelho ficam como estao)
+  function registroDaNuvem(chave, tipo, doc, extra) {
+    const o = lerC(), nd = doc.pk.d, pf = nd.perfil || {}, c = Object.assign(o[chave] || {}, extra || {}), fica = {};
+    Object.assign(c, { tipo, nome: nome14(pf.nick || nd.nome) || 'Jogador', id: pf.id || ('OUV-' + (nd.amigoCodigo || gen())), avatar: pf.avatar | 0, foto: J.okFoto(pf.foto), nickTrocas: pf.nickTrocas | 0 });
+    J.CFG_APARELHO.forEach(k => { if (k in D()) fica[k] = D()[k]; });
+    c.save = Object.assign(JSON.parse(JSON.stringify(J.cfg.PADRAO)), JSON.parse(JSON.stringify(nd)), fica);
+    c.p2 = {}; P2K.forEach(k => { c.p2[k] = doc.pk[k] === undefined ? null : doc.pk[k]; });
+    o[chave] = c; gravC(o); return c;
+  }
+  const ligarOuSoAqui = (s, chave) => { if (s) { J.nuvem.ligar(s, chave, null); J.nuvem.enviar(true).then(ok => { if (!ok) dizer('Entrou, mas a nuvem ainda não guardou o progresso (confira a internet).', true); mostrar(); }); } else J.nuvem.sair(); mostrar(); };
+  async function criarConta() {
+    const f = lerForm(); if (!f) return; const o = lerC();
+    if (o[f.chave]) { dizer('Esse nome de usuário já existe neste aparelho. Use Entrar.', true); return; }
+    let s = null;
+    if (J.nuvem.ativa) { dizer('Criando sua conta na nuvem…'); try { s = await J.nuvem.criar(f.user, f.senha); } catch (e) { if (e.codigo !== 'rede') { dizer(e.message, true); return; } } }
+    const sal = gen(), c = { tipo: 'senha', nome: nome14(E('pfNick').value) || f.user, sal, hash: await hs(f.senha, sal), id: 'OUV-' + gen(), avatar: foto, foto: fotoUp, save: null, nickTrocas: 0 };
+    o[f.chave] = c; gravC(o); aplicar(f.chave, c, true); ligarOuSoAqui(s, f.chave);
+    if (s) dizer('Conta criada e salva na nuvem! Ela funciona em qualquer aparelho.'); else if (J.nuvem.ativa) dizer('Conta criada só neste aparelho (a nuvem não respondeu agora).', true);
+  }
+  async function entrarConta() {
+    const f = lerForm(); if (!f) return; const o = lerC(), local = o[f.chave], localOk = !!(local && local.hash && await hs(f.senha, local.sal) === local.hash);
+    if (!J.nuvem.ativa) { if (!localOk) { dizer('Nome ou senha incorretos.', true); return; } aplicar(f.chave, local, false); return; }
+    dizer('Entrando…'); let s = null, doc;
+    try { s = await J.nuvem.entrar(f.user, f.senha); doc = await J.nuvem.ler(s); }
+    catch (e) {
+      if (!s && e.codigo === 'credenciais' && localOk) { // conta antiga, que so existia neste aparelho: leva ela para a nuvem
+        let n = null; try { n = await J.nuvem.criar(f.user, f.senha); } catch (e2) { aplicar(f.chave, local, false); J.nuvem.sair(); mostrar(); dizer(e2.codigo === 'existe' ? 'Você entrou neste aparelho. Esse nome já é usado por outra pessoa na nuvem, então esta conta fica só aqui.' : 'Você entrou neste aparelho (' + e2.message + ').', true); return; }
+        aplicar(f.chave, local, false); ligarOuSoAqui(n, f.chave); dizer('Você entrou. Sua conta agora também está salva na nuvem.'); return;
+      }
+      if (localOk && (e.codigo === 'rede' || s)) { aplicar(f.chave, local, false); J.nuvem.sair(); mostrar(); dizer('Você entrou neste aparelho, mas ' + e.message.replace(/^./, x => x.toLowerCase()), true); return; }
+      dizer(s ? 'Não deu para abrir sua conta: ' + e.message + '.' : e.message, true); return;
+    }
+    const extra = {}; if (!localOk) { extra.sal = gen(); extra.hash = await hs(f.senha, extra.sal); }
+    if (doc) { const c = registroDaNuvem(f.chave, 'senha', doc, extra); aplicar(f.chave, c, false); J.nuvem.ligar(s, f.chave, doc.t, doc.txt); mostrar(); dizer('Você entrou. Seu progresso veio da nuvem.'); return; }
+    if (localOk) { aplicar(f.chave, local, false); ligarOuSoAqui(s, f.chave); return; }
+    const c = Object.assign({ tipo: 'senha', nome: f.user, id: 'OUV-' + gen(), avatar: foto, foto: fotoUp, save: null, nickTrocas: 0 }, extra); o[f.chave] = c; gravC(o); aplicar(f.chave, c, false); ligarOuSoAqui(s, f.chave);
+  }
+  // Google: a conta do Google entra na nuvem; se ja tem progresso la, ele vale aqui. Conta nova pede um nome (o nome do Google nao e usado).
+  let gPend = false, credG = null, sesG = null;
+  async function continuarGoogle() {
+    const m = E('pfGMsg'), key = 'g:' + idG, o = lerC(); let doc = null; sesG = null;
+    if (J.nuvem.ativa) {
+      m.textContent = 'Conectado com o Google! Procurando sua conta na nuvem…';
+      try { sesG = await J.nuvem.google(credG); doc = await J.nuvem.ler(sesG); m.textContent = 'Conectado com o Google!'; }
+      catch (e) { sesG = null; doc = null; m.textContent = 'Conectado com o Google, mas ' + e.message.replace(/^./, x => x.toLowerCase()).replace(/\.$/, '') + '. Por enquanto a conta fica só neste aparelho.'; }
+    } else m.textContent = 'Conectado com o Google!';
+    if (doc) { const c = registroDaNuvem(key, 'google', doc, { id: idG }); aplicar(key, c, false); J.nuvem.ligar(sesG, key, doc.t, doc.txt); mostrar(); dizer('Você entrou. Seu progresso veio da nuvem.'); return; }
+    if (o[key]) { aplicar(key, o[key], false); ligarOuSoAqui(sesG, key); return; }
+    gPend = true; E('pfNick').value = ''; E('pfNick').placeholder = 'Escolha seu nome'; E('pfGConfirmar').classList.remove('oculto'); mostrar();
+    m.textContent += ' Agora escolha seu nome no campo "Seu nick" e toque em Confirmar nome.'; dizer('Escolha seu nome. Depois ele só pode ser trocado uma vez.');
+    try { E('pfNick').focus(); E('pfNickBox').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+  }
+  function entrarGoogle() {
+    const key = 'g:' + idG, o = lerC(), nm = nome14(E('pfNick').value); if (nm.length < 2) { dizer('Escolha um nome com pelo menos 2 letras.', true); return false; }
+    const c = { tipo: 'google', nome: nm, id: idG, avatar: foto, foto: fotoUp, save: null, nickTrocas: 0 }; o[key] = c; gravC(o); aplicar(key, c, true); ligarOuSoAqui(sesG, key);
+    if (sesG) dizer('Conta criada e salva na nuvem! Ela funciona em qualquer aparelho.'); return true;
+  }
+  const gConfirmar = document.createElement('button'); gConfirmar.type = 'button'; gConfirmar.id = 'pfGConfirmar'; gConfirmar.className = 'forte oculto'; gConfirmar.textContent = 'Confirmar nome'; gConfirmar.onclick = () => { if (!gPend) return; if (entrarGoogle()) { gPend = false; gConfirmar.classList.add('oculto'); } }; E('pfLogBox').appendChild(gConfirmar);
+  async function sairConta() { // guarda o save da conta (aqui e na nuvem), volta ao estado de fábrica (mantendo só as configurações do aparelho) e pede o login de novo
+    espelhar(); dizer('Saindo…');
+    if (J.nuvem.ligada(D().contaSenha)) { try { await Promise.race([J.nuvem.enviar(true), new Promise(r => setTimeout(r, 5000))]); } catch (e) {} }
+    J.nuvem.sair(); const d = D(), keep = {}; J.CFG_APARELHO.forEach(k => { if (k in d) keep[k] = d[k]; });
+    const base = JSON.parse(JSON.stringify(J.cfg.PADRAO)); Object.keys(d).forEach(k => delete d[k]); Object.assign(d, base, keep); porP2(null); J.cfg.salvar(); setTimeout(() => location.reload(), 300);
   }
   E('pfBCriar').onclick = () => { acao = 'criar'; modo = 'senha'; dizer(''); mostrar(); };
   E('pfBEntrar').onclick = () => { acao = 'entrar'; modo = 'senha'; dizer(''); mostrar(); };
   E('pfVoltarForm').onclick = () => { acao = null; dizer(''); mostrar(); };
-  E('pfGVoltar').onclick = () => { modo = 'senha'; mostrar(); };
+  E('pfGVoltar').onclick = () => { modo = 'senha'; gPend = false; gConfirmar.classList.add('oculto'); dizer(''); mostrar(); };
   E('pfOk').onclick = () => { if (acao === 'entrar') entrarConta(); else criarConta(); };
   E('pfSair').onclick = sairConta;
   E('pfEnviar').onclick = () => E('pfArq').click();
@@ -13234,6 +13835,7 @@ const GOOGLE_CLIENT_ID = '893687747998-0hc67b8fgchko88pq51287cs6oda3f70.apps.goo
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* sem pedido de armazenamento fixo */ }
   addEventListener('pagehide', () => J.cfg.salvar()); document.addEventListener('visibilitychange', () => { if (document.hidden) J.cfg.salvar(); });
   atualizar();
+  J.nuvem.iniciar(() => { const e = E('msg'); if (e) { e.textContent = 'Seu progresso foi atualizado pela nuvem. Abrindo de novo…'; e.classList.add('ok'); } });
   const mn = E('menu'); // na primeira vez, o perfil abre quando o menu aparece
   if (!D().perfil && mn) { const ob = new MutationObserver(() => { if (!mn.classList.contains('oculto')) { ob.disconnect(); if (!D().perfil) abrir(); } }); ob.observe(mn, { attributes: true, attributeFilter: ['class'] }); if (!mn.classList.contains('oculto')) { ob.disconnect(); abrir(); } }
 })();
