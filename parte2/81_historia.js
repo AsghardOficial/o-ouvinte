@@ -424,18 +424,16 @@
       await cartaoDia(c, 1);
       v.motorLigado(true);
       const chegada = c.dirigir(v, L - 95, 12);
-      // 1. o vale: camera alta, a caminhonete pequena na estrada
-      const p0 = v.g.position.clone();
-      c.acompanhar(() => [V(p0.x - 46, p0.y + 34, p0.z - 34), v.g.position.clone().add(V(0, 1, 0))]);
+      // 1-3. tudo em primeira pessoa: a camera fica nos olhos do Ethan, no banco do motorista, olhando a estrada
+      // (a cabeca dele some para nao tampar a visao; as maos continuam no volante)
+      e.g.visible = false; v.maosVolante(true);
+      const olhos = () => { v.g.updateMatrixWorld(); const tt = P.cinema.tempo || 0, bal = Math.sin(tt * 1.7) * 0.006 + Math.sin(tt * 3.1) * 0.003, olha = Math.sin(tt * 0.23) * 0.18;
+        return [V(-0.42, 1.82 + bal, -0.1).applyMatrix4(v.g.matrixWorld), V(-0.42 + olha * 6, 1.5 + bal * 4, 9).applyMatrix4(v.g.matrixWorld)]; };
+      const [po, ao] = olhos();
+      await c.cam(po.toArray(), ao.toArray(), 0, { fov: 70 });
+      c.acompanhar(olhos);
       c.preto(0, 2.5);
-      await c.esperar(6.5);
-      // 2. atras da caminhonete
-      c.acompanhar(naCarro(v, [0.6, 3.4, -9.5], [0, 1.2, 8]));
-      await c.esperar(5.5);
-      // 3. dentro da cabine: ligacao da Clara
-      const noBanco = naCarro(v, [0.52, 1.74, 0.2], [-0.5, 1.71, -0.06]), [pb, ab] = noBanco();
-      await c.cam(pb.toArray(), ab.toArray(), 0, { fov: 58 });
-      c.acompanhar(noBanco);
+      await c.esperar(5);
       c.som('celular_vibra', { vol: 0.6 });
       await c.esperar(1.2);
       await c.fala('c_d1_01', { tel: true }); await c.fala('e_d1_01', { ator: e });
@@ -448,23 +446,17 @@
       await c.esperar(1.0);
       await c.fala('e_d1_04', { ator: e });
       await chegada;
-      // 4. a placa
-      const sPl = sEm(16.2, 24.5), pl = P.terreno.placa.position;
+      // 4. ainda em primeira pessoa: passa pela placa e sobe ate a clareira; no fim ele levanta o olhar para a torre
       c.dirigir(v, L - 3.2, 6.5).then(() => { H._estacionou = true; });
-      v.naCurva(curva, sPl - 26);
-      c.acompanhar(() => [V(pl.x + 2.4, pl.y + 1.1, pl.z + 3.2), V(pl.x - 0.3, pl.y + 1.6, pl.z).lerp(v.g.position.clone().add(V(0, 1, 0)), P.clamp((v.s - (sPl - 26)) / 30, 0, 0.85))]);
-      await c.esperar(5.5);
-      // 5. a torre aparece (camera baixa no estacionamento, sobe o olhar)
-      // a camera fica a leste, na clareira: a caminhonete sobe a estrada pela esquerda e para fora do caminho do olhar
-      const hc = P.terreno.altura(17, 1.5);
-      await c.cam([17, hc + 1.2, 1.5], [11.5, hc + 1.4, 16], 0, { fov: 52 });
-      await c.esperar(1.8);
-      await c.cam([16.8, hc + 1.35, 1.3], [0, 11.5, 0], 6.5, { curva: 'suave' });
       if (!H._estacionou) await ate(() => H._estacionou || c.pulando);
+      const torreAlvo = V(0, 11.5, 0); v.g.updateMatrixWorld();
+      await c.cam(olhos()[0].toArray(), torreAlvo.toArray(), 2.5, { curva: 'suave' });
+      await c.esperar(1.2);
       v.naCurva(curva, L - 3.2); v.alvoS = undefined; H._estacionou = false;
       v.motorLigado(false); c.som('motor_desliga', { pos: v.g.position, vol: 0.7 });
       await c.esperar(1.2);
       // 6. Ethan desce e olha a torre
+      e.g.visible = true; v.maosVolante(false);
       const pd = P.atores.desembarcar(e, v);
       e.mostrar(true);
       c.acompanhar(seguirAtor(e, [2.2, 1.5, 2.6], [-0.4, 1.4, -0.8]));

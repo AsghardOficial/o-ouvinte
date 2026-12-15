@@ -11,22 +11,33 @@
     canvas.addEventListener('touchmove', mov, { passive: false });
     canvas.addEventListener('touchend', fim, { passive: false }); canvas.addEventListener('touchcancel', fim, { passive: false });
     ui = P.ui.el('div', 'toqueUI'); P.ui.raiz.appendChild(ui);
-    base = P.ui.el('div'); base.style.cssText = 'transform:scale(var(--tb,1));position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:none;pointer-events:none';
-    pino = P.ui.el('div'); pino.style.cssText = 'position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.3)'; base.appendChild(pino); ui.appendChild(base);
-    const bt = (txt, css, fn) => { const b = P.ui.el('div', 'bt', txt); b.style.cssText += css; b.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); T.ativo = true; fn(); }, { passive: false }); ui.appendChild(b); return b; };
-    bt('USAR', 'right:22px;bottom:120px;width:76px;height:76px', () => { if (P.cinema && P.cinema.ativa) { P.cinema.segurarPular(true); setTimeout(() => P.cinema.segurarPular(false), 900); } else P.jogo.usar(); });
-    bt('▦', 'right:110px;bottom:40px', () => P.ui.modalAberto() ? P.ui.fecharModal() : P.ui.inventario());
-    bt('✆', 'right:22px;bottom:30px', () => { if (P.ui.modalAberto()) P.ui.fecharModal(); else if (!(P.tel && P.tel.atender())) P.jogo.abrirCelular(); });
-    T.btBinoc = bt('◎', 'right:110px;bottom:120px', () => P.jog.usarBinoculo(!P.jog.binoculo));
-    bt('☼', 'right:22px;bottom:210px', () => P.jog.alternarLanterna());
-    bt('II', 'right:22px;top:20px;width:44px;height:44px', () => P.jogo.pausar());
+    // mesmo visual da primeira temporada: analogico redondo, botoes redondos com nome, USAR grande que pisca quando da para usar
+    base = P.ui.el('div', 'joy'); pino = P.ui.el('i'); base.appendChild(pino); ui.appendChild(base);
+    T.joyDica = P.ui.el('div', 'joyDica', 'ANDAR'); ui.appendChild(T.joyDica);
+    const R = n => `right:calc(${n}px + env(safe-area-inset-right))`, Bm = n => `bottom:calc(${n}px + env(safe-area-inset-bottom))`;
+    const bt = (txt, css, fn, cls, solta) => { const b = P.ui.el('div', 'bt' + (cls ? ' ' + cls : ''), txt); b.style.cssText += css;
+      b.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); T.ativo = true; b.classList.add('ap'); fn(true); }, { passive: false });
+      const sol = e => { e.preventDefault(); e.stopPropagation(); b.classList.remove('ap'); if (solta) solta(); };
+      b.addEventListener('touchend', sol, { passive: false }); b.addEventListener('touchcancel', sol, { passive: false });
+      ui.appendChild(b); return b; };
+    const tc = () => P.jog.teclas || {};
+    T.btUsar = bt('USAR', R(104) + ';' + Bm(34), () => { if (P.cinema && P.cinema.ativa) { P.cinema.segurarPular(true); setTimeout(() => P.cinema.segurarPular(false), 900); } else P.jogo.usar(); }, 'usar');
+    T.btCorrer = bt('CORRER', R(22) + ';' + Bm(30), () => { tc().ShiftLeft = true; }, '', () => { tc().ShiftLeft = false; });
+    T.btAgachar = bt('AGACHAR', R(22) + ';' + Bm(112), () => { const t = tc(); t.KeyC = !t.KeyC; T.btAgachar.classList.toggle('on', !!t.KeyC); });
+    T.btLuz = bt('LUZ', R(22) + ';' + Bm(194), () => P.jog.alternarLanterna());
+    T.btBinoc = bt('BINÓC.', R(112) + ';' + Bm(132), () => P.jog.usarBinoculo(!P.jog.binoculo));
+    bt('MOCHILA', R(194) + ';' + Bm(30), () => P.ui.modalAberto() ? P.ui.fecharModal() : P.ui.inventario());
+    bt('CELULAR', R(194) + ';' + Bm(112), () => { if (P.ui.modalAberto()) P.ui.fecharModal(); else if (!(P.tel && P.tel.atender())) P.jogo.abrirCelular(); });
+    bt('II', R(18) + ';top:calc(16px + env(safe-area-inset-top));width:46px;height:46px;font-size:15px', () => P.jogo.pausar());
+    // o USAR acende quando a mira esta em algo
+    setInterval(() => { if (T.btUsar) T.btUsar.classList.toggle('pode', !!(P.jogo && P.jogo.miraAtual)); }, 150);
     ui.style.display = 'none';
   };
   T.mostrar = v => { if (ui) ui.style.display = v ? '' : 'none'; };
   function ini(e) {
     e.preventDefault(); T.ativo = true;
     for (const t of e.changedTouches) {
-      if (t.clientX < innerWidth * 0.42 && dedoMov === null) { dedoMov = t.identifier; ox = t.clientX; oy = t.clientY; base.style.left = ox + 'px'; base.style.top = oy + 'px'; base.style.display = ''; }
+      if (t.clientX < innerWidth * 0.45 && dedoMov === null) { dedoMov = t.identifier; ox = t.clientX; oy = t.clientY; base.style.left = ox + 'px'; base.style.top = oy + 'px'; base.style.display = 'block'; if (T.joyDica) T.joyDica.style.display = 'none'; }
       else if (dedoOlhar === null) { dedoOlhar = t.identifier; lx = t.clientX; ly = t.clientY; toqueT = performance.now(); moveu = 0; }
     }
   }

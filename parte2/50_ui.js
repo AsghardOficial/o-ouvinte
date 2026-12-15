@@ -106,7 +106,15 @@
   #p2 .pular.on{opacity:1}
   #p2 .cel .respostas{margin-top:8px;border-top:1px dashed #6a7a50;padding-top:6px}#p2 .cel .respostas small{display:block;opacity:.7}#p2 .cel .respostas button{display:block;width:100%;margin-top:4px;background:#2c3420;color:#cfe0a8;border:1px solid #6a7a50;font:11px monospace;padding:4px;text-align:left;cursor:pointer}
   #p2 .toqueUI{position:absolute;inset:0;pointer-events:none}
-  #p2 .toqueUI .bt{zoom:var(--tb,1);position:absolute;pointer-events:auto;width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#ddd;font:600 13px system-ui;display:flex;align-items:center;justify-content:center}
+  #p2 .toqueUI .bt{zoom:var(--tb,1);position:absolute;pointer-events:auto;width:62px;height:62px;border-radius:50%;border:2px solid rgba(210,206,206,.4);background:rgba(10,8,6,.55);color:#d2cece;font:11px/1.1 "Special Elite","Courier New",monospace;letter-spacing:.5px;display:grid;place-items:center;text-align:center;box-shadow:0 0 14px rgba(232,0,30,.12);transition:transform .08s,background .15s;-webkit-tap-highlight-color:transparent}
+  #p2 .toqueUI .bt.ap{transform:scale(.9);background:rgba(232,0,30,.35)}
+  #p2 .toqueUI .bt.on{border-color:#d2cece;background:rgba(232,0,30,.45)}
+  #p2 .toqueUI .bt.usar{width:80px;height:80px;font-size:14px}
+  #p2 .toqueUI .bt.usar.pode{border-color:#d2cece;background:rgba(232,0,30,.6);animation:p2pulsar 1s infinite}
+  @keyframes p2pulsar{0%,100%{box-shadow:0 0 0 0 rgba(232,0,30,.55)}50%{box-shadow:0 0 0 10px rgba(232,0,30,0)}}
+  #p2 .toqueUI .joy{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(210,206,206,.35);background:rgba(0,0,0,.28);display:none;pointer-events:none;transform:scale(var(--tb,1))}
+  #p2 .toqueUI .joy i{position:absolute;left:37px;top:37px;width:46px;height:46px;border-radius:50%;background:rgba(210,206,206,.45);border:2px solid rgba(210,206,206,.6)}
+  #p2 .toqueUI .joyDica{position:absolute;left:calc(70px + env(safe-area-inset-left));bottom:calc(60px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:2px dashed rgba(210,206,206,.22);pointer-events:none;display:grid;place-items:center;color:rgba(210,206,206,.4);font:10px "Special Elite",monospace}
   @media (max-width:700px){#p2 .menu h1{font-size:38px}#p2 .legenda{font-size:17px}}
   @media (max-height:560px){#p2 .menu .col{max-height:100%;overflow:auto;padding:12px 0}#p2 .menu h1{font-size:32px;margin:6px 0 4px}#p2 .menu .nota{font-size:12.5px;margin:0 0 10px}#p2 .menu nav button{font-size:17px;padding:3px 0}#p2 .menu .rod{display:none}}
   `;

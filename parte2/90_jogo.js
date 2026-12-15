@@ -76,7 +76,7 @@
       // carros e pessoas andam antes da camera: a camera de cinema presa num carro nao fica um quadro atrasada
       P.torre.atualizarPortas(dt); P.moveis.atualizar(dt, t); P.atores.atualizar(dt, t); if (P.radio) P.radio.atualizar(dt, t);
       if (cin) P.cinema.atualizar(dt, t);
-      else if (G.modo === 'jogo') P.jog.atualizar(dt, t, P.ui.modalAberto() || !travado && !G.semTrava);
+      else if (G.modo === 'jogo') P.jog.atualizar(dt, t, P.ui.modalAberto() || !travado && !G.semTrava && !(P.toque && P.toque._ok)); // no celular nao existe mouse travado: o toque sempre anda
       if (P.historia && P.historia.atualizar) P.historia.atualizar(dt, t);
       if (P.rede && P.rede.ativa) P.rede.atualizar(dt, t);
       if (G.modo === 'jogo' && !cin && !P.ui.modalAberto()) { const m = P.mundo.mira(camera); P.ui.dica(m ? m.txt : null); G.miraAtual = m; } else { P.ui.dica(null); G.miraAtual = null; }
@@ -143,6 +143,7 @@
   G.prenderMouse = () => {
     if (!canvas || P.ui.modalAberto() || (P.toque && P.toque.ativo)) return;
     if (G.semTrava) return;
+    if (!canvas.requestPointerLock) { G.semTrava = true; return; } // (iPhone e iPad nao tem)
     try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
   };
   G.soltarMouse = () => { if (document.pointerLockElement === canvas) { G._soltandoDeProposito = true; document.exitPointerLock(); } };
