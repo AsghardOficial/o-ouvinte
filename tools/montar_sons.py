@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# monta sons.bin (todos os sons, musicas e vozes de assets/ num arquivo so, ao lado do index.html)
+# monta sons.mp3 (todos os sons, musicas e vozes de assets/ num arquivo so, ao lado do index.html)
 # e atualiza o MANIFESTO_SONS dentro do index.html. Precisa do ffmpeg.
 # Efeitos e vozes: mono 48k/32k. Musicas: estereo 72k. Fica o menor entre o original e o comprimido.
 import os, json, struct, subprocess, tempfile, re
@@ -22,11 +22,11 @@ with ThreadPoolExecutor(8) as ex: res = dict(ex.map(comprimir, arqs))
 idx, dados = {}, bytearray()
 for rel in arqs: idx[rel] = [len(dados), len(res[rel])]; dados += res[rel]
 h = json.dumps(idx, separators=(',', ':')).encode()
-open(os.path.join(R, 'sons.bin'), 'wb').write(struct.pack('<I', len(h)) + h + dados)
+open(os.path.join(R, 'sons.mp3'), 'wb').write(struct.pack('<I', len(h)) + h + dados)
 m = json.load(open(os.path.join(A, 'manifesto.json')))
 for n, s in m['sons'].items(): s['bytes'] = idx['som/' + s['arquivo']][1]
 red = json.dumps({'versao': m['versao'], 'soSons': True, 'texturas': {}, 'monstro': {}, 'personagem': {}, 'sons': m['sons'], 'voz': m['voz']}, separators=(',', ':'), ensure_ascii=False)
 p = os.path.join(R, 'index.html'); s = open(p, encoding='utf-8').read()
 s, n = re.subn(r'window\.MANIFESTO_SONS = \{.*?\};\n', lambda _: 'window.MANIFESTO_SONS = ' + red + ';\n', s, count=1, flags=re.S)
 assert n == 1; open(p, 'w', encoding='utf-8').write(s)
-print(len(arqs), 'sons ->', round(os.path.getsize(os.path.join(R, 'sons.bin')) / 1e6, 1), 'MB em sons.bin; manifesto atualizado no index.html')
+print(len(arqs), 'sons ->', round(os.path.getsize(os.path.join(R, 'sons.mp3')) / 1e6, 1), 'MB em sons.mp3; manifesto atualizado no index.html')
