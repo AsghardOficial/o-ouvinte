@@ -12,12 +12,29 @@ for d in ['som', 'voz', 'p2/som', 'p2/voz']:
         arqs += [os.path.relpath(os.path.join(raiz, f), A) for f in sorted(fs) if f.endswith('.mp3')]
 arqs.sort()
 tmp = tempfile.mkdtemp()
+# ---- nivelamento: sons de ambiente muito baixos sobem, avisos de celular muito altos descem; sustos e musicas ficam como estao
+import re as _re
+SUSTOS = _re.compile(r'(susto|grito|urro|rosnado|tiro|gemido|risada|trovao|vidro|caixinha|tombo|fita\.mp3|gerador|queda_energia)')
+ALTOS = _re.compile(r'(celular_|sms|despertador|radio_bip|radio_estalo)')
+def medir(rel):
+    r = subprocess.run(['ffmpeg', '-nostats', '-i', os.path.join(A, rel), '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    m = _re.search(r'mean_volume: (-?[\d.]+) dB', r); x = _re.search(r'max_volume: (-?[\d.]+) dB', r)
+    return (float(m.group(1)), float(x.group(1))) if m and x else None
+def ganho(rel):
+    if rel in MUSICAS and 'perseguicao' not in rel: return 0.0
+    if rel == 'som/perseguicao.mp3': return -3.0
+    if '/voz/' in '/' + rel or rel.startswith('voz/') or SUSTOS.search(rel): return 0.0
+    mv = medir(rel)
+    if not mv: return 0.0
+    alvo = -19 if ALTOS.search(rel) else -24
+    return max(-6.0, min(10.0, alvo - mv[0]))
 def comprimir(rel):
     o = os.path.join(tmp, rel.replace('/', '__'))
     a = ['-ac', '2', '-ar', '44100', '-b:a', '72k'] if rel in MUSICAS else ['-ac', '1', '-ar', '24000', '-b:a', '32k'] if '/voz/' in '/' + rel else ['-ac', '1', '-ar', '32000', '-b:a', '48k']
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', os.path.join(A, rel)] + a + [o], check=True)
+    g = ganho(rel); af = ['-af', 'volume=%.1fdB,alimiter=limit=0.89:level=disabled' % g] if abs(g) >= 0.5 else []
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', os.path.join(A, rel)] + af + a + [o], check=True)
     b = open(os.path.join(A, rel), 'rb').read(); c = open(o, 'rb').read()
-    return rel, c if len(c) < len(b) else b
+    return rel, c if (len(c) < len(b) or af) else b
 with ThreadPoolExecutor(8) as ex: res = dict(ex.map(comprimir, arqs))
 idx, dados = {}, bytearray()
 for rel in arqs: idx[rel] = [len(dados), len(res[rel])]; dados += res[rel]

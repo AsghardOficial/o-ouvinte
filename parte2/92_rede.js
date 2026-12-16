@@ -55,7 +55,7 @@
       else if (R.host) {
         status.textContent = falta.length ? 'Esperando: ' + falta.map(p => p.nome).join(', ') + '…' : 'Todos prontos!';
         if (!nav.querySelector('.agora')) { const a = el('button', 'agora', 'Começar agora'); a.onclick = () => comecar(); nav.insertBefore(a, sair); }
-      } else status.textContent = 'Esperando o anfitrião comecar…';
+      } else status.textContent = 'Esperando o anfitrião começar…';
     };
     R.statusOverlay();
   }
