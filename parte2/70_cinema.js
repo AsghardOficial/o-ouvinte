@@ -72,12 +72,31 @@
   // camera que acompanha algo (funcao chamada a cada quadro: devolve [pos, alvo])
   function acompanhar(fn) { tween = null; seguir = fn; }
   const curvas = { suave: P.suave2, linear: t => t, entra: t => t * t, sai: t => 1 - (1 - t) * (1 - t) };
+  // olhar livre (ex.: dentro do carro): a pessoa vira a cabeca para os lados e para tras; parado um tempo, volta devagar para frente
+  const olho = { yaw: 0, pitch: 0, parado: 9 }, LIM = { yaw: 2.5, pitch: 0.55 };
+  const eixoY = new THREE.Vector3(0, 1, 0), dirV = new THREE.Vector3(), dirD = new THREE.Vector3();
+  Cn.olhar = (dx, dy) => {
+    if (!Cn.olharLivre) return;
+    const k = 0.0024 * ((J.cfg.d && J.cfg.d.mouseSens) || 1);
+    olho.yaw = P.clamp(olho.yaw - dx * k, -LIM.yaw, LIM.yaw); olho.pitch = P.clamp(olho.pitch - dy * k, -LIM.pitch, LIM.pitch); olho.parado = 0;
+  };
   function aplicarCam(dt) {
     const c = P.camera;
     // camera na mao: respiracao bem leve
     const k = tremor, tt = Cn.tempo;
+    olho.parado += dt;
+    if (!Cn.olharLivre || olho.parado > 3.5) { const f = Math.min(1, dt * (Cn.olharLivre ? 1.2 : 3)); olho.yaw -= olho.yaw * f; olho.pitch -= olho.pitch * f; }
     c.position.copy(camPos).add(tmpA.set(Math.sin(tt * 0.7) * 0.012 * k, Math.sin(tt * 1.1) * 0.01 * k, Math.cos(tt * 0.5) * 0.01 * k));
-    c.lookAt(tmpB.copy(camAlvo).add(tmpA.set(Math.sin(tt * 0.43) * 0.02 * k, Math.cos(tt * 0.61) * 0.015 * k, 0)));
+    tmpB.copy(camAlvo).add(tmpA.set(Math.sin(tt * 0.43) * 0.02 * k, Math.cos(tt * 0.61) * 0.015 * k, 0));
+    if (Math.abs(olho.yaw) > 1e-4 || Math.abs(olho.pitch) > 1e-4) {
+      dirV.copy(tmpB).sub(c.position); const L = dirV.length(); dirV.normalize();
+      dirD.crossVectors(dirV, eixoY).normalize(); // direita
+      // pescoco: a cabeca gira em volta do pescoco (um pouco para tras e para o lado de onde olha)
+      c.position.addScaledVector(dirD, -Math.sin(olho.yaw) * 0.2).addScaledVector(dirV, -(1 - Math.cos(olho.yaw)) * 0.07); c.position.y += (1 - Math.cos(olho.yaw)) * 0.03;
+      dirV.applyAxisAngle(eixoY, olho.yaw); dirD.crossVectors(dirV, eixoY).normalize(); dirV.applyAxisAngle(dirD, olho.pitch);
+      tmpB.copy(c.position).addScaledVector(dirV, L);
+    }
+    c.lookAt(tmpB);
   }
 
   Cn.atualizar = function (dt, t) {
@@ -110,7 +129,7 @@
   // roda uma cinematica: fn(c) e uma funcao async que usa as ferramentas abaixo
   Cn.rodar = async function (fn, o) {
     o = o || {};
-    Cn.ativa = true; Cn.pulando = false; Cn.tempo = 0; Cn.podePular = o.podePular !== false; tween = null; seguir = null; tremor = o.tremor === undefined ? 0.6 : o.tremor;
+    Cn.ativa = true; Cn.pulando = false; Cn.tempo = 0; Cn.olharLivre = false; olho.yaw = olho.pitch = 0; Cn.podePular = o.podePular !== false; tween = null; seguir = null; tremor = o.tremor === undefined ? 0.6 : o.tremor;
     P.ui.miraVisivel(false); P.ui.dica(null); P.ui.faixas(o.faixas !== false);
     if (Cn.podePular && !(P.rede && P.rede.ativa)) setTimeout(() => { if (Cn.ativa && !Cn.pulando) { P.ui.botaoPular(true); setTimeout(() => P.ui.botaoPular(false), 3500); } }, 1500);
     const fovAntes = P.camera.fov;
@@ -132,7 +151,7 @@
     try { await fn(c); } catch (e) { console.error('cinema', e); }
     // limpeza
     falasAtivas.forEach(f => f.parar()); falasAtivas = []; timers.forEach(x => x.res()); timers = [];
-    tween = null; seguir = null; Cn.ativa = false; Cn.pulando = false; segurando = false;
+    tween = null; seguir = null; Cn.ativa = false; Cn.pulando = false; segurando = false; Cn.olharLivre = false; olho.yaw = olho.pitch = 0;
     P.ui.faixas(false); P.ui.legenda(null); P.ui.botaoPular(false);
     P.camera.fov = fovAntes; P.camera.updateProjectionMatrix();
     P.ui.miraVisivel(true);

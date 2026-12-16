@@ -8,8 +8,8 @@
   P.dialogo = {
     ativo: false,
     async rodar(rot, o) {
-      o = o || {}; P.dialogo.ativo = true;
-      try { await passos(rot, o); } finally { P.dialogo.ativo = false; P.ui.legenda(null); }
+      o = o || {}; P.dialogo.ativo = true; P.ui.conversa(true);
+      try { await passos(rot, o); } finally { P.dialogo.ativo = false; P.ui.conversa(false); P.ui.legenda(null); }
     }
   };
   async function passos(rot, o) {

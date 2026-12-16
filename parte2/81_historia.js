@@ -100,7 +100,7 @@
     const g = new THREE.Group(); P.cena.add(g); g.visible = false;
     const luz = new THREE.PointLight(cor, 0, 9, 2); luz.position.y = 1.3; g.add(luz);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texBrilho(), color: cor, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); sp.position.y = 1.3; sp.scale.set(tam, tam, 1); g.add(sp);
-    const o = { g, luz, sp, k: 0, alvo: 0, tremer: 0.15 };
+    const o = { g, luz, sp, k: 0, alvo: 0, vel: 99, tremer: 0.15 };
     o.por = (x, z, y) => { g.position.set(x, y === undefined ? P.fis.altura(x, z, 30) : y, z); g.visible = true; return o; };
     o.on = (k, s) => { o.alvo = k; o.vel = s ? 1 / s : 99; g.visible = true; };
     o.atualizar = (dt, t) => { o.k += P.clamp(o.alvo - o.k, -dt * o.vel, dt * o.vel); const f = 1 - o.tremer * (0.5 + 0.5 * Math.sin(t * 23 + Math.sin(t * 7) * 3)); luz.intensity = o.k * 1.8 * f; sp.material.opacity = o.k * f; if (o.k <= 0.001 && o.alvo === 0) g.visible = false; };
@@ -436,6 +436,8 @@
       await c.cam(po.toArray(), ao.toArray(), 0, { fov: 70 });
       c.acompanhar(olhos);
       c.preto(0, 2.5);
+      P.cinema.olharLivre = true; // da para virar a cabeca: para os lados, para tras (ver quem esta no banco de tras)
+      setTimeout(() => { if (P.cinema.ativa && !c.pulando) P.ui.aviso(P.toque && P.toque._ok ? 'Arraste o dedo na tela para olhar em volta.' : 'Mexa o mouse para olhar em volta.', 'Dica', 5); }, 3200);
       await c.esperar(5);
       c.som('celular_vibra', { vol: 0.6 });
       await c.esperar(1.2);
@@ -452,6 +454,7 @@
       // 4. ainda em primeira pessoa: passa pela placa e sobe ate a clareira; no fim ele levanta o olhar para a torre
       c.dirigir(v, L - 3.2, 6.5).then(() => { H._estacionou = true; });
       if (!H._estacionou) await ate(() => H._estacionou || c.pulando);
+      P.cinema.olharLivre = false; // no fim ele olha para a torre (a cabeca volta sozinha para frente)
       const torreAlvo = V(0, 11.5, 0); v.g.updateMatrixWorld();
       await c.cam(olhos()[0].toArray(), torreAlvo.toArray(), 2.5, { curva: 'suave' });
       await c.esperar(1.2);

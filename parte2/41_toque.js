@@ -6,7 +6,7 @@
   T.iniciar = function (canvas) {
     if (T._ok) return;
     if (!(J.mobile || 'ontouchstart' in window || navigator.maxTouchPoints > 1)) return;
-    T._ok = true;
+    T._ok = true; P.ui.raiz.classList.add('toqueOn');
     canvas.addEventListener('touchstart', ini, { passive: false });
     canvas.addEventListener('touchmove', mov, { passive: false });
     canvas.addEventListener('touchend', fim, { passive: false }); canvas.addEventListener('touchcancel', fim, { passive: false });
@@ -42,7 +42,7 @@
     bt('CELULAR', R(194) + ';' + Bm(112), () => { if (P.ui.modalAberto()) P.ui.fecharModal(); else if (!(P.tel && P.tel.atender())) P.jogo.abrirCelular(); });
     bt('II', R(18) + ';top:calc(16px + env(safe-area-inset-top));width:46px;height:46px', () => P.jogo.pausar());
     // o USAR acende quando a mira esta em algo
-    setInterval(() => { if (T.btUsar) T.btUsar.classList.toggle('pode', !!(P.jogo && P.jogo.miraAtual)); if (T.btLuz) T.btLuz.classList.toggle('on', !!P.jog.lanterna); if (T.btBinoc) T.btBinoc.classList.toggle('on', P.jog.binoculo > 0.5); }, 150);
+    setInterval(() => { if (T.btUsar) T.btUsar.classList.toggle('pode', !!(P.jogo && P.jogo.miraAtual)); if (T.btLuz) T.btLuz.classList.toggle('on', !!P.jog.lanterna); if (T.btBinoc) T.btBinoc.classList.toggle('on', P.jog.binoculo > 0.5); ui.classList.toggle('cine', !!(P.cinema && P.cinema.ativa)); }, 150);
     ui.style.display = 'none';
   };
   T.mostrar = v => { if (ui) ui.style.display = v ? '' : 'none'; };

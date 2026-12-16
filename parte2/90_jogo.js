@@ -23,6 +23,7 @@
     renderer = new THREE.WebGLRenderer({ canvas, antialias: !(q === 'baixa' && !J.mobile), /* no iPhone o antisserrilhado e barato e tira o 'pixelado' das bordas */ powerPreference: 'high-performance' });
     renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = baixa ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = !J.mobile; /* no celular a sombra do sol e redesenhada a cada 2 quadros (metade do custo; nao da pra notar) */
     G.ajustarResolucao();
     G.renderer = renderer;
     cena = new THREE.Scene(); P.cena = cena;
@@ -80,7 +81,7 @@
   function pararAmbiente() { for (const k in amb) { if (amb[k]) amb[k].parar(0.6); amb[k] = null; } }
 
   // ---------------------------------------------------------------- laco
-  let acumRel = 0;
+  let acumRel = 0, quadroN = 0;
   function quadro(agora) {
     rafId = requestAnimationFrame(quadro);
     if (J.fpsPula && J.fpsPula(agora, ultimo)) return; // limite de quadros escolhido em Ajustes > Graficos
@@ -105,7 +106,23 @@
     P.audio.ouvinte(camera);
     if (P.luzTremor) P.luzTremor(dt, t);
     if (P.terreno.atualizar) P.terreno.atualizar(camera);
+    gerirLuzes(t);
+    if (J.mobile) renderer.shadowMap.needsUpdate = (++quadroN & 1) === 0;
     renderer.render(cena, camera);
+  }
+  // desempenho: cada luz acesa na cena entra na conta de TODOS os pixels da tela (o celular sofre muito).
+  // Luzes apagadas (forca 0) ou longe demais para iluminar algo perto da camera saem da conta.
+  // So apaga depois de alguns segundos sem uso, para nao recompilar os materiais toda hora (pisca-pisca, lanterna).
+  let luzesLista = [], luzesT = -99, luzesChk = 0; const _lp = new THREE.Vector3();
+  function gerirLuzes(t) {
+    if (t - luzesChk < 0.25) return; luzesChk = t;
+    if (t - luzesT > 6) { luzesT = t; luzesLista = []; cena.traverse(o => { if ((o.isPointLight || o.isSpotLight) && !o.userData.semprePronta) { if (o.userData._vis === undefined) o.userData._vis = t; luzesLista.push(o); } }); }
+    for (const l of luzesLista) {
+      let quer = l.intensity > 0.002 && l.intensity === l.intensity;
+      if (quer && l.distance > 0) { l.getWorldPosition(_lp); quer = _lp.distanceTo(camera.position) < l.distance + 38; }
+      if (quer) { l.userData._vis = t; if (!l.visible) l.visible = true; }
+      else if (l.visible && t - l.userData._vis > 2.5) l.visible = false;
+    }
   }
   // camera do menu: volta lenta em volta da torre ao entardecer
   function menuCamera(dt, t) {
@@ -147,7 +164,7 @@
   function mouseMove(e) {
     if (!G.ativo || G.modo !== 'jogo' || (P.cinema && P.cinema.ativa && !P.cinema.olharLivre)) return;
     if (document.pointerLockElement === canvas) { const dx = e.movementX || 0, dy = e.movementY || 0; if (Math.abs(dx) > 200 || Math.abs(dy) > 200) return; if (P.cinema && P.cinema.ativa) P.cinema.olhar(dx, dy); else P.jog.olhar(dx, dy); }
-    else if (G.semTrava && G.arrastando) { P.jog.olhar((e.clientX - G.ux) * 1.4, (e.clientY - G.uy) * 1.4); G.ux = e.clientX; G.uy = e.clientY; }
+    else if (G.semTrava && G.arrastando) { const dx = (e.clientX - G.ux) * 1.4, dy = (e.clientY - G.uy) * 1.4; if (P.cinema && P.cinema.ativa) P.cinema.olhar(dx, dy); else P.jog.olhar(dx, dy); G.ux = e.clientX; G.uy = e.clientY; }
   }
   function mouseDown(e) {
     if (!G.ativo || G.modo !== 'jogo') return;

@@ -8,7 +8,7 @@
   let cam, luzLant, alvoLant;
   J2.criar = function (camera, cena) {
     cam = camera;
-    luzLant = new THREE.SpotLight(0xfff1d6, 0, 26, 0.48, 0.5, 1.4); luzLant.castShadow = false;
+    luzLant = new THREE.SpotLight(0xfff1d6, 0, 26, 0.48, 0.5, 1.4); luzLant.castShadow = false; luzLant.userData.semprePronta = true; /* lanterna liga e desliga toda hora: fica sempre na conta */
     alvoLant = new THREE.Object3D(); cena.add(luzLant, alvoLant); luzLant.target = alvoLant;
   };
   J2.teleportar = (x, y, z, yaw, pitch) => { J2.pos.set(x, y, z); if (yaw !== undefined) J2.yaw = yaw; J2.pitch = pitch || 0; J2.vel.set(0, 0, 0); };
