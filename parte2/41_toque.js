@@ -27,7 +27,7 @@
       'CELULAR': svg('<rect x="7" y="2.5" width="10" height="19" rx="2.3"/><path d="M10.5 5.2h3M11 18.6h2"/>'),
       'II': svg('<path d="M9 6v12M15 6v12" stroke-width="2.6"/>')
     };
-    const bt = (txt, css, fn, cls, solta) => { const b = P.ui.el('div', 'bt' + (cls ? ' ' + cls : ''), IC[txt] ? '' : txt); if (IC[txt]) { b.innerHTML = IC[txt]; b.setAttribute('aria-label', txt); b.classList.add('ic'); } b.style.cssText += css;
+    const bt = (txt, css, fn, cls, solta) => { const b = P.ui.el('div', 'bt' + (cls ? ' ' + cls : ''), IC[txt] ? '' : txt); if (IC[txt]) { b.innerHTML = IC[txt]; b.setAttribute('aria-label', txt); b.dataset.k = txt; b.classList.add('ic'); } b.style.cssText += css;
       b.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); T.ativo = true; b.classList.add('ap'); fn(true); }, { passive: false });
       const sol = e => { e.preventDefault(); e.stopPropagation(); b.classList.remove('ap'); if (solta) solta(); };
       b.addEventListener('touchend', sol, { passive: false }); b.addEventListener('touchcancel', sol, { passive: false });

@@ -109,10 +109,16 @@
   #p2 .cel .respostas{margin-top:8px;border-top:1px dashed #6a7a50;padding-top:6px}#p2 .cel .respostas small{display:block;opacity:.7}#p2 .cel .respostas button{display:block;width:100%;margin-top:4px;background:#2c3420;color:#cfe0a8;border:1px solid #6a7a50;font:11px monospace;padding:4px;text-align:left;cursor:pointer}
   #p2 .toqueUI{position:absolute;inset:0;pointer-events:none}
   #p2 .toqueUI .bt{zoom:var(--tb,1);position:absolute;pointer-events:auto;width:62px;height:62px;border-radius:50%;border:2px solid rgba(210,206,206,.4);background:rgba(10,8,6,.55);color:#d2cece;font:11px/1.1 "Special Elite","Courier New",monospace;letter-spacing:.5px;display:grid;place-items:center;text-align:center;box-shadow:0 0 14px rgba(232,0,30,.12);transition:transform .08s,background .15s;-webkit-tap-highlight-color:transparent}
-  #p2 .toqueUI .bt.ic svg{width:60%;height:60%;display:block;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
-  #p2 .toqueUI .bt.usar.ic svg{width:56%;height:56%}
-  #p2 .toqueUI .bt.ap{transform:scale(.9);background:rgba(232,0,30,.35)}
-  #p2 .toqueUI .bt.on{border-color:#d2cece;background:rgba(232,0,30,.45)}
+  #p2 .toqueUI .bt.ic{background:radial-gradient(circle at 50% 32%,rgba(70,62,54,.82),rgba(12,10,8,.82) 72%);border:2px solid rgba(220,212,196,.55);box-shadow:inset 0 0 0 3px rgba(0,0,0,.35),inset 0 2px 5px rgba(255,255,255,.12),0 3px 10px rgba(0,0,0,.55),0 0 14px rgba(232,0,30,.14);color:#e6dfcf}
+  #p2 .toqueUI .bt.ic svg{width:74%;height:74%;display:block;pointer-events:none;stroke-width:1.6;fill:rgba(230,222,204,.2);filter:drop-shadow(0 1px 2px rgba(0,0,0,.75))}
+  #p2 .toqueUI .bt.usar.ic svg{width:70%;height:70%}
+  #p2 .toqueUI .bt[data-k=LUZ]{color:#ffd98a}#p2 .toqueUI .bt[data-k=LUZ] svg{fill:rgba(255,217,138,.28)}
+  #p2 .toqueUI .bt[data-k=LUZ].on{color:#fff3c8;border-color:#ffd98a;background:radial-gradient(circle at 50% 35%,rgba(255,190,70,.55),rgba(60,30,10,.85) 75%);box-shadow:inset 0 0 0 3px rgba(0,0,0,.3),0 0 18px rgba(255,200,90,.55)}
+  #p2 .toqueUI .bt[data-k="BINÓC."].on{border-color:#cfe4ff;background:radial-gradient(circle at 50% 35%,rgba(120,170,230,.45),rgba(10,16,30,.85) 75%)}
+  #p2 .toqueUI .bt[data-k=USAR]{color:#f0e8d6}
+  #p2 .toqueUI .bt[data-k=II] svg{fill:none;stroke-width:2.2}
+  #p2 .toqueUI .bt.ap{transform:scale(.9);background:radial-gradient(circle,rgba(232,0,30,.5),rgba(40,6,8,.85))}
+  #p2 .toqueUI .bt.on{border-color:#d2cece;background:radial-gradient(circle,rgba(232,0,30,.55),rgba(40,6,8,.85))}
   #p2 .toqueUI .bt.usar{width:80px;height:80px;font-size:14px}
   #p2 .toqueUI .bt.usar.pode{border-color:#d2cece;background:rgba(232,0,30,.6);animation:p2pulsar 1s infinite}
   @keyframes p2pulsar{0%,100%{box-shadow:0 0 0 0 rgba(232,0,30,.55)}50%{box-shadow:0 0 0 10px rgba(232,0,30,0)}}
