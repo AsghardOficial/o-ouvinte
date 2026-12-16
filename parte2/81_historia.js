@@ -59,7 +59,7 @@
   H.construir = function (cena) {
     curva = P.terreno.curvaEstrada(); L = curva.getLength(); H.L = L;
     ['ethan', 'daniel', 'thomas', 'vulto'].forEach(id => { A[id] = P.atores.criar(id, cena); A[id].mostrar(false); });
-    C.ethan = P.atores.caminhonete({ cor: 0x2e3a48 });
+    C.ethan = P.atores.caminhonete({ cor: 0x2e3a48, dupla: true }); // cabine dupla: no multiplayer cabem os 4
     C.daniel = P.atores.caminhonete({ cor: 0x4a5236 });
     C.thomas = P.atores.caminhonete({ cor: 0xd8d4c8 });
     C.escura = P.atores.caminhonete({ cor: 0x0c0e10 });
@@ -426,9 +426,12 @@
       const chegada = c.dirigir(v, L - 95, 12);
       // 1-3. tudo em primeira pessoa: a camera fica nos olhos do Ethan, no banco do motorista, olhando a estrada
       // (a cabeca dele some para nao tampar a visao; as maos continuam no volante)
-      e.g.visible = false; v.maosVolante(true);
-      const olhos = () => { v.g.updateMatrixWorld(); const tt = P.cinema.tempo || 0, bal = Math.sin(tt * 1.7) * 0.006 + Math.sin(tt * 3.1) * 0.003, olha = Math.sin(tt * 0.23) * 0.18;
-        return [V(-0.42, 1.82 + bal, -0.1).applyMatrix4(v.g.matrixWorld), V(-0.42 + olha * 6, 1.5 + bal * 4, 9).applyMatrix4(v.g.matrixWorld)]; };
+      // no multiplayer cada um senta num lugar: 1o motorista, 2o no carona, 3o e 4o no banco de tras; os amigos aparecem sentados
+      const mp = P.rede && P.rede.ativa, meu = mp ? P.rede.meuAssento() : 0, ass = v.assentos[Math.min(meu, v.assentos.length - 1)], ox = ass.olhos[0], oy = ass.olhos[1] - 1.82, oz = ass.olhos[2] - 0.02;
+      if (mp) P.rede.sentarNoCarro(v);
+      e.g.visible = false; v.maosVolante(meu === 0);
+      const olhos = () => { v.g.updateMatrixWorld(); const tt = P.cinema.tempo || 0, bal = Math.sin(tt * 1.7) * 0.006 + Math.sin(tt * 3.1) * 0.003, olha = Math.sin(tt * 0.23) * 0.18 + (meu === 1 ? -0.05 : 0);
+        return [V(ox, 1.82 + oy + bal, oz).applyMatrix4(v.g.matrixWorld), V(ox * 0.6 + olha * 6, 1.5 + bal * 4, 9).applyMatrix4(v.g.matrixWorld)]; };
       const [po, ao] = olhos();
       await c.cam(po.toArray(), ao.toArray(), 0, { fov: 70 });
       c.acompanhar(olhos);
@@ -456,7 +459,7 @@
       v.motorLigado(false); c.som('motor_desliga', { pos: v.g.position, vol: 0.7 });
       await c.esperar(1.2);
       // 6. Ethan desce e olha a torre
-      e.g.visible = true; v.maosVolante(false);
+      e.g.visible = true; v.maosVolante(false); if (mp) P.rede.descerDoCarro();
       const pd = P.atores.desembarcar(e, v);
       e.mostrar(true);
       c.acompanhar(seguirAtor(e, [2.2, 1.5, 2.6], [-0.4, 1.4, -0.8]));

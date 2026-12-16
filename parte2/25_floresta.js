@@ -631,7 +631,7 @@
   const NIV = q => q === 'baixa' ? 0 : q === 'maximo' ? 3 : q === 'ultra' ? 2 : 1;
   const CFG = { // por nivel de qualidade: [baixa, alta, ultra, maximo]
     raio0: [24, 36, 46, 54], raio1: [75, 120, 150, 180], dens: [0.62, 1, 1, 1.12], qtd: [0.5, 1, 1.12, 1.25], longe: [0.32, 0.8, 1, 1.15],
-    sub: [0.4, 1, 1.25, 1.5], tex: [1024, 2048, 2048, 2048], casca: [128, 512, 512, 512], chao: [1024, 1024, 1024, 2048]
+    sub: [0.4, 1, 1.25, 1.5], tex: [1024, 2048, 2048, 2048], casca: [512, 512, 512, 512], chao: [1024, 1024, 1024, 2048]
   };
   // altura maxima perto da torre: o topo nao tampa a vista da cabine (olhos a 10,9 m)
   const tetoCabine = (x, z, r, hChao) => 10.2 - hChao + Math.max(0, r - 28) * 0.22;

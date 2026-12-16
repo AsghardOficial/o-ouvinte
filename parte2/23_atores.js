@@ -103,40 +103,45 @@
     const plast = P.mat(0x1c1c1e, { roughness: 0.75 }), borr = P.mat(0x141414, { roughness: 0.92 }), aro = P.mat(0xb8bcc2, { roughness: 0.28, metalness: 0.9 });
     const vidroD = vidro.clone(); vidroD.side = THREE.DoubleSide;
     // ---- lateral da caminhonete: um perfil so (capo, cabine com janelas, cacamba e os arcos das rodas), com borda arredondada
+    // cabine dupla (o.dupla): a cabine cresce DZ para tras, com banco de tras e porta traseira; o eixo de tras recua e a cacamba encurta
+    const DZ = o.dupla ? 0.9 : 0, ET = o.dupla ? -1.95 : -1.62, ZC = -0.5 - DZ;
     const perfil = new THREE.Shape(); const Z0 = -2.62, BX = 0.6;
     perfil.moveTo(Z0, 0.64);
-    [-1.62, 1.62].forEach(c => { const a0 = Math.asin((BX - 0.42) / 0.52); perfil.lineTo(c - 0.52 * Math.cos(a0), BX); for (let i = 0; i <= 14; i++) { const a = Math.PI - a0 - (Math.PI - 2 * a0) * i / 14; perfil.lineTo(c + 0.52 * Math.cos(a), 0.42 + 0.52 * Math.sin(a)); } });
+    [ET, 1.62].forEach(c => { const a0 = Math.asin((BX - 0.42) / 0.52); perfil.lineTo(c - 0.52 * Math.cos(a0), BX); for (let i = 0; i <= 14; i++) { const a = Math.PI - a0 - (Math.PI - 2 * a0) * i / 14; perfil.lineTo(c + 0.52 * Math.cos(a), 0.42 + 0.52 * Math.sin(a)); } });
     perfil.lineTo(2.58, BX); perfil.quadraticCurveTo(2.68, 0.62, 2.67, 0.9); perfil.quadraticCurveTo(2.66, 1.2, 2.45, 1.25);
-    perfil.lineTo(1.25, 1.33); perfil.lineTo(0.78, 1.96); perfil.quadraticCurveTo(0.7, 2.05, 0.55, 2.05); perfil.lineTo(-0.32, 2.05); perfil.quadraticCurveTo(-0.48, 2.04, -0.49, 1.9);
-    perfil.lineTo(-0.5, 1.33); perfil.lineTo(Z0 + 0.04, 1.33); perfil.quadraticCurveTo(Z0, 1.33, Z0, 1.27); perfil.lineTo(Z0, 0.64);
+    perfil.lineTo(1.25, 1.33); perfil.lineTo(0.78, 1.96); perfil.quadraticCurveTo(0.7, 2.05, 0.55, 2.05); perfil.lineTo(-0.32 - DZ, 2.05); perfil.quadraticCurveTo(-0.48 - DZ, 2.04, -0.49 - DZ, 1.9);
+    perfil.lineTo(ZC, 1.33); perfil.lineTo(Z0 + 0.04, 1.33); perfil.quadraticCurveTo(Z0, 1.33, Z0, 1.27); perfil.lineTo(Z0, 0.64);
     const janF = [[0.38, 1.46], [1.12, 1.46], [0.7, 1.94], [0.38, 1.94]], janT = [[-0.4, 1.46], [0.26, 1.46], [0.26, 1.94], [-0.38, 1.94]];
-    [janF, janT].forEach(j => { const h = new THREE.Path(); h.moveTo(j[0][0], j[0][1]); for (let i = j.length - 1; i >= 1; i--) h.lineTo(j[i][0], j[i][1]); perfil.holes.push(h); });
+    const janR = [[-0.4 - DZ, 1.46], [-0.55, 1.46], [-0.55, 1.94], [-0.38 - DZ, 1.94]], JAN = o.dupla ? [janF, janT, janR] : [janF, janT];
+    JAN.forEach(j => { const h = new THREE.Path(); h.moveTo(j[0][0], j[0][1]); for (let i = j.length - 1; i >= 1; i--) h.lineTo(j[i][0], j[i][1]); perfil.holes.push(h); });
     const geoLado = new THREE.ExtrudeGeometry(perfil, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 3, curveSegments: 14 });
     [-1, 1].forEach(sd => {
       add(geoLado, tinta, sd > 0 ? 0.94 : -0.89, 0, 0, 0, -Math.PI / 2, 0);
       // vidro das janelas laterais
-      [janF, janT].forEach(j => { const sh = new THREE.Shape(); sh.moveTo(j[0][0], j[0][1]); j.slice(1).forEach(q => sh.lineTo(q[0], q[1])); add(new THREE.ShapeGeometry(sh), vidroD, sd * 0.915, 0, 0, 0, -Math.PI / 2, 0).renderOrder = 2; });
+      JAN.forEach(j => { const sh = new THREE.Shape(); sh.moveTo(j[0][0], j[0][1]); j.slice(1).forEach(q => sh.lineTo(q[0], q[1])); add(new THREE.ShapeGeometry(sh), vidroD, sd * 0.915, 0, 0, 0, -Math.PI / 2, 0).renderOrder = 2; });
       // frisos das portas, macaneta, retrovisor, estribo e moldura preta dos arcos
       B(0.012, 0.78, 0.012, plast, sd * 0.97, 1.0, -0.47); B(0.012, 0.66, 0.012, plast, sd * 0.97, 1.05, 1.17); B(0.012, 0.012, 1.62, plast, sd * 0.97, 0.63, 0.35);
       B(0.03, 0.035, 0.15, aro, sd * 0.985, 1.3, -0.28);
+      if (o.dupla) { B(0.012, 0.74, 0.012, plast, sd * 0.97, 1.02, ZC + 0.03); B(0.012, 0.012, DZ - 0.05, plast, sd * 0.97, 0.66, ZC + DZ / 2); B(0.03, 0.035, 0.15, aro, sd * 0.985, 1.3, -0.62 - DZ * 0.5); }
       B(0.14, 0.03, 0.03, plast, sd * 1.0, 1.5, 1.0); const ret = B(0.07, 0.17, 0.24, plast, sd * 1.09, 1.55, 1.0); ret.rotation.y = sd * 0.15; B(0.012, 0.14, 0.2, P.mat(0x9aa6b0, { roughness: 0.05, metalness: 1 }), sd * 1.09 - sd * 0.0, 1.55, 0.88);
-      P.cil(corpo, 0.04, 0.04, 1.55, aro, sd * 1.0, 0.52, 0.35, 10, Math.PI / 2);
-      [-1.62, 1.62].forEach(c => { add(new THREE.TorusGeometry(0.53, 0.05, 8, 24, Math.PI), plast, sd * 0.955, 0.42, c, 0, Math.PI / 2 * sd, 0).rotation.order = 'YXZ'; });
+      P.cil(corpo, 0.04, 0.04, 1.55 + DZ * 0.5, aro, sd * 1.0, 0.52, 0.35 - DZ * 0.25, 10, Math.PI / 2);
+      [ET, 1.62].forEach(c => { add(new THREE.TorusGeometry(0.53, 0.05, 8, 24, Math.PI), plast, sd * 0.955, 0.42, c, 0, Math.PI / 2 * sd, 0).rotation.order = 'YXZ'; });
     });
     // ---- partes que ligam os dois lados
     const capo = add(new THREE.BoxGeometry(1.84, 0.05, 1.24), tinta, 0, 1.3, 1.85, 0.065); capo.position.y = 1.29;
     B(1.78, 0.62, 1.3, tinta, 0, 0.95, 1.88);                              // bloco do motor (embaixo do capo)
-    B(1.84, 0.05, 0.94, tinta, 0, 2.05, 0.12);                             // teto
+    B(1.84, 0.05, 0.94 + DZ, tinta, 0, 2.05, 0.12 - DZ / 2);                             // teto
     const pb = add(new THREE.BoxGeometry(1.78, 0.8, 0.02), vidroD, 0, 1.68, 0.985, -0.6435); pb.renderOrder = 2; // para-brisa
     B(1.82, 0.05, 0.06, tinta, 0, 1.34, 1.24); B(1.82, 0.05, 0.08, tinta, 0, 2.0, 0.74);
-    B(1.78, 0.32, 0.06, tinta, 0, 1.17, -0.5); const vt = B(1.6, 0.46, 0.02, vidroD, 0, 1.68, -0.49); vt.renderOrder = 2; // parede de tras e vidro de tras
-    B(1.78, 0.04, 1.6, preto, 0, 1.04, 0.35);                              // assoalho
-    B(1.76, 0.02, 0.9, P.mat(0x8a8274, { roughness: 0.95 }), 0, 2.02, 0.12); // forro do teto
+    B(1.78, 0.32, 0.06, tinta, 0, 1.17, ZC); B(1.78, 0.16, 0.06, tinta, 0, 1.98, ZC); const vt = B(1.6, 0.46, 0.02, vidroD, 0, 1.68, ZC + 0.01); vt.renderOrder = 2; // parede de tras e vidro de tras
+    B(1.78, 0.04, 1.6 + DZ, preto, 0, 1.04, 0.35 - DZ / 2);                              // assoalho
+    B(1.76, 0.02, 0.9 + DZ, P.mat(0x8a8274, { roughness: 0.95 }), 0, 2.02, 0.12 - DZ / 2); // forro do teto
     B(1.78, 0.38, 5.1, preto, 0, 0.72, 0);                                 // chassi por baixo
     // cacamba: assoalho com frisos, tampa traseira com macaneta, bordas
-    B(1.78, 0.04, 2.06, preto, 0, 1.0, -1.55); for (let i = -3; i <= 3; i++) B(0.04, 0.02, 2.0, plast, i * 0.24, 1.03, -1.55);
+    const CL = ZC + 2.56, CZ = (ZC - 0.02 - 2.58) / 2;
+    B(1.78, 0.04, CL, preto, 0, 1.0, CZ); for (let i = -3; i <= 3; i++) B(0.04, 0.02, CL - 0.06, plast, i * 0.24, 1.03, CZ);
     B(1.8, 0.68, 0.07, tinta, 0, 0.98, -2.59); B(0.36, 0.05, 0.03, plast, 0, 1.18, -2.63);
-    [-1, 1].forEach(sd => B(0.09, 0.025, 2.12, plast, sd * 0.92, 1.345, -1.55));
+    [-1, 1].forEach(sd => B(0.09, 0.025, CL + 0.06, plast, sd * 0.92, 1.345, CZ));
     // frente: grade com frisos cromados, farois redondos com aro, setas, para-choques
     B(1.36, 0.34, 0.05, preto, 0, 1.03, 2.64);
     for (let i = 0; i < 6; i++) B(1.32, 0.022, 0.03, aro, 0, 0.89 + i * 0.056, 2.665);
@@ -155,6 +160,11 @@
     const mBanco = P.mat(0x4a3e30, { roughness: 0.85 });
     const banco = B(1.6, 0.14, 0.55, mBanco, 0, 1.1, -0.15); banco.rotation.x = -0.05; const encosto = B(1.6, 0.6, 0.12, mBanco, 0, 1.44, -0.4); encosto.rotation.x = -0.12;
     [-0.42, 0.42].forEach(x => B(0.3, 0.2, 0.1, mBanco, x, 1.84, -0.45));
+    if (o.dupla) { // banco de tras
+      const b2 = B(1.6, 0.14, 0.5, mBanco, 0, 1.1, -1.05); b2.rotation.x = -0.05; const e2 = B(1.6, 0.6, 0.12, mBanco, 0, 1.44, -1.3); e2.rotation.x = -0.14;
+      [-0.42, 0.42].forEach(x => B(0.3, 0.2, 0.1, mBanco, x, 1.84, -1.34));
+      B(1.6, 0.5, 0.04, P.mat(0x2a241c, { roughness: 0.9 }), 0, 1.36, -0.47); // costas do banco da frente
+    }
     B(1.74, 0.2, 0.34, plast, 0, 1.38, 1.02); const tampo = add(new THREE.CylinderGeometry(0.1, 0.1, 1.74, 12, 1, false, 0, Math.PI), plast, 0, 1.48, 0.98, 0, 0, Math.PI / 2); tampo.rotation.set(0, 0, Math.PI / 2);
     const capuz = add(new THREE.CylinderGeometry(0.12, 0.12, 0.46, 14, 1, false, 0, Math.PI), plast, -0.42, 1.54, 0.9, 0, 0, Math.PI / 2);
     B(0.4, 0.1, 0.02, P.mat(0x101410, { emissive: 0x7a9a50, emissiveIntensity: 0.55, roughness: 0.4 }), -0.42, 1.52, 0.86); // mostradores acesos
@@ -170,7 +180,7 @@
     // ---- rodas: pneu com banda, aro de 6 raios e calota
     const rodas = [];
     const gPneu = new THREE.TorusGeometry(0.3, 0.12, 12, 28), gAro = new THREE.CylinderGeometry(0.21, 0.21, 0.2, 20), gCal = new THREE.CylinderGeometry(0.07, 0.08, 0.24, 14);
-    [[-0.86, 1.62], [0.86, 1.62], [-0.86, -1.62], [0.86, -1.62]].forEach(([x, z]) => {
+    [[-0.86, 1.62], [0.86, 1.62], [-0.86, ET], [0.86, ET]].forEach(([x, z]) => {
       const r = new THREE.Group(); r.position.set(x, 0.42, z); g.add(r);
       const pn = new THREE.Mesh(gPneu, borr); pn.rotation.y = Math.PI / 2; pn.scale.set(1, 1, 1.15); r.add(pn);
       const ar = new THREE.Mesh(gAro, aro); ar.rotation.z = Math.PI / 2; r.add(ar);
@@ -184,7 +194,9 @@
     });
     g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     J.corrigirCores(g);
-    const v = { g, corpo, rodas, farois, mFarol, mLant, s: 0, vel: 0, ligados: false, curva: null, compr: 1, motor: null, frear: 0 };
+    const v = { g, corpo, rodas, farois, mFarol, mLant, s: 0, dupla: !!o.dupla,
+      // lugares: [x, z] de onde a pessoa senta (mesma altura do motorista) e [x, y, z] dos olhos
+      assentos: (o.dupla ? [[-0.42, -0.02], [0.42, -0.02], [-0.42, -0.9], [0.42, -0.9]] : [[-0.42, -0.02], [0.42, -0.02]]).map(([x, z]) => ({ x, z, olhos: z < -0.5 ? [Math.sign(x) * 0.17, 1.87, z - 0.06] : [x, 1.82, z - 0.08] })), /* atras: olha pelo meio, entre os encostos */ vel: 0, ligados: false, curva: null, compr: 1, motor: null, frear: 0 };
     // maos do motorista no volante (so na primeira pessoa: o corpo do ator fica escondido)
     v.maosVolante = (on, corPele, corManga) => {
       if (on && !v._maos && J.anat) {

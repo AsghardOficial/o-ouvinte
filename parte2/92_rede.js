@@ -126,7 +126,35 @@
     const r = avatar(info);
     if (m.fora) { r.visto = false; return; }
     r.alvo.set(+m.x || 0, +m.y || 0, +m.z || 0); r.alvoRy = (+m.ry || 0) + Math.PI; r.rx = +m.rx || 0; r.l = m.l ? 1 : 0; r.a = m.a ? 1 : 0;
+    if (r.carro) { r.visto = true; return; } // sentado na caminhonete: fica no banco ate a cena acabar
     if (!r.visto) { r.visto = true; r.pos.copy(r.alvo); r.ant.copy(r.alvo); r.ry = r.alvoRy; }
+  }
+  // ================================================================ todos na caminhonete (chegada do dia 1)
+  // a ordem da sala e igual em todos os aparelhos: 1o dirige, 2o vai no carona, 3o e 4o atras
+  R.meuAssento = () => Math.max(0, R.lista.findIndex(p => p.id === R.meuId));
+  R.sentarNoCarro = function (v) {
+    R.lista.forEach((p, i) => {
+      if (p.id === R.meuId || i >= v.assentos.length) return;
+      const r = avatar(p), a = v.assentos[i]; r.carro = { v, i };
+      v.g.add(r.g); r.g.position.set(a.x, 0.64, a.z); r.g.rotation.set(0, 0, 0); r.ry = 0;
+    });
+  };
+  R.descerDoCarro = function () {
+    R.remotos.forEach(r => {
+      if (!r.carro) return; r.carro = null; P.cena.add(r.g); r.bn.corpo.position.y = 0; r.pos.copy(r.alvo); r.ry = r.alvoRy;
+    });
+  };
+  const wp = V3(0, 0, 0);
+  function poseSentado(r) {
+    const bn = r.bn, dirige = r.carro.i === 0;
+    if (bn.pernas) bn.pernas.forEach(p => { p.quadril.rotation.x = -1.45; p.joelho.rotation.x = 1.5; });
+    if (bn.corpo) bn.corpo.position.y = -0.47;
+    if (bn.bracos) bn.bracos.forEach((b, i) => {
+      if (dirige) { b.ombro.rotation.x = -1.05; b.ombro.rotation.z = (i ? -1 : 1) * 0.12; b.cot.rotation.x = -0.55; }
+      else { b.ombro.rotation.x = -0.5; b.cot.rotation.x = -0.9; }
+    });
+    // cabeca: olha um pouco para os lados de vez em quando (conversando)
+    bn.cab.rotation.y = Math.sin(r.t * 0.31 + r.carro.i) * 0.35 * (dirige ? 0.4 : 1); bn.cab.rotation.x = Math.sin(r.t * 0.17) * 0.06;
   }
   const angulo = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 
@@ -143,6 +171,14 @@
     // os outros
     const euPos = P.jog.pos;
     R.remotos.forEach(r => {
+      if (r.carro && !cin) R.descerDoCarro(); // a cena acabou de outro jeito (pulou, saiu): ninguem fica preso no carro
+      if (r.carro) {
+        r.g.visible = true; r.tag.visible = false; if (r.cone) r.cone.visible = false;
+        if (r.bn.lanterna && r.bn.lanterna.parent) r.bn.lanterna.parent.visible = false;
+        r.t += dt; r.bn.animar(0, 0, false, { t: r.t }); poseSentado(r);
+        const voz = J.rede.vozDe(r.id); if (voz) { r.g.getWorldPosition(wp); voz.pos(wp.x, wp.y + 1.2, wp.z); voz.vol(1); }
+        return;
+      }
       const vis = r.visto && !cin;
       r.g.visible = vis;
       if (!r.visto) return;

@@ -36,7 +36,7 @@
   #p2 .faixa{position:absolute;left:0;right:0;height:0;background:#000;transition:height .8s}
   #p2 .faixa.cima{top:0}#p2 .faixa.baixo{bottom:0}
   #p2 .faixa.on{height:9vh}
-  #p2 .binoc{position:absolute;inset:0;opacity:0;transition:opacity .25s;background:radial-gradient(circle at 37% 50%,transparent 0 26vh,#000 27vh),radial-gradient(circle at 63% 50%,transparent 0 26vh,#000 27vh);background-blend-mode:darken}
+  #p2 .binoc{position:absolute;inset:0;opacity:0;transition:opacity .25s;pointer-events:none;background:#000;-webkit-mask-image:radial-gradient(circle at calc(50% - 21vmin) 50%,transparent 0 33vmin,#000 34vmin),radial-gradient(circle at calc(50% + 21vmin) 50%,transparent 0 33vmin,#000 34vmin);mask-image:radial-gradient(circle at calc(50% - 21vmin) 50%,transparent 0 33vmin,#000 34vmin),radial-gradient(circle at calc(50% + 21vmin) 50%,transparent 0 33vmin,#000 34vmin);-webkit-mask-composite:source-in;mask-composite:intersect}
   #p2 .binoc.on{opacity:1}
   #p2 .binoc::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.04) 0 2px,transparent 2px 4px)}
   #p2 .modal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);pointer-events:auto;opacity:0;transition:opacity .2s}
@@ -90,12 +90,14 @@
   #p2 .menu nav button:hover:not(:disabled){color:#fff;padding-left:10px}
   #p2 .menu nav button:disabled{color:#5a5446;cursor:default}
   #p2 .menu .rod{position:absolute;left:9vw;bottom:28px;font:12px system-ui;color:#6a6252}
-  #p2 .cfg{width:min(520px,92vw);background:rgba(14,13,11,.97);border:1px solid #3a352a;padding:26px 30px;font-family:system-ui;color:#ddd6c6;pointer-events:auto}
+  #p2 .cfg{width:min(520px,92vw);background:rgba(14,13,11,.97);border:1px solid #3a352a;padding:26px 30px;font-family:system-ui;color:#ddd6c6;pointer-events:auto;max-height:calc(100% - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}
   #p2 .cfg h3{margin:0 0 18px;font:600 12px/1 system-ui;letter-spacing:.3em;text-transform:uppercase;color:#a89a78}
   #p2 .cfg label{display:grid;grid-template-columns:150px 1fr 46px;align-items:center;gap:12px;margin:12px 0;font-size:14px}
   #p2 .cfg input[type=range]{width:100%;accent-color:#c9b98a}
   #p2 .cfg select{background:#1a1814;color:#ddd;border:1px solid #4a4434;padding:6px}
   #p2 .cfg .linha{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+  #p2 .cfg .linha{position:sticky;bottom:-26px;background:rgba(14,13,11,.97);padding:10px 0 14px;margin-bottom:-14px}
+  @media (max-height:560px){#p2 .cfg{padding:14px 22px}#p2 .cfg h3{margin:0 0 8px}#p2 .cfg label{margin:5px 0;font-size:13px;grid-template-columns:120px 1fr 46px}#p2 .cfg .linha{margin-top:8px}}
   #p2 .creditos{max-width:620px;text-align:center;line-height:1.7;font-size:16px;pointer-events:auto}
   #p2 .creditos h2{font-weight:normal;font-size:34px;margin-bottom:24px}
   #p2 .creditos small{display:block;font:11px system-ui;letter-spacing:.3em;text-transform:uppercase;color:#a89a78;margin-top:18px}

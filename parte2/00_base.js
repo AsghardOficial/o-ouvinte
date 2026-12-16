@@ -32,14 +32,21 @@ J.p2 = J.p2 || {};
   const cacheTex = {};
   P.tex = function (nome, w, h, desenhar, hd) {
     if (cacheTex[nome]) return cacheTex[nome];
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    desenhar(c.getContext('2d'), w, h);
+    // texturas pequenas sao desenhadas com o dobro de pixels (menos borrado de perto)
+    const E = Math.max(w, h) <= 512 && !(J.cfg.d.qualidade === 'baixa' && !J.mobile) ? 2 : 1;
+    const c = document.createElement('canvas'); c.width = w * E; c.height = h * E;
+    const g2 = c.getContext('2d'); if (E > 1) g2.scale(E, E);
+    desenhar(g2, w, h);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.encoding = THREE.sRGBEncoding;
     if (hd && J.hd) J.hd.marcar(t, hd);
     return (cacheTex[nome] = t);
   };
   const R = Math.random;
-  function grao(g, w, h, f) { const im = g.getImageData(0, 0, w, h), d = im.data; for (let i = 0; i < d.length; i += 4) { const v = (R() - 0.5) * f; d[i] += v; d[i + 1] += v; d[i + 2] += v; } g.putImageData(im, 0, 0); }
+  // (a textura pode estar desenhada em resolucao dobrada: o grao cobre o canvas inteiro)
+  function grao(g, w, h, f) {
+    const W = g.canvas.width, H = g.canvas.height, im = g.getImageData(0, 0, W, H), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const v = (R() - 0.5) * f; d[i] += v; d[i + 1] += v; d[i + 2] += v; } g.putImageData(im, 0, 0);
+  }
   function manchas(g, w, h, n, cor, rmax) { for (let i = 0; i < n; i++) { const x = R() * w, y = R() * h, r = 4 + R() * rmax, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, cor); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); } }
   P.grao = grao; P.manchas = manchas;
   // tabuas verticais (lambri) de pinho envernizado: paredes da torre

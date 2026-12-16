@@ -20,10 +20,10 @@
     const q = J.cfg.d.qualidade || 'alta', baixa = q === 'baixa' || J.mobile;
     canvas = document.createElement('canvas'); canvas.className = 'p2tela';
     P.ui.raiz.insertBefore(canvas, P.ui.raiz.firstChild);
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: !baixa, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !(q === 'baixa' && !J.mobile), /* no iPhone o antisserrilhado e barato e tira o 'pixelado' das bordas */ powerPreference: 'high-performance' });
     renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = baixa ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, baixa ? 1 : (q === 'ultra' || q === 'maximo' ? 2 : 1.5)) * (J.escalaCel || 1));
+    G.ajustarResolucao();
     G.renderer = renderer;
     cena = new THREE.Scene(); P.cena = cena;
     camera = new THREE.PerspectiveCamera(J.cfg.d.fov || 72, 1, 0.05, 4000); camera.rotation.order = 'YXZ'; P.camera = camera; cena.add(camera);
@@ -41,10 +41,27 @@
     redimensionar(); addEventListener('resize', redimensionar);
     G.pronto = true;
   }
+  // resolucao: no celular a imagem era desenhada em 1/3 da tela (ficava pixelado). Agora usa mais pixels
+  // e, se o aparelho nao aguentar (menos de ~28 quadros por segundo), baixa sozinho um pouco; se sobrar folga, sobe de novo.
+  G.escalaDin = 1;
+  G.ajustarResolucao = () => {
+    if (!renderer) return; const q = J.cfg.d.qualidade || 'alta', dpr = devicePixelRatio || 1;
+    const alvo = J.mobile ? (q === 'baixa' ? 1.7 : q === 'alta' ? 2.1 : 2.6) : (q === 'baixa' ? 1 : (q === 'ultra' || q === 'maximo' ? 2 : 1.5));
+    const r = Math.max(0.6, Math.min(dpr, alvo) * (J.escalaCel || 1) * G.escalaDin);
+    if (Math.abs(renderer.getPixelRatio() - r) > 0.01) { renderer.setPixelRatio(r); if (camera) redimensionar(); }
+  };
+  let dinT = 0, dinN = 0;
+  function resolucaoDinamica(dtReal) {
+    if (dtReal <= 0 || dtReal > 0.5) return; dinT += dtReal; dinN++;
+    if (dinT < 2.5) return; const fps = dinN / dinT; dinT = 0; dinN = 0;
+    const antes = G.escalaDin;
+    if (fps < 27) G.escalaDin = Math.max(0.55, G.escalaDin - 0.1); else if (fps > 50 && !(J.cfg.d.fpsAlvo > 0 && J.cfg.d.fpsAlvo <= 30)) G.escalaDin = Math.min(1, G.escalaDin + 0.05);
+    if (antes !== G.escalaDin) G.ajustarResolucao();
+  }
   function redimensionar() { if (!renderer) return; renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
   G.aplicarQualidade = () => {
     if (!renderer) return; const q = J.cfg.d.qualidade, baixa = q === 'baixa';
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, baixa ? 1 : (q === 'ultra' || q === 'maximo' ? 2 : 1.5)) * (J.escalaCel || 1));
+    G.ajustarResolucao();
     renderer.shadowMap.enabled = true; P.clima.sol().castShadow = !baixa || !J.mobile; redimensionar();
   };
 
@@ -67,6 +84,7 @@
   function quadro(agora) {
     rafId = requestAnimationFrame(quadro);
     if (J.fpsPula && J.fpsPula(agora, ultimo)) return; // limite de quadros escolhido em Ajustes > Graficos
+    if (J.cfg.d.autoDesempenho !== false && G.ativo && G.modo === 'jogo') resolucaoDinamica((agora - ultimo) / 1000);
     const dt = Math.min(0.05, Math.max(0, (agora - ultimo) / 1000)) * (G.acelera || 1); ultimo = agora; const t = agora / 1000;
     if (!G.ativo) return;
     const pausado = G.modo === 'pausa' || G.modo === 'menu';

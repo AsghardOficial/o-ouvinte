@@ -91,7 +91,8 @@
   Mn.controles = function (voltar) {
     const box = el('div', 'cfg'), wrap = el('div', 'modal on'); wrap.appendChild(box);
     box.appendChild(el('h3', '', 'Controles'));
-    [['W A S D / setas', 'andar'], ['Shift', 'andar mais rápido'], ['C', 'agachar'], ['Mouse', 'olhar'], ['E / clique', 'usar, abrir, pegar'], ['Tab', 'mochila'], ['Q', 'celular'], ['F', 'lanterna'], ['B / botão direito', 'binóculo (segure)'], ['J', 'lembrar o que fazer agora'], ['Espaço (segure)', 'pular cena'], ['Esc', 'pausa']].forEach(([a, b]) => { const l = el('label'); l.style.gridTemplateColumns = '170px 1fr'; l.append(el('b', '', a), el('span', '', b)); box.appendChild(l); });
+    (P.toque && P.toque._ok ? [['Bolinha (esquerda)', 'andar'], ['Arrastar o dedo', 'olhar'], ['USAR', 'usar, abrir, pegar'], ['CORRER (segure)', 'andar mais rápido'], ['AGACHAR', 'agachar'], ['LUZ', 'lanterna'], ['BINÓC.', 'binóculo'], ['MOCHILA', 'mochila'], ['CELULAR', 'celular'], ['II', 'pausa']] :
+    [['W A S D / setas', 'andar'], ['Shift', 'andar mais rápido'], ['C', 'agachar'], ['Mouse', 'olhar'], ['E / clique', 'usar, abrir, pegar'], ['Tab', 'mochila'], ['Q', 'celular'], ['F', 'lanterna'], ['B / botão direito', 'binóculo (segure)'], ['J', 'lembrar o que fazer agora'], ['Espaço (segure)', 'pular cena'], ['Esc', 'pausa']]).forEach(([a, b]) => { const l = el('label'); l.style.gridTemplateColumns = '170px 1fr'; l.append(el('b', '', a), el('span', '', b)); box.appendChild(l); });
     const linha = el('div', 'linha'), ok = el('button', 'p2b', 'Voltar'); ok.onclick = () => { wrap.remove(); voltar(); }; linha.appendChild(ok); box.appendChild(linha);
     montar(wrap);
   };
