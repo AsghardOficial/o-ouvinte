@@ -1,6 +1,6 @@
 // parte2/historia2.js — dias 3, 4 e 5 e o epilogo (continua o historia.js; usa as mesmas ferramentas).
 (function (P) {
-  const H = P.historia, I = H._int, A = H.A, C = H.C;
+  const H = P.historia, I = H._int, passarTempo = (...a) => H.passarTempo(...a), A = H.A, C = H.C;
   const { local, w, ate, seg, fl, jp, yawPara, perto, pensar, obj, fala, vigiar, fecharTudo, cine, luzes, todasLuzes, pularPara, naCarro, seguirAtor, devolver, cartaoDia, fimDia, irEmbora, sEm, dadosPC, novoEmail, V, Y1, Y2 } = I;
   const DIAS = H.DIAS;
   const leuCaderno = async () => { let ok = false; const off = vigiar(() => { if (P.ui.modalAberto() && document.querySelector('#p2 .papel.caderno')) ok = true; }); await ate(() => ok && !P.ui.modalAberto()); off(); };
@@ -77,7 +77,7 @@
     await seg(4);
   } });
   D3.push({ objetivo: 'Seu celular está tocando. Atenda (Q).', hora: '13:15', tempo: 'nublado', fn: async () => {
-    if (P.estado.minutos < 13 * 60) await pularPara('13:13', 'nublado');
+    if (P.estado.minutos < 13 * 60) { await passarTempo('cafeteira', 'Fazer um café', 'Faça um café na cozinha e espere a tarde.'); await pularPara('13:13', 'nublado'); }
     H.limiteHora('13:30'); P.definirHora('13:15', null, 0);
     await w(P.tel.ligacao('Daniel', [
       ['daniel', 'd_d3_01'], ['ethan', 'e_d3_01'], ['daniel', 'd_d3_02'],
@@ -105,7 +105,7 @@
     await seg(5);
   } });
   D3.push({ hora: '19:30', tempo: 'nublado', fn: async () => {
-    await pularPara('19:30', 'nublado', null, 'À noite');
+    await passarTempo('sofa', 'Descansar no sofá', 'Descanse no sofá da sala até anoitecer.'); await pularPara('19:30', 'nublado', null, 'À noite');
     luzes({ cabine: P.jog.naCabine(), sala: !P.jog.naCabine(), cozinha: !P.jog.naCabine() }); H.aoLuz();
     H.limiteHora('20:50');
     await seg(3);
@@ -200,7 +200,7 @@
     await seg(4);
   } });
   D4.push({ cena: true, hora: '10:10', tempo: 'nublado', fn: async () => {
-    await pularPara('10:08', 'nublado', [1.4, Y1, 0.9, yawPara(1.4, 0.9, 2.65, 3)]);
+    await passarTempo('cafeteira', 'Fazer um café', 'Faça um café na cozinha.'); await pularPara('10:08', 'nublado', [1.4, Y1, 0.9, yawPara(1.4, 0.9, 2.65, 3)]);
     H.limiteHora('11:30');
     await cine(async c => {
       const v = C.thomas, t = A.thomas;
@@ -278,7 +278,7 @@
     await seg(5);
   } });
   D4.push({ objetivo: 'A tempestade está chegando. Fique dentro da torre.', hora: '19:40', tempo: 'chuva', fn: async () => {
-    await pularPara('19:40', 'chuva', null, 'À noite');
+    await passarTempo('pc', 'Sentar no computador e escrever o relatório', 'Sente no computador e escreva o relatório do dia.'); await pularPara('19:40', 'chuva', null, 'À noite');
     luzes({ sala: !P.jog.naCabine(), cozinha: !P.jog.naCabine(), cabine: P.jog.naCabine() }); H.aoLuz();
     H.limiteHora('20:58');
     P.definirHora('19:41', 'tempestade', 50);
@@ -395,7 +395,7 @@
     await seg(4);
   } });
   D5.push({ objetivo: 'O rádio está chamando.', hora: '22:30', tempo: 'limpo', fn: async () => {
-    if (P.estado.minutos < 20 * 60) { await pularPara('22:28', 'limpo', [-1.6, Y2, -1.6, yawPara(-1.6, -1.6, 2.6, 0.55)], 'À noite'); luzes({ cabine: true }); H.aoLuz(); }
+    if (P.estado.minutos < 20 * 60) { await passarTempo('sofa', 'Descansar no sofá', 'Descanse no sofá da sala até a noite.'); await pularPara('22:28', 'limpo', [-1.6, Y2, -1.6, yawPara(-1.6, -1.6, 2.6, 0.55)], 'À noite'); luzes({ cabine: true }); H.aoLuz(); }
     H.limiteHora('22:45'); P.definirHora('22:30', null, 0);
     await w(P.radio.chamar([
       ['robert', 'r_d5_01'], ['ethan', 'e_d5_01'], ['robert', 'r_d5_02'],

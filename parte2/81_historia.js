@@ -44,6 +44,15 @@
   // ================================================================ hora com limite (o relogio para na hora da proxima cena)
   let limite = null;
   H.limiteHora = hhmm => { if (!hhmm) { limite = null; return; } const [h, m] = hhmm.split(':').map(Number); limite = h * 60 + m; };
+  // o tempo so passa depois que o jogador faz alguma coisa (sentar no computador, descansar no sofa, fazer cafe...)
+  async function passarTempo(id, dica, texto) {
+    const it = P.mundo.porId[id]; if (!it) return;
+    const velha = { dica: it.dica, usar: it.usar }, missao = P.estado.objetivo; let feito = false;
+    obj(texto); P.mundo.definir(id, dica, () => { feito = true; });
+    try { await ate(() => feito); } finally { it.dica = velha.dica; it.usar = velha.usar; }
+    P.estado.objetivo = missao || ''; /* depois do pulo volta a missao do passo */
+  }
+  H.passarTempo = passarTempo;
   async function pularPara(hhmm, tempo, pos, sub) {
     fecharTudo(); P.jog.livre = false;
     await w(P.ui.preto(1, 1.3));
@@ -237,6 +246,7 @@
         if (p.objetivo) obj(p.objetivo); else if (p.cena) P.estado.objetivo = '';
         await p.fn();
         if (s !== sessao) return;
+        P.estado.objetivo = ''; // missao cumprida: sai do canto
         vigias = [];
         if (H.mp) { await H.mp.fimDoPasso(p); if (s !== sessao) return; }
         e.passo++;
@@ -512,7 +522,7 @@
     await seg(4);
   } });
   D1.push({ objetivo: 'Pegue o binóculo na mesa da cabine e observe a floresta (segure B ou o botão direito).', hora: '14:20', tempo: 'limpo', pos: [1.6, Y2, 0.2, -Math.PI / 2], fn: async () => {
-    if (P.estado.minutos < 14 * 60) await pularPara('14:20', 'limpo', [1.6, Y2, 0.2, Math.PI * 0.75]);
+    if (P.estado.minutos < 14 * 60) { await passarTempo('pc', 'Sentar no computador e organizar os registros', 'Sente no computador e organize os registros até a tarde.'); await pularPara('14:20', 'limpo', [1.6, Y2, 0.2, Math.PI * 0.75]); }
     H.limiteHora('15:30');
     await ate(() => P.inv.tem('binoculo'));
     // o vulto parado na beira da estrada, perto da placa
@@ -539,7 +549,7 @@
     await seg(4);
   } });
   D1.push({ objetivo: 'Feche a torre para a noite.', hora: '20:40', tempo: 'limpo', pos: [1.2, Y1, 1.6, Math.PI / 2], prep: () => luzes({ sala: true, cozinha: true }), fn: async () => {
-    if (P.estado.minutos < 20 * 60) { await pularPara('20:40', 'limpo', [1.2, Y1, 1.6, Math.PI / 2], 'À noite'); luzes({ sala: true, cozinha: true }); H.aoLuz(); }
+    if (P.estado.minutos < 20 * 60) { await passarTempo('sofa', 'Descansar no sofá', 'Descanse no sofá da sala até anoitecer.'); await pularPara('20:40', 'limpo', [1.2, Y1, 1.6, Math.PI / 2], 'À noite'); luzes({ sala: true, cozinha: true }); H.aoLuz(); }
     H.limiteHora('21:10');
     pensar('Está ficando frio. E escuro de verdade. Não tem nenhuma luz no vale.');
     await seg(14);
@@ -648,7 +658,7 @@
   } });
   const DANIEL_PT = [9.0, 10.4]; // onde o Daniel para: no estacionamento, ao lado da caminhonete do Ethan, a vista do deque
   D2.push({ cena: true, hora: '11:20', tempo: 'limpo', fn: async () => {
-    await pularPara('11:18', 'limpo', [4.6, Y1, 5.0, yawPara(4.6, 5.0, 12, 12)]);
+    await passarTempo('cafeteira', 'Fazer um café', 'Faça um café na cozinha.'); await pularPara('11:18', 'limpo', [4.6, Y1, 5.0, yawPara(4.6, 5.0, 12, 12)]);
     H.limiteHora('11:50');
     P.audio.tocar('motor_longe', { vol: 0.5 });
     await seg(1.5);
@@ -694,7 +704,7 @@
     await seg(5);
   } });
   D2.push({ objetivo: 'O rádio está chamando. Atenda na cabine.', hora: '15:38', tempo: 'limpo', pos: [-1.2, Y1, 1.2, -Math.PI / 2], fn: async () => {
-    if (P.estado.minutos < 15 * 60) await pularPara('15:38', 'limpo', [-0.2, Y1, 1.2, Math.PI / 2]);
+    if (P.estado.minutos < 15 * 60) { await passarTempo('pc', 'Sentar no computador e organizar os registros', 'Sente no computador e escreva o relatório da manhã.'); await pularPara('15:38', 'limpo', [-0.2, Y1, 1.2, Math.PI / 2]); }
     H.limiteHora('15:45');
     P.definirHora('15:40', null, 0);
     await w(P.radio.chamar([
@@ -707,7 +717,7 @@
     await seg(4);
   } });
   D2.push({ objetivo: 'Descanse um pouco. Ligue a TV na sala.', hora: '20:50', tempo: 'limpo', pos: [0.6, Y1, 1.3, -Math.PI / 2], prep: () => luzes({ sala: true, cozinha: true }), fn: async () => {
-    if (P.estado.minutos < 20 * 60) { await pularPara('20:50', 'limpo', [0.6, Y1, 1.3, yawPara(0.6, 1.3, 3.7, 1.3)], 'À noite'); luzes({ sala: true, cozinha: true }); H.aoLuz(); }
+    if (P.estado.minutos < 20 * 60) { await passarTempo('sofa', 'Descansar no sofá', 'Descanse no sofá da sala até anoitecer.'); await pularPara('20:50', 'limpo', [0.6, Y1, 1.3, yawPara(0.6, 1.3, 3.7, 1.3)], 'À noite'); luzes({ sala: true, cozinha: true }); H.aoLuz(); }
     H.limiteHora('21:30');
     await ate(() => P.moveis.tv.ligada);
     await seg(9);

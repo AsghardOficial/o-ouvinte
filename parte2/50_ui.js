@@ -230,13 +230,22 @@
   U.pensar = (txt, dur) => { U.legenda(null, txt, { dur: dur || Math.max(2.6, txt.length * 0.06), forcar: true }); };
   // aviso no canto (objetivo, sistema)
   let avT = null;
+  // a missao atual fica FIXA no canto ate ser cumprida; avisos rapidos aparecem por cima e depois ela volta
+  let avTemp = false;
+  const mostrarObj = () => { const o = P.estado.objetivo || ''; ui.aviso.innerHTML = ''; ui.aviso.dataset.o = o; if (o) { ui.aviso.appendChild(el('small', '', 'Missão')); ui.aviso.appendChild(document.createTextNode(o)); } };
   U.aviso = (txt, titulo, dur) => {
-    clearTimeout(avT); ui.aviso.innerHTML = '';
+    clearTimeout(avT); avTemp = true; ui.aviso.innerHTML = ''; ui.aviso.dataset.o = '';
     if (titulo) ui.aviso.appendChild(el('small', '', titulo));
     ui.aviso.appendChild(document.createTextNode(txt)); ui.aviso.classList.add('on');
-    avT = setTimeout(() => ui.aviso.classList.remove('on'), (dur || 5) * 1000);
+    avT = setTimeout(() => { ui.aviso.classList.remove('on'); avT = setTimeout(() => { avTemp = false; }, 450); }, (dur || 5) * 1000);
   };
-  U.objetivo = txt => { P.estado.objetivo = txt; if (txt) U.aviso(txt, 'Agora', 7); };
+  U.objetivo = txt => { P.estado.objetivo = txt || ''; if (txt) U.aviso(txt, 'Nova missão', 5); };
+  setInterval(() => {
+    if (avTemp || !ui.aviso) return; const o = P.estado.objetivo || '', G = P.jogo;
+    const quer = !!o && !(P.cinema && P.cinema.ativa) && G && G.ativo && G.modo === 'jogo';
+    if (quer && ui.aviso.dataset.o !== o) mostrarObj();
+    ui.aviso.classList.toggle('on', quer);
+  }, 400);
   // cartao de titulo (dia, capitulo) e horario
   U.cartao = (c1, c2, c3, dur) => new Promise(res => {
     ui.cartao.innerHTML = '';
