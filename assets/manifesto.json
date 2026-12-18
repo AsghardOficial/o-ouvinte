@@ -1722,6 +1722,30 @@
    "bytes": 37974,
    "cat": "efeito",
    "dur": 3.1
+  },
+  "gato_grito": {
+   "arquivo": "gato_grito.mp3",
+   "bytes": 40077,
+   "cat": "efeito",
+   "dur": 3.312
+  },
+  "gato_carga": {
+   "arquivo": "gato_carga.mp3",
+   "bytes": 47565,
+   "cat": "efeito",
+   "dur": 3.936
+  },
+  "explosao": {
+   "arquivo": "explosao.mp3",
+   "bytes": 65421,
+   "cat": "efeito",
+   "dur": 5.424
+  },
+  "ouvinte_morte": {
+   "arquivo": "ouvinte_morte.mp3",
+   "bytes": 87021,
+   "cat": "monstro",
+   "dur": 7.224
   }
  },
  "voz": {

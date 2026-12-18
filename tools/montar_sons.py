@@ -14,7 +14,7 @@ arqs.sort()
 tmp = tempfile.mkdtemp()
 # ---- nivelamento: sons de ambiente muito baixos sobem, avisos de celular muito altos descem; sustos e musicas ficam como estao
 import re as _re
-SUSTOS = _re.compile(r'(susto|grito|urro|rosnado|tiro|gemido|risada|trovao|vidro|caixinha|tombo|fita\.mp3|gerador|queda_energia)')
+SUSTOS = _re.compile(r'(explosao|ouvinte_morte|gato_|susto|grito|urro|rosnado|tiro|gemido|risada|trovao|vidro|caixinha|tombo|fita\.mp3|gerador|queda_energia)')
 ALTOS = _re.compile(r'(celular_|sms|despertador|radio_bip|radio_estalo)')
 def medir(rel):
     r = subprocess.run(['ffmpeg', '-nostats', '-i', os.path.join(A, rel), '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr
