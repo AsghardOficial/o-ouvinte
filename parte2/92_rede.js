@@ -1,4 +1,4 @@
-// parte2/rede.js — a Parte 2 em grupo (ate 4 pessoas na mesma torre, pela sala online).
+// parte2/rede.js — a Temporada 3 em grupo (ate 4 pessoas na mesma torre, pela sala online).
 // Como funciona:
 //  - Cada jogador roda a historia no proprio aparelho (as cenas, vozes e atores sao iguais para todos).
 //  - O anfitriao manda no ritmo: dia, passo, relogio e clima. Os "portoes" da historia (esperas como "abra a porta",
@@ -37,7 +37,7 @@
   function desenharOverlay() {
     if (overlay) overlay.remove();
     const m = el('div', 'menu'), col = el('div', 'col'); overlay = m;
-    col.append(el('div', 'sup', 'Modo história · Parte 3 · em grupo'), el('h1', '', 'A Torre de Kestrel Ridge'),
+    col.append(el('div', 'sup', 'Modo história · Temporada 3 · em grupo'), el('h1', '', 'A Torre de Kestrel Ridge'),
       el('p', 'nota', 'Todos ficam na mesma torre e vivem a mesma história. Quem cumprir o que falta faz o dia andar para o grupo todo. Use fone de ouvido: dá para ouvir os amigos falando.'));
     const status = el('p', 'nota', ''); status.style.color = '#c9b98a'; col.appendChild(status);
     const nav = el('nav');
@@ -74,7 +74,7 @@
     R.remotos.forEach(r => { if (r.g.parent) r.g.parent.remove(r.g); }); R.remotos.clear();
     desligarTeleporte();
   };
-  // sair da sala (menu de pausa, fim da historia): quem abriu a Parte 2 em grupo trata a volta ao menu
+  // sair da sala (menu de pausa, fim da historia): quem abriu a Temporada 3 em grupo trata a volta ao menu
   R.sair = function (txt) { const f = R.aoSair; R.parar(); if (f) f(txt); };
   R.saiu = function (id) {
     const r = R.remotos.get(id); if (r) { if (r.g.parent) r.g.parent.remove(r.g); R.remotos.delete(id); }

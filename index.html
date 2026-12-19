@@ -11409,7 +11409,7 @@ J.partida = (() => {
     if (tipo === 'historia') {
       titulo = 'CAPÍTULO COMPLETO';
       const primeira = S.capitulo === J.cfg.d.capitulo; S.moedas += primeira ? 100 : 30;
-      if (primeira) { J.cfg.d.capitulo = S.capitulo + 1; texto += S.capitulo < J.HISTORIA.length ? ' O próximo capítulo foi liberado.' : ' A Parte 2 foi liberada!'; }
+      if (primeira) { J.cfg.d.capitulo = S.capitulo + 1; texto += S.capitulo < J.HISTORIA.length ? ' O próximo capítulo foi liberado.' : ' A Temporada 3 foi liberada!'; }
     } else if (tipo === 'morte') { titulo = S.modo === 'historia' || S.modo === 'solo' ? 'VOCÊ FOI OUVIDO' : 'TODOS FORAM OUVIDOS'; texto = texto || 'Ele escutou cada passo. Tente falar mais baixo.'; }
     else if (S.modo === 'solo') { titulo = 'VOCÊ ESCAPOU'; texto = 'Você saiu da casa em ' + Math.round(S.tempo) + ' segundos.'; S.moedas += 60; }
     else { titulo = esc === total ? 'TODOS ESCAPARAM' : esc + ' DE ' + total + ' ESCAPARAM'; texto = eu.escapou ? 'Você escapou.' : 'Você foi pego, mas alguém saiu vivo.'; S.moedas += (eu.escapou ? 60 : 0) + 20; }
@@ -13347,7 +13347,7 @@ J.ui = (() => {
     const d = el('div', { class: 'previaToque' });
     ['USAR', 'LUZ', 'CORRER'].forEach(t => d.appendChild(el('span', { class: 'btoque' + (t === 'USAR' ? ' grande' : '') }, t)));
     const pad = el('button', { type: 'button' }, 'Tamanho padrão'); pad.onclick = () => { C().tamToque = 1; J.cfg.salvar(); J.aplicarTamToque(); abrirConfig(aoFechar, 'controles'); };
-    const w = el('div', {}); w.append(d, el('p', { class: 'dica' }, 'Os botões crescem a partir do canto da tela. Vale na Parte 1, na Parte 3 e no multiplayer.'), pad); return w;
+    const w = el('div', {}); w.append(d, el('p', { class: 'dica' }, 'Os botões crescem a partir do canto da tela. Vale na Temporada 1, na Temporada 3 e no multiplayer.'), pad); return w;
   }
   function taxaFps() {
     const sel = el('select', {}); [[0, 'Automática (segue a tela)'], [30, '30 (economiza bateria)'], [60, '60'], [120, '120 (telas de 120 Hz)']].forEach(([v, t]) => { const o = el('option', { value: String(v) }, t); if ((+C().fpsAlvo || 0) === v) o.selected = true; sel.appendChild(o); });
@@ -13702,20 +13702,20 @@ J.ui = (() => {
     '<path d="M50 30h24v-3H50z" fill="#0b0b0c"/><rect x="53" y="15" width="18" height="12" fill="#0b0b0c"/><rect x="55" y="17" width="6" height="6" fill="#ffc46a"/><rect x="63" y="17" width="6" height="6" fill="#f0b458"/><path d="M50 15l12-6 12 6z" fill="#0b0b0c"/>' +
     '<g fill="#07090a">' + Array.from({ length: 13 }, (_, i) => { const x = i * 9 - 2 + (i % 3) * 2, h = 18 + ((i * 7) % 11); return `<path d="M${x} 72L${x + 4} ${72 - h}L${x + 8} 72z"/>`; }).join('') + '</g></svg>';
   function cartaoParte2(box, aoParte2) {
-    const c = C(), n = J.HISTORIA.length, livreP2 = c.capitulo > n; // so depois de terminar todos os capitulos da Parte 1
+    const c = C(), n = J.HISTORIA.length, livreP2 = c.capitulo > n; // so depois de terminar todos os capitulos da Temporada 1
     if (!livreP2) {
-      box.appendChild(el('h3', { class: 'capSecao' }, 'Parte 3'));
+      box.appendChild(el('h3', { class: 'capSecao' }, 'Temporada 3'));
       const d = el('div', { class: 'cap parte2 bloqueado' }), arte = el('span', { class: 'arte' }); arte.innerHTML = ARTE_P2;
-      d.append(arte, el('b', {}, 'A Torre de Kestrel Ridge'), el('small', {}, 'Termine todos os ' + n + ' capítulos da Parte 1 para liberar.'),
+      d.append(arte, el('b', {}, 'A Torre de Kestrel Ridge'), el('small', {}, 'Termine todos os ' + n + ' capítulos da Temporada 1 para liberar.'),
         el('small', { class: 'estado' }, 'Bloqueado · ' + Math.min(Math.max(0, c.capitulo - 1), n) + ' de ' + n + ' capítulos completos'));
       const b = el('button', { type: 'button' }, 'Bloqueado'); b.disabled = true; d.appendChild(b); box.appendChild(d);
       return;
     }
     let max = 1, fim = false; try { max = Number(localStorage.getItem('ouvinte_parte2_max')) || 1; fim = !!localStorage.getItem('ouvinte_parte2_fim'); } catch (e) {}
     let salvo = null; try { salvo = JSON.parse(localStorage.getItem('ouvinte_parte2') || 'null'); } catch (e) {}
-    box.appendChild(el('h3', { class: 'capSecao' }, 'Parte 3'));
+    box.appendChild(el('h3', { class: 'capSecao' }, 'Temporada 3'));
     const d = el('div', { class: 'cap parte2' }), arte = el('span', { class: 'arte' }); arte.innerHTML = ARTE_P2;
-    d.append(arte, el('b', {}, 'A Torre de Kestrel Ridge'), el('small', {}, 'Capítulo extra, inspirado em uma criação original do autor do jogo. Acontece depois que a Parte 1 acabou: outubro de 2009, uma torre de vigia no meio da floresta, cinco dias e um epílogo.'),
+    d.append(arte, el('b', {}, 'A Torre de Kestrel Ridge'), el('small', {}, 'Capítulo extra, inspirado em uma criação original do autor do jogo. Acontece depois que a Temporada 1 acabou: outubro de 2009, uma torre de vigia no meio da floresta, cinco dias e um epílogo.'),
       el('small', { class: 'estado' }, fim ? 'Completo' : salvo ? 'Salvo no dia ' + Math.min(salvo.dia || 1, 5) + (salvo.dia > 5 ? ' (epílogo)' : '') : max > 1 ? 'Chegou ao dia ' + Math.min(max, 5) : 'Disponível'));
     const b = el('button', { type: 'button', class: 'forte' }, fim ? 'Jogar de novo' : salvo ? 'Continuar' : 'Jogar'); b.onclick = () => aoParte2();
     d.appendChild(b); box.appendChild(d);
@@ -13724,8 +13724,8 @@ J.ui = (() => {
     const box = $('capLista'), c = C(); box.innerHTML = '';
     const totalP1 = J.HISTORIA.length, feitosP1 = Math.min(Math.max(0, c.capitulo - 1), totalP1);
     if (totalP1) {
-      box.appendChild(el('h3', { class: 'capSecao' }, 'Parte 1'));
-      const pr = el('div', { class: 'capProgresso' }), tx = el('span', {}, feitosP1 >= totalP1 ? 'Parte 1 completa' : feitosP1 + ' de ' + totalP1 + ' capítulos completos'), bar = el('i');
+      box.appendChild(el('h3', { class: 'capSecao' }, 'Temporada 1'));
+      const pr = el('div', { class: 'capProgresso' }), tx = el('span', {}, feitosP1 >= totalP1 ? 'Temporada 1 completa' : feitosP1 + ' de ' + totalP1 + ' capítulos completos'), bar = el('i');
       bar.style.setProperty('--p', Math.round(feitosP1 / totalP1 * 100) + '%'); pr.append(tx, bar); box.appendChild(pr);
     }
     J.HISTORIA.forEach((cap, i) => {
@@ -15039,14 +15039,14 @@ J.nuvem = (() => {
     try { await J.p2.jogo.entrar(); } catch (e) { console.error(e); J.p2.jogo.sair(); }
   };
   J.entrarParte2 = entrarParte2;
-  // a Parte 3 em grupo: o anfitriao e os amigos entram na mesma torre (a sala continua aberta, com a voz)
+  // a Temporada 3 em grupo: o anfitriao e os amigos entram na mesma torre (a sala continua aberta, com a voz)
   const entrarParte2Sala = async o => {
     if (!J.p2 || !J.p2.jogo) return;
     prepararAudio(); J.audio.iniciar(); mostrar('parte2'); if (J.amigos) { J.amigos.pausar(true); J.amigos.mostrarBola(false); } J.audio.musica(false); if (J.audio.climaJogo) J.audio.climaJogo(false);
     J.p2.rede.aoSair = txt => sairParaMenu(txt);
     J.p2.jogo.aoSair = () => sairParaMenu();
     J.p2.rede.preparar(o);
-    try { await J.p2.jogo.entrar(true); J.p2.rede.pronto(); } catch (e) { console.error(e); sairParaMenu('Não deu para abrir a Parte 2.'); }
+    try { await J.p2.jogo.entrar(true); J.p2.rede.pronto(); } catch (e) { console.error(e); sairParaMenu('Não deu para abrir a Temporada 3.'); }
   };
   $('bHistoria').onclick = () => {
     prepararAudio();
@@ -15065,9 +15065,9 @@ J.nuvem = (() => {
 
   // ---------- sala online ----------
   let salaCap = 0; // 0 = sobrevivencia; 1..4 = capitulo da historia jogado em grupo
-  let salaDia = 1; // dia em que a Parte 2 em grupo comeca
+  let salaDia = 1; // dia em que a Temporada 3 em grupo comeca
   const p2Liberada = () => !!(J.p2 && J.p2.jogo && C().capitulo > J.HISTORIA.length);
-  const nomeModo = c => c === 9 ? 'Parte 3 em grupo: A Torre de Kestrel Ridge' + (salaDia > 1 ? ' (dia ' + salaDia + ')' : '') : c > 0 && J.HISTORIA[c - 1] ? 'História online: ' + J.HISTORIA[c - 1].titulo : 'Sobrevivência: ache 5 chaves e fujam';
+  const nomeModo = c => c === 9 ? 'Temporada 3 em grupo: A Torre de Kestrel Ridge' + (salaDia > 1 ? ' (dia ' + salaDia + ')' : '') : c > 0 && J.HISTORIA[c - 1] ? 'História online: ' + J.HISTORIA[c - 1].titulo : 'Sobrevivência: ache 5 chaves e fujam';
   function desenharModo() {
     const sel = $('modoSala'), host = J.rede.ehHost;
     $('modoSalaCampo').classList.toggle('oculto', !host); $('modoSalaTexto').classList.toggle('oculto', host);
@@ -15075,7 +15075,7 @@ J.nuvem = (() => {
       sel.innerHTML = ''; const op = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; if (v === salaCap) o.selected = true; sel.appendChild(o); };
       op(0, 'Sobrevivência (ache 5 chaves)');
       for (let n = 1; n <= Math.min(C().capitulo, J.HISTORIA.length); n++) op(n, 'História: ' + J.HISTORIA[n - 1].titulo);
-      if (p2Liberada()) op(9, 'Parte 3: A Torre de Kestrel Ridge');
+      if (p2Liberada()) op(9, 'Temporada 3: A Torre de Kestrel Ridge');
       const dc = $('diaSalaCampo'), ds = $('diaSala'); dc.classList.toggle('oculto', salaCap !== 9);
       if (salaCap === 9) { let max = 1; try { max = Math.min(5, Number(localStorage.getItem('ouvinte_parte2_max')) || 1); } catch (e) {} ds.innerHTML = ''; for (let d = 1; d <= max; d++) { const o = document.createElement('option'); o.value = d; o.textContent = 'Dia ' + d; if (d === salaDia) o.selected = true; ds.appendChild(o); } }
     } else $('modoSalaTexto').textContent = 'Modo: ' + nomeModo(salaCap);
@@ -22137,12 +22137,12 @@ J.p2 = J.p2 || {};
     if (!Mn._musica) Mn._musica = P.audio.laco('tema_p2', { canal: 'mus', vol: 0.55, subida: 3 });
     const salvo = G.carregar();
     const m = el('div', 'menu'), col = el('div', 'col');
-    col.append(el('div', 'sup', 'Modo história · Parte 3'), el('h1', '', 'A Torre de Kestrel Ridge'),
-      el('p', 'nota', 'Um capítulo extra, criado a partir de uma história original do autor do jogo. Acontece depois que a Parte 1 terminou: outro lugar, outra pessoa, o mesmo silêncio.'));
+    col.append(el('div', 'sup', 'Modo história · Temporada 3'), el('h1', '', 'A Torre de Kestrel Ridge'),
+      el('p', 'nota', 'Um capítulo extra, criado a partir de uma história original do autor do jogo. Acontece depois que a Temporada 1 terminou: outro lugar, outra pessoa, o mesmo silêncio.'));
     const nav = el('nav');
     const bt = (txt, f, des) => { const b = el('button', '', txt); b.disabled = !!des; b.onclick = () => { P.audio.bip(700, 0.03, 0.03, 'sine'); f(); }; nav.appendChild(b); return b; };
     bt(salvo ? 'Continuar  ·  Dia ' + Math.min(salvo.dia, 5) + (salvo.dia > 5 ? ' (epílogo)' : '') : 'Continuar', () => comecar(salvo), !salvo);
-    bt('Novo jogo', () => { if (salvo && !confirm('Começar de novo? O progresso salvo da Parte 3 será apagado.')) return; G.apagar(); comecar(null); });
+    bt('Novo jogo', () => { if (salvo && !confirm('Começar de novo? O progresso salvo da Temporada 3 será apagado.')) return; G.apagar(); comecar(null); });
     const maxDia = Math.max((salvo && salvo.dia) || 1, P.jogo.carregarMaxDia ? P.jogo.carregarMaxDia() : 1);
     if (maxDia > 1) bt('Escolher dia', () => escolherDia(maxDia));
     bt('Configurações', () => Mn.config(Mn.abrir));
@@ -22219,7 +22219,7 @@ J.p2 = J.p2 || {};
   Mn.creditos = function (voltar) {
     const wrap = el('div', 'modal on'), c = el('div', 'creditos');
     c.innerHTML = '';
-    c.append(el('small', '', 'Parte 3'), el('h2', '', 'A Torre de Kestrel Ridge'),
+    c.append(el('small', '', 'Temporada 3'), el('h2', '', 'A Torre de Kestrel Ridge'),
       el('p', '', 'História original criada pelo autor do jogo.'),
       el('p', '', 'Personagens: Ethan Miller, Robert Hayes, Daniel, Thomas Reed e Michael Turner.'),
       el('small', '', 'Programação, mundo 3D, sons e vozes'), el('p', '', 'Feitos para este jogo, no navegador, com three.js e vozes neurais geradas no computador (Kokoro-82M).'),
@@ -22229,7 +22229,7 @@ J.p2 = J.p2 || {};
   };
 })(J.p2);
 
-// parte2/rede.js — a Parte 2 em grupo (ate 4 pessoas na mesma torre, pela sala online).
+// parte2/rede.js — a Temporada 3 em grupo (ate 4 pessoas na mesma torre, pela sala online).
 // Como funciona:
 //  - Cada jogador roda a historia no proprio aparelho (as cenas, vozes e atores sao iguais para todos).
 //  - O anfitriao manda no ritmo: dia, passo, relogio e clima. Os "portoes" da historia (esperas como "abra a porta",
@@ -22268,7 +22268,7 @@ J.p2 = J.p2 || {};
   function desenharOverlay() {
     if (overlay) overlay.remove();
     const m = el('div', 'menu'), col = el('div', 'col'); overlay = m;
-    col.append(el('div', 'sup', 'Modo história · Parte 3 · em grupo'), el('h1', '', 'A Torre de Kestrel Ridge'),
+    col.append(el('div', 'sup', 'Modo história · Temporada 3 · em grupo'), el('h1', '', 'A Torre de Kestrel Ridge'),
       el('p', 'nota', 'Todos ficam na mesma torre e vivem a mesma história. Quem cumprir o que falta faz o dia andar para o grupo todo. Use fone de ouvido: dá para ouvir os amigos falando.'));
     const status = el('p', 'nota', ''); status.style.color = '#c9b98a'; col.appendChild(status);
     const nav = el('nav');
@@ -22305,7 +22305,7 @@ J.p2 = J.p2 || {};
     R.remotos.forEach(r => { if (r.g.parent) r.g.parent.remove(r.g); }); R.remotos.clear();
     desligarTeleporte();
   };
-  // sair da sala (menu de pausa, fim da historia): quem abriu a Parte 2 em grupo trata a volta ao menu
+  // sair da sala (menu de pausa, fim da historia): quem abriu a Temporada 3 em grupo trata a volta ao menu
   R.sair = function (txt) { const f = R.aoSair; R.parar(); if (f) f(txt); };
   R.saiu = function (id) {
     const r = R.remotos.get(id); if (r) { if (r.g.parent) r.g.parent.remove(r.g); R.remotos.delete(id); }
