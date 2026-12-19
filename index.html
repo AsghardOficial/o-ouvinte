@@ -221,6 +221,12 @@ body.naLoja #amigosCanto{display:none}
 .btoque[data-acao=gritar]{right:calc(198px + env(safe-area-inset-right));bottom:calc(108px + env(safe-area-inset-bottom))}
 .btoque[data-acao=atirar]{width:76px;height:76px;right:calc(22px + env(safe-area-inset-right));bottom:calc(186px + env(safe-area-inset-bottom));border-color:#c8a050;background:rgba(144,5,19,.6);color:#f3e2c0}
 body:not(.comArma) .btoque[data-acao=atirar]{display:none}
+/* poder do Gato (skin do admin): anel dourado que enche em 1 minuto */
+.btoque[data-acao=poder]{width:66px;height:66px;padding:3px;right:calc(278px + env(safe-area-inset-right));bottom:calc(66px + env(safe-area-inset-bottom));border:0;background:conic-gradient(#f2c14e calc(var(--p,0) * 360deg),rgba(242,193,78,.16) 0);color:#f3e2c0;font-size:11px}
+.btoque[data-acao=poder]>i{display:grid;place-content:center;width:100%;height:100%;border-radius:50%;background:rgba(18,12,6,.86);font-style:normal;line-height:1.2;text-align:center;letter-spacing:1px}
+.btoque[data-acao=poder] b{display:block;font-size:10px;color:#ffd970;letter-spacing:0}
+.poderPronto .btoque[data-acao=poder]{animation:pulsar 1s infinite;box-shadow:0 0 16px rgba(242,193,78,.75)}.poderPronto .btoque[data-acao=poder]>i{background:rgba(120,78,8,.88)}
+body:not(.comPoder) .btoque[data-acao=poder]{display:none}
 .btoque[data-acao=pausa]{width:46px;height:46px;font-size:16px;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left))}
 .modoToque #medidores{top:10px;bottom:auto;right:calc(12px + env(safe-area-inset-right));width:150px;font-size:11px;gap:4px}
 .modoToque #inventario{font-size:13px}.modoToque #topo{display:none}
@@ -271,6 +277,8 @@ body:not(.comArma) .btoque[data-acao=atirar]{display:none}
 #barBarulho.alto{box-shadow:0 0 10px rgba(232,0,30,.9)}
 #medidores{background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.35));padding:8px 10px;border-radius:8px}
 #barBateria{background:#c9c19f}#barFolego{background:#7c8a93}
+.medPoder{display:none}.comPoder .medPoder{display:block}.modoToque .medPoder{display:none!important}
+#barPoder{background:linear-gradient(90deg,#8a5a12,#f2c14e)}.poderPronto #barPoder{box-shadow:0 0 10px rgba(242,193,78,.9)}.poderPronto #poderTxt{color:#f2c14e}
 #inventario{font-size:17px;text-align:right;min-height:1.4em}
 #feed{position:absolute;top:14px;right:16px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:14px;max-width:40vw;text-align:right}
 #feed div{background:rgba(0,0,0,.55);padding:3px 8px;animation:somir 6s forwards}
@@ -460,6 +468,9 @@ body.noFilme #amigosCanto{display:none}
 @keyframes cnTexto{from{opacity:0;letter-spacing:2px;filter:blur(3px)}to{opacity:1;letter-spacing:0;filter:none}}
 #cinemaTitulo{position:absolute;left:0;right:0;top:40%;margin:0;text-align:center;font-size:clamp(46px,9vw,110px);letter-spacing:12px;color:#f2ece0;text-shadow:3px 0 var(--sangue),-2px 0 #0e0e0e,0 0 40px rgba(232,0,30,.5);opacity:0;animation:none}
 #cinemaTitulo.mostra{animation:cnTitulo 2.4s ease-out forwards}
+#cinema.grito #cinemaTitulo{top:auto;bottom:13%;font-size:clamp(26px,6.2vw,80px);letter-spacing:2px;color:#fff3cf;text-shadow:0 0 18px rgba(255,190,60,.9),0 0 46px rgba(255,120,20,.7),3px 3px 0 #2a1200}
+#cinema.grito #cinemaTitulo.mostra{animation:cnGrito 2.7s ease-out forwards}
+@keyframes cnGrito{0%{opacity:0;transform:scale(.6)}8%{opacity:1;transform:scale(1.12)}14%{transform:scale(1) translateX(-3px)}20%{transform:translateX(3px)}26%{transform:translateX(-2px)}32%{transform:none}100%{opacity:1;transform:scale(1.05)}}
 @keyframes cnTitulo{0%{opacity:0;transform:scale(1.15);filter:blur(8px)}60%{opacity:1;filter:none}100%{opacity:1;transform:none}}
 #bPularCena{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(12vh + 12px);pointer-events:auto;min-height:38px;padding:6px 14px;font-size:15px;background:rgba(7,7,7,.6);border-color:#2c2929;opacity:.75}
 #bPularCena kbd{height:22px;min-width:0;font-size:11px;margin-left:6px}
@@ -687,7 +698,7 @@ input[type=text]{border-radius:8px;border-color:#2c2a2a}
 </style>
 </head>
 <body>
-<div id="versaoJogo">3.7</div>
+<div id="versaoJogo">3.8</div>
 <div id="carregando"><div class="cgLua"></div><svg class="cgMata" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="cgTras" d="M-30,120 L-34,137 L-38,152 L-33,147 L-36,161 L-43,177 L-35,172 L-38,186 L-47,202 L-37,197 L-40,210 L-51,226 L-39,221 L-42,235 L-55,251 L-40,246 L-32,253 L-28,253 L-20,246 L-5,251 L-18,235 L-21,221 L-9,226 L-20,210 L-23,197 L-13,202 L-22,186 L-25,172 L-17,177 L-24,161 L-27,147 L-22,152 L-26,137 Z M-7,113 L-11,130 L-15,146 L-11,141 L-14,155 L-20,171 L-13,166 L-16,180 L-24,195 L-14,190 L-18,204 L-28,220 L-16,215 L-20,229 L-32,245 L-18,240 L-9,247 L-5,247 L3,240 L18,245 L5,229 L2,215 L14,220 L3,204 L-0,190 L10,195 L1,180 L-2,166 L5,171 L-1,155 L-4,141 L1,146 L-3,130 Z M16,108 L12,126 L8,142 L13,137 L10,151 L3,167 L11,162 L7,177 L-2,193 L9,188 L5,202 L-6,218 L7,213 L3,228 L-10,244 L5,239 L14,247 L19,247 L28,239 L43,244 L30,228 L26,213 L39,218 L28,202 L24,188 L34,193 L25,177 L22,162 L30,167 L23,151 L20,137 L25,142 L21,126 Z M36,145 L31,162 L26,177 L32,172 L28,186 L21,202 L30,197 L26,211 L15,226 L27,221 L23,235 L10,251 L25,246 L34,252 L38,252 L47,246 L63,251 L49,235 L45,221 L57,226 L47,211 L43,197 L52,202 L44,186 L40,172 L46,177 L41,162 Z M51,98 L47,117 L42,134 L47,129 L44,145 L37,162 L45,157 L42,173 L33,191 L43,186 L40,201 L28,219 L41,214 L37,230 L24,247 L40,242 L49,251 L53,251 L63,242 L79,247 L65,230 L61,214 L75,219 L63,201 L59,186 L70,191 L61,173 L57,157 L65,162 L58,145 L55,129 L60,134 L56,117 Z M77,144 L73,160 L70,176 L74,171 L71,185 L66,201 L72,196 L69,209 L62,225 L71,220 L67,234 L58,250 L69,245 L75,250 L78,250 L85,245 L95,250 L86,234 L83,220 L92,225 L84,209 L81,196 L88,201 L82,185 L80,171 L84,176 L80,160 Z M92,139 L88,156 L85,172 L89,167 L86,181 L80,197 L87,192 L84,205 L76,221 L85,216 L82,230 L72,246 L84,241 L91,246 L94,246 L101,241 L113,246 L102,230 L99,216 L109,221 L100,205 L97,192 L104,197 L98,181 L95,167 L100,172 L96,156 Z M115,133 L110,151 L105,168 L111,163 L107,178 L100,195 L109,190 L105,205 L94,222 L106,217 L102,232 L89,249 L104,244 L113,250 L117,250 L126,244 L141,249 L128,232 L124,217 L135,222 L125,205 L121,190 L130,195 L123,178 L119,163 L125,168 L120,151 Z M141,132 L136,150 L132,167 L137,162 L134,177 L127,194 L135,189 L131,204 L122,221 L133,216 L129,231 L117,248 L131,243 L139,250 L143,250 L151,243 L165,248 L153,231 L149,216 L160,221 L150,204 L147,189 L155,194 L148,177 L145,162 L150,167 L145,150 Z M160,113 L156,131 L152,147 L157,142 L154,156 L147,173 L155,168 L151,182 L142,198 L153,193 L149,208 L138,224 L151,219 L147,233 L134,250 L149,245 L158,253 L162,253 L171,245 L187,250 L173,233 L170,219 L182,224 L171,208 L168,193 L178,198 L169,182 L166,168 L174,173 L167,156 L164,142 L169,147 L165,131 Z M187,145 L184,161 L180,177 L184,172 L182,185 L176,200 L183,195 L180,209 L172,224 L181,219 L178,233 L168,248 L179,243 L186,248 L189,248 L196,243 L207,248 L197,233 L194,219 L203,224 L195,209 L192,195 L199,200 L193,185 L190,172 L195,177 L191,161 Z M203,130 L199,149 L195,166 L200,161 L197,177 L191,194 L198,189 L195,205 L186,223 L196,218 L193,234 L182,251 L194,246 L201,253 L205,253 L212,246 L224,251 L213,234 L210,218 L220,223 L211,205 L208,189 L215,194 L209,177 L206,161 L211,166 L207,149 Z M224,117 L220,137 L215,155 L221,150 L217,166 L210,184 L218,179 L215,196 L205,214 L216,209 L212,226 L200,244 L214,239 L222,246 L226,246 L235,239 L249,244 L236,226 L232,209 L244,214 L234,196 L230,179 L239,184 L232,166 L228,150 L233,155 L229,137 Z M242,129 L239,148 L235,166 L239,161 L236,177 L230,195 L237,190 L234,206 L226,223 L235,218 L232,234 L222,252 L234,247 L241,254 L244,254 L251,247 L263,252 L253,234 L249,218 L259,223 L251,206 L248,190 L255,195 L249,177 L246,161 L250,166 L246,148 Z M264,167 L260,181 L256,195 L261,190 L257,201 L251,214 L258,209 L255,220 L246,234 L257,229 L253,240 L242,253 L255,248 L262,252 L266,252 L273,248 L286,253 L275,240 L271,229 L282,234 L273,220 L269,209 L277,214 L270,201 L267,190 L272,195 L268,181 Z M283,170 L280,184 L276,197 L280,192 L277,203 L272,216 L278,211 L275,222 L268,236 L277,231 L274,242 L264,255 L275,250 L282,254 L285,254 L291,250 L302,255 L293,242 L290,231 L299,236 L291,222 L288,211 L295,216 L289,203 L286,192 L290,197 L287,184 Z M311,164 L308,178 L304,191 L308,186 L306,197 L300,210 L307,205 L304,216 L297,229 L305,224 L302,235 L293,248 L304,243 L310,247 L313,247 L319,243 L330,248 L320,235 L317,224 L326,229 L319,216 L316,205 L322,210 L317,197 L314,186 L318,191 L315,178 Z M327,142 L323,159 L320,175 L324,170 L321,184 L316,200 L322,195 L320,209 L313,225 L321,220 L318,234 L309,250 L319,245 L325,250 L328,250 L334,245 L344,250 L335,234 L333,220 L341,225 L334,209 L331,195 L337,200 L332,184 L329,170 L333,175 L330,159 Z M349,165 L345,179 L341,192 L346,187 L343,198 L336,211 L344,206 L340,216 L332,230 L342,225 L338,235 L327,248 L340,243 L347,247 L351,247 L358,243 L371,248 L360,235 L356,225 L367,230 L358,216 L355,206 L362,211 L356,198 L353,187 L357,192 L353,179 Z M375,171 L372,184 L368,197 L372,192 L370,202 L364,214 L370,209 L368,219 L360,232 L369,227 L366,237 L356,250 L367,245 L374,248 L377,248 L383,245 L394,250 L385,237 L382,227 L390,232 L383,219 L380,209 L386,214 L381,202 L378,192 L382,197 L379,184 Z M394,141 L390,158 L386,174 L391,169 L388,183 L381,199 L389,194 L386,207 L377,223 L387,218 L383,232 L373,248 L385,243 L393,248 L396,248 L403,243 L416,248 L405,232 L402,218 L412,223 L403,207 L400,194 L407,199 L401,183 L398,169 L402,174 L398,158 Z M425,177 L421,190 L418,203 L422,198 L419,208 L414,220 L420,215 L417,225 L410,237 L419,232 L416,242 L406,255 L417,250 L423,253 L426,253 L432,250 L443,255 L434,242 L431,232 L439,237 L432,225 L429,215 L436,220 L430,208 L428,198 L432,203 L428,190 Z M451,179 L447,191 L442,203 L447,198 L444,207 L437,218 L445,213 L442,222 L433,234 L443,229 L440,238 L428,250 L441,245 L449,248 L453,248 L460,245 L473,250 L462,238 L458,229 L469,234 L460,222 L456,213 L464,218 L457,207 L454,198 L459,203 L455,191 Z M470,158 L467,173 L463,187 L467,182 L465,194 L460,208 L465,203 L463,214 L456,228 L464,223 L461,235 L452,249 L462,244 L468,248 L471,248 L477,244 L487,249 L478,235 L476,223 L484,228 L477,214 L474,203 L480,208 L475,194 L472,182 L476,187 L473,173 Z M485,182 L482,194 L478,205 L482,200 L480,209 L474,221 L481,216 L478,224 L470,236 L479,231 L476,239 L466,251 L477,246 L484,248 L487,248 L493,246 L504,251 L495,239 L492,231 L500,236 L493,224 L490,216 L497,221 L491,209 L488,200 L492,205 L489,194 Z M511,181 L507,194 L504,206 L508,201 L505,210 L500,223 L506,218 L504,227 L496,239 L505,234 L502,244 L493,256 L503,251 L509,254 L512,254 L518,251 L528,256 L519,244 L517,234 L525,239 L518,227 L515,218 L521,223 L516,210 L513,201 L517,206 L514,194 Z M534,171 L530,184 L526,197 L531,192 L528,202 L522,214 L529,209 L526,219 L517,232 L527,227 L524,237 L513,249 L525,244 L532,247 L535,247 L542,244 L554,249 L544,237 L541,227 L550,232 L542,219 L539,209 L546,214 L540,202 L537,192 L541,197 L537,184 Z M551,164 L547,178 L543,191 L548,186 L545,197 L539,210 L546,205 L543,216 L535,230 L544,225 L541,236 L531,249 L542,244 L549,248 L552,248 L559,244 L571,249 L561,236 L557,225 L567,230 L559,216 L556,205 L563,210 L557,197 L554,186 L558,191 L554,178 Z M569,171 L565,184 L561,196 L565,191 L563,201 L556,214 L563,209 L560,219 L552,232 L562,227 L558,237 L548,249 L560,244 L567,248 L570,248 L577,244 L589,249 L579,237 L575,227 L585,232 L577,219 L574,209 L581,214 L575,201 L572,191 L576,196 L572,184 Z M600,172 L597,185 L594,198 L597,193 L595,203 L590,216 L596,211 L593,221 L586,233 L594,228 L591,239 L582,251 L593,246 L599,249 L602,249 L608,246 L618,251 L609,239 L606,228 L614,233 L607,221 L605,211 L611,216 L605,203 L603,193 L607,198 L603,185 Z M616,193 L613,203 L609,214 L613,209 L610,216 L604,226 L611,221 L608,228 L600,239 L610,234 L606,241 L596,252 L608,247 L615,248 L618,248 L625,247 L637,252 L627,241 L623,234 L633,239 L624,228 L621,221 L628,226 L622,216 L620,209 L624,214 L620,203 Z M643,187 L640,198 L636,209 L640,204 L638,213 L632,224 L639,219 L636,228 L628,239 L637,234 L634,242 L624,254 L635,249 L642,251 L645,251 L652,249 L663,254 L653,242 L650,234 L659,239 L651,228 L648,219 L655,224 L649,213 L647,204 L651,209 L647,198 Z M663,183 L660,194 L656,206 L660,201 L657,209 L652,220 L658,215 L655,224 L648,235 L657,230 L653,238 L644,249 L655,244 L662,247 L665,247 L671,244 L682,249 L673,238 L670,230 L679,235 L671,224 L668,215 L675,220 L669,209 L666,201 L670,206 L667,194 Z M682,173 L678,187 L674,199 L678,194 L676,204 L669,217 L676,212 L673,222 L665,235 L675,230 L671,240 L661,253 L673,248 L680,251 L683,251 L690,248 L702,253 L692,240 L688,230 L698,235 L690,222 L687,212 L694,217 L688,204 L685,194 L689,199 L685,187 Z M701,155 L698,170 L695,184 L698,179 L696,191 L691,205 L697,200 L695,212 L688,226 L696,221 L693,233 L685,247 L694,242 L700,246 L702,246 L708,242 L717,247 L709,233 L706,221 L714,226 L707,212 L705,200 L710,205 L706,191 L703,179 L707,184 L704,170 Z M720,169 L717,183 L715,195 L718,190 L716,201 L711,213 L716,208 L714,218 L708,231 L715,226 L713,236 L705,249 L714,244 L719,247 L721,247 L727,244 L735,249 L728,236 L725,226 L732,231 L726,218 L724,208 L729,213 L725,201 L723,190 L726,195 L723,183 Z M741,164 L738,178 L735,192 L739,187 L736,198 L732,211 L737,206 L735,217 L728,231 L736,226 L733,237 L725,250 L734,245 L740,249 L742,249 L748,245 L757,250 L749,237 L747,226 L754,231 L748,217 L745,206 L751,211 L746,198 L744,187 L747,192 L744,178 Z M772,149 L768,165 L764,180 L769,175 L766,189 L760,204 L767,199 L764,212 L756,228 L765,223 L762,236 L751,251 L763,246 L770,252 L773,252 L780,246 L792,251 L782,236 L778,223 L788,228 L780,212 L777,199 L784,204 L778,189 L775,175 L779,180 L775,165 Z M797,171 L794,184 L791,196 L794,191 L792,201 L787,214 L793,209 L790,218 L784,231 L791,226 L789,236 L781,248 L790,243 L795,246 L798,246 L803,243 L812,248 L804,236 L802,226 L809,231 L803,218 L801,209 L806,214 L801,201 L799,191 L802,196 L800,184 Z M827,147 L823,163 L819,178 L824,173 L821,185 L814,200 L822,195 L818,208 L809,223 L820,218 L816,231 L804,246 L818,241 L826,246 L829,246 L837,241 L851,246 L839,231 L835,218 L846,223 L837,208 L833,195 L841,200 L834,185 L831,173 L836,178 L832,163 Z M853,155 L849,170 L845,184 L850,179 L847,191 L840,206 L848,201 L845,213 L836,227 L846,222 L842,235 L832,249 L844,244 L852,249 L855,249 L863,244 L875,249 L864,235 L861,222 L871,227 L862,213 L859,201 L866,206 L860,191 L857,179 L861,184 L857,170 Z M886,171 L882,185 L878,198 L883,193 L880,203 L874,216 L881,211 L878,222 L869,235 L879,230 L876,240 L865,253 L877,248 L884,252 L888,252 L895,248 L907,253 L896,240 L893,230 L902,235 L894,222 L891,211 L898,216 L892,203 L889,193 L894,198 L890,185 Z M917,141 L912,158 L908,174 L913,169 L910,184 L903,200 L911,195 L908,209 L899,226 L909,221 L905,235 L894,251 L907,246 L915,252 L918,252 L926,246 L939,251 L928,235 L924,221 L934,226 L925,209 L922,195 L930,200 L923,184 L920,169 L925,174 L921,158 Z M947,155 L943,170 L939,185 L944,180 L941,193 L934,208 L942,203 L938,216 L929,231 L940,226 L936,238 L925,253 L938,248 L946,253 L949,253 L957,248 L970,253 L959,238 L955,226 L966,231 L957,216 L953,203 L961,208 L954,193 L951,180 L956,185 L952,170 Z M978,148 L973,165 L969,180 L974,175 L971,189 L964,204 L972,199 L968,213 L959,228 L970,223 L966,237 L954,253 L968,248 L976,253 L980,253 L988,248 L1002,253 L990,237 L986,223 L997,228 L987,213 L984,199 L992,204 L985,189 L981,175 L987,180 L982,165 Z M1002,134 L999,152 L995,169 L999,164 L996,179 L990,196 L997,191 L994,206 L986,222 L995,217 L992,233 L982,249 L994,244 L1001,251 L1004,251 L1011,244 L1023,249 L1013,233 L1009,217 L1019,222 L1011,206 L1008,191 L1015,196 L1008,179 L1006,164 L1010,169 L1006,152 Z M1028,160 L1023,175 L1019,190 L1024,185 L1021,197 L1014,211 L1022,206 L1018,218 L1009,233 L1020,228 L1016,240 L1005,254 L1018,249 L1026,254 L1030,254 L1038,249 L1051,254 L1039,240 L1036,228 L1046,233 L1037,218 L1034,206 L1041,211 L1035,197 L1031,185 L1036,190 L1032,175 Z M1058,123 L1054,143 L1050,161 L1055,156 L1052,172 L1045,190 L1053,185 L1050,202 L1041,220 L1051,215 L1047,232 L1037,250 L1049,245 L1056,252 L1060,252 L1067,245 L1079,250 L1069,232 L1065,215 L1075,220 L1067,202 L1063,185 L1071,190 L1064,172 L1061,156 L1066,161 L1062,143 Z M1083,130 L1078,148 L1073,165 L1079,160 L1075,175 L1068,191 L1077,186 L1073,202 L1062,218 L1074,213 L1070,228 L1057,245 L1072,240 L1081,247 L1085,247 L1094,240 L1109,245 L1096,228 L1092,213 L1103,218 L1093,202 L1089,186 L1098,191 L1091,175 L1087,160 L1093,165 L1088,148 Z M1111,151 L1106,167 L1102,182 L1107,177 L1104,190 L1097,205 L1105,200 L1101,212 L1092,227 L1103,222 L1099,235 L1087,250 L1101,245 L1109,250 L1113,250 L1121,245 L1135,250 L1123,235 L1119,222 L1130,227 L1120,212 L1117,200 L1125,205 L1118,190 L1115,177 L1120,182 L1115,167 Z M1129,115 L1126,132 L1122,148 L1126,143 L1124,157 L1118,173 L1124,168 L1122,182 L1114,198 L1123,193 L1120,207 L1110,223 L1121,218 L1118,232 L1106,248 L1120,243 L1128,251 L1131,251 L1139,243 L1153,248 L1141,232 L1138,218 L1149,223 L1139,207 L1136,193 L1145,198 L1137,182 L1134,168 L1141,173 L1135,157 L1133,143 L1137,148 L1133,132 Z M1160,133 L1157,151 L1153,168 L1157,163 L1155,177 L1149,194 L1156,189 L1153,204 L1145,221 L1154,216 L1151,231 L1142,247 L1152,242 L1159,248 L1162,248 L1168,242 L1179,247 L1170,231 L1167,216 L1176,221 L1168,204 L1165,189 L1172,194 L1166,177 L1163,163 L1167,168 L1164,151 Z M1187,138 L1183,156 L1179,173 L1184,168 L1181,182 L1175,199 L1182,194 L1179,209 L1171,226 L1180,221 L1177,235 L1166,252 L1178,247 L1185,253 L1189,253 L1196,247 L1208,252 L1197,235 L1194,221 L1204,226 L1195,209 L1192,194 L1199,199 L1193,182 L1190,168 L1195,173 L1191,156 Z M1213,117 L1209,134 L1204,150 L1210,145 L1206,158 L1199,174 L1207,169 L1204,182 L1195,198 L1205,193 L1202,206 L1190,222 L1204,217 L1199,231 L1185,246 L1202,241 L1211,249 L1216,249 L1225,241 L1241,246 L1227,231 L1223,217 L1237,222 L1225,206 L1221,193 L1232,198 L1223,182 L1219,169 L1228,174 L1220,158 L1217,145 L1223,150 L1218,134 Z "/><path class="cgFig" d="M447,262 L450,200 L442,158 L448,130 Q455,106 462,130 L468,158 L460,200 L463,262 Z"/><g class="cgOlhos"><circle cx="451.5" cy="124" r="1.5"/><circle cx="458.5" cy="124" r="1.5"/></g><path class="cgCasa" d="M673,280 L673,226 L661,226 L735,174 L809,226 L797,226 L797,280 Z M765,194 L765,166 L779,166 L779,204 Z M797,250 L845,250 L845,280 L797,280 Z"/><rect class="cgJanela" x="695" y="236" width="18" height="22"/><rect class="cgJanela j2" x="755" y="236" width="18" height="22"/><path class="cgCasa" d="M703.5,236 v22 M695,247 h18 M763.5,236 v22 M755,247 h18" stroke="#050506" stroke-width="2"/><rect class="cgPorta" x="727" y="250" width="16" height="30"/><path class="cgFrente" d="M0,300 L0,282 Q300,270 600,276 T1200,280 L1200,300 Z"/><path class="cgFrente" d="M-20,8 L-25,25 L-30,41 L-24,36 L-27,49 L-33,65 L-26,60 L-29,74 L-37,89 L-27,84 L-30,98 L-41,114 L-29,109 L-32,123 L-44,138 L-30,133 L-34,147 L-47,163 L-31,158 L-35,171 L-51,187 L-33,182 L-37,196 L-54,211 L-34,206 L-39,220 L-57,236 L-36,231 L-40,245 L-60,260 L-37,255 L-42,269 L-63,285 L-38,280 L-23,300 L-17,300 L-2,280 L23,285 L2,269 L-3,255 L20,260 L0,245 L-4,231 L17,236 L-1,220 L-6,206 L14,211 L-3,196 L-7,182 L11,187 L-5,171 L-9,158 L7,163 L-6,147 L-10,133 L4,138 L-8,123 L-11,109 L1,114 L-10,98 L-13,84 L-3,89 L-11,74 L-14,60 L-7,65 L-13,49 L-16,36 L-10,41 L-15,25 Z M26,6 L21,23 L16,39 L22,34 L19,48 L12,64 L20,59 L17,72 L8,88 L19,83 L15,97 L5,113 L17,108 L14,121 L1,137 L16,132 L12,146 L-2,162 L14,157 L10,171 L-5,186 L13,181 L9,195 L-9,211 L11,206 L7,220 L-12,235 L10,230 L5,244 L-15,260 L9,255 L4,269 L-19,285 L7,280 L22,300 L30,300 L45,280 L71,285 L48,269 L43,255 L67,260 L47,244 L42,230 L64,235 L45,220 L41,206 L61,211 L43,195 L39,181 L57,186 L42,171 L38,157 L54,162 L40,146 L36,132 L51,137 L38,121 L35,108 L47,113 L37,97 L33,83 L44,88 L35,72 L32,59 L40,64 L33,48 L30,34 L36,39 L31,23 Z M72,24 L67,42 L62,58 L68,53 L65,67 L58,83 L66,78 L63,92 L54,109 L64,104 L61,118 L50,134 L63,129 L59,143 L47,159 L61,154 L57,168 L43,185 L60,180 L56,194 L39,210 L58,205 L54,219 L36,235 L57,230 L52,245 L32,261 L55,256 L50,270 L29,286 L54,281 L69,300 L75,300 L90,281 L115,286 L94,270 L89,256 L112,261 L92,245 L87,230 L108,235 L90,219 L86,205 L105,210 L88,194 L84,180 L101,185 L87,168 L83,154 L97,159 L85,143 L81,129 L94,134 L83,118 L80,104 L90,109 L81,92 L78,78 L86,83 L79,67 L76,53 L82,58 L77,42 Z M118,93 L113,111 L108,128 L114,123 L111,138 L103,155 L112,150 L108,165 L99,182 L110,177 L106,193 L94,210 L108,205 L104,220 L90,237 L106,232 L102,247 L86,264 L104,259 L100,274 L81,291 L103,286 L115,300 L121,300 L133,286 L155,291 L136,274 L132,259 L150,264 L134,247 L130,232 L146,237 L132,220 L128,205 L142,210 L130,193 L126,177 L137,182 L128,165 L124,150 L133,155 L125,138 L122,123 L128,128 L123,111 Z M164,36 L160,53 L155,69 L160,64 L158,77 L152,93 L159,88 L156,101 L148,117 L157,112 L155,126 L145,141 L156,136 L153,150 L142,166 L155,161 L151,174 L139,190 L153,185 L150,198 L136,214 L152,209 L148,223 L133,238 L151,233 L147,247 L129,263 L150,258 L145,271 L126,287 L148,282 L161,300 L167,300 L180,282 L202,287 L183,271 L178,258 L199,263 L181,247 L177,233 L195,238 L180,223 L176,209 L192,214 L178,198 L175,185 L189,190 L177,174 L173,161 L186,166 L175,150 L172,136 L183,141 L173,126 L171,112 L180,117 L172,101 L169,88 L176,93 L170,77 L168,64 L173,69 L168,53 Z M210,53 L206,70 L203,87 L207,82 L205,96 L199,112 L206,107 L203,121 L196,137 L204,132 L202,146 L193,162 L203,157 L200,171 L190,187 L202,182 L199,197 L188,213 L201,208 L197,222 L185,238 L199,233 L196,247 L182,263 L198,258 L195,272 L179,288 L197,283 L208,300 L212,300 L223,283 L241,288 L225,272 L222,258 L238,263 L224,247 L221,233 L235,238 L223,222 L219,208 L232,213 L221,197 L218,182 L230,187 L220,171 L217,157 L227,162 L218,146 L216,132 L224,137 L217,121 L214,107 L221,112 L215,96 L213,82 L217,87 L214,70 Z M256,95 L252,114 L248,130 L252,125 L250,140 L243,157 L251,152 L248,167 L240,184 L249,179 L246,194 L236,211 L248,206 L244,221 L232,238 L246,233 L242,248 L228,265 L244,260 L240,275 L225,292 L243,287 L254,300 L258,300 L269,287 L287,292 L272,275 L268,260 L284,265 L270,248 L266,233 L280,238 L268,221 L264,206 L276,211 L266,194 L263,179 L272,184 L264,167 L261,152 L269,157 L262,140 L260,125 L264,130 L260,114 Z M302,103 L297,121 L293,137 L298,132 L295,147 L289,163 L296,158 L293,172 L284,189 L295,184 L291,198 L280,215 L293,210 L289,224 L276,240 L291,235 L287,250 L273,266 L290,261 L285,276 L269,292 L288,287 L299,300 L305,300 L316,287 L335,292 L319,276 L314,261 L331,266 L317,250 L313,235 L328,240 L315,224 L311,210 L324,215 L313,198 L309,184 L320,189 L311,172 L308,158 L315,163 L309,147 L306,132 L311,137 L307,121 Z M900,135 L896,152 L891,168 L896,163 L893,178 L887,194 L894,189 L891,203 L882,219 L893,214 L889,228 L878,244 L891,239 L887,253 L874,270 L889,265 L885,279 L870,295 L888,290 L898,300 L902,300 L912,290 L930,295 L915,279 L911,265 L926,270 L913,253 L909,239 L922,244 L911,228 L907,214 L918,219 L909,203 L906,189 L913,194 L907,178 L904,163 L909,168 L904,152 Z M946,107 L941,125 L936,141 L942,136 L938,150 L931,166 L940,161 L936,175 L926,191 L938,186 L934,201 L921,217 L936,212 L931,226 L917,242 L934,237 L929,251 L912,267 L932,262 L927,276 L908,293 L930,288 L943,300 L949,300 L962,288 L984,293 L965,276 L960,262 L980,267 L963,251 L958,237 L975,242 L961,226 L956,212 L971,217 L958,201 L954,186 L966,191 L956,175 L952,161 L961,166 L954,150 L950,136 L956,141 L951,125 Z M992,62 L988,79 L984,94 L989,89 L987,103 L981,119 L987,114 L985,127 L978,143 L986,138 L983,152 L975,167 L985,162 L982,176 L972,192 L984,187 L981,200 L969,216 L982,211 L979,225 L966,240 L981,235 L978,249 L964,265 L980,260 L976,273 L961,289 L979,284 L990,300 L994,300 L1005,284 L1023,289 L1008,273 L1004,260 L1020,265 L1006,249 L1003,235 L1018,240 L1005,225 L1002,211 L1015,216 L1003,200 L1000,187 L1012,192 L1002,176 L999,162 L1009,167 L1001,152 L998,138 L1006,143 L999,127 L997,114 L1003,119 L997,103 L995,89 L1000,94 L996,79 Z M1038,46 L1034,64 L1030,80 L1035,75 L1032,90 L1027,106 L1033,101 L1031,116 L1024,132 L1032,127 L1029,142 L1021,158 L1031,153 L1028,168 L1018,184 L1029,179 L1026,194 L1015,210 L1028,205 L1025,219 L1012,236 L1027,231 L1023,245 L1009,262 L1026,257 L1022,271 L1006,288 L1025,283 L1035,300 L1041,300 L1051,283 L1070,288 L1054,271 L1050,257 L1067,262 L1053,245 L1049,231 L1064,236 L1051,219 L1048,205 L1061,210 L1050,194 L1047,179 L1058,184 L1048,168 L1045,153 L1055,158 L1047,142 L1044,127 L1052,132 L1045,116 L1043,101 L1049,106 L1044,90 L1041,75 L1046,80 L1042,64 Z M1084,47 L1080,64 L1076,81 L1081,76 L1078,90 L1073,106 L1079,101 L1077,116 L1069,132 L1078,127 L1075,142 L1066,158 L1076,153 L1073,168 L1063,184 L1075,179 L1072,194 L1060,210 L1074,205 L1070,220 L1057,236 L1073,231 L1069,245 L1054,262 L1071,257 L1068,271 L1051,288 L1070,283 L1081,300 L1087,300 L1098,283 L1117,288 L1100,271 L1097,257 L1114,262 L1099,245 L1095,231 L1111,236 L1098,220 L1094,205 L1108,210 L1096,194 L1093,179 L1105,184 L1095,168 L1092,153 L1102,158 L1093,142 L1090,127 L1099,132 L1091,116 L1089,101 L1095,106 L1090,90 L1087,76 L1092,81 L1088,64 Z M1130,84 L1125,101 L1119,117 L1125,112 L1122,126 L1114,141 L1123,136 L1120,150 L1109,166 L1121,161 L1117,175 L1105,191 L1119,186 L1115,200 L1100,216 L1118,211 L1113,225 L1096,241 L1116,236 L1111,250 L1092,266 L1114,261 L1109,275 L1087,291 L1112,286 L1127,300 L1133,300 L1148,286 L1173,291 L1151,275 L1146,261 L1168,266 L1149,250 L1144,236 L1164,241 L1147,225 L1142,211 L1160,216 L1145,200 L1141,186 L1155,191 L1143,175 L1139,161 L1151,166 L1140,150 L1137,136 L1146,141 L1138,126 L1135,112 L1141,117 L1135,101 Z M1176,56 L1172,73 L1167,89 L1172,84 L1170,98 L1163,114 L1171,109 L1168,123 L1160,139 L1169,134 L1166,148 L1156,164 L1168,159 L1164,173 L1153,189 L1166,184 L1163,198 L1150,214 L1165,209 L1161,223 L1146,238 L1164,233 L1160,248 L1143,263 L1162,258 L1158,273 L1140,288 L1161,283 L1173,300 L1179,300 L1191,283 L1212,288 L1194,273 L1190,258 L1209,263 L1192,248 L1188,233 L1206,238 L1191,223 L1187,209 L1202,214 L1189,198 L1186,184 L1199,189 L1188,173 L1184,159 L1196,164 L1186,148 L1183,134 L1192,139 L1184,123 L1181,109 L1189,114 L1182,98 L1180,84 L1185,89 L1180,73 Z M1222,-24 L1217,-7 L1212,9 L1218,4 L1215,18 L1209,33 L1216,28 L1214,42 L1205,58 L1215,53 L1212,67 L1202,83 L1214,78 L1210,92 L1199,108 L1212,103 L1209,117 L1195,133 L1211,128 L1207,142 L1192,158 L1209,153 L1206,167 L1189,183 L1208,178 L1204,192 L1186,207 L1207,202 L1202,216 L1183,232 L1206,227 L1201,241 L1180,257 L1204,252 L1199,266 L1177,282 L1203,277 L1218,300 L1226,300 L1241,277 L1267,282 L1245,266 L1240,252 L1264,257 L1243,241 L1238,227 L1261,232 L1242,216 L1237,202 L1258,207 L1240,192 L1236,178 L1255,183 L1238,167 L1235,153 L1252,158 L1237,142 L1233,128 L1249,133 L1235,117 L1232,103 L1245,108 L1234,92 L1230,78 L1242,83 L1232,67 L1229,53 L1239,58 L1230,42 L1228,28 L1235,33 L1229,18 L1226,4 L1232,9 L1227,-7 Z "/></svg><div class="cgNevoa"></div><div class="cgNevoa n2"></div><div class="cgVinheta"></div><div class="cgGrao"></div><div class="cgCentro"><div class="cgOnda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h1 class="cgTitulo" data-t="O OUVINTE">O OUVINTE</h1><p class="cgSub">ele escuta tudo</p><div class="barraCarga"><i id="cargaBarra"></i></div><div class="cgInfo"><span id="cargaTexto">Carregando o escuro…</span><b id="cargaPct">0%</b></div><p class="cgDica" id="cargaDica"><span class="ico">◉</span>Use fone de ouvido: o som mostra de onde ele vem.</p></div></div>
 <div id="girarCel"><i></i><p>Gire o celular para jogar deitado</p></div>
 <div id="jogo"></div>
@@ -703,6 +714,7 @@ input[type=text]{border-radius:8px;border-color:#2c2a2a}
     <div class="med"><span><em><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9a6 6 0 1 1 10 4.5c-1.5 1.3-2 2.3-2 4a3 3 0 0 1-5.5 1.5"/><path d="M9 9a3 3 0 0 1 6 0"/></svg>BARULHO</em><em id="micEstado">sem mic</em></span><div class="barra"><i id="barBarulho"></i><b style="left:40%"></b></div></div>
     <div class="med"><span><em><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10h9v4H4z"/><path d="M13 9l4-3v12l-4-3z"/><path d="M19 9l2-1M19 15l2 1M19 12h2"/></svg>LANTERNA</em><em>F</em></span><div class="barra"><i id="barBateria"></i></div></div>
     <div class="med"><span><em><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="4.5" r="2"/><path d="M11 21l2-6-3-3 2-4 4 3h3M8 13l-2 4"/></svg>FÔLEGO</em><em>Shift</em></span><div class="barra"><i id="barFolego"></i></div></div>
+    <div class="med medPoder"><span><em><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>PODER DO GATO</em><em id="poderTxt">60 s</em></span><div class="barra"><i id="barPoder"></i></div></div>
   </div>
 </div>
 
@@ -814,6 +826,7 @@ input[type=text]{border-radius:8px;border-color:#2c2a2a}
   <button class="btoque" data-acao="garrafa">GARRAFA</button>
   <button class="btoque" data-acao="gritar">GRITAR</button>
   <button class="btoque" data-acao="atirar">ATIRAR</button>
+  <button class="btoque" data-acao="poder" aria-label="Poder do Gato"><i>GATO<b id="bPoderNum">60 s</b></i></button>
 </div>
 
 <div id="config" class="tela oculto" style="z-index:7"><div class="painel">
@@ -2070,7 +2083,9 @@ J.audio = (() => {
     tombo: ['tombo', 1.0, 4, 1], gemido: ['gemido', 0.8, 3, 1.2], trovao: ['trovao', 0.85], pagina: ['pagina', 0.5], martelo: ['martelo', 0.9, 3, 1],
     sussurro: ['sussurro', 0.6, 1.5, 1.4], estatica: ['estatica', 0.4, 1, 1.5], susto: ['susto', 0.75], batidas: ['batidas', 0.9, 2, 1],
     arrasto: ['arrasto', 0.8, 2.5, 1], risada: ['risada', 0.55, 1.5, 1.2], gaveta: ['gaveta', 0.7, 1.5, 1.4], chave: ['chaves', 0.45], fita: ['fita', 0.7],
-    portao: ['portao', 1.0, 4, 1]
+    portao: ['portao', 1.0, 4, 1],
+    // poder do Gato: carga, grito (sem mudar o tom: a boca acompanha), explosao e a morte do Ouvinte
+    gatoCarga: ['gato_carga', 0.9, 0, 0, 1], gatoGrito: ['gato_grito', 1.25, 0, 0, 1], explosao: ['explosao', 1.3, 0, 0, 1], morteMonstro: ['ouvinte_morte', 1.1, 4, 0.9]
   };
   let pe = null; // onde o ouvinte esta (para saber o chao dos passos do proprio jogador)
   function somGravado(tipo, pos, F) {
@@ -2082,7 +2097,7 @@ J.audio = (() => {
     if (tipo === 'passo' || tipo === 'tabua' || tipo === 'gaveta' || tipo === 'rangido') { vol *= 0.3 + F * 0.7; if (F < 0.6) lp = 900 + F * 3000; } // pisando leve: mais baixo e abafado
     else if (tipo === 'susto' || tipo === 'gemido' || tipo === 'garrafa' || tipo === 'sussurro' || tipo === 'batidas' || tipo === 'arrasto' || tipo === 'risada') vol *= Math.max(0.4, Math.min(1.2, F));
     const saida = tipo === 'trovao' ? amb : g[2] ? saidaEm(pos, g[2], g[3]) : sfx;
-    tocar(nome, saida, vol, { taxa: 0.95 + Math.random() * 0.1, lp });
+    tocar(nome, saida, vol, { taxa: g[4] ? 1 : 0.95 + Math.random() * 0.1, lp });
     return true;
   }
   // chuva gravada entra devagar no lugar do chiado sintetizado
@@ -4639,7 +4654,7 @@ J.criarSkin = function (sk, lant, relaxado) {
   // ============================================================
   function oGato() {
     const PC = J.pecas;
-    const G = { pele: 0xc49880, peleEsc: 0xa47962, labio: 0x9a5f50, olho: 0x2c1a10, cabelo: '#2a1d16', sobr: '#21170f', camisa: 0x26304a,
+    const G = { pele: 0xc99272, peleEsc: 0xa8735a, labio: 0xa86a5c, olho: 0x2a1609, cabelo: '#33221a', sobr: '#2c1b12', camisa: 0x26304a,
       calca: '#46597a', tenis: '#f2efe9', sola: 0xe6e0d4, fone: 0xeceef3, almofada: '#2a2c31', led: 0x4cc6ff };
     const mPele = TX.material(TX.pele(), { color: G.pele, roughness: 0.52, relevo: 0.18 });
     const mPeleEsc = TX.material(TX.pele(), { color: G.peleEsc, roughness: 0.56, relevo: 0.18 });
@@ -4651,9 +4666,9 @@ J.criarSkin = function (sk, lant, relaxado) {
     const mJeans = TX.material(TX.jeans(G.calca), { roughness: 0.9, relevo: 0.8 });
     const mTenis = TX.material(TX.couro(G.tenis), { roughness: 0.5, relevo: 0.35 });
     const mSola = M(G.sola, { roughness: 0.85 });
-    const mCabelo = TX.material(TX.cabelo(G.cabelo), { color: 0xffffff, roughness: 0.66, relevo: 1.0 }), mCabeloClaro = TX.material(TX.cabelo('#402e23'), { color: 0xffffff, roughness: 0.58, relevo: 1.0 });
+    const mCabelo = TX.material(TX.cabelo(G.cabelo), { color: 0xffffff, roughness: 0.66, relevo: 1.0 }), mCabeloClaro = TX.material(TX.cabelo('#563a29'), { color: 0xffffff, roughness: 0.58, relevo: 1.0 });
     const mSobr = TX.material(TX.cabelo(G.sobr), { color: 0xffffff, roughness: 0.8, relevo: 0.8 });
-    const mLabio = M(G.labio, { roughness: 0.42 });
+    const mLabio = M(G.labio, { roughness: 0.62 });
     const mBocaD = M(0x240a08, { roughness: 0.75 }), mDente = M(0xf2ede2, { roughness: 0.28 }), mLingua = M(0xa04a44, { roughness: 0.5 });
     const mFone = M(G.fone, { roughness: 0.3 }), mFoneCinza = M(0xc4c9d2, { roughness: 0.35, metalness: 0.4 });
     const mAlmofada = TX.material(TX.couro(G.almofada), { roughness: 0.62, relevo: 0.5 });
@@ -4778,8 +4793,8 @@ J.criarSkin = function (sk, lant, relaxado) {
     // ----- cabeca: uma malha so (cranio, rosto comprido e queixo fino). No grito o queixo desce (morph) -----
     const cb = new THREE.Group(); cb.position.y = 1.4; cb.scale.setScalar(1.05); corpo.add(cb); cab.position.y = 1.4; corpo.add(cab);
     add(cb, new THREE.CylinderGeometry(0.05, 0.056, 0.15, 18), mPele, 0, -0.17, -0.026); // pescoco
-    const BY = -0.088; // altura da boca
-    const RX = 0.1, YT = 0.132, YB = 0.158, RZF = 0.117, RZB = 0.116;
+    const BY = -0.08; // altura da boca
+    const RX = 0.103, YT = 0.132, YB = 0.135, RZF = 0.117, RZB = 0.116;
     // formato da cabeca: recebe um ponto da esfera de raio 1 e devolve o ponto da cabeca
     const forma = (ux, uy, uz) => {
       const ry = uy > 0 ? YT : YB, y = uy * ry, rho = Math.hypot(ux, uz), ca = rho > 1e-6 ? uz / rho : 0, x = ux * RX;
@@ -4790,14 +4805,15 @@ J.criarSkin = function (sk, lant, relaxado) {
       const fr = ss2(-0.2, 0.35, ca), lado = ss2(-0.6, 0.1, ca);
       let d = 0;
       for (const s of [-1, 1]) {
-        d += 0.006 * gauss(x, y, s * 0.066, -0.016, 0.024, 0.02) * fr; // macas do rosto
-        d -= 0.0095 * gauss(x, y, s * 0.046, 0.011, 0.02, 0.015) * fr; // fundo dos olhos
-        d += 0.004 * gauss(x, y, s * 0.045, 0.041, 0.03, 0.009) * fr; // arco das sobrancelhas
+        d += 0.0085 * gauss(x, y, s * 0.062, -0.022, 0.028, 0.026) * fr; // macas do rosto (cheias)
+        d -= 0.0026 * gauss(x, y, s * 0.03, -0.058, 0.008, 0.022) * fr; // dobra do nariz ate a boca
+        d -= 0.0085 * gauss(x, y, s * 0.05, 0.012, 0.021, 0.015) * fr; // fundo dos olhos
+        d += 0.0035 * gauss(x, y, s * 0.05, 0.046, 0.03, 0.009) * fr; // arco das sobrancelhas
         d -= 0.004 * gauss(x, y, s * 0.093, 0.045, 0.02, 0.03) * lado; // temporas
-        d += 0.009 * gauss(x, y, s * 0.068, -0.092, 0.03, 0.034) * lado; // queixada (o rosto nao fica pontudo)
+        d += 0.006 * gauss(x, y, s * 0.066, -0.072, 0.03, 0.03) * lado; // queixada (o rosto nao fica pontudo)
       }
       d -= 0.004 * gauss(x, y, 0, 0.021, 0.013, 0.012) * fr; // raiz do nariz
-      const q = (0.034 * gauss(x, y, 0, -0.142, 0.048, 0.03) + 0.009 * gauss(x, y, 0, -0.075, 0.05, 0.034)) * fr; // queixo e boca para a frente
+      const q = (0.024 * gauss(x, y, 0, -0.122, 0.042, 0.026) + 0.009 * gauss(x, y, 0, -0.075, 0.055, 0.034)) * fr; // queixo (pequeno e redondo) e boca para a frente
       return V3(x + n.x * d, y + n.y * d - q * 0.15, z + n.z * d + q);
     };
     const geoCab = new THREE.SphereGeometry(1, 88, 66, -Math.PI / 2), pc = geoCab.attributes.position;
@@ -4815,45 +4831,45 @@ J.criarSkin = function (sk, lant, relaxado) {
     const sup = (x, y) => { const k = x.toFixed(4) + ',' + y.toFixed(4); if (cacheSup.has(k)) return cacheSup.get(k); rc.set(V3(x, y, 0.4), V3(0, 0, -1)); const h = rc.intersectObject(tmpCab, false)[0], z = h ? h.point.z : 0.09; cacheSup.set(k, z); return z; };
 
     // olhos grandes e bem abertos, castanho-escuros
-    const EX = 0.046, EY = 0.012, ER = 0.0255;
-    const olhosG = [-1, 1].map(s => A.olho(cb, s * EX, EY, sup(s * EX, EY) - ER * 0.45, { raio: ER, iris: G.olho, pele: mPele, cilios: 0x120c08, abertura: 0.6, ry: s * 0.12, tamIris: 0.5 }));
+    const EX = 0.05, EY = 0.012, ER = 0.0248;
+    const olhosG = [-1, 1].map(s => A.olho(cb, s * EX, EY, sup(s * EX, EY) - ER * 0.45, { raio: ER, iris: G.olho, pele: mPele, cilios: 0x120c08, abertura: 0.72, ry: s * 0.12, tamIris: 0.45 }));
     olhos.push(...olhosG);
     // sobrancelhas grossas e escuras, um pouco levantadas (tres fileiras de pelo cada)
     const sobr = [-1, 1].map(s => {
       const sg = new THREE.Group(); cb.add(sg); const linha = [];
-      for (let i = 0; i <= 8; i++) { const t = i / 8, x = s * (0.015 + t * 0.063), y = 0.049 + Math.sin(Math.min(1, t / 0.42) * Math.PI * 0.5) * 0.0065 - Math.pow(Math.max(0, t - 0.42) / 0.58, 1.6) * 0.0115; linha.push([x, y, sup(x, y) + 0.0035, t]); }
-      for (let f = 0; f < 3; f++) add(sg, A.mecha(linha.map(([x, y, z, t]) => V3(x, y + (f - 1) * 0.0042 * (1 - t * 0.6), z - Math.abs(f - 1) * 0.0008)), 0.0036 - Math.abs(f - 1) * 0.0006, true), mSobr);
+      for (let i = 0; i <= 8; i++) { const t = i / 8, x = s * (0.016 + t * 0.068), y = 0.053 + Math.sin(Math.min(1, t / 0.4) * Math.PI * 0.5) * 0.0075 - Math.pow(Math.max(0, t - 0.4) / 0.6, 1.5) * 0.012; linha.push([x, y, sup(x, y) + 0.0035, t]); }
+      for (let f = 0; f < 3; f++) add(sg, A.mecha(linha.map(([x, y, z, t]) => V3(x, y + (f - 1) * 0.0046 * (1 - t * 0.55), z - Math.abs(f - 1) * 0.0008)), 0.004 - Math.abs(f - 1) * 0.0006, true), mSobr);
       return sg;
     });
     // nariz reto: o dorso (mais fino em cima, entra no rosto), a ponta, as abas e as narinas
     {
-      const Y0 = 0.022, Y1 = -0.038, z0 = sup(0, Y0), z1 = sup(0, Y1), zR = y => z0 + (z1 - z0) * (Y0 - y) / (Y0 - Y1);
+      const Y0 = 0.024, Y1 = -0.043, z0 = sup(0, Y0), z1 = sup(0, Y1), zR = y => z0 + (z1 - z0) * (Y0 - y) / (Y0 - Y1);
       const gN = new THREE.SphereGeometry(1, 20, 16), p = gN.attributes.position;
       for (let i = 0; i < p.count; i++) {
         const uy = p.getY(i), y = (Y0 + Y1) / 2 + uy * (Y0 - Y1) / 2, t = (Y0 - y) / (Y0 - Y1);
-        const x = p.getX(i) * (0.0062 + 0.0058 * t), uz = p.getZ(i), z = zR(y) + (uz > 0 ? uz * (0.003 + 0.0185 * t) : uz * 0.008);
+        const x = p.getX(i) * (0.0088 + 0.006 * t + 0.0085 * ss2(0.62, 1, t)), uz = p.getZ(i), z = zR(y) + (uz > 0 ? uz * (0.003 + 0.0165 * t) : uz * 0.008);
         p.setXYZ(i, x, y, z);
       }
       gN.computeVertexNormals(); juntarNormais(gN); add(cb, gN, mPele);
-      add(cb, new THREE.SphereGeometry(0.0122, 18, 14), mPele, 0, Y1 + 0.002, zR(Y1) + 0.0118).scale.set(1.05, 0.95, 0.95); // ponta
+      add(cb, new THREE.SphereGeometry(0.0126, 20, 16), mPele, 0, Y1 + 0.0015, zR(Y1) + 0.0092).scale.set(1.2, 0.88, 0.85); // ponta
       [-1, 1].forEach(s => {
-        add(cb, new THREE.SphereGeometry(0.0088, 14, 10), mPele, s * 0.0145, -0.044, sup(s * 0.0145, -0.044) + 0.0026).scale.set(0.9, 0.85, 1); // abas
-        add(cb, new THREE.SphereGeometry(0.0045, 10, 8), M(0x2a1410, { roughness: 0.9 }), s * 0.0068, -0.0495, zR(Y1) + 0.009).scale.set(1.1, 0.5, 0.85); // narinas
+        add(cb, new THREE.SphereGeometry(0.0086, 16, 12), mPele, s * 0.0172, -0.0462, sup(s * 0.0172, -0.0462) - 0.003).scale.set(0.95, 0.8, 0.9); // abas (entram na bochecha)
+        add(cb, new THREE.SphereGeometry(0.0045, 10, 8), M(0x2a1410, { roughness: 0.9 }), s * 0.0082, -0.0535, zR(Y1) + 0.0075).scale.set(1.15, 0.45, 0.8); // narinas
       });
     }
     // boca de labios finos (segue a curva do rosto); no grito abre: o escuro de dentro, os dentes, a lingua e o labio de baixo descem com o queixo
-    const zB = sup(0, BY), curv = (zB - sup(0.026, BY)) / (0.026 * 0.026);
-    const curvar = g2 => { const p = g2.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - curv * p.getX(i) * p.getX(i)); g2.computeVertexNormals(); return g2; };
+    const zB = sup(0, BY), curv = (zB - sup(0.032, BY)) / (0.032 * 0.032), SORRI = 3.2;
+    const curvar = g2 => { const p = g2.attributes.position; for (let i = 0; i < p.count; i++) { const xx = p.getX(i) * p.getX(i); p.setZ(i, p.getZ(i) - curv * xx); p.setY(i, p.getY(i) + SORRI * xx); } g2.computeVertexNormals(); return g2; };
     const boca = new THREE.Group(); boca.position.set(0, BY, zB); cb.add(boca);
-    const dentro = add(boca, new THREE.SphereGeometry(0.022, 22, 14), mBocaD, 0, 0, -0.0045); dentro.scale.set(1.2, 0.09, 0.3);
-    const denteC = add(boca, curvar(PC.caixaR(0.034, 0.008, 0.005, 0.0018)), mDente, 0, -0.0035, 0.0012); denteC.visible = false;
+    const dentro = add(boca, new THREE.SphereGeometry(0.027, 22, 14), mBocaD, 0, 0, -0.0045); dentro.scale.set(1.2, 0.09, 0.3);
+    const denteC = add(boca, curvar(PC.caixaR(0.04, 0.008, 0.005, 0.0018)), mDente, 0, -0.0035, 0.0012); denteC.visible = false;
     const baixo = new THREE.Group(); boca.add(baixo);
-    const denteB = add(baixo, curvar(PC.caixaR(0.03, 0.007, 0.005, 0.0018)), mDente, 0, 0.0045, 0.0012); denteB.visible = false;
+    const denteB = add(baixo, curvar(PC.caixaR(0.036, 0.007, 0.005, 0.0018)), mDente, 0, 0.0045, 0.0012); denteB.visible = false;
     const lingua = add(baixo, new THREE.SphereGeometry(0.015, 14, 10), mLingua, 0, 0.007, -0.0085); lingua.scale.set(1.1, 0.32, 0.7); lingua.visible = false;
-    const lbC = add(boca, curvar(new THREE.TorusGeometry(0.025, 0.003, 8, 28, Math.PI)), mLabio, 0, 0.0008, 0.0012); lbC.scale.set(1, 0.3, 1);
-    const linha = add(boca, curvar(new THREE.BoxGeometry(0.05, 0.0018, 0.003, 12, 1, 1)), M(0x3a1612, { roughness: 0.8 }), 0, 0.0, 0.0022);
-    const lbB = add(baixo, curvar(new THREE.TorusGeometry(0.022, 0.0042, 8, 26, Math.PI)), mLabio, 0, -0.0015, 0.0006, 0, 0, Math.PI); lbB.scale.set(1, 0.42, 1);
-    [-1, 1].forEach(s => add(boca, new THREE.SphereGeometry(0.0034, 8, 6), mPeleEsc, s * 0.0265, 0.0005, -curv * 0.0265 * 0.0265 - 0.001)); // cantos da boca
+    const lbC = add(boca, curvar(new THREE.TorusGeometry(0.031, 0.0028, 8, 32, Math.PI)), mLabio, 0, 0.0008, 0.0012); lbC.scale.set(1, 0.36, 1);
+    const linha = add(boca, curvar(new THREE.BoxGeometry(0.062, 0.0016, 0.003, 16, 1, 1)), M(0x3a1612, { roughness: 0.8 }), 0, 0.0, 0.0022);
+    const lbB = add(baixo, curvar(new THREE.TorusGeometry(0.028, 0.0044, 8, 30, Math.PI)), mLabio, 0, -0.0015, 0.0006, 0, 0, Math.PI); lbB.scale.set(1, 0.38, 1);
+    [-1, 1].forEach(s => add(boca, new THREE.SphereGeometry(0.0034, 8, 6), mPeleEsc, s * 0.0322, 0.0005 + SORRI * 0.0322 * 0.0322, -curv * 0.0322 * 0.0322 - 0.001)); // cantos da boca (um pouco para cima)
     const dq = abreQ(V3(0, BY - 0.006, zB)); // quanto o labio de baixo anda com a boca toda aberta
     function abrirBoca(v) {
       v = Math.max(0, Math.min(1, v));
@@ -4868,19 +4884,21 @@ J.criarSkin = function (sk, lant, relaxado) {
     // ----- cabelo castanho-escuro: curto dos lados e atras, com volume em cima (penteado para cima e um pouco para o lado) -----
     // campoCabelo >= 0 onde tem cabelo (a testa, o rosto e o pescoco ficam livres)
     const campoCabelo = (x, y, z) => {
-      const ax = Math.abs(x), linhaT = 0.092 - 0.028 * Math.min(1, (ax / 0.085) * (ax / 0.085)) + 0.002 * Math.sin(x * 140 + 0.6);
-      return Math.max(y - linhaT, Math.min(0.03 - z, y + 0.035), Math.min(-z - 0.01, y + 0.066 - 0.012 * ss2(0.02, 0.06, ax)));
+      const ax = Math.abs(x), linhaT = 0.099 - 0.03 * Math.min(1, (ax / 0.085) * (ax / 0.085)) + 0.002 * Math.sin(x * 140 + 0.6);
+      return Math.max(y - linhaT, Math.min(0.035 - z - 0.75 * Math.max(0, 0.05 - y), y + 0.022), Math.min(-z - 0.01, y + 0.088 - 0.03 * ss2(0.02, 0.07, ax))); // a costeleta desce em diagonal para tras
     };
     // grossura do cabelo: bem rente dos lados e na nuca; o topete sobe a partir da linha da testa
     const volumeCabelo = (x, y, z) => {
-      const topo = ss2(0.03, 0.11, y) * ss2(-0.09, 0.04, z) * (1 - 0.35 * ss2(0.05, 0.1, Math.abs(x))) * (1 + 0.18 * Math.tanh(x * 25)) * (0.85 + 0.3 * ss2(0.0, 0.07, z));
+      const topo = ss2(0.02, 0.1, y) * ss2(-0.1, 0.03, z) * (1 - 0.12 * ss2(0.06, 0.1, Math.abs(x))) * (1 + 0.22 * Math.tanh(x * 22)) * (0.88 + 0.28 * ss2(0.0, 0.07, z));
       const desarrumado = Math.sin(x * 97 + 1.3) * Math.sin(y * 83 + 2.1) * Math.sin(z * 89 + 0.7);
-      const c = campoCabelo(x, y, z); return 0.0028 * (0.4 + 0.6 * ss2(0, 0.01, c)) + (0.027 + 0.004 * desarrumado) * topo * ss2(0, 0.04, c);
+      const c = campoCabelo(x, y, z); return 0.0028 * (0.4 + 0.6 * ss2(0, 0.01, c)) + (0.03 + 0.005 * desarrumado) * topo * ss2(0, 0.036, c);
     };
+    // dos lados (temporas e acima das orelhas) o cabelo e cheio e cresce para fora: a cabeca fica mais larga que o rosto em cima
+    const ladoCabelo = (x, y, z) => 0.015 * ss2(0.04, 0.09, Math.abs(x)) * ss2(0.0, 0.06, y) * ss2(-0.11, -0.03, z) * ss2(0, 0.022, campoCabelo(x, y, z));
     // casca: a pele da cabeca empurrada para fora, recortada onde o campo >= 0. O recorte corta os triangulos
     // exatamente na linha do campo = 0 (a borda do cabelo fica lisa, sem degraus)
     // para onde o cabelo cresce a partir da pele: rente na direcao da pele; o volume sobe (penteado para cima, nao cai na testa)
-    const deslocCabelo = (p, n) => { const T = volumeCabelo(p.x, p.y, p.z), U = n.clone().multiplyScalar(0.5).add(V3(0, 1, -0.15)).normalize(); const b = Math.min(T, 0.0028); return n.clone().multiplyScalar(b).addScaledVector(U, T - b); };
+    const deslocCabelo = (p, n) => { const T = volumeCabelo(p.x, p.y, p.z), U = n.clone().multiplyScalar(0.5).add(V3(0, 1, -0.15)).normalize(); const b = Math.min(T, 0.0028); return n.clone().multiplyScalar(b + ladoCabelo(p.x, p.y, p.z)).addScaledVector(U, T - b); };
     function casca(geo, campo) {
       const g2 = geo.toNonIndexed(), p = g2.attributes.position, n = g2.attributes.normal, uv = g2.attributes.uv, P = [], U = [];
       const vt = i => { const q = V3(p.getX(i), p.getY(i), p.getZ(i)), d = deslocCabelo(q, V3(n.getX(i), n.getY(i), n.getZ(i))); return { p: q.clone().add(d), u: uv.getX(i) * 3, v: uv.getY(i) * 3, f: campo(q.x, q.y, q.z) }; };
@@ -4916,11 +4934,11 @@ J.criarSkin = function (sk, lant, relaxado) {
         return g.toNonIndexed();
       };
       const rnd = J.rng(907), geos = [[], []];
-      for (let k = 0; k < 40; k++) { // em cima do topete (a linha da testa fica limpa): deitam para tras, puxando para a esquerda dele (+x)
-        const lon0 = (k / 39 - 0.5) * 1.7 + (rnd() - 0.5) * 0.08, x0 = Math.sin(lon0) * 0.09, yl = 0.092 - 0.028 * Math.min(1, (x0 / 0.085) * (x0 / 0.085));
-        const lat0 = Math.asin(Math.min(0.95, yl / YT)) + 0.16 + rnd() * 0.08, lat1 = Math.max(lat0 + 0.25, 1.32 + rnd() * 0.2), deriva = 0.18 + rnd() * 0.28;
-        const alto = 0.0025 + rnd() * 0.0035, pts = []; for (let i = 0; i <= 6; i++) { const t = i / 6; pts.push(naCab(lat0 + (lat1 - lat0) * t, lon0 + deriva * t * t, -0.0008 + Math.sin(t * Math.PI) * alto - t * 0.002)); }
-        geos[k % 2].push(mechaChata(pts, 0.011 + rnd() * 0.005, 0.0042));
+      for (let k = 0; k < 30; k++) { // em cima do topete (a linha da testa fica limpa): deitam para tras, puxando para a esquerda dele (+x)
+        const lon0 = (k / 29 - 0.5) * 1.75 + (rnd() - 0.5) * 0.08, x0 = Math.sin(lon0) * 0.09, yl = 0.092 - 0.028 * Math.min(1, (x0 / 0.085) * (x0 / 0.085));
+        const lat0 = Math.asin(Math.min(0.95, yl / YT)) + 0.14 + rnd() * 0.08, lat1 = Math.max(lat0 + 0.25, 1.08 + rnd() * 0.18), deriva = 0.45 + rnd() * 0.3;
+        const alto = 0.0015 + rnd() * 0.0025, pts = []; for (let i = 0; i <= 6; i++) { const t = i / 6; pts.push(naCab(lat0 + (lat1 - lat0) * t, lon0 + deriva * t * t, -0.0008 + Math.sin(t * Math.PI) * alto - t * 0.002)); }
+        geos[k % 3 ? 0 : 1].push(mechaChata(pts, 0.016 + rnd() * 0.006, 0.0036));
       }
       for (let k = 0; k < 22; k++) { // atras: do alto da cabeca descendo ate a nuca (cabelo curto)
         const lon0 = Math.PI + (k / 21 - 0.5) * 2.4 + (rnd() - 0.5) * 0.1, pts = [];
@@ -4931,7 +4949,7 @@ J.criarSkin = function (sk, lant, relaxado) {
     }
 
     // ----- headset branco com luz azul: arco por cima da cabeca (almofada por baixo), as hastes e as conchas nas orelhas -----
-    const fone = new THREE.Group(); fone.position.set(0, 0, -0.014); cb.add(fone);
+    const fone = new THREE.Group(); fone.name = 'fone'; fone.position.set(0, 0, -0.014); cb.add(fone);
     {
       const A0 = 0.14, Y0 = 0.065, B0 = 0.098, arco = (r, t0, t1, n) => { const pts = []; for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n, x = (A0 + r) * Math.sin(t), y = Y0 + (B0 + r) * Math.cos(t), nr = V3(x / ((A0 + r) * (A0 + r)), (y - Y0) / ((B0 + r) * (B0 + r)), 0).normalize(); pts.push([x, y, 0, nr.x, nr.y, nr.z]); } return pts; };
       add(fone, PC.tira(arco(0, -Math.PI / 2, Math.PI / 2, 30), 0.032, 0.0095, 60), mFone);
@@ -9346,6 +9364,7 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
     const ligada = P.lanterna && P.vivo && !P.escapou;
     luz.intensity = ligada ? forca * fraca * (0.55 + 0.45 * Math.min(1, P.bateria * 3)) : 0;
     brilho.intensity = (ligada ? 0.22 * fraca : 0) + (P.tClarao > 0 ? 7 : 0); brilho.distance = 4; // + clarao do tiro iluminando o comodo
+    if (brilho.userData.mudouCor) { brilho.userData.mudouCor = false; brilho.color.set(mao.corLuz); if (brilho.userData.corLin) brilho.color.convertSRGBToLinear(); }
     luzMao.intensity = ligada ? 0.9 * fraca : 0; luzRebote.intensity = ligada ? 0.55 * fraca : 0;
     mao.lente.color.setHex(ligada ? mao.corLuz : 0x2a2a2a); if (mao.halo) mao.halo.visible = ligada;
     suporte.visible = P.vivo && !P.escapou && !P.escondido;
@@ -9384,6 +9403,7 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
     luz.position.copy(camera.position); luz.position.y += 0.25; alvo.position.copy(camera.position).addScaledVector(dirCena, 10);
     luz.intensity = forca * 0.6;
     brilho.position.copy(camera.position); brilho.distance = 12; brilho.intensity = 0.9;
+    if (J.luzCena) J.luzCena(brilho, luz, camera); // (o poder do Gato usa essa luz para o brilho e o fogo)
   }
   return { P, luz, cenaMao, colocar, olhar, atualizar, alternarLanterna, esconder, jogarGarrafa, destruir, apagarParaCena, darArma, atirar, espalharCacos, get corLuz() { return mao.corLuz; } };
 };
@@ -9557,7 +9577,7 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
   const pressaDe = f => Math.max(0, Math.min(1, (f - limiar()) / (1 - limiar())));
 
   function mudar(e) {
-    if (M.estado === e) return; const antes = M.estado; M.estado = e; M.tEstado = performance.now() / 1000;
+    if (M.estado === e || (M.morto && e !== 'morto')) return; const antes = M.estado; M.estado = e; M.tEstado = performance.now() / 1000;
     if (M.onEstado) M.onEstado(e, antes);
     if (M.emissor) { if (e === 'ouvindo') M.emissor.estalo(); if (e === 'cacando' && antes !== 'cacando') M.emissor.urro(); }
   }
@@ -9770,7 +9790,126 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
     mudar('atordoado'); J.audio.som('tombo', { x: M.pos.x, y: M.pos.y + 0.3, z: M.pos.z }); M.tGemido = 1.6;
     return true;
   };
-  M.aplicarRede = function (s) { M.destinoRede = s; if (s.st !== M.estado) mudar(s.st); };
+  M.aplicarRede = function (s) { M.destinoRede = s; if (s.st === 'morto') { if (!M.morto) M.morrer(); return; } if (s.st !== M.estado) mudar(s.st); };
+  // ---------- MORTE (o poder do Gato): agoniza, tomba de costas, queima por dentro (brasa), vira carvao e se desfaz em fagulhas ----------
+  // Depois disso ele nao volta mais: 'ativo' fica falso para sempre (nem as cenas do fim do capitulo trazem ele de volta).
+  let morte = null, ativoReal = M.ativo;
+  M.morto = false;
+  Object.defineProperty(M, 'ativo', { get() { return ativoReal && !M.morto; }, set(v) { ativoReal = !!v; }, configurable: true, enumerable: true });
+  const k01 = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+  // queima no shader: rachaduras de brasa (ruido 3D preso ao corpo), a pele vira carvao e o corpo se desfaz em buracos de borda acesa
+  const UQ = { uBrasa: { value: 0 }, uCarvao: { value: 0 }, uSome: { value: 0 }, uTempo: { value: 0 } };
+  const RUIDO_Q = 'varying vec3 vPosQ;\nuniform float uBrasa; uniform float uCarvao; uniform float uSome; uniform float uTempo;\n' +
+    'float hq(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\n' +
+    'float rq(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hq(i), hq(i + vec3(1.0, 0.0, 0.0)), f.x), mix(hq(i + vec3(0.0, 1.0, 0.0)), hq(i + vec3(1.0, 1.0, 0.0)), f.x), f.y), mix(mix(hq(i + vec3(0.0, 0.0, 1.0)), hq(i + vec3(1.0, 0.0, 1.0)), f.x), mix(hq(i + vec3(0.0, 1.0, 1.0)), hq(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }\n';
+  function queimar(m) {
+    const ob = m.onBeforeCompile;
+    m.onBeforeCompile = function (sh, r) {
+      if (ob) ob.call(this, sh, r);
+      Object.assign(sh.uniforms, UQ);
+      sh.vertexShader = 'varying vec3 vPosQ;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPosQ = position;');
+      sh.fragmentShader = RUIDO_Q + sh.fragmentShader
+        .replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n' +
+          'float nq = rq(vPosQ * 13.0) * 0.65 + rq(vPosQ * 34.0) * 0.35;\n' +
+          'float corte = uSome * 1.1 - 0.05, nd = rq(vPosQ * 4.5 + 3.7) * 0.72 + nq * 0.28;\n' +
+          'if (nd < corte) discard;\n' +
+          'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.032, 0.027, 0.024) * (0.55 + nq), uCarvao);')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' +
+          'float rach = 1.0 - smoothstep(0.0, 0.06 + 0.05 * uCarvao, abs(nq - 0.5));\n' +
+          'float pisc = 0.8 + 0.2 * sin(uTempo * 9.0 + nq * 23.0);\n' +
+          'totalEmissiveRadiance += vec3(1.9, 0.5, 0.08) * uBrasa * pisc * (0.1 * (1.0 - uCarvao) + 1.8 * rach);\n' +
+          'totalEmissiveRadiance += vec3(2.4, 0.85, 0.2) * (1.0 - smoothstep(0.0, 0.06, nd - corte)) * step(0.001, uSome);');
+    };
+    m.customProgramCacheKey = () => 'queima|' + (ob ? ob.toString() : '');
+  }
+  // cada material vira uma copia so deste monstro (a pele HD e a mesma do provador e da proxima partida), ja com a queima
+  // (desligada). O poder do Gato chama isto no comeco da cena: o shader novo fica pronto antes da explosao (sem engasgo).
+  let matsMorte = null;
+  M.prepararMorte = function () {
+    if (matsMorte) return; matsMorte = [];
+    const copias = new Map();
+    const copiar = m => {
+      if (!m) return m; let c = copias.get(m);
+      if (!c) {
+        c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; if (m.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey) c.customProgramCacheKey = m.customProgramCacheKey;
+        const sombra = m === sombraChao.material; if (!sombra && !c.isShaderMaterial) queimar(c);
+        copias.set(m, c); matsMorte.push({ m: c, op: c.opacity, sombra });
+      }
+      return c;
+    };
+    grupo.traverse(o => { if (o.material) o.material = Array.isArray(o.material) ? o.material.map(copiar) : copiar(o.material); });
+  };
+  M.morrer = function () {
+    if (morte) return;
+    M.morto = true; M.caminho = []; M.pontos = []; M.som = null; M.buscar = false; M.pressa = 0; M.vel = 0; M.reacao = 0; M.tonto = 0;
+    mudar('morto');
+    M.prepararMorte();
+    morte = { t: 0, mats: matsMorte, brasas: null, tombou: false, acabou: false };
+  };
+  // fagulhas: pontinhos aditivos que nascem no corpo (perto dos ossos), sobem tremulando, esfriam e somem
+  let texFagulha = null;
+  const tmpF = new THREE.Vector3();
+  function criarBrasas() {
+    if (!texFagulha) texFagulha = J.textura(64, 64, g => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.28, 'rgba(255,230,190,.75)'); gr.addColorStop(1, 'rgba(255,140,60,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+    const N = 180, geo = new THREE.BufferGeometry(), pos = new Float32Array(N * 3), cor = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) pos[i * 3 + 1] = -999;
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(cor, 3));
+    const mat = new THREE.PointsMaterial({ size: 0.075, map: texFagulha, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    mat.userData.corLin = true;
+    const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 6; cena.add(pts);
+    const ossosB = [quadril, tronco, tronco, peito, peito, pescoco, cabeca, ...bracos.map(b => b.ombro), ...bracos.map(b => b.ante), ...pernas.map(p => p.coxa), ...pernas.map(p => p.canela)];
+    return { pts, geo, pos, cor, vel: new Float32Array(N * 3), vida: new Float32Array(N), max: new Float32Array(N).fill(1), N, acum: 0, prox: 0, ossosB };
+  }
+  function atualizarBrasas(B, dt, brasa, some, td) {
+    B.acum += (td < 6.7 ? 14 + brasa * 80 + some * 150 : 0) * dt;
+    while (B.acum >= 1) {
+      B.acum -= 1; const i = B.prox, j = i * 3; B.prox = (B.prox + 1) % B.N;
+      B.ossosB[Math.floor(Math.random() * B.ossosB.length)].getWorldPosition(tmpF);
+      B.pos[j] = tmpF.x + (Math.random() - 0.5) * 0.32; B.pos[j + 1] = tmpF.y + (Math.random() - 0.35) * 0.16; B.pos[j + 2] = tmpF.z + (Math.random() - 0.5) * 0.32;
+      B.vel[j] = (Math.random() - 0.5) * 0.4; B.vel[j + 1] = 0.45 + Math.random() * 0.9 + some * 0.8; B.vel[j + 2] = (Math.random() - 0.5) * 0.4;
+      B.vida[i] = B.max[i] = 1.0 + Math.random() * 1.4;
+    }
+    let vivas = 0;
+    for (let i = 0; i < B.N; i++) {
+      const j = i * 3;
+      if (B.vida[i] <= 0) { B.cor[j] = B.cor[j + 1] = B.cor[j + 2] = 0; continue; }
+      vivas++; B.vida[i] -= dt; const k = Math.max(0, B.vida[i] / B.max[i]);
+      B.vel[j] += (Math.random() - 0.5) * dt * 1.4; B.vel[j + 2] += (Math.random() - 0.5) * dt * 1.4; // o ar quente faz tremular
+      B.pos[j] += B.vel[j] * dt; B.pos[j + 1] += B.vel[j + 1] * dt; B.pos[j + 2] += B.vel[j + 2] * dt;
+      const q = k * (0.65 + Math.random() * 0.35); // cintila; esfria de amarelo para vermelho
+      B.cor[j] = 1.7 * q; B.cor[j + 1] = (0.18 + 0.62 * k) * q; B.cor[j + 2] = 0.07 * k * q;
+    }
+    B.geo.attributes.position.needsUpdate = true; B.geo.attributes.color.needsUpdate = true;
+    return vivas;
+  }
+  function tirarBrasas() { const B = morte && morte.brasas; if (!B) return; cena.remove(B.pts); B.geo.dispose(); B.pts.material.dispose(); morte.brasas = null; }
+  // a linha do tempo da morte (segundos desde a explosao). Roda depois da animacao normal: so mexe por cima dela.
+  function animarMorte(dt, t) {
+    const m = morte; m.t += dt; const td = m.t;
+    // 1) agonia: ergue os bracos, joga a cabeca para tras com a boca escancarada e treme inteiro
+    const ag = k01(td, 0, 0.22) * (1 - k01(td, 0.8, 1.25));
+    if (ag > 0) {
+      const tr = Math.sin(t * 47) * 0.06;
+      bracos.forEach((b, i) => { b.ombro.rotation.x += (-2.3 + tr + Math.sin(t * 19 + i * 2) * 0.14 - b.ombro.rotation.x) * ag; b.ombro.rotation.z += (b.s * 0.85 - b.ombro.rotation.z) * ag; b.ante.rotation.x += (-0.5 - b.ante.rotation.x) * ag; });
+      cabeca.rotation.x += (-0.8 + tr) * ag; cabeca.rotation.z += Math.sin(t * 31) * 0.1 * ag;
+      mandibula.rotation.x = Math.max(mandibula.rotation.x, (1.0 + Math.sin(t * 40) * 0.1) * ag);
+      tronco.rotation.x -= 0.45 * ag; pescoco.rotation.x -= 0.3 * ag;
+      dedos.forEach(d => { d.f1.rotation.x += (1.0 - d.f1.rotation.x) * ag; d.f2.rotation.x += (1.1 - d.f2.rotation.x) * ag; });
+    }
+    if (!m.tombou && td > 1.55) { m.tombou = true; J.audio.som('tombo', { x: M.pos.x, y: M.pos.y + 0.3, z: M.pos.z }); }
+    // 2) caido: espasmos que vao parando; a boca fica aberta
+    if (td > 1.25) { const esp = (1 - k01(td, 2.5, 5)) * (Math.random() < dt * 9 ? 1 : 0); if (esp) { cabeca.rotation.z += (Math.random() - 0.5) * 0.5; bracos.forEach(b => { b.ombro.rotation.z += (Math.random() - 0.5) * 0.4; }); } mandibula.rotation.x = Math.max(mandibula.rotation.x, 0.85); }
+    // 3) rachaduras de brasa por dentro (piscando como carvao em fogo), 4) a pele vira carvao, 5) se desfaz em buracos de borda acesa
+    const brasa = k01(td, 0.5, 1.9) * (1 - k01(td, 5.8, 7.0)), carvao = k01(td, 1.7, 4.3), some = k01(td, 4.2, 6.9);
+    UQ.uBrasa.value = brasa; UQ.uCarvao.value = carvao; UQ.uSome.value = some; UQ.uTempo.value = t;
+    for (const x of m.mats) if (x.sombra) x.m.opacity = x.op * (1 - some);
+    if (some > 0) grupo.position.y -= some * 0.04;
+    if (!m.brasas && td > 0.75) m.brasas = criarBrasas();
+    const vivas = m.brasas ? atualizarBrasas(m.brasas, dt, brasa, some, td) : 0;
+    if (td > 7.0) m.acabou = true;
+    if (m.acabou && td > 7.2 && !vivas) tirarBrasas();
+  }
+
   let ultX = M.pos.x, ultZ = M.pos.z, tranco = 0; M.espreita = 0; M.fareja = 0;
   const SONDAS = [[0.32, 1.3], [-0.32, 1.3], [0.32, 0.75], [-0.32, 0.75], [0, 1.0], [0.3, 0.42], [-0.3, 0.42]]; // maos: [lado, altura]
   M.tSonda = 0; M.agacha = 0; M.virando = 0; M.alvoPost = { aperto: 0, lado: 0, subir: 0, descer: 0, teto: 0, porta: 0, cabeca: 2.4 }; M.post = { aperto: 0, lado: 0, subir: 0, descer: 0, teto: 0, porta: 0, cabeca: 2.4 };
@@ -9784,15 +9923,15 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
     const v = Math.min(8, Math.hypot(M.pos.x - ultX, M.pos.z - ultZ) / Math.max(dt, 0.001)); ultX = M.pos.x; ultZ = M.pos.z;
     if (!ehHost) M.vel += (v - M.vel) * Math.min(1, dt * 4); // no amigo: a velocidade vem do movimento (para os passos pesados tocarem)
     M.fase += v * dt * 2.2; const a = Math.min(1, v / 2), sw = Math.sin(M.fase), caca = M.estado === 'cacando';
-    grupo.visible = M.ativo;
-    // queda: atordoado ele tomba de costas; levantando ele volta devagar, tremendo
-    const tE = performance.now() / 1000 - M.tEstado, caido = M.estado === 'atordoado', subindo = M.estado === 'levantando';
+    grupo.visible = M.ativo || !!(morte && !morte.acabou);
+    // queda: atordoado ele tomba de costas; levantando ele volta devagar, tremendo (morrendo: tomba devagar depois da agonia)
+    const tE = performance.now() / 1000 - M.tEstado, caido = morte ? morte.t > 0.95 : M.estado === 'atordoado', subindo = !morte && M.estado === 'levantando';
     const alvoQ = caido ? 1 : subindo ? Math.max(0, 1 - tE / 2.2) : 0;
-    M.queda += (alvoQ - M.queda) * Math.min(1, dt * (caido ? 4.5 : 9));
+    M.queda += (alvoQ - M.queda) * Math.min(1, dt * (morte ? 3.2 : caido ? 4.5 : 9));
     const Q = M.queda, treme = subindo ? Math.sin(t * 34) * 0.025 * Q : 0;
     grupo.rotation.order = 'YXZ';
     grupo.position.set(M.pos.x, M.pos.y + Math.abs(Math.cos(M.fase)) * 0.05 * a + Q * 0.22, M.pos.z); grupo.rotation.y = M.ry; grupo.rotation.x = -Q * 1.47 + treme; grupo.rotation.z = Q * 0.12;
-    if (caido) { M.tGemido -= dt; if (M.tGemido <= 0) { M.tGemido = 3.5 + Math.random() * 3.5; J.audio.som('gemido', { x: M.pos.x, y: M.pos.y + 0.4, z: M.pos.z }); } }
+    if (caido && !morte) { M.tGemido -= dt; if (M.tGemido <= 0) { M.tGemido = 3.5 + Math.random() * 3.5; J.audio.som('gemido', { x: M.pos.x, y: M.pos.y + 0.4, z: M.pos.z }); } }
     pernas.forEach((p, i) => { const s = i ? -sw : sw; p.coxa.rotation.x = s * 0.6 * a - 0.2; p.canela.rotation.x = Math.max(0, -s) * 0.9 * a + 0.25; });
     bracos.forEach((b, i) => { const s = i ? sw : -sw; b.ombro.rotation.x = s * 0.5 * a - 0.35 - (caca ? 0.9 : 0); b.ante.rotation.x = -0.6 - a * 0.3 + Math.sin(t * 3 + i) * 0.06; b.ante.rotation.z = -b.s * 0.2; });
     const ouvindo = M.estado === 'ouvindo' || M.estado === 'investigando' || M.estado === 'procurando';
@@ -9875,11 +10014,12 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
     } else M.agacha = 0;
     corpo.position.y += (-Es * 0.12 - M.agacha * 0.2 - corpo.position.y) * Math.min(1, dt * 8);
     if (M.emissor) { M.emissor.pos(M.pos.x, M.pos.y + 2.0, M.pos.z); M.emissor.intensidade(!M.ativo ? -0.35 : ({ cacando: 0.45 + 0.55 * M.pressa, investigando: 0.5, procurando: 0.35, comendo: 0.8, ouvindo: 0.15, vagando: 0.25, atordoado: -0.25, levantando: 0.35 }[M.estado] || 0.2)); }
+    if (morte) animarMorte(dt, t);
   };
   M.rosto = function (v) { grupo.updateMatrixWorld(true); return pescoco.localToWorld(v.set(0, 0.3, 0.2)); }; // ponto do rosto (para o susto)
-  M.urrar = function () { if (M.emissor) M.emissor.urro(); };
-  M.teleportar = function (p) { M.pos.copy(p); M.caminho = []; M.som = null; M.pontos = []; M.buscar = false; M.pressa = 0; };
-  M.destruir = function () { cena.remove(grupo); if (M.emissor) M.emissor.parar(); };
+  M.urrar = function () { if (M.emissor && !M.morto) M.emissor.urro(); };
+  M.teleportar = function (p) { if (M.morto) return; M.pos.copy(p); M.caminho = []; M.som = null; M.pontos = []; M.buscar = false; M.pressa = 0; };
+  M.destruir = function () { cena.remove(grupo); if (M.emissor) M.emissor.parar(); tirarBrasas(); };
   M.hd = !!hd;
   return M;
 };
@@ -10598,7 +10738,7 @@ J.criarRoteiro = function (n, ctx) {
   const mapa = casa.mapa || ((x, z) => [x, z]), esc = casa.escala || 1;
   const v3 = (a) => { const p = mapa(a[0], a[2]); return new THREE.Vector3(p[0], a[1] * AND, p[1]); };
   const portaEm = (a) => { const [x, z] = mapa(a[0], a[2]); return casa.portas.filter(p => p.camada === a[1]).sort((p, q) => Math.hypot(p.x - x, p.z - z) - Math.hypot(q.x - x, q.z - z))[0]; };
-  let i = -1, fila = [], espera = 0, contagem = {}, davi = null, caixa = null, trilha = [], acabou = false;
+  let i = -1, fila = [], espera = 0, contagem = {}, davi = null, caixa = null, trilha = [], acabou = false, congelado = false;
   let lugar = {}, tPasso = 0, dicaDada = ''; // onde cada item caiu neste jogo, e o tempo no passo (para a dica)
   // cenas de cinema: sozinho e online (o anfitriao comanda; o monstro espera enquanto a cena dele passa)
   const podeCinema = () => !!(ctx.cinemaOk && J.cinema && ctx.camera && J.CENAS && J.CENAS[n]);
@@ -10683,7 +10823,7 @@ J.criarRoteiro = function (n, ctx) {
     }
   }
   function checar(ev) {
-    const p = passo(); if (!p || acabou) return;
+    const p = passo(); if (!p || acabou || congelado) return;
     const a = p.ate; let ok = false;
     if (a.pegou && ev.tipo === 'pegou' && ev.id === a.pegou) ok = true;
     if (a.tipo && ev.tipo === 'pegou' && ev.itemTipo === a.tipo) { contagem[a.tipo] = (contagem[a.tipo] || 0) + 1; tPasso = 0; ctx.objetivo(textoPasso()); ok = contagem[a.tipo] >= a.n; }
@@ -10717,9 +10857,16 @@ J.criarRoteiro = function (n, ctx) {
     usavel(id) { const p = passo(); return !!(p && p.ate.usou === id) && (id !== 'parede' || ctx.temItem('pe')) && (id !== 'portao' || ctx.temItem('alicate')); },
     setPasso(n) { i = n; J._passoHist = n; if (passo()) ctx.objetivo(textoPasso()); },
     acao(a) { executar(a, true); },
+    // poder do Gato: primeiro a historia para (nada interrompe a cena do poder); depois o capitulo termina, com a cena final
+    concluir(soParar) {
+      if (ctx.espelho) return false;
+      fila = []; espera = 0; congelado = true;
+      if (soParar || acabou) return true;
+      executar(['fim']); return true;
+    },
     atualizar(dt, t) {
       const p = passo();
-      if (!ctx.espelho) {
+      if (!ctx.espelho && !congelado) {
         if (espera > 0) espera -= dt; else while (fila.length && espera <= 0) executar(fila.shift());
         if (p && p.ate.entrou) { const e = p.ate.entrou, c = v3(e), r = e[3] * esc, ps = ctx.posicoes ? ctx.posicoes() : [ctx.jog.P.pos]; if (ps.some(q => Math.hypot(q.x - c.x, q.z - c.z) < r && Math.abs(q.y - c.y) < 1)) { if (p.depois) fila.push(...p.depois); avancar(); } }
         // procurando ha muito tempo: uma dica do comodo
@@ -11173,6 +11320,7 @@ J.partida = (() => {
       } else if (e === 'ouvindo') legendaEm('[estalos: ele está escutando]', S.monstro.pos, 'estalo');
       else if (e === 'atordoado') legendaEm('[o monstro desabou no chão]', S.monstro.pos, 'tombo');
       else if (e === 'levantando') { legendaEm('[ele está se levantando…]', S.monstro.pos, 'levanta'); aviso('Ele está se levantando!', 2.5); }
+      else if (e === 'morto') legendaEm('[o Ouvinte queima e se desfaz em cinzas]', S.monstro.pos, 'morto');
     };
     // clima: fundo grave, vento e sustos longe, com legenda
     J.audio.aoSusto = (txt, p) => legendaEm(txt, p, 'susto'); J.audio.climaJogo(true);
@@ -11182,6 +11330,7 @@ J.partida = (() => {
     $('espectador').classList.add('oculto'); $('feed').innerHTML = '';
     atualizarInventario();
     if (o.modo === 'host' || o.modo === 'cliente') J.rede.sincronizarVoz(o.lista.map(p => p.id));
+    S.poder = J.poderGato ? J.poderGato.criar({ S, aviso, abrirSaida }) : null; // poder do Gato (skin do admin)
   }
 
   function avisoOuviu(f) { aviso(f >= 0.99 ? 'Ele está vindo atrás de você!' : 'Ele ouviu você…', 2.5); }
@@ -11222,7 +11371,7 @@ J.partida = (() => {
       else if (m.t === 'escapou') feed(m.nome + ' escapou!');
       else if (m.t === 'porta') { const p = S.casa.abrirPorta(m.id, !!m.a, !!m.m); if (p) { if (m.m) { J.audio.som('batida', V(p.x, p.y + 1.2, p.z)); portaBateu(m.id); } else J.audio.som('rangido', V(p.x, p.y + 1, p.z), 0.6); } }
       else if (m.t === 'gaveta') { const g = S.casa.abrirGaveta && S.casa.abrirGaveta(String(m.id), !!m.a); if (g) J.audio.som('gaveta', V(g.pos.x, g.pos.y, g.pos.z), 0.8); }
-      else if (m.t === 'fx') { const p = V(m.x, m.y, m.z); if (m.tipo === 'tiro') { J.audio.som('tiro', p); legendaEm('[tiro de espingarda]', p, 'tiro'); } else { J.audio.som('garrafa', p, 1); S.jog.espalharCacos(p); legendaEm('[vidro quebrando]', p, null); } }
+      else if (m.t === 'fx') { const p = V(m.x, m.y, m.z); if (m.tipo === 'tiro') { J.audio.som('tiro', p); legendaEm('[tiro de espingarda]', p, 'tiro'); } else if (m.tipo === 'explosao') { J.audio.som('explosao'); legendaEm('[explosão]', p, null); if (J.poderGato) J.poderGato.clarao(0.8); } else { J.audio.som('garrafa', p, 1); S.jog.espalharCacos(p); legendaEm('[vidro quebrando]', p, null); } }
       else if (m.t === 'vitrine') aplicarVitrine(m.pid, String(m.por || '').slice(0, 20));
       else if (m.t === 'fim') fim(m.esc > 0 ? 'online' : 'morte', null, m.esc, m.total);
       // historia online: o anfitriao manda o andamento
@@ -11345,6 +11494,7 @@ J.partida = (() => {
       if (h) h.scale.setScalar(it.mesh.userData.tamHalo * pulso);
     }
     if (S.roteiro) S.roteiro.atualizar(dt, t);
+    if (S.poder) S.poder.atualizar(dt, emCena);
     // fugir pela porta da frente
     if (P.vivo && !P.escapou && !casa.saida.trancada && casa.saiu(P.pos)) {
       P.escapou = true; aviso('Você escapou!', 4); $('objetivo').textContent = S.historia ? 'Vocês saíram!' : 'Você escapou. Torça pelos outros.';
@@ -11443,9 +11593,10 @@ J.partida = (() => {
     if (campo === 'w') e.style.width = v; else if (campo === 'o') e.style.opacity = v; else if (campo === 't') e.textContent = v; else e.classList.toggle(campo, !!v);
   }
   function parar() {
-    hudCache.clear(); document.body.classList.remove('comArma');
+    hudCache.clear(); document.body.classList.remove('comArma', 'comPoder', 'poderPronto');
     if (!S) return;
     if (J.cinema && J.cinema.ativa) J.cinema.terminar(true);
+    if (S.poder) S.poder.destruir();
     J.audio.climaJogo(false);
     if (S.roteiro) S.roteiro.destruir();
     S.jog.destruir(); S.monstro.destruir(); S.casa.destruir();
@@ -11466,10 +11617,322 @@ J.partida = (() => {
     olhar(dx, dy) { if (S && S.jog.P.vivo && !S.jog.P.escapou && S.sustoT <= 0 && !(J.cinema && J.cinema.ativa)) S.jog.olhar(dx, dy); },
     trocarEspiar() { if (S) S.espiar++; },
     atirar() { if (S) atirar(); },
+    poder() { if (S && S.poder) S.poder.usar(); },
     clique() { if (!S) return; const P = S.jog.P; if (P.vivo && !P.escapou && P.arma) atirar(); else S.espiar++; },
     get ativo() { return !!S; }, get modo() { return S && S.modo; }, get lendo() { return !!(S && S.lendo); },
     get _S() { return S; }, _pegar(id) { if (S) itemPego(id, S.nome, S.meuId); }, // (testes)
   };
+})();
+
+// ---------- PODER DO GATO (so com a skin exclusiva do admin) ----------
+// Carrega em 1 minuto (R no computador, botao GATO no celular). Ao usar: o Ouvinte aparece na frente do Gato, o Gato flutua
+// rente ao chao, abre bracos e pernas e grita; uma explosao mata o monstro (ele agoniza, tomba, queima e vira cinza) e o
+// capitulo termina na hora (na sobrevivencia, a porta da frente abre). Online so o anfitriao usa (ele comanda o monstro).
+J.poderGato = (() => {
+  const RECARGA = 60, $ = id => document.getElementById(id);
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const k01 = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a))), suave = x => x * x * (3 - 2 * x), ks = (x, a, b) => suave(k01(x, a, b));
+  const temSkin = () => { const d = J.cfg && J.cfg.d; return !!(d && d.boneco && d.boneco.skin === 'skinGato' && Array.isArray(d.itens) && d.itens.includes('skinGato')); };
+  // a boca acompanha o grito gravado: CA-RA-LHOOOO ... CLAU-DE! (segundos desde o inicio do som, abertura 0..1)
+  const BOCA = [[0, 0], [0.06, 0.9], [0.35, 0.88], [0.42, 0.55], [0.5, 0.85], [0.66, 0.82], [0.72, 0.5], [0.8, 0.72], [1.7, 0.66], [1.78, 0.15], [1.9, 0.2], [1.98, 0.35], [2.06, 0.95], [2.3, 0.9], [2.38, 0.45], [2.46, 0.62], [2.62, 0.55], [3.2, 0.3], [3.8, 0]];
+  function boca(t) {
+    if (t <= 0) return 0;
+    for (let i = 1; i < BOCA.length; i++) if (t < BOCA[i][0]) { const a = BOCA[i - 1], b = BOCA[i]; return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); }
+    return 0;
+  }
+  // bolinha macia (fogo, fumaca, faiscas, aura)
+  let texFogo = null;
+  const textura = () => texFogo || (texFogo = J.textura(128, 128, g => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,.75)'); gr.addColorStop(0.65, 'rgba(255,255,255,.2)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }));
+  // (as cores dos efeitos ja sao lineares: o corretor de cores do jogo nao mexe nelas)
+  const lin = m => { m.userData.corLin = true; return m; };
+  const sprite = (aditivo) => { const s = new THREE.Sprite(lin(new THREE.SpriteMaterial({ map: textura(), blending: aditivo ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 }))); s.scale.set(0.01, 0.01, 1); return s; };
+  function pontos(n, tam) {
+    const geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), cor = new Float32Array(n * 3);
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(cor, 3));
+    const p = new THREE.Points(geo, lin(new THREE.PointsMaterial({ size: tam, map: textura(), vertexColors: true, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, sizeAttenuation: true })));
+    p.frustumCulled = false; return p;
+  }
+  // clarao na tela (a explosao; os amigos da sala tambem veem)
+  function clarao(forca) {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:6;pointer-events:none;background:radial-gradient(circle at 50% 55%,#fffdf0,#ffd98a 40%,#ff8a2a);opacity:' + (forca || 1) + ';transition:opacity 1.2s ease-out';
+    document.body.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => { d.style.opacity = 0; })); setTimeout(() => d.remove(), 1500);
+  }
+
+  // efeitos: aura e energia em volta do Gato; explosao (bola de fogo, fumaca, onda no chao, cupula de choque, faiscas)
+  function criarFx(cena, G, Mp) {
+    const grupo = new THREE.Group(); cena.add(grupo);
+    const aura = [sprite(true), sprite(true)]; aura[0].material.color.setRGB(0.3, 0.55, 1.0); aura[1].material.color.setRGB(0.85, 0.92, 1.0); aura.forEach(a => grupo.add(a));
+    const anel = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.62, 48), lin(new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 0.6, 1.0), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })));
+    anel.rotation.x = -Math.PI / 2; anel.position.set(G.x, G.y + 0.03, G.z); grupo.add(anel);
+    const onda = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.0, 64), lin(new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.75, 0.4), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })));
+    onda.rotation.x = -Math.PI / 2; onda.position.set(G.x, G.y + 0.04, G.z); grupo.add(onda);
+    const domo = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), new THREE.ShaderMaterial({
+      uniforms: { cor: { value: new THREE.Color(1.0, 0.8, 0.5) }, a: { value: 0 } },
+      vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform vec3 cor; uniform float a; varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); f = f * f; gl_FragColor = vec4(cor * (0.08 + 1.4 * f) * a, 1.0); }',
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+    }));
+    domo.position.set(G.x, G.y + 1.1, G.z); domo.scale.setScalar(0.01); grupo.add(domo);
+    const NE = 70, energia = pontos(NE, 0.07), ePar = []; grupo.add(energia);
+    for (let i = 0; i < NE; i++) ePar.push({ a: Math.random() * 6.283, h: (Math.random() - 0.5) * 1.6, r: 0.9 + Math.random() * 0.8, v: 0.5 + Math.random() * 0.9, fase: Math.random() });
+    const bolas = [], fumacas = [];
+    for (let i = 0; i < 7; i++) { const s = sprite(true); s.userData = { off: V((Math.random() - 0.5) * 0.8, (Math.random() - 0.3) * 0.9, (Math.random() - 0.5) * 0.8), tam: 2.2 + Math.random() * 1.6, vida: 0.8 + Math.random() * 0.6, atraso: Math.random() * 0.12 }; s.material.userData.corLin = true; grupo.add(s); bolas.push(s); }
+    for (let i = 0; i < 6; i++) { const s = sprite(false); s.material.color.setRGB(0.05, 0.045, 0.04); s.userData = { off: V((Math.random() - 0.5) * 1.0, Math.random() * 0.6, (Math.random() - 0.5) * 1.0), tam: 2.4 + Math.random() * 1.6, sobe: 0.3 + Math.random() * 0.4, atraso: 0.15 + Math.random() * 0.3 }; s.material.userData.corLin = true; grupo.add(s); fumacas.push(s); }
+    const NF = 170, faiscas = pontos(NF, 0.05), fPar = []; grupo.add(faiscas);
+    const centroM = V(Mp.x, Mp.y + 1.3, Mp.z);
+    for (let i = 0; i < NF; i++) { const u = Math.random() * 2 - 1, th = Math.random() * 6.283, s = Math.sqrt(1 - u * u), v = 3 + Math.random() * 7; fPar.push({ p: centroM.clone(), v: V(s * Math.cos(th) * v, Math.abs(u) * v * 0.8 + 1.5, s * Math.sin(th) * v), vida: 0.5 + Math.random() * 1.1 }); }
+    let tExp = -1;
+    const cBranco = new THREE.Color(2.2, 1.9, 1.4), cLaranja = new THREE.Color(1.7, 0.6, 0.14), cVermelho = new THREE.Color(0.4, 0.07, 0.02), tmpC = new THREE.Color();
+    return {
+      explodir(T) { tExp = T; },
+      get tExp() { return tExp; },
+      atualizar(T, dt, peito, pose, grito, sobe) {
+        // aura: cresce com a pose e estoura no grito
+        const forca = Math.max(pose * 0.55, grito) * (tExp < 0 ? 1 : Math.max(0, 1 - (T - tExp) * 3)), pul = 1 + Math.sin(T * 9) * 0.06;
+        aura[0].position.copy(peito); aura[1].position.copy(peito);
+        aura[0].scale.setScalar((1.2 + 1.3 * forca) * pul); aura[0].material.opacity = 0.55 * forca;
+        aura[1].scale.setScalar((0.5 + 0.6 * forca) * pul); aura[1].material.opacity = 0.7 * forca;
+        anel.material.opacity = 0.85 * sobe; anel.scale.setScalar(1 + Math.sin(T * 5) * 0.08 + grito * 0.25);
+        // energia: fagulhas azuis girando e entrando no peito enquanto carrega
+        const pE = energia.geometry.attributes.position, cE = energia.geometry.attributes.color, carga = tExp < 0 ? Math.max(pose, grito) : 0;
+        for (let i = 0; i < NE; i++) {
+          const q = ePar[i], f = (T * q.v * 0.6 + q.fase) % 1, r = q.r * (1 - f), a = q.a + T * 2.2 * q.v + f * 3;
+          pE.setXYZ(i, peito.x + Math.cos(a) * r, peito.y + q.h * (1 - f), peito.z + Math.sin(a) * r);
+          const b = carga * Math.sin(f * Math.PI); cE.setXYZ(i, 0.5 * b, 0.8 * b, 1.4 * b);
+        }
+        pE.needsUpdate = true; cE.needsUpdate = true;
+        if (tExp < 0) return;
+        const te = T - tExp;
+        // cupula de choque saindo do Gato e onda no chao
+        domo.position.copy(peito); domo.scale.setScalar(0.3 + 4.2 * Math.pow(k01(te, 0, 0.45), 0.6)); domo.material.uniforms.a.value = te < 0.6 ? 1 - k01(te, 0.1, 0.6) : 0; domo.visible = te < 0.6;
+        onda.scale.setScalar(0.4 + 6.0 * Math.pow(k01(te, 0, 0.8), 0.7)); onda.material.opacity = 0.9 * (1 - k01(te, 0.15, 0.8));
+        // bola de fogo no monstro
+        for (const s of bolas) {
+          const u = s.userData, k = k01(te - u.atraso, 0, u.vida);
+          s.position.copy(centroM).add(u.off).addScaledVector(u.off, k * 0.8); s.position.y += k * 0.5;
+          s.scale.setScalar(0.3 + u.tam * Math.pow(k, 0.45));
+          if (k < 0.35) tmpC.copy(cBranco).lerp(cLaranja, k / 0.35); else tmpC.copy(cLaranja).lerp(cVermelho, (k - 0.35) / 0.65);
+          s.material.color.copy(tmpC); s.material.opacity = te < u.atraso ? 0 : (1 - k) * (1 - k);
+        }
+        // fumaca escura subindo devagar
+        for (const s of fumacas) {
+          const u = s.userData, k = k01(te - u.atraso, 0, 3.2);
+          s.position.copy(centroM).add(u.off); s.position.y += k * u.sobe * 3;
+          s.scale.setScalar(0.8 + u.tam * Math.pow(k, 0.5)); s.material.opacity = te < u.atraso ? 0 : 0.55 * Math.sin(Math.min(1, k * 1.4) * Math.PI) * (1 - k);
+        }
+        // faiscas com gravidade
+        const pF = faiscas.geometry.attributes.position, cF = faiscas.geometry.attributes.color, h = Math.min(dt, 0.05);
+        for (let i = 0; i < NF; i++) {
+          const q = fPar[i], k = te / q.vida;
+          if (k < 1) { q.v.y -= 9.8 * h; q.v.multiplyScalar(1 - 1.8 * h); q.p.addScaledVector(q.v, h); if (q.p.y < Mp.y + 0.02) { q.p.y = Mp.y + 0.02; q.v.y *= -0.3; } }
+          pF.setXYZ(i, q.p.x, q.p.y, q.p.z);
+          const b = k < 1 ? (1 - k) : 0; cF.setXYZ(i, 2.0 * b, (1.3 - 0.8 * k) * b, 0.4 * b * (1 - k));
+        }
+        pF.needsUpdate = true; cF.needsUpdate = true;
+      },
+      destruir() { cena.remove(grupo); grupo.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+    };
+  }
+
+  // ctx: { S, aviso, abrirSaida }
+  function criar(ctx) {
+    const S = ctx.S, casa = S.casa, M = S.monstro, jog = S.jog, P = jog.P, corpo = document.body;
+    let carga = 0, usando = false, bn = null, fx = null, ultHud = -1, concluido = false;
+    function boneco() {
+      if (bn) return bn;
+      try { bn = J.criarBoneco(J.cfg.d.boneco, { relaxado: true }); J.corrigirCores(bn.grupo); } catch (e) { console.error(e); bn = null; return null; }
+      if (bn.lanterna && bn.lanterna.parent) bn.lanterna.parent.visible = false; // as maos ficam livres para o poder
+      return bn;
+    }
+    if (temSkin()) boneco(); // monta ja na entrada (no meio da partida daria um soluco)
+
+    function hud() {
+      const p = Math.min(1, carga / RECARGA), pc = Math.round(p * 100);
+      if (pc === ultHud) return; ultHud = pc;
+      const pronto = p >= 1, falta = Math.ceil(RECARGA - carga);
+      const b = $('barPoder'); if (b) b.style.width = pc + '%';
+      const t = $('poderTxt'); if (t) t.textContent = pronto ? 'PRONTO · R' : falta + ' s';
+      const n = $('bPoderNum'); if (n) n.textContent = pronto ? 'PRONTO' : falta + ' s';
+      const bt = document.querySelector('.btoque[data-acao=poder]'); if (bt) bt.style.setProperty('--p', p.toFixed(3));
+      corpo.classList.toggle('poderPronto', pronto);
+    }
+    function atualizar(dt, emCena) {
+      const tem = temSkin();
+      if (corpo.classList.contains('comPoder') !== tem) corpo.classList.toggle('comPoder', tem);
+      if (!tem) return;
+      if (!usando && !emCena && P.vivo && !P.escapou && S.sustoT <= 0 && !S.acabou && !M.morto) carga = Math.min(RECARGA, carga + dt);
+      hud();
+    }
+
+    // onde o monstro aparece: na frente do Gato (ou do lado com mais espaco), no mesmo chao, sem parede no meio,
+    // e com espaco atras dele para tombar de costas
+    function lugarMonstro(G, yaw) {
+      const fx0 = -Math.sin(yaw), fz0 = -Math.cos(yaw);
+      let melhor = null, nota = -1e9;
+      for (const a of [0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2.0, -2.0, Math.PI]) {
+        const c = Math.cos(a), s = Math.sin(a), dx = fx0 * c - fz0 * s, dz = fx0 * s + fz0 * c;
+        const livre = Math.min(casa.sonda(G.x, G.y + 0.5, G.z, dx, dz, 6), casa.sonda(G.x, G.y + 1.5, G.z, dx, dz, 6));
+        for (const d of [2.8, 2.4, 2.0, 1.7]) {
+          if (livre < d + 0.5) continue;
+          const p = V(G.x + dx * d, G.y, G.z + dz * d); p.y = casa.alturaChao(p.x, p.z, G.y);
+          if (Math.abs(p.y - G.y) > 0.3) continue;
+          const q = p.clone(); casa.colidir(q, 0.45); if (Math.hypot(q.x - p.x, q.z - p.z) > 0.05) continue;
+          if (casa.visao && !casa.visao(V(G.x, G.y + 1.4, G.z), V(p.x, p.y + 1.4, p.z))) continue;
+          const n = Math.min(2.4, livre - d) * 2 + d * 0.5 - Math.abs(a) * 0.6;
+          if (n > nota) { nota = n; melhor = p; }
+          break;
+        }
+      }
+      return melhor || V(G.x + fx0 * 1.7, G.y, G.z + fz0 * 1.7);
+    }
+
+    function usar() {
+      if (!temSkin() || usando || S.acabou) return;
+      if (S.modo === 'cliente') { ctx.aviso('O poder do Gato só funciona para quem criou a sala.', 3.5); return; }
+      if (M.morto) { ctx.aviso('O Ouvinte já foi destruído.', 3); return; }
+      if (!P.vivo || P.escapou || S.sustoT > 0 || S.lendo || (J.cinema && J.cinema.ativa)) return;
+      if (carga < RECARGA) { ctx.aviso('O poder do Gato está carregando: faltam ' + Math.ceil(RECARGA - carga) + ' s.', 2.5); return; }
+      carga = 0; usando = true; ultHud = -1;
+      if (S.roteiro && S.roteiro.concluir) S.roteiro.concluir(true); // a historia espera (nada do roteiro interrompe a cena)
+      try { if (!boneco() || !bn.ossos) throw new Error('sem boneco'); cena(); }
+      catch (e) { console.error(e); limpar(); M.morrer(); terminarPoder(); }
+    }
+    // depois da cena: o capitulo termina (historia) ou a porta da frente abre (sobrevivencia)
+    function terminarPoder() {
+      if (concluido || S.acabou) return; concluido = true;
+      if (!M.morto) M.morrer();
+      if (S.roteiro && S.roteiro.concluir) { S.roteiro.concluir(); return; }
+      ctx.abrirSaida();
+      $('objetivo').textContent = 'O Ouvinte foi destruído. Saia pela porta da frente.';
+      ctx.aviso('O Ouvinte foi destruído! A porta da frente está aberta: saia da casa.', 5);
+    }
+    function limpar() {
+      const c = $('cinema'); if (c) c.classList.remove('grito');
+      if (bn) { S.cena.remove(bn.grupo); if (bn.ossos) try { bn.ossos.brilho(0); } catch (e) {} }
+      if (fx) { fx.destruir(); fx = null; }
+      J.luzCena = null; usando = false; ultHud = -1;
+      if (!M.morto) carga = RECARGA; // a cena foi cortada antes da explosao: o poder volta pronto
+    }
+
+    function cena() {
+      if (P.escondido) { jog.esconder(null); $('frestas').className = ''; }
+      const G = P.pos.clone(), cam = S.camera, o = bn.ossos;
+      const Mp = lugarMonstro(G, P.yaw), ddx = Mp.x - G.x, ddz = Mp.z - G.z, dd = Math.hypot(ddx, ddz) || 1;
+      const fw = V(ddx / dd, 0, ddz / dd), lat = V(fw.z, 0, -fw.x), ang = Math.atan2(fw.x, fw.z);
+      const meio = V(G.x + fw.x * dd / 2, G.y + 1.1, G.z + fw.z * dd / 2);
+      const espaco = d => Math.min(casa.sonda(meio.x, meio.y, meio.z, d.x, d.z, 6), casa.sonda(meio.x, meio.y + 0.5, meio.z, d.x, d.z, 6));
+      if (espaco(lat) < espaco(lat.clone().negate())) lat.negate(); // a camera fica do lado com mais espaco
+      // o monstro aparece na frente do Gato, olhando para ele
+      M.ativo = true; M.teleportar(Mp); M.ry = Math.atan2(-fw.x, -fw.z); M.estado = 'ouvindo'; M.vel = 0;
+      if (M.prepararMorte) M.prepararMorte(); // o shader da queima compila agora, no escuro do comeco (nao na explosao)
+      const g = bn.grupo; g.position.copy(G); g.rotation.set(0, ang, 0); g.visible = true; S.cena.add(g);
+      fx = criarFx(S.cena, G, Mp);
+      let Tn = 0, tGrito = -1, flut = 0, pose = 0, grito = 0, sobe = 0;
+      const peito = V(0, 0, 0), cab = V(0, 0, 0), peitoM = V(0, 0, 0), alvoD = V(0, 0, 0), tmp = V(0, 0, 0), olho = V(0, 0, 0);
+      let alvoDok = false;
+      // luz da cena (a luz suave do jogador vira o brilho do poder, depois o fogo)
+      const luzP = V(0, 0, 0), luzC = new THREE.Color(), cAzul = new THREE.Color(0.45, 0.68, 1.0), cFogo = new THREE.Color(1.0, 0.42, 0.1), cExp = new THREE.Color(1.0, 0.82, 0.55), cNeutra = new THREE.Color(0.9, 0.85, 0.78);
+      let luzI = 0.9, luzD = 12;
+      J.luzCena = b => { b.position.copy(luzP); b.distance = luzD; b.intensity = luzI; b.color.copy(luzC); b.userData.mudouCor = true; };
+      // camera: perto do alvo, na direcao pedida, sem atravessar parede nem teto (sem espaco: chega mais perto e abre a lente)
+      function por(c, alvo, dir, dist, alt, olhar, fov, tremor) {
+        const n = Math.hypot(dir.x, dir.z) || 1, ux = dir.x / n, uz = dir.z / n;
+        const livre = Math.min(casa.sonda(alvo.x, alvo.y, alvo.z, ux, uz, dist + 0.4), casa.sonda(alvo.x, alvo.y + alt, alvo.z, ux, uz, dist + 0.4));
+        const d = Math.max(0.35, Math.min(dist, livre - 0.3));
+        tmp.set(alvo.x + ux * d, alvo.y + alt, alvo.z + uz * d);
+        if (casa.alturaLivre) { const teto = G.y + casa.alturaLivre(tmp.x, tmp.z, G.y) - 0.12; if (tmp.y > teto) tmp.y = teto; }
+        if (tmp.y < G.y + 0.15) tmp.y = G.y + 0.15;
+        if (tremor) tmp.set(tmp.x + (Math.random() - 0.5) * tremor, tmp.y + (Math.random() - 0.5) * tremor, tmp.z + (Math.random() - 0.5) * tremor);
+        c.position.copy(tmp); c.up.set(0, 1, 0); c.lookAt(olhar); c.updateMatrixWorld();
+        const f = Math.min(80, fov + Math.max(0, dist - d) * 9); if (Math.abs(c.fov - f) > 0.05) { c.fov = f; c.updateProjectionMatrix(); }
+      }
+      // por cima do ombro: se tiver parede logo atras do Gato, a camera vai para o lado
+      const atrasLivre = casa.sonda(G.x, G.y + 1.6, G.z, -fw.x, -fw.z, 3);
+      const dirA1 = atrasLivre > 1.1 ? V(-fw.x + lat.x * 0.55, 0, -fw.z + lat.z * 0.55) : V(lat.x - fw.x * 0.15, 0, lat.z - fw.z * 0.15);
+
+      function cada(T, dt) {
+        Tn = T;
+        sobe = ks(T, 1.25, 2.7) * (1 - ks(T, 13.0, 14.1));
+        pose = ks(T, 1.5, 3.0) * (1 - ks(T, 13.1, 14.3));
+        const tg = tGrito >= 0 ? T - tGrito : -1;
+        grito = tg >= 0 ? k01(tg, 0, 0.08) * (1 - k01(tg, 2.7, 3.3)) : 0;
+        flut = 0.32 * sobe + Math.sin(T * 2.6) * 0.016 * sobe;
+        bn.animar(0, 0, false, { t: 0 }); // (t parado: olhos fixos para a frente, sem piscar)
+        g.position.set(G.x, G.y + flut, G.z);
+        if (o) {
+          [-1, 1].forEach((s, i) => {
+            const br = o.bracos[i]; br.om.rotation.set(-0.12 * pose, 0, s * (0.08 + 1.45 * pose + 0.14 * grito)); br.cot.rotation.set(-0.1 - 0.2 * (1 - pose), 0, 0);
+            const pe = o.pernas[i]; pe.q.rotation.set(0.04 * pose, 0, s * 0.34 * pose); pe.joelho.rotation.x = 0.03 + 0.2 * pose;
+          });
+          o.tronco.rotation.x = -0.05 * pose - 0.08 * grito;
+          o.cabeca.rotation.set(-0.07 * grito, 0, 0);
+          o.abrirBoca(tg >= 0 ? boca(tg) : 0);
+          o.sobrancelhas(grito > 0.05 ? grito : -0.8 * pose);
+          o.brilho(0.1 + 0.9 * Math.max(pose * 0.6, grito), T);
+          o.corpo.position.x = grito > 0 ? (Math.random() - 0.5) * 0.008 * grito : 0;
+        }
+        g.updateMatrixWorld(true);
+        o.tronco.getWorldPosition(peito); peito.y += 0.25;
+        fx.atualizar(T, dt, peito, pose, grito, sobe);
+        // luz
+        const te = fx.tExp >= 0 ? T - fx.tExp : -1;
+        if (te < 0) { luzP.copy(peito).addScaledVector(fw, 0.5); luzP.y += 0.3; luzC.copy(cNeutra).lerp(cAzul, Math.min(1, pose + grito)); luzI = 0.9 + 2.2 * Math.max(pose * 0.5, grito); luzD = 9; }
+        else {
+          M.ossos.peito.getWorldPosition(peitoM);
+          const fogo = (1 - k01(te, 4.4, 6.4)) * (0.75 + 0.25 * Math.sin(T * 23) * Math.sin(T * 7.3)), flash = Math.exp(-te * 3.2);
+          luzP.copy(peitoM); luzP.y += 0.4; luzC.copy(cFogo).lerp(cExp, flash); luzI = 0.7 + 1.6 * fogo + 14 * flash; luzD = 9 + 6 * flash;
+          if (T > 12.9) { luzP.copy(peito).addScaledVector(fw, 0.6); luzC.copy(cNeutra); luzI = 0.9; luzD = 12; }
+        }
+      }
+      function explodir() {
+        fx.explodir(Tn); clarao(1);
+        if (navigator.vibrate) try { navigator.vibrate([60, 30, 220]); } catch (e) {}
+      }
+      function explosaoSom() {
+        J.audio.som('explosao');
+        if (S.modo === 'host') J.rede.transmitir({ t: 'fx', tipo: 'explosao', x: Mp.x, y: Mp.y + 1.3, z: Mp.z });
+      }
+      const tomadas = [
+        { dur: 1.1, camera(c, t) { // por cima do ombro: o Ouvinte aparece na frente do Gato e urra
+          tmp.set(G.x, G.y + 1.25, G.z); olho.set(G.x + fw.x * dd * 0.65, G.y + 1.5, G.z + fw.z * dd * 0.65); // o Gato na beira do quadro, o monstro no meio
+          por(c, tmp.clone(), dirA1, 1.55 - t * 0.15, 0.5, olho, 56);
+        }, eventos: [[0.05, () => J.audio.som('gatoCarga')], [0.15, () => M.urrar()]] },
+        { dur: 2.3, camera(c, t) { // de frente: ele sobe, abre bracos e pernas, a energia entra no peito
+          olho.set(G.x, G.y + 0.95 + flut, G.z);
+          por(c, V(G.x, G.y + 1.1, G.z), V(fw.x + lat.x * 0.9, 0, fw.z + lat.z * 0.9), 2.9 - t * 0.2, 0.15, olho, 58);
+        } },
+        { dur: 2.75, titulo: 'CARALHOOOOOO, CLAUDE!', acao: () => { const c = $('cinema'); if (c) c.classList.add('grito'); }, camera(c, t) { // o grito, bem de perto
+          o.cabeca.getWorldPosition(cab); cab.y += 0.03;
+          const tr = t > 0.06 ? 0.004 + 0.009 * Math.min(1, (t - 0.06) / 0.4) : 0;
+          por(c, cab.clone(), V(fw.x + lat.x * 0.32, 0, fw.z + lat.z * 0.32), 0.95 - t * 0.1, -0.04, cab, 42, tr);
+        }, eventos: [[0.05, () => { tGrito = Tn; J.audio.som('gatoGrito'); }]] },
+        { dur: 2.0, acao: () => { const c = $('cinema'); if (c) c.classList.remove('grito'); }, camera(c, t) { // explosao: os dois no quadro
+          const tr = t > 0.08 ? 0.2 * Math.exp(-(t - 0.08) * 2.6) : 0;
+          olho.set(G.x + fw.x * dd * 0.62, G.y + 1.2, G.z + fw.z * dd * 0.62);
+          por(c, V(G.x, G.y + 1.2, G.z), V(lat.x - fw.x * 0.8, 0, lat.z - fw.z * 0.8), 3.4 - t * 0.15, 0.4, olho, 62, tr);
+        }, eventos: [[0.08, explodir], [0.08, explosaoSom, true], [0.2, () => M.morrer(), true], [0.3, () => J.audio.som('morteMonstro', V(Mp.x, Mp.y + 1.5, Mp.z))]] },
+        { dur: 4.8, texto: 'O Ouvinte foi destruído.', camera(c, t, dt) { // o monstro queima, vira carvao e se desfaz
+          M.ossos.peito.getWorldPosition(peitoM);
+          if (!alvoDok) { alvoD.copy(peitoM); alvoDok = true; } else alvoD.lerp(peitoM, Math.min(1, (dt || 0.016) * 3));
+          tmp.set(alvoD.x, G.y + 0.5, alvoD.z); olho.set(alvoD.x, Math.max(G.y + 0.25, alvoD.y - 0.15), alvoD.z);
+          por(c, tmp.clone(), V(lat.x - fw.x * 0.3, 0, lat.z - fw.z * 0.3), 3.5 - t * 0.15, 1.05, olho, 56);
+        } },
+        { dur: 1.6, fadeFim: true, camera(c, t) { // o Gato desce de volta ao chao
+          olho.set(G.x, G.y + 1.05 + flut * 0.5, G.z);
+          por(c, V(G.x, G.y + 1.0, G.z), V(lat.x + fw.x * 0.75, 0, lat.z + fw.z * 0.75), 2.5 - t * 0.1, 0.3, olho, 55);
+        } }
+      ];
+      J.cinema.tocar(tomadas, cam, terminarPoder, { cada, limpar, fadeIni: 0.35 });
+    }
+    function destruir() {
+      if (J.cinema && J.cinema.ativa && usando) J.cinema.terminar(true);
+      if (bn) S.cena.remove(bn.grupo); if (fx) { fx.destruir(); fx = null; }
+      J.luzCena = null; corpo.classList.remove('comPoder', 'poderPronto');
+    }
+    return { atualizar, usar, destruir, get carga() { return carga; }, set carga(v) { carga = Math.max(0, Math.min(RECARGA, +v || 0)); }, get usando() { return usando; } };
+  }
+  return { criar, clarao, temSkin, RECARGA };
 })();
 
 </script>
@@ -13163,10 +13626,44 @@ J.ui = (() => {
   // jeitos parecidos de escrever (com ou sem espaco, acento, "tung", "sarru"...) valem o mesmo codigo
   const APELIDOS = { PURPLENIGHT: 'PURPLENIGHTS', PURPLENIGTHS: 'PURPLENIGHTS', PURPLENITES: 'PURPLENIGHTS', PURPLEGUY: 'PURPLENIGHTS', TUNGTUNGSAHUR: 'TUMTUMSAHUR', TUNGTUNGTUNGSAHUR: 'TUMTUMSAHUR', TUMTUMTUMSAHUR: 'TUMTUMSAHUR', TUMTUMSARRU: 'TUMTUMSAHUR', TUMTUMSARU: 'TUMTUMSAHUR', TUNTUNSAHUR: 'TUMTUMSAHUR', GRUZINHO: 'GRUZINHOPOBRE', GRUZINHOPOBREE: 'GRUZINHOPOBRE', CARTOON: 'CARTOON22', CARTOONVINTEEDOIS: 'CARTOON22', POMBO: 'POMBOLA', OPOMBO: 'POMBOLA', POMBOFORTE: 'POMBOLA', POMBOLAA: 'POMBOLA', UNICORNIO: 'UNICORNIOS', MARQUINHO: 'MARQUINHOS' };
   const normalizar = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  // SHA-256 (sincrono): confere o codigo do admin sem o codigo estar escrito no jogo
+  J.sha256 = J.sha256 || (() => {
+    const K = [], H = [], composto = {};
+    for (let c = 2, n = 0; n < 64; c++) if (!composto[c]) { for (let i = 0; i < 313; i += c) composto[i] = 1; H[n] = (Math.pow(c, 0.5) * 4294967296) | 0; K[n++] = (Math.pow(c, 1 / 3) * 4294967296) | 0; }
+    const rr = (v, n) => (v >>> n) | (v << (32 - n));
+    return texto => {
+      let s = unescape(encodeURIComponent(String(texto)));
+      const L = s.length * 8; s += '\x80'; while (s.length % 64 - 56) s += '\x00';
+      const w = []; for (let i = 0; i < s.length; i++) w[i >> 2] |= s.charCodeAt(i) << ((3 - i % 4) * 8);
+      w.push((L / 4294967296) | 0, L | 0);
+      let h = H.slice(0, 8); const W = new Array(64);
+      for (let j = 0; j < w.length; j += 16) {
+        for (let i = 0; i < 16; i++) W[i] = w[j + i] | 0;
+        for (let i = 16; i < 64; i++) { const a = W[i - 15], b = W[i - 2]; W[i] = (W[i - 16] + (rr(a, 7) ^ rr(a, 18) ^ (a >>> 3)) + W[i - 7] + (rr(b, 17) ^ rr(b, 19) ^ (b >>> 10))) | 0; }
+        let [a, b, c, d, e, f, g, k] = h;
+        for (let i = 0; i < 64; i++) {
+          const t1 = (k + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) | 0, t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+          k = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        h = [h[0] + a, h[1] + b, h[2] + c, h[3] + d, h[4] + e, h[5] + f, h[6] + g, h[7] + k].map(x => x | 0);
+      }
+      return h.map(x => ('00000000' + (x >>> 0).toString(16)).slice(-8)).join('');
+    };
+  })();
+  // codigo do admin (skin O Gato + poder): aqui so fica o resumo embaralhado (hash), nunca o codigo
+  const ADMIN_H = '538beabe48193bb0355fcb728d6efb7dc8ac120243e1f92b389053934da913d6';
+  function ehAdmin(k) { if (!/^GATO[A-Z0-9]{12}$/.test(k)) return false; let h = 'o-ouvinte:' + k; for (let i = 0; i < 2000; i++) h = J.sha256(h); return h === ADMIN_H; }
   // devolve { ok, msg, item?, usado?, desconhecido? } (desconhecido: nao e codigo de moedas; pode ser codigo de sala)
   function resgatar(texto) {
     const c = C(), cru = normalizar(texto), k = APELIDOS[cru] || cru, cod = CODIGOS[k];
     if (!cru) return { ok: false, msg: 'Digite um código.', desconhecido: true };
+    if (!cod && ehAdmin(k)) {
+      if (!Array.isArray(c.codigos)) c.codigos = [];
+      if (!c.codigos.includes('ADMIN')) c.codigos.push('ADMIN');
+      if (!c.itens.includes('skinGato')) c.itens.push('skinGato');
+      c.boneco.skin = 'skinGato'; J.cfg.salvar();
+      return { ok: true, msg: 'Admin liberado: a skin O Gato já está vestida! Na partida, use o poder dele (tecla R ou botão GATO).', item: ['skin', 'skinGato'] };
+    }
     if (!cod) return { ok: false, msg: 'Código inválido.', desconhecido: true };
     if (!Array.isArray(c.codigos)) c.codigos = [];
     if (c.codigos.includes(k)) return { ok: false, usado: true, msg: 'Você já usou o código ' + k + '.' };
@@ -13665,6 +14162,7 @@ J.toque = (() => {
         else if (acao === 'agachar') { J.partida.agachar(); b.classList.toggle('ligado'); }
         else if (acao === 'garrafa') J.partida.garrafa();
         else if (acao === 'atirar') J.partida.atirar();
+        else if (acao === 'poder') J.partida.poder();
         else if (acao === 'correr') { J.entrada.teclas.ShiftLeft = !J.entrada.teclas.ShiftLeft; b.classList.toggle('ligado', J.entrada.teclas.ShiftLeft); } // toque liga/desliga a corrida
         else if (acao === 'gritar') J.entrada.teclas.KeyV = true;
         else if (acao === 'pausa' && aoPausar) aoPausar();
@@ -14684,6 +15182,7 @@ J.nuvem = (() => {
     else if (e.code === 'KeyE') J.partida.interagir();
     else if (e.code === 'KeyG') J.partida.garrafa();
     else if (e.code === 'KeyQ') J.partida.atirar();
+    else if (e.code === 'KeyR') J.partida.poder(); // poder do Gato (skin do admin)
     else if (e.code === 'KeyC' && C().agacharAlternar) J.partida.agachar();
     if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.code)) e.preventDefault();
   });
