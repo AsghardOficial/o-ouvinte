@@ -703,7 +703,7 @@
     pensar('“Melhor que a dele.” O que isso quer dizer?', 4);
     await seg(5);
   } });
-  D2.push({ objetivo: 'O rádio está chamando. Atenda na cabine.', hora: '15:38', tempo: 'limpo', pos: [-1.2, Y1, 1.2, -Math.PI / 2], fn: async () => {
+  D2.push({ objetivo: 'O rádio está chamando. Atenda na cabine.', hora: '15:38', tempo: 'limpo', pos: [0.9, Y1, 1.0, -Math.PI / 2], fn: async () => {
     if (P.estado.minutos < 15 * 60) { await passarTempo('pc', 'Sentar no computador e organizar os registros', 'Sente no computador e escreva o relatório da manhã.'); await pularPara('15:38', 'limpo', [-0.2, Y1, 1.2, Math.PI / 2]); }
     H.limiteHora('15:45');
     P.definirHora('15:40', null, 0);

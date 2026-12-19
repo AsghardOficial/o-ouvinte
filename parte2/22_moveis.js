@@ -133,12 +133,12 @@
     // tapete
     const tap = P.bloco(raiz, 0.6, Y1 + 0.012, 0.5, 2.9, Y1 + 0.022, 2.3, M.tapete, 2.3, false); tap.material.map.repeat && tap.material.map.repeat.set(1, 1);
     // sofa de tres lugares virado para a TV (leste)
-    const sf = grupo(-0.12, Y1, 1.3, Math.PI / 2);
+    const sf = grupo(-0.12, Y1, 0.3, Math.PI / 2); // (z 0.3: deixa a porta do banheiro, z 1.3 a 2.15, livre)
     P.caixa(sf, 1.9, 0.42, 0.85, M.sofa, 0, 0.21, 0); P.caixa(sf, 1.9, 0.5, 0.2, M.sofa, 0, 0.62, -0.33);
     P.caixa(sf, 0.18, 0.3, 0.85, M.sofa, -0.95, 0.5, 0); P.caixa(sf, 0.18, 0.3, 0.85, M.sofa, 0.95, 0.5, 0);
     [-0.6, 0, 0.6].forEach(x => { const a = P.caixa(sf, 0.6, 0.12, 0.62, M.sofa, x, 0.47, 0.08); a.scale.y = 1; });
     const almof = P.caixa(sf, 0.4, 0.34, 0.12, M.cobertor, 0.6, 0.66, -0.15); almof.rotation.z = 0.2;
-    col(-0.55, Y1, 0.3, 0.32, Y1 + 0.9, 2.3);
+    col(-0.55, Y1, -0.65, 0.32, Y1 + 0.9, 1.25);
     P.mundo.reg('sofa', sf, () => 'Sofá', () => P.ui.pensar('Tem um buraco de cigarro no braço do sofá. E o cheiro ainda está aqui.'));
     // mesinha de centro
     const mc2 = grupo(1.55, Y1, 1.3); P.caixa(mc2, 0.5, 0.04, 0.9, M.madeira, 0, 0.42, 0); [[-0.2, -0.4], [0.2, -0.4], [-0.2, 0.4], [0.2, 0.4]].forEach(([a, b]) => P.caixa(mc2, 0.04, 0.4, 0.04, M.madeiraEsc, a, 0.2, b));
