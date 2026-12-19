@@ -18,12 +18,12 @@
     if (!Mn._musica) Mn._musica = P.audio.laco('tema_p2', { canal: 'mus', vol: 0.55, subida: 3 });
     const salvo = G.carregar();
     const m = el('div', 'menu'), col = el('div', 'col');
-    col.append(el('div', 'sup', 'Modo história · Parte 2'), el('h1', '', 'A Torre de Kestrel Ridge'),
+    col.append(el('div', 'sup', 'Modo história · Parte 3'), el('h1', '', 'A Torre de Kestrel Ridge'),
       el('p', 'nota', 'Um capítulo extra, criado a partir de uma história original do autor do jogo. Acontece depois que a Parte 1 terminou: outro lugar, outra pessoa, o mesmo silêncio.'));
     const nav = el('nav');
     const bt = (txt, f, des) => { const b = el('button', '', txt); b.disabled = !!des; b.onclick = () => { P.audio.bip(700, 0.03, 0.03, 'sine'); f(); }; nav.appendChild(b); return b; };
     bt(salvo ? 'Continuar  ·  Dia ' + Math.min(salvo.dia, 5) + (salvo.dia > 5 ? ' (epílogo)' : '') : 'Continuar', () => comecar(salvo), !salvo);
-    bt('Novo jogo', () => { if (salvo && !confirm('Começar de novo? O progresso salvo da Parte 2 será apagado.')) return; G.apagar(); comecar(null); });
+    bt('Novo jogo', () => { if (salvo && !confirm('Começar de novo? O progresso salvo da Parte 3 será apagado.')) return; G.apagar(); comecar(null); });
     const maxDia = Math.max((salvo && salvo.dia) || 1, P.jogo.carregarMaxDia ? P.jogo.carregarMaxDia() : 1);
     if (maxDia > 1) bt('Escolher dia', () => escolherDia(maxDia));
     bt('Configurações', () => Mn.config(Mn.abrir));
@@ -100,7 +100,7 @@
   Mn.creditos = function (voltar) {
     const wrap = el('div', 'modal on'), c = el('div', 'creditos');
     c.innerHTML = '';
-    c.append(el('small', '', 'Parte 2'), el('h2', '', 'A Torre de Kestrel Ridge'),
+    c.append(el('small', '', 'Parte 3'), el('h2', '', 'A Torre de Kestrel Ridge'),
       el('p', '', 'História original criada pelo autor do jogo.'),
       el('p', '', 'Personagens: Ethan Miller, Robert Hayes, Daniel, Thomas Reed e Michael Turner.'),
       el('small', '', 'Programação, mundo 3D, sons e vozes'), el('p', '', 'Feitos para este jogo, no navegador, com three.js e vozes neurais geradas no computador (Kokoro-82M).'),

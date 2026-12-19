@@ -37,7 +37,7 @@
   function desenharOverlay() {
     if (overlay) overlay.remove();
     const m = el('div', 'menu'), col = el('div', 'col'); overlay = m;
-    col.append(el('div', 'sup', 'Modo história · Parte 2 · em grupo'), el('h1', '', 'A Torre de Kestrel Ridge'),
+    col.append(el('div', 'sup', 'Modo história · Parte 3 · em grupo'), el('h1', '', 'A Torre de Kestrel Ridge'),
       el('p', 'nota', 'Todos ficam na mesma torre e vivem a mesma história. Quem cumprir o que falta faz o dia andar para o grupo todo. Use fone de ouvido: dá para ouvir os amigos falando.'));
     const status = el('p', 'nota', ''); status.style.color = '#c9b98a'; col.appendChild(status);
     const nav = el('nav');

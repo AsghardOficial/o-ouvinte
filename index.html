@@ -13347,7 +13347,7 @@ J.ui = (() => {
     const d = el('div', { class: 'previaToque' });
     ['USAR', 'LUZ', 'CORRER'].forEach(t => d.appendChild(el('span', { class: 'btoque' + (t === 'USAR' ? ' grande' : '') }, t)));
     const pad = el('button', { type: 'button' }, 'Tamanho padrão'); pad.onclick = () => { C().tamToque = 1; J.cfg.salvar(); J.aplicarTamToque(); abrirConfig(aoFechar, 'controles'); };
-    const w = el('div', {}); w.append(d, el('p', { class: 'dica' }, 'Os botões crescem a partir do canto da tela. Vale na Parte 1, na Parte 2 e no multiplayer.'), pad); return w;
+    const w = el('div', {}); w.append(d, el('p', { class: 'dica' }, 'Os botões crescem a partir do canto da tela. Vale na Parte 1, na Parte 3 e no multiplayer.'), pad); return w;
   }
   function taxaFps() {
     const sel = el('select', {}); [[0, 'Automática (segue a tela)'], [30, '30 (economiza bateria)'], [60, '60'], [120, '120 (telas de 120 Hz)']].forEach(([v, t]) => { const o = el('option', { value: String(v) }, t); if ((+C().fpsAlvo || 0) === v) o.selected = true; sel.appendChild(o); });
@@ -13704,7 +13704,7 @@ J.ui = (() => {
   function cartaoParte2(box, aoParte2) {
     const c = C(), n = J.HISTORIA.length, livreP2 = c.capitulo > n; // so depois de terminar todos os capitulos da Parte 1
     if (!livreP2) {
-      box.appendChild(el('h3', { class: 'capSecao' }, 'Parte 2'));
+      box.appendChild(el('h3', { class: 'capSecao' }, 'Parte 3'));
       const d = el('div', { class: 'cap parte2 bloqueado' }), arte = el('span', { class: 'arte' }); arte.innerHTML = ARTE_P2;
       d.append(arte, el('b', {}, 'A Torre de Kestrel Ridge'), el('small', {}, 'Termine todos os ' + n + ' capítulos da Parte 1 para liberar.'),
         el('small', { class: 'estado' }, 'Bloqueado · ' + Math.min(Math.max(0, c.capitulo - 1), n) + ' de ' + n + ' capítulos completos'));
@@ -13713,7 +13713,7 @@ J.ui = (() => {
     }
     let max = 1, fim = false; try { max = Number(localStorage.getItem('ouvinte_parte2_max')) || 1; fim = !!localStorage.getItem('ouvinte_parte2_fim'); } catch (e) {}
     let salvo = null; try { salvo = JSON.parse(localStorage.getItem('ouvinte_parte2') || 'null'); } catch (e) {}
-    box.appendChild(el('h3', { class: 'capSecao' }, 'Parte 2'));
+    box.appendChild(el('h3', { class: 'capSecao' }, 'Parte 3'));
     const d = el('div', { class: 'cap parte2' }), arte = el('span', { class: 'arte' }); arte.innerHTML = ARTE_P2;
     d.append(arte, el('b', {}, 'A Torre de Kestrel Ridge'), el('small', {}, 'Capítulo extra, inspirado em uma criação original do autor do jogo. Acontece depois que a Parte 1 acabou: outubro de 2009, uma torre de vigia no meio da floresta, cinco dias e um epílogo.'),
       el('small', { class: 'estado' }, fim ? 'Completo' : salvo ? 'Salvo no dia ' + Math.min(salvo.dia || 1, 5) + (salvo.dia > 5 ? ' (epílogo)' : '') : max > 1 ? 'Chegou ao dia ' + Math.min(max, 5) : 'Disponível'));
@@ -15039,7 +15039,7 @@ J.nuvem = (() => {
     try { await J.p2.jogo.entrar(); } catch (e) { console.error(e); J.p2.jogo.sair(); }
   };
   J.entrarParte2 = entrarParte2;
-  // a Parte 2 em grupo: o anfitriao e os amigos entram na mesma torre (a sala continua aberta, com a voz)
+  // a Parte 3 em grupo: o anfitriao e os amigos entram na mesma torre (a sala continua aberta, com a voz)
   const entrarParte2Sala = async o => {
     if (!J.p2 || !J.p2.jogo) return;
     prepararAudio(); J.audio.iniciar(); mostrar('parte2'); if (J.amigos) { J.amigos.pausar(true); J.amigos.mostrarBola(false); } J.audio.musica(false); if (J.audio.climaJogo) J.audio.climaJogo(false);
@@ -15067,7 +15067,7 @@ J.nuvem = (() => {
   let salaCap = 0; // 0 = sobrevivencia; 1..4 = capitulo da historia jogado em grupo
   let salaDia = 1; // dia em que a Parte 2 em grupo comeca
   const p2Liberada = () => !!(J.p2 && J.p2.jogo && C().capitulo > J.HISTORIA.length);
-  const nomeModo = c => c === 9 ? 'Parte 2 em grupo: A Torre de Kestrel Ridge' + (salaDia > 1 ? ' (dia ' + salaDia + ')' : '') : c > 0 && J.HISTORIA[c - 1] ? 'História online: ' + J.HISTORIA[c - 1].titulo : 'Sobrevivência: ache 5 chaves e fujam';
+  const nomeModo = c => c === 9 ? 'Parte 3 em grupo: A Torre de Kestrel Ridge' + (salaDia > 1 ? ' (dia ' + salaDia + ')' : '') : c > 0 && J.HISTORIA[c - 1] ? 'História online: ' + J.HISTORIA[c - 1].titulo : 'Sobrevivência: ache 5 chaves e fujam';
   function desenharModo() {
     const sel = $('modoSala'), host = J.rede.ehHost;
     $('modoSalaCampo').classList.toggle('oculto', !host); $('modoSalaTexto').classList.toggle('oculto', host);
@@ -15075,7 +15075,7 @@ J.nuvem = (() => {
       sel.innerHTML = ''; const op = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; if (v === salaCap) o.selected = true; sel.appendChild(o); };
       op(0, 'Sobrevivência (ache 5 chaves)');
       for (let n = 1; n <= Math.min(C().capitulo, J.HISTORIA.length); n++) op(n, 'História: ' + J.HISTORIA[n - 1].titulo);
-      if (p2Liberada()) op(9, 'Parte 2: A Torre de Kestrel Ridge');
+      if (p2Liberada()) op(9, 'Parte 3: A Torre de Kestrel Ridge');
       const dc = $('diaSalaCampo'), ds = $('diaSala'); dc.classList.toggle('oculto', salaCap !== 9);
       if (salaCap === 9) { let max = 1; try { max = Math.min(5, Number(localStorage.getItem('ouvinte_parte2_max')) || 1); } catch (e) {} ds.innerHTML = ''; for (let d = 1; d <= max; d++) { const o = document.createElement('option'); o.value = d; o.textContent = 'Dia ' + d; if (d === salaDia) o.selected = true; ds.appendChild(o); } }
     } else $('modoSalaTexto').textContent = 'Modo: ' + nomeModo(salaCap);
@@ -22137,12 +22137,12 @@ J.p2 = J.p2 || {};
     if (!Mn._musica) Mn._musica = P.audio.laco('tema_p2', { canal: 'mus', vol: 0.55, subida: 3 });
     const salvo = G.carregar();
     const m = el('div', 'menu'), col = el('div', 'col');
-    col.append(el('div', 'sup', 'Modo história · Parte 2'), el('h1', '', 'A Torre de Kestrel Ridge'),
+    col.append(el('div', 'sup', 'Modo história · Parte 3'), el('h1', '', 'A Torre de Kestrel Ridge'),
       el('p', 'nota', 'Um capítulo extra, criado a partir de uma história original do autor do jogo. Acontece depois que a Parte 1 terminou: outro lugar, outra pessoa, o mesmo silêncio.'));
     const nav = el('nav');
     const bt = (txt, f, des) => { const b = el('button', '', txt); b.disabled = !!des; b.onclick = () => { P.audio.bip(700, 0.03, 0.03, 'sine'); f(); }; nav.appendChild(b); return b; };
     bt(salvo ? 'Continuar  ·  Dia ' + Math.min(salvo.dia, 5) + (salvo.dia > 5 ? ' (epílogo)' : '') : 'Continuar', () => comecar(salvo), !salvo);
-    bt('Novo jogo', () => { if (salvo && !confirm('Começar de novo? O progresso salvo da Parte 2 será apagado.')) return; G.apagar(); comecar(null); });
+    bt('Novo jogo', () => { if (salvo && !confirm('Começar de novo? O progresso salvo da Parte 3 será apagado.')) return; G.apagar(); comecar(null); });
     const maxDia = Math.max((salvo && salvo.dia) || 1, P.jogo.carregarMaxDia ? P.jogo.carregarMaxDia() : 1);
     if (maxDia > 1) bt('Escolher dia', () => escolherDia(maxDia));
     bt('Configurações', () => Mn.config(Mn.abrir));
@@ -22219,7 +22219,7 @@ J.p2 = J.p2 || {};
   Mn.creditos = function (voltar) {
     const wrap = el('div', 'modal on'), c = el('div', 'creditos');
     c.innerHTML = '';
-    c.append(el('small', '', 'Parte 2'), el('h2', '', 'A Torre de Kestrel Ridge'),
+    c.append(el('small', '', 'Parte 3'), el('h2', '', 'A Torre de Kestrel Ridge'),
       el('p', '', 'História original criada pelo autor do jogo.'),
       el('p', '', 'Personagens: Ethan Miller, Robert Hayes, Daniel, Thomas Reed e Michael Turner.'),
       el('small', '', 'Programação, mundo 3D, sons e vozes'), el('p', '', 'Feitos para este jogo, no navegador, com three.js e vozes neurais geradas no computador (Kokoro-82M).'),
@@ -22268,7 +22268,7 @@ J.p2 = J.p2 || {};
   function desenharOverlay() {
     if (overlay) overlay.remove();
     const m = el('div', 'menu'), col = el('div', 'col'); overlay = m;
-    col.append(el('div', 'sup', 'Modo história · Parte 2 · em grupo'), el('h1', '', 'A Torre de Kestrel Ridge'),
+    col.append(el('div', 'sup', 'Modo história · Parte 3 · em grupo'), el('h1', '', 'A Torre de Kestrel Ridge'),
       el('p', 'nota', 'Todos ficam na mesma torre e vivem a mesma história. Quem cumprir o que falta faz o dia andar para o grupo todo. Use fone de ouvido: dá para ouvir os amigos falando.'));
     const status = el('p', 'nota', ''); status.style.color = '#c9b98a'; col.appendChild(status);
     const nav = el('nav');
