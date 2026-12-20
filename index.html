@@ -17432,7 +17432,8 @@ J.T2.criarRoteiro = function (n, ctx) {
       const h = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.016, 0.17, 8), mHaste); h.position.y = 0.085; piv.add(h);
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), mBola); b.position.y = 0.17; piv.add(b);
       piv.rotation.x = 0.25; pn.alav.push({ piv, ang: 0.25, alvo: 0.25 });
-      const v = cx(0.068, 0.068, 0.086, ox * sx, 1.445, 0.424, mVerde); // envolve a luz vermelha inteira (de lado tambem nao aparece) v.visible = false; g.add(v); pn.verdes.push(v);
+      // (a luz verde envolve a vermelha inteira: de lado tambem nao aparece)
+      const v = cx(0.068, 0.068, 0.086, ox * sx, 1.445, 0.424, mVerde); v.visible = false; g.add(v); pn.verdes.push(v);
     });
   }
   function abrirPainel(silencioso) {
