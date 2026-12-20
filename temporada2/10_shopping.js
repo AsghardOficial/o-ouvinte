@@ -80,8 +80,9 @@ J.criarShopping = function (cena, seed, opts) {
   function parede(horiz, fixo, a, b, y0, y1, esp, mat, vaos, o) {
     o = o || {}; let cur = a;
     for (const v of (vaos || []).slice().sort((p, q) => p.c - q.c)) {
-      const ia = v.c - v.w / 2, ib = v.c + v.w / 2, h = v.h || 2.2;
-      trecho(horiz, fixo, cur, ia, y0, y1, esp, mat, o.rodape !== false); trecho(horiz, fixo, ia, ib, y0 + h, y1, esp, mat, false); cur = ib;
+      const ia = v.c - v.w / 2, ib = v.c + v.w / 2, h = v.h || 2.2, base = v.base || 0; // base: janela (vao com parede embaixo)
+      trecho(horiz, fixo, cur, ia, y0, y1, esp, mat, o.rodape !== false); if (base) trecho(horiz, fixo, ia, ib, y0, y0 + base, esp, mat, o.rodape !== false); trecho(horiz, fixo, ia, ib, y0 + base + h, y1, esp, mat, false); cur = ib;
+      if (base) continue; // (a janela tem a moldura dela)
       // batente de aluminio/madeira em volta do vao
       [-1, 1].forEach(s => { const f = fixo + s * (esp / 2 + 0.01); add(horiz ? GE.caixa(0.06, h, 0.03, ia - 0.03, y0, f) : GE.caixa(0.03, h, 0.06, f, y0, ia - 0.03), MT.aluminio); add(horiz ? GE.caixa(0.06, h, 0.03, ib + 0.03, y0, f) : GE.caixa(0.03, h, 0.06, f, y0, ib + 0.03), MT.aluminio); add(horiz ? GE.caixa(v.w + 0.12, 0.06, 0.03, v.c, y0 + h, f) : GE.caixa(0.03, 0.06, v.w + 0.12, f, y0 + h, v.c), MT.aluminio); });
       if (v.porta) porta(horiz, fixo, ia, ib, y0, v);
@@ -158,7 +159,7 @@ J.criarShopping = function (cena, seed, opts) {
   parede(true, -PZ, PX, XS, 0, TETO_C, 0.2, MT.parede, [{ c: 15.0, w: 1.1, h: 2.3 }, { c: 20.6, w: 1.1, h: 2.3 }]);
   parede(true, -ZB, PX, XS, 0, TETO_C, 0.2, MT.parede, [{ c: 14.2, w: 1.0, porta: true, id: 'pE1b' }]);
   parede(true, ZB, PX, XS, 0, TETO_C, 0.2, MT.parede);
-  parede(true, PZ, PX, XS, 0, TETO_C, 0.2, MT.parede, [{ c: 14.5, w: 1.0, porta: true, id: 'seg', visor: true, rotulo: 'sala de segurança' }]);
+  parede(true, PZ, PX, XS, 0, TETO_C, 0.2, MT.parede, [{ c: 13.3, w: 0.54, base: 1.03, h: 0.4 }, { c: 14.5, w: 1.0, porta: true, id: 'seg', visor: true, rotulo: 'sala de segurança' }]); // (13.3 = o guiche)
   // divisorias entre as lojas
   [-4.83, 4.83].forEach(z => { parede(true, z, -XS, -PX, 0, TETO_C, 0.2, MT.paredeLoja); parede(true, z, PX, XS, 0, TETO_C, 0.2, MT.paredeLoja); });
   [-PX, -4, 4, PX].forEach(x => parede(false, x, ZSN, -PZ, 0, TETO_C, 0.2, MT.paredeLoja));
@@ -303,7 +304,7 @@ J.criarShopping = function (cena, seed, opts) {
   const GX = 13.3;
   [PZ - 0.11, PZ + 0.11].forEach((z, k) => {
     add(GE.caixa(0.66, 0.06, 0.05, GX, 0.97, z), MT.aluminio); add(GE.caixa(0.66, 0.06, 0.05, GX, 1.43, z), MT.aluminio); [-0.3, 0.3].forEach(o => add(GE.caixa(0.06, 0.52, 0.05, GX + o, 0.97, z), MT.aluminio));
-    const v = new THREE.PlaneGeometry(0.54, 0.4); if (!k) v.rotateY(Math.PI); v.translate(GX, 1.22, z + (k ? 0.03 : -0.03)); add(v, S({ color: 0x0a0e10, roughness: 0.08, metalness: 0.6 }));
+    if (k) { const v = new THREE.PlaneGeometry(0.54, 0.4); v.translate(GX, 1.23, PZ); add(v, MT.vidro); } // vidro de verdade: da para ver o Davi la dentro
   });
   add(GE.caixa(0.5, 0.03, 0.34, GX, 0.97, PZ - 0.26), MT.aco); // bandeja de aco para fora (onde se deixa a chave)
   // chave de comando B (dentro da sala, na parede do lado da mesa)
@@ -514,7 +515,8 @@ J.criarShopping = function (cena, seed, opts) {
     const zg = ESC.zCima - 0.6, g = new THREE.Group(); grupo.add(g);
     [-2.0, 2.0].forEach(x => { add(GE.caixa(0.2, 2.9, 0.25, x, AND, zg), MT.aco, { sombra: true }); colisor(x - 0.1, zg - 0.13, x + 0.1, zg + 0.13, AND, AND + 2.9); });
     add(GE.caixa(4.2, 0.4, 0.45, 0, AND + 2.85, zg), MT.preto);
-    const placa = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 2.7), MT.grade); placa.position.set(0, 0, 0); const corpo = new THREE.Group(); corpo.add(placa);
+    const mGradeV = S({ map: TX.gradeVazada(), roughness: 0.45, metalness: 0.6, alphaTest: 0.45, side: THREE.DoubleSide }); // (dos dois lados: o jogador ve a criatura atras dela)
+    const placa = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 2.7), mGradeV); placa.position.set(0, 0, 0); const corpo = new THREE.Group(); corpo.add(placa);
     const barra = new THREE.Mesh(new THREE.BoxGeometry(3.85, 0.08, 0.1), MT.aco); barra.position.y = -1.35; corpo.add(barra);
     const pega = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 5, 12), MV.cromo); pega.position.set(0.6, -1.42, 0.06); corpo.add(pega);
     corpo.position.set(0, AND + 2.85 + 1.35 - 0.4, zg); g.add(corpo); // enrolada: so a ponta aparece
@@ -932,6 +934,10 @@ J.criarShopping = function (cena, seed, opts) {
     grupo, camada, yDe, alturaChao, colidir, visao, caminho, pontoAleatorio, comodosAlcancaveis, sonda, alturaLivre, naEscada, esteira,
     comodo: p => { const r = comodo(camada(p.y), p.x, p.z) || (p.z > ZS ? [0, 0, 0, 0, 0, 'Estacionamento'] : null); return r ? r[5] : ''; },
     portas, abrirPorta, esconderijos, spots, interativos, tabuas, janelas: [], dinamicos, luzes, relampago() {}, atualizar, extras,
+    // no shopping as "tabuas" sao cacos de vidro; e os sustos de longe falam de lugar de shopping (nao de casa)
+    pisarTabua: (tb, v) => { if (J.T2.som && J.T2.som.cacos) J.T2.som.cacos(tb, v); else J.audio.som('tabua', tb, v); },
+    legendaTabua: '[cacos de vidro estalando]',
+    trocarSusto: txt => ({ '[passos no assoalho]': '[passos no andar de cima]', '[três batidas na parede]': '[três batidas numa porta de aço]', '[uma porta rangendo]': '[uma porta de aço rangendo]', '[algo sendo arrastado]': '[algo sendo arrastado no corredor de serviço]' })[txt] || txt,
     saida: { trancada: true, destrancar() {}, mostrarCadeados() {} }, saiu: () => false,
     superficie: null, lugarSom: p => (p.z > ZS ? 'fora' : 'dentro'), alturaAndar: AND, somTabua: 'garrafa', legendaTabua: '[vidro estalando]',
     mapa: null, escala: 1, distanciaVista: 55,

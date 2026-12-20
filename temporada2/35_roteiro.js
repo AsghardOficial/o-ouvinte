@@ -117,7 +117,7 @@ J.T2.criarRoteiro = function (n, ctx) {
       const h = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.016, 0.17, 8), mHaste); h.position.y = 0.085; piv.add(h);
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), mBola); b.position.y = 0.17; piv.add(b);
       piv.rotation.x = 0.25; pn.alav.push({ piv, ang: 0.25, alvo: 0.25 });
-      const v = cx(0.064, 0.064, 0.03, ox * sx, 1.445, 0.447, mVerde); v.visible = false; g.add(v); pn.verdes.push(v);
+      const v = cx(0.068, 0.068, 0.086, ox * sx, 1.445, 0.424, mVerde); // envolve a luz vermelha inteira (de lado tambem nao aparece) v.visible = false; g.add(v); pn.verdes.push(v);
     });
   }
   function abrirPainel(silencioso) {
@@ -356,7 +356,8 @@ J.T2.criarRoteiro = function (n, ctx) {
       if (SOM) SOM.mordida(p); enviarTodos({ k: 'fx', e: 'morde', a: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)] });
       if (v && v.vivo) FR.matar(DISF.vitima);
     } else if (como === 'revela') {
-      M.urrar(); if (v) chamar(v.pos, DISF.vitima);
+      // urra e fica 1,7 s se contorcendo (a pele "caindo"): da tempo de quem descobriu correr
+      M.urrar(); if (v) { chamar(v.pos, DISF.vitima); M.reacao = 1.7; }
     } else { M.aplicarRede({ st: 'vagando' }); M.caminho = []; }
   }
   function atualizarDisfarceHost(dt) {
@@ -403,7 +404,8 @@ J.T2.criarRoteiro = function (n, ctx) {
       else falarFalso(escolher(linhasDe(DISF.copia)));
     }
     // 1) lanterna no rosto por 2,2 s: a pele "nao aguenta" e ele se revela
-    if (v.l && ang < 9 && dist < 9 && DISF.vis) { DISF.luzT += dt; if (DISF.luzT > 0.7 && !DISF.falouLuz) { DISF.falouLuz = true; falarFalso(LINHAS.luz); } }
+    // (15 graus = o miolo do facho da lanterna)
+    if (v.l && ang < 15 && dist < 9 && DISF.vis) { DISF.luzT += dt; if (DISF.luzT > 0.7 && !DISF.falouLuz) { DISF.falouLuz = true; falarFalso(LINHAS.luz); } }
     else DISF.luzT = Math.max(0, DISF.luzT - dt * 0.5);
     if (DISF.luzT >= 2.2) { revelar('Ele não aguentou a luz. CORRA!'); return; }
     // 2) o original chegou perto (dois iguais no mesmo lugar): revela
@@ -423,6 +425,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     if (!DISF.F || DISF.estado === 'revelando' || DISF.estado === 'mordendo') return;
     DISF.estado = 'revelando'; DISF.k = 0; if (SOM) SOM.morph(DISF.F.pos); fxTodos('morph');
     const vit = DISF.vitima; if (vit === S.meuId) ctx.aviso(txt, 3.5); else enviarPara(vit, { k: 'aviso', txt, s: 3.5 });
+    if (S.ultimoAviso) S.ultimoAviso[vit] = performance.now() + 2500; // o "CORRA!" fica na tela (sem o "Ele ouviu voce" por cima)
     if (solo && DISF.primeiro) radio('Presta atenção: eu NUNCA saio daqui sem te chamar no rádio antes.', 6);
   }
   // falso nos amigos: so desenha (a posicao vem do anfitriao 10 vezes por segundo)
@@ -503,7 +506,9 @@ J.T2.criarRoteiro = function (n, ctx) {
 
   // ================= QTE DA GRADE =================
   const G = { N: solo ? 10 : 14, hits: 0, T: 4.6, t: 0, ativo: false };
-  const ALVO_GRADE = V(0.25, AND, ZG + 0.8); // do lado da escada, colada na grade
+  // no alto da pista que sobe, logo antes da grade (do lado da escada): a criatura nunca passa dela
+  const ZA_GRADE = ZG + 0.75, ALVO_GRADE = V(-1, casa.alturaChao(-1, ZA_GRADE, AND), ZA_GRADE);
+  const passaGrade = r => r.some(q => q.y > AND - 0.7 && q.z < ZG + 0.35);
   function abrirQTEGrade() {
     P.travado = true;
     UI.iniciarQTE({
@@ -518,7 +523,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     const alvo = ALVO_GRADE.clone();
     if (!M.ativo) { M.ativo = true; M.teleportar(V(-1, 0, 17.5)); }
     let r = casa.caminho(M.pos, alvo), L = compr(M.pos, r);
-    if (!r.length || L > 24 || M.pos.y > AND - 0.5 && M.pos.z < ZG) { M.teleportar(V(-1, 0, 17.5)); r = casa.caminho(M.pos, alvo); L = compr(M.pos, r); }
+    if (!r.length || L > 24 || passaGrade(r) || M.pos.y > AND - 0.5 && M.pos.z < ZG + 0.35) { M.teleportar(V(-1, 0, 17.5)); r = casa.caminho(M.pos, alvo); L = compr(M.pos, r); }
     modoIA = 'roteiro'; rota = r; rotaVel = Math.max(1.4, Math.min(6, (L - 0.3) / G.T)); aoChegarM = null; pegaNoRoteiro = false; sentidosNoRoteiro = false; M.aplicarRede({ st: 'cacando' });
     if (NPC) dizer('Davi', 'FECHA A GRADE!!', '', 0.1);
   }
@@ -655,6 +660,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     else avisoTodos('As duas chaves giraram juntas!', 3);
     depois(1.5, () => iniciarM5());
   }
+  const ESC_BASE = V(-1, 0, 13.4); // pe da escada rolante (onde o barulho dela chama a criatura)
   function iniciarM5() {
     setMissao(5); fxTodos('esc');
     objetivo('Missão 5/5: a escada rolante ligou! Suba e passe da grade no 1º andar!');
@@ -663,11 +669,12 @@ J.T2.criarRoteiro = function (n, ctx) {
     const longe = [V(-18, 0, -24), V(18, 0, -24), V(-20, 0, -6), V(20, 0, -6), V(0, 0, -24)];
     let melhor = null;
     for (const p of longe) { const r = casa.caminho(p, V(-1, 0, 13)); if (!r.length) continue; const L = compr(p, r); if (L > 30 && L < 60 && (!melhor || Math.abs(L - 42) < Math.abs(melhor.L - 42))) melhor = { p, L }; }
-    if (!DISF.ativo) { M.ativo = true; E.voltou = true; M.teleportar(melhor ? melhor.p : casa.pontoAleatorio(0)); chamar(V(-1, 0, 13.4), null); }
+    if (!DISF.ativo) { M.ativo = true; E.voltou = true; M.teleportar(melhor ? melhor.p : casa.pontoAleatorio(0)); chamar(ESC_BASE, null); }
+    E.escChama = 1.0;
     if (NPC) {
       destrancarSala();
       radio('A escada ligou! Tô saindo da sala… me espera lá em cima!', 0.6);
-      depois(1.6, () => { NPC.visivel = true; npcIr(V(-0.7, AND, 0.4), 5.2, () => { NPC.olhar = V(0, AND + 1, ZG + 3); }); });
+      depois(1.6, () => { NPC.visivel = true; npcIr(V(1.5, AND, 0.1), 5.2, () => { NPC.olhar = V(0, AND + 1, ZG + 3); }); });
     }
   }
 
@@ -721,7 +728,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     if (k >= 3) { for (let i = 0; i < 3; i++) puxarAlavanca(i, true); ligarLuzes(true); }
     if (k >= 4) { E.chA = E.chB = true; }
     if (NPC) {
-      if (k >= 5) { NPC.pos.set(0.9, 0, 25.2); NPC.visivel = true; }
+      if (k >= 5) { NPC.pos.set(12.9, 0, 19.4); NPC.visivel = true; } // ainda na sala de seguranca (sai quando a escada liga)
       else { NPC.pos.set(17.4, 0, 21.2); NPC.olhar = V(17.75, 1, 23); if (PORTA_SEG) { casa.abrirPorta(PORTA_SEG.id, false); PORTA_SEG.trancada = true; } }
     }
     M.ativo = false; modoIA = 'off'; M.teleportar(PARQUE);
@@ -731,7 +738,7 @@ J.T2.criarRoteiro = function (n, ctx) {
       objetivo(k === 1 ? 'Missão 1/5: ache o painel de energia do shopping.' : k === 2 ? textoM2() : k === 3 ? textoM3() : textoM4());
       if (k === 4) m4Inicio();
     }
-    radio('Mano, você voltou! Eu ainda tô aqui na sala. Vamos de novo.', 1.2);
+    if (k < 5) radio('Mano, você voltou! Eu ainda tô aqui na sala. Vamos de novo.', 1.2);
   }
   function m4Inicio() {
     if (solo) {
@@ -856,10 +863,19 @@ J.T2.criarRoteiro = function (n, ctx) {
       // radio: a camera ve a criatura perto de voce (sozinho, depois da energia)
       if (solo && E.luz && M.ativo && !DISF.ativo) { E.avisoPerto -= dt; if (E.avisoPerto <= 0 && M.pos.distanceTo(P.pos) < 13 && M.estado !== 'comendo') { E.avisoPerto = 35; radio(escolher(['Cuidado! Ele tá perto de você!', 'Mano, ele tá do seu lado na câmera… fica quieto!', 'Não se mexe… ele tá bem perto.']), 0); } }
     } else if (f === 'm5') {
+      // a escada rolante ligada nao para de fazer barulho: a criatura continua correndo para ela (se nao estiver atras de alguem)
+      if (M.ativo && !M.morto && modoIA === 'ia' && M.estado !== 'comendo' && !DISF.ativo) {
+        E.escChama = (E.escChama || 0) - dt;
+        if (E.escChama <= 0) {
+          E.escChama = 1.0;
+          if (M.estado === 'cacando') { if (M.som && !M.som.quem && plano(M.som.p, ESC_BASE) < 2) { M.som.t = performance.now(); M.pressa = Math.max(M.pressa, 0.9); } }
+          else if (plano(M.pos, ESC_BASE) > 3 && Math.abs(M.pos.y) < 0.6) chamar(ESC_BASE, null);
+        }
+      }
       const vivos = [...S.estados.values()].filter(e => e.vivo && !e.esc), passou = p => p.y > AND - 0.6 && p.z < ZG - 0.3;
       if (vivos.length && vivos.every(e => passou(e.pos))) {
         if (E.tPassou < 0) E.tPassou = E.tf;
-        if (NPC && !passou(NPC.pos) && E.tf - E.tPassou > 4) { NPC.rota = []; NPC.pos.set(0.6, AND, 0.6); }
+        if (NPC && !passou(NPC.pos) && E.tf - E.tPassou > 4) { NPC.rota = []; NPC.pos.set(1.5, AND, 0.2); }
         if (!NPC || passou(NPC.pos)) iniciarGrade();
       } else E.tPassou = -1;
     } else if (f === 'grade') {
@@ -913,7 +929,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     iniciar, evento, usavel, msgT2,
     setPasso(k) { E.mis = k | 0; J._passoHist = k | 0; },
     acao() {},
-    textoMorte: () => (performance.now() - textoMorteT < 9000 ? textoMorteV : ''),
+    textoMorte: () => (performance.now() - textoMorteT < 20000 ? textoMorteV : ''),
     // poder do Gato: (true) a historia espera; () a criatura foi destruida: o capitulo acaba
     concluir(soParar) { if (soParar) { desfazerFalso(); if (DISF.ativo) enviarTodos({ k: 'fz' }); DISF.ativo = false; DISF.cd = 1e9; return; } if (host) concluirCapitulo('O Gato destruiu a criatura… por enquanto. O Davi abraçou você e não soltou mais.'); return true; },
     atualizar,

@@ -78,6 +78,20 @@ J.T2 = J.T2 || {};
       for (let j = 0; j < n; j++) { const gr = g.createLinearGradient(0, j * a, 0, (j + 1) * a); gr.addColorStop(0, '#9a9a96'); gr.addColorStop(0.45, '#6c6c69'); gr.addColorStop(0.55, '#5a5a57'); gr.addColorStop(1, '#2a2a28'); g.fillStyle = gr; g.fillRect(0, j * a, w, a); }
       escorridos(g, w, h, 18, 'rgba(110,52,20,.35)'); manchas(g, w, h, 20, 'rgba(90,40,14,.25)', 6, 40); grao(g, w, h, 22);
     })),
+    // grade de enrolar VAZADA (tubos deitados + elos em tijolinho; o resto e transparente: da para ver atraves)
+    gradeVazada: () => memo('gradeVazada', () => {
+      const t = tex(256, 256, (g, w, h) => {
+        g.clearRect(0, 0, w, h);
+        const n = 16, a = h / n, esp = w / 8, el = Math.max(2, w / 64), tb = Math.max(2, a * 0.36); // (medidas proporcionais: a textura muda de tamanho com a qualidade)
+        for (let j = 0; j < n; j++) {
+          const y = j * a + a / 2, off = (j % 2) * esp / 2;
+          for (let x = off; x < w + esp; x += esp) { const gl = g.createLinearGradient(x - el / 2, 0, x + el / 2, 0); gl.addColorStop(0, '#3e3e3a'); gl.addColorStop(0.5, '#aeaea8'); gl.addColorStop(1, '#34342f'); g.fillStyle = gl; g.fillRect(x - el / 2, y, el, a); }
+          const gr = g.createLinearGradient(0, y - tb / 2, 0, y + tb / 2); gr.addColorStop(0, '#30302d'); gr.addColorStop(0.45, '#bcbcb5'); gr.addColorStop(1, '#2a2a27'); g.fillStyle = gr; g.fillRect(0, y - tb / 2, w, tb);
+        }
+        g.globalCompositeOperation = 'source-atop'; escorridos(g, w, h, 14, 'rgba(110,52,20,.5)'); manchas(g, w, h, 16, 'rgba(90,40,14,.4)', 5, 30); g.globalCompositeOperation = 'source-over';
+      });
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3.2, 2.25); return t;
+    }),
     // aco escovado (corrimao, molduras, escada rolante)
     aco: () => memo('aco', () => tex(256, 256, (g, w, h) => { g.fillStyle = '#8d9094'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y++) { g.fillStyle = `rgba(${R() < 0.5 ? '255,255,255' : '0,0,0'},${R() * 0.07})`; g.fillRect(0, y, w, 1); } manchas(g, w, h, 10, 'rgba(30,30,30,.2)', 10, 60); })),
     // degrau da escada rolante: ranhuras de aluminio + faixa amarela nas bordas

@@ -23,10 +23,12 @@ J.T2.ui = (() => {
 #t2qte .t2tecla.erro{border-color:#ff3030;background:#5a0006;transform:scale(.9)}
 #t2qte .t2anel{position:absolute;inset:-12px;border-radius:26px;pointer-events:none;background:conic-gradient(#e8001e var(--p,100%),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
 #t2qte .t2tecla.toque .t2anel{border-radius:50%}
+#t2qte .t2tecla.espaco .t2anel{inset:auto 14px 9px 14px;height:6px;border-radius:3px;background:linear-gradient(90deg,#e8001e var(--p,100%),rgba(255,255,255,.14) 0);-webkit-mask:none;mask:none}
 #t2qte .t2barra{width:min(70vw,520px);height:10px;margin-top:22px;background:rgba(0,0,0,.6);border:1px solid #5a1a1a;border-radius:6px;overflow:hidden}
 #t2qte .t2barra i{display:block;height:100%;width:var(--p,100%);background:linear-gradient(90deg,#e8001e,#ff7a30);transition:width .1s linear}
-#t2qte .t2cont{margin-top:8px;font-size:16px;color:#d8cfc0;text-shadow:0 0 6px #000}
-#t2qte .t2perigo{margin-top:4px;font-size:14px;color:#ff8a7a;text-shadow:0 0 6px #000;letter-spacing:1px}
+#t2qte .t2cont{margin-top:8px;font-size:16px;color:#d8cfc0;text-shadow:0 0 6px #000;background:rgba(0,0,0,.6);padding:2px 12px;border-radius:4px}
+#t2qte .t2perigo{margin-top:4px;font-size:14px;color:#ff8a7a;text-shadow:0 0 6px #000;letter-spacing:1px;background:rgba(0,0,0,.6);padding:2px 12px;border-radius:4px}
+#t2qte .t2perigo:empty,#t2qte .t2cont:empty{display:none}
 @keyframes t2pulsa{from{opacity:.8}to{opacity:1;transform:scale(1.03)}}
 #t2falas{position:fixed;left:50%;bottom:calc(3% + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(92vw,640px)}
 .modoToque #t2falas{bottom:auto;top:22%}

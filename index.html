@@ -2432,7 +2432,7 @@ J.audio = (() => {
 
   // CLIMA DA PARTIDA: fundo grave dissonante que "respira", vento uivando e, de tempos em tempos, um susto longe
   let clima = null;
-  const SUSTOS = [['batidas', '[três batidas na parede]'], ['rangido', '[uma porta rangendo, longe]'], ['sussurro', '[sussurros]'], ['arrasto', '[algo sendo arrastado]'], ['risada', '[uma risadinha de criança]'], ['tabua', '[passos no assoalho]']];
+  const SUSTOS = [['batidas', '[três batidas na parede]'], ['rangido', '[uma porta rangendo]'], ['sussurro', '[sussurros]'], ['arrasto', '[algo sendo arrastado]'], ['risada', '[uma risadinha de criança]'], ['tabua', '[passos no assoalho]']];
   function climaJogo(on) {
     if (!ctx) return;
     if (on && !clima) {
@@ -9311,7 +9311,7 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
       J.audio.passo(f); P.ruidoPasso = Math.max(P.ruidoPasso, P.agachado ? 0 : P.correndo ? 0.7 : 0.18);
       const tb = casa.tabuas.find(b => Math.abs(b.y - P.pos.y) < 0.5 && Math.hypot(b.x - P.pos.x, b.z - P.pos.z) < 0.6);
       // agachado voce pisa devagar: a tabua so estala baixinho (o monstro nao escuta nada)
-      if (tb) { J.audio.som('tabua', { x: tb.x, y: tb.y + 0.1, z: tb.z }, P.agachado ? 0.14 : 1); if (!P.agachado) { P.ruidoPasso = Math.max(P.ruidoPasso, 0.55); if (P.onTabua) P.onTabua(); } }
+      if (tb) { const pt = { x: tb.x, y: tb.y + 0.1, z: tb.z }, vt = P.agachado ? 0.14 : 1; if (casa.pisarTabua) casa.pisarTabua(pt, vt); else J.audio.som('tabua', pt, vt); if (!P.agachado) { P.ruidoPasso = Math.max(P.ruidoPasso, 0.55); if (P.onTabua) P.onTabua(); } }
     }
     // bateria
     const bm = mao.bateria;
@@ -11329,9 +11329,9 @@ J.partida = (() => {
       else if (e === 'morto') legendaEm('[o Ouvinte queima e se desfaz em cinzas]', S.monstro.pos, 'morto');
     };
     // clima: fundo grave, vento e sustos longe, com legenda
-    J.audio.aoSusto = (txt, p) => legendaEm(txt, p, 'susto'); J.audio.climaJogo(true);
+    J.audio.aoSusto = (txt, p) => legendaEm((S.casa && S.casa.trocarSusto) ? S.casa.trocarSusto(txt) : txt, p, 'susto'); J.audio.climaJogo(true);
     S.jog.P.onImpacto = (p) => { legendaEm('[vidro quebrando]', p, null); if (S.autoridade) S.monstro.ouvir(p, 0.9, null); if (S.modo === 'host') J.rede.transmitir({ t: 'fx', tipo: 'garrafa', x: p.x, y: p.y, z: p.z }); if (S.modo === 'cliente') J.rede.enviar({ t: 'som', x: p.x, y: p.y, z: p.z, f: 0.9 }); };
-    S.jog.P.onTabua = () => legendaEm('[tábua rangendo]', null, 'tabua');
+    S.jog.P.onTabua = () => legendaEm(S.casa.legendaTabua || '[tábua rangendo]', null, 'tabua');
     $('hudSala').textContent = o.modo === 'solo' ? 'Sozinho' : o.modo === 'historia' ? capDados.titulo : 'Sala ' + J.rede.codigo + (capDados ? ' · ' + capDados.titulo : '');
     $('espectador').classList.add('oculto'); $('feed').innerHTML = '';
     atualizarInventario();
@@ -15447,6 +15447,20 @@ J.T2 = J.T2 || {};
       for (let j = 0; j < n; j++) { const gr = g.createLinearGradient(0, j * a, 0, (j + 1) * a); gr.addColorStop(0, '#9a9a96'); gr.addColorStop(0.45, '#6c6c69'); gr.addColorStop(0.55, '#5a5a57'); gr.addColorStop(1, '#2a2a28'); g.fillStyle = gr; g.fillRect(0, j * a, w, a); }
       escorridos(g, w, h, 18, 'rgba(110,52,20,.35)'); manchas(g, w, h, 20, 'rgba(90,40,14,.25)', 6, 40); grao(g, w, h, 22);
     })),
+    // grade de enrolar VAZADA (tubos deitados + elos em tijolinho; o resto e transparente: da para ver atraves)
+    gradeVazada: () => memo('gradeVazada', () => {
+      const t = tex(256, 256, (g, w, h) => {
+        g.clearRect(0, 0, w, h);
+        const n = 16, a = h / n, esp = w / 8, el = Math.max(2, w / 64), tb = Math.max(2, a * 0.36); // (medidas proporcionais: a textura muda de tamanho com a qualidade)
+        for (let j = 0; j < n; j++) {
+          const y = j * a + a / 2, off = (j % 2) * esp / 2;
+          for (let x = off; x < w + esp; x += esp) { const gl = g.createLinearGradient(x - el / 2, 0, x + el / 2, 0); gl.addColorStop(0, '#3e3e3a'); gl.addColorStop(0.5, '#aeaea8'); gl.addColorStop(1, '#34342f'); g.fillStyle = gl; g.fillRect(x - el / 2, y, el, a); }
+          const gr = g.createLinearGradient(0, y - tb / 2, 0, y + tb / 2); gr.addColorStop(0, '#30302d'); gr.addColorStop(0.45, '#bcbcb5'); gr.addColorStop(1, '#2a2a27'); g.fillStyle = gr; g.fillRect(0, y - tb / 2, w, tb);
+        }
+        g.globalCompositeOperation = 'source-atop'; escorridos(g, w, h, 14, 'rgba(110,52,20,.5)'); manchas(g, w, h, 16, 'rgba(90,40,14,.4)', 5, 30); g.globalCompositeOperation = 'source-over';
+      });
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3.2, 2.25); return t;
+    }),
     // aco escovado (corrimao, molduras, escada rolante)
     aco: () => memo('aco', () => tex(256, 256, (g, w, h) => { g.fillStyle = '#8d9094'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y++) { g.fillStyle = `rgba(${R() < 0.5 ? '255,255,255' : '0,0,0'},${R() * 0.07})`; g.fillRect(0, y, w, 1); } manchas(g, w, h, 10, 'rgba(30,30,30,.2)', 10, 60); })),
     // degrau da escada rolante: ranhuras de aluminio + faixa amarela nas bordas
@@ -15675,8 +15689,9 @@ J.criarShopping = function (cena, seed, opts) {
   function parede(horiz, fixo, a, b, y0, y1, esp, mat, vaos, o) {
     o = o || {}; let cur = a;
     for (const v of (vaos || []).slice().sort((p, q) => p.c - q.c)) {
-      const ia = v.c - v.w / 2, ib = v.c + v.w / 2, h = v.h || 2.2;
-      trecho(horiz, fixo, cur, ia, y0, y1, esp, mat, o.rodape !== false); trecho(horiz, fixo, ia, ib, y0 + h, y1, esp, mat, false); cur = ib;
+      const ia = v.c - v.w / 2, ib = v.c + v.w / 2, h = v.h || 2.2, base = v.base || 0; // base: janela (vao com parede embaixo)
+      trecho(horiz, fixo, cur, ia, y0, y1, esp, mat, o.rodape !== false); if (base) trecho(horiz, fixo, ia, ib, y0, y0 + base, esp, mat, o.rodape !== false); trecho(horiz, fixo, ia, ib, y0 + base + h, y1, esp, mat, false); cur = ib;
+      if (base) continue; // (a janela tem a moldura dela)
       // batente de aluminio/madeira em volta do vao
       [-1, 1].forEach(s => { const f = fixo + s * (esp / 2 + 0.01); add(horiz ? GE.caixa(0.06, h, 0.03, ia - 0.03, y0, f) : GE.caixa(0.03, h, 0.06, f, y0, ia - 0.03), MT.aluminio); add(horiz ? GE.caixa(0.06, h, 0.03, ib + 0.03, y0, f) : GE.caixa(0.03, h, 0.06, f, y0, ib + 0.03), MT.aluminio); add(horiz ? GE.caixa(v.w + 0.12, 0.06, 0.03, v.c, y0 + h, f) : GE.caixa(0.03, 0.06, v.w + 0.12, f, y0 + h, v.c), MT.aluminio); });
       if (v.porta) porta(horiz, fixo, ia, ib, y0, v);
@@ -15753,7 +15768,7 @@ J.criarShopping = function (cena, seed, opts) {
   parede(true, -PZ, PX, XS, 0, TETO_C, 0.2, MT.parede, [{ c: 15.0, w: 1.1, h: 2.3 }, { c: 20.6, w: 1.1, h: 2.3 }]);
   parede(true, -ZB, PX, XS, 0, TETO_C, 0.2, MT.parede, [{ c: 14.2, w: 1.0, porta: true, id: 'pE1b' }]);
   parede(true, ZB, PX, XS, 0, TETO_C, 0.2, MT.parede);
-  parede(true, PZ, PX, XS, 0, TETO_C, 0.2, MT.parede, [{ c: 14.5, w: 1.0, porta: true, id: 'seg', visor: true, rotulo: 'sala de segurança' }]);
+  parede(true, PZ, PX, XS, 0, TETO_C, 0.2, MT.parede, [{ c: 13.3, w: 0.54, base: 1.03, h: 0.4 }, { c: 14.5, w: 1.0, porta: true, id: 'seg', visor: true, rotulo: 'sala de segurança' }]); // (13.3 = o guiche)
   // divisorias entre as lojas
   [-4.83, 4.83].forEach(z => { parede(true, z, -XS, -PX, 0, TETO_C, 0.2, MT.paredeLoja); parede(true, z, PX, XS, 0, TETO_C, 0.2, MT.paredeLoja); });
   [-PX, -4, 4, PX].forEach(x => parede(false, x, ZSN, -PZ, 0, TETO_C, 0.2, MT.paredeLoja));
@@ -15898,7 +15913,7 @@ J.criarShopping = function (cena, seed, opts) {
   const GX = 13.3;
   [PZ - 0.11, PZ + 0.11].forEach((z, k) => {
     add(GE.caixa(0.66, 0.06, 0.05, GX, 0.97, z), MT.aluminio); add(GE.caixa(0.66, 0.06, 0.05, GX, 1.43, z), MT.aluminio); [-0.3, 0.3].forEach(o => add(GE.caixa(0.06, 0.52, 0.05, GX + o, 0.97, z), MT.aluminio));
-    const v = new THREE.PlaneGeometry(0.54, 0.4); if (!k) v.rotateY(Math.PI); v.translate(GX, 1.22, z + (k ? 0.03 : -0.03)); add(v, S({ color: 0x0a0e10, roughness: 0.08, metalness: 0.6 }));
+    if (k) { const v = new THREE.PlaneGeometry(0.54, 0.4); v.translate(GX, 1.23, PZ); add(v, MT.vidro); } // vidro de verdade: da para ver o Davi la dentro
   });
   add(GE.caixa(0.5, 0.03, 0.34, GX, 0.97, PZ - 0.26), MT.aco); // bandeja de aco para fora (onde se deixa a chave)
   // chave de comando B (dentro da sala, na parede do lado da mesa)
@@ -16109,7 +16124,8 @@ J.criarShopping = function (cena, seed, opts) {
     const zg = ESC.zCima - 0.6, g = new THREE.Group(); grupo.add(g);
     [-2.0, 2.0].forEach(x => { add(GE.caixa(0.2, 2.9, 0.25, x, AND, zg), MT.aco, { sombra: true }); colisor(x - 0.1, zg - 0.13, x + 0.1, zg + 0.13, AND, AND + 2.9); });
     add(GE.caixa(4.2, 0.4, 0.45, 0, AND + 2.85, zg), MT.preto);
-    const placa = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 2.7), MT.grade); placa.position.set(0, 0, 0); const corpo = new THREE.Group(); corpo.add(placa);
+    const mGradeV = S({ map: TX.gradeVazada(), roughness: 0.45, metalness: 0.6, alphaTest: 0.45, side: THREE.DoubleSide }); // (dos dois lados: o jogador ve a criatura atras dela)
+    const placa = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 2.7), mGradeV); placa.position.set(0, 0, 0); const corpo = new THREE.Group(); corpo.add(placa);
     const barra = new THREE.Mesh(new THREE.BoxGeometry(3.85, 0.08, 0.1), MT.aco); barra.position.y = -1.35; corpo.add(barra);
     const pega = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 5, 12), MV.cromo); pega.position.set(0.6, -1.42, 0.06); corpo.add(pega);
     corpo.position.set(0, AND + 2.85 + 1.35 - 0.4, zg); g.add(corpo); // enrolada: so a ponta aparece
@@ -16527,6 +16543,10 @@ J.criarShopping = function (cena, seed, opts) {
     grupo, camada, yDe, alturaChao, colidir, visao, caminho, pontoAleatorio, comodosAlcancaveis, sonda, alturaLivre, naEscada, esteira,
     comodo: p => { const r = comodo(camada(p.y), p.x, p.z) || (p.z > ZS ? [0, 0, 0, 0, 0, 'Estacionamento'] : null); return r ? r[5] : ''; },
     portas, abrirPorta, esconderijos, spots, interativos, tabuas, janelas: [], dinamicos, luzes, relampago() {}, atualizar, extras,
+    // no shopping as "tabuas" sao cacos de vidro; e os sustos de longe falam de lugar de shopping (nao de casa)
+    pisarTabua: (tb, v) => { if (J.T2.som && J.T2.som.cacos) J.T2.som.cacos(tb, v); else J.audio.som('tabua', tb, v); },
+    legendaTabua: '[cacos de vidro estalando]',
+    trocarSusto: txt => ({ '[passos no assoalho]': '[passos no andar de cima]', '[três batidas na parede]': '[três batidas numa porta de aço]', '[uma porta rangendo]': '[uma porta de aço rangendo]', '[algo sendo arrastado]': '[algo sendo arrastado no corredor de serviço]' })[txt] || txt,
     saida: { trancada: true, destrancar() {}, mostrarCadeados() {} }, saiu: () => false,
     superficie: null, lugarSom: p => (p.z > ZS ? 'fora' : 'dentro'), alturaAndar: AND, somTabua: 'garrafa', legendaTabua: '[vidro estalando]',
     mapa: null, escala: 1, distanciaVista: 55,
@@ -17019,7 +17039,14 @@ J.T2.som = (() => {
   function mordida(pos) { const o = saida(pos, 2, 1.2), t = agora(); ruido(o, t, 0.12, 700, 0.8, 1.4, 'lowpass'); for (let i = 0; i < 6; i++) ruido(o, t + 0.03 + i * 0.03, 0.03, 1600 + Math.random() * 900, 3, 0.6, 'bandpass'); }
   // passos de crianca (o falso Davi andando): mais leves e rapidos
   function passoLeve(pos) { const o = saida(pos, 1.5, 1.6), t = agora(); ruido(o, t, 0.08, 900, 0.7, 0.3, 'lowpass'); tom(o, t, 'sine', 110, 50, 0.12, 0.003, 0.08); }
-  return { chute, trinca, alavanca, energia, escadaPartida, escadaLaco, grade, grita, alarme, chaveGiro, radio, macaco, morph, mordida, passoLeve };
+  // pisando nos cacos de vidro da entrada: estalos finos e o vidro arranhando o piso
+  function cacos(pos, forca) {
+    const o = saida(pos, 2.5, 1.1), t = agora(), F = forca || 1;
+    ruido(o, t, 0.06, 500, 0.7, 0.35 * F, 'lowpass');
+    for (let i = 0; i < 8; i++) ruido(o, t + i * 0.016 + Math.random() * 0.025, 0.025, 4200 + Math.random() * 3800, 5, 0.42 * F * (1 - i / 10), 'bandpass');
+    ruido(o, t + 0.05, 0.16, 2400, 1.5, 0.12 * F, 'bandpass');
+  }
+  return { chute, trinca, alavanca, energia, escadaPartida, escadaLaco, grade, grita, alarme, chaveGiro, radio, macaco, morph, mordida, passoLeve, cacos };
 })();
 
 // Temporada 2 — interface: QTE (apertar na hora certa), falas (radio do Davi, a voz da criatura), contagem e cartao do papel
@@ -17047,10 +17074,12 @@ J.T2.ui = (() => {
 #t2qte .t2tecla.erro{border-color:#ff3030;background:#5a0006;transform:scale(.9)}
 #t2qte .t2anel{position:absolute;inset:-12px;border-radius:26px;pointer-events:none;background:conic-gradient(#e8001e var(--p,100%),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
 #t2qte .t2tecla.toque .t2anel{border-radius:50%}
+#t2qte .t2tecla.espaco .t2anel{inset:auto 14px 9px 14px;height:6px;border-radius:3px;background:linear-gradient(90deg,#e8001e var(--p,100%),rgba(255,255,255,.14) 0);-webkit-mask:none;mask:none}
 #t2qte .t2barra{width:min(70vw,520px);height:10px;margin-top:22px;background:rgba(0,0,0,.6);border:1px solid #5a1a1a;border-radius:6px;overflow:hidden}
 #t2qte .t2barra i{display:block;height:100%;width:var(--p,100%);background:linear-gradient(90deg,#e8001e,#ff7a30);transition:width .1s linear}
-#t2qte .t2cont{margin-top:8px;font-size:16px;color:#d8cfc0;text-shadow:0 0 6px #000}
-#t2qte .t2perigo{margin-top:4px;font-size:14px;color:#ff8a7a;text-shadow:0 0 6px #000;letter-spacing:1px}
+#t2qte .t2cont{margin-top:8px;font-size:16px;color:#d8cfc0;text-shadow:0 0 6px #000;background:rgba(0,0,0,.6);padding:2px 12px;border-radius:4px}
+#t2qte .t2perigo{margin-top:4px;font-size:14px;color:#ff8a7a;text-shadow:0 0 6px #000;letter-spacing:1px;background:rgba(0,0,0,.6);padding:2px 12px;border-radius:4px}
+#t2qte .t2perigo:empty,#t2qte .t2cont:empty{display:none}
 @keyframes t2pulsa{from{opacity:.8}to{opacity:1;transform:scale(1.03)}}
 #t2falas{position:fixed;left:50%;bottom:calc(3% + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(92vw,640px)}
 .modoToque #t2falas{bottom:auto;top:22%}
@@ -17376,7 +17405,7 @@ J.T2.criarRoteiro = function (n, ctx) {
       const h = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.016, 0.17, 8), mHaste); h.position.y = 0.085; piv.add(h);
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), mBola); b.position.y = 0.17; piv.add(b);
       piv.rotation.x = 0.25; pn.alav.push({ piv, ang: 0.25, alvo: 0.25 });
-      const v = cx(0.064, 0.064, 0.03, ox * sx, 1.445, 0.447, mVerde); v.visible = false; g.add(v); pn.verdes.push(v);
+      const v = cx(0.068, 0.068, 0.086, ox * sx, 1.445, 0.424, mVerde); // envolve a luz vermelha inteira (de lado tambem nao aparece) v.visible = false; g.add(v); pn.verdes.push(v);
     });
   }
   function abrirPainel(silencioso) {
@@ -17615,7 +17644,8 @@ J.T2.criarRoteiro = function (n, ctx) {
       if (SOM) SOM.mordida(p); enviarTodos({ k: 'fx', e: 'morde', a: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)] });
       if (v && v.vivo) FR.matar(DISF.vitima);
     } else if (como === 'revela') {
-      M.urrar(); if (v) chamar(v.pos, DISF.vitima);
+      // urra e fica 1,7 s se contorcendo (a pele "caindo"): da tempo de quem descobriu correr
+      M.urrar(); if (v) { chamar(v.pos, DISF.vitima); M.reacao = 1.7; }
     } else { M.aplicarRede({ st: 'vagando' }); M.caminho = []; }
   }
   function atualizarDisfarceHost(dt) {
@@ -17662,7 +17692,8 @@ J.T2.criarRoteiro = function (n, ctx) {
       else falarFalso(escolher(linhasDe(DISF.copia)));
     }
     // 1) lanterna no rosto por 2,2 s: a pele "nao aguenta" e ele se revela
-    if (v.l && ang < 9 && dist < 9 && DISF.vis) { DISF.luzT += dt; if (DISF.luzT > 0.7 && !DISF.falouLuz) { DISF.falouLuz = true; falarFalso(LINHAS.luz); } }
+    // (15 graus = o miolo do facho da lanterna)
+    if (v.l && ang < 15 && dist < 9 && DISF.vis) { DISF.luzT += dt; if (DISF.luzT > 0.7 && !DISF.falouLuz) { DISF.falouLuz = true; falarFalso(LINHAS.luz); } }
     else DISF.luzT = Math.max(0, DISF.luzT - dt * 0.5);
     if (DISF.luzT >= 2.2) { revelar('Ele não aguentou a luz. CORRA!'); return; }
     // 2) o original chegou perto (dois iguais no mesmo lugar): revela
@@ -17682,6 +17713,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     if (!DISF.F || DISF.estado === 'revelando' || DISF.estado === 'mordendo') return;
     DISF.estado = 'revelando'; DISF.k = 0; if (SOM) SOM.morph(DISF.F.pos); fxTodos('morph');
     const vit = DISF.vitima; if (vit === S.meuId) ctx.aviso(txt, 3.5); else enviarPara(vit, { k: 'aviso', txt, s: 3.5 });
+    if (S.ultimoAviso) S.ultimoAviso[vit] = performance.now() + 2500; // o "CORRA!" fica na tela (sem o "Ele ouviu voce" por cima)
     if (solo && DISF.primeiro) radio('Presta atenção: eu NUNCA saio daqui sem te chamar no rádio antes.', 6);
   }
   // falso nos amigos: so desenha (a posicao vem do anfitriao 10 vezes por segundo)
@@ -17762,7 +17794,9 @@ J.T2.criarRoteiro = function (n, ctx) {
 
   // ================= QTE DA GRADE =================
   const G = { N: solo ? 10 : 14, hits: 0, T: 4.6, t: 0, ativo: false };
-  const ALVO_GRADE = V(0.25, AND, ZG + 0.8); // do lado da escada, colada na grade
+  // no alto da pista que sobe, logo antes da grade (do lado da escada): a criatura nunca passa dela
+  const ZA_GRADE = ZG + 0.75, ALVO_GRADE = V(-1, casa.alturaChao(-1, ZA_GRADE, AND), ZA_GRADE);
+  const passaGrade = r => r.some(q => q.y > AND - 0.7 && q.z < ZG + 0.35);
   function abrirQTEGrade() {
     P.travado = true;
     UI.iniciarQTE({
@@ -17777,7 +17811,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     const alvo = ALVO_GRADE.clone();
     if (!M.ativo) { M.ativo = true; M.teleportar(V(-1, 0, 17.5)); }
     let r = casa.caminho(M.pos, alvo), L = compr(M.pos, r);
-    if (!r.length || L > 24 || M.pos.y > AND - 0.5 && M.pos.z < ZG) { M.teleportar(V(-1, 0, 17.5)); r = casa.caminho(M.pos, alvo); L = compr(M.pos, r); }
+    if (!r.length || L > 24 || passaGrade(r) || M.pos.y > AND - 0.5 && M.pos.z < ZG + 0.35) { M.teleportar(V(-1, 0, 17.5)); r = casa.caminho(M.pos, alvo); L = compr(M.pos, r); }
     modoIA = 'roteiro'; rota = r; rotaVel = Math.max(1.4, Math.min(6, (L - 0.3) / G.T)); aoChegarM = null; pegaNoRoteiro = false; sentidosNoRoteiro = false; M.aplicarRede({ st: 'cacando' });
     if (NPC) dizer('Davi', 'FECHA A GRADE!!', '', 0.1);
   }
@@ -17914,6 +17948,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     else avisoTodos('As duas chaves giraram juntas!', 3);
     depois(1.5, () => iniciarM5());
   }
+  const ESC_BASE = V(-1, 0, 13.4); // pe da escada rolante (onde o barulho dela chama a criatura)
   function iniciarM5() {
     setMissao(5); fxTodos('esc');
     objetivo('Missão 5/5: a escada rolante ligou! Suba e passe da grade no 1º andar!');
@@ -17922,11 +17957,12 @@ J.T2.criarRoteiro = function (n, ctx) {
     const longe = [V(-18, 0, -24), V(18, 0, -24), V(-20, 0, -6), V(20, 0, -6), V(0, 0, -24)];
     let melhor = null;
     for (const p of longe) { const r = casa.caminho(p, V(-1, 0, 13)); if (!r.length) continue; const L = compr(p, r); if (L > 30 && L < 60 && (!melhor || Math.abs(L - 42) < Math.abs(melhor.L - 42))) melhor = { p, L }; }
-    if (!DISF.ativo) { M.ativo = true; E.voltou = true; M.teleportar(melhor ? melhor.p : casa.pontoAleatorio(0)); chamar(V(-1, 0, 13.4), null); }
+    if (!DISF.ativo) { M.ativo = true; E.voltou = true; M.teleportar(melhor ? melhor.p : casa.pontoAleatorio(0)); chamar(ESC_BASE, null); }
+    E.escChama = 1.0;
     if (NPC) {
       destrancarSala();
       radio('A escada ligou! Tô saindo da sala… me espera lá em cima!', 0.6);
-      depois(1.6, () => { NPC.visivel = true; npcIr(V(-0.7, AND, 0.4), 5.2, () => { NPC.olhar = V(0, AND + 1, ZG + 3); }); });
+      depois(1.6, () => { NPC.visivel = true; npcIr(V(1.5, AND, 0.1), 5.2, () => { NPC.olhar = V(0, AND + 1, ZG + 3); }); });
     }
   }
 
@@ -17980,7 +18016,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     if (k >= 3) { for (let i = 0; i < 3; i++) puxarAlavanca(i, true); ligarLuzes(true); }
     if (k >= 4) { E.chA = E.chB = true; }
     if (NPC) {
-      if (k >= 5) { NPC.pos.set(0.9, 0, 25.2); NPC.visivel = true; }
+      if (k >= 5) { NPC.pos.set(12.9, 0, 19.4); NPC.visivel = true; } // ainda na sala de seguranca (sai quando a escada liga)
       else { NPC.pos.set(17.4, 0, 21.2); NPC.olhar = V(17.75, 1, 23); if (PORTA_SEG) { casa.abrirPorta(PORTA_SEG.id, false); PORTA_SEG.trancada = true; } }
     }
     M.ativo = false; modoIA = 'off'; M.teleportar(PARQUE);
@@ -17990,7 +18026,7 @@ J.T2.criarRoteiro = function (n, ctx) {
       objetivo(k === 1 ? 'Missão 1/5: ache o painel de energia do shopping.' : k === 2 ? textoM2() : k === 3 ? textoM3() : textoM4());
       if (k === 4) m4Inicio();
     }
-    radio('Mano, você voltou! Eu ainda tô aqui na sala. Vamos de novo.', 1.2);
+    if (k < 5) radio('Mano, você voltou! Eu ainda tô aqui na sala. Vamos de novo.', 1.2);
   }
   function m4Inicio() {
     if (solo) {
@@ -18115,10 +18151,19 @@ J.T2.criarRoteiro = function (n, ctx) {
       // radio: a camera ve a criatura perto de voce (sozinho, depois da energia)
       if (solo && E.luz && M.ativo && !DISF.ativo) { E.avisoPerto -= dt; if (E.avisoPerto <= 0 && M.pos.distanceTo(P.pos) < 13 && M.estado !== 'comendo') { E.avisoPerto = 35; radio(escolher(['Cuidado! Ele tá perto de você!', 'Mano, ele tá do seu lado na câmera… fica quieto!', 'Não se mexe… ele tá bem perto.']), 0); } }
     } else if (f === 'm5') {
+      // a escada rolante ligada nao para de fazer barulho: a criatura continua correndo para ela (se nao estiver atras de alguem)
+      if (M.ativo && !M.morto && modoIA === 'ia' && M.estado !== 'comendo' && !DISF.ativo) {
+        E.escChama = (E.escChama || 0) - dt;
+        if (E.escChama <= 0) {
+          E.escChama = 1.0;
+          if (M.estado === 'cacando') { if (M.som && !M.som.quem && plano(M.som.p, ESC_BASE) < 2) { M.som.t = performance.now(); M.pressa = Math.max(M.pressa, 0.9); } }
+          else if (plano(M.pos, ESC_BASE) > 3 && Math.abs(M.pos.y) < 0.6) chamar(ESC_BASE, null);
+        }
+      }
       const vivos = [...S.estados.values()].filter(e => e.vivo && !e.esc), passou = p => p.y > AND - 0.6 && p.z < ZG - 0.3;
       if (vivos.length && vivos.every(e => passou(e.pos))) {
         if (E.tPassou < 0) E.tPassou = E.tf;
-        if (NPC && !passou(NPC.pos) && E.tf - E.tPassou > 4) { NPC.rota = []; NPC.pos.set(0.6, AND, 0.6); }
+        if (NPC && !passou(NPC.pos) && E.tf - E.tPassou > 4) { NPC.rota = []; NPC.pos.set(1.5, AND, 0.2); }
         if (!NPC || passou(NPC.pos)) iniciarGrade();
       } else E.tPassou = -1;
     } else if (f === 'grade') {
@@ -18172,7 +18217,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     iniciar, evento, usavel, msgT2,
     setPasso(k) { E.mis = k | 0; J._passoHist = k | 0; },
     acao() {},
-    textoMorte: () => (performance.now() - textoMorteT < 9000 ? textoMorteV : ''),
+    textoMorte: () => (performance.now() - textoMorteT < 20000 ? textoMorteV : ''),
     // poder do Gato: (true) a historia espera; () a criatura foi destruida: o capitulo acaba
     concluir(soParar) { if (soParar) { desfazerFalso(); if (DISF.ativo) enviarTodos({ k: 'fz' }); DISF.ativo = false; DISF.cd = 1e9; return; } if (host) concluirCapitulo('O Gato destruiu a criatura… por enquanto. O Davi abraçou você e não soltou mais.'); return true; },
     atualizar,

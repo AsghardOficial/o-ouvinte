@@ -119,5 +119,12 @@ J.T2.som = (() => {
   function mordida(pos) { const o = saida(pos, 2, 1.2), t = agora(); ruido(o, t, 0.12, 700, 0.8, 1.4, 'lowpass'); for (let i = 0; i < 6; i++) ruido(o, t + 0.03 + i * 0.03, 0.03, 1600 + Math.random() * 900, 3, 0.6, 'bandpass'); }
   // passos de crianca (o falso Davi andando): mais leves e rapidos
   function passoLeve(pos) { const o = saida(pos, 1.5, 1.6), t = agora(); ruido(o, t, 0.08, 900, 0.7, 0.3, 'lowpass'); tom(o, t, 'sine', 110, 50, 0.12, 0.003, 0.08); }
-  return { chute, trinca, alavanca, energia, escadaPartida, escadaLaco, grade, grita, alarme, chaveGiro, radio, macaco, morph, mordida, passoLeve };
+  // pisando nos cacos de vidro da entrada: estalos finos e o vidro arranhando o piso
+  function cacos(pos, forca) {
+    const o = saida(pos, 2.5, 1.1), t = agora(), F = forca || 1;
+    ruido(o, t, 0.06, 500, 0.7, 0.35 * F, 'lowpass');
+    for (let i = 0; i < 8; i++) ruido(o, t + i * 0.016 + Math.random() * 0.025, 0.025, 4200 + Math.random() * 3800, 5, 0.42 * F * (1 - i / 10), 'bandpass');
+    ruido(o, t + 0.05, 0.16, 2400, 1.5, 0.12 * F, 'bandpass');
+  }
+  return { chute, trinca, alavanca, energia, escadaPartida, escadaLaco, grade, grita, alarme, chaveGiro, radio, macaco, morph, mordida, passoLeve, cacos };
 })();
