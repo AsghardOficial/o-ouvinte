@@ -362,7 +362,8 @@ J.criarShopping = function (cena, seed, opts) {
   // caixilhos e vidros da frente: 4 folhas; as duas do meio sao a porta (acorrentada)
   const folhas = [];
   [-3, -1, 1, 3].forEach((x, k) => {
-    add(GE.caixa(0.08, 4.5, 0.12, x - 1, 0, ZF), MT.aluminio); add(GE.caixa(2.0, 0.1, 0.12, x, 4.45, ZF), MT.aluminio); add(GE.caixa(2.0, 0.08, 0.14, x, 0, ZF), MT.aluminio);
+    if (k === 2) add(GE.caixa(0.08, 1.9, 0.12, 0, 2.6, ZF), MT.aluminio); else add(GE.caixa(0.08, 4.5, 0.12, x - 1, 0, ZF), MT.aluminio); // (no meio da porta dupla nao tem poste)
+    add(GE.caixa(2.0, 0.1, 0.12, x, 4.45, ZF), MT.aluminio); add(GE.caixa(2.0, 0.08, 0.14, x, 0, ZF), MT.aluminio);
     if (k === 1 || k === 2) { // folhas da porta: viram um objeto que quebra
       const pv = new THREE.Group(); pv.position.set(x + (k === 1 ? -1 : 1) * 0.98, 0, ZF); grupo.add(pv);
       const vid = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 2.5), MT.vidro); vid.position.set((k === 1 ? 1 : -1) * 0.95, 1.3, 0); pv.add(vid);
@@ -371,7 +372,7 @@ J.criarShopping = function (cena, seed, opts) {
       const g = new THREE.PlaneGeometry(1.9, 1.8); g.translate(x, 3.5, ZF); add(g, MT.vidro); // bandeira de cima
     } else { const g = new THREE.PlaneGeometry(1.9, 4.3); g.translate(x, 2.2, ZF); add(g, MT.vidro); colisor(x - 1, ZF - 0.1, x + 1, ZF + 0.1, 0, 4.6); }
   });
-  add(GE.caixa(0.08, 4.5, 0.12, 4, 0, ZF), MT.aluminio);
+  add(GE.caixa(0.08, 4.5, 0.12, 4, 0, ZF), MT.aluminio); add(GE.caixa(4.0, 0.08, 0.12, 0, 2.6, ZF), MT.aluminio); // travessa em cima da porta
   // corrente com cadeado nas macanetas (some quando a porta e arrombada)
   const corrente = new THREE.Group(); { const elo = new THREE.TorusGeometry(0.035, 0.008, 5, 10); for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(elo, MV.cromo); m.position.set(-0.32 + i * 0.08, 1.1 + Math.sin(i / 8 * Math.PI) * -0.08, ZF + 0.09); m.rotation.y = i % 2 ? Math.PI / 2 : 0; corrente.add(m); } const cad = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.1, 0.04), S({ color: 0x8a7a40, metalness: 0.8, roughness: 0.4 })); cad.position.set(0, 0.98, ZF + 0.1); corrente.add(cad); grupo.add(corrente); }
   const colPortaFrente = colisor(-2, ZF - 0.12, 2, ZF + 0.12, 0, 4.6); colPortaFrente.dinamico = true; // (a grade de caminhos ignora: quem bloqueia e o bloqueio())
@@ -519,7 +520,7 @@ J.criarShopping = function (cena, seed, opts) {
     corpo.position.set(0, AND + 2.85 + 1.35 - 0.4, zg); g.add(corpo); // enrolada: so a ponta aparece
     const col = colisor(-1.9, zg - 0.08, 1.9, zg + 0.08, AND, AND - 1); col.dinamico = true; // fechada vira parede
     const o = { desce: 0, alvo: 0, zg, pos: new THREE.Vector3(0.6, AND + 1.4, zg + 0.3),
-      atualizar(dt) { if (o.desce === o.alvo) return; const v = o.alvo > o.desce ? 0.55 : 1.2; o.desce = o.alvo > o.desce ? Math.min(o.alvo, o.desce + dt * v) : Math.max(o.alvo, o.desce - dt * v); corpo.position.y = AND + 2.85 + 1.35 - 0.4 - o.desce * 2.45; col.y1 = o.desce > 0.85 ? AND + 2.9 : AND - 1; } };
+      atualizar(dt) { if (o.desce === o.alvo) return; const v = o.alvo > o.desce ? 1.25 : 0.55; o.desce = o.alvo > o.desce ? Math.min(o.alvo, o.desce + dt * v) : Math.max(o.alvo, o.desce - dt * v); corpo.position.y = AND + 2.85 + 1.35 - 0.4 - o.desce * 2.45; col.y1 = o.desce > 0.85 ? AND + 2.9 : AND - 1; } };
     dinamicos.push({ atualizar: (t, dt) => o.atualizar(dt) });
     return o;
   })();
@@ -860,12 +861,16 @@ J.criarShopping = function (cena, seed, opts) {
     const k = (cimaV ? 1 : 0) + '' + (foraVis ? 1 : 0); if (k === visKey) return; visKey = k;
     porRegiao.cima.forEach(m => m.visible = cimaV); porRegiao.fora.forEach(m => m.visible = foraVis);
     escadas.forEach((e, i) => { if (i) e.pistas.forEach(q => q.m.visible = cimaV); });
+    luzesFixas.forEach(l => { if (l !== lua) l.userData.sombraFixa = Math.max(l.userData.sombraFixa, 1); }); // refaz as sombras com o que apareceu
   }
 
   // ---------- atualizacao ----------
-  let somEscada = null;
+  let somEscada = null, proxSombra = 4, idxSombra = 0;
+  const sombrasPool = luzesFixas.filter(l => l !== lua);
   function atualizar(t, dt, cam) {
     if (cam) visibilidade(cam);
+    // de tempos em tempos refaz a sombra de uma lampada (portas que abriram, a grade, a criatura passando...)
+    proxSombra -= dt; if (proxSombra <= 0 && sombrasPool.length) { proxSombra = 2.5; const l = sombrasPool[idxSombra++ % sombrasPool.length]; l.userData.sombraFixa = Math.max(l.userData.sombraFixa, 1); }
     for (const l of lampadas) {
       if (l.modo === 'apagada') { l.luz.intensity = 0; continue; }
       let v = l.base;
@@ -902,7 +907,12 @@ J.criarShopping = function (cena, seed, opts) {
   { const fr = quadro(lp.x, lp.z, lp.ry), K = kit(fr, 'painel'); MOV.quadroEletrico(K, 0, 0.17, 0); }
   // as outras posicoes ganham uma caixa de disjuntores pequena (nao e o painel principal: engana um pouco)
   LUGARES_PAINEL.filter(q => q !== lp).forEach(q => { const fr = quadro(q.x, q.z, q.ry); add(fr.geo(GE.caixa(0.5, 0.7, 0.18, 0, 1.2, 0.1)), MV.painelEletr); });
-  const painel = { pos: (() => { const fr = quadro(lp.x, lp.z, lp.ry); const [x, z] = fr.P(0, 0.75); return new THREE.Vector3(x, 1.2, z); })(), onde: lp.nome };
+  const painel = (() => {
+    const fr = quadro(lp.x, lp.z, lp.ry), V = (lx, y, lz) => { const [x, z] = fr.P(lx, lz); return new THREE.Vector3(x, y, z); };
+    const o = V(0, 0, 0), f = V(0, 0, 1).sub(o).normalize(); // f = para onde o painel olha
+    // as 3 alavancas (o roteiro poe as alcas que mexem por cima das bases fixas) e o ponto de usar
+    return { pos: V(0, 1.2, 0.75), onde: lp.nome, ry: lp.ry, frente: f, alavancas: [-0.36, 0, 0.36].map(ox => V(ox, 1.18, 0.17 + 0.25)), luzes: [-0.36, 0, 0.36].map(ox => V(ox, 1.42, 0.17 + 0.27)), porta: V(0, 1.1, 0.17 + 0.18) };
+  })();
   // fecha a geometria que o painel acabou de pedir
   lote.fechar(grupo, 16, AND).forEach(m => malhas.push(m));
 
@@ -910,7 +920,7 @@ J.criarShopping = function (cena, seed, opts) {
   const extras = {
     painel, portaFrente, gradeTopo, escada: escA, posChaveA, ZF,
     seguranca: { porta: portas.find(p => p.id === 'seg'), janela: new THREE.Vector3(GX, 1.15, PZ - 0.5), janelaDentro: new THREE.Vector3(GX, 0, PZ + 0.6), dentro: new THREE.Vector3(17.75, 0, 21.5), posChaveB, luzChaveB, chaveB: new THREE.Vector3(12.75, 0, 19.2) },
-    ligarEscada(on) { escA.rodando = !!on; if (escA.luzChave) escA.luzChave.material = on ? MV.luzVerde : MV.luzVerm; if (on && !somEscada && J.audio.laco) somEscada = J.audio.laco('vento', new THREE.Vector3(0, 2.5, 7), 0.0001, 4, 1.1); },
+    ligarEscada(on) { escA.rodando = !!on; if (escA.luzChave) escA.luzChave.material = on ? MV.luzVerde : MV.luzVerm; if (on && !somEscada) { const p = new THREE.Vector3(0, 2.5, 7); somEscada = J.T2.som && J.T2.som.escadaLaco ? J.T2.som.escadaLaco(p) : J.audio.laco ? J.audio.laco('vento', p, 0.0001, 4, 1.1) : null; } },
     letreiroFrente: MT.letreiroFrente, lojas: LOJAS, salas: SALAS, AND,
     LADO: nome => { const r = COMODOS.find(q => q[5] === nome); return r ? r[6] : 'c'; }
   };

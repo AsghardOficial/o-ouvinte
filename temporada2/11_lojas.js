@@ -61,14 +61,20 @@ J.T2 = J.T2 || {};
   function manequim(K, lx, lz, ry, o) {
     o = o || {}; const M = K.M, mt = o.escuro ? M.manequimEsc : M.manequim, sem = K.R();
     const g = new THREE.Group(); const p = (geo, x, y, z, rx, rz) => { const m = new THREE.Mesh(geo, mt); m.position.set(x, y, z); m.rotation.set(rx || 0, 0, rz || 0); g.add(m); };
+    // torso inteiro de uma peca so (torno): quadril, cintura, peito, ombros e pescoco, liso como plastico
+    const torno = (pts, seg) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg || 16);
+    const perna = () => torno([[0.001, 0], [0.035, 0.01], [0.042, 0.05], [0.04, 0.2], [0.046, 0.4], [0.052, 0.45], [0.062, 0.62], [0.07, 0.82], [0.03, 0.86], [0.001, 0.87]], 10);
     p(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 16), 0, 0.01, 0); p(new THREE.CylinderGeometry(0.012, 0.012, 0.9, 6), 0, 0.45, -0.04);
-    p(new THREE.CapsuleGeometry ? new THREE.CylinderGeometry(0.06, 0.05, 0.82, 10) : new THREE.CylinderGeometry(0.06, 0.05, 0.82, 10), -0.09, 0.42, 0); p(new THREE.CylinderGeometry(0.06, 0.05, 0.82, 10), 0.09, 0.42, 0);
-    p(new THREE.CylinderGeometry(0.15, 0.13, 0.24, 14), 0, 0.92, 0); p(new THREE.CylinderGeometry(0.18, 0.15, 0.42, 14), 0, 1.25, 0);
-    p(new THREE.SphereGeometry(0.17, 14, 10), 0, 1.45, 0); p(new THREE.CylinderGeometry(0.045, 0.05, 0.1, 8), 0, 1.58, 0);
+    p(perna(), -0.085, 0.02, 0); p(perna(), 0.085, 0.02, 0);
+    const tronco = torno([[0.001, 0], [0.13, 0.02], [0.165, 0.1], [0.16, 0.2], [0.13, 0.3], [0.125, 0.36], [0.15, 0.46], [0.175, 0.56], [0.18, 0.62], [0.15, 0.68], [0.06, 0.72], [0.045, 0.76], [0.045, 0.8], [0.001, 0.81]], 18);
+    tronco.scale(1, 1, 0.68); p(tronco, 0, 0.84, 0);
     if (sem > 0.3 && !o.semCabeca) { const c = new THREE.SphereGeometry(0.11, 14, 12); c.scale(0.9, 1.15, 1); p(c, 0, 1.73, 0); }
     if (sem > 0.15) p(new THREE.CylinderGeometry(0.04, 0.032, 0.62, 8), -0.23, 1.2, 0.02, 0, 0.12);
     if (sem > 0.5) p(new THREE.CylinderGeometry(0.04, 0.032, 0.62, 8), 0.23, 1.2, 0.02, 0, -0.12);
-    if (o.roupa !== false) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.5, 14), M.tecidos[Math.floor(K.R() * M.tecidos.length)]); r.position.set(0, 1.25, 0); g.add(r); }
+    if (o.roupa !== false) { // camiseta/vestido: uma casca do torso um pouco maior, com a barra solta embaixo
+      const longo = K.R() < 0.35, geo = torno(longo ? [[0.2, -0.32], [0.17, 0.0], [0.17, 0.1], [0.14, 0.3], [0.135, 0.36], [0.16, 0.46], [0.185, 0.56], [0.19, 0.62], [0.16, 0.68], [0.065, 0.715]] : [[0.17, 0.12], [0.145, 0.3], [0.138, 0.36], [0.16, 0.46], [0.185, 0.56], [0.19, 0.62], [0.16, 0.68], [0.065, 0.715]], 18);
+      geo.scale(1, 1, 0.72); const r = new THREE.Mesh(geo, M.tecidos[Math.floor(K.R() * M.tecidos.length)]); r.position.set(0, 0.84, 0); g.add(r);
+    }
     g.rotation.y = ry || 0; g.position.set(lx, 0, lz); g.updateMatrixWorld(true);
     g.traverse(m => { if (m.isMesh) { const geo = m.geometry.clone().applyMatrix4(m.matrixWorld); K.add(K.fr.geo(geo), m.material, { sombra: true }); } });
     K.col(lx - 0.22, lz - 0.22, lx + 0.22, lz + 0.22, 0, 1.85);
