@@ -10538,6 +10538,8 @@ J.hd = (() => {
       const [buf, cor, nor, rug] = await Promise.all([baixar('monstro2/' + m2.arquivo, m2.bytes), ...['cor', 'nor', 'rug'].map(k => imagem('monstro2/' + t2[k][0], t2[k][1]))]);
       st.monstro2 = Object.assign(J.criatura.ler(buf), { tx: { cor: J.criatura.textura(cor, true), nor: J.criatura.textura(nor, false), rug: J.criatura.textura(rug, false) }, nivel: 1 }); st.monstroPronto = true; avisar('monstro');
     } catch (e) { console.warn('HD: monstro', e); }
+    // aparelho fraco (ou sem os arquivos): fica a criatura compacta que ja vem dentro do jogo; ninguem espera por ela na tela de entrada
+    if (!st.monstro2 && J.criatura) try { J.criatura.base(); J.criatura.quandoPronta(() => { st.monstroPronto = true; avisar('monstro'); }); } catch (e) { st.monstroPronto = true; }
     if (pes) try { await J.pessoa.baixarCorpo(); st.personagemPronto = true; avisar('personagem'); } catch (e) { console.warn('HD: pessoa', e); pes = null; }
     if (np && !pes) try {
       st.personagem = lerMalhas(await baixar('personagem/' + pers[np].arquivo, pers[np].bytes)); st.personagemPronto = true; avisar('personagem');
@@ -13767,7 +13769,7 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
     'float hq(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\n' +
     'float rq(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hq(i), hq(i + vec3(1.0, 0.0, 0.0)), f.x), mix(hq(i + vec3(0.0, 1.0, 0.0)), hq(i + vec3(1.0, 1.0, 0.0)), f.x), f.y), mix(mix(hq(i + vec3(0.0, 0.0, 1.0)), hq(i + vec3(1.0, 0.0, 1.0)), f.x), mix(hq(i + vec3(0.0, 1.0, 1.0)), hq(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }\n';
   function queimar(m) {
-    const ob = m.onBeforeCompile;
+    const ob = m.onBeforeCompile, chave = m.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = function (sh, r) {
       if (ob) ob.call(this, sh, r);
       Object.assign(sh.uniforms, UQ);
@@ -13784,7 +13786,7 @@ J.criarMonstro = function (cena, casa, skin) { // skin: o provador da loja mostr
           'totalEmissiveRadiance += vec3(1.9, 0.5, 0.08) * uBrasa * pisc * (0.1 * (1.0 - uCarvao) + 1.8 * rach);\n' +
           'totalEmissiveRadiance += vec3(2.4, 0.85, 0.2) * (1.0 - smoothstep(0.0, 0.06, nd - corte)) * step(0.001, uSome);');
     };
-    m.customProgramCacheKey = () => 'queima|' + (ob ? ob.toString() : '');
+    m.customProgramCacheKey = () => 'queima|' + chave + '|' + (ob ? ob.toString() : '');
   }
   // cada material vira uma copia so deste monstro (a pele HD e a mesma do provador e da proxima partida), ja com a queima
   // (desligada). O poder do Gato chama isto no comeco da cena: o shader novo fica pronto antes da explosao (sem engasgo).
