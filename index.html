@@ -6814,11 +6814,24 @@ J.pessoa = (() => {
         v = v.replace('#include <common>', '#include <common>\nattribute vec3 posT; attribute vec3 norT; varying vec3 vPosT; varying vec3 vNorT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPosT = posT; vNorT = norT;');
       }
       if (o.pele) f = f.replace('#include <common>', '#include <common>\nvec3 nLisa;').replace('#include <lights_physical_pars_fragment>', REL).replace('#include <normal_fragment_maps>', 'nLisa = normal;\n#include <normal_fragment_maps>');
+      if (o.monstro) { // a pele do disfarce se desfazendo: orbitas fundas, bochechas chupadas, cantos da boca rasgados e veias pretas que crescem dos olhos e da boca
+        v = v.replace('#include <common>', '#include <common>\nuniform float uMon; varying vec3 vPm;').replace('#include <begin_vertex>', `#include <begin_vertex>
+          vPm = position; if ( position.y > 1.44 ) { vec3 ax = vec3( abs( position.x ), position.yz ), dc = ax - vec3( 0.0215, 1.5315, 0.126 ), dh = ax - vec3( 0.047, 1.546, 0.092 ), de = ax - vec3( 0.030, 1.604, 0.122 ); float s = position.x < 0.0 ? -1.0 : 1.0;
+            transformed += vec3( s * 0.017, 0.005, -0.017 ) * exp( - dot( dc, dc ) / 0.00022 ) * uMon; transformed -= objectNormal * uMon * ( 0.0105 * exp( - dot( dh, dh ) / 0.00050 ) + 0.0050 * exp( - dot( de, de ) / 0.00030 ) ); }`);
+        f = f.replace('#include <common>', `#include <common>
+          uniform float uMon; varying vec3 vPm;
+          float hM( vec3 p ) { return fract( sin( dot( p, vec3( 127.1, 311.7, 74.7 ) ) ) * 43758.5453 ); }
+          float nM( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mix( hM( i ), hM( i + vec3( 1, 0, 0 ) ), f.x ), mix( hM( i + vec3( 0, 1, 0 ) ), hM( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( hM( i + vec3( 0, 0, 1 ) ), hM( i + vec3( 1, 0, 1 ) ), f.x ), mix( hM( i + vec3( 0, 1, 1 ) ), hM( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }`)
+          .replace('#include <aomap_fragment>', '#include <aomap_fragment>'); f = f.replace('float aoV = vColor.r;', `if ( uMon > 0.001 ) { vec3 ax = vec3( abs( vPm.x ), vPm.yz ); float dO = length( ( ax - vec3( 0.0293, 1.6007, 0.112 ) ) * vec3( 1.0, 1.12, 0.8 ) ), dB = length( ( ax - vec3( 0.0, 1.5310, 0.130 ) ) * vec3( 0.58, 1.1, 0.8 ) );
+            vec3 q = vPm * vec3( 58.0, 40.0, 58.0 ); q += ( vec3( nM( q * 1.7 ), nM( q * 1.7 + 9.1 ), nM( q * 1.7 + 4.3 ) ) - 0.5 ) * 1.1; float r1 = 1.0 - abs( 2.0 * nM( q ) - 1.0 ), r2 = 1.0 - abs( 2.0 * nM( q * 2.3 + 3.7 ) - 1.0 ), alc = uMon * 0.17, ve = max( smoothstep( 0.88, 0.985, r1 ), 0.6 * smoothstep( 0.90, 0.985, r2 ) ) * smoothstep( alc, alc * 0.35, min( dO, dB ) );
+            float soq = smoothstep( 0.037, 0.013, dO ), bor = smoothstep( 0.036, 0.016, dB ), l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, l * vec3( 0.66, 0.62, 0.69 ), 0.78 * uMon ); diffuseColor.rgb *= 1.0 - uMon * ( 0.95 * soq + ( 1.0 - soq ) * 0.86 * ve ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.050, 0.004, 0.006 ), bor * uMon * 0.88 ); }
+            float aoV = vColor.r;`);
+      }
       if (o.fio) f = f.replace('#include <alphatest_fragment>', 'diffuseColor.a = clamp( ( diffuseColor.a - corte ) / max( fwidth( diffuseColor.a ) * 1.4, 0.02 ) + 0.5, 0.0, 1.0 );\n#include <alphatest_fragment>').replace('#include <common>', '#include <common>\nuniform float corte;');
       if (o.chapeu) { f = f.replace('#include <clipping_planes_fragment>', 'if ( vYr > corteY + max( 0.0, vZr ) * corteZ ) discard;\n#include <clipping_planes_fragment>').replace('#include <common>', '#include <common>\nvarying float vYr; varying float vZr; uniform float corteY, corteZ;'); v = v.replace('#include <common>', '#include <common>\nvarying float vYr; varying float vZr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYr = position.y; vZr = position.z;'); }
       sh.fragmentShader = f; sh.vertexShader = v;
     };
-    const chave = 'pessoa' + ['pele', 'fio', 'det', 'estampa', 'chapeu', 'arte'].map(k => o[k] ? k[0] : '-').join('') + (o.volta ? 'V' : ''); m.customProgramCacheKey = () => chave; return m;
+    const chave = 'pessoa' + ['pele', 'fio', 'det', 'estampa', 'chapeu', 'arte', 'monstro'].map(k => o[k] ? k[0] : '-').join('') + (o.volta ? 'V' : ''); m.customProgramCacheKey = () => chave; return m;
   }
   const lin = h => new THREE.Color(h).convertSRGBToLinear();
   let texVazia = null; const vazia = () => texVazia || (texVazia = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1), texVazia.needsUpdate = true, texVazia);
@@ -6826,9 +6839,9 @@ J.pessoa = (() => {
   const tecidoCor = h => { const c = lin(h), l = c.r * 0.25 + c.g * 0.6 + c.b * 0.15; c.lerp(new THREE.Color(l, l, l), 0.14); const mx = Math.max(c.r, c.g, c.b); if (mx > 0.50) c.multiplyScalar((0.50 + (mx - 0.50) * 0.35) / mx); return c; };
   const NOR = (x) => new THREE.Vector2(x, x);
   function padrao(o) { return new THREE.MeshStandardMaterial(Object.assign({ skinning: true, vertexColors: true, metalness: 0 }, o)); }
-  function matPele(pele, semOssos) {
+  function matPele(pele, semOssos, monstro) {
     const c = lin(pele.cor); c.multiplyScalar(0.72 / 0.42); // (a textura da pele e neutra: media 0,42)
-    return remendo(padrao({ map: tex('pele_cor', true), normalMap: tex('pele_nor'), roughnessMap: tex('pele_rug'), normalScale: NOR(0.85), color: c, roughness: 1, skinning: !semOssos }), { pele: true });
+    const mp = remendo(padrao({ map: tex('pele_cor', true), normalMap: tex('pele_nor'), roughnessMap: tex('pele_rug'), normalScale: NOR(0.85), color: c, roughness: 1, skinning: !semOssos }), { pele: true, monstro: !!monstro, uni: monstro ? { uMon: monstro } : {} }); if (monstro) mp.userData.uMon = monstro; return mp;
   }
   // detalhe fino do tecido (trama, couro, malha): usa as texturas neutras que o jogo ja tem
   function detalhe(nome, esc, forca) {
@@ -6937,9 +6950,11 @@ J.pessoa = (() => {
   function dobrar(b, a) { b.quaternion.copy(b.userData.q0).multiply(qt.setFromAxisAngle(EIXO, a)); }
   function controleMao(por, i) {
     const d = [0, 1, 2, 3].map(k => [0, 1, 2].map(f => por['d' + i + k + f])), p = [0, 1, 2].map(f => por['p' + i + f]);
+    // quanto cada dedo esta aberto em relacao ao do meio (a malha nasce com a mao espalmada): da para juntar os dedos
+    const dir = d.map(l => new THREE.Vector3(0, -1, 0).applyQuaternion(l[0].userData.q0)), nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(d[1][0].userData.q0), leque = dir.map(v => Math.atan2(new THREE.Vector3().crossVectors(dir[1], v).dot(nrm), dir[1].dot(v))), EZ = new THREE.Vector3(0, 0, 1), base = (k, a, j) => { const b = d[k][0]; b.quaternion.copy(b.userData.q0).multiply(qt.setFromAxisAngle(EZ, -leque[k] * j)).multiply(qt.setFromAxisAngle(EIXO, a)); };
     return {
-      fechar(v, pol) { d.forEach((l, k) => l.forEach((b, f) => dobrar(b, -v * DOB[f] * (0.86 + k * 0.07)))); const q = pol === undefined ? v : pol; p.forEach((b, f) => dobrar(b, -q * POL[f])); },
-      dedo(k, a, b, c) { dobrar(d[k][0], -a); dobrar(d[k][1], -b); dobrar(d[k][2], -(c === undefined ? b * 0.7 : c)); },
+      leque, fechar(v, pol, junta) { const j = junta === undefined ? 0.8 : junta; d.forEach((l, k) => l.forEach((b, f) => { const a = -v * DOB[f] * (0.86 + k * 0.07); if (f) dobrar(b, a); else base(k, a, j); })); const q = pol === undefined ? v : pol; p.forEach((b, f) => dobrar(b, -q * POL[f])); },
+      dedo(k, a, b, c, junta) { base(k, -a, junta === undefined ? 0.8 : junta); dobrar(d[k][1], -b); dobrar(d[k][2], -(c === undefined ? b * 0.7 : c)); },
       polegar(a, b, c, giro) { p[0].quaternion.copy(p[0].userData.q0); if (giro) p[0].quaternion.multiply(qt.setFromEuler(new THREE.Euler(0, giro[0] || 0, giro[1] || 0))); p[0].quaternion.multiply(qt.setFromAxisAngle(EIXO, -a)); dobrar(p[1], -b); dobrar(p[2], -c); }, dedos: d, pol: p
     };
   }
@@ -6985,7 +7000,7 @@ J.pessoa = (() => {
   function vestir(o) {
     const { por, esq } = ossos(o), E = st.esq, malhas = [], id = new THREE.Matrix4(); o.cab.userData.cz = E.cz; o.cab.position.z = E.cz;
     const por1 = (geo, mat) => { const m = new THREE.SkinnedMesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.userData.hdPersonagem = true; m.frustumCulled = true; o.grupo.add(m); m.bind(esq, id); malhas.push(m); return m; };
-    const mPele = matPele(o.pele), bit = p => 1 << E.roupas.indexOf(p); let daRoupa = [], api = {};
+    const mPele = matPele(o.pele, false, o.monstro), bit = p => 1 << E.roupas.indexOf(p); let daRoupa = [], api = {};
     function vestirRoupa() {
       const T = tecidosDe(o.roupa), p = st.partes[T.peca] ? T.peca : 'jaqueta', TT = p === T.peca ? T : tecidosDe(Object.assign({}, o.roupa, { peca: 'jaqueta', estampa: null }));
       daRoupa.forEach(m => { o.grupo.remove(m); malhas.splice(malhas.indexOf(m), 1); }); daRoupa = [];
@@ -6995,7 +7010,7 @@ J.pessoa = (() => {
       if (TT.calcaSeparada) daRoupa.push(por1(comEstampa(st.partes.calca.geo, 'calca'), TT.calca()));
     }
     vestirRoupa(); const alvo = pecaDe(o.roupa); if (!st.partes[alvo]) pedir(alvo).then(ok => { if (ok) { vestirRoupa(); api.mudou(); } });
-    const botaCor = new THREE.Color(0.42, 0.36, 0.33); por1(st.partes.bota.geo, remendo(padrao({ map: tex('bota_cor', true), normalMap: tex('bota_nor'), color: botaCor, roughness: 0.55 }), {}));
+    /* couro marrom escuro: a foto do couro puxa para o vermelho */ const botaCor = new THREE.Color(0.225, 0.265, 0.275); por1(st.partes.bota.geo, remendo(padrao({ map: tex('bota_cor', true), normalMap: tex('bota_nor'), color: botaCor, roughness: 0.62 }), {}));
     // cabelo preso na cabeca; sobrancelha, cilios, dentes e lingua
     const corCab = o.corCabelo === undefined ? o.pele.cabelo : o.corCabelo, bal = { value: new THREE.Vector3() }; let mCab = [];
     function porCabelo(nome) {
@@ -7018,7 +7033,7 @@ J.pessoa = (() => {
       return { grupo: e.grupo, globo: e.globo, piscar(k) { pk = k; poe(); }, olhar(x, y) { dy = y; e.olhar(x, y); poe(); } };
     });
     api = Object.assign(api, {
-      malhas, por, esq, maos, olhos, mPele, cz: E.cz, novo: true, aoMudar: null, mudou() { if (api.aoMudar) api.aoMudar(); },
+      malhas, por, esq, maos, olhos, mPele, mBoca: mB, cz: E.cz, novo: true, aoMudar: null, mudou() { if (api.aoMudar) api.aoMudar(); },
       fechar(i, v, pol) { maos[i].fechar(v, pol); },
       ponta(i, a) { dobrar(por['ponta' + i], a); },
       boca(v) { exp.boca = v; dobrar(por.maxilar, v * 0.32); }, medo(v) { exp.medo = v; }, balanco: bal.value
@@ -7247,9 +7262,22 @@ J.vestuario = (() => {
   }
   // capuz caido: uma bolsa de pano aberta em cima, fina na frente do pescoco e funda nas costas
   function capuzBaixo(S, folga) {
-    const NU = 88, NV = 34, C = b => [[0.000, 0.503 - 0.004 * b], [0.020 + 0.036 * b, 0.492 - 0.050 * b], [0.034 + 0.070 * b, 0.476 - 0.094 * b], [0.047 + 0.086 * b, 0.490 - 0.048 * b], [0.040 + 0.068 * b, 0.520 + 0.004 * b], [0.031 + 0.050 * b, 0.522 + 0.002 * b], [0.020 + 0.034 * b, 0.506 - 0.034 * b], [0.008 + 0.016 * b, 0.496 - 0.040 * b]], pos = [], uv = [], idx = [], h = [];
-    for (let i = 0; i <= NU; i++) { const u = i / NU, a = PI * (0.13 + 1.74 * u), q = 1 - Math.abs(u - 0.5) * 2, b = sv(0.05, 1, q), c = new THREE.CatmullRomCurve3(C(b).map(p => V(p[0], p[1], 0)), false, 'centripetal'); for (let j = 0; j <= NV; j++) { const v = j / NV, p = c.getPoint(v), dob = Math.sin(a * 9 + v * 5) * 0.0032 * b * Math.sin(v * PI) + Math.sin(a * 4.3 + 1) * 0.004 * b * Math.sin(v * PI); let r = 0.077 + p.x + dob, y = p.y + dob * 0.8, x = Math.sin(a) * r, z = Math.cos(a) * r * 0.98 + 0.004; if (v < 0.74 && v > 0.03) { const q = S.sai(x, y, z, folga * (0.5 + 0.8 * Math.sin(Math.min(1, v * 1.4) * PI))); x = q[0]; y = q[1]; z = q[2]; } pos.push(x, y, z); uv.push(u * 3.1, v * 1.2); if (j === Math.round(NV * 0.64)) h.push([x, y, z]); } }
-    for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return { g, barra: h.filter((_, i) => i % 4 === 0) };
+    // secao do capuz: atras (b = 1) e um saco pendurado; na frente vira uma dobra fina que fecha cruzando no meio do peito
+    const NU = 120, NV = 34, C = b => [[0.000, 0.503 - 0.004 * b], [0.020 + 0.036 * b, 0.492 - 0.050 * b], [0.034 + 0.070 * b, 0.476 - 0.094 * b], [0.047 + 0.086 * b, 0.490 - 0.048 * b], [0.040 + 0.068 * b, 0.520 + 0.004 * b], [0.031 + 0.050 * b, 0.522 + 0.002 * b], [0.020 + 0.034 * b, 0.506 - 0.034 * b], [0.008 + 0.016 * b, 0.496 - 0.040 * b]];
+    const F = [[0.001, 0.503], [0.006, 0.492], [0.011, 0.480], [0.021, 0.477], [0.025, 0.487], [0.022, 0.500], [0.015, 0.506], [0.007, 0.503]], NP = NV + 1, P0 = [], P1 = [], emp = [], h = [];
+    for (let i = 0; i <= NU; i++) {
+      const u = i / NU, a = PI * (-0.045 + 2.09 * u), q = 1 - Math.abs(u - 0.5) * 2, b = sv(0.18, 1, q), fr = sv(0.05, 0.30, q), bico = sv(0, 0.085, q), cx = 0.013, cy = 0.489, por = u < 0.5 ? 0.0045 * (1 - sv(0.05, 0.16, q)) : 0; // (uma ponta passa por cima da outra)
+      const base = C(b), c = new THREE.CatmullRomCurve3(F.map((f, k) => { const e = 0.30 + 0.70 * bico, x = cx + (f[0] - cx) * e, y = cy - 0.010 * (1 - bico) + (f[1] - cy) * e; return V(x + (base[k][0] - x) * fr + por, y + (base[k][1] - y) * fr, 0); }), false, 'centripetal');
+      for (let j = 0; j <= NV; j++) {
+        const v = j / NV, p = c.getPoint(v), dob = Math.sin(a * 9 + v * 5) * 0.0032 * b * Math.sin(v * PI) + Math.sin(a * 4.3 + 1) * 0.004 * b * Math.sin(v * PI), r = 0.077 + p.x + dob, y = p.y + dob * 0.8, x = Math.sin(a) * r, z = Math.cos(a) * r * 0.98 + 0.004; P0.push([x, y, z]);
+        const f = v < 0.74 ? folga * (0.5 + 0.8 * Math.sin(Math.min(1, v * 1.4) * PI)) + por : 0.0035; let q = v < 0.86 && v > 0.03 ? S.sai(x, y, z, f) : [x, y, z]; if (fr < 1) { const zf = v < 0.86 && v > 0.03 ? Math.max(z, S.fora(x, y, 1) + f) : z; q = [x + (q[0] - x) * fr, y + (q[1] - y) * fr, zf + (q[2] - zf) * fr]; } /* na frente so empurra para fora, nunca para cima */ P1.push(q); emp.push(Math.hypot(q[0] - x, q[1] - y, q[2] - z));
+      }
+    }
+    // o quanto cada ponto foi empurrado para fora do corpo e espalhado para os vizinhos (sem rasgos nem bicos)
+    for (let k = 0; k < 5; k++) { const e = emp.slice(); for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) { const at = (a, b) => e[Math.max(0, Math.min(NU, a)) * NP + Math.max(0, Math.min(NV, b))], n = (at(i - 1, j) + at(i + 1, j) + at(i, j - 1) + at(i, j + 1) + at(i - 2, j) + at(i + 2, j)) / 6; emp[i * NP + j] = Math.max(at(i, j), n * 0.97); } }
+    const pos = [], uv = [], idx = [];
+    for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) { const n = i * NP + j, a = P0[n], b = P1[n]; let d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d); if (l < 1e-5) { const r = Math.hypot(a[0], a[2]) || 1; d = [a[0] / r, Math.abs(a[0]) > 0.06 || a[2] < 0 ? 0.25 : 0, a[2] / r]; l = Math.hypot(...d); } const m = emp[n] / l, q = [a[0] + d[0] * m, a[1] + d[1] * m, a[2] + d[2] * m]; pos.push(...q); uv.push(i / NU * 3.7, j / NV * 1.2); if (j === Math.round(NV * 0.64)) h.push(q); }
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * NP + j, b = a + NP; idx.push(a, b, a + 1, a + 1, b, b + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return { g, barra: h.filter((_, i) => i % 4 === 0 && i > 7 && i < NU - 7) };
   }
   // manga larga de quimono: redonda no cotovelo e uma bolsa comprida para tras no punho
   function mangaLarga(i) {
@@ -7286,7 +7314,7 @@ J.vestuario = (() => {
     }
     if (cf.botoes) { const mb = OURO(), gb = new THREE.SphereGeometry(0.0085, 14, 10); for (let i = 0; i < 5; i++) { const y = 0.455 - i * 0.082; const m = peca(tronco, gb, mb, 0.012, y, S.lado(0.012, y, 1) + 0.004); m.scale.z = 0.55; } }
     if (cf.corrente) { const mc = OURO(), pts = []; for (let i = 0; i <= 14; i++) { const t = i / 14, x = -0.062 - t * 0.055, y = 0.505 - t * 0.17 - Math.sin(t * PI) * 0.05; pts.push([x, y, S.lado(x, y, 1) + 0.010]); } pts.forEach((p, i) => { const m = peca(tronco, new THREE.TorusGeometry(0.0095, 0.0024, 6, 12), mc, p[0], p[1], p[2], 0, i % 2 ? 1.2 : 0.2, 0.5); m.scale.y = 1.3; }); }
-    if (cf.capuzCaido) { const mm = matMesmo(), c = capuzBaixo(S, 0.006); peca(tronco, c.g, mm); peca(tronco, PC().tubo(c.barra, 0.0052, false, 90, 8), mm); }
+    if (cf.capuzCaido) { const mm = matMesmo(), c = capuzBaixo(S, 0.0085); peca(tronco, c.g, mm); peca(tronco, PC().tubo(c.barra, 0.0052, false, 90, 8), mm); }
     if (cf.canguru) { const mb = matMesmo(); peca(tronco, uvx(aplique(S, { x: 0, y: 0.105, w: 0.235, h: 0.125, esp: 0.008, canto: 0.02, nx: 22 }), 1), mb); for (const s of [-1, 1]) peca(tronco, tiraCorpo(S, [[s * 0.118, 0.045, 1], [s * 0.108, 0.10, 1], [s * 0.078, 0.163, 1]], 0.012, 0.004, 0.011), mb); }
     if (cf.cordao) for (const s of [-1, 1]) { const L = s < 0 ? 0.13 : 0.155, pts = [[s * 0.036, 0.478], [s * 0.040, 0.44], [s * 0.043, 0.40], [s * 0.041, 0.478 - L]].map(([x, y]) => [x, y, S.lado(x, y, 1) + 0.006]); peca(tronco, PC().tubo(pts, 0.0030, false, 24, 7), pano(cf.cordao, 'malha')); const f = pts[3]; peca(tronco, new THREE.CylinderGeometry(0.0038, 0.0038, 0.016, 8), METAL(), f[0], f[1] - 0.004, f[2]); }
     if (cf.marinheiro) { const ml = pano(0xb01c22, 'veludo', { roughness: 0.55, side: THREE.DoubleSide }), z = S.lado(0, 0.30, 1); peca(tronco, new THREE.SphereGeometry(0.017, 14, 10), ml, 0, 0.292, z + 0.012).scale.set(1, 0.85, 0.7); for (const s of [-1, 1]) { peca(tronco, PC().tira([[s * 0.006, 0.292, z + 0.012, 0, 0, 1], [s * 0.030, 0.262, z + 0.018, s * 0.2, 0, 1], [s * 0.040, 0.20, z + 0.012, s * 0.2, 0, 1], [s * 0.046, 0.165, z + 0.010, s * 0.2, 0, 1]], 0.034, 0.003, 18), ml); peca(tronco, PC().tira([[s * 0.008, 0.294, z + 0.012, 0, 0.2, 1], [s * 0.040, 0.315, z + 0.024, s * 0.3, 0, 1], [s * 0.062, 0.292, z + 0.016, s * 0.5, -0.3, 1], [s * 0.012, 0.286, z + 0.012, 0, -0.3, 1]], 0.026, 0.003, 22), ml); } }
@@ -7544,7 +7572,7 @@ J.pessoa.criar = function (b, opts) {
   // cabelo: o estilo escolhido na loja (ou o do proprio boneco), amassado por baixo do chapeu quando precisa
   const cc = W.cabeloDe(chapeu), nomeCab = P.nomeCabelo(b);
   const corCab = cc.cor !== undefined ? cc.cor : b.corCabelo !== undefined && b.corCabelo !== null ? b.corCabelo : tinta.cor;
-  const hd = P.vestir({ grupo: g, corpo: bacia, tronco, cab, pernas, bracos, pele, roupa, chapeu, cabelo: nomeCab, corCabelo: corCab, dentro: cc.dentro || null, escondeCabelo: null });
+  const hd = P.vestir({ grupo: g, corpo: bacia, tronco, cab, pernas, bracos, pele, roupa, chapeu, cabelo: nomeCab, corCabelo: corCab, dentro: cc.dentro || null, escondeCabelo: null, monstro: opts && opts.monstro ? { value: 0 } : null });
   hd.grupo = g; hd.soltos = []; hd.extras = [];
 
   // lanterna na mao direita
@@ -7610,18 +7638,78 @@ J.pessoa.criar = function (b, opts) {
     // bracos: ao contrario das pernas; o cotovelo dobra (um pouco atrasado) quando o braco vai para a frente e os dedos relaxam
     const vai = (0.38 + 0.44 * cor) * m * (1 - 0.35 * ag), atr = Math.cos(DP * (u0 - 0.05)), dobra = (0.20 + 0.95 * cor) * m, olhaY = cab.rotation.x;
     bracos[1].ombro.rotation.x = REP.o1 - c1 * vai + 0.05 * m + 0.012 * resp * para - 0.20 * ag; bracos[1].ombro.rotation.z = REP.z1 + 0.03 * cor * m + 0.05 * ag;
-    bracos[1].cot.rotation.x = REP.c1 - dobra * (0.55 + 0.45 * atr) - 0.35 * ag; bracos[1].mao.rotation.x = 0.06 * m * Math.sin(DP * u0);
+    bracos[1].cot.rotation.x = REP.c1 - dobra * (mix(0.55, 0.86, cor) + mix(0.45, 0.24, cor) * atr) - 0.35 * ag; bracos[1].mao.rotation.x = 0.06 * m * Math.sin(DP * u0);
     hd.fechar(1, (relaxado ? 0.24 : 0.30) + 0.38 * cor * m + 0.03 * Math.sin(t * 0.7) + 0.25 * tremor, 0.2 + 0.3 * cor * m);
     if (!relaxado) { bracos[0].ombro.rotation.x = REP.o0 + Math.sin(DP * 2 * u0) * 0.022 * m + olhaY * 0.72 + 0.10 * ag - 0.10 * cor * m + 0.010 * resp; bracos[0].ombro.rotation.z = REP.z0; bracos[0].cot.rotation.x = REP.c0 - 0.16 * cor * m - 0.18 * ag + 0.012 * Math.sin(t * 1.3); }
-    else { bracos[0].ombro.rotation.x = REP.o0 + c1 * vai + 0.05 * m + 0.012 * resp * para - 0.12 * ag; bracos[0].ombro.rotation.z = REP.z0 - 0.03 * cor * m; bracos[0].cot.rotation.x = REP.c0 - dobra * (0.55 - 0.45 * atr) - 0.3 * ag; }
+    else { bracos[0].ombro.rotation.x = REP.o0 + c1 * vai + 0.05 * m + 0.012 * resp * para - 0.12 * ag; bracos[0].ombro.rotation.z = REP.z0 - 0.03 * cor * m; bracos[0].cot.rotation.x = REP.c0 - dobra * (mix(0.55, 0.86, cor) - mix(0.45, 0.24, cor) * atr) - 0.3 * ag; }
     const kp = piscar(t); hd.olhos.forEach(e => { e.piscar(kp); e.olhar((Math.sin(t * 0.37) * 0.22 + Math.sin(t * 1.13) * 0.05) * para, Math.sin(t * 0.53 + 1) * 0.07 * para); });
     // cabelo comprido: mola que atrasa em relacao a cabeca
     if (dt < 0.1 && g.parent) { cab.getWorldPosition(v1); if (mola.ant) { v2.copy(v1).sub(mola.ant); if (v2.lengthSq() < 0.25) { v2.multiplyScalar(1 / Math.max(0.008, dt)); v3.copy(v2).sub(mola.vant).multiplyScalar(1 / Math.max(0.008, dt)); mola.vant.lerp(v2, 0.6); v3.clampLength(0, 40); cab.getWorldQuaternion(wq).invert(); v3.applyQuaternion(wq); v2.applyQuaternion(wq); mola.v.addScaledVector(mola.p, -95 * dt).addScaledVector(mola.v, -7 * dt).addScaledVector(v3, -0.016 * dt * 9).addScaledVector(v2, -0.10 * dt); mola.p.addScaledVector(mola.v, dt); mola.p.clampLength(0, 0.055); } else { mola.vant.set(0, 0, 0); } } mola.ant = (mola.ant || V3()).copy(v1); hd.balanco.copy(mola.p); hd.balanco.y *= 0.4; hd.balanco.z -= Math.sin(cab.rotation.x) * 0.04; }
   }
+  // braco que alcanca um ponto do mundo (dar a mao, segurar a grade, empurrar). peso 0..1 mistura com a animacao;
+  // dedos/palma (opcionais): para onde apontam no mundo. usar depois do animar()
+  const LA = 0.2463, LB = 0.2342, a1 = V3(), a2 = V3(), a3 = V3(), aq = new THREE.Quaternion(), aq2 = new THREE.Quaternion(), am = new THREE.Matrix4();
+  function alcancar(i, alvo, peso, dedos, palma, fecha) {
+    const B = bracos[i], s = i ? 1 : -1, w = peso === undefined ? 1 : lim(peso, 0, 1); if (w <= 0) return; tronco.updateWorldMatrix(true, false); a1.copy(alvo); tronco.worldToLocal(a1).sub(B.ombro.position);
+    const L = a1.length() || 1e-4, d = lim(L, 0.14, LA + LB - 0.004), k = PI - Math.acos(lim((LA * LA + LB * LB - d * d) / (2 * LA * LB), -1, 1)); a1.multiplyScalar(1 / L);
+    a2.set(0, -LA - LB * Math.cos(k), LB * Math.sin(k)).normalize(); aq.setFromUnitVectors(a2, a1); // (leva o punho ate la) e gira em volta da linha ombro-punho para o cotovelo cair para baixo e para fora
+    a2.set(0, -1, 0).applyQuaternion(aq); a2.addScaledVector(a1, -a2.dot(a1)); a3.set(s * 0.45, -1, -0.45); a3.addScaledVector(a1, -a3.dot(a1)); if (a2.lengthSq() > 1e-6 && a3.lengthSq() > 1e-6) { a2.normalize(); a3.normalize(); const an = Math.atan2(v3.crossVectors(a2, a3).dot(a1), a2.dot(a3)); aq.premultiply(aq2.setFromAxisAngle(a1, an)); }
+    B.ombro.quaternion.slerp(aq, w); B.cot.quaternion.slerp(aq2.setFromAxisAngle(EX, -k), w);
+    if (dedos && palma) { B.pulso.updateWorldMatrix(true, false); a2.copy(dedos).normalize().negate(); a1.copy(palma).multiplyScalar(-s); a1.addScaledVector(a2, -a1.dot(a2)).normalize(); a3.crossVectors(a1, a2); am.makeBasis(a1, a2, a3); aq.setFromRotationMatrix(am); B.pulso.getWorldQuaternion(aq2).invert(); B.mao.quaternion.slerp(aq2.multiply(aq), w); }
+    if (fecha !== undefined) hd.fechar(i, fecha, fecha * 0.7, 0.8 * (1 - 0.6 * w));
+  }
   function fecharMao(i, v) { hd.fechar(i, v, 0.15 + v * 0.55); }
-  saida = { grupo: g, cab, lanterna, lente: Lz.lente, animar, fecharMao, corLuz: lant.luz, hd: true, novo: true, pernas, bracos, tronco, corpo, bacia, olhos: hd.olhos, pele: hd, porCabeca, luzPos: [-0.20, -0.52, 0.56], boca: v => hd.boca(v), medo: v => { hd.medo(v); tremor = v > 0.35 ? (v - 0.35) * 0.8 : 0; }, tremer: v => { tremor = v; }, aoVestir: null };
+  saida = { alcancar, luzGrupo: lg, grupo: g, cab, lanterna, lente: Lz.lente, animar, fecharMao, corLuz: lant.luz, hd: true, novo: true, pernas, bracos, tronco, corpo, bacia, olhos: hd.olhos, pele: hd, porCabeca, luzPos: [-0.20, -0.52, 0.56], boca: v => hd.boca(v), medo: v => { hd.medo(v); tremor = v > 0.35 ? (v - 0.35) * 0.8 : 0; }, tremer: v => { tremor = v; }, aoVestir: null };
+  if (opts && opts.monstro) saida.monstro = J.pessoa.monstruar(saida);
+  saida.semLanterna = v => { lg.visible = !v; };
   animar(0, 0, false, { t: 0 }); return saida;
 };
+
+// O rosto do disfarce se desfazendo (temporada 2). Devolve f(k, t): k 0 = pessoa igual a de verdade, 1 = monstro.
+// O queixo da propria cabeca cai e estica, os cantos da boca rasgam, dentes de agulha crescem da gengiva, fios de baba ligam
+// os dois lados, os olhos ficam pretos e brilhantes e os dedos esticam. (a pele escurece no shader: ver 20_pessoa.js)
+J.pessoa.monstruar = function (bn) {
+  const P = J.pessoa, hd = bn.pele, cab = bn.cab, max = hd.por.maxilar, V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = J.rng ? J.rng(913) : Math.random, cz = hd.cz, lim = (x, a, c) => Math.max(a, Math.min(c, x)), sv = (a, b, x) => { x = lim((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+  const pronto = m => { m.userData.lin = m.userData.corLin = m.userData.hdFeito = m.userData.semRelevo = true; return m; };
+  const mD = pronto(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.16, metalness: 0 })), mF = pronto(new THREE.MeshStandardMaterial({ color: 0x3a0a0c, roughness: 0.08, transparent: true, opacity: 0.72 })), mG = pronto(new THREE.MeshBasicMaterial({ color: 0x010001, side: THREE.BackSide }));
+  // agulhas: cones tortos numa malha so por queixada (raiz escura, ponta clara)
+  function agulhas(cima) {
+    const pos = [], cor = [], idx = [], N = cima ? 17 : 15, R = 7, H = 6; for (let i = 0; i < N; i++) for (let fila = 0; fila < 2; fila++) {
+      if (fila && rnd() < 0.35) continue; const a = ((i + 0.5 * fila) / (N - 1) - 0.5) * 2.75 + (rnd() - 0.5) * 0.10, f = 1 - fila * 0.20, x = Math.sin(a) * 0.0245 * f, z = 0.094 + Math.cos(a) * 0.0335 * f, l = (cima ? 1 : 1.25) * (0.014 + rnd() * 0.013 + (i % 4 === 1 ? 0.013 : 0)) * (fila ? 0.75 : 1) * (1 - 0.25 * Math.abs(a) / 1.4), r = 0.0017 + l * 0.040, tx = (rnd() - 0.5) * 0.5 + Math.sin(a) * 0.35, tz = cima ? (rnd() - 0.3) * 0.35 * Math.cos(a) : (-0.75 + rnd() * 0.3) * Math.cos(a), cu = (rnd() - 0.7) * 0.012, b0 = pos.length / 3;
+      for (let j = 0; j <= H; j++) { const v = j / H, w = r * (1 - Math.pow(v, 1.35)) * (1 + 0.25 * Math.max(0, 0.2 - v) * 5), cx = x + tx * l * v, cy = l * v, cz2 = z + tz * l * v + cu * v * v; for (let q = 0; q < R; q++) { const b = q / R * 6.283; pos.push(cx + Math.cos(b) * w, (cima ? -1 : 1) * cy, cz2 + Math.sin(b) * w); const c = 0.10 + 0.62 * Math.pow(v, 0.55); cor.push(c, c * 0.86, c * 0.62); } }
+      for (let j = 0; j < H; j++) for (let q = 0; q < R; q++) { const q2 = (q + 1) % R, A = b0 + j * R + q, B = b0 + j * R + q2, C = A + R, D = B + R; if (cima) idx.push(A, C, B, B, C, D); else idx.push(A, B, C, B, D, C); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  }
+  const poe = (pai, geo, m, x, y, z) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); me.visible = false; me.userData.hdPersonagem = true; pai.add(me); return me; };
+  const dC = poe(cab, agulhas(true), mD, 0, 1.5415 - 1.6, -cz), dB = poe(max, agulhas(false), mD, 0, 1.5215 - 1.56807, -0.04451), fundo = poe(cab, new THREE.SphereGeometry(1, 18, 12), mG, 0, -0.072, 0.012); fundo.scale.set(0.030, 0.040, 0.050);
+  // fios de baba que esticam entre as queixadas
+  const fios = [-1.15, -0.8, 0.62, 0.98, 1.22].map(a => { const g = new THREE.CylinderGeometry(1, 1, 1, 6, 8, true), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 0.28 + 0.72 * Math.pow(Math.abs(y) * 2, 2.2); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals(); const m = poe(cab, g, mF, 0, 0, 0); return { m, a: V(Math.sin(a) * 0.0235, 1.538 - 1.6, 0.094 + Math.cos(a) * 0.030 - cz), b: V(Math.sin(a) * 0.0225, 1.5235 - 1.56807, 0.094 + Math.cos(a) * 0.029 - 0.04451), some: 0.72 + rnd() * 0.5 }; });
+  const corOlho = hd.olhos.map(o => o.globo.material.color.clone()), corBoca = hd.mBoca.color.clone(), preto = new THREE.Color(0x020202), escuro = new THREE.Color(0x3a1210), v1 = V(), v2 = V(), EY = V(0, 1, 0), uM = hd.mPele.userData.uMon, base = max.position.clone(), dedo0 = [0, 1].map(i => hd.maos[i].dedos.map(l => l[0])); let kA = 0;
+  return function (k, t) {
+    k = lim(k, 0, 1); if (k < 0.001 && kA < 0.001) return; kA = k; t = t === undefined ? performance.now() / 1000 : t; if (uM) uM.value = sv(0, 0.8, k);
+    // a cabeca da trancos (fica parada, vira de uma vez, fica parada) em vez de so tremer
+    const n = Math.floor(t * 11), al = s => { const x = Math.sin((n + s) * 78.233) * 43758.5453; return x - Math.floor(x) - 0.5; }, tr = k * (1 - 0.45 * sv(0.75, 1, k)), abre = sv(0.10, 1, k), r = 0.05 * Math.sin(t * 31) * k;
+    cab.scale.set(1 - 0.10 * k, 1 + 0.30 * k, 1 + 0.10 * k); cab.position.y += 0.045 * k; cab.position.z += 0.012 * k; cab.rotation.x -= 0.20 * k; cab.rotation.z += al(1) * 0.55 * tr; cab.rotation.y += al(5) * 0.45 * tr;
+    max.quaternion.copy(max.userData.q0); max.rotateX(1.12 * abre + r); max.rotateZ(al(9) * 0.20 * k); max.position.set(base.x, base.y - 0.026 * abre, base.z - 0.004 * abre);
+    const d = sv(0.18, 0.85, k); [dC, dB].forEach((m, i) => { m.visible = d > 0.01; m.scale.set(1, Math.max(0.01, d * (i ? 1.05 : 1.2)), 1); }); fundo.visible = abre > 0.05; fundo.scale.set(0.027, 0.022 + 0.024 * abre, 0.026); fundo.position.set(0, -0.066 - 0.020 * abre, 0.004);
+    max.updateMatrix(); fios.forEach(f => { const on = abre > 0.08 && abre < f.some; f.m.visible = on; if (!on) return; v2.copy(f.b).applyMatrix4(max.matrix); v1.copy(v2).sub(f.a); const L = v1.length() || 1e-4; f.m.position.copy(f.a).addScaledVector(v1, 0.5); f.m.quaternion.setFromUnitVectors(EY, v1.multiplyScalar(1 / L)); const e = 0.0016 * Math.min(1, 0.018 / L) + 0.0002; f.m.scale.set(e, L, e); });
+    const ko = sv(0.08, 0.5, k); hd.olhos.forEach((o, i) => { o.globo.material.color.copy(corOlho[i]).lerp(preto, ko); o.piscar(0); }); hd.mBoca.color.copy(corBoca).lerp(escuro, sv(0, 0.5, k)); hd.medo(k * 1.6);
+    dedo0.forEach((l, i) => l.forEach(b => { b.scale.set(1 - 0.12 * k, 1 + 0.55 * k, 1 - 0.12 * k); })); if (k > 0.03) { hd.fechar(1, 0.42 - 0.20 * k, 0.1, 0.8 - 1.2 * k); }
+  };
+};
+
+// Duas pessoas de maos dadas: iA e a mao de A, iB a mao de B (0 = direita, 1 = esquerda). usar depois do animar() das duas
+J.pessoa.maosDadas = (() => {
+  const v = () => new THREE.Vector3(), p = v(), q = v(), m = v(), lado = v(), dd = v(), pa = v();
+  return (A, iA, B, iB, peso) => {
+    if (!A.alcancar || !B.alcancar || !A.grupo.visible || !B.grupo.visible) return; const eA = A.grupo.scale.x, eB = B.grupo.scale.x; A.bracos[iA].ombro.getWorldPosition(p); B.bracos[iB].ombro.getWorldPosition(q); const L = p.distanceTo(q); if (L > 1.0) return;
+    m.copy(p).lerp(q, 0.5); m.y = Math.min(p.y - 0.36 * eA, q.y - 0.20 * eB); m.y = Math.max(m.y, p.y - 0.60 * eA); lado.copy(q).sub(p).setY(0).normalize(); const w = (peso === undefined ? 1 : peso) * (1 - Math.max(0, L - 0.85) / 0.15);
+    // a mao do maior por cima, a do menor por baixo, palma com palma
+    dd.set(0, -1, 0).addScaledVector(lado, 0.35); pa.copy(lado); A.alcancar(iA, q.copy(m).addScaledVector(lado, -0.030 * eA).add(p.set(0, 0.085 * eA, 0)), w, dd, pa, 0.55);
+    dd.set(0, -1, 0).addScaledVector(lado, -0.35); pa.copy(lado).negate(); B.alcancar(iB, q.copy(m).addScaledVector(lado, 0.026 * eB).add(p.set(0, 0.080 * eB, 0)), w, dd, pa, 0.60);
+  };
+})();
 </script>
 <!-- MOTOR: fim -->
 <script>
@@ -18665,7 +18753,7 @@ J.T2 = J.T2 || {};
 J.T2.criarFalso = function (cena, o) {
   // o: { b (visual do boneco), escala, nome, id, luz (true = lanterna acesa), luzExterna (SpotLight que ja esta na cena), mic (false = sem icone) }
   // (com luzExterna o numero de luzes da cena nao muda: o jogo nao engasga recompilando os materiais quando ele aparece)
-  const bn = J.criarBoneco(o.b || {}), g = bn.grupo, esc = o.escala || 1;
+  const bn = J.criarBoneco(o.b || {}, { monstro: true }), g = bn.grupo, esc = o.escala || 1;
   g.scale.setScalar(esc); cena.add(g);
   if (J.corrigirCores) J.corrigirCores(g);
   // lanterna: o cone e uma luz de verdade (sem sombra), como os amigos
@@ -18680,7 +18768,8 @@ J.T2.criarFalso = function (cena, o) {
   if (J.partida.texMic && o.mic !== false) { mic = new THREE.Sprite(new THREE.SpriteMaterial({ map: J.partida.texMic(), depthTest: false, transparent: true })); mic.scale.set(0.34, 0.34, 1); mic.position.y = 2.34; mic.visible = false; g.add(mic); }
 
   // ---------- a boca que nasce no lugar do rosto ----------
-  const boca = new THREE.Group(); boca.position.set(0, -0.035, 0.085); boca.scale.setScalar(0.001); bn.cab.add(boca);
+  // (o corpo novo tem queixo, dentes e pele proprios: ver J.pessoa.monstruar. Isto aqui e so para o corpo antigo)
+  const boca = new THREE.Group(); boca.visible = !bn.monstro; boca.position.set(0, -0.035, 0.085); boca.scale.setScalar(0.001); bn.cab.add(boca);
   const mPreto = new THREE.MeshBasicMaterial({ color: 0x040102 }), mCarne = new THREE.MeshStandardMaterial({ color: 0x4a1418, roughness: 0.35, emissive: 0x0a0102 });
   const mDente = new THREE.MeshStandardMaterial({ color: 0xc9bd98, roughness: 0.3 });
   const fundo = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), mPreto); fundo.scale.set(1.25, 1.7, 0.6); boca.add(fundo);
@@ -18701,7 +18790,7 @@ J.T2.criarFalso = function (cena, o) {
   F.falar = seg => { F.falandoT = seg || 2.5; };
   // morph: 0..1 (a cabeca estica e racha, a boca abre); treme junto
   F.morph = v => {
-    k = Math.max(0, Math.min(1, v)); const c = bn.cab;
+    k = Math.max(0, Math.min(1, v)); const c = bn.cab; if (bn.monstro) { bn.porCabeca(); c.rotation.set(k > 0.03 ? -F.rx * (1 - k) : -F.rx, 0, 0); bn.monstro(k); return; }
     c.scale.set(1 - 0.18 * k, 1 + 0.6 * k, 1 + 0.3 * k);
     boca.scale.setScalar(0.001 + k * 1.15); cima.position.y = 0.02 + k * 0.03; baixo.position.y = -0.02 - k * 0.05;
     orbitas.forEach(m => { m.visible = k > 0.25; });
@@ -18758,7 +18847,7 @@ J.T2.criarRoteiro = function (n, ctx) {
   const toque = () => !!(J.toque && J.toque.ativo);
   const acaso = () => Math.random();
   const escolher = l => l[Math.floor(acaso() * l.length)];
-  const DAVI_B = { pele: 'pele0', roupa: 'roupa2', chapeu: 'chapeu1', lanterna: 'lant0', cabelo: 'curto', crianca: true };
+  const DAVI_B = { pele: 'pele0', roupa: 'roupa2', chapeu: 'chapeu1', extra: 'extra1', lanterna: 'lant0', cabelo: 'curto', crianca: true };
   const angDif = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
   const plano = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const compr = (de, pts) => { let L = 0, u = de; for (const q of pts) { L += u.distanceTo(q); u = q; } return L; };
@@ -19544,7 +19633,11 @@ J.T2.criarRoteiro = function (n, ctx) {
 
   // ================= QUADRO A QUADRO =================
   let envT = 0;
+  // o corpo falso aparece uma vez, longe de tudo, logo nos primeiros quadros: o celular prepara a pele dele agora e nao trava na hora do susto
+  let ensaio = null, nEnsaio = 0;
+  function ensaiarFalso() { nEnsaio++; if (nEnsaio === 2 && !DISF.F) { try { ensaio = J.T2.criarFalso(cena, { b: DAVI_B, escala: 0.78, luz: false, luzExterna: luzFalso, mic: false }); ensaio.colocar(V(0, -60, 0), 0); ensaio.morph(0.5); } catch (e) { ensaio = null; } } else if (nEnsaio === 6 && ensaio) { ensaio.destruir(); ensaio = null; } }
   function atualizar(dt, t) {
+    if (nEnsaio < 7) ensaiarFalso();
     E.tf += dt;
     for (let i = agenda.length - 1; i >= 0; i--) { const a = agenda[i]; a.t -= dt; if (a.t <= 0) { agenda.splice(i, 1); try { a.fn(); } catch (e) { console.error(e); } } }
     for (let i = 0; i < fila.length; i++) { const f = fila[i]; f.t -= dt; if (f.t <= 0) { fila.splice(i, 1); i--; UI.fala(f.quem, f.txt, f.tipo, f.seg); } }
@@ -19698,12 +19791,12 @@ J.T2.cenas = (() => {
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const suave = k => k * k * (3 - 2 * k);
   // ator: um boneco que corre por uma linha de pontos em um intervalo de tempo da cena
-  function ator(cena, b, esc) {
-    const bn = J.criarBoneco(b || {}); bn.grupo.scale.setScalar(esc || 1); cena.add(bn.grupo); if (J.corrigirCores) J.corrigirCores(bn.grupo);
+  function ator(cena, b, esc, livre) { // livre: sem lanterna, com os dois bracos soltos
+    const bn = J.criarBoneco(b || {}, livre ? { relaxado: true } : undefined); if (livre && bn.semLanterna) bn.semLanterna(true); bn.grupo.scale.setScalar(esc || 1); cena.add(bn.grupo); if (J.corrigirCores) J.corrigirCores(bn.grupo);
     const A = { bn, fase: 0, ultimo: null, visivel: false };
     A.em = (p, ry, dt, mov, corrida, t) => {
       const g = bn.grupo; if (A.ultimo) A.fase += Math.hypot(p.x - A.ultimo.x, p.z - A.ultimo.z) * 4.5 / (esc || 1); A.ultimo = p.clone();
-      g.position.copy(p); g.rotation.y = ry + Math.PI; bn.animar(A.fase, mov, false, { t, corrida: corrida || 0 }); g.visible = true;
+      g.position.copy(p); g.rotation.y = ry + Math.PI; bn.animar(A.fase, mov, false, { t, corrida: corrida || 0 }); g.visible = true; if (g.updateMatrixWorld) g.updateMatrixWorld(true);
     };
     A.sumir = () => { bn.grupo.visible = false; };
     A.tirar = () => { cena.remove(bn.grupo); };
@@ -19720,7 +19813,7 @@ J.T2.cenas = (() => {
   // ---------- ABERTURA ----------
   // c: { cena, monstro, bProt, bDavi, escDavi, porta (Vector3 da porta), aoAcabar }
   function abertura(c) {
-    const prot = ator(c.cena, c.bProt, 1), davi = ator(c.cena, c.bDavi, c.escDavi || 0.78), M = c.monstro;
+    const prot = ator(c.cena, c.bProt, 1), davi = ator(c.cena, c.bDavi, c.escDavi || 0.78, true), M = c.monstro;
     // os irmaos: vem do oeste pela estrada, viram no estacionamento e chegam na porta
     const rotaIrmaos = [V(-62, 0, 56.2), V(-34, 0, 56.0), V(-18, 0, 54.4), V(-9, 0, 47), V(-2.5, 0, 38), V(-0.4, 0, 33.6)];
     const rotaMonstro = [V(-95, 0, 56.5), V(-60, 0, 56.0), V(-40, 0, 55.6)];
@@ -19761,7 +19854,7 @@ J.T2.cenas = (() => {
         else {
           const a = posIrmaos(tt, -1), b = posIrmaos(tt, 1), corre = tt < TI[1] ? 1 : 0;
           prot.em(a.p, a.ry, dt, corre, corre, t); davi.em(b.p, b.ry, dt, corre, corre * 0.8, t);
-          if (davi.bn.bracos && tt < TI[1]) { /* (as maos dadas ficam implicitas: correm colados) */ }
+          if (J.pessoa && J.pessoa.maosDadas && davi.bn.alcancar) { const m = tt < TI[1] ? 1 : Math.max(0, 1 - (tt - TI[1]) * 1.5); if (m > 0) J.pessoa.maosDadas(prot.bn, 1, davi.bn, 0, m); if (davi.bn.medo) { davi.bn.medo(0.9); prot.bn.medo(0.5); if (prot.bn.boca) { prot.bn.boca(0.10 + 0.08 * Math.sin(t * 6)); davi.bn.boca(0.14 + 0.10 * Math.sin(t * 7 + 1)); } } }
         }
         // criatura: corre pela estrada um pouco atras (some de novo antes da porta)
         const tm = tt - 5.5;
@@ -19778,7 +19871,7 @@ J.T2.cenas = (() => {
   // c: { cena, monstro, bProt, bDavi, escDavi, zg (grade), AND, aoAcabar, criarFalso }
   function final(c) {
     const M = c.monstro, AND = c.AND, zg = c.zg;
-    const prot = ator(c.cena, c.bProt, 1), davi = ator(c.cena, c.bDavi, c.escDavi || 0.78);
+    const prot = ator(c.cena, c.bProt, 1), davi = ator(c.cena, c.bDavi, c.escDavi || 0.78, true);
     let falso = null, tm = 0;
     const atras = V(0.2, AND, zg + 0.75); // a criatura colada na grade, do lado da escada
     const tomadas = [
@@ -19792,7 +19885,7 @@ J.T2.cenas = (() => {
         texto: 'Do outro lado, ele ficou de pé. E mudou.',
         acao: () => {
           tm = 0;
-          if (c.criarFalso && !falso) { falso = c.criarFalso(); if (falso) { falso.colocar(atras.clone(), 0); falso.morph(1); falso.grupo.visible = false; } }
+          if (c.criarFalso && !falso) { falso = c.criarFalso(); if (falso) { if (falso.bn.semLanterna) falso.bn.semLanterna(true); falso.colocar(atras.clone(), 0); falso.morph(1); falso.grupo.visible = false; } }
           if (J.T2.som) J.T2.som.morph(V(0, AND + 1.4, zg + 0.7));
         }
       },
@@ -19816,10 +19909,13 @@ J.T2.cenas = (() => {
         // os irmaos parados lado a lado, um pouco antes da grade, virados para ela
         const pa = V(-0.55, AND, zg - 2.5), pd = V(0.25, AND, zg - 2.45);
         prot.em(pa, Math.PI, dt, 0, 0, t); davi.em(pd, Math.PI + 0.15, dt, 0, 0, t);
+        if (J.pessoa && J.pessoa.maosDadas && davi.bn.alcancar) { J.pessoa.maosDadas(prot.bn, 1, davi.bn, 0, 1); davi.bn.medo(1); davi.bn.boca(0.12); prot.bn.medo(0.7); }
         // a criatura: de 2,8 s a 5 s vira o Davi (o monstro some e o falso aparece fazendo o morph ao contrario)
         if (t > 2.8 && falso) {
           tm += dt; const k = Math.max(0, 1 - (tm - 0.9) / 1.6);
-          if (tm > 0.9) { if (c.ehHost) M.ativo = false; M.grupo.visible = false; falso.grupo.visible = true; falso.morph(k); falso.animar(dt, t, null, false); falso.bn.cab.rotation.x = 0.15; }
+          if (tm > 0.9) { if (c.ehHost) M.ativo = false; M.grupo.visible = false; falso.grupo.visible = true; falso.morph(k); falso.animar(dt, t, null, false); if (falso.bn.alcancar) { // as duas maos na grade, a cabeca meio de lado, quase sorrindo
+            const gp = falso.grupo; gp.updateMatrixWorld(true); const cima = V(0, 1, 0.18), pal = V(0, 0, -1), w = Math.min(1, Math.max(0, tm - 1.6) / 1.2); for (let i = 0; i < 2; i++) falso.bn.alcancar(i, V(atras.x + (i ? -0.17 : 0.17), AND + 1.02, zg + 0.10), w, cima, pal, 0.62); if (k < 0.05) { falso.bn.cab.rotation.set(0.12, 0, 0.30 * w); falso.bn.medo(0.4); falso.bn.boca(0.16 + 0.10 * Math.max(0, Math.sin(t * 7)) * (t % 3 < 2 ? 1 : 0)); } }
+          else falso.bn.cab.rotation.x = 0.15; }
         }
       },
       limpar() { prot.tirar(); davi.tirar(); if (falso) falso.destruir(); if (c.aoAcabar) c.aoAcabar(); }

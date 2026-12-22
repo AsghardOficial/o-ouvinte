@@ -85,11 +85,24 @@ J.pessoa = (() => {
         v = v.replace('#include <common>', '#include <common>\nattribute vec3 posT; attribute vec3 norT; varying vec3 vPosT; varying vec3 vNorT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPosT = posT; vNorT = norT;');
       }
       if (o.pele) f = f.replace('#include <common>', '#include <common>\nvec3 nLisa;').replace('#include <lights_physical_pars_fragment>', REL).replace('#include <normal_fragment_maps>', 'nLisa = normal;\n#include <normal_fragment_maps>');
+      if (o.monstro) { // a pele do disfarce se desfazendo: orbitas fundas, bochechas chupadas, cantos da boca rasgados e veias pretas que crescem dos olhos e da boca
+        v = v.replace('#include <common>', '#include <common>\nuniform float uMon; varying vec3 vPm;').replace('#include <begin_vertex>', `#include <begin_vertex>
+          vPm = position; if ( position.y > 1.44 ) { vec3 ax = vec3( abs( position.x ), position.yz ), dc = ax - vec3( 0.0215, 1.5315, 0.126 ), dh = ax - vec3( 0.047, 1.546, 0.092 ), de = ax - vec3( 0.030, 1.604, 0.122 ); float s = position.x < 0.0 ? -1.0 : 1.0;
+            transformed += vec3( s * 0.017, 0.005, -0.017 ) * exp( - dot( dc, dc ) / 0.00022 ) * uMon; transformed -= objectNormal * uMon * ( 0.0105 * exp( - dot( dh, dh ) / 0.00050 ) + 0.0050 * exp( - dot( de, de ) / 0.00030 ) ); }`);
+        f = f.replace('#include <common>', `#include <common>
+          uniform float uMon; varying vec3 vPm;
+          float hM( vec3 p ) { return fract( sin( dot( p, vec3( 127.1, 311.7, 74.7 ) ) ) * 43758.5453 ); }
+          float nM( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mix( hM( i ), hM( i + vec3( 1, 0, 0 ) ), f.x ), mix( hM( i + vec3( 0, 1, 0 ) ), hM( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( hM( i + vec3( 0, 0, 1 ) ), hM( i + vec3( 1, 0, 1 ) ), f.x ), mix( hM( i + vec3( 0, 1, 1 ) ), hM( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }`)
+          .replace('#include <aomap_fragment>', '#include <aomap_fragment>'); f = f.replace('float aoV = vColor.r;', `if ( uMon > 0.001 ) { vec3 ax = vec3( abs( vPm.x ), vPm.yz ); float dO = length( ( ax - vec3( 0.0293, 1.6007, 0.112 ) ) * vec3( 1.0, 1.12, 0.8 ) ), dB = length( ( ax - vec3( 0.0, 1.5310, 0.130 ) ) * vec3( 0.58, 1.1, 0.8 ) );
+            vec3 q = vPm * vec3( 58.0, 40.0, 58.0 ); q += ( vec3( nM( q * 1.7 ), nM( q * 1.7 + 9.1 ), nM( q * 1.7 + 4.3 ) ) - 0.5 ) * 1.1; float r1 = 1.0 - abs( 2.0 * nM( q ) - 1.0 ), r2 = 1.0 - abs( 2.0 * nM( q * 2.3 + 3.7 ) - 1.0 ), alc = uMon * 0.17, ve = max( smoothstep( 0.88, 0.985, r1 ), 0.6 * smoothstep( 0.90, 0.985, r2 ) ) * smoothstep( alc, alc * 0.35, min( dO, dB ) );
+            float soq = smoothstep( 0.037, 0.013, dO ), bor = smoothstep( 0.036, 0.016, dB ), l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, l * vec3( 0.66, 0.62, 0.69 ), 0.78 * uMon ); diffuseColor.rgb *= 1.0 - uMon * ( 0.95 * soq + ( 1.0 - soq ) * 0.86 * ve ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.050, 0.004, 0.006 ), bor * uMon * 0.88 ); }
+            float aoV = vColor.r;`);
+      }
       if (o.fio) f = f.replace('#include <alphatest_fragment>', 'diffuseColor.a = clamp( ( diffuseColor.a - corte ) / max( fwidth( diffuseColor.a ) * 1.4, 0.02 ) + 0.5, 0.0, 1.0 );\n#include <alphatest_fragment>').replace('#include <common>', '#include <common>\nuniform float corte;');
       if (o.chapeu) { f = f.replace('#include <clipping_planes_fragment>', 'if ( vYr > corteY + max( 0.0, vZr ) * corteZ ) discard;\n#include <clipping_planes_fragment>').replace('#include <common>', '#include <common>\nvarying float vYr; varying float vZr; uniform float corteY, corteZ;'); v = v.replace('#include <common>', '#include <common>\nvarying float vYr; varying float vZr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYr = position.y; vZr = position.z;'); }
       sh.fragmentShader = f; sh.vertexShader = v;
     };
-    const chave = 'pessoa' + ['pele', 'fio', 'det', 'estampa', 'chapeu', 'arte'].map(k => o[k] ? k[0] : '-').join('') + (o.volta ? 'V' : ''); m.customProgramCacheKey = () => chave; return m;
+    const chave = 'pessoa' + ['pele', 'fio', 'det', 'estampa', 'chapeu', 'arte', 'monstro'].map(k => o[k] ? k[0] : '-').join('') + (o.volta ? 'V' : ''); m.customProgramCacheKey = () => chave; return m;
   }
   const lin = h => new THREE.Color(h).convertSRGBToLinear();
   let texVazia = null; const vazia = () => texVazia || (texVazia = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1), texVazia.needsUpdate = true, texVazia);
@@ -97,9 +110,9 @@ J.pessoa = (() => {
   const tecidoCor = h => { const c = lin(h), l = c.r * 0.25 + c.g * 0.6 + c.b * 0.15; c.lerp(new THREE.Color(l, l, l), 0.14); const mx = Math.max(c.r, c.g, c.b); if (mx > 0.50) c.multiplyScalar((0.50 + (mx - 0.50) * 0.35) / mx); return c; };
   const NOR = (x) => new THREE.Vector2(x, x);
   function padrao(o) { return new THREE.MeshStandardMaterial(Object.assign({ skinning: true, vertexColors: true, metalness: 0 }, o)); }
-  function matPele(pele, semOssos) {
+  function matPele(pele, semOssos, monstro) {
     const c = lin(pele.cor); c.multiplyScalar(0.72 / 0.42); // (a textura da pele e neutra: media 0,42)
-    return remendo(padrao({ map: tex('pele_cor', true), normalMap: tex('pele_nor'), roughnessMap: tex('pele_rug'), normalScale: NOR(0.85), color: c, roughness: 1, skinning: !semOssos }), { pele: true });
+    const mp = remendo(padrao({ map: tex('pele_cor', true), normalMap: tex('pele_nor'), roughnessMap: tex('pele_rug'), normalScale: NOR(0.85), color: c, roughness: 1, skinning: !semOssos }), { pele: true, monstro: !!monstro, uni: monstro ? { uMon: monstro } : {} }); if (monstro) mp.userData.uMon = monstro; return mp;
   }
   // detalhe fino do tecido (trama, couro, malha): usa as texturas neutras que o jogo ja tem
   function detalhe(nome, esc, forca) {
@@ -208,9 +221,11 @@ J.pessoa = (() => {
   function dobrar(b, a) { b.quaternion.copy(b.userData.q0).multiply(qt.setFromAxisAngle(EIXO, a)); }
   function controleMao(por, i) {
     const d = [0, 1, 2, 3].map(k => [0, 1, 2].map(f => por['d' + i + k + f])), p = [0, 1, 2].map(f => por['p' + i + f]);
+    // quanto cada dedo esta aberto em relacao ao do meio (a malha nasce com a mao espalmada): da para juntar os dedos
+    const dir = d.map(l => new THREE.Vector3(0, -1, 0).applyQuaternion(l[0].userData.q0)), nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(d[1][0].userData.q0), leque = dir.map(v => Math.atan2(new THREE.Vector3().crossVectors(dir[1], v).dot(nrm), dir[1].dot(v))), EZ = new THREE.Vector3(0, 0, 1), base = (k, a, j) => { const b = d[k][0]; b.quaternion.copy(b.userData.q0).multiply(qt.setFromAxisAngle(EZ, -leque[k] * j)).multiply(qt.setFromAxisAngle(EIXO, a)); };
     return {
-      fechar(v, pol) { d.forEach((l, k) => l.forEach((b, f) => dobrar(b, -v * DOB[f] * (0.86 + k * 0.07)))); const q = pol === undefined ? v : pol; p.forEach((b, f) => dobrar(b, -q * POL[f])); },
-      dedo(k, a, b, c) { dobrar(d[k][0], -a); dobrar(d[k][1], -b); dobrar(d[k][2], -(c === undefined ? b * 0.7 : c)); },
+      leque, fechar(v, pol, junta) { const j = junta === undefined ? 0.8 : junta; d.forEach((l, k) => l.forEach((b, f) => { const a = -v * DOB[f] * (0.86 + k * 0.07); if (f) dobrar(b, a); else base(k, a, j); })); const q = pol === undefined ? v : pol; p.forEach((b, f) => dobrar(b, -q * POL[f])); },
+      dedo(k, a, b, c, junta) { base(k, -a, junta === undefined ? 0.8 : junta); dobrar(d[k][1], -b); dobrar(d[k][2], -(c === undefined ? b * 0.7 : c)); },
       polegar(a, b, c, giro) { p[0].quaternion.copy(p[0].userData.q0); if (giro) p[0].quaternion.multiply(qt.setFromEuler(new THREE.Euler(0, giro[0] || 0, giro[1] || 0))); p[0].quaternion.multiply(qt.setFromAxisAngle(EIXO, -a)); dobrar(p[1], -b); dobrar(p[2], -c); }, dedos: d, pol: p
     };
   }
@@ -256,7 +271,7 @@ J.pessoa = (() => {
   function vestir(o) {
     const { por, esq } = ossos(o), E = st.esq, malhas = [], id = new THREE.Matrix4(); o.cab.userData.cz = E.cz; o.cab.position.z = E.cz;
     const por1 = (geo, mat) => { const m = new THREE.SkinnedMesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.userData.hdPersonagem = true; m.frustumCulled = true; o.grupo.add(m); m.bind(esq, id); malhas.push(m); return m; };
-    const mPele = matPele(o.pele), bit = p => 1 << E.roupas.indexOf(p); let daRoupa = [], api = {};
+    const mPele = matPele(o.pele, false, o.monstro), bit = p => 1 << E.roupas.indexOf(p); let daRoupa = [], api = {};
     function vestirRoupa() {
       const T = tecidosDe(o.roupa), p = st.partes[T.peca] ? T.peca : 'jaqueta', TT = p === T.peca ? T : tecidosDe(Object.assign({}, o.roupa, { peca: 'jaqueta', estampa: null }));
       daRoupa.forEach(m => { o.grupo.remove(m); malhas.splice(malhas.indexOf(m), 1); }); daRoupa = [];
@@ -266,7 +281,7 @@ J.pessoa = (() => {
       if (TT.calcaSeparada) daRoupa.push(por1(comEstampa(st.partes.calca.geo, 'calca'), TT.calca()));
     }
     vestirRoupa(); const alvo = pecaDe(o.roupa); if (!st.partes[alvo]) pedir(alvo).then(ok => { if (ok) { vestirRoupa(); api.mudou(); } });
-    const botaCor = new THREE.Color(0.42, 0.36, 0.33); por1(st.partes.bota.geo, remendo(padrao({ map: tex('bota_cor', true), normalMap: tex('bota_nor'), color: botaCor, roughness: 0.55 }), {}));
+    /* couro marrom escuro: a foto do couro puxa para o vermelho */ const botaCor = new THREE.Color(0.225, 0.265, 0.275); por1(st.partes.bota.geo, remendo(padrao({ map: tex('bota_cor', true), normalMap: tex('bota_nor'), color: botaCor, roughness: 0.62 }), {}));
     // cabelo preso na cabeca; sobrancelha, cilios, dentes e lingua
     const corCab = o.corCabelo === undefined ? o.pele.cabelo : o.corCabelo, bal = { value: new THREE.Vector3() }; let mCab = [];
     function porCabelo(nome) {
@@ -289,7 +304,7 @@ J.pessoa = (() => {
       return { grupo: e.grupo, globo: e.globo, piscar(k) { pk = k; poe(); }, olhar(x, y) { dy = y; e.olhar(x, y); poe(); } };
     });
     api = Object.assign(api, {
-      malhas, por, esq, maos, olhos, mPele, cz: E.cz, novo: true, aoMudar: null, mudou() { if (api.aoMudar) api.aoMudar(); },
+      malhas, por, esq, maos, olhos, mPele, mBoca: mB, cz: E.cz, novo: true, aoMudar: null, mudou() { if (api.aoMudar) api.aoMudar(); },
       fechar(i, v, pol) { maos[i].fechar(v, pol); },
       ponta(i, a) { dobrar(por['ponta' + i], a); },
       boca(v) { exp.boca = v; dobrar(por.maxilar, v * 0.32); }, medo(v) { exp.medo = v; }, balanco: bal.value

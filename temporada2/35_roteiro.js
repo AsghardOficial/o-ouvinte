@@ -17,7 +17,7 @@ J.T2.criarRoteiro = function (n, ctx) {
   const toque = () => !!(J.toque && J.toque.ativo);
   const acaso = () => Math.random();
   const escolher = l => l[Math.floor(acaso() * l.length)];
-  const DAVI_B = { pele: 'pele0', roupa: 'roupa2', chapeu: 'chapeu1', lanterna: 'lant0', cabelo: 'curto', crianca: true };
+  const DAVI_B = { pele: 'pele0', roupa: 'roupa2', chapeu: 'chapeu1', extra: 'extra1', lanterna: 'lant0', cabelo: 'curto', crianca: true };
   const angDif = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
   const plano = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const compr = (de, pts) => { let L = 0, u = de; for (const q of pts) { L += u.distanceTo(q); u = q; } return L; };
@@ -803,7 +803,11 @@ J.T2.criarRoteiro = function (n, ctx) {
 
   // ================= QUADRO A QUADRO =================
   let envT = 0;
+  // o corpo falso aparece uma vez, longe de tudo, logo nos primeiros quadros: o celular prepara a pele dele agora e nao trava na hora do susto
+  let ensaio = null, nEnsaio = 0;
+  function ensaiarFalso() { nEnsaio++; if (nEnsaio === 2 && !DISF.F) { try { ensaio = J.T2.criarFalso(cena, { b: DAVI_B, escala: 0.78, luz: false, luzExterna: luzFalso, mic: false }); ensaio.colocar(V(0, -60, 0), 0); ensaio.morph(0.5); } catch (e) { ensaio = null; } } else if (nEnsaio === 6 && ensaio) { ensaio.destruir(); ensaio = null; } }
   function atualizar(dt, t) {
+    if (nEnsaio < 7) ensaiarFalso();
     E.tf += dt;
     for (let i = agenda.length - 1; i >= 0; i--) { const a = agenda[i]; a.t -= dt; if (a.t <= 0) { agenda.splice(i, 1); try { a.fn(); } catch (e) { console.error(e); } } }
     for (let i = 0; i < fila.length; i++) { const f = fila[i]; f.t -= dt; if (f.t <= 0) { fila.splice(i, 1); i--; UI.fala(f.quem, f.txt, f.tipo, f.seg); } }
