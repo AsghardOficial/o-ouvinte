@@ -82,9 +82,9 @@ J.pessoa.criar = function (b, opts) {
     const S = mix(mix(0.61, 0.37, cor), 0.66, ag), A = Math.min(0.56, DP / (porM * esc) * S / 2) * (1 - 0.12 * ag), u0 = ((faseI / DP + 0.25) % 1 + 1) % 1, c1 = Math.cos(DP * u0), cA = Math.cos(DP * (u0 - S / 2)); // c1: perna direita na frente; cA: apoio na direita
     const m = Math.min(1, mov), peso = Math.sin(t * 0.55) * para * (1 - ag), resp = Math.sin(t * (1.7 + cor * 3.2)), respF = (0.55 + cor * 1.3) * (1 - 0.4 * m) + 0.25 * ag, treme = tremor > 0 ? (Math.sin(t * 41) + Math.sin(t * 29 + 1)) * 0.5 * tremor : 0;
     // quadril: sobe e desce duas vezes por ciclo, vai para o lado da perna de apoio, gira com a perna da frente e cai no lado solto
-    const alt = mix(0.001, mix(-0.048, -0.066, cor), m) - 0.345 * ag, bob = mix(0.019, -0.034, cor) * Math.cos(2 * DP * (u0 - S / 2)) * m * (1 - 0.5 * ag);
-    corpo.position.set(-0.020 * cA * m * (1 - 0.4 * cor) + 0.022 * peso, alt + bob - 0.004 * Math.abs(peso), -0.095 * ag + 0.004 * treme);
-    bacia.rotation.set(0.05 * cor * m + 0.10 * ag, 0.105 * c1 * m * (1 + 0.5 * cor), (-0.045 * cA * m * (1 - ag * 0.5)) - 0.028 * peso); bacia.position.set(0, 0.93, 0); bacia.position.sub(v1.set(0, 0.93, 0).applyQuaternion(bacia.quaternion));
+    const ps = op.postura || null, alt = mix(0.001, mix(-0.048, -0.066, cor), m) - 0.345 * ag - (ps ? ps.baixa * para : 0), bob = mix(0.019, -0.034, cor) * Math.cos(2 * DP * (u0 - S / 2)) * m * (1 - 0.5 * ag);
+    corpo.position.set(-0.020 * cA * m * (1 - 0.4 * cor) + 0.022 * peso, alt + bob - 0.004 * Math.abs(peso), -0.095 * ag + 0.004 * treme + (ps ? ps.frente * para : 0));
+    bacia.rotation.set(0.05 * cor * m + 0.10 * ag, 0.105 * c1 * m * (1 + 0.5 * cor) + (ps ? ps.gira * para : 0), (-0.045 * cA * m * (1 - ag * 0.5)) - 0.028 * peso); bacia.position.set(0, 0.93, 0); bacia.position.sub(v1.set(0, 0.93, 0).applyQuaternion(bacia.quaternion));
     // tronco: compensa o quadril, inclina na corrida e agachado, respira
     tronco.rotation.set(0.018 + 0.03 * m + 0.17 * cor * m + 0.44 * ag + 0.012 * resp * respF * 0.35, -(0.105 + 0.07 * cor) * c1 * m + 0.02 * Math.sin(t * 0.31) * para, 0.018 * cA * m + 0.020 * peso + 0.01 * treme);
     tronco.scale.set(1 + 0.0045 * resp * respF, 1, 1 + 0.0125 * resp * respF); porCabeca(); cab.rotation.z = -0.6 * tronco.rotation.z;
@@ -92,7 +92,7 @@ J.pessoa.criar = function (b, opts) {
     // pernas
     for (let i = 0; i < 2; i++) {
       const s = i ? 1 : -1, u = (u0 + i * 0.5) % 1, f = passo(u, A, cor, ag, mix(0.055, 0.10, cor)), zp = ag * (i ? 0.15 : -0.17), incP = ag * (i ? 0 : 0.62), cp = Math.cos(incP), sp = Math.sin(incP), yP = HA * cp + BOLA * sp, zP = zp + BOLA + HA * sp - BOLA * cp;
-      alvoT.set(s * mix(mix(0.102, 0.112, ag), mix(0.062, 0.042, cor) + 0.03 * ag, m), mix(yP, f.y, m), mix(zP - 0.018 * (1 - ag), f.z, m)); alvoT.sub(corpo.position); perna(i, alvoT, mix(incP, f.inc, m), s * mix(0.12, 0.05, m) * (1 + ag * 0.8), mix(incP * 0.95, f.dedos, m));
+      alvoT.set(s * mix(mix(0.102, 0.112, ag), mix(0.062, 0.042, cor) + 0.03 * ag, m), mix(yP, f.y, m), mix(zP - 0.018 * (1 - ag) + (ps ? ps.z[i] : 0), f.z, m)); alvoT.sub(corpo.position); perna(i, alvoT, mix(incP, f.inc, m), s * mix(0.12, 0.05, m) * (1 + ag * 0.8), mix(incP * 0.95, f.dedos, m));
     }
     // capa: pesa para baixo, levanta com a velocidade e nunca deixa a perna de tras atravessar
     if (hd.ossosCapa) { const [k0, k1, k2] = hd.ossosCapa, tr = Math.max(0, pernas[0].quadril.rotation.x, pernas[1].quadril.rotation.x) * m, onda = Math.sin(t * (1.3 + 5 * cor)) * (0.012 + 0.05 * cor * m), pes = Math.min(1, dt * 9); capaS[0] += (0.02 + (0.05 + 0.30 * cor) * m + 0.10 * ag - capaS[0]) * pes; capaS[1] += (0.02 + tr * 0.62 + 0.16 * cor * m + 0.55 * ag - capaS[1]) * pes; capaS[2] += (0.03 + tr * 0.40 + 0.12 * cor * m + 0.15 * ag - capaS[2]) * pes; k0.rotation.set(capaS[0] + onda * 0.5, 0, 0); k1.rotation.set(capaS[1] + onda, 0, 0.02 * c1 * m); k2.rotation.set(capaS[2] + onda * 1.4, 0, 0.03 * c1 * m); }
