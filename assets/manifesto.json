@@ -2048,7 +2048,7 @@
  "monstro2": {
   "alta": {
    "arquivo": "ouvinte2_alta.bin",
-   "bytes": 3344404,
+   "bytes": 3416216,
    "tex": {
     "1k": {
      "cor": [
@@ -2082,7 +2082,7 @@
   },
   "ultra": {
    "arquivo": "ouvinte2_ultra.bin",
-   "bytes": 11115320,
+   "bytes": 11350384,
    "tex": {
     "2k": {
      "cor": [

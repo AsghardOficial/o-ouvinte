@@ -20,7 +20,7 @@ J.criatura = (() => {
     g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(buf, s.oi[0], s.oi[1]), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(buf, s.op[0], s.op[1]), 4, true));
     g.setIndex(new THREE.BufferAttribute(H.i32 ? new Uint32Array(buf, s.ind[0], s.ind[1]) : new Uint16Array(buf, s.ind[0], s.ind[1]), 1));
     g.boundingSphere = new THREE.Sphere(V(0, 1.3, 0.3), 2.7); g.boundingBox = new THREE.Box3(V(-1.6, -0.3, -1.4), V(1.6, 3, 2.2));
-    return { geo: g, info: H };
+    return { geo: g, info: H, esp: s.esp ? new Uint8Array(buf, s.esp[0], s.esp[1]) : null };
   }
 
   // ---------- pele: molhada onde a textura manda (R), aspera (G) e fina nas orelhas (B): a luz entra e sai avermelhada ----------
@@ -90,7 +90,9 @@ J.criatura = (() => {
     // os ossinhos que so acompanham (torcao do antebraco, pontas dos dedos, polegar, pes nivelados): na hora de desenhar, depois de qualquer pose de cena
     const cresce = (b, pai) => { b.updateMatrix(); b.matrixWorld.multiplyMatrices(pai.matrixWorld, b.matrix); }, q2 = QT(); let nivela = null;
     const aplica = THREE.Skeleton.prototype.update;
+    const R = { malha, orelhas, pes, pontas, pe0, rel0, hA, esq, novo: true, ligar(f) { nivela = f; } };
     esq.update = function () {
+      if (R.enfeite) R.enfeite(R.dono);
       // o queixo se solta para a frente quando a boca abre demais (nao entra no pescoco); a lingua acorda junto
       const ab = o.mandibula.rotation.x, sai = sv(ab, 0.42, 1.15), e = sv(ab, 0.30, 1.05), tl = performance.now() / 1000; o.mandibula.position.set(queixo.x, queixo.y - 0.010 * sai, queixo.z + 0.030 * sai); cresce(o.mandibula, o.cabeca);
       lin.forEach(([g, g0], k) => { g.position.copy(g0); if (k) g.position.multiplyScalar(1 + e * (k === 1 ? 0.55 : 0.95)); g.rotation.set(k ? e * ((k === 1 ? -0.34 : 0.30) + (k === 1 ? 0.20 : 0.42) * Math.sin(tl * 8.7 - k * 1.1)) : -0.16 * e, e * (k === 1 ? 0.16 : k ? 0.34 : 0.05) * Math.sin(tl * 6.1 - k * 0.9), 0); cresce(g, g.parent); });
@@ -103,7 +105,7 @@ J.criatura = (() => {
       if (nivela) for (let i = 0; i < 2; i++) { nivela(i); cresce(pes[i], o.pernas[i].canela.ponta); cresce(pontas[i], pes[i]); }
       aplica.call(this);
     };
-    return { malha, orelhas, pes, pontas, pe0, rel0, hA, esq, novo: true, ligar(f) { nivela = f; } };
+    return R;
   }
 
   // ---------- animacao ----------

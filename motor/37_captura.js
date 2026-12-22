@@ -8,6 +8,7 @@ J.captura = (() => {
     // de que lado ela aparece: de onde ela veio, a menos que ali tenha uma parede colada no rosto
     const dm = Math.atan2(M.pos.x - P.pos.x, M.pos.z - P.pos.z); let ang = dm, nota = -9;
     for (let k = 0; k < 16; k++) { const df = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * PI / 8, a = dm + df, dx = Math.sin(a), dz = Math.cos(a); let l = 1.9; if (casa.sonda) for (const y of [1.55, 0.9]) l = Math.min(l, casa.sonda(P.pos.x, P.pos.y + y, P.pos.z, dx, dz, 1.9)); const n = Math.min(l, 1.7) - Math.abs(df) / PI * 0.9; if (n > nota) { nota = n; ang = a; } }
+    const fan = M.corpoHD && M.corpoHD.fantasia, TOMBA = fan === 'mon3' ? 0.26 : 0.60, VIRA = fan === 'mon3' ? -0.30 : 1.0; // (o espantalho nao mostra a orelha: ele te olha com o botao, por baixo da aba do chapeu)
     const palco = new THREE.Group(); palco.name = 'captura'; palco.position.copy(P.pos); palco.rotation.y = ang; h.cena.add(palco); palco.updateMatrixWorld(true);
     const B = K.bicho(M, palco), a0 = P.yaw + PI, giro = volta(ang - a0), h0 = lim(cam.position.y - P.pos.y, 0.55, 1.75), p0 = P.pitch || 0, fov0 = J.cfg.d.fov; M.emPose = true;
     const par = a => [a, { em: [-a.em[0], a.em[1], a.em[2]], d: [-a.d[0], a.d[1], a.d[2]], n: [-a.n[0], a.n[1], a.n[2]], c: [-a.c[0], a.c[1], a.c[2]], f: a.f }];
@@ -26,8 +27,8 @@ J.captura = (() => {
       // ela: bacia, maos e pes marcados; a boca vai para onde a cena manda e o rosto encara (ou mostra a orelha)
       const esc = entre(t, 0.36, 0.54) * (1 - entre(t, 0.84, 0.94)), sobe = entre(t, 0.92, 1.12), nerv = 0.02 * Math.sin(t * 39) * entre(t, 0.95, 1.1), d = perto(t)[0], m = maoEm(t), dy = hy - 1.56;
       const Q = { q: [0, 1.00 + dy * 0.6, 1.34], r: [0.30, PI, 0], t: [0.40, 0, 0], p: [-0.25, 0, 0], c: [-0.2, 0, 0], b: abre(t)[0], m: par({ em: [m[0], m[1] + dy, m[2]], d: [-0.06, 0.34, -0.94], n: [-0.98, 0.04, 0.10], c: [0.95, -0.55, 0.45], f: [m[3], m[4]] }), l: [{ em: [0.24, 0.075, 1.00], c: [0.35, 0.15, -1] }, { em: [-0.26, 0.075, 1.78], c: [-0.35, 0.15, -1] }] };
-      alvo.copy(a); alvo.z += d; alvo.y += 0.005 - 0.03 * d; CP.veste(B, Q); for (let v = 0; v < 3; v++) { B.encara(olho, 0.60 * esc - 0.08 * (1 - esc) + nerv, 1.0 * esc + nerv, 1, 0.42 * sobe); B.bocaEm(bo); Q.q = [Q.q[0] + alvo.x - bo.x, Q.q[1] + alvo.y - bo.y, Q.q[2] + alvo.z - bo.z]; CP.veste(B, Q); }
-      B.encara(olho, 0.60 * esc - 0.08 * (1 - esc) + nerv, 1.0 * esc + nerv, 1, 0.42 * sobe); if (M.anim && M.anim.leque) M.anim.leque(0.15 + 0.85 * esc, t);
+      alvo.copy(a); alvo.z += d; alvo.y += 0.005 - 0.03 * d; CP.veste(B, Q); for (let v = 0; v < 3; v++) { B.encara(olho, TOMBA * esc - 0.08 * (1 - esc) + nerv, VIRA * esc + nerv, 1, 0.42 * sobe); B.bocaEm(bo); Q.q = [Q.q[0] + alvo.x - bo.x, Q.q[1] + alvo.y - bo.y, Q.q[2] + alvo.z - bo.z]; CP.veste(B, Q); }
+      B.encara(olho, TOMBA * esc - 0.08 * (1 - esc) + nerv, VIRA * esc + nerv, 1, 0.42 * sobe); if (M.anim && M.anim.leque) M.anim.leque(0.15 + 0.85 * esc, t);
       // luz de baixo (a sua lanterna caindo da mao), com poucas piscadas
       const L = h.jog.luz, apagou = ap.some(q => t > q[0] && t < q[1]); h.jog.apagarParaCena(); L.intensity = (apagou ? 0.10 : 1) * mix(1.9, 1.15, entre(t, 0.2, 0.6)) * (h.brilho || 1); mundo.set(-0.30, hy - 0.62, 0.02); palco.localToWorld(mundo); L.position.copy(mundo); mundo.copy(alvo); mundo.y += 0.05; palco.localToWorld(mundo); L.target.position.copy(mundo); L.target.updateMatrixWorld(); L.angle = 0.62; L.penumbra = 0.9;
       return { preto: t > 1.465, vermelho: t > 1.24 && t < 1.47 ? 0.55 * entre(t, 1.24, 1.42) : 0, fim: t >= DUR };

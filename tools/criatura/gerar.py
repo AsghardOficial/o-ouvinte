@@ -164,26 +164,32 @@ def ordem(m0, k):  # quads filhos do mesmo quad ficam juntos (cache de vertices 
     return o
 def etapa_exporta(D, sai=None):
     import json, forno
-    o = pickle.load(open(D + '/nivel.pkl', 'rb')); nb = len(OSSOS); rr = np.random.default_rng(3); tab = []
+    o = pickle.load(open(D + '/nivel.pkl', 'rb')); nb = len(OSSOS); rr = np.random.default_rng(3); tab = []; aos = pickle.load(open(D + '/ao.pkl', 'rb')); ri = {n: i for i, n in enumerate(o['r'])}
+    # 'esp' (1 byte por vertice): 3 bits do tipo (0 pele, 1 pano, 2 dentro da boca, 3 dente, 4 garra, 5 gengiva, 6 lingua, 7 orelha) + 5 bits da sombra das dobras (os monstros da loja usam)
+    TIPO = dict(pano=1, dente=3, garra=4, gengiva=5, lingua=6); esp = lambda n, t, a=1.: (np.broadcast_to(t, n).astype(int) | (np.clip(np.round(np.broadcast_to(a, n) * 31), 0, 31).astype(int) << 3)).astype('u1')
     def junta(V, N, T, UV, TU, A):  # vertice = (posicao, uv) unicos, na ordem de uso
         par = np.stack([T.ravel(), TU.ravel()], 1); u, pri, inv = np.unique(par, axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); og = np.argsort(pri); novo = np.empty(len(u), int); novo[og] = np.arange(len(u)); u = u[og]; return V[u[:, 0]], N[u[:, 0]], UV[u[:, 1]], A[u[:, 0]], novo[inv].reshape(-1, 3)
     for nivel in (0, 1, 2):
-        pcs = []
+        pcs = []; E = []
         for nome, q in o['niveis'].items():
-            if nome == 'pano': c = q['cortes'][min(nivel, 1)]; pcs.append(junta(c['V'], normais_tri(c['V'], c['T']), c['T'], c['UV'], c['TU'], c['A'])); continue
-            k = nivel if nome == 'corpo' else min(nivel, 1); nv = q['niv'][k]; od = ordem(len(q['niv'][0]['F']), k); F, FU = nv['F'][od], nv['FU'][od]; tri = lambda f: np.stack([f[:, [0, 1, 2]], f[:, [0, 2, 3]]], 1).reshape(-1, 3); pcs.append(junta(q['V'][:nv['nv']], q['N'][:nv['nv']], tri(F), q['UV'], tri(FU), q['A'][:nv['nv']]))
+            if nome == 'pano': c = q['cortes'][min(nivel, 1)]; pcs.append(junta(c['V'], normais_tri(c['V'], c['T']), c['T'], c['UV'], c['TU'], c['A'])); E.append(esp(len(pcs[-1][0]), 1)); continue
+            k = nivel if nome == 'corpo' else min(nivel, 1); nv = q['niv'][k]; od = ordem(len(q['niv'][0]['F']), k); F, FU = nv['F'][od], nv['FU'][od]; tri = lambda f: np.stack([f[:, [0, 1, 2]], f[:, [0, 2, 3]]], 1).reshape(-1, 3)
+            ao = np.asarray(aos[nome], float).ravel()[:nv['nv'], None] if nome in aos else np.ones((nv['nv'], 1)); j = junta(q['V'][:nv['nv']], q['N'][:nv['nv']], tri(F), q['UV'], tri(FU), np.concatenate([q['A'][:nv['nv']], ao], 1))
+            lb = np.repeat(np.asarray(q['lab'])[:len(nv['F'])][od], 2); t = np.zeros(len(j[0]), int)
+            for n_, c_ in (('orelhaE', 7), ('orelhaD', 7), ('or2E', 7), ('or3E', 7), ('or2D', 7), ('or3D', 7), ('boca', 2)): t[j[4][lb == ri[n_]].ravel()] = c_
+            pcs.append((*j[:3], j[3][:, :-1], j[4])); E.append(esp(len(t), t, j[3][:, -1]))
         for v, f, tp, osso, tom in o['duros']:
             u0, v0, w, h = forno.CAIXAS[tp]; N = normais_tri(v, f); A = np.zeros((len(v), nb))
             if tp == 'lingua':   # raiz presa na mandibula, o resto nos tres ossos
-                _, _, t, a = dentes.lingua(); w3 = suave(.56, .84, t); w2 = suave(.22, .50, t) * (1 - w3); w0 = 1 - suave(.0, .14, t); A[:, IO['lin3']] = w3; A[:, IO['lin2']] = w2; A[:, IO['mandibula']] = w0; A[:, IO['lin1']] = 1 - w0 - w2 - w3; pcs.append((v, N, np.stack([u0 + w * (.02 + .96 * t), v0 + h * (.04 + .92 * a)], 1), A, f)); continue
+                _, _, t, a = dentes.lingua(); w3 = suave(.56, .84, t); w2 = suave(.22, .50, t) * (1 - w3); w0 = 1 - suave(.0, .14, t); A[:, IO['lin3']] = w3; A[:, IO['lin2']] = w2; A[:, IO['mandibula']] = w0; A[:, IO['lin1']] = 1 - w0 - w2 - w3; pcs.append((v, N, np.stack([u0 + w * (.02 + .96 * t), v0 + h * (.04 + .92 * a)], 1), A, f)); E.append(esp(len(v), 6)); continue
             A[:, IO[osso]] = 1
             if tp == 'gengiva': g = np.stack(np.meshgrid(np.linspace(0, 1, 97), np.linspace(0, 1, 9), indexing='ij'), 2).reshape(-1, 2); uv = np.stack([u0 + w * (.04 + .92 * g[:, 1]), v0 + h * (.01 + .98 * g[:, 0])], 1)
             else: n, mm = 8, 7; nk = 8 if tp == 'dente' else 3; k = rr.integers(nk); a = np.abs((np.arange(n) * 2 / n + rr.uniform(0, .3)) % 2 - 1); r_ = np.array([0, .10, .28, .48, .70, .88, .97]); uv = np.stack([u0 + w / nk * (k + .06 + .88 * np.tile(a, mm)), v0 + h * (.03 + .94 * np.repeat(r_, n))], 1); uv = np.concatenate([uv, [[u0 + w / nk * (k + .5), v0 + h * .97]]])
-            pcs.append((v, N, uv, A, f))
-        b = 0; X = [[], [], [], [], []]
+            pcs.append((v, N, uv, A, f)); E.append(esp(len(v), TIPO[tp]))
+        E = np.concatenate(E); b = 0; X = [[], [], [], [], []]
         for V, N, UV, A, T in pcs: X[0].append(V); X[1].append(N); X[2].append(UV); X[3].append(A); X[4].append(T + b); b += len(V)
         V, N, UV, A, T = map(np.concatenate, X); i4 = np.argsort(-A, 1)[:, :4]; w4 = np.take_along_axis(A, i4, 1); w4 = w4 / w4.sum(1, keepdims=True); wq = np.floor(w4 * 255 + .5).astype(int); wq[:, 0] += 255 - wq.sum(1); i4 = np.where(wq > 0, i4, 0); c = (V.min(0) + V.max(0)) / 2; e = np.abs(V - c).max() * 1.0001; secs, corpo_, off = [], b'', 0
-        for nome, a in (('pos', np.round((V - c) / e * 32767).astype('<i2')), ('nor', np.round(N * 32767).clip(-32767, 32767).astype('<i2')), ('uv', np.round(UV * 65535).clip(0, 65535).astype('<u2')), ('oi', i4.astype('u1')), ('op', wq.astype('u1')), ('ind', T.astype('<u4' if len(V) > 65535 else '<u2').ravel())):
+        for nome, a in (('pos', np.round((V - c) / e * 32767).astype('<i2')), ('nor', np.round(N * 32767).clip(-32767, 32767).astype('<i2')), ('uv', np.round(UV * 65535).clip(0, 65535).astype('<u2')), ('oi', i4.astype('u1')), ('op', wq.astype('u1')), ('esp', E), ('ind', T.astype('<u4' if len(V) > 65535 else '<u2').ravel())):
             by = a.tobytes(); by += b'\0' * (-len(by) % 4); secs.append([nome, off, a.size]); corpo_ += by; off += len(by)
         H = dict(ossos=[[n, *[round(float(x), 5) for x in o['B'][n][0]], *quat(o['B'][n][1])] for n in OSSOS], centro=c.round(5).tolist(), escala=float(e), raio=float(np.linalg.norm(V - c, axis=1).max()), nv=len(V), ni=T.size, i32=len(V) > 65535, secoes=secs, sola=float(V[:, 1].min())); j = json.dumps(H, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); dest = D + '/ouvinte2_%s.bin' % ('baixa', 'alta', 'ultra')[nivel]; open(dest, 'wb').write(b'OUV2' + np.uint32(len(j)).tobytes() + j + corpo_); tab.append((os.path.basename(dest), len(V), len(T), os.path.getsize(dest) // 1024))
     print(tab)
