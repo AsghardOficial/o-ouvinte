@@ -112,7 +112,7 @@ J.encena = (() => {
       let k = 0; while (k < K.length - 1 && K[k + 1][0] <= t) k++; const a = K[k], b = K[Math.min(K.length - 1, k + 1)], u = b[0] > a[0] ? lim((t - a[0]) / (b[0] - a[0]), 0, 1) : 0, e = mix(sv(u), u * u * u * (u * (u * 6 - 15) + 10), 0.35);
       resolve(A, i, a[1], t, palco, ra); resolve(A, i, b[1], t, palco, rb); if (!a[1] && b[1]) { ra.H.copy(rb.H); ra.Q.copy(rb.Q); ra.c.copy(rb.c); } if (!b[1] && a[1]) { rb.H.copy(ra.H); rb.Q.copy(ra.Q); rb.c.copy(ra.c); }
       o.H.copy(ra.H).lerp(rb.H, e); o.Q.copy(ra.Q).slerp(rb.Q, e); o.c.copy(ra.c).lerp(rb.c, e); o.w = mix(ra.w, rb.w, e); o.livre = mix(ra.livre, rb.livre, e); if (a[1] && b[1] && a[1] !== b[1]) { const arco = b[2] === undefined ? Math.min(0.02, ra.H.distanceTo(rb.H) * 0.06) : b[2]; o.H.y += Math.sin(e * PI) * arco; }
-      const ef = lim(e * 1.25, 0, 1); for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) o.d[x][y] = mix(ra.d[x][y], rb.d[x][y], ef); for (let y = 0; y < 5; y++) o.p[y] = mix(ra.p[y], rb.p[y], ef);
+      const ef = b[1] && b[1].tarde ? sv((e - 0.62) / 0.36) : lim(e * 1.25, 0, 1); for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) o.d[x][y] = mix(ra.d[x][y], rb.d[x][y], ef); for (let y = 0; y < 5; y++) o.p[y] = mix(ra.p[y], rb.p[y], ef);
       // do palco para a raiz do ator
       const r = A.raiz; qi.copy(r.quaternion).invert(); o.H.sub(r.position).applyQuaternion(qi); o.Q.premultiply(qi); o.c.applyQuaternion(qi); return o;
     };
