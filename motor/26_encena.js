@@ -29,7 +29,7 @@ J.encena = (() => {
 
   // ---------- o ator ----------
   function ator(b, op) {
-    op = op || {}; const P = J.pessoa, sk = b && b.skin && b.skin !== 'skin0' && J.criarSkin ? J.CATALOGO.skin.find(s => s.id === b.skin) || null : null, bn = op.bn || J.criarBoneco(b, { relaxado: true }), novo = !!(bn.novo && bn.pele && bn.pele.maos), raiz = new THREE.Group(), g = bn.grupo, esc = op.escala || 1;
+    op = op || {}; const P = J.pessoa, bn = op.bn || J.criarBoneco(b, { relaxado: true }), novo = !!(bn.novo && bn.pele && bn.pele.maos), sk = !novo && b && b.skin && b.skin !== 'skin0' && J.criarSkin ? J.CATALOGO.skin.find(s => s.id === b.skin) || null : null, raiz = new THREE.Group(), g = bn.grupo, esc = op.escala || 1;
     raiz.add(g); g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.scale.setScalar(esc); g.visible = true; const semLant = v => { if (bn.semLanterna) bn.semLanterna(v); else if (bn.lanterna && bn.lanterna.parent) bn.lanterna.parent.visible = !v; }; semLant(true);
     g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
     let fp = null; if (sk && P.pronto && P.bracosFP) try { fp = P.bracosFP.criar(b, [0, 1], sk); raiz.add(fp.grupo); fp.grupo.visible = false; } catch (e) { console.error(e); fp = null; }

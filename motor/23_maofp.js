@@ -13,7 +13,7 @@ J.pessoa.bracosFP = (() => {
   // b: visual; lados: [1] (so a esquerda), [0] ou [0, 1]; sk: skin exclusiva (usa so as cores dela)
   function criar(b, lados, sk) {
     const ex = J.peca('extra', b.extra), bx = Object.assign({}, b, { chapeu: 'chapeu0', extra: ex && ex.tipo === 'garras' && !sk ? b.extra : 'extra1', cabelo: 'cab0', crianca: false, skin: 'skin0' });
-    if (sk) { bx.peleObj = { cor: sk.mao, olho: 0x406080, cabelo: 0x201810 }; bx.roupaObj = { id: 'roupaSkin', cor: sk.manga, calca: sk.manga, peca: 'moletom' }; }
+    if (sk && sk.tipo === 'ogato' && J.gato) { bx.peleObj = J.gato.PELE; bx.roupaObj = J.gato.ROUPA; } else if (sk) { bx.peleObj = { cor: sk.mao, olho: 0x406080, cabelo: 0x201810 }; bx.roupaObj = { id: 'roupaSkin', cor: sk.manga, calca: sk.manga, peca: 'moletom' }; }
     const bn = P.criar(bx, { relaxado: true }), g = new THREE.Group(), chave = lados.join(''), conj = new Set(); if (bn.luzGrupo.parent) bn.luzGrupo.parent.remove(bn.luzGrupo);
     lados.forEach(i => { bn.bracos[i].ombro.traverse(o => conj.add(o)); });
     function limpar() { // tira tudo o que nao e braco

@@ -41,6 +41,25 @@ J.pessoa = (() => {
     const g = new THREE.BufferGeometry(); for (const a in p.geo.attributes) g.setAttribute(a, p.geo.attributes[a]); g.setIndex(new THREE.BufferAttribute(J2, 1)); g.boundingSphere = p.geo.boundingSphere; g.boundingBox = p.geo.boundingBox; return st.idx[k] = g;
   }
 
+  // a pele sem a cabeca: o pescoco vira uma coluna fechada que sobe para dentro da cabeca que entra no lugar (skin do Gato).
+  // o que era queixo e nuca e puxado para a coluna (raio medido do proprio pescoco, a cada 20 graus) e o resto da cabeca sai
+  const COLUNA = [0.060, 0.058, 0.0555, 0.0555, 0.0565, 0.0555, 0.052, 0.050, 0.050, 0.0505];
+  function semCabeca(g, chave) {
+    const k = 'pele|sc|' + chave; if (st.idx[k]) return st.idx[k]; const p = g.attributes.position, n0 = g.attributes.normal, nv = p.count, I = g.index.array, u = [];
+    if (!st.coluna) { // (uma copia so das posicoes e normais, usada por todas as roupas)
+      const X = new Float32Array(nv * 3), N = new Float32Array(nv * 3), sv = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      for (let i = 0; i < nv; i++) {
+        let x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = n0.getX(i) / 127, b = n0.getY(i) / 127, c = n0.getZ(i) / 127;
+        if (y > 1.462 && Math.abs(x) < 0.14) { const zz = z - 0.012, r = Math.hypot(x, zz), an = Math.abs(Math.atan2(x, zz)) * 9 / Math.PI, q = Math.min(8, an | 0), R = COLUNA[q] + (COLUNA[q + 1] - COLUNA[q]) * (an - q), s = sv(1.462, 1.480, y); if (r > R * 0.9) { const m = (R + Math.max(0, r - R) * (1 - s)) / r, w = s * sv(R * 0.9, R, r); x *= r > R ? m : 1; z = 0.012 + zz * (r > R ? m : 1); a += (Math.sin(Math.atan2(x, z - 0.012)) - a) * w; c += (Math.cos(Math.atan2(x, z - 0.012)) - c) * w; b *= 1 - w; const h = Math.hypot(a, b, c) || 1; a /= h; b /= h; c /= h; } }
+        X[i * 3] = x; X[i * 3 + 1] = y; X[i * 3 + 2] = z; N[i * 3] = a; N[i * 3 + 1] = b; N[i * 3 + 2] = c;
+      }
+      st.coluna = [new THREE.BufferAttribute(X, 3), new THREE.BufferAttribute(N, 3)];
+    }
+    const fora = v => { const y = p.getY(v), x = p.getX(v), z = p.getZ(v); return Math.abs(x) < 0.14 && (y > 1.555 || (y > 1.482 && Math.hypot(x, z - 0.012) < 0.044)); }; // (cabeca e o lado de dentro da boca)
+    for (let i = 0; i < I.length; i += 3) if (!(fora(I[i]) && fora(I[i + 1]) && fora(I[i + 2]))) u.push(I[i], I[i + 1], I[i + 2]);
+    const h = new THREE.BufferGeometry(); for (const a in g.attributes) h.setAttribute(a, g.attributes[a]); h.setAttribute('position', st.coluna[0]); h.setAttribute('normal', st.coluna[1]); h.setIndex(new THREE.BufferAttribute(new I.constructor(u), 1)); h.boundingSphere = g.boundingSphere; h.boundingBox = g.boundingBox; return st.idx[k] = h;
+  }
+
   // ---------- texturas ----------
   let baixar = async u => (await (await fetch('assets/' + u)).arrayBuffer());
   function tex(nome, srgb) {
@@ -85,7 +104,7 @@ J.pessoa = (() => {
         v = v.replace('#include <common>', '#include <common>\nattribute vec3 posT; attribute vec3 norT; varying vec3 vPosT; varying vec3 vNorT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPosT = posT; vNorT = norT;');
       }
       if (o.pele) f = f.replace('#include <common>', '#include <common>\nvec3 nLisa;').replace('#include <lights_physical_pars_fragment>', REL).replace('#include <normal_fragment_maps>', 'nLisa = normal;\n#include <normal_fragment_maps>');
-      if (o.monstro) { // a pele do disfarce se desfazendo: orbitas fundas, bochechas chupadas, cantos da boca rasgados e veias pretas que crescem dos olhos e da boca
+      if (o.monstro) { // (nada de chamar variavel de r0, r1, r4, v1, m1...: o three define esses nomes quando ha reflexo do ambiente) a pele do disfarce se desfazendo: orbitas fundas, bochechas chupadas, cantos da boca rasgados e veias pretas que crescem dos olhos e da boca
         v = v.replace('#include <common>', '#include <common>\nuniform float uMon; varying vec3 vPm;').replace('#include <begin_vertex>', `#include <begin_vertex>
           vPm = position; if ( position.y > 1.44 ) { vec3 ax = vec3( abs( position.x ), position.yz ), dc = ax - vec3( 0.0215, 1.5315, 0.126 ), dh = ax - vec3( 0.047, 1.546, 0.092 ), de = ax - vec3( 0.030, 1.604, 0.122 ); float s = position.x < 0.0 ? -1.0 : 1.0;
             transformed += vec3( s * 0.017, 0.005, -0.017 ) * exp( - dot( dc, dc ) / 0.00022 ) * uMon; transformed -= objectNormal * uMon * ( 0.0105 * exp( - dot( dh, dh ) / 0.00050 ) + 0.0050 * exp( - dot( de, de ) / 0.00030 ) ); }`);
@@ -94,7 +113,7 @@ J.pessoa = (() => {
           float hM( vec3 p ) { return fract( sin( dot( p, vec3( 127.1, 311.7, 74.7 ) ) ) * 43758.5453 ); }
           float nM( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mix( hM( i ), hM( i + vec3( 1, 0, 0 ) ), f.x ), mix( hM( i + vec3( 0, 1, 0 ) ), hM( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( hM( i + vec3( 0, 0, 1 ) ), hM( i + vec3( 1, 0, 1 ) ), f.x ), mix( hM( i + vec3( 0, 1, 1 ) ), hM( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }`)
           .replace('#include <aomap_fragment>', '#include <aomap_fragment>'); f = f.replace('float aoV = vColor.r;', `if ( uMon > 0.001 ) { vec3 ax = vec3( abs( vPm.x ), vPm.yz ); float dO = length( ( ax - vec3( 0.0293, 1.6007, 0.112 ) ) * vec3( 1.0, 1.12, 0.8 ) ), dB = length( ( ax - vec3( 0.0, 1.5310, 0.130 ) ) * vec3( 0.58, 1.1, 0.8 ) );
-            vec3 q = vPm * vec3( 58.0, 40.0, 58.0 ); q += ( vec3( nM( q * 1.7 ), nM( q * 1.7 + 9.1 ), nM( q * 1.7 + 4.3 ) ) - 0.5 ) * 1.1; float r1 = 1.0 - abs( 2.0 * nM( q ) - 1.0 ), r2 = 1.0 - abs( 2.0 * nM( q * 2.3 + 3.7 ) - 1.0 ), alc = uMon * 0.17, ve = max( smoothstep( 0.88, 0.985, r1 ), 0.6 * smoothstep( 0.90, 0.985, r2 ) ) * smoothstep( alc, alc * 0.35, min( dO, dB ) );
+            vec3 q = vPm * vec3( 58.0, 40.0, 58.0 ); q += ( vec3( nM( q * 1.7 ), nM( q * 1.7 + 9.1 ), nM( q * 1.7 + 4.3 ) ) - 0.5 ) * 1.1; float fa = 1.0 - abs( 2.0 * nM( q ) - 1.0 ), fb = 1.0 - abs( 2.0 * nM( q * 2.3 + 3.7 ) - 1.0 ), alc = uMon * 0.17, ve = max( smoothstep( 0.88, 0.985, fa ), 0.6 * smoothstep( 0.90, 0.985, fb ) ) * smoothstep( alc, alc * 0.35, min( dO, dB ) );
             float soq = smoothstep( 0.037, 0.013, dO ), bor = smoothstep( 0.036, 0.016, dB ), l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, l * vec3( 0.66, 0.62, 0.69 ), 0.78 * uMon ); diffuseColor.rgb *= 1.0 - uMon * ( 0.95 * soq + ( 1.0 - soq ) * 0.86 * ve ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.050, 0.004, 0.006 ), bor * uMon * 0.88 ); }
             float aoV = vColor.r;`);
       }
@@ -275,13 +294,13 @@ J.pessoa = (() => {
     function vestirRoupa() {
       const T = tecidosDe(o.roupa), p = st.partes[T.peca] ? T.peca : 'jaqueta', TT = p === T.peca ? T : tecidosDe(Object.assign({}, o.roupa, { peca: 'jaqueta', estampa: null }));
       daRoupa.forEach(m => { o.grupo.remove(m); malhas.splice(malhas.indexOf(m), 1); }); daRoupa = [];
-      daRoupa.push(por1(fatia('pele', b => b & bit(p), p), mPele));
+      { const gp = fatia('pele', b => b & bit(p), p); daRoupa.push(por1(o.semCabeca ? semCabeca(gp, p) : gp, mPele)); }
       for (const [r] of st.partes[p].grupos) { let g = fatia(p, x => x === r, r); const mt = TT.regioes[r] ? TT.regioes[r]() : TT.regioes[0](); if ((r === 0 || r === 2) && p === T.peca) g = comEstampa(g, p); daRoupa.push(por1(g, mt)); }
       api.peca = p;
       if (TT.calcaSeparada) daRoupa.push(por1(comEstampa(st.partes.calca.geo, 'calca'), TT.calca()));
     }
     vestirRoupa(); const alvo = pecaDe(o.roupa); if (!st.partes[alvo]) pedir(alvo).then(ok => { if (ok) { vestirRoupa(); api.mudou(); } });
-    /* couro marrom escuro: a foto do couro puxa para o vermelho */ const botaCor = new THREE.Color(0.225, 0.265, 0.275); por1(st.partes.bota.geo, remendo(padrao({ map: tex('bota_cor', true), normalMap: tex('bota_nor'), color: botaCor, roughness: 0.62 }), {}));
+    /* couro marrom escuro: a foto do couro puxa para o vermelho */ const botaCor = new THREE.Color(0.225, 0.265, 0.275); if (!(J.vestuario && (J.vestuario.ROUPAS[o.roupa.id] || {}).sapato)) por1(st.partes.bota.geo, remendo(padrao({ map: tex('bota_cor', true), normalMap: tex('bota_nor'), color: botaCor, roughness: 0.62 }), {}));
     // cabelo preso na cabeca; sobrancelha, cilios, dentes e lingua
     const corCab = o.corCabelo === undefined ? o.pele.cabelo : o.corCabelo, bal = { value: new THREE.Vector3() }; let mCab = [];
     function porCabelo(nome) {
@@ -290,14 +309,14 @@ J.pessoa = (() => {
         if (r) { mt.skinning = true; const m = por1(q.geo, mt); semSombra(m); m.renderOrder = 1; mCab.push(m); continue; } // (a touca dobra com a pele: nao abre falha na nuca quando a cabeca vira)
         const m = new THREE.Mesh(q.geo, mt); m.position.set(0, -1.6, -E.cz); m.castShadow = true; m.receiveShadow = true; m.userData.hdPersonagem = true; m.frustumCulled = false; o.cab.add(m); mCab.push(m); }
     }
-    const cab = o.cabelo || 'curto'; if (cab === 'nada' || st.partes['touca_' + cab]) porCabelo(cab); else { porCabelo('curto'); pedir('cabelo_' + cab).then(ok => { if (ok) { porCabelo(cab); api.mudou(); } }); }
-    const mFio = remendo(padrao({ map: tex('pelos', false), color: lin(corCab).lerp(new THREE.Color(0.02, 0.013, 0.01), 0.35), roughness: 0.8, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -2 }), {});
+    const cab = o.semCabeca ? 'nada' : o.cabelo || 'curto'; if (cab === 'nada' || st.partes['touca_' + cab]) porCabelo(cab); else { porCabelo('curto'); pedir('cabelo_' + cab).then(ok => { if (ok) { porCabelo(cab); api.mudou(); } }); }
+    let mB = null; if (!o.semCabeca) { const mFio = remendo(padrao({ map: tex('pelos', false), color: lin(corCab).lerp(new THREE.Color(0.02, 0.013, 0.01), 0.35), roughness: 0.8, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -2 }), {});
     const mCil = remendo(padrao({ map: tex('pelos', false), color: 0x060403, roughness: 0.6, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }), {});
     const sob = por1(st.partes.sobr.geo, mFio), cil = por1(st.partes.cilios.geo, mCil); semSombra(sob); semSombra(cil); sob.renderOrder = 1; cil.renderOrder = 2;
-    const mB = remendo(padrao({ map: tex('boca', true), color: 0xb0a8a0, roughness: 0.28 }), {}); [por1(st.partes.dentes.geo, mB), por1(st.partes.lingua.geo, mB)].forEach(semSombra);
+    mB = remendo(padrao({ map: tex('boca', true), color: 0xb0a8a0, roughness: 0.28 }), {}); [por1(st.partes.dentes.geo, mB), por1(st.partes.lingua.geo, mB)].forEach(semSombra); }
     // olhos: globo do jogo dentro das palpebras; piscar gira as palpebras de verdade
     const maos = [controleMao(por, 0), controleMao(por, 1)], exp = { medo: 0, boca: 0 };
-    const olhos = E.olhos.map((p, i) => {
+    const olhos = o.semCabeca ? [] : E.olhos.map((p, i) => {
       const e = criarOlho(o.cab, p[0], p[1], p[2] - 0.0008, E.raioOlho * 0.985, o.pele.olho, (i ? 1 : -1) * 0.03);
       const s = por['palpS' + i], b = por['palpI' + i]; let pk = 0, dy = 0;
       const poe = () => { const a = pk * 0.62 - exp.medo * 0.16 * (1 - pk) + dy * -0.35; dobrar(s, a); dobrar(b, -pk * 0.13 + exp.medo * 0.05); };

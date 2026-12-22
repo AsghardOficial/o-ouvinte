@@ -115,7 +115,7 @@ J.carro = (() => {
   const U = { tRuido: { value: null }, tGrao: { value: null }, tGotas: { value: null }, molha: { value: 1 } };
   const VP = 'attribute vec4 aMat; varying vec4 vMat; varying vec3 vPo; varying vec3 vNo;\n#ifdef COM_COR\n attribute vec4 aCor; varying vec3 vCorp;\n#endif\n', VB = '#include <begin_vertex>\n vPo = position; vNo = normal; vMat = aMat;\n#ifdef COM_COR\n vCorp = pow( aCor.rgb, vec3( 2.2 ) );\n#endif\n';
   const FP = 'uniform sampler2D tRuido; uniform sampler2D tGrao; uniform sampler2D tGotas; uniform float molha; varying vec4 vMat; varying vec3 vPo; varying vec3 vNo;\n#ifdef COM_COR\n varying vec3 vCorp;\n#endif\n' +
-    'vec3 relevoC( vec3 p, vec3 n, vec2 dH ) { vec3 sx = dFdx( p ), sy = dFdy( p ), r1 = cross( sy, n ), r2 = cross( n, sx ); float det = dot( sx, r1 ); return normalize( abs( det ) * n - sign( det ) * ( dH.x * r1 + dH.y * r2 ) ); }\n';
+    'vec3 relevoC( vec3 p, vec3 n, vec2 dH ) { vec3 sx = dFdx( p ), sy = dFdy( p ), ra1 = cross( sy, n ), ra2 = cross( n, sx ); float det = dot( sx, ra1 ); return normalize( abs( det ) * n - sign( det ) * ( dH.x * ra1 + dH.y * ra2 ) ); }\n';
   const LADO = 'vec3 an = abs( vNo ); vec2 qO = an.y > max( an.x, an.z ) ? vPo.xz : ( an.x > an.z ? vPo.zy : vPo.xy ); vec4 ru = texture2D( tRuido, qO * 1.3 );\n';
   const AO = 'reflectedLight.indirectDiffuse *= vMat.w; reflectedLight.indirectSpecular *= vMat.w * vMat.w; reflectedLight.directDiffuse *= mix( 1.0, vMat.w, 0.40 ); reflectedLight.directSpecular *= mix( 1.0, vMat.w, 0.55 );\n';
   const GOTAS = 'vec2 gg = qO * 5.5, gx = dFdx( gg ), gy = dFdy( gg ); vec4 g0 = texture2D( tGotas, gg ); float gm = molha * MOLHA; vec2 dG = vec2( texture2D( tGotas, gg + gx ).r - g0.r, texture2D( tGotas, gg + gy ).r - g0.r ) * 0.0016 * gm;\n';

@@ -33,7 +33,7 @@ J.pessoa.criar = function (b, opts) {
   // cabelo: o estilo escolhido na loja (ou o do proprio boneco), amassado por baixo do chapeu quando precisa
   const cc = W.cabeloDe(chapeu), nomeCab = P.nomeCabelo(b);
   const corCab = cc.cor !== undefined ? cc.cor : b.corCabelo !== undefined && b.corCabelo !== null ? b.corCabelo : tinta.cor;
-  const hd = P.vestir({ grupo: g, corpo: bacia, tronco, cab, pernas, bracos, pele, roupa, chapeu, cabelo: nomeCab, corCabelo: corCab, dentro: cc.dentro || null, escondeCabelo: null, monstro: opts && opts.monstro ? { value: 0 } : null });
+  const hd = P.vestir({ grupo: g, corpo: bacia, tronco, cab, pernas, bracos, pele, roupa, chapeu, cabelo: nomeCab, corCabelo: corCab, dentro: cc.dentro || null, escondeCabelo: null, semCabeca: !!b.semCabeca, monstro: opts && opts.monstro ? { value: 0 } : null });
   hd.grupo = g; hd.soltos = []; hd.extras = [];
 
   // lanterna na mao direita
@@ -121,7 +121,7 @@ J.pessoa.criar = function (b, opts) {
   }
   function fecharMao(i, v) { hd.fechar(i, v, 0.15 + v * 0.55); }
   saida = { alcancar, perna, luzGrupo: lg, grupo: g, cab, lanterna, lente: Lz.lente, animar, fecharMao, corLuz: lant.luz, hd: true, novo: true, pernas, bracos, tronco, corpo, bacia, olhos: hd.olhos, pele: hd, porCabeca, luzPos: [-0.20, -0.52, 0.56], boca: v => hd.boca(v), medo: v => { hd.medo(v); tremor = v > 0.35 ? (v - 0.35) * 0.8 : 0; }, tremer: v => { tremor = v; }, aoVestir: null };
-  if (opts && opts.monstro) saida.monstro = J.pessoa.monstruar(saida);
+  if (opts && opts.monstro && !b.semCabeca) saida.monstro = J.pessoa.monstruar(saida);
   saida.semLanterna = v => { lg.visible = !v; };
   saida.mostrar = (qual, v) => { g.traverse(c => { if (c.userData.parteDe === qual) c.visible = v; }); }; // qual: 'acessorio' (mochila, capa...) ou 'chapeu'
   animar(0, 0, false, { t: 0 }); return saida;
