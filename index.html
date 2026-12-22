@@ -6668,7 +6668,7 @@ J.pessoa = (() => {
   // qual modelo de roupa cada item da loja usa
   const PECA = { roupa2: 'moletom', roupa5: 'terno', roupa6: 'moletom', roupa7: 'moletom', roupa8: 'camiseta', roupa10: 'moletom', roupa11: 'moletom', roupa12: 'moletom', roupa13: 'terno', roupa14: 'camisa', roupa15: 'moletom', roupa16: 'camisa', roupa17: 'moletom', roupa19: 'moletom', roupa20: 'camisa', roupa21: 'camisa' };
   const pecaDe = r => r.peca || PECA[r.id] || 'jaqueta';
-  const CABELOS = ['short02', 'short01', 'short03', 'short04', 'afro01', 'bob01', 'long01', 'ponytail01', 'braid01'];
+  const CABELOS = ['curto', 'topete', 'franja', 'cacheado', 'black', 'medio', 'longo', 'ondulado', 'rabo', 'trancas', 'moicano', 'raspado', 'espetado'];
 
   // ---------- leitura do arquivo (MLH2) ----------
   function ler(buf) {
@@ -6681,7 +6681,8 @@ J.pessoa = (() => {
       for (let i = 0; i < v; i++) { for (let k = 0; k < 3; k++) P[i * 3 + k] = m.min[k] + q[i * 3 + k] / 65535 * m.ext[k]; U[i * 2] = m.uvMin[0] + t[i * 2] / 65535 * m.uvExt[0]; U[i * 2 + 1] = m.uvMin[1] + t[i * 2 + 1] / 65535 * m.uvExt[1]; C[i * 4] = C[i * 4 + 1] = C[i * 4 + 2] = so[i]; C[i * 4 + 3] = 255; }
       const g = new THREE.BufferGeometry(), I = m.i32 ? new Uint32Array(buf, base + s('indice')[0], m.indices) : new Uint16Array(buf, base + s('indice')[0], m.indices);
       g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf, base + s('normal')[0], v * 4), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setAttribute('color', new THREE.BufferAttribute(C, 4, true));
-      g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(buf, base + s('ossoIdx')[0], v * 4), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(buf, base + s('ossoPeso')[0], v * 4), 4, true));
+      if (s('ossoIdx')) { g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(buf, base + s('ossoIdx')[0], v * 4), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(buf, base + s('ossoPeso')[0], v * 4), 4, true)); }
+      if (s('fio')) g.setAttribute('fio', new THREE.BufferAttribute(new Int8Array(buf, base + s('fio')[0], v * 4), 4, true));
       g.setIndex(new THREE.BufferAttribute(I, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.2); g.boundingBox = new THREE.Box3(new THREE.Vector3(-1.2, -0.4, -1.2), new THREE.Vector3(1.2, 2.2, 1.2));
       st.partes[m.nome] = { geo: g, grupos: m.grupos, info: m };
     }
@@ -6742,7 +6743,7 @@ J.pessoa = (() => {
   const NOR = (x) => new THREE.Vector2(x, x);
   function padrao(o) { return new THREE.MeshStandardMaterial(Object.assign({ skinning: true, vertexColors: true, metalness: 0 }, o)); }
   function matPele(pele, semOssos) {
-    const c = lin(pele.cor); c.multiplyScalar(0.8 / 0.42); // (a textura da pele e neutra: media 0,42)
+    const c = lin(pele.cor); c.multiplyScalar(0.72 / 0.42); // (a textura da pele e neutra: media 0,42)
     return remendo(padrao({ map: tex('pele_cor', true), normalMap: tex('pele_nor'), roughnessMap: tex('pele_rug'), normalScale: NOR(0.85), color: c, roughness: 1, skinning: !semOssos }), { pele: true });
   }
   // detalhe fino do tecido (trama, couro, malha): usa as texturas neutras que o jogo ja tem
@@ -6757,10 +6758,72 @@ J.pessoa = (() => {
     if (o.doisLados) m.side = THREE.DoubleSide;
     return remendo(m, { det: !!d, estampa: !!o.estampa, uni: Object.assign({}, d || {}, o.estampa ? { estampa: { value: o.estampa }, escE: { value: o.escEst || 5 } } : {}) });
   }
-  const corteChapeu = { value: 9 };
-  function matCabelo(nome, cor, chapeu) {
-    const c = lin(cor).multiplyScalar(1 / 0.3), ch = chapeu ? { corteY: { value: chapeu[0] }, corteZ: { value: chapeu[1] } } : null;
-    return remendo(padrao({ map: tex('cabelo_' + nome, true), color: c, roughness: 0.62, side: THREE.DoubleSide, alphaTest: 0.25, alphaToCoverage: true, skinning: false }), { fio: true, chapeu: !!ch, uni: Object.assign({ corte: { value: 0.42 } }, ch || {}) });
+  // CABELO: brilho em faixas ao longo dos fios (como cabelo de verdade), luz que atravessa as pontas e balanco nas mechas compridas
+  const REF = THREE.ShaderChunk.lights_physical_pars_fragment.replace(/void RE_Direct_Physical\([\s\S]*?\n\}/, `void RE_Direct_Physical( const in IncidentLight directLight, const in GeometricContext geometry, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+    vec3 L = directLight.direction, V = geometry.viewDir, N = geometry.normal, cl = directLight.color;
+    float nl = dot( N, L ), tl = dot( gT, L ), sl = sqrt( max( 0.0, 1.0 - tl * tl ) ), wr = saturate( ( nl + 0.3 ) / 1.69 );
+    #ifndef PHYSICALLY_CORRECT_LIGHTS
+      reflectedLight.directDiffuse += PI * cl * wr * mix( 1.0, sl, 0.5 ) * BRDF_Diffuse_Lambert( material.diffuseColor );
+    #else
+      reflectedLight.directDiffuse += cl * wr * mix( 1.0, sl, 0.5 ) * BRDF_Diffuse_Lambert( material.diffuseColor );
+    #endif
+    vec3 H = normalize( L + V ); float h1 = dot( normalize( gT + N * ( gD - 0.10 ) ), H ), h2 = dot( normalize( gT + N * ( gD + 0.12 ) ), H );
+    float s1 = pow( max( 0.0, 1.0 - h1 * h1 ), 70.0 ), s2 = pow( max( 0.0, 1.0 - h2 * h2 ), 12.0 ), vis = saturate( nl * 1.4 + 0.25 );
+    float atras = pow( saturate( dot( V, -L ) ), 4.0 ) * pow( 1.0 - saturate( abs( dot( N, V ) ) ), 1.5 );
+    reflectedLight.directSpecular += cl * gAO * ( vis * ( s1 * 0.075 + s2 * 0.85 * material.diffuseColor ) + atras * 1.6 * material.diffuseColor );
+  }`);
+  // (o cabelo consulta a sombra um pouco para fora dele: uma mecha nao apaga a outra, mas parede e teto continuam fazendo sombra)
+  const SOMBRA_FORA = THREE.ShaderChunk.shadowmap_vertex.replace(/\w+LightShadows?\[ i \]\.shadowNormalBias/g, '0.055');
+  function matFio(cor, o) {
+    o = o || {}; const c = lin(cor); c.multiplyScalar(6.6 / (1 + 9 * (c.r * 0.3 + c.g * 0.6 + c.b * 0.1))); const m = padrao({ map: tex('fios', false), color: c, roughness: 0.75, side: THREE.DoubleSide, alphaTest: o.touca ? 0 : 0.3, alphaToCoverage: true, skinning: false }); m.userData.hdFeito = m.userData.semRelevo = true;
+    const u = { corteY: { value: o.corte ? o.corte[0] : 9 }, corteZ: { value: o.corte ? o.corte[1] : 0 }, balanco: o.balanco || { value: new THREE.Vector3() }, clareia: { value: o.clareia === undefined ? 1 : o.clareia } };
+    m.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 fio; varying vec3 vFio; varying vec3 vPR; varying float vTinta; uniform vec3 balanco;')
+        .replace('#include <begin_vertex>', 'vec3 transformed = position; vPR = position; vTinta = fio.w; { float kb = pow( saturate( ( 1.61 - position.y ) / 0.34 ), 1.4 ); transformed += balanco * kb; } vFio = normalMatrix * fio.xyz;').replace('#include <shadowmap_vertex>', SOMBRA_FORA);
+      let f = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFio; varying vec3 vPR; varying float vTinta; uniform float corteY, corteZ, clareia; vec3 gT; float gD, gAO;').replace('#include <lights_physical_pars_fragment>', REF)
+        .replace('#include <clipping_planes_fragment>', 'if ( vPR.y > corteY + max( 0.0, vPR.z ) * corteZ ) discard;')
+        .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( vNormal ); gT = normalize( vFio ); gD = ( texF.g - 0.5 ) * 0.42;')
+        .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gAO;');
+      f = o.touca ? f.replace('#include <map_fragment>', `vec4 texF = texture2D( map, vUv ); float rn = fract( sin( dot( floor( vPR * ${o.raspado ? '1500.0' : '1100.0'} ), vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 ); gAO = 0.75;
+          diffuseColor.rgb *= ${o.raspado ? '0.9 + 0.5 * rn' : '0.35 + 0.75 * texF.r'}; float ca = vColor.r; diffuseColor.a = ${o.raspado ? 'smoothstep( 0.0, 1.0, ca ) * ( 0.62 + 0.38 * step( 0.35, rn ) )' : 'saturate( ca * 1.35 - ( 1.0 - ca ) * rn )'};`).replace('#include <color_fragment>', '')
+        : f.replace('#include <map_fragment>', 'vec4 texF = texture2D( map, vUv ); gAO = vColor.r; float pt = 1.0 - vUv.y; diffuseColor.rgb *= ( 0.42 + 1.15 * texF.r ) * ( 0.80 + 0.45 * pt * clareia ) * ( 1.0 + 0.24 * vTinta ) * mix( 0.45, 1.0, gAO ); diffuseColor.a = texF.a * smoothstep( 0.0, 0.03, pt );').replace('#include <color_fragment>', '')
+          .replace('#include <alphatest_fragment>', 'diffuseColor.a = clamp( ( diffuseColor.a - 0.30 ) / max( fwidth( diffuseColor.a ) * 1.5, 0.34 ) + 0.5, 0.0, 1.0 );\n#include <alphatest_fragment>');
+      sh.fragmentShader = f;
+    };
+    const ch = 'fio' + (o.touca ? 'T' : '') + (o.raspado ? 'R' : ''); m.customProgramCacheKey = () => ch; if (o.touca) { m.alphaToCoverage = false; m.transparent = true; m.depthWrite = false; m.side = THREE.FrontSide; } return m;
+  }
+
+  // OLHO: globo com cornea saltada, iris funda (muda com o angulo), veias finas, contorno da iris e sombra das palpebras
+  const texOlhos = {};
+  function texOlho(cor) {
+    if (texOlhos[cor]) return texOlhos[cor]; const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'), M = N / 2, rnd = J.rng ? J.rng(cor + 7) : Math.random, K = N / 2 / 1.75, RI = 0.50 * K;
+    let gr = g.createRadialGradient(M, M, RI, M, M, M); gr.addColorStop(0, '#e9e4dc'); gr.addColorStop(0.35, '#e2d6cb'); gr.addColorStop(0.7, '#cf9f90'); gr.addColorStop(1, '#a8584a'); g.fillStyle = gr; g.fillRect(0, 0, N, N);
+    for (let i = 0; i < 70; i++) { let a = rnd() * 6.283, r = M * (0.98 - rnd() * 0.15); g.strokeStyle = `rgba(${150 + rnd() * 50 | 0},${40 + rnd() * 30 | 0},40,${0.10 + rnd() * 0.20})`; g.lineWidth = 0.5 + rnd() * 1.1; g.beginPath(); g.moveTo(M + Math.cos(a) * r, M + Math.sin(a) * r); const n = 5 + rnd() * 6; for (let k = 0; k < n; k++) { r -= 5 + rnd() * 9; a += (rnd() - 0.5) * 0.13; if (r < RI * 1.25) break; g.lineTo(M + Math.cos(a) * r, M + Math.sin(a) * r); } g.stroke(); }
+    const c = new THREE.Color(cor), cs = (k, a) => `rgba(${Math.min(255, c.r * 255 * k) | 0},${Math.min(255, c.g * 255 * k) | 0},${Math.min(255, c.b * 255 * k) | 0},${a})`;
+    gr = g.createRadialGradient(M, M, 0, M, M, RI); gr.addColorStop(0, cs(0.5, 1)); gr.addColorStop(0.42, cs(1.25, 1)); gr.addColorStop(0.75, cs(0.95, 1)); gr.addColorStop(0.93, cs(0.38, 1)); gr.addColorStop(1, 'rgba(40,34,34,0)'); g.fillStyle = gr; g.beginPath(); g.arc(M, M, RI, 0, 7); g.fill();
+    for (let i = 0; i < 420; i++) { const a = rnd() * 6.283, r0 = RI * (0.36 + rnd() * 0.12), r1 = RI * (0.66 + rnd() * 0.28), cl = rnd() < 0.55; g.strokeStyle = cl ? cs(1.5 + rnd() * 0.7, 0.28) : cs(0.35, 0.30); g.lineWidth = 0.6 + rnd() * 1.1; g.beginPath(); g.moveTo(M + Math.cos(a) * r0, M + Math.sin(a) * r0); const a2 = a + (rnd() - 0.5) * 0.12; g.quadraticCurveTo(M + Math.cos(a + (rnd() - 0.5) * 0.1) * (r0 + r1) / 2, M + Math.sin(a + (rnd() - 0.5) * 0.1) * (r0 + r1) / 2, M + Math.cos(a2) * r1, M + Math.sin(a2) * r1); g.stroke(); }
+    gr = g.createRadialGradient(M, M, RI * 0.30, M, M, RI * 0.60); gr.addColorStop(0, 'rgba(150,95,45,.55)'); gr.addColorStop(1, 'rgba(150,95,45,0)'); g.fillStyle = gr; g.beginPath(); g.arc(M, M, RI * 0.62, 0, 7); g.fill();
+    gr = g.createRadialGradient(M, M, RI * 0.30, M, M, RI * 0.41); gr.addColorStop(0, '#040303'); gr.addColorStop(0.7, 'rgba(4,3,3,.96)'); gr.addColorStop(1, 'rgba(4,3,3,0)'); g.fillStyle = gr; g.beginPath(); g.arc(M, M, RI * 0.42, 0, 7); g.fill();
+    const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = J.aniso || 4; return texOlhos[cor] = t;
+  }
+  let geoOlho = null;
+  function geomOlho(r) {
+    if (geoOlho) return geoOlho; const g = new THREE.SphereGeometry(r, 40, 30); g.rotateX(Math.PI / 2); const p = g.attributes.position, uv = g.attributes.uv, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); const a = Math.acos(Math.min(1, v.z)), h = Math.hypot(v.x, v.y) || 1e-6, q = a / 1.75 * 0.5; uv.setXY(i, 0.5 + v.x / h * q, 0.5 + v.y / h * q); const b = a < 0.62 ? 0.055 * Math.pow(1 - (a / 0.62) * (a / 0.62), 2) : 0; v.multiplyScalar(r * (1 + b)); p.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals(); return geoOlho = g;
+  }
+  function criarOlho(pai, x, y, z, r, cor, ry) {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry || 0; pai.add(g);
+    const m = new THREE.MeshStandardMaterial({ map: texOlho(cor), roughness: 0.09, metalness: 0, color: 0xc4c4c4 }); m.userData.hdFeito = m.userData.semRelevo = true;
+    m.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOl; varying vec3 vCl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOl = normalize( position );\n#if __VERSION__ >= 300\n vCl = ( inverse( modelViewMatrix ) * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xyz - position;\n#else\n vCl = vec3( 0.0, 0.0, 1.0 );\n#endif');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOl; varying vec3 vCl;').replace('#include <map_fragment>', `vec3 vd = normalize( vCl ); float rI = length( vUv - 0.5 ) / 0.143; vec2 uvO = vUv - vd.xy / max( vd.z, 0.35 ) * 0.030 * smoothstep( 1.0, 0.6, rI );
+        vec4 texelColor = mapTexelToLinear( texture2D( map, uvO ) ); diffuseColor *= texelColor; float pal = ( 1.0 - 0.72 * smoothstep( 0.12, 0.50, vOl.y ) ) * ( 1.0 - 0.35 * smoothstep( 0.30, 0.62, -vOl.y ) ) * ( 1.0 - 0.55 * smoothstep( 0.55, 0.92, abs( vOl.x ) ) ); diffuseColor.rgb *= pal;`)
+        .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= pal; reflectedLight.indirectSpecular *= pal; reflectedLight.directSpecular *= smoothstep( 0.2, 0.6, pal );');
+    };
+    m.customProgramCacheKey = () => 'olhoP'; const globo = new THREE.Mesh(geomOlho(r), m); globo.userData.hdPersonagem = true; globo.receiveShadow = true; g.add(globo);
+    return { grupo: g, globo, olhar(dx, dy) { globo.rotation.y = dx; globo.rotation.x = -dy; } };
   }
 
   // ---------- esqueleto ----------
@@ -6817,7 +6880,7 @@ J.pessoa = (() => {
   // ---------- pecas baixadas so quando alguem veste ----------
   function pedir(nome) { // 'moletom', 'terno', 'cabelo_bob01'...
     if (st.partes[nome]) return Promise.resolve(true);
-    if (!st.pedidos[nome]) { const cab = nome.startsWith('cabelo_'), arq = cab ? nome : nome + '_' + nivel(); st.pedidos[nome] = baixar('pessoa/' + arq + '.bin', st.man.bytes[arq]).then(b => { ler(b); return true; }).catch(e => { console.warn('pessoa:', nome, e && e.message); delete st.pedidos[nome]; return false; }); }
+    if (!st.pedidos[nome]) { const arq = nome + '_' + nivel(); st.pedidos[nome] = baixar('pessoa/' + arq + '.bin', st.man.bytes[arq]).then(b => { ler(b); return true; }).catch(e => { console.warn('pessoa:', nome, e && e.message); delete st.pedidos[nome]; return false; }); }
     return st.pedidos[nome];
   }
 
@@ -6837,16 +6900,20 @@ J.pessoa = (() => {
     vestirRoupa(); const alvo = pecaDe(o.roupa); if (!st.partes[alvo]) pedir(alvo).then(ok => { if (ok) { vestirRoupa(); api.mudou(); } });
     const botaCor = new THREE.Color(0.42, 0.36, 0.33); por1(st.partes.bota.geo, remendo(padrao({ map: tex('bota_cor', true), normalMap: tex('bota_nor'), color: botaCor, roughness: 0.55 }), {}));
     // cabelo preso na cabeca; sobrancelha, cilios, dentes e lingua
-    const corCab = o.corCabelo === undefined ? o.pele.cabelo : o.corCabelo; let mCab = null;
-    function porCabelo(nome) { if (mCab) { o.cab.remove(mCab); mCab = null; } if (nome === 'nada') return; mCab = new THREE.Mesh(st.partes['cabelo_' + nome].geo, matCabelo(nome, corCab, o.escondeCabelo)); mCab.position.set(0, -1.6, -E.cz); mCab.castShadow = mCab.receiveShadow = true; mCab.userData.hdPersonagem = true; o.cab.add(mCab); }
-    const cab = o.cabelo || 'short02'; if (cab === 'nada' || st.partes['cabelo_' + cab]) porCabelo(cab); else { porCabelo('short02'); pedir('cabelo_' + cab).then(ok => { if (ok) { porCabelo(cab); api.mudou(); } }); }
-    const mFio = remendo(padrao({ map: tex('pelos', false), color: lin(corCab).multiplyScalar(1.1), roughness: 0.8, alphaTest: 0.2, alphaToCoverage: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -2 }), { fio: true, uni: { corte: { value: 0.3 } } });
-    const sob = por1(st.partes.sobr.geo, mFio), cil = por1(st.partes.cilios.geo, mFio.clone()); remendo(cil.material, { fio: true, uni: { corte: { value: 0.28 } } }); cil.material.color.set(0x070504); sob.castShadow = cil.castShadow = false;
+    const corCab = o.corCabelo === undefined ? o.pele.cabelo : o.corCabelo, bal = { value: new THREE.Vector3() }; let mCab = [];
+    function porCabelo(nome) {
+      mCab.forEach(m => { o.cab.remove(m); m.material.dispose(); }); mCab = []; if (nome === 'nada' || !st.partes['cabelo_' + nome]) return; const pt = st.partes['cabelo_' + nome];
+      for (const [r] of pt.grupos) { const m = new THREE.Mesh(fatia('cabelo_' + nome, x => x === r, r), matFio(corCab, { touca: r === 1, raspado: nome === 'raspado', corte: o.escondeCabelo, balanco: bal })); m.position.set(0, -1.6, -E.cz); m.castShadow = r === 0; m.receiveShadow = true; m.userData.hdPersonagem = true; m.frustumCulled = false; o.cab.add(m); mCab.push(m); }
+    }
+    const cab = o.cabelo || 'curto'; if (cab === 'nada' || st.partes['cabelo_' + cab]) porCabelo(cab); else { porCabelo('curto'); pedir('cabelo_' + cab).then(ok => { if (ok) { porCabelo(cab); api.mudou(); } }); }
+    const mFio = remendo(padrao({ map: tex('pelos', false), color: lin(corCab).lerp(new THREE.Color(0.02, 0.013, 0.01), 0.35), roughness: 0.8, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -2 }), {});
+    const mCil = remendo(padrao({ map: tex('pelos', false), color: 0x060403, roughness: 0.6, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }), {});
+    const sob = por1(st.partes.sobr.geo, mFio), cil = por1(st.partes.cilios.geo, mCil); sob.castShadow = cil.castShadow = false; sob.renderOrder = 1; cil.renderOrder = 2;
     const mB = remendo(padrao({ map: tex('boca', true), color: 0xb0a8a0, roughness: 0.28 }), {}); [por1(st.partes.dentes.geo, mB), por1(st.partes.lingua.geo, mB)].forEach(m => { m.castShadow = false; });
     // olhos: globo do jogo dentro das palpebras; piscar gira as palpebras de verdade
     const maos = [controleMao(por, 0), controleMao(por, 1)], exp = { medo: 0, boca: 0 };
     const olhos = E.olhos.map((p, i) => {
-      const e = J.anat.olho(o.cab, p[0], p[1], p[2] - 0.0008, { raio: E.raioOlho * 0.985, iris: o.pele.olho, tamIris: 0.47, ry: (i ? 1 : -1) * 0.03 }); e.globo.children.forEach(m => { m.userData.hdPersonagem = true; m.castShadow = false; if (m.material && m.material.map && m.material.color) m.material.color.setScalar(0.62); });
+      const e = criarOlho(o.cab, p[0], p[1], p[2] - 0.0008, E.raioOlho * 0.985, o.pele.olho, (i ? 1 : -1) * 0.03);
       const s = por['palpS' + i], b = por['palpI' + i]; let pk = 0, dy = 0;
       const poe = () => { const a = pk * 0.62 - exp.medo * 0.16 * (1 - pk) + dy * -0.35; dobrar(s, a); dobrar(b, -pk * 0.13 + exp.medo * 0.05); };
       return { grupo: e.grupo, globo: e.globo, piscar(k) { pk = k; poe(); }, olhar(x, y) { dy = y; e.olhar(x, y); poe(); } };
@@ -6855,7 +6922,7 @@ J.pessoa = (() => {
       malhas, por, esq, maos, olhos, mPele, cz: E.cz, novo: true, aoMudar: null, mudou() { if (api.aoMudar) api.aoMudar(); },
       fechar(i, v, pol) { maos[i].fechar(v, pol); },
       ponta(i, a) { dobrar(por['ponta' + i], a); },
-      boca(v) { exp.boca = v; dobrar(por.maxilar, v * 0.32); }, medo(v) { exp.medo = v; }
+      boca(v) { exp.boca = v; dobrar(por.maxilar, v * 0.32); }, medo(v) { exp.medo = v; }, balanco: bal.value
     };
     return api;
   }
@@ -6865,10 +6932,10 @@ J.pessoa = (() => {
   }
   async function baixarCorpo() {
     ler(await baixar('pessoa/corpo_' + nivel() + '.bin', st.man.bytes['corpo_' + nivel()]));
-    await Promise.all(['pele_cor', 'jaqueta_cor', 'calca_cor', 'bota_cor', 'cabelo_short02', 'boca'].map(n => tex(n, true).pronta).concat(['pele_nor', 'pele_rug', 'jaqueta_nor', 'calca_nor', 'bota_nor', 'pelos'].map(n => tex(n, false).pronta)));
+    await Promise.all(['pele_cor', 'jaqueta_cor', 'calca_cor', 'bota_cor', 'boca'].map(n => tex(n, true).pronta).concat(['pele_nor', 'pele_rug', 'jaqueta_nor', 'calca_nor', 'bota_nor', 'pelos', 'fios'].map(n => tex(n, false).pronta), [pedir('cabelo_curto')]));
     st.pronto = true; st.ouvintes.splice(0).forEach(f => { try { f(); } catch (e) { console.error(e); } });
   }
-  const bytesCorpo = () => (st.man.bytes['corpo_' + nivel()] || 0) + ['pele_cor', 'jaqueta_cor', 'calca_cor', 'bota_cor', 'cabelo_short02', 'boca', 'pele_nor', 'pele_rug', 'jaqueta_nor', 'calca_nor', 'bota_nor', 'pelos'].reduce((s, n) => s + ((st.man.tex[n] || {})[nTex(n)] || 0), 0);
+  const bytesCorpo = () => (st.man.bytes['corpo_' + nivel()] || 0) + (st.man.bytes['cabelo_curto_' + nivel()] || 0) + ['pele_cor', 'jaqueta_cor', 'calca_cor', 'bota_cor', 'fios', 'boca', 'pele_nor', 'pele_rug', 'jaqueta_nor', 'calca_nor', 'bota_nor', 'pelos'].reduce((s, n) => s + ((st.man.tex[n] || {})[nTex(n)] || 0), 0);
   // espera a roupa e o cabelo de um boneco chegarem (a loja usa antes de mostrar)
   const preparar = b => { if (!st.pronto) return Promise.resolve(false); const p = [], r = pecaDe(J.peca('roupa', b.roupa)); p.push(pedir(r)); if (b.cabelo && b.cabelo !== 'nada') p.push(pedir('cabelo_' + b.cabelo)); return Promise.all(p).then(() => Promise.all(['_cor', '_nor'].map(k => st.man.tex[r + k] ? tex(r + k, k === '_cor').pronta : null))); };
   return { carregar, baixarCorpo, bytesCorpo, vestir, preparar, pedir, pecaDe, CABELOS, ossos, controleMao, matPele, tecidosDe, fatia, comEstampa, tex, remendo, get pronto() { return st.pronto && !(J.cfg.d.bonecoSimples || J.cfg.d.semPessoa); }, estado: st, quando(f) { if (st.pronto) f(); else st.ouvintes.push(f); } };
@@ -15300,7 +15367,7 @@ J.criarProvador = function (cena) {
   }
   J._trocarLoja = trocarBonecoLoja; // usado nos testes
   const vitrine = $('lojaVitrine'); let arrastaLoja = null;
-  J._loja = { cam: null, girar(v) { giro = v; giroVel = 0; } }; // usado nos testes (cam = [x,y,z, alvo x,y,z])
+  J._loja = { cam: null, cena: cenaLoja, get boneco() { return bonecoLoja; }, luzes: { luzLoja, recorte, preenche }, girar(v) { giro = v; giroVel = 0; } }; // usado nos testes (cam = [x,y,z, alvo x,y,z])
   vitrine.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; arrastaLoja = e.clientX; vitrine.setPointerCapture(e.pointerId); });
   vitrine.addEventListener('pointermove', e => { if (arrastaLoja === null) return; giroVel = (e.clientX - arrastaLoja) * 0.012; giro += giroVel; arrastaLoja = e.clientX; });
   vitrine.addEventListener('pointerup', () => { arrastaLoja = null; }); vitrine.addEventListener('pointercancel', () => { arrastaLoja = null; });

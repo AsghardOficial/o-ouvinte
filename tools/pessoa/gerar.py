@@ -63,12 +63,12 @@ def escrever(nome, partes, extra):
         nonlocal blocos
         o = len(blocos); d = a.tobytes(); blocos += d + b'\0' * (-len(d) % 4); return [o, len(d)]
     for p in partes:
-        mi, ext = p['V'].min(0), np.maximum(1e-6, p['V'].max(0) - p['V'].min(0)); W = p['W']; n = len(p['V'])
-        ix = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, ix, 1); w /= w.sum(1)[:, None]; q = np.floor(w * 255 + .5).astype(int); q[:, 0] += 255 - q.sum(1); ix[q == 0] = 0
+        mi, ext = p['V'].min(0), np.maximum(1e-6, p['V'].max(0) - p['V'].min(0)); W = p.get('W'); n = len(p['V'])
         umi, uma = p['UV'].min(0), p['UV'].max(0); ue = np.maximum(1e-6, uma - umi)
         sec = dict(posicao=bloco(np.round((p['V'] - mi) / ext * 65535).astype(np.uint16)), normal=bloco(np.concatenate([np.round(np.clip(p['N'], -1, 1) * 127), np.zeros((n, 1))], 1).astype(np.int8)),
-                   uv=bloco(np.round((p['UV'] - umi) / ue * 65535).astype(np.uint16)), sombra=bloco(np.round(np.clip(p['AO'], 0, 1) * 255).astype(np.uint8)), ossoIdx=bloco(ix.astype(np.uint8)), ossoPeso=bloco(q.astype(np.uint8)),
-                   indice=bloco(p['I'].astype(np.uint16 if n < 65536 else np.uint32)))
+                   uv=bloco(np.round((p['UV'] - umi) / ue * 65535).astype(np.uint16)), sombra=bloco(np.round(np.clip(p['AO'], 0, 1) * 255).astype(np.uint8)), indice=bloco(p['I'].astype(np.uint16 if n < 65536 else np.uint32)))
+        if W is not None: ix = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, ix, 1); w /= w.sum(1)[:, None]; q = np.floor(w * 255 + .5).astype(int); q[:, 0] += 255 - q.sum(1); ix[q == 0] = 0; sec['ossoIdx'] = bloco(ix.astype(np.uint8)); sec['ossoPeso'] = bloco(q.astype(np.uint8))
+        if 'FIO' in p: sec['fio'] = bloco(np.round(np.clip(p['FIO'], -1, 1) * 127).astype(np.int8))
         cab['malhas'].append(dict(nome=p['nome'], vertices=n, indices=int(p['I'].size), i32=n >= 65536, min=[round(float(x), 6) for x in mi], ext=[round(float(x), 6) for x in ext], uvMin=[round(float(x), 6) for x in umi], uvExt=[round(float(x), 6) for x in ue], secoes=sec, grupos=p['grupos']))
     js = json.dumps(cab, separators=(',', ':')).encode(); js += b' ' * (-len(js) % 4)
     with open(os.path.join(SAIDA, nome), 'wb') as f: f.write(b'MLH2' + struct.pack('<I', len(js)) + js + blocos)
@@ -140,7 +140,7 @@ def _textura(a):
     tipo, nome, p, pasta = a
     if tipo == 'pele': r = tx.pele(p, pasta); return nome, r[0], r[1], p
     if tipo == 'roupa': r = tx.roupa(p, nome, p['arq'], pasta, limpa=limpa(nome), conf=CONF[nome]); return nome, r[0], r[1], p
-    if tipo == 'cabelo': return nome, tx.cabelo(nome, pasta), None, None
+    if tipo == 'fios': import cabelo; return nome, {'fios': {d: cabelo.textura(os.path.join(pasta, d, 'fios.webp'), t) for d, t in (('1k', 1024), ('512', 512))}}, None, None
     if tipo == 'pelos': return nome, tx.pelos(pasta), None, None
     if tipo == 'boca': return nome, tx.boca(pasta), None, None
     if tipo == 'bota': return nome, tx.bota(p, pasta), None, None
@@ -162,7 +162,7 @@ def gerar(so_malha=False):
     guard = os.path.join(TMP, 'pecas.pkl')
     if so_malha and os.path.exists(guard): pc, info, tb = pickle.load(open(guard, 'rb'))
     else:
-        ts = [('pele', 'pele', pc['pele'], pasta)] + [('roupa', n, pc[n], pasta) for n in ['calca'] + list(ROUPAS)] + [('bota', 'bota', pc['bota'], pasta), ('pelos', 'pelos', None, pasta), ('boca', 'boca', None, pasta)] + [('cabelo', c, None, pasta) for c in CABELOS]
+        ts = [('pele', 'pele', pc['pele'], pasta)] + [('roupa', n, pc[n], pasta) for n in ['calca'] + list(ROUPAS)] + [('bota', 'bota', pc['bota'], pasta), ('pelos', 'pelos', None, pasta), ('boca', 'boca', None, pasta)] + [('fios', 'fios', None, pasta)]
         info, tb = {}, {}
         with mp.Pool(4) as po:
             for n, b, i, p in po.imap_unordered(_textura, ts):
@@ -182,17 +182,19 @@ def gerar(so_malha=False):
             p['W'] = W / W.sum(1)[:, None]
         p = ao_perto(somar_sub(p, sub), ref[dono[n]], ao[dono[n]]); piso = .12 if n == 'pele' else .2; p['AO'] = curva_ao(p['AO'], 1., piso); q = soltar(p); q['nome'] = n; return q
     def simples(n, nome, sub=0, sombra=1., uvf=None):
-        p = somar_sub(dict(P[n], reg=np.zeros(len(P[n]['F']), int)), sub); p['N'] = cc.normais(p['V'], p['F']); p['AO'] = np.full(len(p['V']), sombra) if n != 'cab_short02' else curva_ao(ao_perto(dict(p), somar_sub(P[n], 1), ao[n])['AO'], 1., .3)
+        p = somar_sub(dict(P[n], reg=np.zeros(len(P[n]['F']), int)), sub); p['N'] = cc.normais(p['V'], p['F']); p['AO'] = np.full(len(p['V']), sombra)
         if uvf: p['UV'] = uvf(p['UV'].copy())
         q = soltar(p); q['nome'] = nome; return q
     esq = dict(ossos=m.OSSOS, pais=[m.PAI[o] for o in m.OSSOS], repouso={o: [round(float(x), 5) for x in np.concatenate([s.T[o], m.quat(s.R[o])])] for o in m.OSSOS}, zero={o: [round(float(x), 5) for x in np.concatenate([s.zero[o][0], m.quat(s.zero[o][1])])] for o in m.OSSOS}, olhos=s.info['olhos'], raioOlho=round(float(s.raio_olho), 5), cz=round(s.cz, 5), roupas=list(ROUPAS), info=info)
     m_dentes = dict(s.peca('teeth', 'teeth_base')); P['dentes'] = m_dentes; P['lingua'] = s.peca('tongue', 'tongue01'); by = {}
     def met(k, dx, sx, dy=0, sy=1): return lambda uv: uv * [sx, sy] + [dx, dy]
     for nivel in ('alta', 'baixa'):
-        partes = [peca(n, nivel) for n in ('pele', 'jaqueta', 'calca', 'bota')] + [simples('cab_short02', 'cabelo_short02', 1 if nivel == 'alta' else 0), simples('sobr', 'sobr', 1, 1., met(0, 0, 1, .5, .5)), simples('cilios', 'cilios', 0, 1., met(0, 0, 1, 0, .5)), simples('dentes', 'dentes', 0, .8, met(0, 0, .5)), simples('lingua', 'lingua', 0, .6, met(0, .5, .5))]
+        partes = [peca(n, nivel) for n in ('pele', 'jaqueta', 'calca', 'bota')] + [simples('sobr', 'sobr', 1, 1., met(0, 0, 1, .5, .5)), simples('cilios', 'cilios', 0, 1., met(0, 0, 1, 0, .5)), simples('dentes', 'dentes', 0, .8, met(0, 0, .5)), simples('lingua', 'lingua', 0, .6, met(0, .5, .5))]
         by['corpo_' + nivel] = escrever('corpo_%s.bin' % nivel, partes, dict(esqueleto=esq))
         for n in ('moletom', 'camiseta', 'camisa', 'terno'): by[n + '_' + nivel] = escrever('%s_%s.bin' % (n, nivel), [peca(n, nivel)], {})
-    for c in CABELOS[1:]: by['cabelo_' + c] = escrever('cabelo_%s.bin' % c, [simples('cab_' + c, 'cabelo_' + c)], {})
+    import cabelo; co = cabelo.Couro(P)
+    for c in cabelo.NOMES:
+        for nivel, n in (('alta', 1.), ('baixa', .42)): k = 'cabelo_%s_%s' % (c, nivel); by[k] = escrever(k + '.bin', [cabelo.malha(co, c, n)], {})
     json.dump(dict(bytes=by, tex=tb), open(os.path.join(SAIDA, 'pessoa.json'), 'w'), separators=(',', ':')); print('total malhas', sum(by.values()) // 1024, 'KB; texturas 1k', sum(v.get('1k', 0) for v in tb.values()) // 1024, 'KB; 2k', sum(v.get('2k', v.get('1k', 0)) for v in tb.values()) // 1024, 'KB')
 
 if __name__ == '__main__': gerar('malhas' in sys.argv)
