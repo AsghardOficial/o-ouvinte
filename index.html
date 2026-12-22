@@ -10165,14 +10165,14 @@ J.criarCasa = function (cena, seed, opts) {
   colisor(ESC.x0 - 0.08, ESC.z0, ESC.x0 + 0.08, ESC.z1, AND, AND + 1.4); colisor(ESC.x0, ESC.z1 - 0.08, ESC.x1, ESC.z1 + 0.08, AND, AND + 1.4);
 
   // ---------- luzes ----------
-  const VN = !!J._video, hemi = new THREE.HemisphereLight(VN ? 0x4c5c7c : 0x3a4a66, VN ? 0x1c1612 : 0x0a0806, VN ? 0.62 : 0.16); cena.add(hemi);
+  const VN = !!J._video, HEMI = VN ? 0.62 : 0.16, hemi = new THREE.HemisphereLight(VN ? 0x4c5c7c : 0x3a4a66, VN ? 0x1c1612 : 0x0a0806, HEMI); cena.add(hemi);
   const lampadas = [], baixa = J.cfg.d.qualidade === 'baixa';
   function lampada(x, y, z, cor, alcance, base, piscar, pendurada) {
     const luz = new THREE.PointLight(cor, base, alcance, 2); luz.position.set(x, y, z); grupo.add(luz);
     const bulbo = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: cor })); bulbo.position.copy(luz.position); grupo.add(bulbo);
     if (pendurada) { const fio = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, pendurada), new THREE.MeshBasicMaterial({ color: 0x050505 })); fio.position.set(x, y + pendurada / 2, z); grupo.add(fio); }
     const halo = J.halo ? J.halo(cor, 0.5) : null; if (halo) { halo.position.copy(luz.position); grupo.add(halo); }
-    const l = { luz, bulbo, halo, base, piscar, fase: R() * 100, modo: 'normal' }; lampadas.push(l); return l;
+    const l = { luz, bulbo, halo, base, piscar, fase: R() * 100, modo: 'normal', pos: luz.position }; lampadas.push(l); return l;
   }
   // medalhao de gesso no teto em volta da lampada
   const mGessoOrn = new THREE.MeshStandardMaterial({ color: 0xb8b0a2, roughness: 0.9 }), mLatao = new THREE.MeshStandardMaterial({ color: 0x9a7a3a, metalness: 0.85, roughness: 0.35 }), mCera = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.6 });
@@ -10196,7 +10196,7 @@ J.criarCasa = function (cena, seed, opts) {
     }
     rosaca(x, yTeto, z, 0.3);
     let l;
-    if (semLuz) { l = { luz: null, bulbo: null, halo: null, base, piscar: true, fase: R() * 100, modo: 'normal' }; lampadas.push(l); }
+    if (semLuz) { l = { luz: null, bulbo: null, halo: null, base, piscar: true, fase: R() * 100, modo: 'normal', pos: new THREE.Vector3(x, y, z) }; lampadas.push(l); }
     else { l = lampada(x, y + 0.12, z, cor, alcance, base, true, 0); l.bulbo.visible = false; if (l.halo) l.halo.scale.setScalar(0.9); }
     l.chamas = chamas; return l;
   }
@@ -10570,7 +10570,7 @@ J.criarCasa = function (cena, seed, opts) {
     for (const o of dinamicos) o.atualizar(t, dt, cam);
     if (vitrine) vitrine.atualizar(dt, t);
     proxRaio -= dt; if (proxRaio <= 0) { proxRaio = 25 + Math.random() * 35; relampago(); }
-    if (flash > 0) { flash -= dt; const on = flash > 0.25 || (flash > 0.08 && flash < 0.16); hemi.intensity = on ? 1.4 : 0.16; vidros.forEach(v => v.color.setHex(on ? 0xffffff : 0x8090a0)); mLuar.opacity = on ? 0.95 : 0.3; mFeixe.opacity = on ? 0.2 : 0.06; }
+    if (flash > 0) { flash -= dt; const on = flash > 0.25 || (flash > 0.08 && flash < 0.16); hemi.intensity = on ? (VN ? 2.3 : 1.4) : HEMI; vidros.forEach(v => v.color.setHex(on ? 0xffffff : 0x8090a0)); mLuar.opacity = on ? 0.95 : 0.3; mFeixe.opacity = on ? 0.2 : 0.06; }
     luzSaida.color.setHex(saida.trancada ? 0xff2200 : 0x22ff55);
   }
   function abrirPorta(id, aberta, rapido) { const p = portas.find(q => q.id === id); if (!p || p.trancada) return null; p.aberta = aberta; p.alvo = aberta ? -1.7 : 0; p.vel = rapido ? 10 : 3.2; return p; }
@@ -10579,7 +10579,7 @@ J.criarCasa = function (cena, seed, opts) {
 
   return {
     grupo, camada, yDe, alturaChao, colidir, visao, caminho, pontoAleatorio, comodosAlcancaveis, sonda, alturaLivre, naEscada, comodo: (p) => { const r = comodo(camada(p.y), p.x, p.z); return r ? r[5] : ''; },
-    portas, saida, abrirPorta, gavetas, abrirGaveta, esconderijos, spots, interativos, tabuas, janelas, dinamicos, luzes, relampago, atualizar, extras, vitrine,
+    portas, saida, abrirPorta, gavetas, abrirGaveta, esconderijos, spots, interativos, tabuas, janelas, dinamicos, luzes, lampadas, relampago, atualizar, extras, vitrine,
     semSombraLampadas() { luzesFixas.forEach(l => { l.castShadow = false; }); luzesFixas.length = 0; }, // ajuste automatico de desempenho
     mapa, escala: E, // posicao da planta antiga -> casa nova (o modo historia usa)
     _debug: { colisores, COMODOS, ESC, W, D }, // usado nos testes (mapa visto de cima)
@@ -13335,13 +13335,7 @@ J.cinema = (() => {
     }
     if (s.acao) try { s.acao(); } catch (e) { console.error(e); }
   }
-  function atualizar(dt) {
-    if (!at) return false;
-    const s = at.tomadas[at.i]; if (!s) { terminar(); return false; }
-    // relogio de verdade (nao o dt limitado do jogo): em aparelho lento a cena continua junto com a voz do narrador
-    const agoraR = performance.now() / 1000, passo = Math.min(0.25, Math.max(dt, agoraR - (at.ultR || agoraR))); at.t += passo; at.total += passo; at.ultR = agoraR;
-    if (at.op.cada) try { at.op.cada(at.total, passo); } catch (e) { console.error(e); }
-    if (at.palavras) at.palavras.forEach(w => { if (at.t >= w[1] && !w[2]) { w[2] = 1; w[0].classList.add('dita'); } });
+  function filmar(s, passo, dt) {
     if (s.camera) { try { s.camera(at.cam, at.t, passo); } catch (e) { console.error(e); } } // a tomada move a camera sozinha (primeira pessoa)
     else {
       const k = suave(Math.min(1, at.t / at.dur));
@@ -13355,13 +13349,25 @@ J.cinema = (() => {
       at.cam.position.copy(tmpP); at.cam.up.set(0, 1, 0); at.cam.lookAt(tmpO); at.cam.updateMatrixWorld();
       const fov = s.fov || at.fovAntes; if (Math.abs(at.cam.fov - fov) > 0.01) { at.cam.fov += (fov - at.cam.fov) * Math.min(1, dt * 3); at.cam.updateProjectionMatrix(); }
     }
+  }
+  function atualizar(dt) {
+    if (!at) return false;
+    const s = at.tomadas[at.i]; if (!s) { terminar(); return false; }
+    // relogio de verdade (nao o dt limitado do jogo): em aparelho lento a cena continua junto com a voz do narrador
+    const agoraR = performance.now() / 1000, passo = Math.min(0.25, Math.max(dt, agoraR - (at.ultR || agoraR))); at.t += passo; at.total += passo; at.ultR = agoraR;
+    if (at.op.cada) try { at.op.cada(at.total, passo); } catch (e) { console.error(e); }
+    if (at.palavras) at.palavras.forEach(w => { if (at.t >= w[1] && !w[2]) { w[2] = 1; w[0].classList.add('dita'); } });
+    filmar(s, passo, dt);
     (s.eventos || []).forEach((ev, j) => { if (!at.feitos.has(j) && at.t >= ev[0]) { at.feitos.add(j); try { ev[1](); } catch (e) { console.error(e); } } });
     // escurece na entrada da cena e no fim das tomadas marcadas com fadeFim
     const fi = at.op.fadeIni !== undefined ? at.op.fadeIni : 0.8;
     let f = 0; if (at.i === 0 && at.t < fi) f = 1 - at.t / fi;
     if (s.fadeFim && at.t > at.dur - 0.9) f = Math.max(f, Math.min(1, (at.t - (at.dur - 0.9)) / 0.9));
     $('cinemaFade').style.opacity = f.toFixed(3);
-    if (at.t >= at.dur) proxima();
+    if (at.t >= at.dur) { // corte: a camera da tomada nova entra neste mesmo quadro (senao pisca 1 quadro com a luz nova e a camera velha)
+      const c = at.cam, px = c.position.x, py = c.position.y, pz = c.position.z; proxima(); const n = at && at.tomadas[at.i];
+      if (n) { filmar(n, 0, 0); if (!n.camera && Math.abs(c.position.x - px) + Math.abs(c.position.y - py) + Math.abs(c.position.z - pz) > 0.4) { c.fov = n.fov || at.fovAntes; c.updateProjectionMatrix(); } }
+    }
     return true;
   }
   function terminar(semAviso) {
