@@ -120,9 +120,10 @@ J.pessoa.criar = function (b, opts) {
     if (fecha !== undefined) hd.fechar(i, fecha, fecha * 0.7, 0.8 * (1 - 0.6 * w));
   }
   function fecharMao(i, v) { hd.fechar(i, v, 0.15 + v * 0.55); }
-  saida = { alcancar, luzGrupo: lg, grupo: g, cab, lanterna, lente: Lz.lente, animar, fecharMao, corLuz: lant.luz, hd: true, novo: true, pernas, bracos, tronco, corpo, bacia, olhos: hd.olhos, pele: hd, porCabeca, luzPos: [-0.20, -0.52, 0.56], boca: v => hd.boca(v), medo: v => { hd.medo(v); tremor = v > 0.35 ? (v - 0.35) * 0.8 : 0; }, tremer: v => { tremor = v; }, aoVestir: null };
+  saida = { alcancar, perna, luzGrupo: lg, grupo: g, cab, lanterna, lente: Lz.lente, animar, fecharMao, corLuz: lant.luz, hd: true, novo: true, pernas, bracos, tronco, corpo, bacia, olhos: hd.olhos, pele: hd, porCabeca, luzPos: [-0.20, -0.52, 0.56], boca: v => hd.boca(v), medo: v => { hd.medo(v); tremor = v > 0.35 ? (v - 0.35) * 0.8 : 0; }, tremer: v => { tremor = v; }, aoVestir: null };
   if (opts && opts.monstro) saida.monstro = J.pessoa.monstruar(saida);
   saida.semLanterna = v => { lg.visible = !v; };
+  saida.mostrar = (qual, v) => { g.traverse(c => { if (c.userData.parteDe === qual) c.visible = v; }); }; // qual: 'acessorio' (mochila, capa...) ou 'chapeu'
   animar(0, 0, false, { t: 0 }); return saida;
 };
 

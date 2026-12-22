@@ -354,7 +354,7 @@ window.J = window.J || {};
   const pL = new THREE.Vector3(), lista = [];
   J.luzesFeixe = function (S) {
     lista.length = 0; if (!S || !S.jog) return lista; const eu = S.jog.luz, cam = S.camera;
-    if (eu && !(J.cinema && J.cinema.ativa)) lista.push(eu);
+    if (eu && (!(J.cinema && J.cinema.ativa) || J.feixeCena)) lista.push(eu);
     const outras = []; const por = l => { if (!l || l === eu || !(l.intensity > 0.02)) return; pL.setFromMatrixPosition(l.matrixWorld); const d = pL.distanceTo(cam.position); if (d < 22) outras.push([d, l]); };
     if (S.remotos) for (const r of S.remotos.values()) por(r.luz); if (S.luzesExtra) S.luzesExtra.forEach(por);
     outras.sort((a, b) => a[0] - b[0]).slice(0, 2).forEach(o => lista.push(o[1])); return lista;
