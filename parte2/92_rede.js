@@ -113,7 +113,7 @@
     if (bn.lente) bn.lente.visible = false;
     if (bn.lanterna && bn.lanterna.parent) bn.lanterna.parent.visible = false;
     const cone = J.criarCone ? J.criarCone(bn.corLuz || 0xfff1d6, 9, 0.42, 0.05) : null;
-    if (cone) { cone.position.set(-0.205, -0.38, 0.64); cone.rotation.y = Math.PI; cone.visible = false; bn.cab.add(cone); }
+    if (cone) { const LP = bn.luzPos || [-0.205, -0.38, 0.6]; cone.position.set(LP[0], LP[1], LP[2] + 0.04); cone.rotation.y = Math.PI; cone.visible = false; bn.cab.add(cone); }
     J.corrigirCores(g);
     const tag = nomeSprite(info.nome || 'Jogador'); g.add(tag);
     g.visible = false; P.cena.add(g);
@@ -188,7 +188,7 @@
       r.fase += d / 1.25 * Math.PI * 2; r.mov += (Math.min(1, vel / 1.4) - r.mov) * Math.min(1, dt * 8);
       r.t += dt; r.ry += angulo(r.alvoRy - r.ry) * Math.min(1, dt * 10);
       r.g.rotation.y = r.ry; r.bn.cab.rotation.x = -r.rx * 0.8;
-      r.bn.animar(r.fase, r.mov, !!r.a, { t: r.t });
+      r.bn.animar(r.fase, r.mov, !!r.a, { t: r.t, porMetro: Math.PI * 2 / 1.25 });
       if (r.bn.lanterna && r.bn.lanterna.parent) r.bn.lanterna.parent.visible = !!r.l;
       if (r.cone) r.cone.visible = !!r.l && vis;
       r.tag.visible = vis && r.pos.distanceTo(euPos) < 16;

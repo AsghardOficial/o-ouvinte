@@ -17,7 +17,7 @@ J.T2.criarRoteiro = function (n, ctx) {
   const toque = () => !!(J.toque && J.toque.ativo);
   const acaso = () => Math.random();
   const escolher = l => l[Math.floor(acaso() * l.length)];
-  const DAVI_B = { pele: 'pele0', roupa: 'roupa2', chapeu: 'chapeu1', lanterna: 'lant0' };
+  const DAVI_B = { pele: 'pele0', roupa: 'roupa2', chapeu: 'chapeu1', lanterna: 'lant0', cabelo: 'curto', crianca: true };
   const angDif = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
   const plano = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const compr = (de, pts) => { let L = 0, u = de; for (const q of pts) { L += u.distanceTo(q); u = q; } return L; };

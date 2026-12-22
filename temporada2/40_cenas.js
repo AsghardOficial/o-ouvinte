@@ -11,7 +11,7 @@ J.T2.cenas = (() => {
     const bn = J.criarBoneco(b || {}); bn.grupo.scale.setScalar(esc || 1); cena.add(bn.grupo); if (J.corrigirCores) J.corrigirCores(bn.grupo);
     const A = { bn, fase: 0, ultimo: null, visivel: false };
     A.em = (p, ry, dt, mov, corrida, t) => {
-      const g = bn.grupo; if (A.ultimo) A.fase += Math.hypot(p.x - A.ultimo.x, p.z - A.ultimo.z) * 4.2 / (esc || 1); A.ultimo = p.clone();
+      const g = bn.grupo; if (A.ultimo) A.fase += Math.hypot(p.x - A.ultimo.x, p.z - A.ultimo.z) * 4.5 / (esc || 1); A.ultimo = p.clone();
       g.position.copy(p); g.rotation.y = ry + Math.PI; bn.animar(A.fase, mov, false, { t, corrida: corrida || 0 }); g.visible = true;
     };
     A.sumir = () => { bn.grupo.visible = false; };

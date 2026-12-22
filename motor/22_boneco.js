@@ -23,16 +23,16 @@ J.pessoa.lanterna = function (lp, o) { // lanterna de metal ao longo de +Z (lent
 };
 
 J.pessoa.criar = function (b, opts) {
-  const P = J.pessoa, W = J.vestuario, relaxado = !!(opts && opts.relaxado); b = Object.assign({}, J.cfg.d.boneco, b || {});
-  const pele = J.peca('pele', b.pele), roupa = J.peca('roupa', b.roupa), chapeu = J.peca('chapeu', b.chapeu), lant = J.peca('lanterna', b.lanterna), extra = J.peca('extra', b.extra), cabItem = J.CATALOGO.cabelo ? J.peca('cabelo', b.cabelo) : null;
+  const P = J.pessoa, W = J.vestuario, relaxado = !!(opts && opts.relaxado), dado = b || {}; b = Object.assign({}, J.cfg.d.boneco, dado); for (const k of ['cabelo', 'tinta', 'olho']) if (b[k] !== dado[k] && dado !== J.cfg.d.boneco && b !== dado && Object.keys(dado).length) b[k] = dado[k]; // (quem nao diz o cabelo fica com o padrao, nunca com o do jogador)
+  let pele = J.peca('pele', b.pele); const roupa = J.peca('roupa', b.roupa), chapeu = J.peca('chapeu', b.chapeu), lant = J.peca('lanterna', b.lanterna), extra = J.peca('extra', b.extra), tinta = J.peca('tinta', b.tinta), olho = J.peca('olho', b.olho); if (olho.cor !== undefined) pele = Object.assign({}, pele, { olho: olho.cor });
   const G = (pai, y) => { const q = new THREE.Group(); if (y) q.position.y = y; pai.add(q); return q; };
   const g = new THREE.Group(), corpo = G(g), bacia = G(corpo), tronco = G(corpo, 0.92), cab = G(corpo, 1.6);
   const pernas = [0, 1].map(() => { const quadril = G(bacia), joelho = G(quadril), tornoz = G(joelho); return { quadril, joelho, tornoz }; });
   const bracos = [0, 1].map(() => { const ombro = G(tronco), cot = G(ombro), pulso = G(cot), mao = G(pulso); return { ombro, cot, pulso, mao }; });
 
   // cabelo: o estilo escolhido na loja (ou o do proprio boneco), amassado por baixo do chapeu quando precisa
-  const cc = W.cabeloDe(chapeu), nomeCab = cc.forma || (cabItem ? cabItem.forma : typeof b.cabelo === 'string' && P.CABELOS.includes(b.cabelo) ? b.cabelo : 'curto');
-  const corCab = cc.cor !== undefined ? cc.cor : b.corCabelo !== undefined && b.corCabelo !== null ? b.corCabelo : cabItem && cabItem.cor !== undefined ? cabItem.cor : undefined;
+  const cc = W.cabeloDe(chapeu), nomeCab = P.nomeCabelo(b);
+  const corCab = cc.cor !== undefined ? cc.cor : b.corCabelo !== undefined && b.corCabelo !== null ? b.corCabelo : tinta.cor;
   const hd = P.vestir({ grupo: g, corpo: bacia, tronco, cab, pernas, bracos, pele, roupa, chapeu, cabelo: nomeCab, corCabelo: corCab, dentro: cc.dentro || null, escondeCabelo: null });
   hd.grupo = g; hd.soltos = []; hd.extras = [];
 

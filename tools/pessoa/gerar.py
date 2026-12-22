@@ -9,6 +9,7 @@ Formato dos arquivos .bin (MLH2): b'MLH2', uint32 tamanho do JSON, JSON, blocos 
 import json, os, struct, subprocess, sys, pickle
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
 import numpy as np, mh, cc, monta as m, atlas as at
+from scipy import ndimage as nd
 RAIZ = os.path.join(AQUI, '..', '..'); SAIDA = os.path.join(RAIZ, 'assets', 'pessoa'); TMP = os.environ.get('TMP_PESSOA', '/tmp/pessoa'); os.makedirs(TMP, exist_ok=True); os.makedirs(SAIDA, exist_ok=True)
 S = mh.D + '/'
 ROUPAS = {'jaqueta': 'male_casualsuit05', 'moletom': 'male_casualsuit02', 'camiseta': 'male_casualsuit04', 'camisa': 'male_casualsuit01', 'terno': 'male_elegantsuit01'}
@@ -113,7 +114,7 @@ def sombras(P):
     for nome, iv, o, pr in tarefas:
         pr.communicate(); r = pickle.load(open(o, 'rb')); ao[nome] = r[nome]
         if nome == 'jaqueta': ao['bota'] = r['bota']
-        if 'pele' in r: q = ao['pele'][iv]; ao['pele'][iv] = np.where(np.isnan(q), r['pele'], np.where(nome == 'jaqueta', r['pele'], np.maximum(q, r['pele']) if nome == 'jaqueta' else q))
+        if 'pele' in r: q = ao['pele'][iv]; ao['pele'][iv] = np.where(np.isnan(q), r['pele'], np.where((nome == 'camiseta') & (np.abs(pel['V'][iv, 0]) > .3), np.maximum(q, r['pele']), q))  # (sem a linha escura do punho no braco de quem usa manga curta)
     ao['pele'] = np.nan_to_num(ao['pele'], nan=1.)
     return ao
 
@@ -157,7 +158,10 @@ def gerar(so_malha=False):
         for i in np.unique(il):
             fx = il == i; uv = t['UV'][t['FU'][fx]].mean(1); c = a[np.clip(((1 - uv[:, 1]) * 2048).astype(int), 0, 2047), np.clip((uv[:, 0] * 2048).astype(int), 0, 2047)]
             if tx.lum(c).mean() > .2: t['reg'][fx] = 1
-            elif (c[:, 2] - c[:, 0]).mean() > .03: t['reg'][fx] = 4
+        # a gravata fica na mesma ilha do colarinho: separa pelas faces que caem em cima do pano azul listrado
+        cru = np.asarray(__import__('PIL.Image', fromlist=['Image']).open(S + 'clothes/male_elegantsuit01/male_elegantsuit01_diffuse.png').convert('RGB'), np.float32) / 255
+        az = (cru[..., 2] - cru[..., 0]) > .06; az[:, :700] = az[:, 1010:] = False; az[:30] = az[400:] = False; az = nd.binary_opening(nd.binary_closing(az, iterations=9), iterations=3); lb, n = nd.label(az); az = lb == 1 + int(np.argmax(nd.sum(az, lb, range(1, n + 1))))
+        rng = np.random.default_rng(0); q = t['UV'][t['FU']] * [1, -1] + [0, 1]; k = q.shape[1]; w = rng.dirichlet(np.ones(k), 48); pt = np.clip((np.einsum('sk,fkc->fsc', w, q) * 2048).astype(int), 0, 2047); t['reg'][az[pt[..., 1], pt[..., 0]].mean(1) > .5] = 4
     pele = dict(P['pele']); pele['reg'] = pele['bits']; pc['pele'] = pele; pc['bota'] = dict(P['bota'], reg=np.zeros(len(P['bota']['F']), int))
     guard = os.path.join(TMP, 'pecas.pkl')
     if so_malha and os.path.exists(guard): pc, info, tb = pickle.load(open(guard, 'rb'))
@@ -194,7 +198,7 @@ def gerar(so_malha=False):
         for n in ('moletom', 'camiseta', 'camisa', 'terno'): by[n + '_' + nivel] = escrever('%s_%s.bin' % (n, nivel), [peca(n, nivel)], {})
     import cabelo; co = cabelo.Couro(P)
     for c in cabelo.NOMES:
-        for nivel, n in (('alta', 1.), ('baixa', .42)): k = 'cabelo_%s_%s' % (c, nivel); by[k] = escrever(k + '.bin', [cabelo.malha(co, c, n)], {})
+        for nivel, n in (('alta', 1.), ('baixa', .42)): k = 'cabelo_%s_%s' % (c, nivel); by[k] = escrever(k + '.bin', cabelo.malha(co, c, n), {})
     json.dump(dict(bytes=by, tex=tb), open(os.path.join(SAIDA, 'pessoa.json'), 'w'), separators=(',', ':')); print('total malhas', sum(by.values()) // 1024, 'KB; texturas 1k', sum(v.get('1k', 0) for v in tb.values()) // 1024, 'KB; 2k', sum(v.get('2k', v.get('1k', 0)) for v in tb.values()) // 1024, 'KB')
 
 if __name__ == '__main__': gerar('malhas' in sys.argv)

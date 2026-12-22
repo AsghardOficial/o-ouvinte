@@ -4,11 +4,11 @@
 (function (P) {
   const A = P.atores = { lista: [], veiculos: [] };
   const ROUPAS = {
-    ethan: { pele: 'pele0', roupa: 'roupa1', chapeu: 'chapeu0', extra: 'extra1', lanterna: 'lant0' },
-    robert: { pele: 'pele3', roupa: 'roupa5', chapeu: 'chapeu0', extra: 'extra1', lanterna: 'lant0' },
-    daniel: { pele: 'pele1', roupa: 'roupa4', chapeu: 'chapeu2', extra: 'extra1', lanterna: 'lant0' },
-    thomas: { pele: 'pele2', roupa: 'roupa0', chapeu: 'chapeu1', extra: 'extra1', lanterna: 'lant0' },
-    vulto: { pele: 'pele0', roupa: 'roupa4', chapeu: 'chapeu3', extra: 'extra1', lanterna: 'lant0' }
+    ethan: { pele: 'pele0', roupa: 'roupa1', chapeu: 'chapeu0', extra: 'extra1', lanterna: 'lant0', cabelo: 'topete', corCabelo: 0x3a2416 },
+    robert: { pele: 'pele3', roupa: 'roupa5', chapeu: 'chapeu0', extra: 'extra1', lanterna: 'lant0', cabelo: 'curto', corCabelo: 0x8a8782 },
+    daniel: { pele: 'pele1', roupa: 'roupa4', chapeu: 'chapeu2', extra: 'extra1', lanterna: 'lant0', cabelo: 'cacheado' },
+    thomas: { pele: 'pele2', roupa: 'roupa0', chapeu: 'chapeu1', extra: 'extra1', lanterna: 'lant0', cabelo: 'raspado' },
+    vulto: { pele: 'pele0', roupa: 'roupa4', chapeu: 'chapeu3', extra: 'extra1', lanterna: 'lant0', cabelo: 'raspado' }
   };
   const PASSADA = 1.25; // metros por ciclo de passo: a fase anda junto com a distancia (pe nao escorrega)
 
@@ -59,7 +59,7 @@
     if (!a.dirigindo && a.modo !== 'sentado') { const h = P.fis.altura(a.pos.x, a.pos.z, a.pos.y); a.pos.y += (h - a.pos.y) * Math.min(1, dt * 12); }
     a.g.rotation.y = a.ry;
     const bn = a.bn;
-    bn.animar(a.fase, a.mov, false, { t: a.t });
+    bn.animar(a.fase, a.mov, false, { t: a.t, porMetro: Math.PI * 2 / PASSADA });
     // sentado/dirigindo: quadril e joelho dobrados, maos no volante ou no colo
     const s = a.sentado = P.lerp(a.sentado, (a.modo === 'sentado' || a.dirigindo) ? 1 : 0, Math.min(1, dt * 5));
     if (s > 0.01 && bn.pernas) {
@@ -80,6 +80,7 @@
       bn.cab.rotation.y = P.lerp(bn.cab.rotation.y, yaw, Math.min(1, dt * 5)); bn.cab.rotation.x = P.lerp(bn.cab.rotation.x, pitch, Math.min(1, dt * 5));
     } else { bn.cab.rotation.y *= 1 - Math.min(1, dt * 3); }
     if (a.falando) bn.cab.rotation.x += Math.sin(a.t * 7.3) * 0.015;
+    if (bn.boca) bn.boca(a.falando ? Math.max(0, Math.sin(a.t * 9.1) * 0.6 + Math.sin(a.t * 14.7) * 0.5) * 0.75 : 0); // (a boca mexe de verdade quando fala)
   }
   // pessoa entra no banco do motorista (fica presa ao carro) e sai pela porta do motorista
   A.embarcar = (a, v) => { a.caminho = null; a.modo = 'parado'; v.g.add(a.g); a.g.position.set(-0.42, 0.64, -0.02); a.ry = 0; a.dirigindo = true; a.olhar = null; a.sentado = 1; };

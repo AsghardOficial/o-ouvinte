@@ -10,11 +10,11 @@ J.T2.criarFalso = function (cena, o) {
   g.scale.setScalar(esc); cena.add(g);
   if (J.corrigirCores) J.corrigirCores(g);
   // lanterna: o cone e uma luz de verdade (sem sombra), como os amigos
-  const alvo = new THREE.Object3D(); alvo.position.set(0, -0.1, 8); bn.cab.add(alvo);
+  const alvo = new THREE.Object3D(), LP = bn.luzPos || [-0.205, -0.38, 0.6]; alvo.position.set(0, -0.1, 8); bn.cab.add(alvo);
   const ext = o.luzExterna || null;
   const PL = !!J.perfilLanterna, luz = ext || new THREE.SpotLight(bn.corLuz || 0xfff1d6, 0, 20, PL ? 0.85 : 0.42, PL ? 1 : 0.5, 1.4);
-  if (ext) { ext.intensity = 0; ext.color.set(bn.corLuz || 0xfff1d6); } else { luz.position.set(-0.205, -0.38, 0.6); luz.target = alvo; bn.cab.add(luz); }
-  const cone = J.criarCone(bn.corLuz || 0xfff1d6, 8, 0.42, 0.06); cone.position.set(-0.205, -0.38, 0.64); cone.rotation.y = Math.PI; bn.cab.add(cone);
+  if (ext) { ext.intensity = 0; ext.color.set(bn.corLuz || 0xfff1d6); } else { luz.position.set(LP[0], LP[1], LP[2]); luz.target = alvo; bn.cab.add(luz); }
+  const cone = J.criarCone(bn.corLuz || 0xfff1d6, 8, 0.42, 0.06); cone.position.set(LP[0], LP[1], LP[2] + 0.04); cone.rotation.y = Math.PI; bn.cab.add(cone);
   // nome e microfone (iguais aos dos amigos de verdade)
   let tag = null, mic = null;
   if (o.nome && J.partida.nomeSprite) { tag = J.partida.nomeSprite(o.nome, (J.jogadoresInfo || {})[o.id]); tag.position.y = 2.0; g.add(tag); }
@@ -67,7 +67,7 @@ J.T2.criarFalso = function (cena, o) {
     const acesa = F.lanterna && k < 0.5 && !emCena; luz.intensity = acesa ? (PL ? 4.4 : 2.2) : 0; cone.visible = acesa && !(PL && J._video && J._video.feixe);
     if (ext && acesa) { // a luz fica solta na cena: segue a mao e o olhar
       const fx = -Math.sin(F.ry), fz = -Math.cos(F.ry), cp = Math.cos(F.rx), sp = Math.sin(F.rx);
-      ext.position.set(F.pos.x + fx * 0.45 * esc - fz * 0.2 * esc, F.pos.y + 1.22 * esc, F.pos.z + fz * 0.45 * esc + fx * 0.2 * esc); // (do lado do cone, na mao direita)
+      ext.position.set(F.pos.x + fx * 0.45 * esc - fz * 0.2 * esc, F.pos.y + (1.6 + LP[1]) * esc, F.pos.z + fz * 0.45 * esc + fx * 0.2 * esc); // (do lado do cone, na mao direita)
       ext.target.position.set(ext.position.x + fx * cp * 8, ext.position.y + sp * 8 - 0.4, ext.position.z + fz * cp * 8);
     }
     g.visible = !emCena;

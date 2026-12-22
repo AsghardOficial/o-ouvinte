@@ -14,11 +14,10 @@ class Couro:
     """superficie da cabeca (e do corpo, para o cabelo comprido) + mascara de onde nasce cabelo"""
     def __init__(s, P):
         import gerar as g
-        p = g.somar_sub(P['pele'], 1); V, F = p['V'], p['F']; N = cc.normais(V, F); s.V, s.F, s.N = V, F, N
+        p = g.somar_sub(P['pele'], 1); V, F = p['V'], p['F']; N = cc.normais(V, F); s.V, s.F, s.N, s.W = V, F, N, p['W']
         # onde o penteado de referencia encosta na cabeca = couro cabeludo; as orelhas ficam de fora
         q = g.somar_sub(P['cab_short01'], 1)['V']; d, _ = cKDTree(q).query(V); m = 1 - sv(.006, .012, d); q2 = g.somar_sub(P['cab_short04'], 2)['V']; d2, _ = cKDTree(q2).query(V); m = np.maximum(m, 1 - sv(.005, .011, d2))
-        u = (V - C) / R; rad = np.linalg.norm(u, axis=1); az = np.degrees(np.arctan2(np.abs(V[:, 0]), V[:, 2] - .03))
-        m *= sv(1.50, 1.515, V[:, 1]); orelha = (np.abs(V[:, 0]) > .060) & (((V[:, 2] - .0295) / .0165) ** 2 + ((V[:, 1] - 1.579) / .0300) ** 2 < 1.12); m[orelha] = 0; m[(np.abs(V[:, 0]) > .06) & (V[:, 1] > 1.602) & (V[:, 2] > -.03) & (V[:, 2] < .066)] = 1; m *= np.where(V[:, 2] > .036, sv(1.566, 1.584, V[:, 1]), 1)
+        esp = cKDTree(V).query(V * [-1, 1, 1])[1]; m = np.maximum(m, m[esp]); nuca = 1.508 + .012 * sv(0, .042, np.abs(V[:, 0])); m[(V[:, 2] < -.02) & (V[:, 1] > nuca + .006) & (V[:, 1] < 1.60)] = 1; m *= sv(nuca - .008, nuca + .010, V[:, 1]); orelha = (np.abs(V[:, 0]) > .060) & (((V[:, 2] - .0295) / .0165) ** 2 + ((V[:, 1] - 1.579) / .0300) ** 2 < 1.12); m[orelha] = 0; m[(np.abs(V[:, 0]) > .06) & (V[:, 1] > 1.602) & (V[:, 2] > -.03) & (V[:, 2] < .066)] = 1; m *= np.where(V[:, 2] > .036, sv(1.566, 1.584, V[:, 1]), 1)
         frente = 1.672 - .010 * sv(.0, .05, np.abs(V[:, 0])) ; m *= np.where(V[:, 2] > .075, sv(-.004, .004, V[:, 1] - frente), 1); m[(V[:, 2] > .10) & (V[:, 1] < 1.66)] = 0
         A = np.zeros(len(V));
         for _ in range(6): # suaviza a borda
@@ -91,11 +90,21 @@ def juntar(l):
     for p in l: I.append(p['I'] + k); k += len(p['V'])
     o['I'] = np.concatenate(I); return o
 
+def no_couro(V, N, d):
+    """direcao dos fios deitada na pele; onde o pente aponta para fora da cabeca vale 'para baixo e para tras'"""
+    pr = lambda q: q - N * (q * N).sum(1)[:, None]; a = pr(un(d)); l = np.linalg.norm(a, axis=1); w = (sv(.30, .70, l) * sv(-.10, .55, ((V - C) / R)[:, 1]))[:, None]; return un(un(a) * w + un(pr(np.repeat(np.array([[0, -1., -.32]]), len(V), 0))) * (1 - w))
+
+def casca(co, alto, frouxo=.72, uv0=.05):
+    """miolo fechado de um penteado volumoso (black power): ninguem ve a cabeca atraves dos cachos"""
+    F = co.F[(co.m[co.F] > .25).all(1)]; u, inv = np.unique(F, return_inverse=True); F = inv.reshape(-1, 4); V, N = co.V[u], un(co.N[u]); r0 = un(V - (C - [0, .02, .008])); b = ruido(V, 150, 9)[:, :1] * .0028 + ruido(V, 310, 4)[:, :1] * .0016; Q = V + r0 * (alto(V, co.m[u]) * frouxo)[:, None] + r0 * b
+    I = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); I = I[:, ::1]; n = cc.normais(Q, F); n = np.where(((n * r0).sum(1) < 0)[:, None], -n, n); T = un(np.cross(n, ruido(V, 240, 2) + [.01, .02, .03])); z = np.random.default_rng(3).random((len(V), 2)); UV = np.stack([(.08 + .84 * z[:, 0]) / COL, .35 + .5 * z[:, 1]], 1)
+    return dict(V=Q, N=un(n), UV=UV, AO=.30 + .16 * z[:, 1], FIO=np.concatenate([T, z[:, 1:] * 1.2 - .8], 1), I=I)
+
 def touca(co, pente, alto=.0016, borda=(.30, .62)):
     """camada de baixo: o proprio couro cabeludo pintado de cabelo, com a borda sumindo aos poucos"""
-    F = co.F[(co.m[co.F] > .12).all(1)]; u, inv = np.unique(F, return_inverse=True); F = inv.reshape(-1, 4); V, N = co.V[u], un(co.N[u]); d = pente(V, .3); T = un(d - N * (d * N).sum(1)[:, None]); L = np.cross(N, T); a = sv(borda[0], borda[1], co.m[u])
+    F = co.F[(co.m[co.F] > .12).all(1)]; u, inv = np.unique(F, return_inverse=True); F = inv.reshape(-1, 4); V, N = co.V[u], un(co.N[u]); T = no_couro(V, N, pente(V, .3)); L = np.cross(N, T); a = sv(borda[0], borda[1], co.m[u])
     uu = (V * un(np.array([[1., .35, .6]]))).sum(1) * 9; uu = np.abs((uu % 2) - 1); UV = np.stack([(.06 + .88 * uu) / COL, .55 + .3 * np.sin(V[:, 1] * 60 + V[:, 2] * 40)], 1)
-    I = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); return dict(V=V + N * alto * a[:, None], N=N, UV=UV, AO=a, FIO=np.concatenate([T, np.zeros((len(V), 1))], 1), I=I)
+    I = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); return dict(V=V + N * alto * a[:, None], N=N, UV=UV, AO=a, FIO=np.concatenate([T, np.zeros((len(V), 1))], 1), I=I, W=co.W[u])
 
 # ---------- penteados ----------
 def zonas(p):
@@ -104,10 +113,18 @@ def zonas(p):
 def pente_coroa(p, frente=(0, 0, 1.), baixo=1.):  # sai do redemoinho (atras, em cima) e desce para todos os lados
     u, topo, nuca, fr = zonas(p); red = np.array([.012, 1.71, -.008]); d = un(p - red); d[:, 1] -= .35 * baixo * (1 - topo); f = np.asarray(frente, float); return un(d * (1 - .75 * topo)[:, None] + f[None] * (.75 * topo)[:, None])
 
+def pente_risca(p, x0, puxa):
+    """risca na frente: abre para os dois lados; do alto da cabeca para tras os fios descem retos pelas costas, sem buraco.
+    abaixo da orelha o cabelo volta para o pescoco (senao vira uma cortina)"""
+    u = (p - C) / R; atras = sv(.38, -.30, u[:, 2]); s = np.tanh((p[:, 0] - x0 * (1 - atras)) * 150); ax = np.abs(u[:, 0]); alto = sv(.30, .85, u[:, 1])
+    lado = s * (.95 - .95 * sv(.2, .95, ax)) * (1 - .82 * atras) + p[:, 0] * 2.2 * atras * alto
+    d = np.stack([lado, -.20 - 1.15 * np.maximum(sv(.25, .95, ax), sv(-.25, -.95, u[:, 2])), -.26 * alto * (1 - atras) - .85 * atras * alto - .10], 1); d = un(d); b = sv(1.605, 1.530, p[:, 1]) * puxa
+    return un(d + np.stack([-p[:, 0] * 9, np.zeros(len(p)), -(p[:, 2] + .012) * 7 * (p[:, 2] < .03)], 1) * b[:, None])
+
 def est(nome, co, n=1.):
     rnd = np.random.default_rng(abs(hash(nome)) % 1000 if False else sum(map(ord, nome)) * 7); L = []; q = lambda k: max(8, int(k * n))
     def camada(k, comp, pente, levanta, peso, folga, larg, colunas, filtro=None, **o):
-        p, nn, m = co.raizes(q(k), rnd, filtro, o.pop('minimo', .42)); z = zonas(p); bo = sv(.40, .95, m); f = lambda a: np.broadcast_to(np.asarray(a(p, *z) if callable(a) else a, float), (len(p),)).copy(); c = f(comp) * rnd.uniform(1 - o.get('varia', .18), 1 + o.get('varia', .18), len(p)) * (1 - (1 - bo) * o.get('borda', .45) * rnd.random(len(p))); fl = f(folga) * rnd.uniform(.25, 1., len(p))
+        p, nn, m = co.raizes(q(k), rnd, filtro, o.pop('minimo', .42)); z = zonas(p); bo = sv(.40, .95, m); f = lambda a: np.broadcast_to(np.asarray(a(p, *z) if callable(a) else a, float), (len(p),)).copy(); c = f(comp) * rnd.uniform(1 - o.get('varia', .18), 1 + o.get('varia', .18), len(p)) * (1 - (1 - bo) * o.get('borda', .45) * rnd.random(len(p))); fl = f(folga) * rnd.uniform(.25, 1., len(p)) * ((.25 + .75 * sv(.55, .98, m)) if o.pop('rente', False) else 1)
         oo = dict(o, comp=c, pente=pente, levanta=np.clip(f(levanta) * rnd.uniform(.8, 1.2, len(p)), 0, .97), peso=f(peso), folga=fl)
         if 'cacho' in oo: oo['cacho'] = f(oo['cacho']); oo['voltas'] = f(oo['voltas']) * rnd.uniform(.85, 1.15, len(p))
         P, NN, H = crescer(co, p, nn, oo, rnd); w = f(larg) * rnd.uniform(.75, 1.25, len(p)) * (n ** -.55) * (.55 + .45 * bo); cc_ = np.where(bo < .55, rnd.choice([3, 4], len(p)), rnd.choice(colunas, len(p))) if max(colunas) < 5 else rnd.choice(colunas, len(p)); L.append(fitas(P, NN, w, cc_, rnd, oo)); return P
@@ -127,26 +144,27 @@ def est(nome, co, n=1.):
         camada(430, .092, pente, .28, .85, .0135, .0135, [1, 2, 3], lambda p: sv(.05, .5, ((p - C) / R)[:, 1]), seg=9, corta=corta, baguncado=.08, fr=45, solto=.03)
     elif nome == 'cacheado':
         pente = lambda p, t: pente_coroa(p, (.2, .1, .9), 1.)
-        camada(300, .022, pente, .35, .2, .006, .013, [5, 6], lambda p: 1 - sv(.5, .8, ((p - C) / R)[:, 1]) * .9, seg=6, baguncado=.3, cacho=.0025, voltas=1.3)
+        camada(300, .022, pente, .35, .2, .006, .013, [5, 6], lambda p: 1 - sv(.5, .8, ((p - C) / R)[:, 1]) * .9, seg=6, baguncado=.3, cacho=.0025, voltas=1.3, minimo=.66)
         camada(520, lambda p, u, to, nu, fr: .040 + .030 * to, pente, .62, .55, lambda p, u, to, nu, fr: .012 + .024 * to, .0135, [5, 6, 7], lambda p: sv(-.1, .45, ((p - C) / R)[:, 1]), seg=11, baguncado=.55, fr=95, cacho=lambda p, u, to, nu, fr: .0045 + .0028 * to, voltas=lambda p, u, to, nu, fr: 1.6 + 1.1 * to, gira=1.4, solto=.10)
     elif nome == 'black':    # black power
-        pente = lambda p, t: un((p - (C - [0, .035, .012])))
+        pente = lambda p, t: un((p - (C - [0, .035, .012]))); testa = lambda p: 1 - .62 * sv(.03, .075, p[:, 2]) * sv(1.712, 1.668, p[:, 1])
         camada(420, lambda p, u, to, nu, fr: .036 + .012 * sv(-.3, .8, u[:, 1]) - .020 * nu, pente, .9, .02, .001, .020, [6, 7], None, seg=4, baguncado=.4, fr=140, cacho=.003, voltas=1.5, gira=3.1, solto=.1, nfita=.05, ao0=.12)
-        k = q(1500); p, nn, m = co.raizes(k, rnd, None, .45); u, to, nu, fr = zonas(p); alt = (.014 + .044 * sv(-.45, .75, u[:, 1])) * (.45 + .55 * sv(.4, .9, m)); dr = un(rnd.normal(size=p.shape)); cen = C - [0, .02, .008]; r0 = un(p - cen); base = p + r0 * (alt * rnd.uniform(.72, 1.0, len(p)))[:, None]; tg = un(dr - r0 * (dr * r0).sum(1)[:, None]); K = 5; P = np.zeros((len(p), K, 3)); cm = .024
+        L.append(casca(co, lambda p, m: (.014 + .044 * sv(-.45, .75, ((p - C) / R)[:, 1])) * (.30 + .70 * sv(.45, .95, m)) * testa(p)))
+        k = q(2100); p, nn, m = co.raizes(k, rnd, None, .45); u, to, nu, fr = zonas(p); alt = (.014 + .044 * sv(-.45, .75, u[:, 1])) * (.45 + .55 * sv(.4, .9, m)) * testa(p); dr = un(rnd.normal(size=p.shape)); cen = C - [0, .02, .008]; r0 = un(p - cen); base = p + r0 * (alt * (.70 + .34 * rnd.random(len(p)) ** .7))[:, None]; tg = un(dr - r0 * (dr * r0).sum(1)[:, None]); K = 5; P = np.zeros((len(p), K, 3)); cm = .024
         for j in range(K): x = (j / (K - 1) - .5) * cm; P[:, j] = base + tg * x - r0 * (x * x * 7) + r0 * (rnd.random(len(p)) * .002)[:, None]
         L.append(fitas(P, np.repeat(r0[:, None], K, 1), np.full(len(p), .019) * n ** -.55, rnd.choice([6, 7], len(p)), rnd, dict(folga=.55 + .45 * rnd.random(len(p)), gira=.9, nfita=.15, ao0=.75, estica=2.2, perfil=lambda t: .75 + .35 * np.sin(np.pi * t))))
     elif nome == 'medio':    # repartido no meio, ate o queixo
         def pente(p, t):
-            u = (p - C) / R; s = np.tanh((p[:, 0] - .002) * 160); d = np.stack([s * (.95 - .95 * sv(.2, .92, np.abs(u[:, 0]))), -.22 - 1.15 * sv(.25, .95, np.abs(u[:, 0])), -.10 - .55 * sv(.75, -.4, u[:, 2]) * (p[:, 1] > 1.54) + .35 * sv(1.60, 1.55, p[:, 1])], 1); return un(d)
-        camada(400, .135, pente, .08, 1., .0055, .0150, [0, 1, 2], None, seg=10, baguncado=.05, fr=28, corpo=True, varia=.10)
-        camada(470, lambda p, u, to, nu, fr: .150 + .02 * to, pente, lambda p, u, to, nu, fr: .24 + .2 * to, 1., lambda p, u, to, nu, fr: .009 + .010 * to, .0150, [1, 2, 3], lambda p: sv(-.2, .4, ((p - C) / R)[:, 1]), seg=12, baguncado=.10, fr=32, corpo=True, solto=.03, varia=.12, cacho=.003, voltas=.7, gira=.6)
+            return pente_risca(p, .004, .30)
+        camada(400, .135, pente, .08, 1., .0055, .0150, [0, 1, 2], None, seg=10, baguncado=.05, fr=28, corpo=True, varia=.10, rente=True)
+        camada(470, lambda p, u, to, nu, fr: .150 + .02 * to, pente, lambda p, u, to, nu, fr: .24 + .2 * to, 1., lambda p, u, to, nu, fr: .009 + .010 * to, .0150, [1, 2, 3], lambda p: sv(-.2, .4, ((p - C) / R)[:, 1]), seg=12, baguncado=.10, fr=32, corpo=True, solto=.03, varia=.12, cacho=.003, voltas=.7, gira=.6, rente=True)
     elif nome in ('longo', 'ondulado'):
         on = nome == 'ondulado'
         def pente(p, t):
-            u = (p - C) / R; s = np.tanh((p[:, 0] - .018) * 140); d = np.stack([s * (.95 - .95 * sv(.2, .95, np.abs(u[:, 0]))), -.22 - 1.15 * sv(.25, .95, np.abs(u[:, 0])), -.12 - .75 * sv(.75, -.4, u[:, 2]) * (p[:, 1] > 1.5)], 1); return un(d)
+            return pente_risca(p, .016, .34)
         c = .34 if on else .37
-        camada(380, c * .9, pente, .10, 1., .007, .0165, [0, 1, 2], None, seg=16, baguncado=.05, fr=26, corpo=True, varia=.10, **(dict(cacho=.006, voltas=3.) if on else {}))
-        camada(480, c, pente, lambda p, u, to, nu, fr: .28 + .2 * to, 1., lambda p, u, to, nu, fr: .012 + .012 * to, .0165, [1, 2, 3, 4], lambda p: sv(-.2, .4, ((p - C) / R)[:, 1]), seg=17, baguncado=.10, fr=30, corpo=True, solto=.03, varia=.10, **(dict(cacho=.010, voltas=3.2) if on else dict(cacho=.004, voltas=.9)))
+        camada(300 if on else 380, c * .9, pente, .10, 1., .007, .0190 if on else .0165, [0, 1, 2], None, seg=20 if on else 16, baguncado=.05, fr=26, corpo=True, varia=.10, rente=True, **(dict(cacho=.006, voltas=2.2) if on else {}))
+        camada(390 if on else 480, c, pente, lambda p, u, to, nu, fr: .28 + .2 * to, 1., lambda p, u, to, nu, fr: .012 + .012 * to, .0190 if on else .0165, [1, 2, 3, 4], lambda p: sv(-.2, .4, ((p - C) / R)[:, 1]), seg=21 if on else 17, baguncado=.10, fr=30, corpo=True, solto=.03, varia=.10, rente=True, **(dict(cacho=.009, voltas=2.4) if on else dict(cacho=.004, voltas=.9)))
     elif nome == 'rabo':     # rabo de cavalo
         no = np.array([0, 1.655, -.083]); pente = lambda p, t: un(no + np.array([0, .004, 0]) - p)
         camada(620, lambda p, u, to, nu, fr: np.linalg.norm(p - no, axis=1) * .96, pente, .08, 0., .0055, .0135, [0, 1, 2], None, seg=8, baguncado=.03, fr=30, segue=1.1, rigido=.5, varia=.04)
@@ -188,10 +206,11 @@ def est(nome, co, n=1.):
 NOMES = ['curto', 'topete', 'franja', 'cacheado', 'black', 'medio', 'longo', 'ondulado', 'rabo', 'trancas', 'moicano', 'raspado', 'espetado']
 
 def malha(co, nome, n=1.):
-    """uma malha com 2 grupos: 0 = mechas, 1 = touca (couro cabeludo pintado)"""
-    f, t = est(nome, co, n); l = ([f] if f else []) + [t]; k = 0; o = {c: np.concatenate([p[c] for p in l]) for c in ('V', 'N', 'UV', 'AO', 'FIO')}; I = []; g = []; c = 0
-    for p, r in zip(l, ([0] if f else []) + [1]): I.append(p['I'].ravel() + k); g.append([r, c, int(p['I'].size)]); c += p['I'].size; k += len(p['V'])
-    o['I'] = np.concatenate(I); o['grupos'] = g; o['nome'] = 'cabelo_' + nome; return o
+    """duas malhas: as mechas (presas na cabeca) e a touca (couro cabeludo pintado, que dobra junto com a pele do pescoco)"""
+    f, t = est(nome, co, n); o = []
+    for p, c, r in ((f, 'cabelo_', 0), (t, 'touca_', 1)):
+        if p: p['I'] = p['I'].ravel(); o.append(dict(p, nome=c + nome, grupos=[[r, 0, int(p['I'].size)]]))
+    return o
 
 # ---------- textura dos fios ----------
 def textura(arq, T=1024):
@@ -218,4 +237,4 @@ def textura(arq, T=1024):
 if __name__ == '__main__':
     import gerar as g
     s, P = g.montar(); co = Couro(P); print('couro', (co.m > .5).sum(), len(co.m))
-    for nm in NOMES if len(sys.argv) < 2 else sys.argv[1:]: o = malha(co, nm); print(nm, len(o['V']), 'vertices', o['I'].size // 3, 'triangulos', o['V'].min(0).round(3), o['V'].max(0).round(3))
+    for nm in NOMES if len(sys.argv) < 2 else sys.argv[1:]: [print(o['nome'], len(o['V']), 'vertices', o['I'].size // 3, 'triangulos', o['V'].min(0).round(3), o['V'].max(0).round(3)) for o in malha(co, nm)]
