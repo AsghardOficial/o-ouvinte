@@ -106,7 +106,7 @@ window.J = window.J || {};
     ${POSV} ${RUIDO} ${PERFIL}
     uniform highp sampler2D tSombra; uniform mat4 camMundo, matSombra; uniform float temSombra;
     uniform vec3 lPos[ LUZES ], lDir[ LUZES ], lCor[ LUZES ]; uniform float lCone[ LUZES ], lForca[ LUZES ];
-    uniform float dens, tempo, longe; varying vec2 vUv;
+    uniform float dens, tempo, longe, nevoa, altNevoa, longeN; uniform vec3 corNevoa; varying vec2 vUv;
     float h3( vec3 p ){ p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
     float nuvem( vec3 x ){ vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f );
       return mix( mix( mix( h3( i ), h3( i + vec3( 1, 0, 0 ) ), f.x ), mix( h3( i + vec3( 0, 1, 0 ) ), h3( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( h3( i + vec3( 0, 0, 1 ) ), h3( i + vec3( 1, 0, 1 ) ), f.x ), mix( h3( i + vec3( 0, 1, 1 ) ), h3( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }
@@ -124,13 +124,25 @@ window.J = window.J || {};
           soma += lCor[ n ] * I * po * ds;
         }
       }
-      gl_FragColor = vec4( max( vec3( 0.0 ), min( soma * dens, vec3( 40.0 ) ) ), 1.0 );
+      soma *= dens; float passa = 1.0;
+      if ( nevoa > 0.0 ) { // nevoa baixa: densa perto do chao, em farrapos que andam com o vento
+        float fn = min( comp, longeN ), ac = 0.0;
+        for ( int i = 0; i < 7; i ++ ) {
+          float k = ( float( i ) + j ) / 7.0, s = fn * k * k, ds = 2.0 * k * fn / 7.0; vec3 p = org + dir * s;
+          float a = nuvem( vec3( p.x * 0.23 + tempo * 0.045, p.y * 0.9 - tempo * 0.02, p.z * 0.23 ) ), b = nuvem( vec3( p.x * 0.71 - tempo * 0.03, p.y * 1.7, p.z * 0.71 + tempo * 0.05 ) );
+          float n = nevoa * exp( - max( p.y, 0.0 ) / altNevoa ) * smoothstep( 0.22, 0.95, a * 0.72 + b * 0.38 ) * smoothstep( 0.6, 4.0, s ); ac += n * ds;
+          for ( int q = 0; q < LUZES; q ++ ) { if ( lForca[ q ] <= 0.0 ) continue; vec3 L = p - lPos[ q ]; float d = length( L ), c = acos( clamp( dot( L, lDir[ q ] ) / max( d, 0.001 ), -1.0, 1.0 ) ) / lCone[ q ]; if ( c < 1.0 ) soma += lCor[ q ] * lForca[ q ] * lanternaPerfil( c ) / ( 0.30 + d * d * 0.16 ) * n * ds * passa * 0.05; }
+          passa = exp( - ac );
+        }
+        soma += corNevoa * ( 1.0 - passa );
+      }
+      gl_FragColor = vec4( max( vec3( 0.0 ), min( soma, vec3( 40.0 ) ) ), passa );
     }`;
   const FS_JUNTA = `
     uniform highp sampler2D tAO, tFeixe; uniform float temAO, temFeixe; uniform vec2 px; varying vec2 vUv;
     void main(){
       float ao = temAO > 0.5 ? texture2D( tAO, vUv ).r : 1.0; vec3 f = vec3( 0.0 );
-      if ( temFeixe > 0.5 ) f = ( texture2D( tFeixe, vUv + vec2( -0.75, -0.75 ) * px ).rgb + texture2D( tFeixe, vUv + vec2( 0.75, -0.75 ) * px ).rgb + texture2D( tFeixe, vUv + vec2( -0.75, 0.75 ) * px ).rgb + texture2D( tFeixe, vUv + vec2( 0.75, 0.75 ) * px ).rgb ) * 0.25;
+      if ( temFeixe > 0.5 ) { vec4 q = ( texture2D( tFeixe, vUv + vec2( -0.75, -0.75 ) * px ) + texture2D( tFeixe, vUv + vec2( 0.75, -0.75 ) * px ) + texture2D( tFeixe, vUv + vec2( -0.75, 0.75 ) * px ) + texture2D( tFeixe, vUv + vec2( 0.75, 0.75 ) * px ) ) * 0.25; f = q.rgb; ao *= q.a; }
       gl_FragColor = vec4( f, ao );
     }`;
   // A IMAGEM FINAL
@@ -189,13 +201,13 @@ window.J = window.J || {};
 
   // ------------------------------------------------------------------ o clima de cada lugar
   const CLIMAS = {
-    casa: { ao: 1.25, sombra: [0.012, 0.011, 0.016], luzAlta: [1.045, 1.0, 0.93], satur: 0.94, contraste: 0.24, vinheta: 0.40, poeira: 0.00042 },
-    quintal: { ao: 1.0, sombra: [0.006, 0.013, 0.026], luzAlta: [0.96, 1.0, 1.05], satur: 0.90, contraste: 0.20, vinheta: 0.36, poeira: 0.0008 },
-    shopping: { ao: 1.25, sombra: [0.006, 0.015, 0.018], luzAlta: [0.98, 1.02, 0.99], satur: 0.88, contraste: 0.24, vinheta: 0.38, poeira: 0.00055 },
-    estrada: { ao: 1.0, sombra: [0.006, 0.012, 0.024], luzAlta: [1.0, 1.0, 1.0], satur: 0.90, contraste: 0.20, vinheta: 0.36, poeira: 0.0008 },
-    torre: { ao: 0.62, sombra: [0.006, 0.011, 0.020], luzAlta: [1.02, 1.0, 0.97], satur: 0.98, contraste: 0.14, vinheta: 0.26, poeira: 0.00026 },
-    loja: { ao: 0.8, sombra: [0.012, 0.009, 0.010], luzAlta: [1.04, 1.0, 0.94], satur: 1.0, contraste: 0.16, vinheta: 0.24, poeira: 0 },
-    menu: { ao: 1.0, sombra: [0.005, 0.012, 0.026], luzAlta: [0.97, 1.0, 1.04], satur: 0.92, contraste: 0.22, vinheta: 0.34, poeira: 0 }
+    casa: { ao: 1.25, sombra: [0.012, 0.011, 0.016], luzAlta: [1.045, 1.0, 0.93], satur: 0.94, contraste: 0.24, vinheta: 0.40, poeira: 0.00042, nevoa: 0, altNevoa: 0.55, corNevoa: [0.0085, 0.0135, 0.0230] },
+    quintal: { ao: 1.0, sombra: [0.006, 0.013, 0.026], luzAlta: [0.96, 1.0, 1.05], satur: 0.90, contraste: 0.20, vinheta: 0.36, poeira: 0.0008, nevoa: 0.16, altNevoa: 0.62, corNevoa: [0.0125, 0.0200, 0.0350] },
+    shopping: { ao: 1.25, sombra: [0.006, 0.015, 0.018], luzAlta: [0.98, 1.02, 0.99], satur: 0.88, contraste: 0.24, vinheta: 0.38, poeira: 0.00055, nevoa: 0, altNevoa: 0.55, corNevoa: [0.0085, 0.0135, 0.0230] },
+    estrada: { ao: 1.0, sombra: [0.006, 0.012, 0.024], luzAlta: [1.0, 1.0, 1.0], satur: 0.90, contraste: 0.20, vinheta: 0.36, poeira: 0.0008, nevoa: 0.17, altNevoa: 0.65, corNevoa: [0.0125, 0.0195, 0.0335] },
+    torre: { ao: 0.62, sombra: [0.006, 0.011, 0.020], luzAlta: [1.02, 1.0, 0.97], satur: 0.98, contraste: 0.14, vinheta: 0.26, poeira: 0.00026, nevoa: 0, altNevoa: 0.55, corNevoa: [0.0085, 0.0135, 0.0230] },
+    loja: { ao: 0.8, sombra: [0.012, 0.009, 0.010], luzAlta: [1.04, 1.0, 0.94], satur: 1.0, contraste: 0.16, vinheta: 0.24, poeira: 0, nevoa: 0, altNevoa: 0.55, corNevoa: [0.0085, 0.0135, 0.0230] },
+    menu: { ao: 1.0, sombra: [0.005, 0.012, 0.026], luzAlta: [0.97, 1.0, 1.04], satur: 0.92, contraste: 0.22, vinheta: 0.34, poeira: 0, nevoa: 0.19, altNevoa: 0.70, corNevoa: [0.0140, 0.0225, 0.0395] }
   };
 
   const geoTela = new THREE.BufferGeometry();
@@ -259,7 +271,7 @@ window.J = window.J || {};
     const mOlho = mat(FS_OLHO, { tex: null, antes: null, dt: 0 });
     const mContato = mat(FS_CONTATO, { tProf: null, invProj: new THREE.Matrix4(), px: new THREE.Vector2(), raio: 0.42, escalaP: 1, forca: 1 }, { defines: { AMOSTRAS: op.cel ? 7 : 12 } });
     const mAlisa = mat(FS_ALISA, { tex: null, px: new THREE.Vector2() });
-    const NL = 3, mFeixe = mat(FS_FEIXE, { tProf: null, invProj: new THREE.Matrix4(), camMundo: new THREE.Matrix4(), matSombra: new THREE.Matrix4(), temSombra: 0, tSombra: vazia, dens: 0.02, tempo: 0, longe: 14,
+    const NL = 3, mFeixe = mat(FS_FEIXE, { tProf: null, invProj: new THREE.Matrix4(), camMundo: new THREE.Matrix4(), matSombra: new THREE.Matrix4(), temSombra: 0, tSombra: vazia, dens: 0.02, tempo: 0, longe: 14, nevoa: 0, altNevoa: 0.6, longeN: 46, corNevoa: new THREE.Vector3(),
       lPos: Array.from({ length: NL }, () => new THREE.Vector3()), lDir: Array.from({ length: NL }, () => new THREE.Vector3(0, 0, -1)), lCor: Array.from({ length: NL }, () => new THREE.Vector3()), lCone: [1, 1, 1], lForca: [0, 0, 0] }, { defines: { LUZES: NL, PASSOS: op.cel ? 11 : 18 } });
     const mJunta = mat(FS_JUNTA, { tAO: vazia, tFeixe: vazia, temAO: 0, temFeixe: 0, px: new THREE.Vector2() }, { transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: UM, blendDst: THREE.SrcAlphaFactor });
     const mFinal = mat(FS_FINAL, { tCor: null, tBrilho: null, tOlho: null, px: new THREE.Vector2(), exposicao: 1, brilho: 0.9, tempo: 0, grao: 0.05, tamGrao: 1, vinheta: 0.4, aberra: 0.012, nitidez: 0.45, satur: 1, contraste: 0.2, gama: 1, olhoK: 0, olhoAlvo: 0.03, olhoMin: 0.8, olhoMax: 2.2,
@@ -291,7 +303,7 @@ window.J = window.J || {};
       const rc = o.rect || { x: 0, y: 0, w: tam.x, h: tam.y }, w = Math.max(8, Math.floor(rc.w * pr * V.escala)), h = Math.max(8, Math.floor(rc.h * pr * V.escala));
       preparar(w, h); misturarClima(o.clima || 'casa', dt);
       const cam = o.camera, fundo = o.cena.background; if (fundo && fundo.isColor && !o.cena.userData.fundoLin) { o.cena.userData.fundoLin = true; if (HDR) fundo.convertSRGBToLinear(); }
-      const luzes = V.feixe && cfg.prof && o.luzes ? o.luzes.filter(l => l && l.intensity > 0.01 && l.visible !== false) : [], comFeixe = luzes.length > 0 && clima.poeira > 0.00002, comAO = V.contato && cfg.prof && o.contato !== false;
+      const luzes = V.feixe && cfg.prof && o.luzes ? o.luzes.filter(l => l && l.intensity > 0.01 && l.visible !== false) : [], comNevoa = V.feixe && cfg.prof && clima.nevoa > 0.0005 && o.nevoa !== 0, comFeixe = luzes.length > 0 && clima.poeira > 0.00002 || comNevoa, comAO = V.contato && cfg.prof && o.contato !== false;
       renderer.setScissorTest(false);
       // 1. a cena
       copia = comFeixe || comAO ? 2 : 0; if (!o.mao && copia === 0) copia = 1; if (!R.cena.isWebGLMultisampleRenderTarget) copia = 3;
@@ -303,6 +315,7 @@ window.J = window.J || {};
       }
       if (comFeixe) {
         const u = mFeixe.uniforms; u.tProf.value = R.cena.depthTexture; u.invProj.value.copy(cam.projectionMatrixInverse); u.camMundo.value.copy(cam.matrixWorld); u.dens.value = clima.poeira * (o.poeira === undefined ? 1 : o.poeira); u.tempo.value = o.t % 1000;
+        u.nevoa.value = comNevoa ? clima.nevoa * (o.nevoa || 1) : 0; u.altNevoa.value = clima.altNevoa; { const c = clima.corNevoa, k = 1 + 6 * (J.claraoCeu || 0); u.corNevoa.value.set(c[0] * k, c[1] * k, c[2] * k); }
         for (let i = 0; i < NL; i++) {
           const l = luzes[i]; u.lForca.value[i] = l ? l.intensity : 0; if (!l) continue;
           u.lPos.value[i].setFromMatrixPosition(l.matrixWorld); v3.setFromMatrixPosition(l.target.matrixWorld); u.lDir.value[i].subVectors(v3, u.lPos.value[i]).normalize(); u.lCor.value[i].set(l.color.r, l.color.g, l.color.b); u.lCone.value[i] = l.angle / (l.penumbra === 1 ? 1 : 0.62);

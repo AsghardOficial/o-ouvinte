@@ -81,5 +81,5 @@ J.fora = (() => {
     };
     if (casa.dinamicos) casa.dinamicos.push(O); if (J.corrigirCores) J.corrigirCores(g); return O;
   }
-  return { criar };
+  return { criar, ceu, domo };
 })();
