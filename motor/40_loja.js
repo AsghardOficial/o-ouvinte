@@ -255,11 +255,11 @@ J.criarPalcoLoja = function (o) {
     const b = new THREE.Sprite(marca(new THREE.SpriteMaterial({ map: tBrilho, color: forte.clone().multiplyScalar(1.7) }))); b.scale.setScalar(0.42); mats.push(b.material); g.add(b); bn.luzGrupo.add(g); g.position.z = 0.15; feixe = { g, mats, t: 0, cor: cl, f: it.forca || 1 }; mats.forEach(m => { m.userData.c = m.color.clone(); });
   }
   // memoria da placa: cada prova cria malhas novas; quem sai do tablado devolve as suas (as que forem de uso comum voltam sozinhas quando precisar)
-  let meus = []; const contaGeo = () => { const g = new THREE.BufferGeometry(); return g.id; };
+  let meus = [], arteDe = null; const contaGeo = () => { const g = new THREE.BufferGeometry(); return g.id; };
   function guardar(raiz, n0) { const v = new Set(); raiz.traverse(x => { if (x.geometry && x.geometry.id > n0) v.add(x.geometry); if (x.skeleton) v.add(x.skeleton); }); meus = [...v]; }
   function esvaziar() { feixe = null; if (bn) { cena.remove(bn.grupo); bn = null; } if (mon) { mon.destruir(); mon = null; } meus.forEach(g => { try { g.dispose(); } catch (e) {} }); meus = []; }
   function trocar(b, c) {
-    ultimo = [b, c]; esvaziar(); const n0 = contaGeo();
+    ultimo = [b, c]; esvaziar(); const n0 = contaGeo(), veste = c === 'monstro' ? null : (b || o.boneco()).roupa; if (arteDe && arteDe !== veste && J.vestuario && J.vestuario.soltarArte) J.vestuario.soltarArte(arteDe); arteDe = veste;
     if (c === 'monstro') { mon = o.mudo(J.criarMonstro(cena, o.casa, (b || o.boneco()).monstro)); mon.fixo = true; mon.grupo.scale.setScalar(0.62); mon.ry = giro; guardar(mon.grupo, n0); o.corrigir(cena); return; }
     bn = J.criarBoneco(b || o.boneco(), { relaxado: c !== 'lanterna' }); bn.grupo.traverse(x => { if (x.isMesh) x.castShadow = true; }); bn.grupo.rotation.y = giro; cena.add(bn.grupo);
     altura = 1.78; if (!bn.novo) { bn.grupo.updateMatrixWorld(true); const cx = new THREE.Box3().setFromObject(bn.grupo); if (isFinite(cx.max.y)) altura = lim(cx.max.y, 0.6, 2.1); } else if (c === 'lanterna') acender(); else bn.semLanterna(true); // (so segura a lanterna quando o assunto e lanterna: maos livres para ajeitar a roupa)

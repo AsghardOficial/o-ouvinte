@@ -3483,7 +3483,7 @@ J.criarBoneco = function (b, opts) {
   }
 
   // cores: as cores do catalogo estao no espaco da tela (sRGB); a cena desenha em linear. Sem isto a pele sai branca e as roupas lavadas
-  if (!hd) { const vistos = new Set(); g.traverse(o => { if (!o.isMesh) return; [].concat(o.material).forEach(m => { if (!m || vistos.has(m) || m.isMeshBasicMaterial || m.userData.lin) return; vistos.add(m); if (m.color) { m.color.convertSRGBToLinear(); m.userData.lin = true; } }); }); }
+  if (!hd) { const vistos = new Set(); g.traverse(o => { if (!o.isMesh) return; [].concat(o.material).forEach(m => { if (!m || vistos.has(m) || m.isMeshBasicMaterial || m.userData.lin) return; vistos.add(m); if (m.color) { if (!m.userData.corLin) m.color.convertSRGBToLinear(); m.userData.lin = m.userData.corLin = true; } }); }); } // (corLin: corrigirCores nao converte outra vez, senao tudo escurece)
 
   // animacao: andar e correr como gente. A perna de apoio fica no chao com o pe chato; a que vem para a frente dobra o
   // joelho e levanta a ponta do pe; o calcanhar toca primeiro e a ponta empurra no fim do passo. Os bracos balancam ao
@@ -7063,6 +7063,8 @@ J.vestuario = (() => {
     if (cf.emb) A.emb = cf.emb === 'dez' ? J.textura(256, 256, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = '#157a3c'; g.font = 'bold 230px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('10', w / 2, w / 2 + 12, w * 0.95); }) : J.emblema(cf.emb);
     return artes[roupa.id] = A;
   }
+  // a loja mostra 30 roupas: o desenho de cada uma (4 MB) sai da memoria quando a pessoa troca de roupa (se precisar de novo, desenha de novo)
+  function soltarArte(id) { const A = artes[id]; if (!A) return; if (A.tex) A.tex.dispose(); delete artes[id]; }
 
   // ---------- pano solto (saia, manto, capa): acompanha as pernas e balanca, sem atravessar ----------
   function esqSolto(o) {
@@ -7382,7 +7384,7 @@ J.vestuario = (() => {
     }
     void mt; return fica;
   }
-  return { ROUPAS, arte, superficie, aplique, cinta, tiraCorpo, detalhar, cabeloDe, chapeu, pano, M, peca, uvx, pelo, noPelo, mascara, tinta, luva };
+  return { ROUPAS, arte, soltarArte, superficie, aplique, cinta, tiraCorpo, detalhar, cabeloDe, chapeu, pano, M, peca, uvx, pelo, noPelo, mascara, tinta, luva };
 })();
 
 // boneco.js — o personagem completo com o corpo novo: esqueleto, lanterna detalhada, roupa sob medida e animacao com os
@@ -10746,7 +10748,8 @@ diffuseColor.rgb = corF;`)
     const mand = o.mandibula; hd.enfeite = M => { // antes de desenhar: a brasa treme; o taco fica preso na mao, com a ponta arrastando no chao
       const t = performance.now() / 1000, dt = Math.min(0.1, t - t0); t0 = t; U.bocaF.value = lim((mand.rotation.x - 0.03) / 1.15, 0, 1.15); U.luzF.value = 0.82 + 0.12 * Math.sin(t * 11.3) * Math.sin(t * 7.1) + 0.10 * Math.sin(t * 23.7) * Math.sin(t * 3.3); if (halo) halo.material.opacity = 0.55 * U.luzF.value;
       if (!hd.taco) return; const pose = M && (M.emPose || J.poseCriatura || M.fixo), solto = M && M.emPose; hd.taco.visible = !solto; if (solto) return; const mao = o.bracos[1].ante.ponta; mao.getWorldPosition(v1); mao.getWorldQuaternion(qa); const f = o.grupo.rotation.y, fx = Math.sin(f), fz = Math.cos(f), caca = M && M.estado === 'cacando' && !pose ? 1 : 0; solta += (caca - solta) * Math.min(1, dt * 4);
-      const alt = Math.max(0.05, v1.y - o.grupo.position.y - 0.05), h = lim(alt / 0.80, 0, 0.94), c = Math.sqrt(1 - h * h); v2.set(-fx * c * 0.92 + fz * c * 0.2, -h, -fz * c * 0.92 - fx * c * 0.2); v2.lerp(dir.set(-fx * 0.45, 0.88, -fz * 0.45), solta).normalize(); qb.setFromUnitVectors(YY, v2.applyQuaternion(qa.invert())); if (dt > 0.09 || !hd.tacoOk) { hd.taco.quaternion.copy(qb); hd.tacoOk = true; } else hd.taco.quaternion.slerp(qb, Math.min(1, dt * 14)); hd.taco.updateMatrixWorld(true);
+      const alt = Math.max(0.05, v1.y - o.grupo.position.y - 0.05), h = lim(alt / (0.80 * (o.grupo.scale.y || 1)), 0, 0.94), c = Math.sqrt(1 - h * h), fr = M && M.fixo ? 0.62 : -0.92, ld = M && M.fixo ? 0.78 : 0.2; v2.set(fx * c * fr + fz * c * ld, -h, fz * c * fr - fx * c * ld); // (parado na loja, apoia o taco na frente para ele aparecer)
+      v2.lerp(dir.set(-fx * 0.45, 0.88, -fz * 0.45), solta).normalize(); qb.setFromUnitVectors(YY, v2.applyQuaternion(qa.invert())); if (dt > 0.09 || !hd.tacoOk) { hd.taco.quaternion.copy(qb); hd.tacoOk = true; } else hd.taco.quaternion.slerp(qb, Math.min(1, dt * 14)); hd.taco.updateMatrixWorld(true);
       for (let i = 4; i < 8; i++) { const d = o.dedos[i]; d.f1.rotation.x = 0.95; d.f2.rotation.x = 1.25; d.f1.updateMatrix(); d.f1.matrixWorld.multiplyMatrices(mao.matrixWorld, d.f1.matrix); d.f2.updateMatrix(); d.f2.matrixWorld.multiplyMatrices(d.f1.matrixWorld, d.f2.matrix); } // a mao fechada no cabo
     };
     return info;
@@ -11014,11 +11017,11 @@ J.criarPalcoLoja = function (o) {
     const b = new THREE.Sprite(marca(new THREE.SpriteMaterial({ map: tBrilho, color: forte.clone().multiplyScalar(1.7) }))); b.scale.setScalar(0.42); mats.push(b.material); g.add(b); bn.luzGrupo.add(g); g.position.z = 0.15; feixe = { g, mats, t: 0, cor: cl, f: it.forca || 1 }; mats.forEach(m => { m.userData.c = m.color.clone(); });
   }
   // memoria da placa: cada prova cria malhas novas; quem sai do tablado devolve as suas (as que forem de uso comum voltam sozinhas quando precisar)
-  let meus = []; const contaGeo = () => { const g = new THREE.BufferGeometry(); return g.id; };
+  let meus = [], arteDe = null; const contaGeo = () => { const g = new THREE.BufferGeometry(); return g.id; };
   function guardar(raiz, n0) { const v = new Set(); raiz.traverse(x => { if (x.geometry && x.geometry.id > n0) v.add(x.geometry); if (x.skeleton) v.add(x.skeleton); }); meus = [...v]; }
   function esvaziar() { feixe = null; if (bn) { cena.remove(bn.grupo); bn = null; } if (mon) { mon.destruir(); mon = null; } meus.forEach(g => { try { g.dispose(); } catch (e) {} }); meus = []; }
   function trocar(b, c) {
-    ultimo = [b, c]; esvaziar(); const n0 = contaGeo();
+    ultimo = [b, c]; esvaziar(); const n0 = contaGeo(), veste = c === 'monstro' ? null : (b || o.boneco()).roupa; if (arteDe && arteDe !== veste && J.vestuario && J.vestuario.soltarArte) J.vestuario.soltarArte(arteDe); arteDe = veste;
     if (c === 'monstro') { mon = o.mudo(J.criarMonstro(cena, o.casa, (b || o.boneco()).monstro)); mon.fixo = true; mon.grupo.scale.setScalar(0.62); mon.ry = giro; guardar(mon.grupo, n0); o.corrigir(cena); return; }
     bn = J.criarBoneco(b || o.boneco(), { relaxado: c !== 'lanterna' }); bn.grupo.traverse(x => { if (x.isMesh) x.castShadow = true; }); bn.grupo.rotation.y = giro; cena.add(bn.grupo);
     altura = 1.78; if (!bn.novo) { bn.grupo.updateMatrixWorld(true); const cx = new THREE.Box3().setFromObject(bn.grupo); if (isFinite(cx.max.y)) altura = lim(cx.max.y, 0.6, 2.1); } else if (c === 'lanterna') acender(); else bn.semLanterna(true); // (so segura a lanterna quando o assunto e lanterna: maos livres para ajeitar a roupa)

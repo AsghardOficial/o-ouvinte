@@ -157,6 +157,8 @@ J.vestuario = (() => {
     if (cf.emb) A.emb = cf.emb === 'dez' ? J.textura(256, 256, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = '#157a3c'; g.font = 'bold 230px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('10', w / 2, w / 2 + 12, w * 0.95); }) : J.emblema(cf.emb);
     return artes[roupa.id] = A;
   }
+  // a loja mostra 30 roupas: o desenho de cada uma (4 MB) sai da memoria quando a pessoa troca de roupa (se precisar de novo, desenha de novo)
+  function soltarArte(id) { const A = artes[id]; if (!A) return; if (A.tex) A.tex.dispose(); delete artes[id]; }
 
   // ---------- pano solto (saia, manto, capa): acompanha as pernas e balanca, sem atravessar ----------
   function esqSolto(o) {
@@ -476,5 +478,5 @@ J.vestuario = (() => {
     }
     void mt; return fica;
   }
-  return { ROUPAS, arte, superficie, aplique, cinta, tiraCorpo, detalhar, cabeloDe, chapeu, pano, M, peca, uvx, pelo, noPelo, mascara, tinta, luva };
+  return { ROUPAS, arte, soltarArte, superficie, aplique, cinta, tiraCorpo, detalhar, cabeloDe, chapeu, pano, M, peca, uvx, pelo, noPelo, mascara, tinta, luva };
 })();
