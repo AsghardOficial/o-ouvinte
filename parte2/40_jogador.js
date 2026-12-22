@@ -8,7 +8,7 @@
   let cam, luzLant, alvoLant;
   J2.criar = function (camera, cena) {
     cam = camera;
-    luzLant = new THREE.SpotLight(0xfff1d6, 0, 26, 0.48, 0.5, 1.4); luzLant.castShadow = false; luzLant.userData.semprePronta = true; /* lanterna liga e desliga toda hora: fica sempre na conta */
+    luzLant = new THREE.SpotLight(0xfff1d6, 0, 28, J.perfilLanterna ? 0.92 : 0.48, J.perfilLanterna ? 1 : 0.5, 1.4); J2.luz = luzLant; luzLant.castShadow = false; luzLant.userData.semprePronta = true; /* lanterna liga e desliga toda hora: fica sempre na conta */
     alvoLant = new THREE.Object3D(); cena.add(luzLant, alvoLant); luzLant.target = alvoLant;
   };
   J2.teleportar = (x, y, z, yaw, pitch) => { J2.pos.set(x, y, z); if (yaw !== undefined) J2.yaw = yaw; J2.pitch = pitch || 0; J2.vel.set(0, 0, 0); };
@@ -73,7 +73,7 @@
     const fovBase = J.cfg.d.fov || 72, alvoFov = J2.binoculo > 0.5 ? 13 : fovBase;
     if (Math.abs(cam.fov - alvoFov) > 0.05) { cam.fov += (alvoFov - cam.fov) * Math.min(1, dt * 7); cam.updateProjectionMatrix(); }
     // lanterna acompanha o olhar (um pouco atrasada, como na mao)
-    luzLant.intensity = J2.lanterna ? 5 : 0;
+    luzLant.intensity = J2.lanterna ? (J.perfilLanterna ? 7.5 : 5) : 0;
     luzLant.position.copy(cam.position).add(lado.clone().multiplyScalar(0.18)).add(P.V3(0, -0.2, 0));
     const dir = P.V3(0, 0, -1).applyQuaternion(cam.quaternion);
     alvoLant.position.lerp(cam.position.clone().add(dir.multiplyScalar(8)), Math.min(1, dt * 12));

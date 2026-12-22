@@ -7,12 +7,12 @@ J.T2.cenas = (() => {
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const suave = k => k * k * (3 - 2 * k);
   // ator: um boneco que corre por uma linha de pontos em um intervalo de tempo da cena
-  function ator(cena, b, esc) {
-    const bn = J.criarBoneco(b || {}); bn.grupo.scale.setScalar(esc || 1); cena.add(bn.grupo); if (J.corrigirCores) J.corrigirCores(bn.grupo);
+  function ator(cena, b, esc, livre) { // livre: sem lanterna, com os dois bracos soltos
+    const bn = J.criarBoneco(b || {}, livre ? { relaxado: true } : undefined); if (livre && bn.semLanterna) bn.semLanterna(true); bn.grupo.scale.setScalar(esc || 1); cena.add(bn.grupo); if (J.corrigirCores) J.corrigirCores(bn.grupo);
     const A = { bn, fase: 0, ultimo: null, visivel: false };
     A.em = (p, ry, dt, mov, corrida, t) => {
-      const g = bn.grupo; if (A.ultimo) A.fase += Math.hypot(p.x - A.ultimo.x, p.z - A.ultimo.z) * 4.2 / (esc || 1); A.ultimo = p.clone();
-      g.position.copy(p); g.rotation.y = ry + Math.PI; bn.animar(A.fase, mov, false, { t, corrida: corrida || 0 }); g.visible = true;
+      const g = bn.grupo; if (A.ultimo) A.fase += Math.hypot(p.x - A.ultimo.x, p.z - A.ultimo.z) * 4.5 / (esc || 1); A.ultimo = p.clone();
+      g.position.copy(p); g.rotation.y = ry + Math.PI; bn.animar(A.fase, mov, false, { t, corrida: corrida || 0 }); g.visible = true; if (g.updateMatrixWorld) g.updateMatrixWorld(true);
     };
     A.sumir = () => { bn.grupo.visible = false; };
     A.tirar = () => { cena.remove(bn.grupo); };
@@ -29,7 +29,7 @@ J.T2.cenas = (() => {
   // ---------- ABERTURA ----------
   // c: { cena, monstro, bProt, bDavi, escDavi, porta (Vector3 da porta), aoAcabar }
   function abertura(c) {
-    const prot = ator(c.cena, c.bProt, 1), davi = ator(c.cena, c.bDavi, c.escDavi || 0.78), M = c.monstro;
+    const prot = ator(c.cena, c.bProt, 1), davi = ator(c.cena, c.bDavi, c.escDavi || 0.78, true), M = c.monstro;
     // os irmaos: vem do oeste pela estrada, viram no estacionamento e chegam na porta
     const rotaIrmaos = [V(-62, 0, 56.2), V(-34, 0, 56.0), V(-18, 0, 54.4), V(-9, 0, 47), V(-2.5, 0, 38), V(-0.4, 0, 33.6)];
     const rotaMonstro = [V(-95, 0, 56.5), V(-60, 0, 56.0), V(-40, 0, 55.6)];
@@ -70,7 +70,7 @@ J.T2.cenas = (() => {
         else {
           const a = posIrmaos(tt, -1), b = posIrmaos(tt, 1), corre = tt < TI[1] ? 1 : 0;
           prot.em(a.p, a.ry, dt, corre, corre, t); davi.em(b.p, b.ry, dt, corre, corre * 0.8, t);
-          if (davi.bn.bracos && tt < TI[1]) { /* (as maos dadas ficam implicitas: correm colados) */ }
+          if (J.pessoa && J.pessoa.maosDadas && davi.bn.alcancar) { const m = tt < TI[1] ? 1 : Math.max(0, 1 - (tt - TI[1]) * 1.5); if (m > 0) J.pessoa.maosDadas(prot.bn, 1, davi.bn, 0, m); if (davi.bn.medo) { davi.bn.medo(0.9); prot.bn.medo(0.5); if (prot.bn.boca) { prot.bn.boca(0.10 + 0.08 * Math.sin(t * 6)); davi.bn.boca(0.14 + 0.10 * Math.sin(t * 7 + 1)); } } }
         }
         // criatura: corre pela estrada um pouco atras (some de novo antes da porta)
         const tm = tt - 5.5;
@@ -87,7 +87,7 @@ J.T2.cenas = (() => {
   // c: { cena, monstro, bProt, bDavi, escDavi, zg (grade), AND, aoAcabar, criarFalso }
   function final(c) {
     const M = c.monstro, AND = c.AND, zg = c.zg;
-    const prot = ator(c.cena, c.bProt, 1), davi = ator(c.cena, c.bDavi, c.escDavi || 0.78);
+    const prot = ator(c.cena, c.bProt, 1), davi = ator(c.cena, c.bDavi, c.escDavi || 0.78, true);
     let falso = null, tm = 0;
     const atras = V(0.2, AND, zg + 0.75); // a criatura colada na grade, do lado da escada
     const tomadas = [
@@ -101,7 +101,7 @@ J.T2.cenas = (() => {
         texto: 'Do outro lado, ele ficou de pé. E mudou.',
         acao: () => {
           tm = 0;
-          if (c.criarFalso && !falso) { falso = c.criarFalso(); if (falso) { falso.colocar(atras.clone(), 0); falso.morph(1); falso.grupo.visible = false; } }
+          if (c.criarFalso && !falso) { falso = c.criarFalso(); if (falso) { if (falso.bn.semLanterna) falso.bn.semLanterna(true); falso.colocar(atras.clone(), 0); falso.morph(1); falso.grupo.visible = false; } }
           if (J.T2.som) J.T2.som.morph(V(0, AND + 1.4, zg + 0.7));
         }
       },
@@ -125,10 +125,13 @@ J.T2.cenas = (() => {
         // os irmaos parados lado a lado, um pouco antes da grade, virados para ela
         const pa = V(-0.55, AND, zg - 2.5), pd = V(0.25, AND, zg - 2.45);
         prot.em(pa, Math.PI, dt, 0, 0, t); davi.em(pd, Math.PI + 0.15, dt, 0, 0, t);
+        if (J.pessoa && J.pessoa.maosDadas && davi.bn.alcancar) { J.pessoa.maosDadas(prot.bn, 1, davi.bn, 0, 1); davi.bn.medo(1); davi.bn.boca(0.12); prot.bn.medo(0.7); }
         // a criatura: de 2,8 s a 5 s vira o Davi (o monstro some e o falso aparece fazendo o morph ao contrario)
         if (t > 2.8 && falso) {
           tm += dt; const k = Math.max(0, 1 - (tm - 0.9) / 1.6);
-          if (tm > 0.9) { if (c.ehHost) M.ativo = false; M.grupo.visible = false; falso.grupo.visible = true; falso.morph(k); falso.animar(dt, t, null, false); falso.bn.cab.rotation.x = 0.15; }
+          if (tm > 0.9) { if (c.ehHost) M.ativo = false; M.grupo.visible = false; falso.grupo.visible = true; falso.morph(k); falso.animar(dt, t, null, false); if (falso.bn.alcancar) { // as duas maos na grade, a cabeca meio de lado, quase sorrindo
+            const gp = falso.grupo; gp.updateMatrixWorld(true); const cima = V(0, 1, 0.18), pal = V(0, 0, -1), w = Math.min(1, Math.max(0, tm - 1.6) / 1.2); for (let i = 0; i < 2; i++) falso.bn.alcancar(i, V(atras.x + (i ? -0.17 : 0.17), AND + 1.02, zg + 0.10), w, cima, pal, 0.62); if (k < 0.05) { falso.bn.cab.rotation.set(0.12, 0, 0.30 * w); falso.bn.medo(0.4); falso.bn.boca(0.16 + 0.10 * Math.max(0, Math.sin(t * 7)) * (t % 3 < 2 ? 1 : 0)); } }
+          else falso.bn.cab.rotation.x = 0.15; }
         }
       },
       limpar() { prot.tirar(); davi.tirar(); if (falso) falso.destruir(); if (c.aoAcabar) c.aoAcabar(); }

@@ -59,6 +59,7 @@ python3 -m http.server 8000
 | --- | --- |
 | `assets/tex/{512,1k,2k,4k}` | 39 materiais PBR (cor, normal e rugosidade): madeiras, gesso, tijolo, azulejo, tecidos, pele do monstro, pele humana, roupas (lona, jeans, couro, malha), cabelo e os dos móveis (nogueira envernizada, carvalho, veludo, esmalte com ferrugem, metal velho, papelão, linho e mármore). A resolução segue a qualidade escolhida. O 4K (gráfico Máximo) existe nas superfícies mais vistas: tábuas do chão, pele do monstro, pele humana e couro. |
 | `assets/monstro` | O Ouvinte esculpido (campos de distância, malha adaptativa) e preso ao esqueleto animado, com veias, tendões, costelas e rugas. São três versões: baixa, alta e ultra (cerca de 460 mil triângulos). |
+| `assets/pessoa` | O corpo novo dos personagens: malha com esqueleto, rosto que mexe, mãos com dedos articulados, 13 cabelos e as roupas da loja. O corpo parte da malha base do [MakeHuman](http://www.makehumancommunity.org/) (CC0). |
 | `assets/personagem` | O explorador esculpido, com esqueleto, dedos articulados e olhos. Veste as roupas da loja. Duas versões: baixa e alta. |
 | `assets/voz` | Narração em duas vozes (`alex` e `dora`) e as 8 fitas cassete. Baixa só na hora de tocar. |
 | `assets/som` | 56 sons sintetizados, entre eles: chuva, vento, trovões, passos, tábuas, portas, respiração, rosnados e urros do monstro, sussurros e a trilha completa (menu, tensão, perseguição, caixinha de música, prólogo e epílogo). |
@@ -73,12 +74,15 @@ Os assets são gerados por estes scripts Python, que usam `numpy`, `scipy`, `sci
 - `escultura.py`: o kit de escultura em campos de distância usado pelo monstro e pelo personagem.
 - `gerar_monstro.py`: o monstro esculpido.
 - `gerar_personagem.py`: o personagem esculpido.
+- `pessoa/gerar.py`: o corpo novo dos personagens (`assets/pessoa`). Precisa dos dados do MakeHuman: `MH_DADOS=/pasta/data python3 gerar.py`.
+- `carro/` e `parede/`: o carro velho do quintal e a parede de tijolos do porão (a queda dos tijolos é simulada no Blender e gravada).
 - `gerar_narracao.py` e `g2p_ptbr.py`: a narração e as fitas.
   - A voz é o modelo neural [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), rodando no `onnxruntime`.
   - O modelo não vai no repositório. Indique a pasta com `kokoro-v1.0.int8.onnx` e `voices-v1.0.bin`: `KOKORO_DIR=/pasta python3 tools/gerar_narracao.py`.
   - A fonética do português (`g2p_ptbr.py`) foi portada das regras do [vozz](https://github.com/Pedro21062014/vozz) (Apache-2.0).
 - `gerar_sons.py`: sons e música. Para refazer só alguns, passe os nomes: `python3 tools/gerar_sons.py chuva urro1`.
 - `manifesto.py`: rode sempre que mudar algum asset.
+- Motor: o código novo (imagem, personagens, mãos, cenas) fica em `motor/*.js`. `montar_motor.py` junta tudo dentro do `index.html`. A Temporada 2 fica em `temporada2/*.js`, com o `montar_temporada2.py`.
 - Parte 2:
   - O código fica em `parte2/*.js`, separado por sistema: mundo, torre, móveis, atores, clima, jogador, interface, PC, rádio, cinema, história e menu.
   - `montar_parte2.py` junta esses arquivos dentro do `index.html`. Rode depois de mudar qualquer um deles.

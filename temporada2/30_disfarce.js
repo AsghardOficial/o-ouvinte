@@ -6,22 +6,23 @@ J.T2 = J.T2 || {};
 J.T2.criarFalso = function (cena, o) {
   // o: { b (visual do boneco), escala, nome, id, luz (true = lanterna acesa), luzExterna (SpotLight que ja esta na cena), mic (false = sem icone) }
   // (com luzExterna o numero de luzes da cena nao muda: o jogo nao engasga recompilando os materiais quando ele aparece)
-  const bn = J.criarBoneco(o.b || {}), g = bn.grupo, esc = o.escala || 1;
+  const bn = J.criarBoneco(o.b || {}, { monstro: true }), g = bn.grupo, esc = o.escala || 1;
   g.scale.setScalar(esc); cena.add(g);
   if (J.corrigirCores) J.corrigirCores(g);
   // lanterna: o cone e uma luz de verdade (sem sombra), como os amigos
-  const alvo = new THREE.Object3D(); alvo.position.set(0, -0.1, 8); bn.cab.add(alvo);
+  const alvo = new THREE.Object3D(), LP = bn.luzPos || [-0.205, -0.38, 0.6]; alvo.position.set(0, -0.1, 8); bn.cab.add(alvo);
   const ext = o.luzExterna || null;
-  const luz = ext || new THREE.SpotLight(bn.corLuz || 0xfff1d6, 0, 20, 0.42, 0.5, 1.4);
-  if (ext) { ext.intensity = 0; ext.color.set(bn.corLuz || 0xfff1d6); } else { luz.position.set(-0.205, -0.38, 0.6); luz.target = alvo; bn.cab.add(luz); }
-  const cone = J.criarCone(bn.corLuz || 0xfff1d6, 8, 0.42, 0.06); cone.position.set(-0.205, -0.38, 0.64); cone.rotation.y = Math.PI; bn.cab.add(cone);
+  const PL = !!J.perfilLanterna, luz = ext || new THREE.SpotLight(bn.corLuz || 0xfff1d6, 0, 20, PL ? 0.85 : 0.42, PL ? 1 : 0.5, 1.4);
+  if (ext) { ext.intensity = 0; ext.color.set(bn.corLuz || 0xfff1d6); } else { luz.position.set(LP[0], LP[1], LP[2]); luz.target = alvo; bn.cab.add(luz); }
+  const cone = J.criarCone(bn.corLuz || 0xfff1d6, 8, 0.42, 0.06); cone.position.set(LP[0], LP[1], LP[2] + 0.04); cone.rotation.y = Math.PI; bn.cab.add(cone);
   // nome e microfone (iguais aos dos amigos de verdade)
   let tag = null, mic = null;
   if (o.nome && J.partida.nomeSprite) { tag = J.partida.nomeSprite(o.nome, (J.jogadoresInfo || {})[o.id]); tag.position.y = 2.0; g.add(tag); }
   if (J.partida.texMic && o.mic !== false) { mic = new THREE.Sprite(new THREE.SpriteMaterial({ map: J.partida.texMic(), depthTest: false, transparent: true })); mic.scale.set(0.34, 0.34, 1); mic.position.y = 2.34; mic.visible = false; g.add(mic); }
 
   // ---------- a boca que nasce no lugar do rosto ----------
-  const boca = new THREE.Group(); boca.position.set(0, -0.035, 0.085); boca.scale.setScalar(0.001); bn.cab.add(boca);
+  // (o corpo novo tem queixo, dentes e pele proprios: ver J.pessoa.monstruar. Isto aqui e so para o corpo antigo)
+  const boca = new THREE.Group(); boca.visible = !bn.monstro; boca.position.set(0, -0.035, 0.085); boca.scale.setScalar(0.001); bn.cab.add(boca);
   const mPreto = new THREE.MeshBasicMaterial({ color: 0x040102 }), mCarne = new THREE.MeshStandardMaterial({ color: 0x4a1418, roughness: 0.35, emissive: 0x0a0102 });
   const mDente = new THREE.MeshStandardMaterial({ color: 0xc9bd98, roughness: 0.3 });
   const fundo = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), mPreto); fundo.scale.set(1.25, 1.7, 0.6); boca.add(fundo);
@@ -42,7 +43,7 @@ J.T2.criarFalso = function (cena, o) {
   F.falar = seg => { F.falandoT = seg || 2.5; };
   // morph: 0..1 (a cabeca estica e racha, a boca abre); treme junto
   F.morph = v => {
-    k = Math.max(0, Math.min(1, v)); const c = bn.cab;
+    k = Math.max(0, Math.min(1, v)); const c = bn.cab; if (bn.monstro) { bn.porCabeca(); c.rotation.set(k > 0.03 ? -F.rx * (1 - k) : -F.rx, 0, 0); bn.monstro(k); return; }
     c.scale.set(1 - 0.18 * k, 1 + 0.6 * k, 1 + 0.3 * k);
     boca.scale.setScalar(0.001 + k * 1.15); cima.position.y = 0.02 + k * 0.03; baixo.position.y = -0.02 - k * 0.05;
     orbitas.forEach(m => { m.visible = k > 0.25; });
@@ -64,10 +65,10 @@ J.T2.criarFalso = function (cena, o) {
     bn.animar(F.fase, F.mov, false, { t, corrida: Math.max(0, Math.min(1, (F.vel - 3.4) / 1.2)) });
     if (k > 0.05) F.morph(k); // a animacao do corpo mexe na cabeca: refaz o morph por cima
     F.falandoT -= dt; if (mic) { mic.visible = F.falandoT > 0 && !emCena; if (mic.visible) { const s = 0.32 + Math.abs(Math.sin(t * 9)) * 0.06; mic.scale.set(s, s, 1); } }
-    const acesa = F.lanterna && k < 0.5 && !emCena; luz.intensity = acesa ? 2.2 : 0; cone.visible = acesa;
+    const acesa = F.lanterna && k < 0.5 && !emCena; luz.intensity = acesa ? (PL ? 4.4 : 2.2) : 0; cone.visible = acesa && !(PL && J._video && J._video.feixe);
     if (ext && acesa) { // a luz fica solta na cena: segue a mao e o olhar
       const fx = -Math.sin(F.ry), fz = -Math.cos(F.ry), cp = Math.cos(F.rx), sp = Math.sin(F.rx);
-      ext.position.set(F.pos.x + fx * 0.45 * esc - fz * 0.2 * esc, F.pos.y + 1.22 * esc, F.pos.z + fz * 0.45 * esc + fx * 0.2 * esc); // (do lado do cone, na mao direita)
+      ext.position.set(F.pos.x + fx * 0.45 * esc - fz * 0.2 * esc, F.pos.y + (1.6 + LP[1]) * esc, F.pos.z + fz * 0.45 * esc + fx * 0.2 * esc); // (do lado do cone, na mao direita)
       ext.target.position.set(ext.position.x + fx * cp * 8, ext.position.y + sp * 8 - 0.4, ext.position.z + fz * cp * 8);
     }
     g.visible = !emCena;

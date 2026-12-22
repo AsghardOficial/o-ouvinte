@@ -99,6 +99,7 @@
       #p2 .p2filme{position:absolute;inset:0;pointer-events:none;z-index:0}
       #p2 .p2filme .gr{position:absolute;inset:-64px;background-image:url(${c.toDataURL()});background-size:192px 192px;opacity:.07;${J.mobile ? '' : 'mix-blend-mode:overlay;'}}
       #p2 .p2filme .vh{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 52%, rgba(0,0,0,.42) 100%)}`;
+    st.textContent += '\n      .videoNovo #p2 .p2filme{display:none}'; // no video novo o granulado e a vinheta saem do passo final
     document.head.appendChild(st);
     filme = document.createElement('div'); filme.className = 'p2filme'; const gr = document.createElement('div'); gr.className = 'gr'; const vh = document.createElement('div'); vh.className = 'vh';
     filme.append(gr, vh); canvas.after(filme); filme._gr = gr;
