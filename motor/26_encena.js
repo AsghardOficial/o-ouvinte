@@ -32,7 +32,7 @@ J.encena = (() => {
     op = op || {}; const P = J.pessoa, bn = op.bn || J.criarBoneco(b, { relaxado: true }), novo = !!(bn.novo && bn.pele && bn.pele.maos), sk = !novo && b && b.skin && b.skin !== 'skin0' && J.criarSkin ? J.CATALOGO.skin.find(s => s.id === b.skin) || null : null, raiz = new THREE.Group(), g = bn.grupo, esc = op.escala || 1;
     raiz.add(g); g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.scale.setScalar(esc); g.visible = true; const semLant = v => { if (bn.semLanterna) bn.semLanterna(v); else if (bn.lanterna && bn.lanterna.parent) bn.lanterna.parent.visible = !v; }; semLant(true);
     g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
-    let fp = null; if (sk && P.pronto && P.bracosFP) try { fp = P.bracosFP.criar(b, [0, 1], sk); raiz.add(fp.grupo); fp.grupo.visible = false; } catch (e) { console.error(e); fp = null; }
+    let fp = null; if (sk && P.pronto && P.bracosFP) try { fp = P.bracosFP.criar(b, [0, 1], sk); raiz.add(fp.grupo); } catch (e) { console.error(e); fp = null; }
     const esq = novo ? null : bn.esq || (bn.corpo && bn.pernas ? { corpo: bn.corpo, pernas: bn.pernas.map(p => ({ q: p.quadril, joelho: p.joelho, pe: p.tornoz })), cb: bn.cab } : null), QY = esq ? esq.pernas[0].q.position.y : 0.93; let topo = 1.80; if (!novo) { g.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(g); topo = bx.max.y - bx.min.y; }
     const Es = [0, 1].map(i => novo ? { i, B: bn.bracos[i], M: bn.pele.maos[i] } : fp ? fp.lado(i) : { i, B: (bn.bracos || [])[i], M: null }), pose0 = {}; let ultima = pose0, perto = false, cabida = 1;
     const cabeca = novo ? bn.cab : (esq && esq.cb) || bn.cab, ol = { x: 0, y: 0, ex: 0, ey: 0, ok: false }, cE = new THREE.Euler();
@@ -46,7 +46,7 @@ J.encena = (() => {
         if (p.pes) p.pes.forEach((f, i) => bn.perna(i, v4.set(f[0] / esc - c.x, f[1] / esc - c.y, f[2] / esc - c.z), f[3] || 0, f[4] || 0, f[5] || 0));
         return;
       }
-      bn.animar(p.fase || 0, p.mov || 0, !!p.agachado, { t, corrida: p.corrida || 0 }); cabida = 1; if (!esq) return; const c = esq.corpo, inc = p.tronco ? p.tronco[0] - (p.senta ? 0 : 0.02) : p.inclina || 0, gy = p.tronco ? p.tronco[1] || 0 : 0, gz = p.tronco ? p.tronco[2] || 0 : 0;
+      if (fp && !perto) { troca(0, false); troca(1, false); } bn.animar(p.fase || 0, p.mov || 0, !!p.agachado, { t, corrida: p.corrida || 0 }); cabida = 1; if (!esq) return; const c = esq.corpo, inc = p.tronco ? p.tronco[0] - (p.senta ? 0 : 0.02) : p.inclina || 0, gy = p.tronco ? p.tronco[1] || 0 : 0, gz = p.tronco ? p.tronco[2] || 0 : 0;
       if (p.senta) { // sentado: a skin e encolhida se nao couber debaixo do teto
         const [qy, qz, tm, ks] = p.senta, k = ks === undefined ? 1 : ks; cabida = mix(1, Math.min(1, ((tm || 1.40) - qy) / (topo - QY) / Math.max(0.8, Math.cos(inc))), k); g.scale.setScalar(cabida); c.rotation.set(inc, gy, gz); v1.set(0, QY, 0).applyEuler(c.rotation); c.position.set((p.corpo ? p.corpo[0] : 0) / cabida, mix(QY, qy / cabida, k) - v1.y, qz / cabida - v1.z);
         esq.pernas.forEach((q, i) => { const s = i ? 1 : -1; q.q.rotation.set(mix(q.q.rotation.x, -1.42, k) - inc, 0, s * 0.10 * k); if (q.joelho) q.joelho.rotation.x = mix(q.joelho.rotation.x, 1.12, k); });
@@ -57,15 +57,16 @@ J.encena = (() => {
       const s = i ? 1 : -1; if (!novo && g.visible && bn.bracos && bn.bracos[i]) { const o = bn.bracos[i].ombro; o.parent.updateWorldMatrix(true, false); raiz.updateWorldMatrix(true, false); out.copy(bn.bracos[i].fixo || o.position).applyMatrix4(o.parent.matrixWorld); return raiz.worldToLocal(out); }
       const c = ultima.corpo || [0, 0, 0], r = ultima.tronco || [0.03, 0, 0]; return out.set(s * 0.1891, 0.4436, 0).applyEuler(cE.set(r[0], r[1] || 0, r[2] || 0)).add(v1.set(c[0], c[1] + 0.92, c[2]));
     }
-    // de perto a skin troca os bracos dela pelos bracos novos (dedos de verdade); sumir: o corpo da skin nem aparece
-    function dePerto(v, sumir) { perto = v; if (!sk) { g.visible = !sumir || !v; return; } g.visible = !(v && sumir && fp); if (fp) { fp.grupo.visible = v; (bn.bracos || []).forEach(q => { q.ombro.visible = !v; }); } }
+    // a skin troca o braco dela pelo braco novo (dedos de verdade) sempre que a mao faz alguma coisa e em todo plano de perto; sumir: o corpo da skin nem aparece
+    const troca = (i, v) => { fp.lado(i).raiz.scale.setScalar(v ? 1 : 1e-4); const q = bn.bracos && bn.bracos[i]; if (q) q.ombro.visible = !v; }; if (fp) { troca(0, false); troca(1, false); }
+    function dePerto(v, sumir) { perto = v; if (!sk) { g.visible = !sumir || !v; return; } g.visible = !(v && sumir && fp); if (fp) { troca(0, v); troca(1, v); } }
     const Wp = V(), S0 = V(), pl = V(), Hr = V(), Qr = Qt();
     function mao(i, o) { // o: { H, Q, w, d, p, c, livre } no espaco da raiz
-      const E = Es[i]; if (!E || !E.B) return; const w = o.w;
-      if (fp && perto) { // (o braco novo nao tem animacao propria: solto, ele fica pendurado ao lado do corpo)
+      const E = Es[i]; if (!E || !E.B) return; const w = o.w, usa = !!fp && (perto || w > 0.03); if (fp) troca(i, usa);
+      if (usa) { // (o braco novo nao tem animacao propria: solto, ele fica pendurado ao lado do corpo)
         ombro(i, S0); Hr.set((i ? 1 : -1) * 0.05, -0.45, 0.05).add(S0); Hr.lerp(o.H, w); Qr.set(0, 0, 0, 1).slerp(o.Q, w); Wp.set(0, 0.02, 0).applyQuaternion(Qr).add(Hr); E.doOmbro(Wp, Qr, S0, pl.copy(o.c));
       } else { const B = novo ? E.B : bn.bracos[i]; braco(raiz, B, i, o.H, o.Q, w, o.c, o.livre); }
-      if (E.M && (novo || perto)) { const M = E.M; for (let k = 0; k < 4; k++) M.dedo(k, mix(0.24, o.d[k][0], w), mix(0.34, o.d[k][1], w), mix(0.22, o.d[k][2], w), mix(0.8, o.d[k][3], w)); M.polegar(mix(0.08, o.p[0], w), mix(0.12, o.p[1], w), mix(0.10, o.p[2], w), [o.p[3] * w, o.p[4] * w]); }
+      if (E.M && (novo || usa)) { const M = E.M; for (let k = 0; k < 4; k++) M.dedo(k, mix(0.24, o.d[k][0], w), mix(0.34, o.d[k][1], w), mix(0.22, o.d[k][2], w), mix(0.8, o.d[k][3], w)); M.polegar(mix(0.08, o.p[0], w), mix(0.12, o.p[1], w), mix(0.10, o.p[2], w), [o.p[3] * w, o.p[4] * w]); }
       else if (bn.fecharMao) bn.fecharMao(i, mix(0.25, lim((o.d[1][0] + o.d[1][1]) / 2.4, 0, 1), w));
     }
     // cabeca e olhos seguem um ponto do mundo (os olhos chegam antes)
@@ -80,7 +81,7 @@ J.encena = (() => {
       rosto: novo || !!(sk && sk.tipo === 'ogato'), // (tem rosto de gente: vale um close)
       medo(v) { if (bn.medo) bn.medo(v); }, boca(v) { if (bn.boca) bn.boca(v); else if (bn.ossos && bn.ossos.abrirBoca) bn.ossos.abrirBoca(v); },
       soltar() { // devolve o boneco como veio (ele e usado de novo nas outras cenas)
-        dePerto(false); g.visible = true; g.scale.setScalar(1); if (esq && !novo) { esq.corpo.rotation.set(0, 0, 0); esq.corpo.position.x = esq.corpo.position.z = 0; } if (bn.medo) bn.medo(0); if (bn.boca) bn.boca(0); if (bn.bracos) bn.bracos.forEach(q => { if (q.fixo) q.ombro.position.copy(q.fixo); }); raiz.remove(g); if (raiz.parent) raiz.parent.remove(raiz);
+        dePerto(false); g.visible = true; if (cabeca) cabeca.visible = true; g.scale.setScalar(1); if (esq && !novo) { esq.corpo.rotation.set(0, 0, 0); esq.corpo.position.x = esq.corpo.position.z = 0; } if (bn.medo) bn.medo(0); if (bn.boca) bn.boca(0); if (bn.bracos) bn.bracos.forEach(q => { if (q.fixo) q.ombro.position.copy(q.fixo); }); raiz.remove(g); if (raiz.parent) raiz.parent.remove(raiz);
       }
     };
   }
