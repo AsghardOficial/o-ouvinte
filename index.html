@@ -3587,6 +3587,7 @@ J.criarMaoLanterna = function (b) {
   const mat = J.mat;
   b = Object.assign({}, J.cfg.d.boneco, b || {});
   const sk = b.skin && b.skin !== 'skin0' ? J.CATALOGO.skin.find(s => s.id === b.skin) : null; // com skin, a mao e a manga mudam de cor
+  if (J.pessoa && J.pessoa.pronto && J.pessoa.maoLanterna) try { return J.pessoa.maoLanterna(b, sk); } catch (e) { console.error('mao nova', e); } // o braco de verdade do personagem (motor/23_maofp.js)
   const pele = mat(sk ? sk.mao : J.peca('pele', b.pele).cor, { roughness: 0.5 }), manga = mat(sk ? sk.manga : J.peca('roupa', b.roupa).cor, { roughness: 0.9, map: J.texTecido() });
   const lp = J.peca('lanterna', b.lanterna);
   const ranhura = J.textura(64, 64, (g, w, h) => { g.fillStyle = '#888'; g.fillRect(0, 0, w, h); g.strokeStyle = '#222'; g.lineWidth = 2; for (let i = -w; i < w * 2; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke(); g.beginPath(); g.moveTo(i + h, 0); g.lineTo(i, h); g.stroke(); } }, [6, 3]);
@@ -3637,6 +3638,7 @@ J.criarMaoLanterna = function (b) {
 J.maosFP = function (b) {
   b = Object.assign({}, J.cfg.d.boneco, b || {});
   const sk = b.skin && b.skin !== 'skin0' ? J.CATALOGO.skin.find(s => s.id === b.skin) : null, TX = J.texturas;
+  if (J.pessoa && J.pessoa.pronto && J.pessoa.maosFP) try { return J.pessoa.maosFP(b, sk); } catch (e) { console.error('maos novas', e); }
   const roupa = J.peca('roupa', b.roupa), corPele = sk ? sk.mao : J.peca('pele', b.pele).cor;
   const mPele = TX.material(TX.pele(), { color: corPele, roughness: 0.5, relevo: 0.22 });
   const mManga = sk ? new THREE.MeshStandardMaterial({ color: sk.manga, roughness: 0.85, map: J.texTecido() })
@@ -5151,16 +5153,18 @@ J.arma = (() => {
     return texCor(c);
   });
   // clarao do tiro e fumaca (sprites)
-  const texClarao = () => memo('clarao', () => {
-    const W = 128, c = tela(W, W), g = c.getContext('2d'), m = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    m.addColorStop(0, 'rgba(255,255,230,1)'); m.addColorStop(0.15, 'rgba(255,220,120,.95)'); m.addColorStop(0.45, 'rgba(255,120,30,.45)'); m.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = m; g.fillRect(0, 0, W, W);
-    g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2 + 0.3; g.strokeStyle = 'rgba(255,200,90,.55)'; g.lineWidth = 6; g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + Math.cos(a) * 62, 64 + Math.sin(a) * 62); g.stroke(); }
-    return texCor(c);
+  const texClarao = v => memo('clarao' + (v | 0), () => { // linguas de fogo irregulares, sem riscos
+    const W = 256, c = tela(W, W), g = c.getContext('2d'), R = J.rng ? J.rng(91 + (v | 0) * 17) : Math.random; g.globalCompositeOperation = 'lighter';
+    const bola = (x, y, r, cor) => { const m = g.createRadialGradient(x, y, 0, x, y, r); m.addColorStop(0, 'rgba(' + cor + ')'); m.addColorStop(1, 'rgba(' + cor.split(',').slice(0, 3).join(',') + ',0)'); g.fillStyle = m; g.fillRect(x - r, y - r, r * 2, r * 2); };
+    bola(128, 128, 126, '255,110,40,.13'); bola(128, 128, 84, '255,150,70,.40');
+    const n = 5 + Math.floor(R() * 3), a0 = R() * 6.28; for (let k = 0; k < n; k++) { let an = a0 + k / n * 6.283 + (R() - 0.5) * 0.7; const L = 48 + R() * 66, q = 26; let x = 128, y = 128; for (let i = 0; i < q; i++) { const u = i / q; an += (R() - 0.5) * 0.16; x += Math.cos(an) * L / q; y += Math.sin(an) * L / q; bola(x, y, 5 + 17 * Math.pow(1 - u, 1.3), u < 0.35 ? '255,236,190,.34' : u < 0.7 ? '255,170,80,.24' : '255,96,30,.16'); } }
+    bola(128, 128, 34, '255,252,236,1'); return texCor(c);
   });
-  const texFumaca = () => memo('fumaca', () => {
-    const W = 64, c = tela(W, W), g = c.getContext('2d'), m = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    m.addColorStop(0, 'rgba(200,200,200,.55)'); m.addColorStop(0.6, 'rgba(160,160,160,.2)'); m.addColorStop(1, 'rgba(120,120,120,0)'); g.fillStyle = m; g.fillRect(0, 0, W, W);
-    return texCor(c);
+  const texFumaca = v => memo('fumaca' + (v | 0), () => { // nuvem de verdade: ruido em varias escalas com a borda desfiada
+    const W = 128, c = tela(W, W), g = c.getContext('2d'), im = g.createImageData(W, W), R = J.rng ? J.rng(7 + (v | 0) * 31) : Math.random, P = 32, gr = Array.from({ length: P * P }, () => R()), at = (x, y) => gr[((y % P + P) % P) * P + (x % P + P) % P], sv = t => t * t * (3 - 2 * t);
+    const ru = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = sv(x - i), b = sv(y - j); return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b; };
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const X = x / W * 5, Y = y / W * 5; let f = 0, am = 0.5, e = 1; for (let o = 0; o < 5; o++) { f += ru(X * e + o * 7.3, Y * e + o * 3.1) * am; am *= 0.55; e *= 2; } const d = Math.hypot(x - 63.5, y - 63.5) / 63.5, m = sv(Math.max(0, Math.min(1, (1 - d) * 1.5))), al = Math.max(0, Math.min(1, (f - 0.62 + m * 0.55) * 1.9)) * m, l = 170 + (f - 0.5) * 150, i = (y * W + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = l; im.data[i + 3] = al * 255; }
+    g.putImageData(im, 0, 0); return texCor(c);
   });
 
   // ---------- materiais (compartilhados) ----------
@@ -5306,29 +5310,38 @@ J.arma = (() => {
   function criarArmaPrimeiraPessoa(corPele) {
     const g = new THREE.Group(), e = criarEspingarda(); g.add(e.grupo);
     const mPele = J.texturas ? J.texturas.material(J.texturas.pele(), { color: corPele || 0xd8a888, roughness: 0.55, relevo: 0.2 }) : new THREE.MeshStandardMaterial({ color: corPele || 0xd8a888 });
-    // mao direita na empunhadura, dedo perto do gatilho
+    // mao direita na empunhadura, dedo perto do gatilho (com o corpo novo, quem segura e o braco de verdade: ver 'pega')
+    const novo = !!(J.pessoa && J.pessoa.pronto && J.pessoa.maoDireitaFP);
     const mao = new THREE.Group(); mao.position.set(0.0, -0.035, 0.13); mao.rotation.set(-0.35, 0, Math.PI); g.add(mao);
+    if (!novo) {
     if (J.anat) J.anat.mao(mao, mPele, -1, { escala: 1.15, dedos: 4, curva: 0.95 });
     add(g, new THREE.CylinderGeometry(0.035, 0.042, 0.28, 14), mPele, 0.01, -0.08, 0.27, 0.9, 0, 0); // antebraco
+    }
     // clarao do tiro (sprite aditivo na boca do cano)
-    const clarao = new THREE.Sprite(new THREE.SpriteMaterial({ map: texClarao(), color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
-    clarao.scale.set(0.2, 0.2, 1); clarao.position.z = -0.03; clarao.visible = false; e.boca.add(clarao);
+    const clarao = new THREE.Sprite(new THREE.SpriteMaterial({ map: texClarao(0), color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+    clarao.scale.set(0.3, 0.3, 1); clarao.position.z = -0.03; clarao.visible = false; e.boca.add(clarao);
     g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
-    return { grupo: g, boca: e.boca, clarao };
+    return { grupo: g, boca: e.boca, clarao, pega: novo ? { eixo: [0, -0.012, 0.150], dm: [0, 0.62, 0.78], pm: [0.036, -0.072, 0.0], r: 0.0215, F: [-0.35, -0.55, -0.76], N: [-0.93, 0.10, 0.36], f: [-0.24, 0.56, -0.79], u: [0.1, -0.85, -0.5], indicador: [0.55, 0.75, 0.45, 0.2], polegar: [0.35, 0.35, 0.30, [0.2, 0.3]] } : null };
   }
 
-  // fumaca do tiro no mundo: algumas nuvenzinhas que sobem e somem
-  function fumaca(cena, p, dir) {
-    const lista = [];
-    for (let i = 0; i < 7; i++) {
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texFumaca(), color: 0xb8b8b8, transparent: true, depthWrite: false, opacity: 0.5 }));
-      sp.position.copy(p).addScaledVector(dir, 0.1 + i * 0.12); sp.scale.setScalar(0.15 + i * 0.03); cena.add(sp);
-      lista.push({ sp, v: dir.clone().multiplyScalar(0.6 + Math.random() * 0.6).add(new THREE.Vector3((Math.random() - 0.5) * 0.2, 0.25 + Math.random() * 0.2, (Math.random() - 0.5) * 0.2)), vida: 1.6 + Math.random() * 0.8, t: 0 });
-    }
+  // o que sai do cano, no mundo: o sopro que vai para a frente (iluminado pelo clarao no comeco), a fumaca que sobra na boca
+  // do cano e sobe devagar, e as faiscas que caem. clara: 0 a 1, quanta luz tem ali (no escuro a fumaca quase nao aparece)
+  function fumaca(cena, p, dir, clara) {
+    const lista = [], k = clara === undefined ? 0.6 : clara, V = () => new THREE.Vector3((Math.random() - 0.5), (Math.random() - 0.5), (Math.random() - 0.5)), poe = (sp, o) => { cena.add(sp); lista.push(Object.assign({ sp, t: 0 }, o)); };
+    const nuvem = () => new THREE.Sprite(new THREE.SpriteMaterial({ map: texFumaca(Math.floor(Math.random() * 3)), color: 0xffffff, transparent: true, depthWrite: false, opacity: 0, rotation: Math.random() * 6.28 })), c1 = new THREE.Color(0.20, 0.19, 0.18).multiplyScalar(0.25 + k), c0 = new THREE.Color(1.5, 0.82, 0.40);
+    for (let i = 0; i < 9; i++) { const sp = nuvem(), u = i / 8; sp.position.copy(p).addScaledVector(dir, 0.10 + u * 0.7).addScaledVector(V(), 0.05 + u * 0.10); sp.scale.setScalar(0.12 + u * 0.16); poe(sp, { v: dir.clone().multiplyScalar(1.6 + Math.random() * 2.2).addScaledVector(V(), 0.7), vida: 0.9 + Math.random() * 0.9, op: 0.42 - u * 0.12, cresce: 1.9, freia: 0.06, gira: (Math.random() - 0.5) * 1.2, sobe: 0.10, c0, c1 }); }
+    for (let i = 0; i < 5; i++) { const sp = nuvem(); sp.position.copy(p).addScaledVector(V(), 0.02); sp.scale.setScalar(0.05 + Math.random() * 0.03); poe(sp, { v: new THREE.Vector3((Math.random() - 0.5) * 0.08, 0.16 + Math.random() * 0.12, (Math.random() - 0.5) * 0.08), vida: 1.6 + Math.random() * 1.6, espera: 0.08 + i * 0.16, op: 0.30, cresce: 0.95, freia: 0.5, gira: (Math.random() - 0.5) * 0.8, sobe: 0.04, c0: c1, c1 }); }
+    for (let i = 0; i < 16; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texClarao(0), color: 0xffc070, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 1 })); sp.position.copy(p).addScaledVector(dir, 0.05); sp.scale.setScalar(0.010 + Math.random() * 0.016); poe(sp, { v: dir.clone().multiplyScalar(4 + Math.random() * 9).addScaledVector(V(), 4.2), vida: 0.12 + Math.random() * 0.38, op: 1, cresce: -0.6, freia: 0.25, cai: 9.8 }); }
     return lista;
   }
+  // um quadro das nuvens e faiscas; devolve false quando ja sumiu
+  function moverFumaca(f, dt) {
+    if (f.espera > 0) { f.espera -= dt; f.sp.material.opacity = 0; return true; } f.t += dt; const u = f.t / f.vida; if (u >= 1) return false; const m = f.sp.material;
+    if (f.cai) f.v.y -= f.cai * dt; else f.v.y += (f.sobe || 0) * dt; f.sp.position.addScaledVector(f.v, dt); f.v.multiplyScalar(Math.pow(f.freia === undefined ? 0.4 : f.freia, dt)); f.sp.scale.multiplyScalar(Math.max(0.2, 1 + dt * f.cresce * (1 - u))); if (f.gira) m.rotation += f.gira * dt;
+    m.opacity = f.cai ? f.op * (1 - u * u) : f.op * Math.min(1, f.t * 22) * Math.pow(1 - u, 1.4); if (f.c0) m.color.copy(f.c1).lerp(f.c0, Math.max(0, 1 - f.t / 0.09)); return true;
+  }
 
-  return { criarEspingarda, criarCartucho, criarVitrine, criarArmaPrimeiraPessoa, fumaca };
+  return { criarEspingarda, criarCartucho, criarVitrine, criarArmaPrimeiraPessoa, fumaca, moverFumaca, texClarao, texFumaca };
 })();
 
 </script>
@@ -7554,16 +7567,16 @@ J.pessoa.lanterna = function (lp, o) { // lanterna de metal ao longo de +Z (lent
   const corpo = poe(pg, punho); corpo.name = 'lanterna';
   poe(torno([[0, -0.084], [0.0125, -0.084], [0.0165, -0.081], [0.0180, -0.076], [0.0180, -0.060], [0.0170, -0.058], [0.0170, -0.050]]), metal); poe(torno([[0, -0.0875], [0.009, -0.0875], [0.0102, -0.086], [0.0102, -0.083]]), bor);
   poe(torno([[0.0168, 0.050], [0.0178, 0.052], [0.0178, 0.058], [0.0168, 0.060], [0.0168, 0.063], [0.0180, 0.065], [0.0180, 0.070], [0.0225, 0.080], [0.0275, 0.090], [0.0290, 0.096], [0.0290, 0.101], [0.0276, 0.102], [0.0276, 0.106], [0.0290, 0.107], [0.0290, 0.112], [0.0276, 0.113], [0.0276, 0.117], [0.0296, 0.118], [0.0305, 0.121], [0.0305, 0.131], [0.0292, 0.134], [0.0268, 0.134], [0.0262, 0.131]]), metal);
-  poe(torno([[0.0262, 0.131], [0.0235, 0.122], [0.0180, 0.112], [0.0110, 0.105], [0.0050, 0.103]]), esp); poe(new THREE.CylinderGeometry(0.0075, 0.0075, 0.006, 18), bor, 0, 0.0185, 0.056); poe(new THREE.TorusGeometry(0.0182, 0.0014, 8, 26), bor, 0, 0, -0.056); poe(new THREE.TorusGeometry(0.0184, 0.0014, 8, 26), bor, 0, 0, 0.066);
+  poe(torno([[0.0262, 0.131], [0.0235, 0.122], [0.0180, 0.112], [0.0110, 0.105], [0.0050, 0.103]]), esp); const botao = poe(new THREE.CylinderGeometry(0.0075, 0.0075, 0.006, 18), bor, 0, 0.0185, 0.056); poe(new THREE.TorusGeometry(0.0182, 0.0014, 8, 26), bor, 0, 0, -0.056); poe(new THREE.TorusGeometry(0.0184, 0.0014, 8, 26), bor, 0, 0, 0.066);
   // lente: refletor facetado com o led no meio (de longe e so um ponto claro; de perto da para ver o espelho dentro)
   const refl = J.pessoa._refletor || (J.pessoa._refletor = (() => { const t = J.textura(256, 256, (c, w) => { const m = w / 2; c.fillStyle = '#3c3c3c'; c.fillRect(0, 0, w, w); const gr = c.createRadialGradient(m, m, 0, m, m, m); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.20, '#ffffff'); gr.addColorStop(0.30, '#c8c8c8'); gr.addColorStop(0.52, '#8a8a8a'); gr.addColorStop(0.80, '#a8a8a8'); gr.addColorStop(0.93, '#5a5a5a'); gr.addColorStop(1, '#202020'); c.fillStyle = gr; c.beginPath(); c.arc(m, m, m, 0, 7); c.fill(); for (let r = 0; r < 5; r++) { const a = m * (0.30 + r * 0.13), b = m * (0.42 + r * 0.13), n = 14 + r * 5; for (let k = 0; k < n; k++) { const t0 = k / n * 6.283 + r * 0.4, t1 = t0 + 6.283 / n; c.fillStyle = (k + r) % 2 ? 'rgba(255,255,255,.16)' : 'rgba(0,0,0,.20)'; c.beginPath(); c.arc(m, m, b, t0, t1); c.arc(m, m, a, t1, t0, true); c.fill(); } } }); return t; })());
   const mL = new THREE.MeshBasicMaterial({ color: P.lin(lp.luz).multiplyScalar(1.15), map: refl }); pronto(mL); const lente = new THREE.Mesh(new THREE.CircleGeometry(0.0262, 28), mL); lente.position.z = 0.1305; g.add(lente);
-  return { grupo: g, corpo, lente };
+  return { grupo: g, corpo, lente, botao };
 };
 
 J.pessoa.criar = function (b, opts) {
   const P = J.pessoa, W = J.vestuario, relaxado = !!(opts && opts.relaxado), dado = b || {}; b = Object.assign({}, J.cfg.d.boneco, dado); for (const k of ['cabelo', 'tinta', 'olho']) if (b[k] !== dado[k] && dado !== J.cfg.d.boneco && b !== dado && Object.keys(dado).length) b[k] = dado[k]; // (quem nao diz o cabelo fica com o padrao, nunca com o do jogador)
-  let pele = J.peca('pele', b.pele); const roupa = J.peca('roupa', b.roupa), chapeu = J.peca('chapeu', b.chapeu), lant = J.peca('lanterna', b.lanterna), extra = J.peca('extra', b.extra), tinta = J.peca('tinta', b.tinta), olho = J.peca('olho', b.olho); if (olho.cor !== undefined) pele = Object.assign({}, pele, { olho: olho.cor });
+  let pele = b.peleObj || J.peca('pele', b.pele); const roupa = b.roupaObj || J.peca('roupa', b.roupa), chapeu = J.peca('chapeu', b.chapeu), lant = J.peca('lanterna', b.lanterna), extra = J.peca('extra', b.extra), tinta = J.peca('tinta', b.tinta), olho = J.peca('olho', b.olho); if (olho.cor !== undefined) pele = Object.assign({}, pele, { olho: olho.cor });
   const G = (pai, y) => { const q = new THREE.Group(); if (y) q.position.y = y; pai.add(q); return q; };
   const g = new THREE.Group(), corpo = G(g), bacia = G(corpo), tronco = G(corpo, 0.92), cab = G(corpo, 1.6);
   const pernas = [0, 1].map(() => { const quadril = G(bacia), joelho = G(quadril), tornoz = G(joelho); return { quadril, joelho, tornoz }; });
@@ -7710,6 +7723,208 @@ J.pessoa.maosDadas = (() => {
     dd.set(0, -1, 0).addScaledVector(lado, -0.35); pa.copy(lado).negate(); B.alcancar(iB, q.copy(m).addScaledVector(lado, 0.026 * eB).add(p.set(0, 0.080 * eB, 0)), w, dd, pa, 0.60);
   };
 })();
+
+// maofp.js — as maos em primeira pessoa: o braco de verdade do personagem (pele, dedos, manga da roupa, luva), cortado do
+// corpo completo. Cada braco fica solto: a mao vai para onde a cena mandar e o antebraco sai dela para o lado do cotovelo.
+J.pessoa.bracosFP = (() => {
+  const P = J.pessoa, V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, lim = (x, a, c) => Math.max(a, Math.min(c, x)), LB = 0.2342, LA = 0.2463, cortes = new WeakMap();
+  // so os triangulos da malha que andam com os ossos do conjunto (o resto do corpo nem vai para a placa de video)
+  function cortar(geo, ossos, conj, chave) {
+    let c = cortes.get(geo); if (!c) cortes.set(geo, c = {}); if (c[chave] !== undefined) return c[chave]; const mapa = ossos.map(o => conj.has(o)), si = geo.attributes.skinIndex.array, sw = geo.attributes.skinWeight.array, nv = geo.attributes.position.count, dentro = new Uint8Array(nv), pesos = new sw.constructor(sw);
+    for (let i = 0; i < nv; i++) { let s = 0, t = 0; for (let k = 0; k < 4; k++) { const w = sw[i * 4 + k]; t += w; if (mapa[si[i * 4 + k]]) s += w; } dentro[i] = s >= t * 0.5 ? 1 : 0;
+      if (s > 0 && s < t) { let m = 0, soma = 0; for (let k = 0; k < 4; k++) { const j = i * 4 + k; pesos[j] = mapa[si[j]] ? (sw.BYTES_PER_ELEMENT < 4 ? Math.round(sw[j] * t / s) : sw[j] * t / s) : 0; soma += pesos[j]; if (pesos[j] > pesos[i * 4 + m]) m = k; } pesos[i * 4 + m] += t - soma; } } // (o ombro solta do tronco: sem isso a manga estica ate o corpo, que fica em outro lugar)
+    const I = geo.index.array, L = []; for (let i = 0; i < I.length; i += 3) if (dentro[I[i]] && dentro[I[i + 1]] && dentro[I[i + 2]]) L.push(I[i], I[i + 1], I[i + 2]);
+    if (!L.length) return c[chave] = null; const g = new THREE.BufferGeometry(); for (const a in geo.attributes) g.setAttribute(a, a === 'skinWeight' ? new THREE.BufferAttribute(pesos, 4, geo.attributes[a].normalized) : geo.attributes[a]); g.setIndex(new THREE.BufferAttribute(new (nv > 65535 ? Uint32Array : Uint16Array)(L), 1)); g.boundingSphere = geo.boundingSphere; g.boundingBox = geo.boundingBox; return c[chave] = g;
+  }
+  // b: visual; lados: [1] (so a esquerda), [0] ou [0, 1]; sk: skin exclusiva (usa so as cores dela)
+  function criar(b, lados, sk) {
+    const ex = J.peca('extra', b.extra), bx = Object.assign({}, b, { chapeu: 'chapeu0', extra: ex && ex.tipo === 'garras' && !sk ? b.extra : 'extra1', cabelo: 'cab0', crianca: false, skin: 'skin0' });
+    if (sk) { bx.peleObj = { cor: sk.mao, olho: 0x406080, cabelo: 0x201810 }; bx.roupaObj = { id: 'roupaSkin', cor: sk.manga, calca: sk.manga, peca: 'moletom' }; }
+    const bn = P.criar(bx, { relaxado: true }), g = new THREE.Group(), chave = lados.join(''), conj = new Set(); if (bn.luzGrupo.parent) bn.luzGrupo.parent.remove(bn.luzGrupo);
+    lados.forEach(i => { bn.bracos[i].ombro.traverse(o => conj.add(o)); });
+    function limpar() { // tira tudo o que nao e braco
+      const sai = []; bn.grupo.traverse(m => {
+        if (!m.isMesh || m.userData.fp) return; let dentro = false; for (let o = m; o; o = o.parent) if (conj.has(o)) dentro = true;
+        if (m.isSkinnedMesh) { const c = cortar(m.geometry, m.skeleton.bones, conj, chave); if (c) { m.geometry = c; m.userData.fp = true; m.frustumCulled = false; } else sai.push(m); } else if (dentro) { m.userData.fp = true; m.frustumCulled = false; } else sai.push(m);
+      }); sai.forEach(m => m.parent && m.parent.remove(m));
+    }
+    const veste = () => { limpar(); bn.grupo.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); }; veste(); bn.aoVestir = veste; g.add(bn.grupo);
+    // cada braco solto: o ombro sai do tronco e vira filho da raiz
+    const q = () => new THREE.Quaternion(), q1 = q(), q2 = q(), q3 = q(), m1 = new THREE.Matrix4(), a = V(), c = V(), d = V(), e = V();
+    const L = lados.map(i => {
+      const B = bn.bracos[i], raiz = new THREE.Group(); bn.grupo.add(raiz); raiz.add(B.ombro); B.ombro.position.set(0, 0, 0); const M = bn.pele.maos[i];
+      // W: punho; Qm: giro da mao (dedos para -Y, polegar para +Z, palma para +X na direita e -X na esquerda); f: do cotovelo para o punho; u: do ombro para o cotovelo
+      function posar(W, Qm, f, u, torce) {
+        a.copy(f).normalize(); c.set(0, 0, 1).applyQuaternion(Qm); c.addScaledVector(a, -c.dot(a)); if (c.lengthSq() < 1e-4) c.set(0, 1, 0).addScaledVector(a, -a.y); c.normalize(); // (o antebraco gira junto com a mao: a pele do punho nao torce)
+        d.copy(a).negate(); e.crossVectors(d, c); q1.setFromRotationMatrix(m1.makeBasis(e, d, c)); if (torce) q1.multiply(q3.setFromAxisAngle(V(0, 1, 0), torce)); // q1: giro do antebraco
+        a.copy(u || f).normalize(); q2.setFromUnitVectors(c.set(0, -1, 0).applyQuaternion(q1), a).multiply(q1); // q2: giro do braco de cima
+        B.ombro.quaternion.copy(q2); B.cot.quaternion.copy(q2).invert().multiply(q1); q3.copy(q1).slerp(Qm, 0.5); B.pulso.quaternion.copy(q1).invert().multiply(q3); B.mao.quaternion.copy(q3).invert().multiply(Qm);
+        raiz.position.copy(W).add(d.set(0, 0.02, 0).applyQuaternion(q3)).sub(d.set(0, 0.02, 0).applyQuaternion(Qm)).addScaledVector(d.set(0, 1, 0).applyQuaternion(q1), LB).addScaledVector(d.set(0, 1, 0).applyQuaternion(q2), LA);
+      }
+      // braco inteiro a partir do ombro S: o cotovelo dobra para o lado do polo (se a mao vai longe demais, o ombro vai junto)
+      const S1 = V(), C1 = V(), F1 = V(), U1 = V(), D1 = V(); function doOmbro(W, Qm, S, polo) {
+        D1.copy(W).sub(S); let dd = D1.length(); const mx = LA + LB - 0.004; S1.copy(S); if (dd > mx) { S1.addScaledVector(D1, 1 - mx / dd); dd = mx; } D1.normalize(); const x = (LA * LA - LB * LB + dd * dd) / (2 * dd), h = Math.sqrt(Math.max(0, LA * LA - x * x));
+        C1.copy(polo).addScaledVector(D1, -polo.dot(D1)).normalize().multiplyScalar(h).addScaledVector(D1, x).add(S1); F1.copy(W).sub(C1); U1.copy(C1).sub(S1); posar(W, Qm, F1, U1);
+      }
+      return { i, raiz, B, M, posar, doOmbro };
+    });
+    return { grupo: g, bn, lados: L, lado: i => L.find(l => l.i === i) };
+  }
+
+  // fecha os dedos em volta de um cano (p: um ponto do eixo, d: direcao, r: raio; no espaco da mao) ate cada parte encostar
+  const GROSSO = [0.0088, 0.0080, 0.0068], VAI = [1.55, 1.85, 1.2], JUNTA = [0.6, 0.7, 0.7, 0.55];
+  function agarrar(l, p, d, r, aperta) {
+    const { B, M } = l, v = V(), w = V(), inv = new THREE.Matrix4(), dist = o => { w.copy(o).sub(p); return Math.sqrt(Math.max(0, w.lengthSq() - Math.pow(w.dot(d), 2))); }; aperta = aperta === undefined ? 0.0012 : aperta; const A = [];
+    for (let k = 0; k < 4; k++) {
+      const an = [0, 0, 0], D = M.dedos[k], comp = [D[1].position.length(), D[2].position.length(), 0.0225]; const junta = JUNTA[k];
+      for (let f = 0; f < 3; f++) for (let n = 0; n <= 60; n++) {
+        an[f] = VAI[f] * n / 60; M.dedo(k, an[0], an[1], an[2], junta); D[0].updateMatrix(); D[1].updateMatrix(); D[2].updateMatrix(); inv.copy(D[0].matrix); for (let z = 1; z <= f; z++) inv.multiply(D[z].matrix);
+        let toca = false; for (const s of f === 2 ? [0.5, 0.95] : [0.55, 1]) { v.set(0, -comp[f] * s, 0).applyMatrix4(inv); if (dist(v) < r + GROSSO[f] - aperta) toca = true; } if (toca) break;
+      }
+      A.push(an);
+    }
+    void B; return A;
+  }
+  // leva a polpa do polegar ate um ponto (no espaco da mao), sem entrar no cano. procura os 5 angulos aos poucos
+  const LIM = [[-0.35, 0.9], [-0.05, 0.95], [-0.20, 1.1], [-0.9, 0.9], [-0.8, 0.8]];
+  function polegarEm(l, alvo, p, d, r, x0) {
+    const { M } = l, T = M.pol, m = new THREE.Matrix4(), v = V(), w = V(), x = (x0 || [0.1, 0.25, 0.15, 0, 0]).slice(), dist = o => { w.copy(o).sub(p); return Math.sqrt(Math.max(0, w.lengthSq() - Math.pow(w.dot(d), 2))); };
+    const custo = q => {
+      M.polegar(q[0], q[1], q[2], [q[3], q[4]]); let s = 0; T[0].updateMatrix(); T[1].updateMatrix(); T[2].updateMatrix(); m.multiplyMatrices(T[0].matrix, T[1].matrix); const L1 = T[2].position.length();
+      for (const k of [0.4, 0.8]) s += Math.pow(Math.max(0, r + 0.0100 - dist(v.set(0, -L1 * k, 0).applyMatrix4(m))) * 1000, 2); m.multiply(T[2].matrix); s += Math.pow(Math.max(0, r + 0.0078 - dist(v.set(0, -0.012, 0).applyMatrix4(m))) * 1000, 2);
+      v.set(0, -0.0185, 0.0078).applyMatrix4(m); s += v.distanceToSquared(alvo) * 1e6; return s + 1.2 * (q[3] * q[3] + q[4] * q[4]) + 0.6 * (q[1] - 0.3) * (q[1] - 0.3) + 0.6 * (q[2] - 0.2) * (q[2] - 0.2);
+    };
+    let melhor = custo(x); for (let passo = 0.24; passo > 0.004; passo *= 0.6) for (let volta = 0; volta < 5; volta++) for (let k = 0; k < 5; k++) for (const s of [-1, 1]) { const y = x.slice(); y[k] = lim(y[k] + s * passo, LIM[k][0], LIM[k][1]); const c = custo(y); if (c < melhor) { melhor = c; x[k] = y[k]; } }
+    custo(x); return { x, erro: Math.sqrt(melhor) };
+  }
+  // procura os valores (dentro dos limites) que deixam o custo menor, andando um pouquinho em cada um
+  function procurar(custo, x, L, passo) { let m = custo(x); for (passo = passo || 0.3; passo > 0.003; passo *= 0.62) for (let v = 0; v < 5; v++) for (let k = 0; k < x.length; k++) for (const s of [-1, 1]) { const y = x.slice(); y[k] = lim(y[k] + s * passo, L[k][0], L[k][1]); const c = custo(y); if (c < m) { m = c; x[k] = y[k]; } } custo(x); return { x, erro: Math.sqrt(m) }; }
+  // onde esta a polpa do dedo k (4: polegar) e para onde ela olha, no espaco da mao
+  function polpa(l, k, p, n) { const T = k === 4 ? l.M.pol : l.M.dedos[k], m = new THREE.Matrix4(); T.forEach(o => o.updateMatrix()); m.multiplyMatrices(T[0].matrix, T[1].matrix).multiply(T[2].matrix); p.set(0, k === 4 ? -0.0185 : -0.0150, k === 4 ? 0.0078 : 0.0062).applyMatrix4(m); if (n) n.set(0, 0, 1).transformDirection(m); return p; }
+  // leva a polpa do dedo k ate o alvo, de preferencia olhando para `olha`
+  function dedoEm(l, k, alvo, olha, x0) {
+    const p = V(), n = V(); if (k === 4) return procurar(q => { l.M.polegar(q[0], q[1], q[2], [q[3], q[4]]); polpa(l, 4, p, n); return p.distanceToSquared(alvo) * 1e6 + (olha ? 9 * (1 - n.dot(olha)) : 0) + 0.8 * (q[3] * q[3] + q[4] * q[4]) + 0.4 * (q[1] - 0.25) * (q[1] - 0.25) + 0.4 * (q[2] - 0.2) * (q[2] - 0.2); }, (x0 || [0.1, 0.25, 0.2, 0, 0]).slice(), [[-0.5, 1.0], [-0.1, 1.0], [-0.25, 1.1], [-1.2, 1.2], [-1.0, 1.0]]);
+    return procurar(q => { l.M.dedo(k, q[0], q[1], q[2], q[3]); polpa(l, k, p, n); return p.distanceToSquared(alvo) * 1e6 + (olha ? 9 * (1 - n.dot(olha)) : 0) + 1.5 * (q[2] - q[1] * 0.6) * (q[2] - q[1] * 0.6) + 0.5 * (q[3] - 0.7) * (q[3] - 0.7); }, (x0 || [0.6, 0.7, 0.4, 0.7]).slice(), [[-0.2, 1.5], [0, 1.8], [0, 1.2], [-0.3, 1.6]]);
+  }
+  return { criar, agarrar, polegarEm, cortar, JUNTA, dedoEm, polpa, procurar };
+})();
+
+// base da mao: dedos apontando para F e palma virada para N (i 0: direita, 1: esquerda)
+J.pessoa.bracosFP.base = (() => { const x = new THREE.Vector3(), y = new THREE.Vector3(), z = new THREE.Vector3(), m = new THREE.Matrix4(); return (i, F, N, q) => { y.copy(F).normalize().negate(); x.copy(N).multiplyScalar(i ? -1 : 1); x.addScaledVector(y, -x.dot(y)).normalize(); z.crossVectors(x, y); return (q || new THREE.Quaternion()).setFromRotationMatrix(m.makeBasis(x, y, z)); }; })();
+
+// Mao esquerda segurando a lanterna (canto de baixo da tela). Devolve o mesmo que o J.criarMaoLanterna antigo e mais:
+// animar(dt, t, e): aperta o botao com o polegar, treme de medo, balanca correndo, recolhe perto da parede; ponta(v): onde sai a luz
+J.pessoa.maoLanterna = function (b, sk) {
+  const P = J.pessoa, F = P.bracosFP, V = (x, y, z) => new THREE.Vector3(x, y, z), lp = J.peca('lanterna', b.lanterna), R = F.criar(b, [1], sk), E = R.lado(1), C = P.maoLanterna.POSE;
+  const g = new THREE.Group(), eixo = new THREE.Group(), dentro = new THREE.Group(); g.add(eixo); eixo.add(dentro); // (eixo: o cotovelo; tudo gira em volta dele, como um braco)
+  const Lz = P.lanterna(lp, { seg: 44 }), lg = new THREE.Group(); while (Lz.grupo.children.length) lg.add(Lz.grupo.children[0]); lg.traverse(m => { if (m.isMesh) { m.frustumCulled = false; const t = m.material; if (t.isMeshStandardMaterial && t.metalness > 0.5 && J.ambiente3D) { t.envMap = J.ambiente3D; t.envMapIntensity = 0.9; } } });
+  dentro.add(R.grupo, lg); const vidro = new THREE.Mesh(new THREE.CircleGeometry(0.0264, 40), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.04, metalness: 0 })); vidro.material.userData.lin = vidro.material.userData.corLin = vidro.material.userData.hdFeito = true; vidro.position.z = 0.1328; vidro.renderOrder = 3; lg.add(vidro);
+  const halo = J.halo ? J.halo(lp.luz, 0.15) : null; if (halo) { halo.position.set(0, 0, 0.140); halo.material.opacity = 0.16; lg.add(halo); }
+  let pol = null, dedos = null;
+  function montar() {
+    const esc = C.esc; lg.scale.setScalar(esc); const dir = V(...C.mira).normalize(); lg.quaternion.setFromUnitVectors(V(0, 0, 1), dir); lg.rotateZ(C.gira); lg.position.set(...C.cano);
+    // onde o cano passa na mao (espaco da mao esquerda: palma para -X, dedos para -Y, polegar para +Z)
+    const fi = C.obliquo, dm = V(Math.sin(C.enviesa), -Math.sin(fi), Math.cos(fi)).normalize(), pm = V(-(0.0172 * esc + C.palma), C.alto, C.lado);
+    // giro da mao: leva dm para a mira da lanterna; o resto (em volta do cano) e C.rola
+    const up = V(-1, 0, 0).addScaledVector(dm, dm.x).normalize(), m = new THREE.Matrix4(), base = (z, x) => m.makeBasis(x, V().crossVectors(z, x), z).clone(), palmaMundo = V(Math.cos(C.rola), Math.sin(C.rola), 0); palmaMundo.addScaledVector(dir, -palmaMundo.dot(dir)).normalize();
+    const Qm = new THREE.Quaternion().setFromRotationMatrix(base(dir, palmaMundo).multiply(base(dm, up).transpose())), punho = V(...C.cano).sub(pm.clone().add(V(0, -0.02, 0)).applyQuaternion(Qm)); // (a mao comeca 2 cm depois do punho)
+    E.posar(punho, Qm, V(...C.antebraco), V(...C.braco), C.torce); dedos = F.agarrar(E, pm, dm, 0.0172 * esc); dedos.forEach((a, k) => E.M.dedo(k, a[0] + C.folga[k][0], a[1] + C.folga[k][1], a[2] + C.folga[k][2], F.JUNTA[k]));
+    // o polegar descansa em cima do botao (ponto da lanterna levado para o espaco da mao)
+    const alvo = V(C.botao[0], C.botao[1], C.botao[2]).multiplyScalar(esc).applyQuaternion(lg.quaternion).add(lg.position).sub(punho).applyQuaternion(Qm.clone().invert()).add(V(0, 0.02, 0)); montar.pol = pol = F.polegarEm(E, alvo, pm, dm, 0.0172 * esc, C.pol0);
+    const cot = punho.clone().addScaledVector(V(...C.antebraco).normalize(), -0.2342); eixo.position.copy(cot); dentro.position.copy(cot).negate(); eixo.userData.p = cot;
+  }
+  montar(); const cor = { setHex: h => { Lz.lente.material.color.setHex(h).convertSRGBToLinear().multiplyScalar(1.15); return cor; } };
+  const A = { ap: 1, some: 0, perto: 0, corre: 0, medo: 0, aberto: 0 }, vai = (k, alvo, v, dt) => { A[k] += (alvo - A[k]) * Math.min(1, dt * v); };
+  function animar(dt, t, e) {
+    vai('some', e.some ? 1 : 0, e.some ? 10 : 6.5, dt); vai('perto', e.perto || 0, 7, dt); vai('corre', e.corre || 0, 5, dt); vai('medo', e.medo || 0, 2.2, dt);
+    const x = pol.x, u = A.ap; A.ap = Math.min(1, A.ap + dt / 0.26); const ap = u < 0.45 ? Math.sin(u / 0.45 * Math.PI) : 0, solta = u > 0.45 && u < 1 ? Math.sin((u - 0.45) / 0.55 * Math.PI) : 0;
+    E.M.polegar(x[0] + 0.03 * ap - 0.06 * solta, x[1] + 0.05 * ap - 0.10 * solta, x[2] + 0.20 * ap - 0.16 * solta, [x[3], x[4]]); if (Lz.botao) Lz.botao.position.y = 0.0185 - 0.0014 * ap;
+    // com medo a mao aperta mais e treme (dois tremores rapidos somados, nunca iguais)
+    const m = A.medo * (e.mexe === undefined ? 1 : e.mexe), tx = (Math.sin(t * 57) + Math.sin(t * 83 + 1)) * 0.5, ty = (Math.sin(t * 63 + 2) + Math.sin(t * 91)) * 0.5, r = e.ritmo || 0, co = A.corre, s = A.some, pe = A.perto;
+    const ap2 = 0.035 * A.medo + 0.03 * ap; dedos.forEach((a, k) => E.M.dedo(k, a[0] + C.folga[k][0] + ap2 * 0.4 + 0.012 * Math.sin(t * 0.9 + k), a[1] + C.folga[k][1] + ap2, a[2] + C.folga[k][2] + ap2, F.JUNTA[k]));
+    eixo.position.copy(eixo.userData.p); eixo.position.x += Math.sin(r) * 0.018 * co - 0.05 * s + tx * 0.0007 * m; eixo.position.y += -0.035 * co - 0.34 * s - 0.03 * pe + Math.abs(Math.cos(r)) * 0.018 * co + ty * 0.0008 * m; eixo.position.z += Math.cos(r) * 0.035 * co + 0.10 * s + 0.13 * pe;
+    eixo.rotation.set(-0.45 * s - 0.03 * co + 0.05 * Math.cos(r) * co + 0.10 * pe + ty * 0.006 * m, 0.10 * co + 0.07 * Math.sin(r) * co - 0.10 * pe + tx * 0.006 * m, 0.16 * co + 0.05 * Math.sin(r) * co + 0.10 * s + tx * 0.004 * m);
+  }
+  animar(0.0001, 0, {});
+  return { grupo: g, lente: { color: cor }, halo, corLuz: lp.luz, forca: lp.forca || 1, bateria: lp.bateria || 1, hd: true, novo: true, lg, R, E, montar, animar, A, apertar() { A.ap = 0; }, ponta(v) { lg.updateWorldMatrix(true, false); return lg.localToWorld(v.set(0, 0, 0.136)); } };
+};
+J.pessoa.maoLanterna.POSE = { esc: 1.22, cano: [-0.205, -0.195, -0.385], mira: [0.07, 0.055, -1], gira: 0.62, obliquo: 0.82, enviesa: 0, palma: 0.0145, alto: -0.083, lado: -0.004, rola: 1.02, antebraco: [0.40, 0.27, -0.88], braco: [-0.35, -0.75, -0.55], torce: 0,
+  folga: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], botao: [0.002, 0.0205, 0.046], pol0: null };
+
+// Mao direita em primeira pessoa: aparece so quando faz alguma coisa (pega um item, empurra a porta, puxa a gaveta, aperta,
+// joga a garrafa) e some de novo. Com a espingarda, fica segurando a arma.
+J.pessoa.maoDireitaFP = function (b, sk) {
+  const P = J.pessoa, F = P.bracosFP, V = (x, y, z) => new THREE.Vector3(x, y, z), R = F.criar(b, [0], sk), E = R.lado(0), g = new THREE.Group(); g.add(R.grupo); g.visible = false;
+  // cada quadro: [t, punho, dedos para, palma para, [indicador, medio, anelar, minimo], [polegar a, b, c, giro y, giro z]] no espaco da camera
+  const FORA = [[0.33, -0.44, -0.22], [-0.25, 0.45, -0.85], [-0.75, -0.55, 0.2]], ABERTA = [0.10, 0.14, 0.20, 0.26], FECHADA = [0.62, 0.70, 0.76, 0.80], POL_A = [-0.10, 0.10, 0.05, -0.2, 0.2], POL_F = [0.35, 0.45, 0.50, 0.1, 0.1], TEND = [0.55, 0.60, 0.65, 0.70];
+  const G = {
+    pegar: { d: 0.62, k: [[0, ...FORA, ABERTA, POL_A], [0.15, [0.135, -0.205, -0.47], [-0.22, 0.10, -0.97], [-0.62, -0.77, 0.05], ABERTA, POL_A], [0.27, [0.125, -0.205, -0.50], [-0.25, 0.06, -0.97], [-0.60, -0.80, 0.05], FECHADA, POL_F], [0.40, [0.17, -0.25, -0.40], [-0.32, 0.30, -0.90], [-0.75, -0.62, 0.05], FECHADA, POL_F], [0.62, ...FORA, FECHADA, POL_F]] },
+    porta: { d: 0.66, k: [[0, ...FORA, TEND, POL_A], [0.15, [0.17, -0.20, -0.44], [-0.10, 0.82, -0.56], [-0.12, -0.56, -0.82], ABERTA, POL_A], [0.34, [0.13, -0.17, -0.56], [-0.05, 0.86, -0.51], [-0.10, -0.51, -0.86], [0.02, 0.03, 0.05, 0.08], POL_A], [0.44, [0.14, -0.18, -0.54], [-0.08, 0.80, -0.60], [-0.12, -0.58, -0.80], [0.06, 0.08, 0.12, 0.18], POL_A], [0.66, ...FORA, TEND, POL_A]] },
+    gaveta: { d: 0.70, k: [[0, ...FORA, ABERTA, POL_A], [0.16, [0.115, -0.205, -0.49], [-0.16, 0.12, -0.97], [-0.38, -0.92, -0.05], [0.42, 0.46, 0.50, 0.55], POL_A], [0.24, [0.112, -0.21, -0.505], [-0.16, 0.06, -0.98], [-0.38, -0.92, 0.0], [0.66, 0.70, 0.74, 0.78], [0.1, 0.3, 0.3, 0, 0]], [0.44, [0.14, -0.235, -0.36], [-0.16, 0.16, -0.97], [-0.40, -0.91, -0.08], [0.66, 0.70, 0.74, 0.78], [0.1, 0.3, 0.3, 0, 0]], [0.70, ...FORA, TEND, POL_A]] },
+    usar: { d: 0.66, k: [[0, ...FORA, TEND, POL_F], [0.16, [0.12, -0.19, -0.44], [-0.20, 0.22, -0.95], [-0.55, -0.80, -0.10], [0.06, 0.78, 0.86, 0.92], POL_F], [0.27, [0.105, -0.175, -0.505], [-0.18, 0.18, -0.97], [-0.55, -0.80, -0.08], [0.02, 0.78, 0.86, 0.92], POL_F], [0.40, [0.125, -0.19, -0.45], [-0.20, 0.24, -0.95], [-0.55, -0.80, -0.10], [0.10, 0.78, 0.86, 0.92], POL_F], [0.66, ...FORA, TEND, POL_F]] },
+    jogar: { d: 0.52, k: [[0, [0.30, -0.06, -0.24], [-0.15, 0.95, 0.20], [-0.55, 0.05, -0.85], FECHADA, POL_F], [0.10, [0.17, -0.05, -0.50], [-0.12, 0.62, -0.78], [-0.30, -0.70, -0.62], [0.20, 0.24, 0.30, 0.36], POL_A], [0.22, [0.08, -0.17, -0.54], [-0.30, -0.10, -0.95], [-0.50, -0.86, 0.10], [0.16, 0.20, 0.28, 0.34], POL_A], [0.52, ...FORA, TEND, POL_A]] }
+  };
+  for (const n in G) for (const k of G[n].k) { k.q = F.base(0, V(...k[2]), V(...k[3])); k.p = V(...k[1]); }
+  const W = V(), Q = new THREE.Quaternion(), OMB = V(0.23, -0.36, 0.06), POLO = V(0.45, -0.9, 0.15), c = [0, 0, 0, 0], p5 = [0, 0, 0, 0, 0], lig = x => x * x * (3 - 2 * x); let at = null, tG = 0, arma = null;
+  function pose(l, t) {
+    let i = 0; while (i < l.length - 2 && l[i + 1][0] <= t) i++; const A = l[i], B = l[i + 1], x = Math.max(0, Math.min(1, (t - A[0]) / (B[0] - A[0]))), k = i === 0 ? 1 - Math.pow(1 - x, 2.4) : lig(x);
+    W.copy(A.p).lerp(B.p, k); Q.copy(A.q).slerp(B.q, k); for (let j = 0; j < 4; j++) c[j] = A[4][j] + (B[4][j] - A[4][j]) * k; for (let j = 0; j < 5; j++) p5[j] = A[5][j] + (B[5][j] - A[5][j]) * k;
+    E.doOmbro(W, Q, OMB, POLO); for (let j = 0; j < 4; j++) E.M.dedo(j, c[j] * 1.35, c[j] * 1.65, c[j] * 1.05, 0.7); E.M.polegar(p5[0], p5[1], p5[2], [p5[3], p5[4]]);
+  }
+  return {
+    grupo: g, R, E, G, gesto(tipo) { if (arma || !G[tipo]) return false; at = G[tipo]; tG = 0; pose(at.k, 0); g.visible = true; return true; },
+    animar(dt) { if (arma || !at) return; tG += dt; if (tG >= at.d) { at = null; g.visible = false; return; } pose(at.k, tG); }, pose, get ativa() { return !!at; }, palma(v) { E.B.mao.updateWorldMatrix(true, false); return E.B.mao.localToWorld(v.set(0.035, -0.085, 0.004)); },
+    segurar(ga, cfgA) { // prende o braco na arma: os dedos fecham em volta da coronha e o indicador vai para o gatilho
+      arma = ga; at = null; g.visible = true; ga.add(g); const pm = V(...cfgA.pm), dm = V(...cfgA.dm).normalize(), q = F.base(0, V(...cfgA.F), V(...cfgA.N)), w = V(...cfgA.eixo).sub(pm.clone().add(V(0, -0.02, 0)).applyQuaternion(q)); E.posar(w, q, V(...cfgA.f), V(...cfgA.u)); const a = F.agarrar(E, pm, dm, cfgA.r); a.forEach((x, k) => E.M.dedo(k, x[0], x[1], x[2], F.JUNTA[k])); if (cfgA.indicador) E.M.dedo(0, ...cfgA.indicador); E.M.polegar(...cfgA.polegar);
+    }
+  };
+};
+
+// As duas maos para cenas de perto (as pilhas no radio), com o mesmo formato do J.maosFP antigo: cada lado tem `ante` (antebraco:
+// +Y vai do pulso para o cotovelo), `mao` (origem no pulso, dedos para -Y, palma para +Z) e `ctl`. sincronizar() leva os bracos
+// de verdade ate esses dois. pinca(r): os dedos segurando pela ponta um cilindro de raio r que sai da palma (eixo +Z)
+J.pessoa.maosFP = function (b, sk) {
+  const F = J.pessoa.bracosFP, R = F.criar(b, [0, 1], sk), g = R.grupo, V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const lados = [0, 1].map(i => {
+    const E = R.lado(i), ante = new THREE.Group(), mao = new THREE.Group(), qy = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), i ? Math.PI / 2 : -Math.PI / 2), qi = qy.clone().invert(), Q = new THREE.Quaternion(), f = V(); g.add(ante, mao);
+    const paraOsso = v => v.clone().applyQuaternion(qi).add(V(0, 0.02, 0)), paraMao = v => v.clone().sub(V(0, 0.02, 0)).applyQuaternion(qy), dirOsso = v => v.clone().applyQuaternion(qi); // (espaco `mao` <-> osso da mao)
+    const ctl = { pose(c, p) { for (let k = 0; k < 4; k++) { const v = c[Math.min(k, c.length - 1)]; if (typeof v === 'number') E.M.dedo(k, v * 1.15, v * 1.45, v * 0.95, F.JUNTA[k]); else E.M.dedo(k, v[0], v[1], v[2], v[3]); } if (p) { if (p.length === 5) E.M.polegar(p[0], p[1], p[2], [p[3], p[4]]); else E.M.polegar(0.1 + 0.35 * (p[1] || 0), 0.15 + 0.35 * p[0], 0.1 + 0.5 * p[0], [0, 0]); } } };
+    return { ante, mao, ctl, lado: i ? -1 : 1, E, paraOsso, paraMao, dirOsso, sincronizar() { Q.copy(mao.quaternion).multiply(qy); f.set(0, -1, 0).applyQuaternion(ante.quaternion); E.posar(mao.position, Q, f, f); },
+      pontas(c, p) { ctl.pose(c, p); const v = V(); return { dedos: [0, 1, 2, 3].map(k => paraMao(F.polpa(E, k, v))), pol: paraMao(F.polpa(E, 4, v)) }; },
+      // dedos em alvos (no espaco `mao`): lista de [k, alvo, para onde a polpa olha]; devolve a pose { d, p }
+      tocar(base, alvos) { const d = base.d.map(x => typeof x === 'number' ? [x * 1.15, x * 1.45, x * 0.95, 0.7] : x.slice()); let p = base.p.slice(), er = 0; for (const [k, alvo, olha, x0] of alvos) { const r = F.dedoEm(E, k, paraOsso(alvo), olha ? dirOsso(olha) : null, x0); er = Math.max(er, r.erro); if (k === 4) p = r.x; else d[k] = r.x; } return { d, p, erro: er }; } };
+  });
+  const D = lados[0];
+  return { grupo: g, dir: D, esq: lados[1], novo: true, R, sincronizar() { lados.forEach(l => l.sincronizar()); },
+    pinca(r, z, centro) { const c = centro || V(-0.016, -0.092, 0), Z = z === undefined ? 0.052 : z, em = (a, h) => V(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, Z + (h || 0)), para = a => V(-Math.cos(a), -Math.sin(a), 0), A = { i: -2.05, m: -1.02, p: 1.45 }; const o = D.tocar({ d: [0.5, 0.56, 0.84, 0.9], p: [0.3, 0.4, 0.3, 0, 0] }, [[0, em(A.i), para(A.i)], [1, em(A.m), para(A.m)], [4, em(A.p, -0.002), para(A.p)]]); o.centro = V(c.x, c.y, Z); return o; } };
+};
+
+// As lampadas do lugar (e a lanterna dos amigos) tambem iluminam a mao: a camada da mao tem duas luzes que copiam as duas
+// lampadas mais fortes que alcancam o jogador, e a claridade geral do cenario
+J.luzDaSala = function (cena, camada, casa, ceu) {
+  const p = new THREE.Vector3(), d1 = new THREE.Vector3(), d2 = new THREE.Vector3(), vagas = [0, 1].map(() => { const l = new THREE.PointLight(0xffffff, 0, 6, 1); camada.add(l); return { l, de: null, alvo: 0, v: 0 }; }), base = { i: ceu.intensity, c: ceu.color.clone(), g: ceu.groundColor.clone() };
+  let lista = [], tl = 0, n = 0; const soma = { c: new THREE.Color(), g: new THREE.Color() };
+  function listar() { lista = []; soma.c.setRGB(0, 0, 0); soma.g.setRGB(0, 0, 0); cena.traverse(o => { if (!o.isLight || o.userData.jogador) return; if (o.isPointLight || o.isSpotLight) lista.push(o); else if (o.isHemisphereLight) { soma.c.add(d3.copy(o.color).multiplyScalar(o.intensity)); soma.g.add(d3.copy(o.groundColor).multiplyScalar(o.intensity)); } else if (o.isAmbientLight) { soma.c.add(d3.copy(o.color).multiplyScalar(o.intensity)); soma.g.add(d3.copy(o.color).multiplyScalar(o.intensity)); } }); }
+  const d3 = new THREE.Color(), luma = c => c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
+  function forca(o, olho) { // quanto essa luz clareia o jogador
+    if (o.intensity < 0.02) return 0; for (let k = o; k; k = k.parent) if (!k.visible) return 0; o.getWorldPosition(p); const D = o.distance || 40, d = p.distanceTo(olho); if (d > D) return 0; let f = Math.pow(1 - d / D, o.decay || 1);
+    if (o.isSpotLight) { o.target.getWorldPosition(d1).sub(p).normalize(); d2.copy(olho).sub(p).normalize(); const c = d1.dot(d2), a = Math.cos(o.angle), b = Math.cos(o.angle * (1 - o.penumbra)), x = Math.max(0, Math.min(1, (c - a) / Math.max(1e-4, b - a))); f *= x * x * (3 - 2 * x); }
+    return o.intensity * f * luma(o.color);
+  }
+  function atualizar(dt, olho) {
+    if ((tl -= dt) <= 0) { tl = 1.5; listar(); ceu.intensity = 1; ceu.color.copy(base.c).multiplyScalar(base.i); ceu.groundColor.copy(base.g).multiplyScalar(base.i); if (luma(soma.c) > luma(ceu.color)) { ceu.color.copy(soma.c); ceu.groundColor.copy(soma.g); } }
+    if (++n % 8 === 0) {
+      let a = null, b = null, fa = 0.015, fb = 0.015; for (const o of lista) { const f = forca(o, olho); if (f > fa) { b = a; fb = fa; a = o; fa = f; } else if (f > fb) { b = o; fb = f; } }
+      const quer = [a, b].filter(o => { if (!o) return false; if (!casa || !casa.visao) return true; o.getWorldPosition(p); return casa.visao(p, olho); });
+      for (const v of vagas) v.quer = null; for (const o of quer) { const j = vagas.find(v => v.de === o); if (j) j.quer = o; } for (const o of quer) if (!vagas.some(v => v.quer === o)) { const j = vagas.find(v => !v.quer); if (j) j.quer = o; }
+    }
+    for (const v of vagas) { // troca de lampada: apaga uma antes de acender a outra
+      if (v.de !== v.quer) { v.v = Math.max(0, v.v - dt * 5); if (v.v <= 0) v.de = v.quer || null; } else if (v.de) v.v = Math.min(1, v.v + dt * 5);
+      if (!v.de) { v.l.intensity = 0; continue; } const o = v.de; o.getWorldPosition(v.l.position); v.l.color.copy(o.color); v.l.distance = o.distance; v.l.decay = o.decay; const f = o.isSpotLight ? forca(o, olho) / Math.max(1e-4, Math.pow(Math.max(0, 1 - v.l.position.distanceTo(olho) / (o.distance || 40)), o.decay || 1) * luma(o.color)) : o.intensity; v.l.intensity = (o.visible ? f : 0) * v.v;
+    }
+  }
+  return { atualizar, vagas, get lista() { return lista; } };
+};
 </script>
 <!-- MOTOR: fim -->
 <script>
@@ -10627,10 +10842,12 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
   };
   const mao = J.criarMaoLanterna(cfg.boneco);
   const suporte = new THREE.Group(); suporte.add(mao.grupo); cenaMao.add(suporte);
-  mao.grupo.position.set(-0.25, -0.235, -0.52); mao.grupo.scale.setScalar(0.92); mao.grupo.rotation.set(0.04, 0.10, 0.06);
+  if (!mao.novo) { mao.grupo.position.set(-0.25, -0.235, -0.52); mao.grupo.scale.setScalar(0.92); mao.grupo.rotation.set(0.04, 0.10, 0.06); }
+  let dirFP = null; if (mao.novo && J.pessoa.maoDireitaFP) try { const bo = Object.assign({}, cfg.boneco); dirFP = J.pessoa.maoDireitaFP(bo, bo.skin && bo.skin !== 'skin0' ? J.CATALOGO.skin.find(s => s.id === bo.skin) : null); suporte.add(dirFP.grupo); } catch (e) { console.error('mao direita', e); }
   const luzMao = new THREE.PointLight(mao.corLuz, 0, 1.4); luzMao.position.set(-0.16, -0.08, -0.78); suporte.add(luzMao);
   const luzRebote = new THREE.PointLight(0xd8c8a8, 0, 2); luzRebote.position.set(0.1, 0.3, -1.2); suporte.add(luzRebote);
-  cenaMao.add(new THREE.HemisphereLight(0x8090a0, 0x201810, 0.22));
+  const ceuMao = new THREE.HemisphereLight(0x8090a0, 0x201810, 0.22); cenaMao.add(ceuMao);
+  const sala = J.luzDaSala && mao.novo ? J.luzDaSala(cena, cenaMao, casa, ceuMao) : null; // as lampadas do lugar tambem iluminam a mao
   const qLocal = new THREE.Quaternion(), eLocal = new THREE.Euler();
 
   // lanterna com o desenho de luz de verdade (motor/10_video.js): cone largo, ponto forte no meio e derrame fraco em volta
@@ -10647,18 +10864,18 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
     return Math.max(0.3, d);
   }
   const cone = J.criarCone(mao.corLuz, 9, 0.42, forcaCone);
-  cena.add(luz, alvo, brilho, cone);
+  luz.userData.jogador = brilho.userData.jogador = true; cena.add(luz, alvo, brilho, cone);
   const efeitos = J.criarEfeitos(cena, cfg.qualidade);
 
   // ESPINGARDA: aparece na mao direita quando voce pega na vitrine (2 cartuchos, um em cada cano)
-  let armaFP = null; const fumacas = [], ARMA_POS = new THREE.Vector3(0.13, -0.165, -0.34), ARMA_ROT = new THREE.Euler(0.07, -0.035, 0.03);
+  let armaFP = null; const fumacas = [], ARMA_POS = J.pessoa && J.pessoa.pronto ? new THREE.Vector3(0.135, -0.155, -0.41) : new THREE.Vector3(0.13, -0.165, -0.34), ARMA_ROT = new THREE.Euler(0.07, -0.035, 0.03);
   function darArma(balas) {
     P.arma = true; P.balas = balas;
     if (!armaFP && J.arma) {
       const sk = cfg.boneco.skin && cfg.boneco.skin !== 'skin0' ? J.CATALOGO.skin.find(s => s.id === cfg.boneco.skin) : null;
       armaFP = J.arma.criarArmaPrimeiraPessoa(sk ? sk.mao : J.peca('pele', cfg.boneco.pele).cor);
       armaFP.grupo.position.copy(ARMA_POS); armaFP.grupo.rotation.copy(ARMA_ROT); suporte.add(armaFP.grupo);
-      if (J.corrigirCores) J.corrigirCores(armaFP.grupo);
+      if (J.corrigirCores) J.corrigirCores(armaFP.grupo); if (dirFP && armaFP.pega) dirFP.segurar(armaFP.grupo, armaFP.pega);
     }
   }
   // atira: devolve 'ok', 'vazia' (sem cartucho: so o clique do gatilho) ou null (sem arma / nao da agora)
@@ -10668,7 +10885,7 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
     P.balas--; P.recuo = 1; P.tClarao = 0.07; J.audio.som('tiro'); P.ruidoPasso = 1;
     if (cfg.tremor) P.pitch = Math.min(1.4, P.pitch + 0.075); // coice: a arma joga a mira para cima
     if (navigator.vibrate) try { navigator.vibrate([40, 30, 60]); } catch (e) {}
-    if (armaFP && J.arma) { const p = new THREE.Vector3(); armaFP.boca.updateWorldMatrix(true, false); armaFP.boca.getWorldPosition(p); fumacas.push(...J.arma.fumaca(cena, p, new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion))); }
+    if (armaFP && J.arma) { const p = new THREE.Vector3(); armaFP.boca.updateWorldMatrix(true, false); armaFP.boca.getWorldPosition(p); fumacas.push(...J.arma.fumaca(cena, p, new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion), P.lanterna ? 0.75 : 0.25)); armaFP.clarao.material.map = J.arma.texClarao(Math.floor(Math.random() * 3)); armaFP.clarao.scale.setScalar(0.30 + Math.random() * 0.14); }
     return 'ok';
   }
   // cacos da garrafa: voam, quicam no chao e ficam ali um tempo
@@ -10710,7 +10927,7 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
   }
   function jogarGarrafa() {
     if (P.garrafas <= 0 || !P.vivo || P.escondido) return false;
-    P.garrafas--; J.audio.som('arremesso');
+    P.garrafas--; J.audio.som('arremesso'); if (dirFP) dirFP.gesto('jogar');
     const m = J.modeloItem.garrafaVoando ? J.modeloItem.garrafaVoando() : new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.24, 8), mGarrafa); m.castShadow = true;
     const d = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
     m.position.copy(camera.position).addScaledVector(d, 0.4); cena.add(m);
@@ -10802,9 +11019,13 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
     suporte.position.set(sx - P.balanco, -sy - P.balancoY - corre * 0.025, 0).applyQuaternion(cam.quaternion).add(cam.position);
     suporte.quaternion.copy(cam.quaternion).multiply(qLocal);
     // luz da lanterna: segue a mao (balanca junto com ela)
-    dir.set(0.03 + sx * 0.18 + P.balanco * 0.5, 0.02 - sy * 0.2 - corre * 0.04, -1).normalize().applyQuaternion(cam.quaternion);
+    P.medo = (P.medo || 0) + ((P.perigo || 0) - (P.medo || 0)) * Math.min(1, dt * 2.4); const tr = mao.novo ? P.medo * mexe * 0.0045 : 0; // (com medo o facho treme; correndo ele vai e vem com o braco)
+    dir.set(0.03 + sx * 0.18 + P.balanco * 0.5 + (mao.novo ? Math.sin(P.ritmo) * 0.045 * corre * mexe : 0) + Math.sin(t * 57) * tr, 0.02 - sy * 0.2 - corre * 0.04 + (mao.novo ? Math.cos(P.ritmo * 2) * 0.02 * corre * mexe : 0) + Math.sin(t * 71 + 1) * tr, -1).normalize().applyQuaternion(cam.quaternion);
     dirSuave.lerp(dir, Math.min(1, dt * 14)).normalize();
-    ponta.set(-0.22 + sx, -0.2 - sy, -0.6).applyQuaternion(cam.quaternion).add(cam.position);
+    if (mao.novo) { // a luz sai da lente de verdade; colado na parede ela recua junto com a mao (antes ela passava para o outro lado e a parede ficava preta)
+      mao.animar(dt, t, { some: !!P.escondido, corre: corre * mexe, ritmo: P.ritmo, medo: P.medo, mexe, perto: Math.max(0, Math.min(1, (0.95 - rebote.d) / 0.6)) }); if (dirFP) dirFP.animar(dt);
+      mao.ponta(ponta); const dp = ponta.distanceTo(cam.position), kp = Math.max(0.1, Math.min(1, (rebote.d - 0.20) / dp)); if (kp < 1) ponta.sub(cam.position).multiplyScalar(kp).add(cam.position); if (sala) sala.atualizar(dt, cam.position);
+    } else ponta.set(-0.22 + sx, -0.2 - sy, -0.6).applyQuaternion(cam.quaternion).add(cam.position);
     luz.position.copy(ponta); alvo.position.copy(ponta).addScaledVector(dirSuave, 10);
     if (luz.angle !== ANG) { luz.angle = ANG; luz.penumbra = PEN; if (PL) luz.shadow.focus = 0.56; }
     if (--rebote.tq < 0) { rebote.tq = 2; rebote.alvo = ondeBate(cam.position, dirSuave); }
@@ -10822,9 +11043,10 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
     luz.intensity = ligada ? forca * fraca * (0.55 + 0.45 * Math.min(1, P.bateria * 3)) : 0;
     brilho.intensity = (ligada ? (PL ? 0.95 / (1 + rebote.d * 0.10) : 0.22) * fraca : 0) + (P.tClarao > 0 ? 7 : 0); brilho.distance = PL && P.tClarao <= 0 ? 7 : 4; if (PL) brilho.decay = 2; // + clarao do tiro iluminando o comodo
     if (brilho.userData.mudouCor) { brilho.userData.mudouCor = false; brilho.color.set(mao.corLuz); if (brilho.userData.corLin) brilho.color.convertSRGBToLinear(); }
-    luzMao.intensity = ligada ? 0.9 * fraca : 0; luzRebote.intensity = ligada ? 0.55 * fraca : 0;
+    if (mao.novo) { const vz = 1 / (1 + rebote.d * rebote.d * 0.55); luzMao.intensity = ligada ? 0.5 * fraca : 0; luzRebote.intensity = ligada ? (0.22 + 1.5 * vz) * fraca : 0; } // (perto da parede a luz volta e clareia a mao)
+    else { luzMao.intensity = ligada ? 0.9 * fraca : 0; luzRebote.intensity = ligada ? 0.55 * fraca : 0; }
     mao.lente.color.setHex(ligada ? mao.corLuz : 0x2a2a2a); if (mao.halo) mao.halo.visible = ligada;
-    suporte.visible = P.vivo && !P.escapou && !P.escondido;
+    suporte.visible = P.vivo && !P.escapou && (!P.escondido || (!!mao.novo && mao.A.some < 0.96));
     cone.visible = ligada && !(J._video && J._video.feixe); cone.position.copy(ponta); cone.lookAt(ponta.x - dirSuave.x, ponta.y - dirSuave.y, ponta.z - dirSuave.z); cone.material.uniforms.forca.value = forcaCone * fraca;
     efeitos.atualizar(dt, t, ligada, ponta, dirSuave, mao.corLuz);
     atualizarProjeteis(dt); atualizarCacos(dt);
@@ -10836,8 +11058,7 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
       P.tClarao -= dt; armaFP.clarao.visible = P.tClarao > 0; if (armaFP.clarao.visible) armaFP.clarao.material.rotation = Math.random() * 6;
     }
     for (let i = fumacas.length - 1; i >= 0; i--) {
-      const fm = fumacas[i]; fm.t += dt; fm.sp.position.addScaledVector(fm.v, dt); fm.v.multiplyScalar(Math.pow(0.4, dt)); fm.sp.scale.multiplyScalar(1 + dt * 0.9);
-      fm.sp.material.opacity = 0.5 * Math.max(0, 1 - fm.t / fm.vida); if (fm.t >= fm.vida) { cena.remove(fm.sp); fm.sp.material.dispose(); fumacas.splice(i, 1); }
+      const fm = fumacas[i]; if (!J.arma.moverFumaca(fm, dt)) { cena.remove(fm.sp); fm.sp.material.dispose(); fumacas.splice(i, 1); }
     }
     // barulho: voz no microfone, passos, tabuas ou tecla V
     P.gritoV = k.KeyV && P.vivo ? Math.min(1, P.gritoV + dt * 3) : Math.max(0, P.gritoV - dt * 2);
@@ -10849,7 +11070,7 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
   function alternarLanterna() {
     if (!P.vivo || P.escondido) return;
     if (!P.lanterna && P.bateria < 0.05) return;
-    P.lanterna = !P.lanterna; J.audio.clique(); if (P.lanterna) P.tLiga = 0.22; // ao ligar, a lampada pisca um instante
+    P.lanterna = !P.lanterna; J.audio.clique(); if (P.lanterna) P.tLiga = 0.22; if (mao.apertar) mao.apertar(); // ao ligar, a lampada pisca um instante
   }
   function destruir() { cena.remove(luz, alvo, brilho, cone); efeitos.destruir(); projeteis.forEach(p => cena.remove(p.m)); cacos.forEach(c => cena.remove(c.me)); fumacas.forEach(fm => cena.remove(fm.sp)); cenaMao.clear(); }
   // cena de cinema: a lanterna da mao some, mas uma luz suave acompanha a camera (senao a casa fica preta e nao se ve nada)
@@ -10862,7 +11083,7 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
     brilho.position.copy(camera.position); brilho.distance = 12; brilho.intensity = 0.9;
     if (J.luzCena) J.luzCena(brilho, luz, camera); // (o poder do Gato usa essa luz para o brilho e o fogo)
   }
-  return { P, luz, cenaMao, colocar, olhar, atualizar, alternarLanterna, esconder, jogarGarrafa, destruir, apagarParaCena, darArma, atirar, espalharCacos, get corLuz() { return mao.corLuz; } };
+  return { P, luz, cenaMao, colocar, olhar, atualizar, alternarLanterna, esconder, jogarGarrafa, destruir, apagarParaCena, darArma, atirar, espalharCacos, gesto: tipo => !!(dirFP && !P.arma && P.vivo && dirFP.gesto(tipo)), mao, dirFP, get corLuz() { return mao.corLuz; } };
 };
 
 </script>
@@ -12024,6 +12245,7 @@ J.cenaPilhasFP = function (h) {
   const arco = (t, a, b) => Math.sin(Math.PI * Math.max(0, Math.min(1, (t - a) / (b - a))));
   // pontas do polegar e dos dedos no espaco da mao, para uma pose dos dedos
   function pontas(M, c, pl) {
+    if (M.pontas) return M.pontas(c, pl); // (braco novo)
     M.ctl.pose(c, pl); corpo.updateMatrixWorld(true);
     const im = new THREE.Matrix4().copy(M.mao.matrixWorld).invert(), pt = (o, y) => o.localToWorld(V(0, y, 0)).applyMatrix4(im);
     return { dedos: M.ctl.dedos.map(seg => pt(seg[2].children.find(c => c.isGroup), -0.004)), pol: pt(M.ctl.polegar2, -0.027) };
@@ -12036,8 +12258,12 @@ J.cenaPilhasFP = function (h) {
 
   // ---------- mao esquerda e o radio nela ----------
   // palma para cima, dedos para a direita: o radio deitado na palma, comprido para o lado do polegar (a antena vai para a frente)
-  const L0 = { p: V(-0.06, -0.272, -0.335), q: qMao(V(0.96, 0.08, -0.26), V(0.05, 0.62, 0.78)) };
-  const radioNaMao = (giro, ergue) => ({ p: V(0.024, -0.05, 0.046 + ergue), q: qObj(V(1, 0, 0), V(0, 0, 1)).multiply(Qa(V(0, 1, 0), giro)) }); // giro 0: frente para cima; PI: costas
+  const N = !!MF.novo, AJ = J.cenaPilhasFP.AJUSTE; // (N: as maos novas, do corpo de verdade)
+  const RM = N ? V(...AJ.radio) : V(0.024, -0.05, 0.046), L0 = { p: V(-0.06, -0.272, -0.335), q: qMao(V(0.96, 0.08, -0.26), V(0.05, 0.62, 0.78)) }; if (N) L0.p.add(V(0.024, -0.05, 0.046).sub(RM).applyQuaternion(L0.q));
+  const LN = N ? ESQ.tocar({ d: [0.6, 0.6, 0.6, 0.6], p: [0.1, 0.2, 0.2, 0, 0] }, AJ.dRadio.map((a, k) => [k, V(...a), V(0, 1, 0), [0.95, 0.75, 0.5, 0.7]]).concat([[4, V(...AJ.pRadio), V(0, -1, 0)]])) : null; // mao esquerda: dedos na lateral do radio, polegar por cima da borda
+  // dedos soltando: cada junta abre um pouco
+  const solta1 = (v, x) => Array.isArray(v) ? [v[0] - x * 1.15, Math.max(0, v[1] - x * 1.2), Math.max(0, v[2] - x * 0.7), v[3]] : v - x, soltaP = (p, x) => p.length === 5 ? [p[0] - x * 0.7, p[1] - x * 0.5, p[2] - x * 0.6, p[3], p[4]] : [p[0] - 0.3 * x / 0.3, p[1] + 0.2 * x / 0.3];
+  const radioNaMao = (giro, ergue) => ({ p: V(RM.x, RM.y, RM.z + ergue), q: qObj(V(1, 0, 0), V(0, 0, 1)).multiply(Qa(V(0, 1, 0), giro)) }); // giro 0: frente para cima; PI: costas
   function maoEsq(t) {
     const r = Math.sin(t * 1.9) * 0.0028, entra = 1 - vaiE(t, 0, 0.8), fim = 0.6 * ent(t, T.liga + 0.1, T.desce);
     const p = L0.p.clone().add(V(0.004 * Math.sin(t * 0.7), -0.06 * entra + r + 0.03 * fim, 0.015 * fim));
@@ -12057,16 +12283,16 @@ J.cenaPilhasFP = function (h) {
   }
   // mao direita pegando a pilha pela ponta do +: polegar, indicador e medio em volta da ponta, a pilha saindo da palma
   // para o lado da mola. A mao fica de lado, a direita do compartimento (a camera ve a mao de quina e a pilha inteira)
-  const DEDOS_PILHA = [0.5, 0.56, 0.84, 0.9], POL_PILHA = [0.45, 0.65];
+  const PN = N ? MF.pinca(R.raioPilha, AJ.zPilha) : null, DEDOS_PILHA = N ? PN.d : [0.5, 0.56, 0.84, 0.9], POL_PILHA = N ? PN.p : [0.45, 0.65];
   const pin = pontas(DIR, DEDOS_PILHA, POL_PILHA), tri = [pin.pol, pin.dedos[0], pin.dedos[1]];
-  const centroPin = V(tri.reduce((a, v) => a + v.x, 0) / 3, tri.reduce((a, v) => a + v.y, 0) / 3, Math.min(...tri.map(v => v.z)) - 0.003 + 0.0234);
+  const centroPin = N ? PN.centro.clone().add(V(0, 0, AJ.sobraPilha)) : V(tri.reduce((a, v) => a + v.x, 0) / 3, tri.reduce((a, v) => a + v.y, 0) / 3, Math.min(...tri.map(v => v.z)) - 0.003 + 0.0234);
   // em eixos do radio: a pilha aponta o - para a mola (+X, saindo da palma); os dedos descem para dentro do radio
   const qPegaPilha = alinhar(V(0, 0, 1), V(0, -1, 0), V(1, 0, 0), V(0, 0.35, 0.94));
   const pilhaNaMao = k => ({ p: centroPin, q: qPegaPilha.clone().invert().multiply(Qa(V(0, 1, 0), R.vagas[k].rotY)) }); // (a mesma pilha, vista da mao)
   const maoDaPilha = (pp, k) => comp(pp, inv(pilhaNaMao(k)));
   // tampa: a mao abraca o lado direito do radio (dedos por baixo) e o polegar empurra os frisos para baixo;
   // depois a tampa sai grudada no polegar
-  const DEDOS_TAMPA = [0.55, 0.62, 0.7, 0.76], POL_TAMPA = [0.08, 0.35];
+  const TN = N ? DIR.tocar({ d: AJ.dTampa, p: [0.1, 0.2, 0.2, 0, 0] }, [[4, V(...AJ.pTampa), V(0, -1, 0)]]) : null, DEDOS_TAMPA = N ? TN.d : [0.55, 0.62, 0.7, 0.76], POL_TAMPA = N ? TN.p : [0.08, 0.35];
   const pinT = pontas(DIR, DEDOS_TAMPA, POL_TAMPA);
   const qTampa = qMao(V(0.15, 0.2, 0.97), V(0.97, 0.05, -0.15)), ptT = pinT.pol.clone().applyQuaternion(qTampa);
   const tampaFechada = R.tampa.position.clone().add(V(0, -R.H / 2, 0)), friso = V(0, 0.03, -0.0115); // ponta do polegar em cima dos frisos
@@ -12075,8 +12301,8 @@ J.cenaPilhasFP = function (h) {
   const kcB = R.botao.position.clone().add(V(0, 0.0065 - R.H / 2, 0)); // meio do botao (no espaco do radio, origem no meio dele)
   const fecharB = k => ({ d: [0.5 + 0.25 * k, 0.56 + 0.25 * k, 0.86 + 0.08 * k, 0.9 + 0.08 * k], p: [0.45 + 0.3 * k, 0.65 + 0.25 * k] });
   let kB = 0.5; // fecha a pinca ate a medida do botao (1,6 cm mais a grossura dos dedos)
-  for (let lo = 0, hi = 1, i = 0; i < 14; i++) { kB = (lo + hi) / 2; const f = fecharB(kB), q = pontas(DIR, f.d, f.p); if (q.pol.distanceTo(q.dedos[0].clone().add(q.dedos[1]).multiplyScalar(0.5)) > 0.03) lo = kB; else hi = kB; }
-  const POSE_B = fecharB(kB), pinB = pontas(DIR, POSE_B.d, POSE_B.p), cB = pinB.pol.clone().add(pinB.dedos[0]).add(pinB.dedos[1]).multiplyScalar(1 / 3);
+  if (!N) for (let lo = 0, hi = 1, i = 0; i < 14; i++) { kB = (lo + hi) / 2; const f = fecharB(kB), q = pontas(DIR, f.d, f.p); if (q.pol.distanceTo(q.dedos[0].clone().add(q.dedos[1]).multiplyScalar(0.5)) > 0.03) lo = kB; else hi = kB; }
+  const BN = N ? MF.pinca(0.0084, AJ.zBotao) : null, POSE_B = N ? BN : fecharB(kB), pinB = pontas(DIR, POSE_B.d, POSE_B.p), cB = N ? BN.centro : pinB.pol.clone().add(pinB.dedos[0]).add(pinB.dedos[1]).multiplyScalar(1 / 3);
   const qBotao = alinhar(V(0, 0, 1), V(0, -1, 0), V(-0.55, -0.83, 0), V(-0.83, 0.55, -0.25)); // a mao vem pela direita: palma para baixo e para a esquerda, polegar na frente
   const maoNoBotao = (giro, sobe) => { const q = Qa(V(0, 1, 0), giro).multiply(qBotao); return { p: kcB.clone().add(V(0, sobe, 0)).sub(cB.clone().applyQuaternion(q)), q }; };
   if (h.dbg) console.log('DBG pinca pilha', JSON.stringify(tri.map(v => v.toArray().map(x => +x.toFixed(3)))), JSON.stringify(centroPin.toArray().map(v => +v.toFixed(3))));
@@ -12088,7 +12314,7 @@ J.cenaPilhasFP = function (h) {
     pos(ESQ.mao, L);
     const RD = comp(L, radioNaMao(giro, ergue)); pos(radio, RD);
     const abre = Math.max(arco(t, T.virar1[0] - 0.05, T.virar1[1]), arco(t, T.virar2[0] - 0.05, T.virar2[1]));
-    ESQ.ctl.pose([0.62 - 0.35 * abre, 0.66 - 0.38 * abre, 0.7 - 0.4 * abre, 0.74 - 0.4 * abre], [0.35 - 0.2 * abre, 0.25]);
+    if (N) ESQ.ctl.pose(LN.d.map(v => solta1(v, 0.30 * abre)), soltaP(LN.p, 0.45 * abre)); else ESQ.ctl.pose([0.62 - 0.35 * abre, 0.66 - 0.38 * abre, 0.7 - 0.4 * abre, 0.74 - 0.4 * abre], [0.35 - 0.2 * abre, 0.25]);
     // ----- mao direita -----
     let D = FORA_D, dedos = [0.3, 0.35, 0.45, 0.5], pol = [0.3, 0.2];
     const tampaEm = (desce, sai) => ({ p: tampaFechada.clone().add(V(0, -0.0125 * desce, 0)).addScaledVector(FORA, 0.016 * sai), q: new THREE.Quaternion() });
@@ -12124,7 +12350,7 @@ J.cenaPilhasFP = function (h) {
           const solto = maoDaPilha(pp, k), ab = ent(f, PILHA.entra, PILHA.entra + 0.1), aperta = arco(f, PILHA.entra + 0.04, PILHA.entra + 0.16), sobe = ent(f, PILHA.entra + 0.12, PILHA.entra + 0.24);
           const fora = FORA.clone().applyQuaternion(RD.q);
           D = mix({ p: solto.p.clone().addScaledVector(fora, 0.03 * sobe - 0.003 * aperta), q: solto.q }, FORA_D, ent(f, PILHA.entra + 0.16, T.porPilha));
-          dedos = DEDOS_PILHA.map((v, i) => v - (i < 2 ? 0.3 : 0.1) * ab); pol = [POL_PILHA[0] - 0.3 * ab, POL_PILHA[1] + 0.2 * ab];
+          dedos = DEDOS_PILHA.map((v, i) => solta1(v, (i < 2 ? 0.3 : 0.1) * ab)); pol = soltaP(POL_PILHA, 0.3 * ab);
         }
       }
       // mola: o - da pilha aperta quando ja esta la dentro do compartimento
@@ -12140,7 +12366,7 @@ J.cenaPilhasFP = function (h) {
       else if (t < T.liga + 0.3) { pesoB = 1; D = noBotao; }
       else { pesoB = 1 - ent(t, T.liga + 0.3, T.liga + 0.8); D = mix(noBotao, FORA_D, 1 - pesoB); }
       R.botao.rotation.y = -0.7 * gira;
-      dedos = POSE_B.d.map(v => v - (v - 0.22) * abre); pol = [POSE_B.p[0] - 0.35 * abre, POSE_B.p[1] - 0.15 * abre];
+      dedos = POSE_B.d.map(v => N ? solta1(v, 0.24 * abre) : v - (v - 0.22) * abre); pol = N ? soltaP(POSE_B.p, 0.4 * abre) : [POSE_B.p[0] - 0.35 * abre, POSE_B.p[1] - 0.15 * abre];
     }
     // a tampa (no espaco do radio, o modelo tem a base em y=0)
     R.tampa.visible = tampaVis; R.tampa.position.copy(tampa.p).add(V(0, R.H / 2, 0)); R.tampa.quaternion.copy(tampa.q);
@@ -12154,6 +12380,7 @@ J.cenaPilhasFP = function (h) {
       if (ang > 0.7 && eixo.lengthSq() > 1e-8) d = dh.clone().applyAxisAngle(eixo.normalize(), 0.7);
       M.ante.position.copy(w); M.ante.quaternion.copy(qObj(d, V(0, 0, 1).applyQuaternion(M.mao.quaternion)));
     }
+    if (N) MF.sincronizar();
     // ligado: luz verde e o visor aceso
     // entrada e saida: as maos sobem do peito no comeco e descem no fim
     const some = 1 - ent(t, 0, 0.75) + ent(t, T.desce, T.fim);
@@ -12183,10 +12410,13 @@ J.cenaPilhasFP = function (h) {
   const eventos = [[T.desliza[0] + 0.02, som('deslize', 0.9)], [T.desliza[1] - 0.02, som('plastico', 0.8)], [T.tira[0] + 0.04, som('deslize', 0.45)]];
   for (let k = 0; k < 3; k++) { const t0 = T.pilha0 + k * T.porPilha; eventos.push([t0 + PILHA.chega + 0.12, som('mola', 0.9)], [t0 + PILHA.entra - 0.03, som('plastico', 0.75)]); }
   eventos.push([T.encosta[1], som('plastico', 0.35)], [T.fecha[0] + 0.02, som('deslize', 0.9)], [T.fecha[1] - 0.02, som('plastico', 0.95)], [T.liga - 0.06, som('botaoRadio', 1)], [T.liga + 0.06, () => J.audio.som('estatica', null, 0.7)]);
-  function limpar() { if (corpo.parent) corpo.parent.remove(corpo); corpo.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  function limpar() { if (corpo.parent) corpo.parent.remove(corpo); corpo.traverse(o => { if (o.geometry && !o.userData.fp) o.geometry.dispose(); }); }
   quadro(0, 0);
   return { dur: T.fim, camera, quadro, eventos, limpar, corpo, R, MF };
 };
+// medidas da mao nova: onde o radio encosta na palma, dedos em volta dele, altura da pinca na pilha e no botao, polegar na tampa
+J.cenaPilhasFP.AJUSTE = { radio: [0.020, -0.100, 0.0385], dRadio: [[0.034, -0.1365, 0.052], [0.004, -0.1365, 0.054], [-0.022, -0.1365, 0.050], [-0.046, -0.1365, 0.040]], pRadio: [0.074, -0.0630, 0.050], zPilha: 0.052, sobraPilha: 0.014, zBotao: 0.052,
+  dTampa: [[0.35, 1.15, 0.7, 0.7], [0.40, 1.2, 0.75, 0.7], [0.45, 1.25, 0.8, 0.7], [0.5, 1.25, 0.8, 0.6]], pTampa: [-0.012, -0.056, 0.076] };
 
 // motor do roteiro. ctx: { casa, monstro, jog, cena, objetivo, aviso, legenda, bilhete, colocarItem, fim, camera, cinemaOk }
 J.criarRoteiro = function (n, ctx) {
@@ -12638,9 +12868,20 @@ J.partida = (() => {
       if (n) colocarItem({ id: 'moeda' + k, tipo: 'moeda', spot: 'gav' + k, rotulo: (n === 1 ? '1 moeda' : n + ' moedas') + ' (+' + n * 5 + ')', n, valor: n * 5 });
     });
   }
+  // o item que eu pego vai ate a palma da mao direita e some junto com ela
+  function levarItem(m) {
+    const c = new THREE.Box3(), h = m.userData.halo; if (h) h.visible = false; m.updateMatrixWorld(true); m.traverse(o => { if (o.isMesh && o.visible) c.expandByObject(o); }); if (c.isEmpty()) { m.visible = false; return; }
+    const s = c.getSize(V()), meio = c.getCenter(V()).sub(m.position); (S.levando = S.levando || []).push({ m, t: 0, de: m.position.clone(), esc: m.scale.clone(), meio, fim: Math.min(1, 0.15 / Math.max(s.x, s.y, s.z, 0.01)) });
+  }
+  function moverLevados(dt) {
+    const D = S.jog.dirFP, p = V(); for (let i = S.levando.length - 1; i >= 0; i--) {
+      const l = S.levando[i]; l.t += dt; if (l.t > 0.6 || !D || !D.grupo.visible) { l.m.visible = false; l.m.position.copy(l.de); l.m.scale.copy(l.esc); S.levando.splice(i, 1); continue; }
+      const k = Math.max(0, Math.min(1, (l.t - 0.08) / 0.17)), u = k * k * (3 - 2 * k), e = 1 + (l.fim - 1) * u; D.palma(p).addScaledVector(l.meio, -e); l.m.position.copy(l.de).lerp(p, u); l.m.scale.copy(l.esc).multiplyScalar(e);
+    }
+  }
   function itemPego(id, quem, pid) {
-    const it = S.itens.find(i => i.id === id); if (!it || it.pego) return; it.pego = true; it.mesh.visible = false; if (it.haloGaveta) it.haloGaveta.visible = false;
-    const eu = pid === S.meuId;
+    const it = S.itens.find(i => i.id === id); if (!it || it.pego) return; const eu = pid === S.meuId; it.pego = true; if (it.haloGaveta) it.haloGaveta.visible = false;
+    if (eu && S.jog.dirFP && S.jog.dirFP.ativa && it.mesh.visible) levarItem(it.mesh); else it.mesh.visible = false;
     if (it.tipo === 'chave' && !S.historia) {
       S.chaves++; S.casa.saida.mostrarCadeados(S.chaves); J.audio.som('chave');
       feed((eu ? 'Você' : quem) + ' achou uma chave (' + S.chaves + '/5)'); if (eu) S.moedas += 15;
@@ -12925,6 +13166,7 @@ J.partida = (() => {
   }
   function interagir() {
     if (!S || S.sustoT > 0) return; const a = alvoInteracao(); if (!a) return; const P = S.jog.P;
+    if (S.jog.gesto) S.jog.gesto(a.tipo === 'item' ? 'pegar' : a.tipo === 'gaveta' ? 'gaveta' : a.tipo === 'porta' ? (a.p.trancada ? 'usar' : 'porta') : a.tipo === 'usar' ? 'usar' : ''); // a mao direita aparece fazendo o gesto
     if (a.tipo === 'sair') { S.jog.esconder(null); $('frestas').className = ''; }
     else if (a.tipo === 'item') { if (S.autoridade) { itemPego(a.it.id, S.nome, S.meuId); if (S.modo === 'host') J.rede.transmitir({ t: 'item', id: a.it.id, por: S.nome, pid: S.meuId }); } else J.rede.enviar({ t: 'pegar', item: a.it.id }); }
     else if (a.tipo === 'usar') { if (S.autoridade) S.roteiro.evento({ tipo: 'usou', id: a.it.id, quem: S.meuId }); else J.rede.enviar({ t: 'usar', id: a.it.id }); }
@@ -12961,6 +13203,7 @@ J.partida = (() => {
       if (it.gaveta) { const g = it.gaveta; it.x = it.base.x + g.dir.x * g.desloc; it.z = it.base.z + g.dir.z * g.desloc; it.mesh.position.set(it.x, it.base.y, it.z); if (h) { h.visible = g.abre > 0.5; h.scale.setScalar(it.mesh.userData.tamHalo * pulso); } if (it.haloGaveta) { it.haloGaveta.visible = g.abre <= 0.5; it.haloGaveta.scale.setScalar(0.55 * pulso); } continue; }
       if (h) h.scale.setScalar(it.mesh.userData.tamHalo * pulso);
     }
+    if (S.levando && S.levando.length) moverLevados(dt);
     if (S.roteiro) S.roteiro.atualizar(dt, t);
     if (S.poder) S.poder.atualizar(dt, emCena);
     // fugir pela porta da frente
@@ -13012,7 +13255,7 @@ J.partida = (() => {
     }
     // perigo: coracao e vinheta vermelha
     const dM = M.pos.distanceTo(P.pos), perigo = M.ativo && P.vivo && !P.escapou && M.estado !== 'atordoado' ? Math.max(0, 1 - dM / 18) * (M.estado === 'cacando' ? 1 : 0.6) * (Math.abs(M.pos.y - P.pos.y) < 2 ? 1 : 0.4) : 0;
-    J.audio.batimento(perigo, dt); J.audio.perseguicao(M.ativo && P.vivo && !P.escapou && M.estado === 'cacando' ? 1 : 0, dt);
+    P.perigo = perigo; J.audio.batimento(perigo, dt); J.audio.perseguicao(M.ativo && P.vivo && !P.escapou && M.estado === 'cacando' ? 1 : 0, dt);
     if (J._video) { // o medo entra na propria imagem: bordas fecham, a cor some e, sendo cacado, a borda pulsa em vermelho
       const fx = J._video.fx, cac = M.ativo && M.estado === 'cacando' && P.vivo && !P.escapou ? 1 : 0, k = Math.min(1, dt * 2.6);
       fx.medo += (perigo * (0.86 + 0.14 * Math.sin(t * 7.4)) - fx.medo) * k; fx.caca += (cac * Math.min(1, perigo * 1.25) * (0.72 + 0.28 * Math.sin(t * 7.4)) - fx.caca) * k;
