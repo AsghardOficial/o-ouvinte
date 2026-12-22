@@ -48,8 +48,9 @@ J.encena = (() => {
       }
       if (fp && !perto) { troca(0, false); troca(1, false); } bn.animar(p.fase || 0, p.mov || 0, !!p.agachado, { t, corrida: p.corrida || 0 }); cabida = 1; if (!esq) return; const c = esq.corpo, inc = p.tronco ? p.tronco[0] - (p.senta ? 0 : 0.02) : p.inclina || 0, gy = p.tronco ? p.tronco[1] || 0 : 0, gz = p.tronco ? p.tronco[2] || 0 : 0;
       if (p.senta) { // sentado: a skin e encolhida se nao couber debaixo do teto
-        const [qy, qz, tm, ks] = p.senta, k = ks === undefined ? 1 : ks; cabida = mix(1, Math.min(1, ((tm || 1.40) - qy) / (topo - QY) / Math.max(0.8, Math.cos(inc))), k); g.scale.setScalar(cabida); c.rotation.set(inc, gy, gz); v1.set(0, QY, 0).applyEuler(c.rotation); c.position.set((p.corpo ? p.corpo[0] : 0) / cabida, mix(QY, qy / cabida, k) - v1.y, qz / cabida - v1.z);
-        esq.pernas.forEach((q, i) => { const s = i ? 1 : -1; q.q.rotation.set(mix(q.q.rotation.x, -1.42, k) - inc, 0, s * 0.10 * k); if (q.joelho) q.joelho.rotation.x = mix(q.joelho.rotation.x, 1.12, k); });
+        const [qy, qz, tm, ks, rq, rj] = p.senta, k = ks === undefined ? 1 : ks; cabida = mix(1, Math.min(1, ((tm || 1.40) - qy) / (topo - QY) / Math.max(0.8, Math.cos(inc))), k) * esc; g.scale.setScalar(cabida); // (rq, rj: giro da coxa e do joelho, para sentar no chao)
+         c.rotation.set(inc, gy, gz); v1.set(0, QY, 0).applyEuler(c.rotation); c.position.set((p.corpo ? p.corpo[0] : 0) / cabida, mix(QY, qy / cabida, k) - v1.y, qz / cabida - v1.z);
+        esq.pernas.forEach((q, i) => { const s = i ? 1 : -1; q.q.rotation.set(mix(q.q.rotation.x, rq === undefined ? -1.42 : rq, k) - inc, 0, s * 0.10 * k); if (q.joelho) q.joelho.rotation.x = mix(q.joelho.rotation.x, rj === undefined ? 1.12 : rj, k); });
       } else { g.scale.setScalar(esc); if (Math.abs(inc) + Math.abs(gy) + Math.abs(gz) > 0.001) { const y0 = c.position.y; c.rotation.set(inc, gy, gz); v1.set(0, QY, 0).applyEuler(c.rotation); c.position.set(0, y0 + QY - v1.y, -v1.z); esq.pernas.forEach(q => { q.q.rotation.x -= inc; }); } else { c.rotation.set(0, 0, 0); c.position.x = c.position.z = 0; } }
     }
     // de onde sai o ombro (espaco da raiz): do corpo que aparece ou, com o corpo escondido, de onde ele estaria
@@ -95,10 +96,12 @@ J.encena = (() => {
   //  0: solta | { em, d: dedos para, n: palma para, f: pose dos dedos } | { pega: {cabo|pinca|folha...}, ob: objeto (senao, palco) }
   //  extras: c (para onde vai o cotovelo), livre (quanto o ombro pode sair do lugar), mexe(t) -> [x, y, z], roda: { em, eixo, ang(t) }
   const mR = new THREE.Matrix4(), mO = new THREE.Matrix4(), qo = Qt(), po = V(), so = V();
+  // mao de um ator em escala menor (o Davi): para ela o objeto parece maior, e o osso da mao fica mais perto
+  function pegaMenor(E, i, G, e) { const p0 = G.p || G.em || [0, 0, 0], ch = '_m' + i + '_' + e; if (G[ch]) return G[ch]; const g2 = Object.assign({}, G); if (G.p) g2.p = [0, 0, 0]; if (G.em) g2.em = [0, 0, 0]; ['cabo', 'pinca', 'folha', 'larga'].forEach(k => { if (typeof G[k] === 'number') g2[k] = G[k] / e; }); const r = TF.pega(E, i, g2); return (G[ch] = { h: r.h.clone().multiplyScalar(e).add(V(p0[0], p0[1], p0[2])), q: r.q.clone(), d: r.d.map ? r.d.map(x => x.slice()) : r.d, p: r.p.slice() }); }
   function resolve(A, i, s, t, palco, o) {
     const lado = i ? 1 : -1, E = A.Es[i]; o.c = o.c || V(); o.H = o.H || V(); o.Q = o.Q || Qt(); if (!s) { o.w = 0; o.d = TF.DEDOS.mole.d; o.p = TF.DEDOS.mole.p; o.c.set(lado * 0.5, -1, -0.42); o.livre = 0; return o; } o.w = 1; if (s.c) o.c.set(s.c[0], s.c[1], s.c[2]); else o.c.set(lado * 0.5, -1, -0.42).applyAxisAngle(EY, A.raiz.rotation.y); o.livre = s.livre || 0;
-    if (s.pega) { const r = TF.pega(E, i, s.pega); if (s.ob) { s.ob.updateWorldMatrix(true, false); mO.copy(palco.matrixWorld).invert().multiply(s.ob.matrixWorld); mO.decompose(po, qo, so); } else { po.set(0, 0, 0); qo.set(0, 0, 0, 1); } o.H.copy(r.h).applyQuaternion(qo).add(po); o.Q.copy(qo).multiply(r.q); const df = s.f ? TF.DEDOS[s.f] : r; o.d = df.d; o.p = df.p; }
-    else { J.pessoa.bracosFP.base(i, v2.set(s.d[0], s.d[1], s.d[2]), v3.set(s.n[0], s.n[1], s.n[2]), o.Q); const c = contato(E, i, s.f || 'mole'); o.H.set(s.em[0], s.em[1], s.em[2]).sub(c.applyQuaternion(o.Q)); const D = TF.DEDOS[s.f] || TF.DEDOS.mole; o.d = D.d; o.p = D.p; }
+    if (s.pega) { const r = A.esc === 1 || !A.novo ? TF.pega(E, i, s.pega) : pegaMenor(E, i, s.pega, A.esc); if (s.ob) { s.ob.updateWorldMatrix(true, false); mO.copy(palco.matrixWorld).invert().multiply(s.ob.matrixWorld); mO.decompose(po, qo, so); } else { po.set(0, 0, 0); qo.set(0, 0, 0, 1); } o.H.copy(r.h).applyQuaternion(qo).add(po); o.Q.copy(qo).multiply(r.q); const df = s.f ? TF.DEDOS[s.f] : r; o.d = df.d; o.p = df.p; }
+    else { J.pessoa.bracosFP.base(i, v2.set(s.d[0], s.d[1], s.d[2]), v3.set(s.n[0], s.n[1], s.n[2]), o.Q); const c = contato(E, i, s.f || 'mole'); if (A.novo) c.multiplyScalar(A.esc); o.H.set(s.em[0], s.em[1], s.em[2]).sub(c.applyQuaternion(o.Q)); const D = TF.DEDOS[s.f] || TF.DEDOS.mole; o.d = D.d; o.p = D.p; }
     if (s.roda) { v1.set(s.roda.eixo[0], s.roda.eixo[1], s.roda.eixo[2]).normalize(); q3.setFromAxisAngle(v1, s.roda.ang(t)); v2.set(s.roda.em[0], s.roda.em[1], s.roda.em[2]); o.H.sub(v2).applyQuaternion(q3).add(v2); o.Q.premultiply(q3); }
     if (s.mexe) { const m = s.mexe(t); o.H.x += m[0]; o.H.y += m[1]; o.H.z += m[2]; } return o;
   }
@@ -116,7 +119,7 @@ J.encena = (() => {
   }
   // o objeto acompanha a mao (depois do braco resolvido): e a conta da pega ao contrario
   function prende(ob, A, i, G) {
-    const E = A.Es[i]; if (!E || !E.B) return; const mao = (A.novo || A.perto ? E.B : A.bn.bracos[i]).mao, r = TF.pega(E, i, G); mao.updateWorldMatrix(true, false); ob.parent.updateWorldMatrix(true, false); mR.copy(ob.parent.matrixWorld).invert().multiply(mao.matrixWorld); mR.decompose(po, qo, so);
+    const E = A.Es[i]; if (!E || !E.B) return; const mao = (A.novo || A.perto ? E.B : A.bn.bracos[i]).mao, r = A.esc === 1 || !A.novo ? TF.pega(E, i, G) : pegaMenor(E, i, G, A.esc); mao.updateWorldMatrix(true, false); ob.parent.updateWorldMatrix(true, false); mR.copy(ob.parent.matrixWorld).invert().multiply(mao.matrixWorld); mR.decompose(po, qo, so);
     ob.quaternion.copy(qo).multiply(q3.copy(r.q).invert()); ob.position.copy(po).sub(v1.copy(r.h).applyQuaternion(ob.quaternion));
   }
   // caminho de um objeto: [[t, x, y, z, rx, ry, rz], ...] (giros na ordem Y, X, Z)
@@ -225,5 +228,32 @@ J.encena = (() => {
     }; void J1; return S;
   })();
 
-  return { V, Va, lim, mix, sv, entre, golpe, curva, pronto, braco, ator, resolve, trilhaMao, prende, caminho, percurso, camera, luzes, fio, pedra, cena, som };
+  // ---------- a criatura nas cenas: o corpo onde a cena manda; maos e pes em lugares marcados (dois ossos, no mundo) ----------
+  // q: bacia no espaco do palco. braco(i, { em, c: para onde o cotovelo aponta, d: dedos para, n: palma para, f: [dobra, dobra] }); perna(i, { em, c })
+  function bicho(M, palco) {
+    const O = M.ossos, g = M.grupo, L = [O.corpo, O.quadril, O.tronco, O.pescoco, O.cabeca, O.mandibula]; O.pernas.forEach(p => L.push(p.coxa, p.canela, p.canela.ponta)); O.bracos.forEach(b => L.push(b.ombro, b.ante, b.ante.ponta)); O.dedos.forEach(d => L.push(d.f1, d.f2));
+    const salvo = L.map(b => [b, b.position.clone(), b.rotation.clone()]), S = V(), A = V(), D = V(), C = V(), U = V(), F = V(), X = V(), Y = V(), Z = V(), po = V(), qP = Qt(), qW = Qt(), qH = Qt(), mm = new THREE.Matrix4(), eu2 = new THREE.Euler(0, 0, 0, 'YXZ'), LADO = O.bracos.map(b => b.s);
+    const dois = (a, b, La, Lb, alvo, polo, joelho) => { // (alvo e polo ja no mundo)
+      a.parent.updateWorldMatrix(true, false); a.parent.getWorldQuaternion(qP); S.copy(a.position).applyMatrix4(a.parent.matrixWorld); D.copy(alvo).sub(S); const d = lim(D.length(), 0.12, La + Lb - 0.004); D.normalize(); const x = (La * La - Lb * Lb + d * d) / (2 * d), h = Math.sqrt(Math.max(1e-6, La * La - x * x));
+      C.copy(polo).addScaledVector(D, -polo.dot(D)); if (C.lengthSq() < 1e-6) C.set(0, 1, 0).addScaledVector(D, -D.y); C.normalize().multiplyScalar(h).addScaledVector(D, x); U.copy(C).normalize(); F.copy(D).multiplyScalar(d).sub(C).normalize(); const k = Math.acos(lim(U.dot(F), -1, 1)); Y.copy(U).negate(); Z.copy(F).addScaledVector(U, -F.dot(U)); if (Z.lengthSq() < 1e-7) Z.copy(C).cross(X.set(1, 0, 0)); Z.normalize(); if (joelho) Z.negate(); X.crossVectors(Y, Z); qW.setFromRotationMatrix(mm.makeBasis(X, Y, Z));
+      a.quaternion.copy(qP.invert()).multiply(qW); b.rotation.set(joelho ? k : -k, 0, 0); a.updateMatrixWorld(true);
+    };
+    const mundoP = (e, o) => palco.localToWorld(o.set(e[0], e[1], e[2])), mundoD = (e, o) => o.set(e[0], e[1], e[2]).applyQuaternion(palco.quaternion).normalize();
+    const E = {
+      M, O, lado: LADO,
+      corpo(q, rx, ry, rz) { eu2.set(rx || 0, ry || 0, rz || 0); g.quaternion.copy(palco.quaternion).multiply(qH.setFromEuler(eu2)); g.position.copy(mundoP(q, A)).sub(po.set(0, 1.3, 0).applyQuaternion(g.quaternion)); O.corpo.rotation.set(0, 0, 0); O.quadril.rotation.set(0, 0, 0); if (O.sombra) O.sombra.visible = false; g.updateMatrixWorld(true); },
+      tronco(t, p, c) { O.tronco.rotation.set(t[0], t[1] || 0, t[2] || 0); O.pescoco.rotation.set(p[0], p[1] || 0, p[2] || 0); O.cabeca.rotation.set(c[0], c[1] || 0, c[2] || 0); g.updateMatrixWorld(true); },
+      boca(v) { O.mandibula.rotation.x = 0.04 + 0.80 * v; },
+      braco(i, o) {
+        const b = O.bracos[i]; mundoP(o.em, A); let Q = null; if (o.d) { Y.copy(mundoD(o.d, po)).negate(); Z.copy(mundoD(o.n || [0, -1, 0], po)).negate(); Z.addScaledVector(Y, -Z.dot(Y)).normalize(); X.crossVectors(Y, Z); Q = qH.setFromRotationMatrix(mm.makeBasis(X, Y, Z)).clone(); A.sub(po.set(0, -0.070, -0.018).applyQuaternion(Q)); }
+        dois(b.ombro, b.ante, 0.82, 0.86, A, mundoD(o.c || [LADO[i], 0.6, -0.3], D.clone())); if (Q) { b.ante.getWorldQuaternion(qP); b.ante.ponta.quaternion.copy(qP.invert()).multiply(Q); } else b.ante.ponta.rotation.set(0, 0, 0);
+        const f = o.f || [0.35, 0.45]; for (let k = 0; k < 4; k++) { const d = O.dedos[i * 4 + k]; if (!d) continue; const v = 1 + 0.16 * Math.sin(k * 2.3 + i); d.f1.rotation.x = f[0] * v; d.f2.rotation.x = f[1] * v; }
+      },
+      perna(i, o) { const p = O.pernas[i]; dois(p.coxa, p.canela, 0.68, 0.66, mundoP(o.em, A), mundoD(o.c || [LADO[i] * 0.5, 0.3, 1], D.clone()), true); },
+      volta() { salvo.forEach(([b, p, r]) => { b.position.copy(p); b.rotation.copy(r); }); if (O.sombra) O.sombra.visible = true; }
+    };
+    return E;
+  }
+
+  return { V, Va, lim, mix, sv, entre, golpe, curva, pronto, braco, ator, resolve, trilhaMao, prende, caminho, percurso, camera, luzes, fio, pedra, cena, som, bicho };
 })();
