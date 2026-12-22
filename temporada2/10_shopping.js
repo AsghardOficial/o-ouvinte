@@ -576,7 +576,7 @@ J.criarShopping = function (cena, seed, opts) {
   { const mL = S({ color: 0xb02020, roughness: 0.3, metalness: 0.7 }), mC = S({ color: 0xe8e4da, roughness: 0.6 }); for (let k = 0; k < 40; k++) { const x = -PX + RV() * 2 * PX, z = -PZ + RV() * 2 * PZ; if (!naPraca(x, z) || !livreChao(x, z)) continue; const g = new THREE.CylinderGeometry(0.035, 0.03, 0.12, 8); g.rotateZ(Math.PI / 2); g.rotateY(RV() * 6); g.translate(x, 0.035, z); add(g, RV() < 0.5 ? mL : mC); } }
 
   // ==================== LUZES ====================
-  const hemi = new THREE.HemisphereLight(0x2a3a56, 0x0a0806, BAIXA ? 0.2 : 0.14); cena.add(hemi);
+  const VN = !!J._video, hemi = new THREE.HemisphereLight(VN ? 0x3c5070 : 0x2a3a56, VN ? 0x14120f : 0x0a0806, VN ? 0.8 : BAIXA ? 0.2 : 0.14); cena.add(hemi);
   // luar pela claraboia: um feixe azul descendo o atrio (sombra calculada uma vez so: tudo parado)
   const lua = new THREE.SpotLight(0x8aa2d8, BAIXA ? 2.2 : 2.8, 70, 0.21, 0.75, 1.0); lua.position.set(2.5, 5 * AND + 20, -1.5); lua.target.position.set(0, 0, 0); cena.add(lua, lua.target);
   lua.userData.corLin = true; lua.color.convertSRGBToLinear(); hemi.userData.corLin = true; hemi.color.convertSRGBToLinear(); hemi.groundColor.convertSRGBToLinear();

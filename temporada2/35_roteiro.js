@@ -273,7 +273,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     M.aplicarRede({ st: 'cacando' });
     M.caminho = casa.caminho(M.pos, p); M.recalc = 0.4; M.ultCaminho = ag;
   }
-  const luzFalso = new THREE.SpotLight(0xfff1d6, 0, 20, 0.42, 0.5, 1.4); luzFalso.position.set(0, -60, 0); cena.add(luzFalso, luzFalso.target);
+  const luzFalso = new THREE.SpotLight(0xfff1d6, 0, 20, J.perfilLanterna ? 0.85 : 0.42, J.perfilLanterna ? 1 : 0.5, 1.4); S.luzesExtra = [luzFalso]; luzFalso.position.set(0, -60, 0); cena.add(luzFalso, luzFalso.target);
   const PARQUE = V(-9, AND, -14); // longe, la em cima (varanda norte do 1o andar)
   function voltarCriatura(p, quem) {
     if (E.voltou) { if (p) { if (M.ativo) M.ouvir(p, 1, quem || null); } return; }

@@ -61,6 +61,7 @@ html,body{margin:0;height:100%;background:var(--fundo);color:var(--osso);font:16
 #vinheta{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.85) 100%)}
 #pulso{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(142,0,14,.75) 100%);transition:opacity .15s}
 #susto{position:fixed;inset:0;z-index:4;pointer-events:none;background:#90000e;opacity:0;mix-blend-mode:multiply}
+.videoNovo #vinheta,.videoNovo #grao,.videoNovo #pulso{display:none!important} /* o video novo desenha a vinheta, o granulado e o medo dentro da imagem */
 #frestas{position:fixed;inset:0;pointer-events:none;z-index:2;display:none}
 #frestas.armario{display:block;background:repeating-linear-gradient(180deg,#000000 0 26px,transparent 26px 34px)}
 #frestas.cama{display:block;background:linear-gradient(180deg,#000000 0 38%,rgba(0,0,0,.6) 46%,transparent 60%)}
@@ -1898,6 +1899,8 @@ J.rng = function (seed) {
 J.ESCALA = 1.5;
 
 // celular/tablet: tela de toque sem mouse
+// celular forte: tela de alta densidade e WebGL 2 (iPhone X/11 ou mais novo, Androids bons). Os outros comecam na qualidade Baixa
+J.celForte = (() => { try { return !!window.WebGL2RenderingContext && (window.devicePixelRatio || 1) >= 2 && !(navigator.deviceMemory && navigator.deviceMemory < 4); } catch (e) { return false; } })();
 J.mobile = (() => { try { return matchMedia('(hover: none) and (pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); } catch (e) { return false; } })();
 
 // CELULAR DEITADO COM A CARA DO COMPUTADOR: a tela do celular deitado tem so 340-420 px de altura, e com as letras e
@@ -1947,7 +1950,7 @@ J.cfg = (() => {
     // acessibilidade
     legendas: true, legendaGrande: false, telaGrande: false, brilho: 1, sustoSuave: false, granulado: true, tremor: true, altoContraste: false,
     // graficos e som (baixa | alta | ultra) e controles de toque (auto | sim | nao)
-    qualidade: J.mobile ? 'baixa' : 'alta', volume: J.mobile ? 0.55 : 0.9, volEfeitos: 1, volAmbiente: 1, volMusica: 1, narrador: 'alex', volNarrador: 1, toque: 'auto', sensToque: 1, tamToque: 1, fpsAlvo: 0, autoDesempenho: true, mostrarFps: false, semHD: false,
+    qualidade: J.mobile && !J.celForte ? 'baixa' : 'alta', volume: J.mobile ? 0.55 : 0.9, volEfeitos: 1, volAmbiente: 1, volMusica: 1, narrador: 'alex', volNarrador: 1, toque: 'auto', sensToque: 1, tamToque: 1, fpsAlvo: 0, autoDesempenho: true, mostrarFps: false, semHD: false, semVideo: false, cortesAuto: 0,
     // perfil
     moedas: 0, itens: ['pele0', 'pele1', 'pele2', 'pele3', 'roupa0', 'chapeu0', 'lant0', 'extra0', 'extra1', 'mon0', 'skin0'],
     boneco: { pele: 'pele0', roupa: 'roupa0', chapeu: 'chapeu0', lanterna: 'lant0', extra: 'extra0', monstro: 'mon0', skin: 'skin0' },
@@ -1968,6 +1971,8 @@ J.cfg = (() => {
     for (const i of PADRAO.itens) if (!d.itens.includes(i)) d.itens.push(i);
     // celular: o som vinha alto demais, entao baixa uma vez quem ja tinha salvo o volume antigo
     if (J.mobile && !d.volCelular) { d.volume = Math.min(d.volume, PADRAO.volume); d.volCelular = true; }
+    // celular forte: quem estava no 'Baixa' que o jogo escolhia sozinho passa uma vez para 'Alta' (da para voltar em Ajustes > Graficos)
+    if (!d.qualCel5) { if (J.celForte && salvo && d.qualidade === 'baixa') d.qualidade = 'alta'; d.qualCel5 = true; }
     return d;
   }
   function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(d)); } catch (e) {} }
@@ -3564,7 +3569,7 @@ J.criarMaoLanterna = function (b) {
   m(new THREE.CircleGeometry(0.052, 24), vidro, 0, 0, -0.207, 0, Math.PI, 0, lant);
   m(new THREE.BoxGeometry(0.02, 0.012, 0.03), borracha, 0, 0.036, 0.06, 0, 0, 0, lant);
   m(new THREE.SphereGeometry(0.009, 8, 6), borracha, 0, 0.043, 0.06, 0, 0, 0, lant);
-  const halo = J.halo ? J.halo(lp.luz, 0.22) : null; if (halo) { halo.position.set(0, 0, -0.215); lant.add(halo); }
+  const halo = J.halo ? J.halo(lp.luz, J._video ? 0.15 : 0.22) : null; if (halo) { halo.position.set(0, 0, -0.215); lant.add(halo); if (J._video) halo.material.opacity = 0.16; }
   // mao esculpida (pacote HD) ou a mao simples
   const TX = J.texturas, maoHD = !sk && J.hd && J.hd.personagemPronto ? J.hd.maoPrimeiraPessoa({
     pele: J.hd.matEsculpido(TX.material(TX.pele(), { color: J.peca('pele', b.pele).cor, roughness: 0.5, relevo: 0.25 }), true, true, 'pele_humana'),
@@ -6143,7 +6148,7 @@ J._texHalo = null;
 J.halo = function (cor, tam) {
   if (!J._texHalo) J._texHalo = J.textura(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: J._texHalo, color: cor, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
-  s.scale.set(tam, tam, 1); return s;
+  s.scale.set(tam, tam, 1); if (J._video) s.material.opacity = 0.32; return s;
 };
 
 // cone de luz "volumetrico" (aditivo, bem suave). Aponta para -Z a partir da origem.
@@ -6274,6 +6279,372 @@ J.criarEfeitos = function (cena, qualidade) {
 };
 
 </script>
+<!-- MOTOR: inicio (gerado por tools/montar_motor.py) -->
+<script>
+// motor/10_video.js — VIDEO: a imagem do jogo passa por aqui antes de ir para a tela.
+//   1. a cena e desenhada numa imagem HDR (a luz pode passar de "branco") com antisserrilhado de verdade
+//   2. sombra de contato (cantos e embaixo dos moveis) e o feixe da lanterna no ar empoeirado, com as sombras dos objetos
+//   3. a mao entra por cima, sem ser escurecida pelo que esta atras dela
+//   4. brilho das luzes, olho que se acostuma com o escuro, cor de cinema de cada lugar, vinheta, granulado e medo
+// Ao ligar, um TESTE desenha uma cor conhecida e le de volta: se a placa nao aguentar algum passo, o jogo usa o modo
+// simples no lugar (nunca fica com a tela preta).
+window.J = window.J || {};
+(function () {
+  if (!window.THREE) return;
+
+  // ------------------------------------------------------------------ a luz da lanterna (igual na superficie e no ar)
+  // q: 0 no centro do facho, 1 na borda do cone. Ponto forte no meio, facho com a borda marcada, aneis fracos do
+  // refletor e um derrame de luz bem fraco em volta: e assim que uma lanterna de verdade desenha na parede.
+  const PERFIL = `
+  float lanternaPerfil( float q ) {
+    float foco = exp( - q * q * 42.0 );
+    float feixe = 1.0 - smoothstep( 0.30, 0.49, q );
+    float anel = 0.12 * exp( - pow( ( q - 0.385 ) * 24.0, 2.0 ) ) - 0.05 * exp( - pow( ( q - 0.27 ) * 18.0, 2.0 ) );
+    float derrame = 0.095 * pow( 1.0 - smoothstep( 0.34, 1.0, q ), 1.6 );
+    return foco * 1.15 + feixe * ( 0.60 + 0.02 * sin( q * 78.0 ) ) + anel * feixe + derrame;
+  }
+  float lanternaAlcance( float d, float corte ) {
+    float j = clamp( 1.0 - pow( d / max( corte, 0.01 ), 4.0 ), 0.0, 1.0 );
+    return j * j / ( 1.0 + d * d * 0.045 );
+  }`;
+  // toda SpotLight com penumbra = 1 vira lanterna (as outras continuam como eram)
+  J.perfilLanterna = false;
+  (function trocarLuz() {
+    const C = THREE.ShaderChunk, k = 'lights_pars_begin', s = C[k];
+    const re = /float\s+spotEffect\s*=\s*smoothstep\(\s*spotLight\.coneCos\s*,\s*spotLight\.penumbraCos\s*,\s*angleCos\s*\)\s*;/;
+    const re2 = /directLight\.color\s*\*=\s*spotEffect\s*\*\s*punctualLightIntensityToIrradianceFactor\(\s*lightDistance\s*,\s*spotLight\.distance\s*,\s*spotLight\.decay\s*\)\s*;/;
+    const re3 = /void\s+getSpotDirectLightIrradiance\s*\(/;
+    if (!s || !re.test(s) || !re2.test(s) || !re3.test(s)) return;
+    C[k] = s.replace(re3, m => PERFIL + '\n  ' + m)
+      .replace(re, `bool ehLanterna = spotLight.penumbraCos > 0.999999;
+      float spotEffect = ehLanterna ? lanternaPerfil( acos( min( angleCos, 1.0 ) ) / max( acos( spotLight.coneCos ), 0.001 ) ) : smoothstep( spotLight.coneCos, spotLight.penumbraCos, angleCos );`)
+      .replace(re2, 'directLight.color *= spotEffect * ( ehLanterna ? lanternaAlcance( lightDistance, spotLight.distance ) : punctualLightIntensityToIrradianceFactor( lightDistance, spotLight.distance, spotLight.decay ) );');
+    J.perfilLanterna = true;
+  })();
+
+  // ------------------------------------------------------------------ pecas dos shaders
+  const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }';
+  const RUIDO = 'float ign( vec2 p ){ return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }';
+  const LUMA = 'float luma( vec3 c ){ return dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ); }';
+  // desce de tamanho: 5 leituras (kawase duplo). O primeiro passo separa o que brilha e guarda a claridade media no alfa
+  const FS_DESCE = `
+    uniform highp sampler2D tex; uniform vec2 px; uniform float corte, exposicao; varying vec2 vUv; ${LUMA}
+    vec4 le( vec2 o ) {
+      vec4 c = texture2D( tex, vUv + o * px );
+      #ifdef PRIMEIRO
+        c.rgb = max( vec3( 0.0 ), min( c.rgb, vec3( 400.0 ) ) );                 // (zero primeiro: um valor quebrado vira zero)
+        vec3 e = min( c.rgb * exposicao, vec3( 60.0 ) ); float l = max( e.r, max( e.g, e.b ) );
+        float k = max( l - corte, 0.0 ); k = k * k / ( k + 0.6 );                // so o que passa do corte (com joelho macio)
+        vec3 b = e * ( k / max( l, 0.0001 ) + 0.012 ) / ( 1.0 + luma( e ) * 0.12 ); // e um veu fraquinho de tudo
+        return vec4( b, log2( luma( c.rgb ) + 0.0004 ) * 0.05 + 0.6 );
+      #else
+        return c;
+      #endif
+    }
+    void main(){ gl_FragColor = ( le( vec2( 0.0 ) ) * 4.0 + le( vec2( -1.0, -1.0 ) ) + le( vec2( 1.0, -1.0 ) ) + le( vec2( -1.0, 1.0 ) ) + le( vec2( 1.0, 1.0 ) ) ) / 8.0; }`;
+  const FS_SOBE = `
+    uniform highp sampler2D tex; uniform vec2 px; uniform float peso; varying vec2 vUv;
+    void main(){
+      vec3 s = texture2D( tex, vUv + vec2( -2.0, 0.0 ) * px ).rgb + texture2D( tex, vUv + vec2( 2.0, 0.0 ) * px ).rgb + texture2D( tex, vUv + vec2( 0.0, -2.0 ) * px ).rgb + texture2D( tex, vUv + vec2( 0.0, 2.0 ) * px ).rgb;
+      s += 2.0 * ( texture2D( tex, vUv + vec2( -1.0, 1.0 ) * px ).rgb + texture2D( tex, vUv + vec2( 1.0, 1.0 ) * px ).rgb + texture2D( tex, vUv + vec2( -1.0, -1.0 ) * px ).rgb + texture2D( tex, vUv + vec2( 1.0, -1.0 ) * px ).rgb );
+      gl_FragColor = vec4( s / 12.0 * peso, 0.0 );
+    }`;
+  // olho: a claridade media da cena, acompanhando devagar (rapido para o claro, devagar para o escuro)
+  const FS_OLHO = `
+    uniform highp sampler2D tex, antes; uniform float dt; varying vec2 vUv;
+    void main(){
+      float s = 0.0; for ( int y = 0; y < 3; y ++ ) for ( int x = 0; x < 4; x ++ ) s += texture2D( tex, vec2( ( float( x ) + 0.5 ) / 4.0, ( float( y ) + 0.5 ) / 3.0 ) ).a;
+      float n = max( 0.0, s / 12.0 ), a = max( 0.0, min( texture2D( antes, vec2( 0.5 ) ).r, 4.0 ) );
+      float v = n > a ? 3.2 : 0.9; gl_FragColor = vec4( a <= 0.0 ? n : mix( a, n, 1.0 - exp( - dt * v ) ), 0.0, 0.0, 1.0 );
+    }`;
+  const POSV = `
+    uniform highp sampler2D tProf; uniform mat4 invProj;
+    vec3 posV( vec2 uv ){ float d = texture2D( tProf, uv ).x; vec4 v = invProj * vec4( uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0 ); return v.xyz / v.w; }`;
+  // SOMBRA DE CONTATO (cantos, embaixo dos moveis, onde uma coisa encosta na outra)
+  const FS_CONTATO = `
+    ${POSV} ${RUIDO} uniform vec2 px; uniform float raio, escalaP, forca; varying vec2 vUv;
+    void main(){
+      vec3 P = posV( vUv ); if ( P.z < -22.0 ) { gl_FragColor = vec4( 1.0 ); return; }
+      vec3 r = posV( vUv + vec2( px.x, 0.0 ) ) - P, l = P - posV( vUv - vec2( px.x, 0.0 ) ), c = posV( vUv + vec2( 0.0, px.y ) ) - P, b = P - posV( vUv - vec2( 0.0, px.y ) );
+      vec3 N = cross( abs( r.z ) < abs( l.z ) ? r : l, abs( c.z ) < abs( b.z ) ? c : b ); float nl = length( N ); N = nl > 1e-12 ? N / nl : vec3( 0.0, 0.0, 1.0 );
+      float R = clamp( raio * escalaP / - P.z, 6.0 * px.y, 0.16 ), giro = ign( gl_FragCoord.xy ) * 6.2831853, soma = 0.0, r2 = raio * raio;
+      for ( int i = 0; i < AMOSTRAS; i ++ ) {
+        float k = ( float( i ) + 0.5 ) / float( AMOSTRAS ), a = float( i ) * 2.3999632 + giro;
+        vec3 V = posV( vUv + vec2( cos( a ) * px.x / px.y, sin( a ) ) * k * R ) - P; float vv = dot( V, V ), f = max( r2 - vv, 0.0 );
+        soma += f * f * f * max( ( dot( V, N ) - 0.012 - 0.0025 * - P.z ) / ( vv + 0.004 ), 0.0 );
+      }
+      float ao = max( 0.0, 1.0 - soma * forca * 5.0 / ( r2 * r2 * r2 * float( AMOSTRAS ) ) );
+      gl_FragColor = vec4( mix( ao, 1.0, smoothstep( 12.0, 22.0, - P.z ) ), clamp( - P.z / 25.0, 0.0, 1.0 ), 0.0, 1.0 );
+    }`;
+  const FS_ALISA = `
+    uniform highp sampler2D tex; uniform vec2 px; varying vec2 vUv;
+    void main(){
+      vec2 c = texture2D( tex, vUv ).rg; float s = 0.0, w = 0.0;
+      for ( int y = -2; y < 2; y ++ ) for ( int x = -2; x < 2; x ++ ) { vec2 v = texture2D( tex, vUv + ( vec2( float( x ), float( y ) ) + 0.5 ) * px ).rg; float k = max( 0.0, 1.0 - abs( v.g - c.g ) * 90.0 ) + 0.001; s += v.r * k; w += k; }
+      gl_FragColor = vec4( s / w, c.g, 0.0, 1.0 );
+    }`;
+  // FEIXE NO AR: caminha pela linha de visao somando a luz da lanterna que bate na poeira (e respeita as sombras)
+  const FS_FEIXE = `
+    #include <packing>
+    ${POSV} ${RUIDO} ${PERFIL}
+    uniform highp sampler2D tSombra; uniform mat4 camMundo, matSombra; uniform float temSombra;
+    uniform vec3 lPos[ LUZES ], lDir[ LUZES ], lCor[ LUZES ]; uniform float lCone[ LUZES ], lForca[ LUZES ];
+    uniform float dens, tempo, longe; varying vec2 vUv;
+    float h3( vec3 p ){ p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
+    float nuvem( vec3 x ){ vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f );
+      return mix( mix( mix( h3( i ), h3( i + vec3( 1, 0, 0 ) ), f.x ), mix( h3( i + vec3( 0, 1, 0 ) ), h3( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( h3( i + vec3( 0, 0, 1 ) ), h3( i + vec3( 1, 0, 1 ) ), f.x ), mix( h3( i + vec3( 0, 1, 1 ) ), h3( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }
+    float claro( vec3 p ){ if ( temSombra < 0.5 ) return 1.0; vec4 s = matSombra * vec4( p, 1.0 ); vec3 c = s.xyz / s.w; if ( s.w <= 0.0 || c.x < 0.0 || c.y < 0.0 || c.x > 1.0 || c.y > 1.0 ) return 1.0; return step( c.z - 0.0012, unpackRGBAToDepth( texture2D( tSombra, c.xy ) ) ); }
+    void main(){
+      vec3 v = posV( vUv ); float comp = length( v ); vec3 dir = normalize( mat3( camMundo ) * v ), org = camMundo[ 3 ].xyz;
+      float fim = min( comp, longe ), j = ign( gl_FragCoord.xy ); vec3 soma = vec3( 0.0 );
+      for ( int i = 0; i < PASSOS; i ++ ) {
+        float k = ( float( i ) + j ) / float( PASSOS ), s = fim * k * k, ds = 2.0 * k * fim / float( PASSOS ); vec3 p = org + dir * s;
+        float po = 0.45 + 1.1 * nuvem( p * 1.35 + vec3( tempo * 0.05, - tempo * 0.03, tempo * 0.04 ) );
+        for ( int n = 0; n < LUZES; n ++ ) {
+          if ( lForca[ n ] <= 0.0 ) continue;
+          vec3 L = p - lPos[ n ]; float d = length( L ), q = acos( clamp( dot( L, lDir[ n ] ) / max( d, 0.001 ), -1.0, 1.0 ) ) / lCone[ n ]; if ( q >= 1.0 ) continue;
+          float I = lForca[ n ] * lanternaPerfil( q ) / ( 0.30 + d * d * 0.16 ); if ( n == 0 ) I *= claro( p );
+          soma += lCor[ n ] * I * po * ds;
+        }
+      }
+      gl_FragColor = vec4( max( vec3( 0.0 ), min( soma * dens, vec3( 40.0 ) ) ), 1.0 );
+    }`;
+  const FS_JUNTA = `
+    uniform highp sampler2D tAO, tFeixe; uniform float temAO, temFeixe; uniform vec2 px; varying vec2 vUv;
+    void main(){
+      float ao = temAO > 0.5 ? texture2D( tAO, vUv ).r : 1.0; vec3 f = vec3( 0.0 );
+      if ( temFeixe > 0.5 ) f = ( texture2D( tFeixe, vUv + vec2( -0.75, -0.75 ) * px ).rgb + texture2D( tFeixe, vUv + vec2( 0.75, -0.75 ) * px ).rgb + texture2D( tFeixe, vUv + vec2( -0.75, 0.75 ) * px ).rgb + texture2D( tFeixe, vUv + vec2( 0.75, 0.75 ) * px ).rgb ) * 0.25;
+      gl_FragColor = vec4( f, ao );
+    }`;
+  // A IMAGEM FINAL
+  const FS_FINAL = `
+    uniform highp sampler2D tCor, tBrilho, tOlho; uniform vec2 px; uniform float exposicao, brilho, tempo, grao, tamGrao, vinheta, aberra, nitidez, satur, contraste, gama, olhoK, olhoAlvo, olhoMin, olhoMax;
+    uniform vec3 sombra, luzAlta; uniform float medo, caca, dano, escuro, asp; varying vec2 vUv; ${LUMA}
+    vec3 aces( vec3 c ) {
+      const mat3 A = mat3( vec3( 0.59719, 0.07600, 0.02840 ), vec3( 0.35458, 0.90834, 0.13383 ), vec3( 0.04823, 0.01566, 0.83777 ) );
+      const mat3 B = mat3( vec3( 1.60475, -0.10208, -0.00327 ), vec3( -0.53108, 1.10813, -0.07276 ), vec3( -0.07367, -0.00605, 1.07602 ) );
+      c = A * c; c = ( c * ( c + 0.0245786 ) - 0.000090537 ) / ( c * ( 0.983729 * c + 0.4329510 ) + 0.238081 ); return clamp( B * c, 0.0, 1.0 );
+    }
+    vec3 paraTela( vec3 c ){ return mix( 1.055 * pow( c, vec3( 0.41666 ) ) - 0.055, c * 12.92, vec3( lessThanEqual( c, vec3( 0.0031308 ) ) ) ); }
+    vec3 paraLinear( vec3 c ){ return pow( c, vec3( 2.2 ) ); }
+    float h2( vec2 p ){ vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+    float rap( vec3 c ){ float l = luma( c ); return l / ( 1.0 + l ); }
+    void main(){
+      vec2 c = vUv - 0.5; float r2 = dot( c, c );
+      vec2 uv = vUv - c * ( medo * 0.018 + caca * 0.012 ) * ( 1.0 - r2 * 2.2 ) - c * dano * 0.03 * sin( tempo * 31.0 );
+      vec2 ca = c * r2 * ( aberra + medo * 0.010 + dano * 0.03 );
+      vec3 col = vec3( texture2D( tCor, uv + ca ).r, texture2D( tCor, uv ).g, texture2D( tCor, uv - ca ).b );
+      #ifdef NITIDEZ
+        vec3 n1 = texture2D( tCor, uv + vec2( px.x, 0.0 ) ).rgb, n2 = texture2D( tCor, uv - vec2( px.x, 0.0 ) ).rgb, n3 = texture2D( tCor, uv + vec2( 0.0, px.y ) ).rgb, n4 = texture2D( tCor, uv - vec2( 0.0, px.y ) ).rgb;
+        float lc = rap( col * exposicao ), lm = ( rap( n1 * exposicao ) + rap( n2 * exposicao ) + rap( n3 * exposicao ) + rap( n4 * exposicao ) ) * 0.25;
+        col *= clamp( 1.0 + nitidez * ( lc - lm ) / max( lc, 0.04 ), 0.6, 1.6 );
+      #endif
+      col = max( vec3( 0.0 ), min( col, vec3( 400.0 ) ) ); vec3 br = max( vec3( 0.0 ), min( texture2D( tBrilho, uv ).rgb, vec3( 200.0 ) ) );
+      #ifdef HDR
+        float ev = 1.0, quase = 0.0;
+        if ( olhoK > 0.0 ) { float l = exp2( ( texture2D( tOlho, vec2( 0.5 ) ).r - 0.6 ) * 20.0 ); ev = clamp( pow( olhoAlvo / max( l, 0.00005 ), olhoK ), olhoMin, olhoMax ); quase = smoothstep( 1.35, 2.6, ev ); }
+        col = aces( ( col * exposicao + br * brilho ) * ev / 0.6 );
+        col = mix( col, vec3( luma( col ) ) * vec3( 0.86, 0.98, 1.10 ), quase * 0.45 );   // no escuro o olho quase nao ve cor
+        col = paraTela( col );
+      #else
+        col = clamp( col + br * brilho * 0.35, 0.0, 1.0 );
+      #endif
+      // cor de cinema do lugar: tom nas sombras, tom nas luzes, contraste em S e saturacao
+      float l = luma( col );
+      col += sombra * pow( 1.0 - l, 6.0 );
+      col *= mix( vec3( 1.0 ), luzAlta, smoothstep( 0.12, 0.75, l ) );
+      vec3 s = clamp( col, 0.0, 1.0 ); col = mix( col, s * s * ( 3.0 - 2.0 * s ), contraste );
+      float sat = satur * ( 1.0 - medo * 0.42 - caca * 0.15 ); col = mix( vec3( luma( col ) ), col, sat );
+      // vinheta: fecha com o medo; caçado, as bordas pulsam em vermelho escuro
+      vec2 cv = c * vec2( mix( 1.0, asp, 0.35 ), 1.0 ); float dv = length( cv ), fecha = vinheta + medo * 0.30;
+      float v = 1.0 - smoothstep( 0.74 - fecha * 0.34, 1.02 - fecha * 0.26, dv ) * min( 1.0, 0.55 + fecha * 0.5 );
+      float bord = smoothstep( 0.30, 0.78, dv );
+      col = mix( col, col * vec3( 0.95, 0.30, 0.28 ) + vec3( 0.055, 0.0, 0.0 ), bord * clamp( caca * 0.75 + dano, 0.0, 1.0 ) );
+      col *= v; col *= 1.0 - escuro;
+      col = pow( clamp( col, 0.0, 1.0 ), vec3( gama ) );
+      vec2 g = floor( gl_FragCoord.xy / tamGrao ); float n = h2( g + fract( tempo * 7.13 ) * 517.0 ) + h2( g + 91.7 + fract( tempo * 5.71 ) * 431.0 ) - 1.0;
+      col += n * grao * ( 0.35 + 0.65 * smoothstep( 0.0, 0.16, l ) ) * ( 1.0 - 0.6 * l ) * ( 1.0 + medo * 0.6 );
+      col += ( h2( gl_FragCoord.xy + fract( tempo ) * 311.0 ) - 0.5 ) / 255.0;                 // sem degraus no escuro
+      gl_FragColor = vec4( col, 1.0 );
+    }`;
+  const FS_TESTE1 = 'varying vec2 vUv; void main(){ gl_FragColor = vec4( 3.0, 0.5, 0.25, 1.0 ); }';
+  const FS_TESTE2 = 'uniform highp sampler2D a, b; varying vec2 vUv; void main(){ vec4 c = texture2D( a, vec2( 0.5 ) ); gl_FragColor = vec4( c.r * 0.25, c.g, texture2D( b, vec2( 0.5 ) ).x, 1.0 ); }';
+
+  // ------------------------------------------------------------------ o clima de cada lugar
+  const CLIMAS = {
+    casa: { sombra: [0.012, 0.011, 0.016], luzAlta: [1.045, 1.0, 0.93], satur: 0.94, contraste: 0.24, vinheta: 0.40, poeira: 0.00042 },
+    quintal: { sombra: [0.006, 0.013, 0.026], luzAlta: [0.96, 1.0, 1.05], satur: 0.90, contraste: 0.20, vinheta: 0.36, poeira: 0.0008 },
+    shopping: { sombra: [0.006, 0.015, 0.018], luzAlta: [0.98, 1.02, 0.99], satur: 0.88, contraste: 0.24, vinheta: 0.38, poeira: 0.00055 },
+    estrada: { sombra: [0.006, 0.012, 0.024], luzAlta: [1.0, 1.0, 1.0], satur: 0.90, contraste: 0.20, vinheta: 0.36, poeira: 0.0008 },
+    torre: { sombra: [0.006, 0.011, 0.020], luzAlta: [1.02, 1.0, 0.97], satur: 0.98, contraste: 0.14, vinheta: 0.26, poeira: 0.0004 },
+    loja: { sombra: [0.012, 0.009, 0.010], luzAlta: [1.04, 1.0, 0.94], satur: 1.0, contraste: 0.16, vinheta: 0.24, poeira: 0 },
+    menu: { sombra: [0.005, 0.012, 0.026], luzAlta: [0.97, 1.0, 1.04], satur: 0.92, contraste: 0.22, vinheta: 0.34, poeira: 0 }
+  };
+
+  const geoTela = new THREE.BufferGeometry();
+  geoTela.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  geoTela.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+
+  // ------------------------------------------------------------------ cria o video para um renderer
+  function criar(renderer, op) {
+    op = op || {};
+    if (!renderer.capabilities.isWebGL2 || !THREE.WebGLMultisampleRenderTarget) return null;
+    const gl = renderer.getContext();
+    try { gl.getExtension('EXT_color_buffer_float'); gl.getExtension('EXT_color_buffer_half_float'); } catch (e) { return null; }
+    // a copia "varias amostras -> uma" do three copia sempre cor e profundidade: aqui da para escolher (economiza no celular)
+    let copia = 3; // 1 cor, 2 profundidade
+    const blit = gl.blitFramebuffer.bind(gl);
+    gl.blitFramebuffer = (a, b, c, d, e, f, g, h, m, fil) => { let k = m; if (!(copia & 1)) k &= ~gl.COLOR_BUFFER_BIT; if (!(copia & 2)) k &= ~gl.DEPTH_BUFFER_BIT; if (k) blit(a, b, c, d, e, f, g, h, k, fil); };
+
+    const cenaQ = new THREE.Scene(), camQ = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(geoTela); quad.frustumCulled = false; cenaQ.add(quad);
+    const mats = [];
+    const mat = (fs, uniforms, o) => { const u = {}; for (const k in uniforms) u[k] = { value: uniforms[k] }; const m = new THREE.ShaderMaterial(Object.assign({ uniforms: u, vertexShader: VS, fragmentShader: fs, depthTest: false, depthWrite: false, toneMapped: false }, o || {})); mats.push(m); return m; };
+    function passe(m, rt) { quad.material = m; renderer.setRenderTarget(rt); renderer.render(cenaQ, camQ); }
+    const alvo = (w, h, o) => {
+      o = o || {}; const p = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, type: o.tipo, depthBuffer: !!o.prof, stencilBuffer: false, generateMipmaps: false };
+      const rt = o.ms ? new THREE.WebGLMultisampleRenderTarget(w, h, p) : new THREE.WebGLRenderTarget(w, h, p); if (o.ms) rt.samples = o.ms;
+      if (o.prof) { const d = new THREE.DepthTexture(w, h); d.type = THREE.UnsignedIntType; d.format = THREE.DepthFormat; d.minFilter = d.magFilter = THREE.NearestFilter; rt.depthTexture = d; }
+      return rt;
+    };
+
+    // ---------- teste da placa ----------
+    const vazia = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, THREE.RGBAFormat); vazia.needsUpdate = true;
+    function testar(tipo, ms) {
+      const A = alvo(8, 8, { tipo, ms, prof: true }), B = alvo(8, 8, { tipo: THREE.UnsignedByteType }), px = new Uint8Array(4);
+      const m1 = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4( position.xy, 0.2, 1.0 ); }', fragmentShader: FS_TESTE1, depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth, toneMapped: false });
+      const m2 = new THREE.ShaderMaterial({ uniforms: { a: { value: A.texture }, b: { value: A.depthTexture } }, vertexShader: VS, fragmentShader: FS_TESTE2, depthTest: false, depthWrite: false, toneMapped: false });
+      let r = { cor: false, prof: false };
+      try {
+        copia = 3; renderer.setRenderTarget(A); renderer.clear(); passe(m1, A); passe(m2, B); renderer.readRenderTargetPixels(B, 4, 4, 1, 1, px);
+        const alto = tipo === THREE.UnsignedByteType ? 0.25 : 0.75;
+        r = { cor: Math.abs(px[0] / 255 - alto) < 0.03 && Math.abs(px[1] / 255 - 0.5) < 0.03, prof: Math.abs(px[2] / 255 - 0.6) < 0.03, px: Array.from(px) };
+      } catch (e) { r.erro = String(e); }
+      A.depthTexture.dispose(); A.dispose(); B.dispose(); m1.dispose(); m2.dispose(); renderer.setRenderTarget(null);
+      return r;
+    }
+    const autoAntes = renderer.autoClear, sombraAntes = renderer.shadowMap.autoUpdate; renderer.autoClear = false;
+    const tmAntes = renderer.toneMapping, corAntes = renderer.getClearColor(new THREE.Color()), alfaAntes = renderer.getClearAlpha();
+    renderer.setClearColor(0x000000, 1);
+    let cfg = null; const provas = [];
+    for (const [nome, tipo, ms] of [['hdr', THREE.HalfFloatType, 4], ['hdr', THREE.HalfFloatType, 0], ['ldr', THREE.UnsignedByteType, 4], ['ldr', THREE.UnsignedByteType, 0]]) {
+      if (op.forcar && op.forcar !== nome) continue;
+      const r = testar(tipo, ms); provas.push([nome, ms, r]); if (r.cor) { cfg = { nome, tipo, ms, prof: r.prof }; break; }
+    }
+    renderer.setClearColor(corAntes, alfaAntes); renderer.autoClear = autoAntes; renderer.shadowMap.autoUpdate = sombraAntes; renderer.toneMapping = tmAntes;
+    while (gl.getError() !== gl.NO_ERROR) { /* limpa avisos do teste */ }
+    if (!cfg) { gl.blitFramebuffer = blit; return null; }
+    const HDR = cfg.nome === 'hdr';
+
+    // ---------- materiais ----------
+    const UM = THREE.OneFactor;
+    const mDesce1 = mat(FS_DESCE, { tex: null, px: new THREE.Vector2(), corte: 0.9, exposicao: 1 }, { defines: { PRIMEIRO: 1 } }), mDesce = mat(FS_DESCE, { tex: null, px: new THREE.Vector2(), corte: 0, exposicao: 1 });
+    const mSobe = mat(FS_SOBE, { tex: null, px: new THREE.Vector2(), peso: 1 }, { transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: UM, blendDst: UM });
+    const mOlho = mat(FS_OLHO, { tex: null, antes: null, dt: 0 });
+    const mContato = mat(FS_CONTATO, { tProf: null, invProj: new THREE.Matrix4(), px: new THREE.Vector2(), raio: 0.42, escalaP: 1, forca: 1.15 }, { defines: { AMOSTRAS: op.cel ? 7 : 12 } });
+    const mAlisa = mat(FS_ALISA, { tex: null, px: new THREE.Vector2() });
+    const NL = 3, mFeixe = mat(FS_FEIXE, { tProf: null, invProj: new THREE.Matrix4(), camMundo: new THREE.Matrix4(), matSombra: new THREE.Matrix4(), temSombra: 0, tSombra: vazia, dens: 0.02, tempo: 0, longe: 14,
+      lPos: Array.from({ length: NL }, () => new THREE.Vector3()), lDir: Array.from({ length: NL }, () => new THREE.Vector3(0, 0, -1)), lCor: Array.from({ length: NL }, () => new THREE.Vector3()), lCone: [1, 1, 1], lForca: [0, 0, 0] }, { defines: { LUZES: NL, PASSOS: op.cel ? 11 : 18 } });
+    const mJunta = mat(FS_JUNTA, { tAO: vazia, tFeixe: vazia, temAO: 0, temFeixe: 0, px: new THREE.Vector2() }, { transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: UM, blendDst: THREE.SrcAlphaFactor });
+    const mFinal = mat(FS_FINAL, { tCor: null, tBrilho: null, tOlho: null, px: new THREE.Vector2(), exposicao: 1, brilho: 0.9, tempo: 0, grao: 0.05, tamGrao: 1, vinheta: 0.4, aberra: 0.012, nitidez: 0.45, satur: 1, contraste: 0.2, gama: 1, olhoK: 0, olhoAlvo: 0.03, olhoMin: 0.8, olhoMax: 2.2,
+      sombra: new THREE.Vector3(), luzAlta: new THREE.Vector3(1, 1, 1), medo: 0, caca: 0, dano: 0, escuro: 0, asp: 1.7 }, { defines: Object.assign({ NITIDEZ: 1 }, HDR ? { HDR: 1 } : {}) });
+
+    // ---------- imagens de trabalho ----------
+    let R = null, chave = '';
+    const olho = HDR ? [alvo(1, 1, { tipo: cfg.tipo }), alvo(1, 1, { tipo: cfg.tipo })] : null; let iOlho = 0, olhoNovo = true;
+    function soltar() { if (!R) return; for (const k of ['cena', 'ao1', 'ao2', 'feixe']) if (R[k]) { if (R[k].depthTexture) R[k].depthTexture.dispose(); R[k].dispose(); } R.niv.forEach(n => n.dispose()); R = null; }
+    function preparar(w, h) {
+      const ms = V.msaa ? cfg.ms : 0, k = w + 'x' + h + '|' + ms + '|' + (V.contato ? 1 : 0) + (V.feixe ? 1 : 0); if (k === chave && R) return;
+      soltar(); chave = k; const d = (n, m) => Math.max(1, Math.round(n / m));
+      R = { w, h, niv: [] };
+      R.cena = alvo(w, h, { tipo: cfg.tipo, ms, prof: true }); if (!HDR) R.cena.texture.encoding = THREE.sRGBEncoding;
+      let a = d(w, 2), b = d(h, 2); for (let i = 0; i < 6 && Math.min(a, b) >= 6; i++) { R.niv.push(alvo(a, b, { tipo: cfg.tipo })); a = d(a, 2); b = d(b, 2); }
+      if (V.contato) { R.ao1 = alvo(d(w, 2), d(h, 2), { tipo: THREE.UnsignedByteType }); R.ao2 = alvo(d(w, 2), d(h, 2), { tipo: THREE.UnsignedByteType }); }
+      if (V.feixe) { const q = op.cel ? 4 : 3; R.feixe = alvo(d(w, q), d(h, q), { tipo: cfg.tipo }); }
+    }
+
+    // ---------- um quadro ----------
+    const tam = new THREE.Vector2(), v3 = new THREE.Vector3(), clima = JSON.parse(JSON.stringify(CLIMAS.menu)); let climaNome = '';
+    function misturarClima(nome, dt) {
+      const c = CLIMAS[nome] || CLIMAS.casa, k = climaNome === '' ? 1 : Math.min(1, dt * 2.5); climaNome = nome;
+      for (const q in c) if (Array.isArray(c[q])) for (let i = 0; i < 3; i++) clima[q][i] += (c[q][i] - clima[q][i]) * k; else clima[q] += (c[q] - clima[q]) * k;
+    }
+    // o: { cena, camera, mao, camMao, rect {x,y,w,h} (px da pagina, y de baixo para cima), exposicao, clima, luzes [SpotLight], dt, t, olho (0..1) }
+    function quadro(o) {
+      const auto = renderer.autoClear, dt = o.dt || 0.016, pr = renderer.getPixelRatio(); renderer.getSize(tam); renderer.autoClear = false;
+      const rc = o.rect || { x: 0, y: 0, w: tam.x, h: tam.y }, w = Math.max(8, Math.floor(rc.w * pr * V.escala)), h = Math.max(8, Math.floor(rc.h * pr * V.escala));
+      preparar(w, h); misturarClima(o.clima || 'casa', dt);
+      const cam = o.camera, fundo = o.cena.background; if (fundo && fundo.isColor && !o.cena.userData.fundoLin) { o.cena.userData.fundoLin = true; if (HDR) fundo.convertSRGBToLinear(); }
+      const luzes = V.feixe && cfg.prof && o.luzes ? o.luzes.filter(l => l && l.intensity > 0.01 && l.visible !== false) : [], comFeixe = luzes.length > 0 && clima.poeira > 0.00002, comAO = V.contato && cfg.prof && o.contato !== false;
+      renderer.setScissorTest(false);
+      // 1. a cena
+      copia = comFeixe || comAO ? 2 : 0; if (!o.mao && copia === 0) copia = 1; if (!R.cena.isWebGLMultisampleRenderTarget) copia = 3;
+      renderer.setRenderTarget(R.cena); renderer.clear(true, true, false); renderer.render(o.cena, cam);
+      // 2. sombra de contato e feixe (em imagens menores), somados na cena antes da mao
+      if (comAO) {
+        const u = mContato.uniforms; u.tProf.value = R.cena.depthTexture; u.invProj.value.copy(cam.projectionMatrixInverse); u.px.value.set(1 / R.ao1.width, 1 / R.ao1.height); u.escalaP.value = cam.projectionMatrix.elements[5] * 0.5; passe(mContato, R.ao1);
+        mAlisa.uniforms.tex.value = R.ao1.texture; mAlisa.uniforms.px.value.set(1 / R.ao1.width, 1 / R.ao1.height); passe(mAlisa, R.ao2);
+      }
+      if (comFeixe) {
+        const u = mFeixe.uniforms; u.tProf.value = R.cena.depthTexture; u.invProj.value.copy(cam.projectionMatrixInverse); u.camMundo.value.copy(cam.matrixWorld); u.dens.value = clima.poeira * (o.poeira === undefined ? 1 : o.poeira); u.tempo.value = o.t % 1000;
+        for (let i = 0; i < NL; i++) {
+          const l = luzes[i]; u.lForca.value[i] = l ? l.intensity : 0; if (!l) continue;
+          u.lPos.value[i].setFromMatrixPosition(l.matrixWorld); v3.setFromMatrixPosition(l.target.matrixWorld); u.lDir.value[i].subVectors(v3, u.lPos.value[i]).normalize(); u.lCor.value[i].set(l.color.r, l.color.g, l.color.b); u.lCone.value[i] = l.angle / (l.penumbra === 1 ? 1 : 0.62);
+        }
+        const l0 = luzes[0], sm = l0 && l0.castShadow && renderer.shadowMap.enabled && l0.shadow && l0.shadow.map; u.temSombra.value = sm ? 1 : 0; u.tSombra.value = sm ? l0.shadow.map.texture : vazia; if (sm) u.matSombra.value.copy(l0.shadow.matrix);
+        passe(mFeixe, R.feixe);
+      }
+      if (comAO || comFeixe) {
+        const u = mJunta.uniforms; u.temAO.value = comAO ? 1 : 0; u.temFeixe.value = comFeixe ? 1 : 0; u.tAO.value = comAO ? R.ao2.texture : vazia; u.tFeixe.value = comFeixe ? R.feixe.texture : vazia; if (comFeixe) u.px.value.set(1 / R.feixe.width, 1 / R.feixe.height);
+        copia = o.mao ? 0 : 1; if (!R.cena.isWebGLMultisampleRenderTarget) copia = 3; passe(mJunta, R.cena);
+      }
+      // 3. a mao por cima
+      if (o.mao) { copia = 1; renderer.setRenderTarget(R.cena); renderer.clearDepth(); renderer.render(o.mao, o.camMao || cam); }
+      copia = 3;
+      // 4. brilho das luzes: desce de tamanho e volta somando
+      const niv = R.niv, exp = (o.exposicao === undefined ? 1 : o.exposicao), n = niv.length;
+      mDesce1.uniforms.tex.value = R.cena.texture; mDesce1.uniforms.px.value.set(1 / w, 1 / h); mDesce1.uniforms.exposicao.value = HDR ? exp : 1; mDesce1.uniforms.corte.value = HDR ? 0.95 : 0.72; passe(mDesce1, niv[0]);
+      for (let i = 1; i < n; i++) { mDesce.uniforms.tex.value = niv[i - 1].texture; mDesce.uniforms.px.value.set(1 / niv[i - 1].width, 1 / niv[i - 1].height); passe(mDesce, niv[i]); }
+      if (olho) { const de = olho[iOlho], para = olho[1 - iOlho]; mOlho.uniforms.tex.value = niv[n - 1].texture; mOlho.uniforms.antes.value = de.texture; mOlho.uniforms.dt.value = olhoNovo ? 99 : dt; olhoNovo = false; passe(mOlho, para); iOlho = 1 - iOlho; }
+      for (let i = n - 1; i > 0; i--) { mSobe.uniforms.tex.value = niv[i].texture; mSobe.uniforms.px.value.set(0.5 / niv[i].width, 0.5 / niv[i].height); mSobe.uniforms.peso.value = 0.86; passe(mSobe, niv[i - 1]); }
+      // 5. a imagem final na tela
+      const u = mFinal.uniforms, fx = V.fx, cf = J.cfg.d;
+      u.tCor.value = R.cena.texture; u.tBrilho.value = niv[0].texture; u.tOlho.value = olho ? olho[iOlho].texture : null; u.px.value.set(1 / w, 1 / h); u.exposicao.value = exp; u.brilho.value = V.brilho * (o.brilho === undefined ? 1 : o.brilho); u.tempo.value = o.t % 100;
+      u.grao.value = cf.granulado ? 0.055 * (o.grao === undefined ? 1 : o.grao) : 0; u.tamGrao.value = Math.max(1, pr * 0.75); u.vinheta.value = clima.vinheta; u.aberra.value = V.simples ? 0 : 0.010; u.nitidez.value = 0.42 + (1 - V.escala) * 0.6; u.satur.value = clima.satur; u.contraste.value = clima.contraste;
+      u.gama.value = 1 / Math.max(0.5, V.gama); u.sombra.value.fromArray(clima.sombra); u.luzAlta.value.fromArray(clima.luzAlta); u.asp.value = rc.w / rc.h;
+      u.olhoK.value = olho ? (o.olho === undefined ? 0.34 : o.olho) : 0; u.olhoAlvo.value = o.olhoAlvo || 0.012;
+      u.medo.value = fx.medo; u.caca.value = fx.caca; u.dano.value = fx.dano; u.escuro.value = fx.escuro;
+      quad.material = mFinal; renderer.setRenderTarget(null);
+      if (o.rect) { renderer.setViewport(rc.x, rc.y, rc.w, rc.h); renderer.setScissor(rc.x, rc.y, rc.w, rc.h); renderer.setScissorTest(true); }
+      renderer.render(cenaQ, camQ);
+      if (o.rect) { renderer.setScissorTest(false); renderer.setViewport(0, 0, tam.x, tam.y); }
+      renderer.autoClear = auto;
+    }
+
+    const V = {
+      modo: cfg.nome, cfg, provas, quadro, soltar, HDR,
+      escala: 1, msaa: true, contato: true, feixe: true, simples: false, brilho: 0.5, gama: 1,
+      fx: { medo: 0, caca: 0, dano: 0, escuro: 0 },
+      novaCena() { olhoNovo = true; climaNome = ''; }, // troca de lugar: o olho e a cor nao vem "arrastando" do lugar antigo
+      // claridade media (so para os testes)
+      medirOlho() { if (!olho) return null; const b = alvo(1, 1, { tipo: THREE.UnsignedByteType }), p = new Uint8Array(4); mDesce.uniforms.tex.value = olho[iOlho].texture; mDesce.uniforms.px.value.set(0, 0); passe(mDesce, b); renderer.readRenderTargetPixels(b, 0, 0, 1, 1, p); renderer.setRenderTarget(null); b.dispose(); return Math.pow(2, (p[0] / 255 - 0.6) * 20); },
+      get alvos() { return R; },
+      destruir() { soltar(); if (olho) olho.forEach(r => r.dispose()); mats.forEach(m => m.dispose()); gl.blitFramebuffer = blit; }
+    };
+    return V;
+  }
+  J.video = { criar, CLIMAS, PERFIL };
+  // lanternas que aparecem como feixe no ar: a sua (com sombra) e as duas mais perto (amigos, Davi ou o disfarce)
+  const pL = new THREE.Vector3(), lista = [];
+  J.luzesFeixe = function (S) {
+    lista.length = 0; if (!S || !S.jog) return lista; const eu = S.jog.luz, cam = S.camera;
+    if (eu && !(J.cinema && J.cinema.ativa)) lista.push(eu);
+    const outras = []; const por = l => { if (!l || l === eu || !(l.intensity > 0.02)) return; pL.setFromMatrixPosition(l.matrixWorld); const d = pL.distanceTo(cam.position); if (d < 22) outras.push([d, l]); };
+    if (S.remotos) for (const r of S.remotos.values()) por(r.luz); if (S.luzesExtra) S.luzesExtra.forEach(por);
+    outras.sort((a, b) => a[0] - b[0]).slice(0, 2).forEach(o => lista.push(o[1])); return lista;
+  };
+})();
+</script>
+<!-- MOTOR: fim -->
 <script>
 // hd.js — conteudo em alta definicao: texturas PBR (cor + relevo + rugosidade), o Ouvinte esculpido com esqueleto
 // e sons gravados. Tudo baixa em segundo plano da pasta assets/ e melhora o jogo quando chega.
@@ -6292,10 +6663,13 @@ J.hd = (() => {
     if (J.mobile || q === 'baixa') return '512';
     return q === 'maximo' ? '4k' : q === 'ultra' ? '2k' : '1k';
   }
-  const nivelMonstro = () => (J.mobile || J.cfg.d.qualidade === 'baixa') ? 'baixa' : J.ehUltra() ? 'ultra' : 'alta';
-  const nivelPers = () => (J.mobile || J.cfg.d.qualidade === 'baixa') ? 'baixa' : 'alta';
-  // nivel de cada textura: o 4K so existe nas mais vistas; as outras usam o 2K
-  const nivelDe = info => info.bytes[st.nivel] ? st.nivel : info.bytes['2k'] ? '2k' : Object.keys(info.bytes)[0];
+  const leve = () => J.cfg.d.qualidade === 'baixa' || (J.mobile && !J.celForte);
+  const nivelMonstro = () => leve() ? 'baixa' : J.ehUltra() && !J.mobile ? 'ultra' : 'alta';
+  const nivelPers = () => leve() ? 'baixa' : 'alta';
+  // nivel de cada textura: o 4K so existe nas mais vistas; as outras usam o 2K.
+  // No celular tudo e 512, menos o que fica na cara do jogador o tempo todo (assim cabe na memoria do aparelho)
+  const NITIDAS = { tabuas: 1, papel_bege: 1, xadrez: 1, concreto: 1, porta: 1, grama: 1, fachada: 1, pele_monstro: 1, taco: 1 };
+  const nivelDe = (info, nome) => J.mobile && !leve() && NITIDAS[nome] && info.bytes['1k'] ? '1k' : info.bytes[st.nivel] ? st.nivel : info.bytes['2k'] ? '2k' : Object.keys(info.bytes)[0];
   function avisar(tipo, v) { (st.ouvintes[tipo] || []).forEach(f => { try { f(v); } catch (e) { console.error(e); } }); }
   function quando(tipo, f) {
     const pronto = { tex: st.texPronto, monstro: st.monstroPronto, personagem: st.personagemPronto, sons: st.sonsProntos }[tipo];
@@ -6330,7 +6704,7 @@ J.hd = (() => {
   }
   async function conjunto(nome) {
     if (st.tex[nome]) return st.tex[nome];
-    const info = st.manifesto.texturas[nome], niv = nivelDe(info), arq = k => 'tex/' + niv + '/' + nome + '_' + k + '.jpg', tam = k => (info.bytes[niv] || {})[k] || 0;
+    const info = st.manifesto.texturas[nome], niv = nivelDe(info, nome), arq = k => 'tex/' + niv + '/' + nome + '_' + k + '.jpg', tam = k => (info.bytes[niv] || {})[k] || 0;
     const [cor, nor, rug] = await Promise.all(['cor', 'nor', 'rug'].map(k => imagem(arq(k), tam(k))));
     st.tex[nome] = { nome, cor: textura(cor, true), nor: textura(nor, false), rug: textura(rug, false), media: info.media, rugMedia: info.rug, info };
     return st.tex[nome];
@@ -6601,7 +6975,7 @@ J.hd = (() => {
     const man = st.manifesto, nm = man.monstro[nivelMonstro()] ? nivelMonstro() : man.monstro.alta ? 'alta' : Object.keys(man.monstro)[0], texs = Object.keys(man.texturas);
     const pers = man.personagem || {}, np = pers[nivelPers()] ? nivelPers() : Object.keys(pers)[0];
     st.total = ((man.monstro[nm] || {}).bytes || 0) + ((np && pers[np].bytes) || 0);
-    for (const t of texs) { const b = man.texturas[t].bytes[nivelDe(man.texturas[t])] || {}; st.total += (b.cor || 0) + (b.nor || 0) + (b.rug || 0); }
+    for (const t of texs) { const b = man.texturas[t].bytes[nivelDe(man.texturas[t], t)] || {}; st.total += (b.cor || 0) + (b.nor || 0) + (b.rug || 0); }
     for (const s in (man.sons || {})) st.total += man.sons[s].bytes || 0;
     if (man.monstro[nm]) try {
       const [buf] = await Promise.all([baixar('monstro/' + man.monstro[nm].arquivo, man.monstro[nm].bytes), conjunto('pele_monstro').catch(() => null)]);
@@ -6929,7 +7303,7 @@ J.criarCasa = function (cena, seed, opts) {
   colisor(ESC.x0 - 0.08, ESC.z0, ESC.x0 + 0.08, ESC.z1, AND, AND + 1.4); colisor(ESC.x0, ESC.z1 - 0.08, ESC.x1, ESC.z1 + 0.08, AND, AND + 1.4);
 
   // ---------- luzes ----------
-  const hemi = new THREE.HemisphereLight(0x3a4a66, 0x0a0806, 0.16); cena.add(hemi);
+  const VN = !!J._video, hemi = new THREE.HemisphereLight(VN ? 0x4c5c7c : 0x3a4a66, VN ? 0x1c1612 : 0x0a0806, VN ? 0.62 : 0.16); cena.add(hemi);
   const lampadas = [], baixa = J.cfg.d.qualidade === 'baixa';
   function lampada(x, y, z, cor, alcance, base, piscar, pendurada) {
     const luz = new THREE.PointLight(cor, base, alcance, 2); luz.position.set(x, y, z); grupo.add(luz);
@@ -8597,8 +8971,8 @@ J.criarQuintal = function (cena, seed) {
   }
 
   // ---------- luz da lua e chuva ----------
-  const hemi = new THREE.HemisphereLight(0x5a6a8a, 0x0a0c08, 0.3); cena.add(hemi);
-  const lua = new THREE.DirectionalLight(0x8aa0c8, 0.35); lua.position.set(-30, 45, -15); lua.target.position.set(HX, 0, q(12)); cena.add(lua, lua.target);
+  const VN = !!J._video, hemi = new THREE.HemisphereLight(0x5a6a8a, VN ? 0x141810 : 0x0a0c08, VN ? 0.62 : 0.3); cena.add(hemi);
+  const lua = new THREE.DirectionalLight(0x8aa0c8, VN ? 0.7 : 0.35); lua.position.set(-30, 45, -15); lua.target.position.set(HX, 0, q(12)); cena.add(lua, lua.target);
   const NG = J.cfg.d.qualidade === 'baixa' ? 300 : 900, gotas = new Float32Array(NG * 6), vg = new THREE.BufferGeometry();
   for (let i = 0; i < NG; i++) { const x = (R() - 0.5) * 30, y = R() * 12, z = (R() - 0.5) * 30; gotas.set([x, y, z, x + 0.02, y - 0.35, z + 0.03], i * 6); }
   vg.setAttribute('position', new THREE.BufferAttribute(gotas, 3));
@@ -9190,11 +9564,19 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
   cenaMao.add(new THREE.HemisphereLight(0x8090a0, 0x201810, 0.22));
   const qLocal = new THREE.Quaternion(), eLocal = new THREE.Euler();
 
-  const forca = 4.6 * mao.forca;
-  const luz = new THREE.SpotLight(mao.corLuz, forca, 30, 0.5, 0.5, 1.2);
-  luz.castShadow = !baixa; const ms = J.ehMaximo() ? 4096 : ultra ? 2048 : 1024; luz.shadow.mapSize.set(ms, ms); if (ultra) luz.shadow.radius = 2; luz.shadow.camera.near = 0.2; luz.shadow.camera.far = 18; // (alem de 18 m a neblina ja esconde: menos coisa para desenhar na sombra) luz.shadow.bias = -0.0015;
+  // lanterna com o desenho de luz de verdade (motor/10_video.js): cone largo, ponto forte no meio e derrame fraco em volta
+  const PL = !!J.perfilLanterna, ANG = PL ? 0.92 : 0.5, PEN = PL ? 1 : 0.5, forca = (PL ? 6.6 : 4.6) * mao.forca;
+  const luz = new THREE.SpotLight(mao.corLuz, forca, 30, ANG, PEN, 1.2); if (PL) luz.shadow.focus = 0.56; // (a sombra so cobre o facho: mapa mais nitido)
+  luz.castShadow = !baixa; const ms = J.ehMaximo() ? 4096 : ultra ? 2048 : 1024; luz.shadow.mapSize.set(ms, ms); if (ultra) luz.shadow.radius = 2; luz.shadow.camera.near = 0.2; luz.shadow.camera.far = 18; luz.shadow.bias = -0.0009; luz.shadow.normalBias = 0.012;
   const alvo = new THREE.Object3D(); luz.target = alvo;
-  const brilho = new THREE.PointLight(mao.corLuz, 0.22, 4);
+  const brilho = new THREE.PointLight(mao.corLuz, 0.22, 4); // rebote: fica onde o facho bate e clareia o comodo em volta
+  const rebote = { d: 3, tq: 0, p: new THREE.Vector3() };
+  function ondeBate(o, dr) { // distancia ate o que a lanterna ilumina (parede, movel, chao ou teto)
+    const hz = Math.hypot(dr.x, dr.z), alt = o.y - P.pos.y; let d = 13;
+    if (dr.y < -0.02) d = Math.min(d, alt / -dr.y); else if (dr.y > 0.02) d = Math.min(d, Math.max(0.3, (casa.gavetas ? 2.95 : 5) - alt) / dr.y);
+    if (hz > 0.12 && casa.sonda) d = Math.min(d, casa.sonda(o.x, Math.max(P.pos.y + 0.25, Math.min(P.pos.y + 2.6, o.y + dr.y * Math.min(d, 2.5))), o.z, dr.x / hz, dr.z / hz, 13) / hz);
+    return Math.max(0.3, d);
+  }
   const cone = J.criarCone(mao.corLuz, 9, 0.42, forcaCone);
   cena.add(luz, alvo, brilho, cone);
   const efeitos = J.criarEfeitos(cena, cfg.qualidade);
@@ -9354,7 +9736,11 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
     dir.set(0.03 + sx * 0.18 + P.balanco * 0.5, 0.02 - sy * 0.2 - corre * 0.04, -1).normalize().applyQuaternion(cam.quaternion);
     dirSuave.lerp(dir, Math.min(1, dt * 14)).normalize();
     ponta.set(-0.22 + sx, -0.2 - sy, -0.6).applyQuaternion(cam.quaternion).add(cam.position);
-    luz.position.copy(ponta); alvo.position.copy(ponta).addScaledVector(dirSuave, 10); brilho.position.copy(cam.position);
+    luz.position.copy(ponta); alvo.position.copy(ponta).addScaledVector(dirSuave, 10);
+    if (luz.angle !== ANG) { luz.angle = ANG; luz.penumbra = PEN; if (PL) luz.shadow.focus = 0.56; }
+    if (--rebote.tq < 0) { rebote.tq = 2; rebote.alvo = ondeBate(cam.position, dirSuave); }
+    rebote.d += (rebote.alvo - rebote.d) * Math.min(1, dt * 10); rebote.p.copy(cam.position).addScaledVector(dirSuave, Math.max(0.1, rebote.d - 0.45)); rebote.p.y += 0.12;
+    if (P.tClarao > 0 || !PL) brilho.position.copy(cam.position); else brilho.position.copy(rebote.p);
     // bateria fraca: a luz falha de verdade (apaga e volta em tempos irregulares); ao ligar, pisca um instante
     let fraca = 1;
     if (P.bateria < 0.2) {
@@ -9365,12 +9751,12 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
     if (P.tLiga > 0) { P.tLiga -= dt; fraca *= Math.random() < 0.45 ? 0.35 : 1; }
     const ligada = P.lanterna && P.vivo && !P.escapou;
     luz.intensity = ligada ? forca * fraca * (0.55 + 0.45 * Math.min(1, P.bateria * 3)) : 0;
-    brilho.intensity = (ligada ? 0.22 * fraca : 0) + (P.tClarao > 0 ? 7 : 0); brilho.distance = 4; // + clarao do tiro iluminando o comodo
+    brilho.intensity = (ligada ? (PL ? 0.95 / (1 + rebote.d * 0.10) : 0.22) * fraca : 0) + (P.tClarao > 0 ? 7 : 0); brilho.distance = PL && P.tClarao <= 0 ? 7 : 4; if (PL) brilho.decay = 2; // + clarao do tiro iluminando o comodo
     if (brilho.userData.mudouCor) { brilho.userData.mudouCor = false; brilho.color.set(mao.corLuz); if (brilho.userData.corLin) brilho.color.convertSRGBToLinear(); }
     luzMao.intensity = ligada ? 0.9 * fraca : 0; luzRebote.intensity = ligada ? 0.55 * fraca : 0;
     mao.lente.color.setHex(ligada ? mao.corLuz : 0x2a2a2a); if (mao.halo) mao.halo.visible = ligada;
     suporte.visible = P.vivo && !P.escapou && !P.escondido;
-    cone.visible = ligada; cone.position.copy(ponta); cone.lookAt(ponta.x - dirSuave.x, ponta.y - dirSuave.y, ponta.z - dirSuave.z); cone.material.uniforms.forca.value = forcaCone * fraca;
+    cone.visible = ligada && !(J._video && J._video.feixe); cone.position.copy(ponta); cone.lookAt(ponta.x - dirSuave.x, ponta.y - dirSuave.y, ponta.z - dirSuave.z); cone.material.uniforms.forca.value = forcaCone * fraca;
     efeitos.atualizar(dt, t, ligada, ponta, dirSuave, mao.corLuz);
     atualizarProjeteis(dt); atualizarCacos(dt);
     // espingarda: coice (volta para tras e sobe), clarao na boca do cano e fumaca subindo
@@ -9403,7 +9789,7 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
     luzMao.intensity = 0; luzRebote.intensity = 0; cone.visible = false; suporte.visible = false; // (a camada da mao pode ter a cena em primeira pessoa)
     camera.getWorldDirection(dirCena);
     luz.position.copy(camera.position); luz.position.y += 0.25; alvo.position.copy(camera.position).addScaledVector(dirCena, 10);
-    luz.intensity = forca * 0.6;
+    luz.angle = 0.5; luz.penumbra = 0.6; luz.shadow.focus = 1; luz.intensity = 4.6 * mao.forca * 0.6; // (na cena a luz e a comum, macia)
     brilho.position.copy(camera.position); brilho.distance = 12; brilho.intensity = 0.9;
     if (J.luzCena) J.luzCena(brilho, luz, camera); // (o poder do Gato usa essa luz para o brilho e o fogo)
   }
@@ -11277,7 +11663,7 @@ J.partida = (() => {
     S.monstro = J.criarMonstro(S.cena, S.casa);
     S.jog = J.criarJogador(S.camera, S.casa, S.cena, S.cenaMao);
     // so cria luz de lanterna para os amigos que estao na sala (sozinho = nenhuma luz extra, bem mais leve)
-    S.luzesLivres = Array.from({ length: Math.max(0, Math.min(3, o.lista.length - 1)) }, () => 0).map(() => { const l = new THREE.SpotLight(0xfff1d6, 0, 22, 0.42, 0.5, 1.4); if (J.ehUltra()) { l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.bias = -0.002; } S.cena.add(l); return l; });
+    S.luzesLivres = Array.from({ length: Math.max(0, Math.min(3, o.lista.length - 1)) }, () => 0).map(() => { const l = new THREE.SpotLight(0xfff1d6, 0, 22, J.perfilLanterna ? 0.85 : 0.42, J.perfilLanterna ? 1 : 0.5, 1.4); if (J.ehUltra()) { l.castShadow = true; if (J.perfilLanterna) l.shadow.focus = 0.56; l.shadow.mapSize.set(512, 512); l.shadow.bias = -0.002; } S.cena.add(l); return l; });
     if (S.casa.extras.relogio && J.audio.ctx) S.relogio = J.audio.relogio(S.casa.extras.relogio);
     const meuIdx = Math.max(0, o.lista.findIndex(p => p.id === o.meuId));
     if (S.historia) {
@@ -11548,7 +11934,7 @@ J.partida = (() => {
       }
       r.g.visible = r.vivo && !r.esc && r.h < 0 && !emCena; // na cena de cinema os amigos somem (a camera passeia pela casa)
       r.g.position.copy(r.pos); r.g.rotation.y = r.ry + Math.PI; r.bn.cab.rotation.x = -r.rx; r.bn.animar(r.fase, r.mov, !!r.a, { t, corrida: Math.max(0, Math.min(1, (r.vel - 3.4) / 1.2)) });
-      if (r.luz) r.luz.intensity = r.l && r.g.visible ? 2.4 : 0; r.cone.visible = !!(r.l && r.g.visible);
+      if (r.luz) r.luz.intensity = r.l && r.g.visible ? (J.perfilLanterna ? 4.6 : 2.4) : 0; r.cone.visible = !!(r.l && r.g.visible) && !(J._video && J._video.feixe && r.luz);
       r.tag.visible = r.pos.distanceTo(P.pos) < 12 && !emCena;
       r.mic.visible = !!r.fa && r.vivo && !r.esc && !emCena; // escondido tambem aparece: ele esta falando de dentro do armario!
       if (r.mic.visible) { const s = 0.32 + Math.abs(Math.sin(t * 9)) * 0.06; r.mic.scale.set(s, s, 1); r.mic.position.y = (r.h >= 0 ? 1.2 : 2.34); }
@@ -11558,7 +11944,10 @@ J.partida = (() => {
     // perigo: coracao e vinheta vermelha
     const dM = M.pos.distanceTo(P.pos), perigo = M.ativo && P.vivo && !P.escapou && M.estado !== 'atordoado' ? Math.max(0, 1 - dM / 18) * (M.estado === 'cacando' ? 1 : 0.6) * (Math.abs(M.pos.y - P.pos.y) < 2 ? 1 : 0.4) : 0;
     J.audio.batimento(perigo, dt); J.audio.perseguicao(M.ativo && P.vivo && !P.escapou && M.estado === 'cacando' ? 1 : 0, dt);
-    hud('pulso', 'o', (perigo * (0.6 + 0.4 * Math.sin(t * 8))).toFixed(2));
+    if (J._video) { // o medo entra na propria imagem: bordas fecham, a cor some e, sendo cacado, a borda pulsa em vermelho
+      const fx = J._video.fx, cac = M.ativo && M.estado === 'cacando' && P.vivo && !P.escapou ? 1 : 0, k = Math.min(1, dt * 2.6);
+      fx.medo += (perigo * (0.86 + 0.14 * Math.sin(t * 7.4)) - fx.medo) * k; fx.caca += (cac * Math.min(1, perigo * 1.25) * (0.72 + 0.28 * Math.sin(t * 7.4)) - fx.caca) * k;
+    } else hud('pulso', 'o', (perigo * (0.6 + 0.4 * Math.sin(t * 8))).toFixed(2));
     // susto
     if (S.sustoT > 0) {
       // SUSTO: o monstro avanca com a boca aberta ate o rosto colar na tela, a lanterna pisca na cara dele e tudo treme
@@ -13308,7 +13697,8 @@ J.ui = (() => {
   };
   function aplicarAcessibilidade() {
     const c = C();
-    $('jogo').style.filter = c.brilho !== 1 ? 'brightness(' + c.brilho + ')' : '';
+    if (J._video) { J._video.gama = Math.pow(c.brilho || 1, 0.85); $('jogo').style.filter = ''; } // o brilho entra no passo final do video (filtro de pagina pesa no celular)
+    else $('jogo').style.filter = c.brilho !== 1 ? 'brightness(' + c.brilho + ')' : '';
     $('grao').style.display = c.granulado ? '' : 'none';
     document.body.classList.toggle('contraste', !!c.altoContraste);
     document.body.classList.toggle('legendaGrande', !!c.legendaGrande);
@@ -13473,13 +13863,14 @@ J.ui = (() => {
         secao('Tela', regulagem('Brilho', 'brilho', 0.7, 1.8, 0.05, pct, aplicarAcessibilidade), marca('altoContraste', 'Medidores em alto contraste'), ...(J.mobile ? [marca('telaGrande', 'Letras e painéis grandes no celular deitado (desligado = igual ao computador)', () => J.ajustarTela())] : [])),
         secao('Conforto', marca('sustoSuave', 'Susto suave (sem clarão vermelho e grito mais baixo)'), marca('tremor', 'Balanço e tremor da câmera'), marca('granulado', 'Efeito de filme granulado')));
     } else {
-      const NIV = [['baixa', 'Baixa', 'Celular e PC fraco: sem sombras, menos efeitos.'], ['alta', 'Alta', 'Sombra da lanterna, poeira no feixe e relevo nas paredes. Leve o bastante para a maioria dos PCs.'], ['ultra', 'Ultra', 'Brilho forte nas luzes (bloom), sombras das lâmpadas e dos amigos, relevo nas paredes, filtro de cinema e imagem em alta resolução. Precisa de placa de vídeo boa.'], ['maximo', 'Máximo', 'Tudo do Ultra e mais: texturas 4K (pele, roupas e assoalho), monstro ultra detalhado, sombras 4096, imagem com supersampling, mais poeira no feixe e cor de cinema. Para placas de vídeo fortes.']];
+      const NIV = [['baixa', 'Baixa', 'Celular e PC fraco: sem sombras, menos efeitos e imagem menor.'], ['alta', 'Alta', 'Luz de cinema, sombra da lanterna, feixe de luz no ar e relevo nas paredes. Recomendada para celular bom (iPhone 11 ou mais novo) e para a maioria dos PCs.'], ['ultra', 'Ultra', 'Brilho forte nas luzes (bloom), sombras das lâmpadas e dos amigos, relevo nas paredes, filtro de cinema e imagem em alta resolução. Precisa de placa de vídeo boa.'], ['maximo', 'Máximo', 'Tudo do Ultra e mais: texturas 4K (pele, roupas e assoalho), monstro ultra detalhado, sombras 4096, imagem com supersampling, mais poeira no feixe e cor de cinema. Para placas de vídeo fortes.']];
       const grade = el('div', { class: 'niveis' }), info = el('p', { class: 'dica' });
       NIV.forEach(([v, t, d]) => { const b = el('button', { type: 'button', class: 'nivel' + (C().qualidade === v ? ' ativa' : '') }, t); b.onclick = () => { C().qualidade = v; J.cfg.salvar(); if (J.aoMudarQualidade) J.aoMudarQualidade(); abrirConfig(aoFechar, 'graf'); }; grade.appendChild(b); if (C().qualidade === v) info.textContent = d; });
       corpo.append(
         secao('Qualidade gráfica', grade, info, el('p', { class: 'dica' }, 'Sombras e relevo mudam na próxima partida. Se o jogo travar, use Baixa.')),
         secao('Taxa de quadros', campo('Quadros por segundo', taxaFps()), el('p', { class: 'dica' }, 'Automática segue a tela do aparelho (60, 90 ou 120 Hz). 120 só funciona se a tela e o navegador deixarem; se o jogo ficar pesado, escolha 60 ou 30 para economizar bateria.')),
-        secao('Desempenho', marca('autoDesempenho', 'Ajuste automático: se travar, o jogo baixa a resolução e os efeitos sozinho'), marca('mostrarFps', 'Mostrar FPS (quadros por segundo) durante o jogo')),
+        secao('Desempenho', marca('autoDesempenho', 'Ajuste automático: se travar, o jogo baixa a resolução e os efeitos sozinho'), marca('mostrarFps', 'Mostrar FPS (quadros por segundo) durante o jogo'),
+          marca('semVideo', 'Imagem simples (sem luz de cinema): ligue só se a tela ficar preta ou com defeito', () => { J.cfg.salvar(); if (!J.partida.ativo) location.reload(); })),
         secao('Pacote HD', estadoHD(), marca('semHD', 'Não baixar o pacote HD (economiza internet; o jogo usa texturas e sons desenhados na hora)', v => { if (!v) J.hd.iniciar(); })));
     }
     $('bConfigFechar').onclick = () => { fecharConfig(); if (aoFechar) aoFechar(); };
@@ -14278,7 +14669,8 @@ J.espelhoReal = function (geo, o) {
     me.visible = false;
     const antes = renderer.getRenderTarget(), sombra = renderer.shadowMap.autoUpdate, tesoura = renderer.getScissorTest(), vp = renderer.getViewport(new THREE.Vector4()), ts = renderer.getScissor(new THREE.Vector4());
     renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(rt); renderer.state.buffers.depth.setMask(true); renderer.clear(); renderer.render(cena, cam);
-    renderer.shadowMap.autoUpdate = sombra; renderer.setRenderTarget(antes); renderer.setViewport(vp); renderer.setScissor(ts); renderer.setScissorTest(tesoura);
+    renderer.shadowMap.autoUpdate = sombra; renderer.setRenderTarget(antes); // (desenhando numa imagem do video novo, o tamanho certo volta sozinho)
+    if (!antes) { renderer.setViewport(vp); renderer.setScissor(ts); renderer.setScissorTest(tesoura); }
     me.visible = true;
   };
   return me;
@@ -14538,10 +14930,15 @@ J.criarProvador = function (cena) {
   document.body.classList.toggle('celular', J.mobile); J.ajustarTela(); // agora com as configuracoes carregadas (opcao 'letras grandes')
 
   // ---------- 3D ----------
-  const renderer = new THREE.WebGLRenderer({ antialias: !J.mobile || C().qualidade !== 'baixa', powerPreference: 'high-performance' });
+  // o antisserrilhado e feito dentro do video novo (motor/10_video.js); o da tela so e ligado se o video novo nao for usado
+  const querVideo = !!(J.video && window.WebGL2RenderingContext && !C().semVideo && !/[?&]simples/.test(location.search));
+  const renderer = new THREE.WebGLRenderer({ antialias: !querVideo, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.autoClear = false;
   // luz e cor realistas: espaco de cor sRGB + tone mapping de cinema (as cores do codigo sao convertidas em J.corrigirCores)
   renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+  const video = (() => { if (!querVideo) return null; try { return J.video.criar(renderer, { cel: J.mobile, forcar: J._forcarVideo }); } catch (e) { console.error('video', e); return null; } })();
+  J._video = video; document.body.classList.toggle('videoNovo', !!video);
+  if (video && video.HDR) renderer.toneMapping = THREE.NoToneMapping; // em HDR a cor de cinema (ACES) fica no passo final
   let corTick = 0; const corrigir = (...cenas) => cenas.forEach(c => J.corrigirCores(c));
   // SOMBRAS FIXAS: as lampadas da casa so recalculam a sombra quando pedem (luz.userData.sombraFixa > 0);
   // a lanterna e o resto continuam ao vivo. Assim da para ter muitas sombras sem pesar.
@@ -14557,8 +14954,8 @@ J.criarProvador = function (cena) {
   let pos = null; // pos-processamento do modo ultra
   let fpsAmostras = [], fpsT0 = 0, fpsUlt = 0, ultimoMenu = 0;
   // desempenho: resolucao de cada qualidade e o "ajuste automatico" que baixa tudo se o PC nao aguentar
-  let nivelAuto = 0; const prBase = () => { const q = C().qualidade, dpr = window.devicePixelRatio || 1; return (J.escalaCel || 1) * (q === 'maximo' ? Math.min(Math.max(dpr, 1.5), 2.5) : q === 'ultra' ? Math.min(dpr, 2) : q === 'alta' ? Math.min(dpr, 1.25) : Math.min(dpr, 1)); }; // no celular com a tela virtual: mesma quantidade de pixels de antes
-  // a resolucao fica SEMPRE a da qualidade escolhida (imagem nitida); o ajuste automatico corta outras coisas
+  let nivelAuto = C().autoDesempenho && J._video ? Math.max(0, Math.min(6, (C().cortesAuto | 0) - 1)) : 0; const prBase = () => { const q = C().qualidade, dpr = window.devicePixelRatio || 1; return (J.escalaCel || 1) * (q === 'maximo' ? Math.min(Math.max(dpr, 1.5), J.mobile ? 3 : 2.5) : q === 'ultra' ? Math.min(dpr, J.mobile ? 2.5 : 2) : q === 'alta' ? Math.min(dpr, J.mobile ? 2 : 1.25) : Math.min(dpr, 1)); }; // no celular o Alto desenha o dobro de pixels por lado (imagem nitida)
+  // o ajuste automatico corta primeiro o que quase nao aparece; a resolucao so baixa um pouco, e nunca fica menor que a da qualidade Baixa
   let lentos = 0;
   const prAtual = () => prBase();
   function aplicarQualidade() {
@@ -14566,14 +14963,27 @@ J.criarProvador = function (cena) {
     renderer.setPixelRatio(prAtual()); renderer.setSize(innerWidth, innerHeight);
     const u = J.ehUltra();
     renderer.shadowMap.type = u ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
-    $('grao').style.visibility = u ? 'hidden' : ''; // no ultra o granulado vem do filtro de cinema
+    $('grao').style.visibility = u || video ? 'hidden' : ''; // no video novo o granulado vem do passo final
     if (pos) { if (!u) pos = null; else pos.setSize(innerWidth, innerHeight); }
+    if (video) { video.simples = q === 'baixa'; video.contato = q !== 'baixa' && nivelAuto < 1; video.feixe = q !== 'baixa' && nivelAuto < 4; video.msaa = nivelAuto < 6; video.escala = escalaAuto(); }
   }
+  // quanto da resolucao cada corte usa (a imagem final continua no tamanho da tela, com nitidez)
+  const escalaAuto = () => { const e = nivelAuto >= 7 ? 0.62 : nivelAuto >= 5 ? 0.74 : nivelAuto >= 2 ? 0.86 : 1; return Math.min(1, Math.max(e, Math.min(window.devicePixelRatio || 1, 1) * (J.escalaCel || 1) / Math.max(0.1, prBase()))); };
   // AJUSTE AUTOMATICO (FPS baixo por alguns segundos): corta, um de cada vez, coisas que quase nao aparecem.
   // Nunca baixa a resolucao. 1: sombras mais leves (lanterna com mapa menor, lampada sem sombra)
   // 2: tira o relevo das texturas da casa  3: tira o filtro de cinema (Ultra)  4: desliga as sombras
   function aplicarCortes() {
     const S = J.partida._S;
+    if (video) { // video novo: 1 sombra de contato  2 resolucao 86%  3 sombras leves  4 feixe no ar  5 resolucao 74%  6 sem relevo e antisserrilhado  7 resolucao 62%  8 sem sombras
+      aplicarQualidade();
+      if (nivelAuto >= 3 && S) {
+        const L = S.jog.luz; if (L.castShadow && L.shadow.mapSize.x > 512) { L.shadow.mapSize.set(512, 512); if (L.shadow.map) { L.shadow.map.dispose(); L.shadow.map = null; } }
+        if (S.casa.semSombraLampadas) S.casa.semSombraLampadas();
+      }
+      if (nivelAuto >= 6 && J.texturas) J.texturas.tirarRelevo(cena);
+      if (nivelAuto >= 8 && renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; cena.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); }
+      return;
+    }
     if (nivelAuto >= 1 && S) {
       const L = S.jog.luz; if (L.castShadow && L.shadow.mapSize.x > 512) { L.shadow.mapSize.set(512, 512); if (L.shadow.map) { L.shadow.map.dispose(); L.shadow.map = null; } }
       if (S.casa.semSombraLampadas) S.casa.semSombraLampadas();
@@ -14583,10 +14993,20 @@ J.criarProvador = function (cena) {
     if (nivelAuto >= 4 && renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; cena.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); }
   }
   function baixarCarga() {
-    if (nivelAuto >= 4) return; nivelAuto++; aplicarCortes();
-    if (J.legenda) J.legenda('[efeitos ajustados para o jogo rodar melhor]');
+    if (nivelAuto >= (video ? 8 : 4)) return; nivelAuto++; aplicarCortes(); if (video) { C().cortesAuto = nivelAuto; J.cfg.salvar(); } // (a proxima partida ja comeca quase no ponto certo)
+    if (J.legenda && nivelAuto === 1) J.legenda('[efeitos ajustados para o jogo rodar melhor]');
   }
-  J.aoMudarQualidade = () => { nivelAuto = 0; aplicarQualidade(); };
+  // o corte nao ajudou? Entao a lentidao nao e do desenho (modo de pouca energia do iPhone trava em 30, por exemplo):
+  // volta tudo e nao mexe mais nesta partida
+  let provaCorte = null, semCorte = false;
+  function medirCorte(fps) {
+    if (!provaCorte) return; provaCorte.n++; provaCorte.soma += fps; if (provaCorte.n < 3) return;
+    const media = provaCorte.soma / provaCorte.n, antes = provaCorte.fps; provaCorte = null;
+    if (nivelAuto >= 3 && media < cortesIni * 1.1 && media > 26) { nivelAuto = 0; semCorte = true; C().cortesAuto = 0; J.cfg.salvar(); aplicarQualidade(); }
+    else if (media < antes * 0.9) lentos = 0;
+  }
+  let cortesIni = 0;
+  J.aoMudarQualidade = () => { nivelAuto = 0; C().cortesAuto = 0; semCorte = false; provaCorte = null; aplicarQualidade(); };
   function redimensionar() { renderer.setPixelRatio(prAtual()); renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); camMenu.aspect = camera.aspect; camMenu.updateProjectionMatrix(); if (pos) pos.setSize(innerWidth, innerHeight); }
 
   // cena do menu: o quintal dos Moura de noite, na chuva, com o Ouvinte parado no gramado olhando para voce
@@ -14628,9 +15048,9 @@ J.criarProvador = function (cena) {
     corrigir(cn);
     const cam = new THREE.PerspectiveCamera(36, w / h, 0.03, 20); cam.position.copy(P(0.05, -0.36, 0.5)); cam.lookAt(P(0, -0.1, 0.04));
     const rt = new THREE.WebGLRenderTarget(W2, H2); rt.texture.encoding = THREE.sRGBEncoding;
-    const antes = renderer.getRenderTarget(), px = new Uint8Array(W2 * H2 * 4);
+    const antes = renderer.getRenderTarget(), px = new Uint8Array(W2 * H2 * 4), tmA = renderer.toneMapping; renderer.toneMapping = THREE.ACESFilmicToneMapping;
     try { renderer.setRenderTarget(rt); renderer.clear(); renderer.render(cn, cam); renderer.readRenderTargetPixels(rt, 0, 0, W2, H2, px); }
-    finally { renderer.setRenderTarget(antes); m.destruir(); rt.dispose(); }
+    finally { renderer.toneMapping = tmA; renderer.setRenderTarget(antes); m.destruir(); rt.dispose(); }
     const grande = document.createElement('canvas'); grande.width = W2; grande.height = H2; const gg2 = grande.getContext('2d'), im = gg2.createImageData(W2, H2);
     for (let y = 0; y < H2; y++) im.data.set(px.subarray((H2 - 1 - y) * W2 * 4, (H2 - y) * W2 * 4), y * W2 * 4);
     gg2.putImageData(im, 0, 0);
@@ -14722,7 +15142,7 @@ const GOOGLE_CLIENT_ID = '893687747998-0hc67b8fgchko88pq51287cs6oda3f70.apps.goo
 // Para ligar: no Firebase, Configurações do projeto > Seus apps > app da Web; copie o apiKey e o projectId para cá.
 const FIREBASE = window.__FB_TESTE || { apiKey: 'AIzaSyDlz0lLeHwWzviuAGTeq5JjHxC8rkxlYyE', projectId: 'o-ouvinte' };
 // configuracoes deste aparelho: nao vao para a nuvem e nao mudam quando troca de conta
-J.CFG_APARELHO = ['qualidade', 'volume', 'volEfeitos', 'volAmbiente', 'volMusica', 'narrador', 'volNarrador', 'toque', 'sensToque', 'tamToque', 'fpsAlvo', 'autoDesempenho', 'mostrarFps', 'semHD', 'mouseSens', 'inverterY', 'fov', 'agacharAlternar', 'legendas', 'legendaGrande', 'telaGrande', 'brilho', 'sustoSuave', 'granulado', 'tremor', 'altoContraste', 'micAtivo', 'micId', 'micPiso', 'micFala', 'micSens', 'vozProx', 'volVoz', 'volCelular'];
+J.CFG_APARELHO = ['qualidade', 'volume', 'volEfeitos', 'volAmbiente', 'volMusica', 'narrador', 'volNarrador', 'toque', 'sensToque', 'tamToque', 'fpsAlvo', 'autoDesempenho', 'mostrarFps', 'semHD', 'semVideo', 'cortesAuto', 'qualCel5', 'mouseSens', 'inverterY', 'fov', 'agacharAlternar', 'legendas', 'legendaGrande', 'telaGrande', 'brilho', 'sustoSuave', 'granulado', 'tremor', 'altoContraste', 'micAtivo', 'micId', 'micPiso', 'micFala', 'micSens', 'vozProx', 'volVoz', 'volCelular'];
 function avisoNuvem(txt) {
     let b = document.getElementById('avisoNuvem');
     if (!b) { b = document.createElement('div'); b.id = 'avisoNuvem'; b.setAttribute('role', 'status'); b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99990;padding:12px 14px;border:1px solid #8a2a2a;border-radius:10px;background:rgba(20,8,8,.96);color:#ffd2c8;font:15px/1.35 "Barlow Condensed",sans-serif;box-shadow:0 10px 30px #000'; document.body.appendChild(b); }
@@ -15029,7 +15449,8 @@ J.nuvem = (() => {
     if (J.hd) J.hd.aplicar(cena); // texturas HD (se ja baixaram) antes do relevo automatico
     if (C().qualidade !== 'baixa' && J.texturas && nivelAuto < 2) J.texturas.relevoAutomatico(cena, J.ehUltra() ? 2.4 : 2); // relevo nas texturas da casa e dos moveis
     aplicarCortes(); lentos = 0; // os cortes do ajuste automatico continuam valendo na partida nova
-    pos = J.ehUltra() && nivelAuto < 3 ? J.criarPosProcesso(renderer, cena, camera) : null; // brilho forte nas luzes so no ultra
+    pos = !video && J.ehUltra() && nivelAuto < 3 ? J.criarPosProcesso(renderer, cena, camera) : null; // (o video novo ja faz tudo isso)
+    if (video) video.novaCena();
     fpsAmostras = []; fpsT0 = performance.now();
     $('cliqueTitulo').textContent = o.modo === 'historia' && J.capDados(o.capitulo || 1) ? J.capDados(o.capitulo || 1).titulo : 'Pronto?';
     $('cliqueTexto').textContent = J.toque.ativo ? 'Toque em Jogar. Use fone de ouvido. Joystick à esquerda, arraste à direita para olhar.' : 'Clique em Jogar. Use fone de ouvido. Fale baixo.';
@@ -15247,9 +15668,20 @@ J.nuvem = (() => {
     if (!C().autoDesempenho || !travado || document.hidden) return;
     // abaixo de 45 por 3 segundos seguidos: corta o proximo efeito (e espera mais 3 s para ver se resolveu)
     const minimoFps = +C().fpsAlvo > 0 ? Math.min(45, C().fpsAlvo * 0.75) : 45; // com limite de 30, 30 fps e o normal
-    if (fps < minimoFps) { if (++lentos >= 3) { lentos = 0; baixarCarga(); } } else lentos = 0;
+    medirCorte(fps);
+    if (fps < minimoFps && !semCorte) { if (++lentos >= 3) { lentos = 0; if (nivelAuto === 0) cortesIni = fps; baixarCarga(); if (video) provaCorte = { fps, n: 0, soma: 0 }; } } else lentos = 0;
   }
   J._quadro = quadroUnico; // usado para testar com a aba em segundo plano
+  // vigia da tela preta: logo depois de desenhar o menu, olha 24 pontos da tela. Tudo preto ou placa reclamando duas vezes
+  // seguidas = este aparelho nao aguenta o video novo: liga a imagem simples e abre o jogo de novo (uma vez so)
+  let vigiaN = 0, vigiaRuim = 0;
+  function vigiar() {
+    if (vigiaN > 40 || ++vigiaN % 10 !== 0) return;
+    const gl = renderer.getContext(), px = new Uint8Array(4), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; let soma = 0;
+    const erro = gl.getError(); for (let i = 0; i < 24; i++) { gl.readPixels(Math.floor(w * (0.06 + 0.88 * ((i * 0.618) % 1))), Math.floor(h * (0.08 + 0.84 * ((i + 0.5) / 24))), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); soma += px[0] + px[1] + px[2]; }
+    if ((soma > 3 && !erro) || gl.isContextLost()) { vigiaRuim = 0; return; }
+    if (++vigiaRuim >= 2 && !C().semVideo) { C().semVideo = true; J.cfg.salvar(); console.warn('video novo desligado: tela preta neste aparelho', soma, erro); location.reload(); }
+  }
   function quadroUnico(agora) {
     ultimoQuadro = performance.now(); J.rede.batida();
     const dt = Math.max(0, Math.min(0.05, (agora - ant) / 1000)); ant = agora; const t = agora / 1000;
@@ -15258,12 +15690,19 @@ J.nuvem = (() => {
     // coisas novas na cena (itens, monstro trocado, amigos, garrafas) tambem recebem a cor corrigida
     if (++corTick % 30 === 0) { if (J.partida.ativo) corrigir(cena, cenaMao); else corrigir(cenaMenu, cenaLoja); }
     // exposicao de cada lugar: dentro da casa mais escuro; quintal (chuva, lua) e menu mais claros
-    const Sx = J.partida._S; renderer.toneMappingExposure = !J.partida.ativo ? (tela === 'loja' ? 1.1 : 1.7) : (Sx && Sx.casa && !Sx.casa.gavetas ? 1.35 : 0.95);
+    const Sx = J.partida._S; renderer.toneMappingExposure = !J.partida.ativo ? (tela === 'loja' ? 1.1 : 1.7) : (Sx && Sx.casa && !Sx.casa.gavetas ? 1.35 : video ? 1.15 : 0.95);
     if (J.partida.ativo) {
       const sozinho = J.partida.modo === 'solo' || J.partida.modo === 'historia';
       if (!(sozinho && (!travado || J.partida.lendo))) J.partida.atualizar(dt, t);
-      if (pos) pos.render(t); else renderer.render(cena, camera);
-      renderer.clearDepth(); renderer.render(cenaMao, camera);
+      if (video) {
+        const cs = Sx && Sx.casa, fx = video.fx, pv = Sx && Sx.jog ? Sx.jog.P : null;
+        // fora da partida os efeitos de medo voltam a zero devagar
+        if (!pv || !pv.vivo) { fx.medo *= 0.94; fx.caca *= 0.94; } fx.dano = Math.max(0, fx.dano - dt * 1.4);
+        video.quadro({ cena, camera, mao: cenaMao.visible ? cenaMao : null, exposicao: renderer.toneMappingExposure, clima: cs ? (cs.clima || (cs.gavetas ? 'casa' : cs.lojas || cs.esteira ? 'shopping' : 'quintal')) : 'casa', luzes: J.luzesFeixe ? J.luzesFeixe(Sx) : null, dt, t });
+      } else {
+        if (pos) pos.render(t); else renderer.render(cena, camera);
+        renderer.clearDepth(); renderer.render(cenaMao, camera);
+      }
     } else if (tela === 'loja' && (bonecoLoja || monstroLoja)) {
       if (arrastaLoja === null) { giroVel *= 0.94; giro += giroVel + (Math.abs(giroVel) < 0.002 ? dt * 0.25 : 0); }
       provador.atualizar(renderer, t, dt);
@@ -15271,13 +15710,16 @@ J.nuvem = (() => {
       else { monstroLoja.ry = giro; monstroLoja.animar(dt, t, true); }
       const r = vitrine.getBoundingClientRect(), h = Math.max(1, r.height), w = Math.max(1, r.width);
       camLoja.aspect = w / h; const cz = J._loja.cam; if (cz) { camLoja.position.set(cz[0], cz[1], cz[2]); camLoja.lookAt(cz[3], cz[4], cz[5]); } else { camLoja.position.set(0, 1.05, h > w ? 4.2 : 3.4); camLoja.lookAt(0, 0.88, 0); } camLoja.updateProjectionMatrix();
+      if (video) video.quadro({ cena: cenaLoja, camera: camLoja, rect: { x: r.left, y: innerHeight - r.bottom, w, h }, exposicao: renderer.toneMappingExposure, clima: 'loja', dt, t, olho: 0, grao: 0.4 });
+      else {
       renderer.setViewport(r.left, innerHeight - r.bottom, w, h); renderer.setScissor(r.left, innerHeight - r.bottom, w, h); renderer.setScissorTest(true);
       renderer.render(cenaLoja, camLoja); renderer.setScissorTest(false);
+      }
     } else {
       quintalMenu.atualizar(t, dt, camMenu); monstroMenu.animar(dt, t, true);
       camMenu.position.set(CAM_M.x + Math.sin(t * 0.07) * 0.5, CAM_M.y + Math.sin(t * 0.11) * 0.05, CAM_M.z); camMenu.lookAt(15.9 + Math.max(0, 1.6 - camMenu.aspect) * 2.2, 2.0, 32); // em tela estreita gira um pouco para o monstro nao sair da tela
       holofote.intensity = Math.sin(t * 9) * Math.sin(t * 5.3) > 0.85 ? 0.6 : 3.2;
-      renderer.render(cenaMenu, camMenu);
+      if (video) { video.quadro({ cena: cenaMenu, camera: camMenu, exposicao: renderer.toneMappingExposure, clima: 'menu', dt, t, olho: 0 }); vigiar(); } else renderer.render(cenaMenu, camMenu);
     }
   }
   J.ui.aplicarAcessibilidade();
@@ -16185,7 +16627,7 @@ J.criarShopping = function (cena, seed, opts) {
   { const mL = S({ color: 0xb02020, roughness: 0.3, metalness: 0.7 }), mC = S({ color: 0xe8e4da, roughness: 0.6 }); for (let k = 0; k < 40; k++) { const x = -PX + RV() * 2 * PX, z = -PZ + RV() * 2 * PZ; if (!naPraca(x, z) || !livreChao(x, z)) continue; const g = new THREE.CylinderGeometry(0.035, 0.03, 0.12, 8); g.rotateZ(Math.PI / 2); g.rotateY(RV() * 6); g.translate(x, 0.035, z); add(g, RV() < 0.5 ? mL : mC); } }
 
   // ==================== LUZES ====================
-  const hemi = new THREE.HemisphereLight(0x2a3a56, 0x0a0806, BAIXA ? 0.2 : 0.14); cena.add(hemi);
+  const VN = !!J._video, hemi = new THREE.HemisphereLight(VN ? 0x3c5070 : 0x2a3a56, VN ? 0x14120f : 0x0a0806, VN ? 0.8 : BAIXA ? 0.2 : 0.14); cena.add(hemi);
   // luar pela claraboia: um feixe azul descendo o atrio (sombra calculada uma vez so: tudo parado)
   const lua = new THREE.SpotLight(0x8aa2d8, BAIXA ? 2.2 : 2.8, 70, 0.21, 0.75, 1.0); lua.position.set(2.5, 5 * AND + 20, -1.5); lua.target.position.set(0, 0, 0); cena.add(lua, lua.target);
   lua.userData.corLin = true; lua.color.convertSRGBToLinear(); hemi.userData.corLin = true; hemi.color.convertSRGBToLinear(); hemi.groundColor.convertSRGBToLinear();
@@ -17245,7 +17687,7 @@ J.T2.criarFalso = function (cena, o) {
   // lanterna: o cone e uma luz de verdade (sem sombra), como os amigos
   const alvo = new THREE.Object3D(); alvo.position.set(0, -0.1, 8); bn.cab.add(alvo);
   const ext = o.luzExterna || null;
-  const luz = ext || new THREE.SpotLight(bn.corLuz || 0xfff1d6, 0, 20, 0.42, 0.5, 1.4);
+  const PL = !!J.perfilLanterna, luz = ext || new THREE.SpotLight(bn.corLuz || 0xfff1d6, 0, 20, PL ? 0.85 : 0.42, PL ? 1 : 0.5, 1.4);
   if (ext) { ext.intensity = 0; ext.color.set(bn.corLuz || 0xfff1d6); } else { luz.position.set(-0.205, -0.38, 0.6); luz.target = alvo; bn.cab.add(luz); }
   const cone = J.criarCone(bn.corLuz || 0xfff1d6, 8, 0.42, 0.06); cone.position.set(-0.205, -0.38, 0.64); cone.rotation.y = Math.PI; bn.cab.add(cone);
   // nome e microfone (iguais aos dos amigos de verdade)
@@ -17297,7 +17739,7 @@ J.T2.criarFalso = function (cena, o) {
     bn.animar(F.fase, F.mov, false, { t, corrida: Math.max(0, Math.min(1, (F.vel - 3.4) / 1.2)) });
     if (k > 0.05) F.morph(k); // a animacao do corpo mexe na cabeca: refaz o morph por cima
     F.falandoT -= dt; if (mic) { mic.visible = F.falandoT > 0 && !emCena; if (mic.visible) { const s = 0.32 + Math.abs(Math.sin(t * 9)) * 0.06; mic.scale.set(s, s, 1); } }
-    const acesa = F.lanterna && k < 0.5 && !emCena; luz.intensity = acesa ? 2.2 : 0; cone.visible = acesa;
+    const acesa = F.lanterna && k < 0.5 && !emCena; luz.intensity = acesa ? (PL ? 4.4 : 2.2) : 0; cone.visible = acesa && !(PL && J._video && J._video.feixe);
     if (ext && acesa) { // a luz fica solta na cena: segue a mao e o olhar
       const fx = -Math.sin(F.ry), fz = -Math.cos(F.ry), cp = Math.cos(F.rx), sp = Math.sin(F.rx);
       ext.position.set(F.pos.x + fx * 0.45 * esc - fz * 0.2 * esc, F.pos.y + 1.22 * esc, F.pos.z + fz * 0.45 * esc + fx * 0.2 * esc); // (do lado do cone, na mao direita)
@@ -17588,7 +18030,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     M.aplicarRede({ st: 'cacando' });
     M.caminho = casa.caminho(M.pos, p); M.recalc = 0.4; M.ultCaminho = ag;
   }
-  const luzFalso = new THREE.SpotLight(0xfff1d6, 0, 20, 0.42, 0.5, 1.4); luzFalso.position.set(0, -60, 0); cena.add(luzFalso, luzFalso.target);
+  const luzFalso = new THREE.SpotLight(0xfff1d6, 0, 20, J.perfilLanterna ? 0.85 : 0.42, J.perfilLanterna ? 1 : 0.5, 1.4); S.luzesExtra = [luzFalso]; luzFalso.position.set(0, -60, 0); cena.add(luzFalso, luzFalso.target);
   const PARQUE = V(-9, AND, -14); // longe, la em cima (varanda norte do 1o andar)
   function voltarCriatura(p, quem) {
     if (E.voltou) { if (p) { if (M.ativo) M.ouvir(p, 1, quem || null); } return; }
@@ -21926,6 +22368,7 @@ J.p2 = J.p2 || {};
       #p2 .p2filme{position:absolute;inset:0;pointer-events:none;z-index:0}
       #p2 .p2filme .gr{position:absolute;inset:-64px;background-image:url(${c.toDataURL()});background-size:192px 192px;opacity:.07;${J.mobile ? '' : 'mix-blend-mode:overlay;'}}
       #p2 .p2filme .vh{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 52%, rgba(0,0,0,.42) 100%)}`;
+    st.textContent += '\n      .videoNovo #p2 .p2filme{display:none}'; // no video novo o granulado e a vinheta saem do passo final
     document.head.appendChild(st);
     filme = document.createElement('div'); filme.className = 'p2filme'; const gr = document.createElement('div'); gr.className = 'gr'; const vh = document.createElement('div'); vh.className = 'vh';
     filme.append(gr, vh); canvas.after(filme); filme._gr = gr;
@@ -21978,7 +22421,7 @@ J.p2 = J.p2 || {};
   let cam, luzLant, alvoLant;
   J2.criar = function (camera, cena) {
     cam = camera;
-    luzLant = new THREE.SpotLight(0xfff1d6, 0, 26, 0.48, 0.5, 1.4); luzLant.castShadow = false; luzLant.userData.semprePronta = true; /* lanterna liga e desliga toda hora: fica sempre na conta */
+    luzLant = new THREE.SpotLight(0xfff1d6, 0, 28, J.perfilLanterna ? 0.92 : 0.48, J.perfilLanterna ? 1 : 0.5, 1.4); J2.luz = luzLant; luzLant.castShadow = false; luzLant.userData.semprePronta = true; /* lanterna liga e desliga toda hora: fica sempre na conta */
     alvoLant = new THREE.Object3D(); cena.add(luzLant, alvoLant); luzLant.target = alvoLant;
   };
   J2.teleportar = (x, y, z, yaw, pitch) => { J2.pos.set(x, y, z); if (yaw !== undefined) J2.yaw = yaw; J2.pitch = pitch || 0; J2.vel.set(0, 0, 0); };
@@ -22043,7 +22486,7 @@ J.p2 = J.p2 || {};
     const fovBase = J.cfg.d.fov || 72, alvoFov = J2.binoculo > 0.5 ? 13 : fovBase;
     if (Math.abs(cam.fov - alvoFov) > 0.05) { cam.fov += (alvoFov - cam.fov) * Math.min(1, dt * 7); cam.updateProjectionMatrix(); }
     // lanterna acompanha o olhar (um pouco atrasada, como na mao)
-    luzLant.intensity = J2.lanterna ? 5 : 0;
+    luzLant.intensity = J2.lanterna ? (J.perfilLanterna ? 7.5 : 5) : 0;
     luzLant.position.copy(cam.position).add(lado.clone().multiplyScalar(0.18)).add(P.V3(0, -0.2, 0));
     const dir = P.V3(0, 0, -1).applyQuaternion(cam.quaternion);
     alvoLant.position.lerp(cam.position.clone().add(dir.multiplyScalar(8)), Math.min(1, dt * 12));
@@ -25027,8 +25470,10 @@ J.p2 = J.p2 || {};
     const q = J.cfg.d.qualidade || 'alta', baixa = q === 'baixa' || J.mobile;
     canvas = document.createElement('canvas'); canvas.className = 'p2tela';
     P.ui.raiz.insertBefore(canvas, P.ui.raiz.firstChild);
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: !(q === 'baixa' && !J.mobile), /* no iPhone o antisserrilhado e barato e tira o 'pixelado' das bordas */ powerPreference: 'high-performance' });
+    const querVideo = !!J._video; // o mesmo video novo das outras temporadas (motor/10_video.js)
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !querVideo && !(q === 'baixa' && !J.mobile), /* no iPhone o antisserrilhado e barato e tira o 'pixelado' das bordas */ powerPreference: 'high-performance' });
     renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
+    if (querVideo) { try { G.video = J.video.criar(renderer, { cel: J.mobile, forcar: J._forcarVideo }); } catch (e) { console.error('video p2', e); G.video = null; } if (G.video && G.video.HDR) renderer.toneMapping = THREE.NoToneMapping; }
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = baixa ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     renderer.shadowMap.autoUpdate = !J.mobile; /* no celular a sombra do sol e redesenhada a cada 2 quadros (metade do custo; nao da pra notar) */
     G.ajustarResolucao();
@@ -25115,7 +25560,10 @@ J.p2 = J.p2 || {};
     if (P.terreno.atualizar) P.terreno.atualizar(camera);
     gerirLuzes(t);
     if (J.mobile) renderer.shadowMap.needsUpdate = (++quadroN & 1) === 0;
-    renderer.render(cena, camera);
+    if (G.video) {
+      const V = G.video, simples = J.cfg.d.qualidade === 'baixa'; V.simples = simples; V.contato = !simples && G.escalaDin > 0.75; V.feixe = !simples && P.jog.lanterna && G.escalaDin > 0.65; V.msaa = !(simples && !J.mobile); V.gama = P.cfgBrilho || !J._video ? 1 : J._video.gama;
+      V.quadro({ cena, camera, exposicao: renderer.toneMappingExposure, clima: 'torre', luzes: P.jog.lanterna && !cin ? [P.jog.luz] : null, dt, t, olho: 0, grao: 0.8 });
+    } else renderer.render(cena, camera);
   }
   // desempenho: cada luz acesa na cena entra na conta de TODOS os pixels da tela (o celular sofre muito).
   // Luzes apagadas (forca 0) ou longe demais para iluminar algo perto da camera saem da conta.

@@ -12,7 +12,7 @@ J.T2.criarFalso = function (cena, o) {
   // lanterna: o cone e uma luz de verdade (sem sombra), como os amigos
   const alvo = new THREE.Object3D(); alvo.position.set(0, -0.1, 8); bn.cab.add(alvo);
   const ext = o.luzExterna || null;
-  const luz = ext || new THREE.SpotLight(bn.corLuz || 0xfff1d6, 0, 20, 0.42, 0.5, 1.4);
+  const PL = !!J.perfilLanterna, luz = ext || new THREE.SpotLight(bn.corLuz || 0xfff1d6, 0, 20, PL ? 0.85 : 0.42, PL ? 1 : 0.5, 1.4);
   if (ext) { ext.intensity = 0; ext.color.set(bn.corLuz || 0xfff1d6); } else { luz.position.set(-0.205, -0.38, 0.6); luz.target = alvo; bn.cab.add(luz); }
   const cone = J.criarCone(bn.corLuz || 0xfff1d6, 8, 0.42, 0.06); cone.position.set(-0.205, -0.38, 0.64); cone.rotation.y = Math.PI; bn.cab.add(cone);
   // nome e microfone (iguais aos dos amigos de verdade)
@@ -64,7 +64,7 @@ J.T2.criarFalso = function (cena, o) {
     bn.animar(F.fase, F.mov, false, { t, corrida: Math.max(0, Math.min(1, (F.vel - 3.4) / 1.2)) });
     if (k > 0.05) F.morph(k); // a animacao do corpo mexe na cabeca: refaz o morph por cima
     F.falandoT -= dt; if (mic) { mic.visible = F.falandoT > 0 && !emCena; if (mic.visible) { const s = 0.32 + Math.abs(Math.sin(t * 9)) * 0.06; mic.scale.set(s, s, 1); } }
-    const acesa = F.lanterna && k < 0.5 && !emCena; luz.intensity = acesa ? 2.2 : 0; cone.visible = acesa;
+    const acesa = F.lanterna && k < 0.5 && !emCena; luz.intensity = acesa ? (PL ? 4.4 : 2.2) : 0; cone.visible = acesa && !(PL && J._video && J._video.feixe);
     if (ext && acesa) { // a luz fica solta na cena: segue a mao e o olhar
       const fx = -Math.sin(F.ry), fz = -Math.cos(F.ry), cp = Math.cos(F.rx), sp = Math.sin(F.rx);
       ext.position.set(F.pos.x + fx * 0.45 * esc - fz * 0.2 * esc, F.pos.y + 1.22 * esc, F.pos.z + fz * 0.45 * esc + fx * 0.2 * esc); // (do lado do cone, na mao direita)

@@ -20,8 +20,10 @@
     const q = J.cfg.d.qualidade || 'alta', baixa = q === 'baixa' || J.mobile;
     canvas = document.createElement('canvas'); canvas.className = 'p2tela';
     P.ui.raiz.insertBefore(canvas, P.ui.raiz.firstChild);
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: !(q === 'baixa' && !J.mobile), /* no iPhone o antisserrilhado e barato e tira o 'pixelado' das bordas */ powerPreference: 'high-performance' });
+    const querVideo = !!J._video; // o mesmo video novo das outras temporadas (motor/10_video.js)
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !querVideo && !(q === 'baixa' && !J.mobile), /* no iPhone o antisserrilhado e barato e tira o 'pixelado' das bordas */ powerPreference: 'high-performance' });
     renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
+    if (querVideo) { try { G.video = J.video.criar(renderer, { cel: J.mobile, forcar: J._forcarVideo }); } catch (e) { console.error('video p2', e); G.video = null; } if (G.video && G.video.HDR) renderer.toneMapping = THREE.NoToneMapping; }
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = baixa ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     renderer.shadowMap.autoUpdate = !J.mobile; /* no celular a sombra do sol e redesenhada a cada 2 quadros (metade do custo; nao da pra notar) */
     G.ajustarResolucao();
@@ -108,7 +110,10 @@
     if (P.terreno.atualizar) P.terreno.atualizar(camera);
     gerirLuzes(t);
     if (J.mobile) renderer.shadowMap.needsUpdate = (++quadroN & 1) === 0;
-    renderer.render(cena, camera);
+    if (G.video) {
+      const V = G.video, simples = J.cfg.d.qualidade === 'baixa'; V.simples = simples; V.contato = !simples && G.escalaDin > 0.75; V.feixe = !simples && P.jog.lanterna && G.escalaDin > 0.65; V.msaa = !(simples && !J.mobile); V.gama = P.cfgBrilho || !J._video ? 1 : J._video.gama;
+      V.quadro({ cena, camera, exposicao: renderer.toneMappingExposure, clima: 'torre', luzes: P.jog.lanterna && !cin ? [P.jog.luz] : null, dt, t, olho: 0, grao: 0.8 });
+    } else renderer.render(cena, camera);
   }
   // desempenho: cada luz acesa na cena entra na conta de TODOS os pixels da tela (o celular sofre muito).
   // Luzes apagadas (forca 0) ou longe demais para iluminar algo perto da camera saem da conta.
