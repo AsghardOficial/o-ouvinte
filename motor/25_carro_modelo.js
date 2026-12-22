@@ -21,6 +21,7 @@ J.carro = (() => {
     }
     return out;
   }
+  J.inflar = inflar; // (os moveis da casa tambem usam)
   let malhas = null, info = null;
   function ler() {
     if (malhas) return malhas; const [tam, b64] = J.CARRO_DADOS, bin = atob(b64), src = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) src[i] = bin.charCodeAt(i); const D = inflar(src, tam);

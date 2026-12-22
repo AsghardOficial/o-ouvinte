@@ -60,6 +60,8 @@ python3 -m http.server 8000
 | `assets/tex/{512,1k,2k,4k}` | 39 materiais PBR (cor, normal e rugosidade): madeiras, gesso, tijolo, azulejo, tecidos, pele do monstro, pele humana, roupas (lona, jeans, couro, malha), cabelo e os dos móveis (nogueira envernizada, carvalho, veludo, esmalte com ferrugem, metal velho, papelão, linho e mármore). A resolução segue a qualidade escolhida. O 4K (gráfico Máximo) existe nas superfícies mais vistas: tábuas do chão, pele do monstro, pele humana e couro. |
 | `assets/monstro` | O Ouvinte esculpido (campos de distância, malha adaptativa) e preso ao esqueleto animado, com veias, tendões, costelas e rugas. São três versões: baixa, alta e ultra (cerca de 460 mil triângulos). |
 | `assets/pessoa` | O corpo novo dos personagens: malha com esqueleto, rosto que mexe, mãos com dedos articulados, 13 cabelos e as roupas da loja. O corpo parte da malha base do [MakeHuman](http://www.makehumancommunity.org/) (CC0). |
+| `assets/moveis` | Os objetos da casa modelados peça por peça: lençóis, relógio, quadros pintados, cabideiro, manequim, cavalinho, boneca de porcelana, máquinas, baú, caldeira, barris e plantas. A boneca e os retratos partem da malha do MakeHuman (CC0). |
+| `assets/loja`, `assets/telas` | Fotos usadas na loja e nas telas do menu. |
 | `assets/personagem` | O explorador esculpido, com esqueleto, dedos articulados e olhos. Veste as roupas da loja. Duas versões: baixa e alta. |
 | `assets/voz` | Narração em duas vozes (`alex` e `dora`) e as 8 fitas cassete. Baixa só na hora de tocar. |
 | `assets/som` | 56 sons sintetizados, entre eles: chuva, vento, trovões, passos, tábuas, portas, respiração, rosnados e urros do monstro, sussurros e a trilha completa (menu, tensão, perseguição, caixinha de música, prólogo e epílogo). |
@@ -75,6 +77,7 @@ Os assets são gerados por estes scripts Python, que usam `numpy`, `scipy`, `sci
 - `gerar_monstro.py`: o monstro esculpido.
 - `gerar_personagem.py`: o personagem esculpido.
 - `pessoa/gerar.py`: o corpo novo dos personagens (`assets/pessoa`). Precisa dos dados do MakeHuman: `MH_DADOS=/pasta/data python3 gerar.py`.
+- `moveis/`: os objetos da casa (Blender 4). `gerar.py` modela, `monta.py` junta em `assets/moveis`, `pinta.py` pinta rótulos e rostos e `oleo.py` os quadros.
 - `carro/` e `parede/`: o carro velho do quintal e a parede de tijolos do porão (a queda dos tijolos é simulada no Blender e gravada).
 - `gerar_narracao.py` e `g2p_ptbr.py`: a narração e as fitas.
   - A voz é o modelo neural [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), rodando no `onnxruntime`.

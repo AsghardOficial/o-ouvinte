@@ -2114,5 +2114,29 @@
     }
    }
   }
+ },
+ "moveis": {
+  "arquivo": "moveis1.bin",
+  "bytes": 1193817,
+  "folha": {
+   "1k": [
+    "folha1_1k.webp",
+    190828
+   ],
+   "2k": [
+    "folha1_2k.webp",
+    497718
+   ]
+  },
+  "quadros": {
+   "1k": [
+    "quadros1_1k.webp",
+    139558
+   ],
+   "2k": [
+    "quadros1_2k.webp",
+    541258
+   ]
+  }
  }
 }
