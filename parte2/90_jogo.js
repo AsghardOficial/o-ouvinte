@@ -26,6 +26,7 @@
     if (querVideo) { try { G.video = J.video.criar(renderer, { cel: J.mobile, forcar: J._forcarVideo }); } catch (e) { console.error('video p2', e); G.video = null; } if (G.video && G.video.HDR) renderer.toneMapping = THREE.NoToneMapping; }
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = baixa ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     renderer.shadowMap.autoUpdate = !J.mobile; /* no celular a sombra do sol e redesenhada a cada 2 quadros (metade do custo; nao da pra notar) */
+    if (J.criarAmbiente && !baixa) J.criarAmbiente(renderer); // (reflexos deste renderizador; ao voltar para o menu o jogo pega o dele de novo)
     G.ajustarResolucao();
     G.renderer = renderer;
     cena = new THREE.Scene(); P.cena = cena;

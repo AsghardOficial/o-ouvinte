@@ -29,7 +29,7 @@ def montar():
             for c in np.unique(comp):
                 v = p['V'][comp == c]
                 if v[:, 1].min() < .3: reg[cf == c] = 2
-                elif nome == 'jaqueta' and len(v) < 500: reg[cf == c] = 1
+                elif nome == 'jaqueta' and len(v) < 500: reg[cf == c] = 5 if v[:, 1].min() > 1.1 else 1  # 5: gola de pelo
         elif nome == 'camisa':
             reg[(uvc[:, 0] > .355) & (uvc[:, 0] < .712)] = 2
         else:

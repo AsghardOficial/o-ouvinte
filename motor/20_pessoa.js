@@ -13,7 +13,7 @@ J.pessoa = (() => {
   }
   // qual modelo de roupa cada item da loja usa
   const PECA = { roupa2: 'moletom', roupa5: 'terno', roupa6: 'moletom', roupa7: 'moletom', roupa8: 'camiseta', roupa10: 'moletom', roupa11: 'moletom', roupa12: 'moletom', roupa13: 'terno', roupa14: 'camisa', roupa15: 'moletom', roupa16: 'camisa', roupa17: 'moletom', roupa19: 'moletom', roupa20: 'camisa', roupa21: 'camisa' };
-  const pecaDe = r => r.peca || PECA[r.id] || 'jaqueta';
+  const pecaDe = r => r.peca || (J.vestuario && J.vestuario.ROUPAS[r.id] || {}).peca || PECA[r.id] || 'jaqueta';
   const CABELOS = ['curto', 'topete', 'franja', 'cacheado', 'black', 'medio', 'longo', 'ondulado', 'rabo', 'trancas', 'moicano', 'raspado', 'espetado'];
 
   // ---------- leitura do arquivo (MLH2) ----------
@@ -71,11 +71,14 @@ J.pessoa = (() => {
       for (const k in u) sh.uniforms[k] = u[k];
       let f = sh.fragmentShader, v = sh.vertexShader;
       f = f.replace('#include <color_fragment>', (o.estampa ? 'vec3 wE = pow( abs( normalize( vNorT ) ), vec3( 5.0 ) ); wE /= wE.x + wE.y + wE.z; vec3 cE = texture2D( estampa, vPosT.zy * escE ).rgb * wE.x + texture2D( estampa, vPosT.xy * escE ).rgb * wE.z + texture2D( estampa, vPosT.xz * escE ).rgb * wE.y; diffuseColor.rgb *= pow( cE, vec3( 2.2 ) );\n' : '') +
+        (o.arte ? `{ float ladoA = step( 0.0, vNorT.z ); vec2 uA = vec2( clamp( vPosT.x / 0.68 + 0.5, 0.0, 1.0 ), vPosT.y / 1.55 ); uA.x = mix( 0.5 + ( 1.0 - uA.x ) * 0.5, uA.x * 0.5, ladoA ); vec4 cA = texture2D( arte, uA ); float lA = texelColor.g / alvoA; diffuseColor.rgb = mix( diffuseColor.rgb, pow( cA.rgb, vec3( 2.2 ) ) * lA, cA.a );
+        for ( int i = 0; i < 2; i ++ ) { vec4 re = i == 0 ? embR0 : embR1; float ld = i == 0 ? embL.x : embL.y; if ( ld != 0.0 && vNorT.z * ld > 0.05 ) { vec2 q = ( vPosT.xy - re.xy ) / re.zw; q.x *= ld; q += 0.5; if ( q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0 ) { vec4 cE2 = texture2D( emb, q ); diffuseColor.rgb = mix( diffuseColor.rgb, pow( cE2.rgb, vec3( 2.2 ) ) * lA, cE2.a ); } } }
+        if ( faixaT.x > 0.0 ) { float zc = vPosT.y > 0.86 && abs( vPosT.x ) > 0.19 ? 0.004 : -0.020; float fx = smoothstep( faixaT.x, faixaT.x * 0.75, abs( vPosT.z - zc ) ) * step( 0.0, vNorT.x * vPosT.x ) * smoothstep( 0.35, 0.5, abs( vNorT.x ) ) * step( faixaT.y, vPosT.y ) * step( vPosT.y, faixaT.z ); if ( faixaT.w > 0.5 ) fx *= 1.0 - smoothstep( 0.18, 0.26, abs( abs( vPosT.z - zc ) / faixaT.x - 0.45 ) ) * 0.0; diffuseColor.rgb = mix( diffuseColor.rgb, faixaC * lA, fx ); } }\n` : '') +
         (o.det ? 'vec3 tDet = texture2D( detCor, vUv * escD ).rgb; diffuseColor.rgb *= mix( vec3( 1.0 ), pow( tDet, vec3( 2.2 ) ) / detMed, 0.55 );\n' : '') + 'float aoV = vColor.r; diffuseColor.rgb *= mix( 1.0, aoV, 0.62 );')
         .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= aoV; reflectedLight.indirectSpecular *= aoV * aoV; reflectedLight.directSpecular *= mix( 0.35, 1.0, aoV );');
       if (o.det) f = f.replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale; mapN.xy += ( texture2D( detNor, vUv * escD ).xy * 2.0 - 1.0 ) * forD;')).replace('#include <common>', '#include <common>\nuniform sampler2D detCor, detNor; uniform float escD, forD; uniform vec3 detMed;');
-      if (o.estampa) {
-        f = f.replace('#include <common>', '#include <common>\nuniform sampler2D estampa; uniform float escE; varying vec3 vPosT; varying vec3 vNorT;');
+      if (o.estampa || o.arte) {
+        f = f.replace('#include <common>', '#include <common>\n' + (o.estampa ? 'uniform sampler2D estampa; uniform float escE; ' : '') + (o.arte ? 'uniform sampler2D arte, emb; uniform float alvoA; uniform vec4 embR0, embR1; uniform vec2 embL; uniform vec4 faixaT; uniform vec3 faixaC; ' : '') + 'varying vec3 vPosT; varying vec3 vNorT;');
         v = v.replace('#include <common>', '#include <common>\nattribute vec3 posT; attribute vec3 norT; varying vec3 vPosT; varying vec3 vNorT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPosT = posT; vNorT = norT;');
       }
       if (o.pele) f = f.replace('#include <common>', '#include <common>\nvec3 nLisa;').replace('#include <lights_physical_pars_fragment>', REL).replace('#include <normal_fragment_maps>', 'nLisa = normal;\n#include <normal_fragment_maps>');
@@ -83,9 +86,12 @@ J.pessoa = (() => {
       if (o.chapeu) { f = f.replace('#include <clipping_planes_fragment>', 'if ( vYr > corteY + max( 0.0, vZr ) * corteZ ) discard;\n#include <clipping_planes_fragment>').replace('#include <common>', '#include <common>\nvarying float vYr; varying float vZr; uniform float corteY, corteZ;'); v = v.replace('#include <common>', '#include <common>\nvarying float vYr; varying float vZr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYr = position.y; vZr = position.z;'); }
       sh.fragmentShader = f; sh.vertexShader = v;
     };
-    const chave = 'pessoa' + ['pele', 'fio', 'det', 'estampa', 'chapeu'].map(k => o[k] ? k[0] : '-').join(''); m.customProgramCacheKey = () => chave; return m;
+    const chave = 'pessoa' + ['pele', 'fio', 'det', 'estampa', 'chapeu', 'arte'].map(k => o[k] ? k[0] : '-').join(''); m.customProgramCacheKey = () => chave; return m;
   }
   const lin = h => new THREE.Color(h).convertSRGBToLinear();
+  let texVazia = null; const vazia = () => texVazia || (texVazia = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1), texVazia.needsUpdate = true, texVazia);
+  // tecido de verdade nunca e tao forte quanto a cor da tela: um pouco menos saturado e sem passar do claro
+  const tecidoCor = h => { const c = lin(h), l = c.r * 0.25 + c.g * 0.6 + c.b * 0.15; c.lerp(new THREE.Color(l, l, l), 0.14); const mx = Math.max(c.r, c.g, c.b); if (mx > 0.50) c.multiplyScalar((0.50 + (mx - 0.50) * 0.35) / mx); return c; };
   const NOR = (x) => new THREE.Vector2(x, x);
   function padrao(o) { return new THREE.MeshStandardMaterial(Object.assign({ skinning: true, vertexColors: true, metalness: 0 }, o)); }
   function matPele(pele, semOssos) {
@@ -99,10 +105,11 @@ J.pessoa = (() => {
   }
   const DET = { couro: ['couro', 11, 0.7], jeans: ['jeans', 9, 0.6], lona: ['lona', 10, 0.55], malha: ['malha', 12, 0.55] };
   function matTecido(parte, reg, cor, o) {
-    o = o || {}; const inf = st.esq.info[parte][reg] || { alvo: 0.42 }, c = lin(cor).multiplyScalar((o.claro || 1) / inf.alvo), d = o.det && DET[o.det] ? detalhe(...DET[o.det]) : null;
+    o = o || {}; const inf = st.esq.info[parte][reg] || { alvo: 0.42 }, c = tecidoCor(cor).multiplyScalar((o.claro || 1) / inf.alvo), d = o.det && DET[o.det] ? detalhe(...DET[o.det]) : null;
     const m = padrao({ map: tex(parte + '_cor', true), normalMap: tex(parte + '_nor'), normalScale: NOR(o.relevo || 1), color: c, roughness: o.rug === undefined ? 0.88 : o.rug, metalness: o.metal || 0 });
     if (o.doisLados) m.side = THREE.DoubleSide;
-    return remendo(m, { det: !!d, estampa: !!o.estampa, uni: Object.assign({}, d || {}, o.estampa ? { estampa: { value: o.estampa }, escE: { value: o.escEst || 5 } } : {}) });
+    const A = o.arte; return remendo(m, { det: !!d, estampa: !!o.estampa, arte: !!A, uni: Object.assign({}, d || {}, o.estampa ? { estampa: { value: o.estampa }, escE: { value: o.escEst || 5 } } : {},
+      A ? { arte: { value: A.tex || vazia() }, emb: { value: A.emb || vazia() }, alvoA: { value: inf.alvo * 0.95 }, embR0: { value: new THREE.Vector4(...(A.rects && A.rects[0] || [0, 0, 1, 1])) }, embR1: { value: new THREE.Vector4(...(A.rects && A.rects[1] || [0, 0, 1, 1])) }, embL: { value: new THREE.Vector2(A.lados && A.lados[0] || 0, A.lados && A.lados[1] || 0) }, faixaT: { value: new THREE.Vector4(...(A.faixa || [0, 0, 0, 0])) }, faixaC: { value: lin(A.corFaixa === undefined ? 0xffffff : A.corFaixa) } } : {}) });
   }
   // CABELO: brilho em faixas ao longo dos fios (como cabelo de verdade), luz que atravessa as pontas e balanco nas mechas compridas
   const REF = THREE.ShaderChunk.lights_physical_pars_fragment.replace(/void RE_Direct_Physical\([\s\S]*?\n\}/, `void RE_Direct_Physical( const in IncidentLight directLight, const in GeometricContext geometry, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
@@ -121,12 +128,12 @@ J.pessoa = (() => {
   // (o cabelo consulta a sombra um pouco para fora dele: uma mecha nao apaga a outra, mas parede e teto continuam fazendo sombra)
   const SOMBRA_FORA = THREE.ShaderChunk.shadowmap_vertex.replace(/\w+LightShadows?\[ i \]\.shadowNormalBias/g, '0.055');
   function matFio(cor, o) {
-    o = o || {}; const c = lin(cor); c.multiplyScalar(6.6 / (1 + 9 * (c.r * 0.3 + c.g * 0.6 + c.b * 0.1))); const m = padrao({ map: tex('fios', false), color: c, roughness: 0.75, side: THREE.DoubleSide, alphaTest: o.touca ? 0 : 0.3, alphaToCoverage: true, skinning: false }); m.userData.hdFeito = m.userData.semRelevo = true;
-    const u = { corteY: { value: o.corte ? o.corte[0] : 9 }, corteZ: { value: o.corte ? o.corte[1] : 0 }, balanco: o.balanco || { value: new THREE.Vector3() }, clareia: { value: o.clareia === undefined ? 1 : o.clareia } };
+    o = o || {}; const c = lin(cor); { const l = c.r * 0.3 + c.g * 0.6 + c.b * 0.1; c.lerp(new THREE.Color(l, l, l), 0.16); c.multiplyScalar(4.6 / (1 + 7 * l)); } const m = padrao({ map: tex('fios', false), color: c, roughness: 0.75, side: THREE.DoubleSide, alphaTest: o.touca ? 0 : 0.3, alphaToCoverage: true, skinning: false }); m.userData.hdFeito = m.userData.semRelevo = true;
+    const u = { corteY: { value: o.corte ? o.corte[0] : 9 }, corteZ: { value: o.corte ? o.corte[1] : 0 }, balanco: o.balanco || { value: new THREE.Vector3() }, clareia: { value: o.clareia === undefined ? 1 : o.clareia }, dC: { value: new THREE.Vector4(...(o.dentro ? o.dentro.c : [0, 1.6, 0]), o.dentro ? 1 : 0) }, dR: { value: new THREE.Vector3(...(o.dentro ? o.dentro.r : [1, 1, 1])) }, dB: { value: new THREE.Vector2(...(o.dentro ? o.dentro.borda : [9, 0])) } };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, u);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 fio; varying vec3 vFio; varying vec3 vPR; varying float vTinta; uniform vec3 balanco;')
-        .replace('#include <begin_vertex>', 'vec3 transformed = position; vPR = position; vTinta = fio.w; { float kb = pow( saturate( ( 1.61 - position.y ) / 0.34 ), 1.4 ); transformed += balanco * kb; } vFio = normalMatrix * fio.xyz;').replace('#include <shadowmap_vertex>', SOMBRA_FORA);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 fio; varying vec3 vFio; varying vec3 vPR; varying float vTinta; uniform vec3 balanco; uniform vec4 dC; uniform vec3 dR; uniform vec2 dB;')
+        .replace('#include <begin_vertex>', 'vec3 transformed = position; vPR = position; vTinta = fio.w; { float kb = pow( saturate( ( 1.61 - position.y ) / 0.34 ), 1.4 ); transformed += balanco * kb; } if ( dC.w > 0.5 ) { vec3 qh = transformed - dC.xyz; float ac = smoothstep( -0.022, 0.012, transformed.y - ( dB.x + qh.z * dB.y ) ), dh = length( qh / dR ), lh = 0.95 + pow( 1.0 - ac, 1.6 ) * 1.6; if ( dh > lh ) transformed = dC.xyz + qh * ( lh / dh ); } vFio = normalMatrix * fio.xyz;').replace('#include <shadowmap_vertex>', SOMBRA_FORA);
       let f = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFio; varying vec3 vPR; varying float vTinta; uniform float corteY, corteZ, clareia; vec3 gT; float gD, gAO;').replace('#include <lights_physical_pars_fragment>', REF)
         .replace('#include <clipping_planes_fragment>', 'if ( vPR.y > corteY + max( 0.0, vPR.z ) * corteZ ) discard;')
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( vNormal ); gT = normalize( vFio ); gD = ( texF.g - 0.5 ) * 0.42;')
@@ -212,15 +219,16 @@ J.pessoa = (() => {
 
   // ---------- cores e tecidos de cada roupa ----------
   function tecidosDe(roupa) {
-    const p = pecaDe(roupa), est = roupa.estampa && J.estampa ? J.estampa(roupa.estampa) : null, couro = !!roupa.brilho, camB = roupa.id === 'roupa2' ? 0x26262a : 0xd9d3c4;
-    if (est) { est.wrapS = est.wrapT = THREE.RepeatWrapping; }
-    const rug = couro ? 0.42 : 0.9, det = couro ? 'couro' : roupa.id === 'roupa1' ? 'jeans' : p === 'moletom' || p === 'camiseta' ? 'malha' : 'lona';
-    return { peca: p, calcaSeparada: p !== 'camisa' && p !== 'terno', regioes: {
-      0: () => matTecido(p, 0, roupa.cor, { rug, det, estampa: est, escEst: 5, claro: est ? 1.05 : 1 }),
-      1: () => matTecido(p, 1, p === 'terno' ? 0xe9e6df : camB, { rug: 0.85, det: 'malha' }),
-      2: () => matTecido(p, 2, roupa.calca, { rug: 0.9, det: p === 'terno' ? 'lona' : 'jeans' }),
-      4: () => matTecido(p, 4, roupa.gravata || 0x20222c, { rug: 0.5 })
-    }, calca: () => matTecido('calca', 2, roupa.calca, { rug: 0.9, det: roupa.calca === roupa.cor ? 'malha' : 'jeans', relevo: 1.1 }) };
+    const cf = (J.vestuario && J.vestuario.ROUPAS[roupa.id]) || {}, p = roupa.peca || cf.peca || pecaDe(roupa), est = roupa.estampa && J.estampa ? J.estampa(roupa.estampa) : cf.estampa ? cf.estampa() : null, couro = cf.rug === undefined && !!roupa.brilho;
+    if (est) { est.wrapS = est.wrapT = THREE.RepeatWrapping; } const arte = J.vestuario ? J.vestuario.arte(roupa) : null, cor = cf.cor === undefined ? roupa.cor : cf.cor, calca = cf.calca === undefined ? roupa.calca : cf.calca;
+    const rug = cf.rug !== undefined ? cf.rug : couro ? 0.42 : 0.9, det = cf.det || (couro ? 'couro' : p === 'moletom' || p === 'camiseta' ? 'malha' : 'lona'), camisa = cf.camisa === undefined ? 0xcfc9ba : cf.camisa;
+    return { peca: p, calcaSeparada: p !== 'camisa' && p !== 'terno', arte: !!arte, regioes: {
+      0: () => matTecido(p, 0, cor, { rug, det, estampa: est, escEst: cf.escEst || 5, claro: est ? 1.05 : cf.claro || 1, arte }),
+      1: () => matTecido(p, 1, p === 'terno' && cf.camisa === undefined ? 0xe4e0d8 : camisa, { rug: 0.85, det: 'malha' }),
+      2: () => matTecido(p, 2, calca, { rug: cf.rugCalca || 0.9, det: cf.detCalca || (p === 'terno' ? 'lona' : 'jeans'), arte: arte && cf.arteCalca !== false ? arte : null }),
+      4: () => matTecido(p, 4, roupa.gravata || cf.gravata || 0x20222c, { rug: 0.45 }),
+      5: () => matTecido(p, 5, cf.gola === undefined ? 0xe2dccb : cf.gola, { rug: 0.95, claro: 0.9 })
+    }, calca: () => matTecido('calca', 2, calca, { rug: cf.rugCalca || 0.9, det: cf.detCalca || (calca === cor ? 'malha' : 'jeans'), relevo: 1.1, claro: calca === cor ? 1 : 1.25, arte: arte && cf.arteCalca !== false ? arte : null }) };
   }
 
   // ---------- pecas baixadas so quando alguem veste ----------
@@ -230,18 +238,22 @@ J.pessoa = (() => {
     return st.pedidos[nome];
   }
 
+  // (quem recebe o boneco liga castShadow em tudo: cilios, sobrancelha e raiz do cabelo nunca fazem sombra)
+  const semSombra = m => { Object.defineProperty(m, 'castShadow', { get: () => false, set() {}, configurable: true }); return m; };
+
   // ---------- vestir o boneco ----------
   // o: { grupo, corpo, tronco, cab, pernas, bracos, pele, roupa, chapeu, cabelo (nome), corCabelo, escondeCabelo ([y, z] corte por baixo do chapeu) }
   function vestir(o) {
     const { por, esq } = ossos(o), E = st.esq, malhas = [], id = new THREE.Matrix4(); o.cab.userData.cz = E.cz; o.cab.position.z = E.cz;
     const por1 = (geo, mat) => { const m = new THREE.SkinnedMesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.userData.hdPersonagem = true; m.frustumCulled = true; o.grupo.add(m); m.bind(esq, id); malhas.push(m); return m; };
-    const mPele = matPele(o.pele), bit = p => 1 << E.roupas.indexOf(p); let daRoupa = [];
+    const mPele = matPele(o.pele), bit = p => 1 << E.roupas.indexOf(p); let daRoupa = [], api = {};
     function vestirRoupa() {
       const T = tecidosDe(o.roupa), p = st.partes[T.peca] ? T.peca : 'jaqueta', TT = p === T.peca ? T : tecidosDe(Object.assign({}, o.roupa, { peca: 'jaqueta', estampa: null }));
       daRoupa.forEach(m => { o.grupo.remove(m); malhas.splice(malhas.indexOf(m), 1); }); daRoupa = [];
       daRoupa.push(por1(fatia('pele', b => b & bit(p), p), mPele));
-      for (const [r] of st.partes[p].grupos) { let g = fatia(p, x => x === r, r); const mt = TT.regioes[r] ? TT.regioes[r]() : TT.regioes[0](); if (r === 0 && o.roupa.estampa && p === T.peca) g = comEstampa(g, p); daRoupa.push(por1(g, mt)); }
-      if (TT.calcaSeparada) daRoupa.push(por1(st.partes.calca.geo, TT.calca()));
+      for (const [r] of st.partes[p].grupos) { let g = fatia(p, x => x === r, r); const mt = TT.regioes[r] ? TT.regioes[r]() : TT.regioes[0](); if ((r === 0 || r === 2) && p === T.peca) g = comEstampa(g, p); daRoupa.push(por1(g, mt)); }
+      api.peca = p;
+      if (TT.calcaSeparada) daRoupa.push(por1(comEstampa(st.partes.calca.geo, 'calca'), TT.calca()));
     }
     vestirRoupa(); const alvo = pecaDe(o.roupa); if (!st.partes[alvo]) pedir(alvo).then(ok => { if (ok) { vestirRoupa(); api.mudou(); } });
     const botaCor = new THREE.Color(0.42, 0.36, 0.33); por1(st.partes.bota.geo, remendo(padrao({ map: tex('bota_cor', true), normalMap: tex('bota_nor'), color: botaCor, roughness: 0.55 }), {}));
@@ -249,13 +261,13 @@ J.pessoa = (() => {
     const corCab = o.corCabelo === undefined ? o.pele.cabelo : o.corCabelo, bal = { value: new THREE.Vector3() }; let mCab = [];
     function porCabelo(nome) {
       mCab.forEach(m => { o.cab.remove(m); m.material.dispose(); }); mCab = []; if (nome === 'nada' || !st.partes['cabelo_' + nome]) return; const pt = st.partes['cabelo_' + nome];
-      for (const [r] of pt.grupos) { const m = new THREE.Mesh(fatia('cabelo_' + nome, x => x === r, r), matFio(corCab, { touca: r === 1, raspado: nome === 'raspado', corte: o.escondeCabelo, balanco: bal })); m.position.set(0, -1.6, -E.cz); m.castShadow = r === 0; m.receiveShadow = true; m.userData.hdPersonagem = true; m.frustumCulled = false; o.cab.add(m); mCab.push(m); }
+      for (const [r] of pt.grupos) { const m = new THREE.Mesh(fatia('cabelo_' + nome, x => x === r, r), matFio(corCab, { touca: r === 1, raspado: nome === 'raspado', corte: o.escondeCabelo, dentro: o.dentro, balanco: bal })); m.position.set(0, -1.6, -E.cz); if (r === 0) m.castShadow = true; else semSombra(m); m.receiveShadow = true; m.userData.hdPersonagem = true; m.frustumCulled = false; o.cab.add(m); mCab.push(m); }
     }
     const cab = o.cabelo || 'curto'; if (cab === 'nada' || st.partes['cabelo_' + cab]) porCabelo(cab); else { porCabelo('curto'); pedir('cabelo_' + cab).then(ok => { if (ok) { porCabelo(cab); api.mudou(); } }); }
     const mFio = remendo(padrao({ map: tex('pelos', false), color: lin(corCab).lerp(new THREE.Color(0.02, 0.013, 0.01), 0.35), roughness: 0.8, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -2 }), {});
     const mCil = remendo(padrao({ map: tex('pelos', false), color: 0x060403, roughness: 0.6, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }), {});
-    const sob = por1(st.partes.sobr.geo, mFio), cil = por1(st.partes.cilios.geo, mCil); sob.castShadow = cil.castShadow = false; sob.renderOrder = 1; cil.renderOrder = 2;
-    const mB = remendo(padrao({ map: tex('boca', true), color: 0xb0a8a0, roughness: 0.28 }), {}); [por1(st.partes.dentes.geo, mB), por1(st.partes.lingua.geo, mB)].forEach(m => { m.castShadow = false; });
+    const sob = por1(st.partes.sobr.geo, mFio), cil = por1(st.partes.cilios.geo, mCil); semSombra(sob); semSombra(cil); sob.renderOrder = 1; cil.renderOrder = 2;
+    const mB = remendo(padrao({ map: tex('boca', true), color: 0xb0a8a0, roughness: 0.28 }), {}); [por1(st.partes.dentes.geo, mB), por1(st.partes.lingua.geo, mB)].forEach(semSombra);
     // olhos: globo do jogo dentro das palpebras; piscar gira as palpebras de verdade
     const maos = [controleMao(por, 0), controleMao(por, 1)], exp = { medo: 0, boca: 0 };
     const olhos = E.olhos.map((p, i) => {
@@ -264,12 +276,12 @@ J.pessoa = (() => {
       const poe = () => { const a = pk * 0.62 - exp.medo * 0.16 * (1 - pk) + dy * -0.35; dobrar(s, a); dobrar(b, -pk * 0.13 + exp.medo * 0.05); };
       return { grupo: e.grupo, globo: e.globo, piscar(k) { pk = k; poe(); }, olhar(x, y) { dy = y; e.olhar(x, y); poe(); } };
     });
-    const api = {
+    api = Object.assign(api, {
       malhas, por, esq, maos, olhos, mPele, cz: E.cz, novo: true, aoMudar: null, mudou() { if (api.aoMudar) api.aoMudar(); },
       fechar(i, v, pol) { maos[i].fechar(v, pol); },
       ponta(i, a) { dobrar(por['ponta' + i], a); },
       boca(v) { exp.boca = v; dobrar(por.maxilar, v * 0.32); }, medo(v) { exp.medo = v; }, balanco: bal.value
-    };
+    });
     return api;
   }
 
@@ -284,5 +296,5 @@ J.pessoa = (() => {
   const bytesCorpo = () => (st.man.bytes['corpo_' + nivel()] || 0) + (st.man.bytes['cabelo_curto_' + nivel()] || 0) + ['pele_cor', 'jaqueta_cor', 'calca_cor', 'bota_cor', 'fios', 'boca', 'pele_nor', 'pele_rug', 'jaqueta_nor', 'calca_nor', 'bota_nor', 'pelos'].reduce((s, n) => s + ((st.man.tex[n] || {})[nTex(n)] || 0), 0);
   // espera a roupa e o cabelo de um boneco chegarem (a loja usa antes de mostrar)
   const preparar = b => { if (!st.pronto) return Promise.resolve(false); const p = [], r = pecaDe(J.peca('roupa', b.roupa)); p.push(pedir(r)); if (b.cabelo && b.cabelo !== 'nada') p.push(pedir('cabelo_' + b.cabelo)); return Promise.all(p).then(() => Promise.all(['_cor', '_nor'].map(k => st.man.tex[r + k] ? tex(r + k, k === '_cor').pronta : null))); };
-  return { carregar, baixarCorpo, bytesCorpo, vestir, preparar, pedir, pecaDe, CABELOS, ossos, controleMao, matPele, tecidosDe, fatia, comEstampa, tex, remendo, get pronto() { return st.pronto && !(J.cfg.d.bonecoSimples || J.cfg.d.semPessoa); }, estado: st, quando(f) { if (st.pronto) f(); else st.ouvintes.push(f); } };
+  return { carregar, baixarCorpo, bytesCorpo, vestir, preparar, pedir, pecaDe, CABELOS, ossos, controleMao, matPele, matFio, matTecido, criarOlho, tecidoCor, lin, tecidosDe, fatia, comEstampa, tex, remendo, get pronto() { return st.pronto && !(J.cfg.d.bonecoSimples || J.cfg.d.semPessoa); }, estado: st, quando(f) { if (st.pronto) f(); else st.ouvintes.push(f); } };
 })();
