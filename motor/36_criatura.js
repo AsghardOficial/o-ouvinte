@@ -72,7 +72,8 @@ J.criatura = (() => {
     const dedo = (b, a, f) => { rel(a, f); b.position.copy(p); eu.setFromQuaternion(q, 'ZYX'); b.rotation.set(eu.x, eu.y, eu.z, 'ZYX'); return eu.x; };
     o.grupo.traverse(m => { if (m.isMesh && m !== o.sombra) m.visible = false; }); // as pecas antigas viram so "ossos"
     const por = { quadril: o.quadril, tronco: o.tronco, peito: o.peito, pescoco: o.pescoco, cabeca: o.cabeca, mandibula: o.mandibula };
-    rel('cabeca', 'mandibula'); o.mandibula.position.copy(p);
+    rel('cabeca', 'mandibula'); o.mandibula.position.copy(p); const queixo = p.clone(), lin = [];
+    if (B.lin1) ['lin1', 'lin2', 'lin3'].reduce((a, n) => { const g = por[n] = novo(a[1], a[0], n); lin.push([g, g.position.clone()]); return [n, g]; }, ['mandibula', o.mandibula]);
     const lados = ['E', 'D'], pes = [], pontas = [], torc = [], f3 = [], pol = [], orelhas = [[], []], pe0 = [], rel0 = [];
     lados.forEach((L, i) => {
       for (const k of [1, 2, 3]) orelhas[i].push(por['or' + k + L] = novo(o.cabeca, 'cabeca', 'or' + k + L));
@@ -90,6 +91,9 @@ J.criatura = (() => {
     const cresce = (b, pai) => { b.updateMatrix(); b.matrixWorld.multiplyMatrices(pai.matrixWorld, b.matrix); }, q2 = QT(); let nivela = null;
     const aplica = THREE.Skeleton.prototype.update;
     esq.update = function () {
+      // o queixo se solta para a frente quando a boca abre demais (nao entra no pescoco); a lingua acorda junto
+      const ab = o.mandibula.rotation.x, sai = sv(ab, 0.42, 1.15), e = sv(ab, 0.30, 1.05), tl = performance.now() / 1000; o.mandibula.position.set(queixo.x, queixo.y - 0.010 * sai, queixo.z + 0.030 * sai); cresce(o.mandibula, o.cabeca);
+      lin.forEach(([g, g0], k) => { g.position.copy(g0); if (k) g.position.multiplyScalar(1 + e * (k === 1 ? 0.55 : 0.95)); g.rotation.set(k ? e * ((k === 1 ? -0.34 : 0.30) + (k === 1 ? 0.20 : 0.42) * Math.sin(tl * 8.7 - k * 1.1)) : -0.16 * e, e * (k === 1 ? 0.16 : k ? 0.34 : 0.05) * Math.sin(tl * 6.1 - k * 0.9), 0); cresce(g, g.parent); });
       for (let i = 0; i < 2; i++) {
         const b = o.bracos[i], w = b.ante.ponta.quaternion, tw = volta(2 * Math.atan2(w.y, w.w)); torc[i].forEach((g, k) => { g.quaternion.setFromAxisAngle(EY, tw * (k + 1) / 3); cresce(g, b.ante); });
         let c = 0; for (let k = 0; k < 4; k++) c += o.dedos[i * 4 + k].f1.rotation.x / 4; c = lim(c, -0.3, 1.5);
@@ -163,7 +167,7 @@ J.criatura = (() => {
     // pe nivelado com o chao (ou solto, se a canela esta deitada); nas cenas, acompanha a pose que a cena mandou
     const qPe = QT(), qN = QT(), vD = V();
     function nivela(i) {
-      const alvo = hd ? hd.pes[i] : pernas[i].canela.ponta, base = hd ? pernas[i].canela.ponta : pernas[i].canela, p = P[i], cena = !!J.poseCriatura || G.quadro !== M._quadro || M.queda > 0.02; let yaw = p.yaw, fi = p.fi, dedo = p.dedo;
+      const alvo = hd ? hd.pes[i] : pernas[i].canela.ponta, base = hd ? pernas[i].canela.ponta : pernas[i].canela, p = P[i], cena = !!J.poseCriatura || !!M.emPose || G.quadro !== M._quadro || M.queda > 0.02; let yaw = p.yaw, fi = p.fi, dedo = p.dedo;
       base.getWorldQuaternion(qPe); vD.set(0, -1, 0).applyQuaternion(qPe); const teto = cena && vD.y > 0.12, emPe = sv(teto ? vD.y : -vD.y, 0.10, 0.50); // (no teto, a sola gruda no teto)
       if (cena) { vD.set(0, 0, 1).applyQuaternion(teto ? qPe : grupo.quaternion); yaw = Math.atan2(vD.x, vD.z) + (teto ? 0 : (i ? 1 : -1) * 0.13); fi = 0; dedo = 0; }
       qN.setFromEuler(eu.set(fi, yaw, teto ? PI : 0, 'YXZ')); if (hd) qN.multiply(hd.pe0[i]); qN.premultiply(qPe.invert());
@@ -171,6 +175,12 @@ J.criatura = (() => {
       qPe.copy(r0).multiply(qW.setFromAxisAngle(EX, 0.45)); alvo.quaternion.copy(qPe).slerp(qN, emPe); if (hd) hd.pontas[i].rotation.x = dedo * emPe;
     }
     if (hd) hd.ligar(nivela);
+    // o leque de orelhas do lado i: l = aberto (1) ou colado para tras (0); f = tremelique; tr = vibracao de quem escuta
+    function orelha(i, l, f, tr) {
+      const s = i ? 1 : -1, [o1, o2, o3] = hd.orelhas[i], fecha = 1 - l;
+      o1.rotation.set(-0.24 * fecha + f * 0.10, s * (fecha * 0.52 - 0.10 * l + f * 0.26 + tr), s * (-0.10 * l - f * 0.12)); o2.rotation.set(0.16 * fecha, s * (fecha * 0.70 - 0.20 * l + f * 0.34 + tr * 2), s * (0.34 * fecha - 0.16 * l - f * 0.16)); o3.rotation.set(0.10 * fecha, s * (fecha * 0.55 - 0.22 * l + f * 0.40 - tr * 2), s * (0.50 * fecha - 0.24 * l + f * 0.18));
+    }
+    const leque = (l, t) => { if (hd) for (let i = 0; i < 2; i++) orelha(i, l, 0, Math.sin(t * 38 + i * 2) * 0.014 * l); };
 
     function pose(dt, t, v, Q, resp0) {
       const est = M.estado, W = G.W, vai = (k, alvo, r) => (W[k] += (alvo - W[k]) * Math.min(1, dt * r)), e = esc(), idt = 1 / Math.max(dt, 1e-3);
@@ -221,8 +231,7 @@ J.criatura = (() => {
       const abre = mix(mix(0.42, 0.82, proc), 1, ouv) * (1 - caca) + 0.04 * caca;
       if (hd) for (let i = 0; i < 2; i++) {
         G.tFlick[i] -= dt; if (G.tFlick[i] <= 0) { G.tFlick[i] = mix(3.5, 1.1, Math.max(ouv, proc)) * (0.4 + R()); G.flick[i].v += 6 + R() * 7; }
-        const s = i ? 1 : -1, l = G.leque[i].vai(abre * Ln, 9, 0.6, dt), f = G.flick[i].vai(0, 26, 0.32, dt), tr = ouv * sen(t * 38 + i * 2) * 0.012, [o1, o2, o3] = hd.orelhas[i], fecha = 1 - l;
-        o1.rotation.set(-0.10 * fecha + f * 0.10, s * (fecha * 0.62 - 0.10 * l + f * 0.26 + tr), s * (-0.10 * l - f * 0.12)); o2.rotation.set(0.16 * fecha, s * (fecha * 0.70 - 0.20 * l + f * 0.34 + tr * 2), s * (0.34 * fecha - 0.16 * l - f * 0.16)); o3.rotation.set(0.10 * fecha, s * (fecha * 0.55 - 0.22 * l + f * 0.40 - tr * 2), s * (0.50 * fecha - 0.24 * l + f * 0.18));
+        orelha(i, G.leque[i].vai(abre * Ln, 9, 0.6, dt), G.flick[i].vai(0, 26, 0.32, dt), ouv * sen(t * 38 + i * 2) * 0.012);
       }
       if (X.orelhas) X.orelhas.forEach((o, i) => { o.rotation.y = ouv * sen(t * 6 + i) * 0.25; });
 
@@ -256,7 +265,7 @@ J.criatura = (() => {
       M._quadro = (M._quadro | 0) + 1; G.quadro = M._quadro; M.fase = g;
       if (!hd) { grupo.updateMatrixWorld(true); nivela(0); nivela(1); }
     }
-    return { pose, G, pes: P, replanta: () => { solto = true; } };
+    return { pose, G, pes: P, leque, replanta: () => { solto = true; } };
   }
 
   return { ler, material, textura, base, matDe, vestir, animador, st, quandoPronta(f) { if (st.pronta) f(); else st.avisos.push(f); } };

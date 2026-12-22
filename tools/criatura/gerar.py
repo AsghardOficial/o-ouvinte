@@ -3,8 +3,10 @@
 import sys, os, time, pickle, subprocess, numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); sys.path.insert(0, os.path.join(AQUI, '..', 'pessoa'))
 import molde, rosto, corpo, dentes, cc
+import scipy.sparse as sp
+from scipy.sparse.csgraph import dijkstra
 from molde import suave, N as uni, quat, quadro
-OSSOS = ['quadril', 'tronco', 'peito', 'pescoco', 'cabeca', 'mandibula'] + ['or%d%s' % (k, L) for k in (1, 2, 3) for L in 'ED'] + [n + L for L in 'ED' for n in ('coxa', 'canela', 'pe', 'dpe')] + [n + L for L in 'ED' for n in ('ombro', 'ante', 't1', 't2', 'mao')] + ['f%d%s%d' % (f, L, k) for L in 'ED' for k in range(4) for f in (1, 2, 3)] + ['p%d%s' % (f, L) for L in 'ED' for f in (1, 2, 3)]
+OSSOS = ['quadril', 'tronco', 'peito', 'pescoco', 'cabeca', 'mandibula'] + ['or%d%s' % (k, L) for k in (1, 2, 3) for L in 'ED'] + [n + L for L in 'ED' for n in ('coxa', 'canela', 'pe', 'dpe')] + [n + L for L in 'ED' for n in ('ombro', 'ante', 't1', 't2', 'mao')] + ['f%d%s%d' % (f, L, k) for L in 'ED' for k in range(4) for f in (1, 2, 3)] + ['p%d%s' % (f, L) for L in 'ED' for f in (1, 2, 3)] + ['lin1', 'lin2', 'lin3']
 IO = {n: i for i, n in enumerate(OSSOS)}
 rot = lambda e, a: (lambda e, c, s: np.array([[c + e[0] ** 2 * (1 - c), e[0] * e[1] * (1 - c) - e[2] * s, e[0] * e[2] * (1 - c) + e[1] * s], [e[1] * e[0] * (1 - c) + e[2] * s, c + e[1] ** 2 * (1 - c), e[1] * e[2] * (1 - c) - e[0] * s], [e[2] * e[0] * (1 - c) - e[1] * s, e[2] * e[1] * (1 - c) + e[0] * s, c + e[2] ** 2 * (1 - c)]]))(uni(e), np.cos(a), np.sin(a))
 def pesos(m, M, V, info, wo):  # pesos de cada vertice nos ossos do jogo (L0)
@@ -40,7 +42,9 @@ def etapa_malha(D):
     P, wE = rosto.orelha(m, M, P, 'E', dict(alto=1.36, inclina=.36, tras=.26, rasgos=[(.55, .13, .42), (1.35, .09, .24), (2.0, .16, .30)])); P, wD = rosto.orelha(m, M, P, 'D', dict(alto=1.30, abre=.80, inclina=.30, tras=.30, rasgos=[(.15, .10, .22), (.95, .20, .46), (1.75, .10, .26)]))
     V = P + m.T['cabeca']; A = pesos(m, M, V, info, wE + wD); B = quadros(m); cab = m.T['cabeca']
     for L, w in (('E', wE), ('D', wD)):
-        s = -1 if L == 'E' else 1; base = cab + [s * .079, .010, .005]; k = w * suave(.012, .055, np.linalg.norm(V - base, axis=1)); i = IO['or1' + L]; A *= (1 - k)[:, None]; A[:, i] += k; B['or1' + L] = (base, np.eye(3))
+        s = -1 if L == 'E' else 1; base = cab + [s * .079, .010, .005]; i = IO['or1' + L]
+        # a orelha dobra aos poucos a partir da linha onde nasce (distancia andando pela pele), sem esticar a dobra da bochecha
+        e = np.unique(np.sort(np.stack([m.F0, np.roll(m.F0, -1, 1)], 2).reshape(-1, 2), 1), axis=0); c = np.linalg.norm(V[e[:, 0]] - V[e[:, 1]], axis=1); g = sp.coo_matrix((np.r_[c, c], (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (len(V),) * 2).tocsr(); b_ = np.unique(np.r_[e[(w[e[:, 0]] > .5) & (w[e[:, 1]] <= .5)][:, 0], e[(w[e[:, 1]] > .5) & (w[e[:, 0]] <= .5)][:, 1]]); k = (w > .5) * suave(.0, .062, dijkstra(g, indices=b_, min_only=True)); A *= (1 - k)[:, None]; A[:, i] += k; B['or1' + L] = (base, np.eye(3))
     # ---- rotulos e costuras
     F = m.F0; r = ['frente', 'costas', 'bracoE', 'bracoD', 'pernaE', 'pernaD', 'maoE', 'maoD', 'peE', 'peD', 'cabeca', 'orelhaE', 'orelhaD', 'boca', 'or2E', 'or3E', 'or2D', 'or3D', 'pano', 'cranio', 'pescoco']; ri = {n: i for i, n in enumerate(r)}; W = m.WM
     n = len(m.b['uv']); pai = np.arange(n)
@@ -70,6 +74,8 @@ def etapa_malha(D):
     # ---- dentes, gengiva e garras (nao mudam com o nivel)
     duros = []
     for v, fc, tp, cima, tom in dentes.arcada(info, rosto.linha, rosto.vao, rosto.FI_BOCA): duros.append((v + cab, fc, tp, 'cabeca' if cima else 'mandibula', tom))
+    v, fc, _, _ = dentes.lingua(); duros.append((v + cab, fc, 'lingua', None, 1.))
+    for i, p in enumerate(dentes.LINGUA): B['lin%d' % (i + 1)] = (cab + np.asarray(p), np.eye(3))
     rr = np.random.default_rng(8)
     for L in 'ED':
         for k in range(4): d, dz = -m.R['f3%s%d' % (L, k)][:, 1], m.R['f3%s%d' % (L, k)][:, 2]; v, fc = dentes.garra(m.T['pt%s%d' % (L, k)] - d * .011 + dz * .0012, d, dz, (.050, .056, .052, .044)[k] * rr.uniform(.85, 1.12), .0062, .55, 8); duros.append((v, fc, 'garra', 'f3%s%d' % (L, k), rr.uniform(.8, 1.1)))
@@ -138,7 +144,7 @@ def etapa_nivel(D):
     for k, q in sai.items():
         if k == 'pano': c = q['cortes'][1]; z['pano_V'], z['pano_F'], z['pano_cor'], z['pano_rug'] = c['V'], c['T'], np.array([.05, .04, .035]), .9
         else: z[k + '_V'], z[k + '_F'] = q['V'], q['niv'][-1]['F']
-    for tp, cor in (('dente', (.62, .52, .33)), ('gengiva', (.28, .07, .07)), ('garra', (.05, .035, .03))):
+    for tp, cor in (('dente', (.62, .52, .33)), ('gengiva', (.28, .07, .07)), ('garra', (.05, .035, .03)), ('lingua', (.40, .12, .12))):
         V, F, n = [], [], 0
         for v, f, t, _, _ in o['duros']:
             if t == tp: V.append(v); F.append(f + n); n += len(v)
@@ -167,7 +173,10 @@ def etapa_exporta(D, sai=None):
             if nome == 'pano': c = q['cortes'][min(nivel, 1)]; pcs.append(junta(c['V'], normais_tri(c['V'], c['T']), c['T'], c['UV'], c['TU'], c['A'])); continue
             k = nivel if nome == 'corpo' else min(nivel, 1); nv = q['niv'][k]; od = ordem(len(q['niv'][0]['F']), k); F, FU = nv['F'][od], nv['FU'][od]; tri = lambda f: np.stack([f[:, [0, 1, 2]], f[:, [0, 2, 3]]], 1).reshape(-1, 3); pcs.append(junta(q['V'][:nv['nv']], q['N'][:nv['nv']], tri(F), q['UV'], tri(FU), q['A'][:nv['nv']]))
         for v, f, tp, osso, tom in o['duros']:
-            u0, v0, w, h = forno.CAIXAS[tp]; N = normais_tri(v, f); A = np.zeros((len(v), nb)); A[:, IO[osso]] = 1
+            u0, v0, w, h = forno.CAIXAS[tp]; N = normais_tri(v, f); A = np.zeros((len(v), nb))
+            if tp == 'lingua':   # raiz presa na mandibula, o resto nos tres ossos
+                _, _, t, a = dentes.lingua(); w3 = suave(.56, .84, t); w2 = suave(.22, .50, t) * (1 - w3); w0 = 1 - suave(.0, .14, t); A[:, IO['lin3']] = w3; A[:, IO['lin2']] = w2; A[:, IO['mandibula']] = w0; A[:, IO['lin1']] = 1 - w0 - w2 - w3; pcs.append((v, N, np.stack([u0 + w * (.02 + .96 * t), v0 + h * (.04 + .92 * a)], 1), A, f)); continue
+            A[:, IO[osso]] = 1
             if tp == 'gengiva': g = np.stack(np.meshgrid(np.linspace(0, 1, 97), np.linspace(0, 1, 9), indexing='ij'), 2).reshape(-1, 2); uv = np.stack([u0 + w * (.04 + .92 * g[:, 1]), v0 + h * (.01 + .98 * g[:, 0])], 1)
             else: n, mm = 8, 7; nk = 8 if tp == 'dente' else 3; k = rr.integers(nk); a = np.abs((np.arange(n) * 2 / n + rr.uniform(0, .3)) % 2 - 1); r_ = np.array([0, .10, .28, .48, .70, .88, .97]); uv = np.stack([u0 + w / nk * (k + .06 + .88 * np.tile(a, mm)), v0 + h * (.03 + .94 * np.repeat(r_, n))], 1); uv = np.concatenate([uv, [[u0 + w / nk * (k + .5), v0 + h * .97]]])
             pcs.append((v, N, uv, A, f))

@@ -2048,68 +2048,68 @@
  "monstro2": {
   "alta": {
    "arquivo": "ouvinte2_alta.bin",
-   "bytes": 3326948,
+   "bytes": 3344404,
    "tex": {
     "1k": {
      "cor": [
       "ouvinte2_cor_1k.jpg",
-      160040
+      163433
      ],
      "nor": [
       "ouvinte2_nor_alta_1k.jpg",
-      250655
+      251643
      ],
      "rug": [
       "ouvinte2_rug_1k.jpg",
-      162495
+      165761
      ]
     },
     "2k": {
      "cor": [
       "ouvinte2_cor_2k.jpg",
-      505058
+      516620
      ],
      "nor": [
       "ouvinte2_nor_alta_2k.jpg",
-      1097921
+      1101770
      ],
      "rug": [
       "ouvinte2_rug_2k.jpg",
-      477399
+      486629
      ]
     }
    }
   },
   "ultra": {
    "arquivo": "ouvinte2_ultra.bin",
-   "bytes": 11097864,
+   "bytes": 11115320,
    "tex": {
     "2k": {
      "cor": [
       "ouvinte2_cor_2k.jpg",
-      505058
+      516620
      ],
      "nor": [
       "ouvinte2_nor_ultra_2k.jpg",
-      1046160
+      1050307
      ],
      "rug": [
       "ouvinte2_rug_2k.jpg",
-      477399
+      486629
      ]
     },
     "4k": {
      "cor": [
       "ouvinte2_cor_4k.jpg",
-      1359774
+      1393414
      ],
      "nor": [
       "ouvinte2_nor_ultra_4k.jpg",
-      4455099
+      4469727
      ],
      "rug": [
       "ouvinte2_rug_4k.jpg",
-      1227559
+      1248606
      ]
     }
    }

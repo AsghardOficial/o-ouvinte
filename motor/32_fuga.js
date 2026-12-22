@@ -38,7 +38,7 @@ body.emFuga #objetivo,body.emFuga #aviso{display:none}
       el.className = 'espera' + (J.cfg.d.tremor ? '' : ' calmo'); ult = ''; conta.tempo(seg, seg); void el.offsetWidth; el.classList.add('mostra'); document.body.classList.add('emFuga');
     },
     tempo(s, total) {
-      const d = Math.max(0, Math.ceil(s * 10 - 1e-6)), k = String(d); if (k === ult) return; ult = k; num.textContent = Math.floor(d / 10); dec.textContent = ',' + (d % 10); bar.style.transform = 'scaleX(' + lim(s / total, 0, 1).toFixed(3) + ')';
+      if (!num) return; const d = Math.max(0, Math.ceil(s * 10 - 1e-6)), k = String(d); if (k === ult) return; ult = k; num.textContent = Math.floor(d / 10); dec.textContent = ',' + (d % 10); bar.style.transform = 'scaleX(' + lim(s / total, 0, 1).toFixed(3) + ')';
       el.classList.toggle('alerta', d > 30 && d <= 55); el.classList.toggle('critico', d > 0 && d <= 30); el.classList.toggle('zero', d === 0);
     },
     anda() { if (el) el.classList.remove('espera'); }, para() { if (el) el.classList.add('espera'); },

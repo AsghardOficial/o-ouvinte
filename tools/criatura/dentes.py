@@ -34,7 +34,18 @@ def arcada(info, linha, vao, fi_boca, semente=5):
                 if fora > -.002 and rc > lim: C[k] = np.array([np.sin(fc) * lim, c[1], .02 + np.cos(fc) * lim])
             V, F = loft(C, [u] * 7, [v] * 7, w * pw, dp * pd * 1.0, 8, 2.4); pecas.append((V, F if (np.cross(V[F[0, 1]] - V[F[0, 0]], V[F[0, 2]] - V[F[0, 0]]) @ (V[F[0]].mean(0) - C[0])) > 0 else F[:, ::-1], 'dente', cima, rr.uniform(.72, 1.05)))
     return pecas
+LINGUA = [(0, -.0590, .046), (0, -.0600, .0775), (0, -.0625, .1040)]    # raiz, meio e ponta: os tres ossos da lingua, no espaco da cabeca
+def lingua(na=26, n=14):
+    """lingua comprida e pontuda, deitada no fundo da boca. Devolve V, F, t (0 = raiz, 1 = ponta) e a (0 = por cima, 1 = por baixo) de cada vertice"""
+    V, T, A = [], [], []; th = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    for t in np.linspace(0, 1, na):
+        w = .0200 * (1 - .22 * t) * np.sqrt(max(1 - t ** 3.4, 0)) + .0008; h = .0078 * (1 - .40 * t) * np.sqrt(max(1 - t ** 5, 0)) + .0007; c, s = np.cos(th), np.sin(th); x = np.sign(c) * np.abs(c) ** .92 * w; y = s * h
+        y = y - np.where(s > 0, .0024 * np.exp(-(x / (.26 * w + 1e-6)) ** 2) * (1 - t) ** .5, 0) + .0006 * np.sin(t * 46 + x * 160) * (s > 0) * (1 - t); V.append(np.stack([x, y + np.interp(t, [0, .38, .70, 1], [-.0590, -.0590, -.0622, -.0660]), np.full(n, .040 + .086 * t)], 1)); T.append(np.full(n, t)); A.append((1 - s) / 2)
+    V, T, A = map(np.concatenate, (V, T, A)); F = []
+    for k in range(na - 1):
+        for j in range(n): b = (j + 1) % n; F += [[k * n + j, (k + 1) * n + b, k * n + b], [k * n + j, (k + 1) * n + j, (k + 1) * n + b]]
+    m = len(V); V = np.concatenate([V, V[-n:].mean(0)[None] + [0, 0, .0012]]); T = np.append(T, 1.); A = np.append(A, .5); F += [[m - n + j, m, m - n + (j + 1) % n] for j in range(n)]; F = np.array(F); q = np.cross(V[F[0, 1]] - V[F[0, 0]], V[F[0, 2]] - V[F[0, 0]]) @ (V[F[0]].mean(0) - V[:n].mean(0)); return V, F if q > 0 else F[:, ::-1], T, A
 def garra(base, dir_, dorso, L, r, curva=.35, n=8):
     """garra curva: base (m), direcao do dedo, dorso (para cima da unha)"""
-    dir_ = N(np.asarray(dir_, float)); v = N(np.asarray(dorso, float) - dir_ * (np.asarray(dorso, float) @ dir_)); u = np.cross(v, dir_); q = np.array([-.22, .0, .2, .42, .64, .84, .97]); C = [np.asarray(base) + dir_ * (L * x) - v * (curva * L * max(x, 0) ** 2) for x in q]; V, F = loft(C, [u] * 7, [v] * 7, r * np.array([.92, 1.0, .92, .74, .52, .28, .10]), r * np.array([.70, .78, .72, .58, .42, .24, .09]), n, 2.1)
+    dir_ = N(np.asarray(dir_, float)); v = N(np.asarray(dorso, float) - dir_ * (np.asarray(dorso, float) @ dir_)); u = np.cross(v, dir_); q = np.array([-.22, .0, .2, .42, .64, .84, .97]); C = [np.asarray(base) + dir_ * (L * x) - v * (curva * L * max(x, 0) ** 2) for x in q]; V, F = loft(C, [u] * 7, [v] * 7, r * np.array([.42, .86, .97, .80, .56, .30, .10]), r * np.array([.34, .68, .76, .62, .44, .25, .09]), n, 2.1)
     return V, F if (np.cross(V[F[0, 1]] - V[F[0, 0]], V[F[0, 2]] - V[F[0, 0]]) @ (V[F[0]].mean(0) - C[0])) > 0 else F[:, ::-1]
