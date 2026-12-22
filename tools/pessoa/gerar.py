@@ -103,16 +103,16 @@ SUB = {'pele': 1, 'jaqueta': 1, 'moletom': 1, 'camiseta': 1, 'camisa': 0, 'terno
 
 def sombras(P):
     """AO por vertice de cada peca (no nivel mais detalhado)"""
-    G = {k: somar_sub(P[k], SUB[k]) for k in SUB}; pel = G['pele']; cab = somar_sub(P['cab_short02'], 1); todos = {}
+    G = {k: somar_sub(P[k], SUB[k]) for k in SUB}; pel = G['pele']
     tarefas = []
     for k, nome in enumerate(ROUPAS):
         f = np.where(pel['bits'] & (1 << k))[0]; iv = np.unique(pel['F'][f]); mapa = np.zeros(len(pel['V']), int); mapa[iv] = np.arange(len(iv))
-        cena = {'pele': (pel['V'][iv], mapa[pel['F'][f]], nome in ('jaqueta', 'camiseta')), nome: (G[nome]['V'], G[nome]['F'], True), 'bota': (G['bota']['V'], G['bota']['F'], nome == 'jaqueta'), 'cabelo': (cab['V'], cab['F'], nome == 'jaqueta')}
+        cena = {'pele': (pel['V'][iv], mapa[pel['F'][f]], nome in ('jaqueta', 'camiseta')), nome: (G[nome]['V'], G[nome]['F'], True), 'bota': (G['bota']['V'], G['bota']['F'], nome == 'jaqueta')}  # (sem cabelo: a testa nao pode nascer escura; o cabelo faz a sombra dele no jogo)
         e, o = os.path.join(TMP, 'ao_%s.pkl' % nome), os.path.join(TMP, 'ao_%s_r.pkl' % nome); pickle.dump(cena, open(e, 'wb')); tarefas.append((nome, iv, o, subprocess.Popen(['blender', '-b', '-t', '1', '-P', os.path.join(AQUI, 'ao.py'), '--', e, o], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)))
     ao = {'pele': np.full(len(pel['V']), np.nan)}
     for nome, iv, o, pr in tarefas:
         pr.communicate(); r = pickle.load(open(o, 'rb')); ao[nome] = r[nome]
-        if nome == 'jaqueta': ao['bota'] = r['bota']; ao['cab_short02'] = r['cabelo']
+        if nome == 'jaqueta': ao['bota'] = r['bota']
         if 'pele' in r: q = ao['pele'][iv]; ao['pele'][iv] = np.where(np.isnan(q), r['pele'], np.where(nome == 'jaqueta', r['pele'], np.maximum(q, r['pele']) if nome == 'jaqueta' else q))
     ao['pele'] = np.nan_to_num(ao['pele'], nan=1.)
     return ao
@@ -122,7 +122,7 @@ def curva_ao(a, forca=1., piso=.18): return np.clip(piso + (1 - piso) * np.clip(
 def finaliza(p, ao):
     p['N'] = cc.normais(p['V'], p['F']); p['AO'] = ao[:len(p['V'])]; return p
 
-CONF = {'jaqueta': {0: (.42, .3, 1.), 1: (.5, 0., .22)}, 'calca': {2: (.40, .22, .55)}, 'moletom': {0: (.42, 0., .8)}, 'camiseta': {0: (.42, 0., .8)}, 'camisa': {0: (.42, .15, 1.), 2: (.42, .3, .8)}, 'terno': {0: (.42, .1, .8), 1: (.6, .2, .6), 2: (.42, .1, .7), 4: (.42, .8, 1.)}}
+CONF = {'jaqueta': {0: (.42, .3, 1.), 1: (.5, 0., .22), 5: (.5, 0., .8)}, 'calca': {2: (.40, .22, .55)}, 'moletom': {0: (.42, 0., .8)}, 'camiseta': {0: (.42, 0., .8)}, 'camisa': {0: (.42, .15, 1.), 2: (.42, .3, .8)}, 'terno': {0: (.42, .1, .8), 1: (.6, .2, .6), 2: (.42, .1, .7), 4: (.42, .8, 1.)}}
 def limpa(nome):
     import texturas as tx
     if nome in ('moletom', 'camiseta'):

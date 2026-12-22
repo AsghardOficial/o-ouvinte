@@ -65,12 +65,15 @@ J.pessoa = (() => {
         irP *= PI;
       #endif
       reflectedLight.directDiffuse += irP * BRDF_Diffuse_Lambert( material.diffuseColor ); }`);
+  // cor da estampa: nos tres lados (xadrez, listras) ou em volta do corpo e de cada braco (desenhos soltos, como nuvens)
+  const corEstampa = volta => volta ? `vec3 corEst( vec3 p, vec3 n ) { float br = step( 0.180, abs( p.x ) ) * step( 0.72, p.y ); vec2 q = br > 0.5 ? vec2( p.x - sign( p.x ) * 0.236, p.z ) : p.xz; float r = br > 0.5 ? 0.056 : 0.158, a = atan( q.x, q.y ) / 6.2831853, b = fract( a + 1.0 ) - 0.5, u = fwidth( a ) <= fwidth( b ) + 1e-5 ? a : b + 0.5; float rep = max( 1.0, floor( 6.2831853 * r * escE + 0.5 ) ); vec2 uv = vec2( u * rep + br * 0.37, p.y * escE ); vec3 c = texture2D( estampa, uv ).rgb; if ( n.y > 0.80 * length( n ) && p.y > 1.3 ) c = mix( c, vec3( 0.09, 0.09, 0.10 ), smoothstep( 0.80, 0.90, n.y / length( n ) ) ); return pow( c, vec3( 2.2 ) ); }`
+    : 'vec3 corEst( vec3 p, vec3 n ) { vec3 wE = pow( abs( normalize( n ) ), vec3( 9.0 ) ); wE /= wE.x + wE.y + wE.z; return pow( texture2D( estampa, p.zy * escE ).rgb * wE.x + texture2D( estampa, p.xy * escE ).rgb * wE.z + texture2D( estampa, p.xz * escE ).rgb * wE.y, vec3( 2.2 ) ); }';
   function remendo(m, o) {
     m.userData.hdFeito = true; m.userData.semRelevo = true; m.userData.relevoAuto = false; const u = o.uni || {};
     m.onBeforeCompile = sh => {
       for (const k in u) sh.uniforms[k] = u[k];
       let f = sh.fragmentShader, v = sh.vertexShader;
-      f = f.replace('#include <color_fragment>', (o.estampa ? 'vec3 wE = pow( abs( normalize( vNorT ) ), vec3( 5.0 ) ); wE /= wE.x + wE.y + wE.z; vec3 cE = texture2D( estampa, vPosT.zy * escE ).rgb * wE.x + texture2D( estampa, vPosT.xy * escE ).rgb * wE.z + texture2D( estampa, vPosT.xz * escE ).rgb * wE.y; diffuseColor.rgb *= pow( cE, vec3( 2.2 ) );\n' : '') +
+      f = f.replace('#include <color_fragment>', (o.estampa ? 'diffuseColor.rgb *= corEst( vPosT, vNorT );\n' : '') +
         (o.arte ? `{ float ladoA = step( 0.0, vNorT.z ); vec2 uA = vec2( clamp( vPosT.x / 0.68 + 0.5, 0.0, 1.0 ), vPosT.y / 1.55 ); uA.x = mix( 0.5 + ( 1.0 - uA.x ) * 0.5, uA.x * 0.5, ladoA ); vec4 cA = texture2D( arte, uA ); float lA = texelColor.g / alvoA; diffuseColor.rgb = mix( diffuseColor.rgb, pow( cA.rgb, vec3( 2.2 ) ) * lA, cA.a );
         for ( int i = 0; i < 2; i ++ ) { vec4 re = i == 0 ? embR0 : embR1; float ld = i == 0 ? embL.x : embL.y; if ( ld != 0.0 && vNorT.z * ld > 0.05 ) { vec2 q = ( vPosT.xy - re.xy ) / re.zw; q.x *= ld; q += 0.5; if ( q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0 ) { vec4 cE2 = texture2D( emb, q ); diffuseColor.rgb = mix( diffuseColor.rgb, pow( cE2.rgb, vec3( 2.2 ) ) * lA, cE2.a ); } } }
         if ( faixaT.x > 0.0 ) { float zc = vPosT.y > 0.86 && abs( vPosT.x ) > 0.19 ? 0.004 : -0.020; float fx = smoothstep( faixaT.x, faixaT.x * 0.75, abs( vPosT.z - zc ) ) * step( 0.0, vNorT.x * vPosT.x ) * smoothstep( 0.35, 0.5, abs( vNorT.x ) ) * step( faixaT.y, vPosT.y ) * step( vPosT.y, faixaT.z ); if ( faixaT.w > 0.5 ) fx *= 1.0 - smoothstep( 0.18, 0.26, abs( abs( vPosT.z - zc ) / faixaT.x - 0.45 ) ) * 0.0; diffuseColor.rgb = mix( diffuseColor.rgb, faixaC * lA, fx ); } }\n` : '') +
@@ -78,7 +81,7 @@ J.pessoa = (() => {
         .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= aoV; reflectedLight.indirectSpecular *= aoV * aoV; reflectedLight.directSpecular *= mix( 0.35, 1.0, aoV );');
       if (o.det) f = f.replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale; mapN.xy += ( texture2D( detNor, vUv * escD ).xy * 2.0 - 1.0 ) * forD;')).replace('#include <common>', '#include <common>\nuniform sampler2D detCor, detNor; uniform float escD, forD; uniform vec3 detMed;');
       if (o.estampa || o.arte) {
-        f = f.replace('#include <common>', '#include <common>\n' + (o.estampa ? 'uniform sampler2D estampa; uniform float escE; ' : '') + (o.arte ? 'uniform sampler2D arte, emb; uniform float alvoA; uniform vec4 embR0, embR1; uniform vec2 embL; uniform vec4 faixaT; uniform vec3 faixaC; ' : '') + 'varying vec3 vPosT; varying vec3 vNorT;');
+        f = f.replace('#include <common>', '#include <common>\n' + (o.estampa ? 'uniform sampler2D estampa; uniform float escE;\n' + corEstampa(o.volta) + '\n' : '') + (o.arte ? 'uniform sampler2D arte, emb; uniform float alvoA; uniform vec4 embR0, embR1; uniform vec2 embL; uniform vec4 faixaT; uniform vec3 faixaC; ' : '') + 'varying vec3 vPosT; varying vec3 vNorT;');
         v = v.replace('#include <common>', '#include <common>\nattribute vec3 posT; attribute vec3 norT; varying vec3 vPosT; varying vec3 vNorT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPosT = posT; vNorT = norT;');
       }
       if (o.pele) f = f.replace('#include <common>', '#include <common>\nvec3 nLisa;').replace('#include <lights_physical_pars_fragment>', REL).replace('#include <normal_fragment_maps>', 'nLisa = normal;\n#include <normal_fragment_maps>');
@@ -86,7 +89,7 @@ J.pessoa = (() => {
       if (o.chapeu) { f = f.replace('#include <clipping_planes_fragment>', 'if ( vYr > corteY + max( 0.0, vZr ) * corteZ ) discard;\n#include <clipping_planes_fragment>').replace('#include <common>', '#include <common>\nvarying float vYr; varying float vZr; uniform float corteY, corteZ;'); v = v.replace('#include <common>', '#include <common>\nvarying float vYr; varying float vZr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYr = position.y; vZr = position.z;'); }
       sh.fragmentShader = f; sh.vertexShader = v;
     };
-    const chave = 'pessoa' + ['pele', 'fio', 'det', 'estampa', 'chapeu', 'arte'].map(k => o[k] ? k[0] : '-').join(''); m.customProgramCacheKey = () => chave; return m;
+    const chave = 'pessoa' + ['pele', 'fio', 'det', 'estampa', 'chapeu', 'arte'].map(k => o[k] ? k[0] : '-').join('') + (o.volta ? 'V' : ''); m.customProgramCacheKey = () => chave; return m;
   }
   const lin = h => new THREE.Color(h).convertSRGBToLinear();
   let texVazia = null; const vazia = () => texVazia || (texVazia = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1), texVazia.needsUpdate = true, texVazia);
@@ -108,7 +111,7 @@ J.pessoa = (() => {
     o = o || {}; const inf = st.esq.info[parte][reg] || { alvo: 0.42 }, c = tecidoCor(cor).multiplyScalar((o.claro || 1) / inf.alvo), d = o.det && DET[o.det] ? detalhe(...DET[o.det]) : null;
     const m = padrao({ map: tex(parte + '_cor', true), normalMap: tex(parte + '_nor'), normalScale: NOR(o.relevo || 1), color: c, roughness: o.rug === undefined ? 0.88 : o.rug, metalness: o.metal || 0 });
     if (o.doisLados) m.side = THREE.DoubleSide;
-    const A = o.arte; return remendo(m, { det: !!d, estampa: !!o.estampa, arte: !!A, uni: Object.assign({}, d || {}, o.estampa ? { estampa: { value: o.estampa }, escE: { value: o.escEst || 5 } } : {},
+    const A = o.arte; return remendo(m, { det: !!d, estampa: !!o.estampa, volta: !!(o.estampa && o.volta), arte: !!A, uni: Object.assign({}, d || {}, o.estampa ? { estampa: { value: o.estampa }, escE: { value: o.escEst || 5 } } : {},
       A ? { arte: { value: A.tex || vazia() }, emb: { value: A.emb || vazia() }, alvoA: { value: inf.alvo * 0.95 }, embR0: { value: new THREE.Vector4(...(A.rects && A.rects[0] || [0, 0, 1, 1])) }, embR1: { value: new THREE.Vector4(...(A.rects && A.rects[1] || [0, 0, 1, 1])) }, embL: { value: new THREE.Vector2(A.lados && A.lados[0] || 0, A.lados && A.lados[1] || 0) }, faixaT: { value: new THREE.Vector4(...(A.faixa || [0, 0, 0, 0])) }, faixaC: { value: lin(A.corFaixa === undefined ? 0xffffff : A.corFaixa) } } : {}) });
   }
   // CABELO: brilho em faixas ao longo dos fios (como cabelo de verdade), luz que atravessa as pontas e balanco nas mechas compridas
@@ -128,7 +131,7 @@ J.pessoa = (() => {
   // (o cabelo consulta a sombra um pouco para fora dele: uma mecha nao apaga a outra, mas parede e teto continuam fazendo sombra)
   const SOMBRA_FORA = THREE.ShaderChunk.shadowmap_vertex.replace(/\w+LightShadows?\[ i \]\.shadowNormalBias/g, '0.055');
   function matFio(cor, o) {
-    o = o || {}; const c = lin(cor); { const l = c.r * 0.3 + c.g * 0.6 + c.b * 0.1; c.lerp(new THREE.Color(l, l, l), 0.16); c.multiplyScalar(4.6 / (1 + 7 * l)); } const m = padrao({ map: tex('fios', false), color: c, roughness: 0.75, side: THREE.DoubleSide, alphaTest: o.touca ? 0 : 0.3, alphaToCoverage: true, skinning: false }); m.userData.hdFeito = m.userData.semRelevo = true;
+    o = o || {}; const c = lin(cor); { const l = c.r * 0.3 + c.g * 0.6 + c.b * 0.1; c.lerp(new THREE.Color(l, l, l), 0.16); c.multiplyScalar(3.0 / (1 + 4.6 * l)); } const m = padrao({ map: tex('fios', false), color: c, roughness: 0.75, side: THREE.DoubleSide, alphaTest: o.touca ? 0 : 0.3, alphaToCoverage: true, skinning: false }); m.userData.hdFeito = m.userData.semRelevo = true;
     const u = { corteY: { value: o.corte ? o.corte[0] : 9 }, corteZ: { value: o.corte ? o.corte[1] : 0 }, balanco: o.balanco || { value: new THREE.Vector3() }, clareia: { value: o.clareia === undefined ? 1 : o.clareia }, dC: { value: new THREE.Vector4(...(o.dentro ? o.dentro.c : [0, 1.6, 0]), o.dentro ? 1 : 0) }, dR: { value: new THREE.Vector3(...(o.dentro ? o.dentro.r : [1, 1, 1])) }, dB: { value: new THREE.Vector2(...(o.dentro ? o.dentro.borda : [9, 0])) } };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, u);
@@ -223,7 +226,7 @@ J.pessoa = (() => {
     if (est) { est.wrapS = est.wrapT = THREE.RepeatWrapping; } const arte = J.vestuario ? J.vestuario.arte(roupa) : null, cor = cf.cor === undefined ? roupa.cor : cf.cor, calca = cf.calca === undefined ? roupa.calca : cf.calca;
     const rug = cf.rug !== undefined ? cf.rug : couro ? 0.42 : 0.9, det = cf.det || (couro ? 'couro' : p === 'moletom' || p === 'camiseta' ? 'malha' : 'lona'), camisa = cf.camisa === undefined ? 0xcfc9ba : cf.camisa;
     return { peca: p, calcaSeparada: p !== 'camisa' && p !== 'terno', arte: !!arte, regioes: {
-      0: () => matTecido(p, 0, cor, { rug, det, estampa: est, escEst: cf.escEst || 5, claro: est ? 1.05 : cf.claro || 1, arte }),
+      0: () => matTecido(p, 0, cor, { rug, det, estampa: est, volta: cf.emVolta, escEst: cf.escEst || 5, claro: est ? 1.05 : cf.claro || 1, arte }),
       1: () => matTecido(p, 1, p === 'terno' && cf.camisa === undefined ? 0xe4e0d8 : camisa, { rug: 0.85, det: 'malha' }),
       2: () => matTecido(p, 2, calca, { rug: cf.rugCalca || 0.9, det: cf.detCalca || (p === 'terno' ? 'lona' : 'jeans'), arte: arte && cf.arteCalca !== false ? arte : null }),
       4: () => matTecido(p, 4, roupa.gravata || cf.gravata || 0x20222c, { rug: 0.45 }),
@@ -296,5 +299,5 @@ J.pessoa = (() => {
   const bytesCorpo = () => (st.man.bytes['corpo_' + nivel()] || 0) + (st.man.bytes['cabelo_curto_' + nivel()] || 0) + ['pele_cor', 'jaqueta_cor', 'calca_cor', 'bota_cor', 'fios', 'boca', 'pele_nor', 'pele_rug', 'jaqueta_nor', 'calca_nor', 'bota_nor', 'pelos'].reduce((s, n) => s + ((st.man.tex[n] || {})[nTex(n)] || 0), 0);
   // espera a roupa e o cabelo de um boneco chegarem (a loja usa antes de mostrar)
   const preparar = b => { if (!st.pronto) return Promise.resolve(false); const p = [], r = pecaDe(J.peca('roupa', b.roupa)); p.push(pedir(r)); if (b.cabelo && b.cabelo !== 'nada') p.push(pedir('cabelo_' + b.cabelo)); return Promise.all(p).then(() => Promise.all(['_cor', '_nor'].map(k => st.man.tex[r + k] ? tex(r + k, k === '_cor').pronta : null))); };
-  return { carregar, baixarCorpo, bytesCorpo, vestir, preparar, pedir, pecaDe, CABELOS, ossos, controleMao, matPele, matFio, matTecido, criarOlho, tecidoCor, lin, tecidosDe, fatia, comEstampa, tex, remendo, get pronto() { return st.pronto && !(J.cfg.d.bonecoSimples || J.cfg.d.semPessoa); }, estado: st, quando(f) { if (st.pronto) f(); else st.ouvintes.push(f); } };
+  return { carregar, baixarCorpo, bytesCorpo, vestir, preparar, pedir, pecaDe, CABELOS, ossos, controleMao, matPele, matFio, matTecido, criarOlho, tecidoCor, lin, tecidosDe, corEstampa, fatia, comEstampa, tex, remendo, get pronto() { return st.pronto && !(J.cfg.d.bonecoSimples || J.cfg.d.semPessoa); }, estado: st, quando(f) { if (st.pronto) f(); else st.ouvintes.push(f); } };
 })();

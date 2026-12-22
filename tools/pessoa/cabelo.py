@@ -115,8 +115,8 @@ def est(nome, co, n=1.):
     if nome == 'curto':      # curto bagunçado, franja solta (o padrao)
         pente = lambda p, t: pente_coroa(p, (.42, -.05, 1.))
         lado = lambda p: 1 - sv(.55, .8, ((p - C) / R)[:, 1]) * .97
-        camada(520, lambda p, u, to, nu, fr: .021 + .006 * to - .006 * nu, pente, .26, .25, .0040, .0100, [1, 2, 3], lado, seg=4, baguncado=.16, fr=70)
-        camada(430, lambda p, u, to, nu, fr: .046 + .014 * fr, pente, lambda p, u, to, nu, fr: .50 + .1 * fr, lambda p, u, to, nu, fr: .35 + .35 * fr, lambda p, u, to, nu, fr: .013 * to + .006, .0125, [1, 2, 3, 4], lambda p: sv(.42, .72, ((p - C) / R)[:, 1]), seg=6, baguncado=.42, fr=85, gira=1.1, solto=.07)
+        camada(1500, lambda p, u, to, nu, fr: .024 + .006 * to - .008 * nu, pente, .17, .30, lambda p, u, to, nu, fr: .0052 + .0015 * to - .0025 * nu, .0066, [1, 2, 3], lado, seg=4, baguncado=.10, fr=55, gira=.5, varia=.25)
+        camada(760, lambda p, u, to, nu, fr: .046 + .014 * fr, pente, lambda p, u, to, nu, fr: .46 + .1 * fr, lambda p, u, to, nu, fr: .35 + .35 * fr, lambda p, u, to, nu, fr: .013 * to + .006, .0088, [1, 2, 3, 4], lambda p: sv(.40, .70, ((p - C) / R)[:, 1]), seg=6, baguncado=.36, fr=62, gira=.9, solto=.05)
     elif nome == 'topete':   # lados curtos, topo jogado para cima e para tras
         pente = lambda p, t: un(pente_coroa(p) * (1 - zonas(p)[1])[:, None] + np.array([.10, .10, -1.]) * zonas(p)[1][:, None] + np.stack([-np.tanh(p[:, 0] * 30) * .25, np.zeros(len(p)), np.zeros(len(p))], 1) * zonas(p)[1][:, None])
         camada(760, lambda p, u, to, nu, fr: .0085 + .012 * sv(.25, .75, u[:, 1]), pente, .16, .15, .0016, .0075, [2, 3, 4], lambda p: 1 - sv(.60, .80, ((p - C) / R)[:, 1]) * .98, seg=3, fr=50, baguncado=.05, gira=.25)
@@ -200,10 +200,10 @@ def textura(arq, T=1024):
     S = 2; W, H = T // COL * S, T * S; tudo = np.zeros((H, W * COL, 4), np.float32); y = np.linspace(0, 1, H)
     for c in range(COL):
         r = np.random.default_rng(40 + c); nf, onda, conv, cheio, ponta = [(95, .010, .02, 1.0, .02), (80, .015, .25, .97, .22), (66, .02, .38, .90, .34), (46, .03, .45, .80, .42), (24, .05, .30, .55, .5), (52, .10, .25, .9, .30), (44, .16, .15, .85, .30), (40, .22, .10, .8, .3)][c]
-        im = np.zeros((H, W, 4), np.float32); x = (np.arange(W) + .5) / W; ordem = r.permutation(nf); x0 = (np.arange(nf) + r.random(nf) * .9) / nf; ng = [1, 5, 6, 7, 6, 4, 4, 3][c]; gx = (np.arange(ng) + .5 + r.normal(size=ng) * .12) / ng * .9 + .05; gf = r.random(ng) * 6.28; gc = r.uniform(.75, 1.1, ng)
+        im = np.zeros((H, W, 4), np.float32); x = (np.arange(W) + .5) / W; ordem = r.permutation(nf); x0 = (np.arange(nf) + r.random(nf) * .9) / nf; ng = [1, 5, 6, 7, 6, 4, 4, 3][c]; gx = (np.arange(ng) + .5 + r.normal(size=ng) * .12) / ng * .9 + .05; gf = r.random(ng) * 6.28; gc = r.uniform(.75, 1.1, ng); gt = np.linspace(.52, 1.22, ng)[r.permutation(ng)] if ng > 1 else np.ones(1)
         for k, i in enumerate(ordem):
             fz = r.random() * 6.28 if c < 5 else 1.7 + r.normal() * .35; fr = r.uniform(.6, 1.6) if c < 5 else [2.2, 3.4, 5.][c - 5] * r.uniform(.92, 1.08); cx = x0[i] * .92 + .04; j = np.argmin(np.abs(gx - cx)); g = gx[j] + (.02 + .02 * j / ng) * np.sin(y * 3 + gf[j]) * (c > 0); cx = cx + (g - cx) * min(.97, conv * 2.1) * y ** 1.35; cx = cx + onda * np.sin(y * 6.283 * fr + fz) * (y ** .5 if c < 5 else np.minimum(1, y * 5)) * (.7 if c < 5 else .55)
-            fim = (1 - ponta * r.random() ** .8) * (gc[j] if c else 1.); gr = (.010 if c == 0 else .0085) * r.uniform(.7, 1.35) * (1 - .55 * y) * (.0 + 1. * (y < fim)) * np.clip((fim - y) * 9, .25, 1); d = np.abs(x[None] - cx[:, None]); a = np.clip((gr[:, None] - d) * W * .5 + .5, 0, 1) * (gr[:, None] > 0); luz = r.uniform(.35, 1.) * (.62 + .38 * k / nf); perfil = np.sqrt(np.clip(1 - (d / np.maximum(1e-5, gr[:, None])) ** 2, 0, 1)); cor = np.stack([luz * (.55 + .45 * perfil), np.full_like(d, r.random()), .3 + .7 * k / nf * np.ones_like(d)], 2)
+            fim = (1 - ponta * r.random() ** .8) * (gc[j] if c else 1.); gr = (.010 if c == 0 else .0085) * r.uniform(.7, 1.35) * (1 - .55 * y) * (.0 + 1. * (y < fim)) * np.clip((fim - y) * 9, .25, 1); d = np.abs(x[None] - cx[:, None]); a = np.clip((gr[:, None] - d) * W * .5 + .5, 0, 1) * (gr[:, None] > 0); luz = min(1., r.uniform(.42, 1.) * (.66 + .34 * k / nf) * (gt[j] if c else [.62, .85, 1.12, .75, 1.2, .9, .58, 1.05][int(x0[i] * 7.99) % 8])); perfil = np.sqrt(np.clip(1 - (d / np.maximum(1e-5, gr[:, None])) ** 2, 0, 1)); cor = np.stack([luz * (.55 + .45 * perfil), np.full_like(d, r.random()), .3 + .7 * k / nf * np.ones_like(d)], 2)
             im[..., :3] = im[..., :3] * (1 - a[..., None]) + cor * a[..., None]; im[..., 3] = 1 - (1 - im[..., 3]) * (1 - a)
         if c == 0: im[..., 3] = 1
         else: im[..., 3] *= np.clip(np.minimum(x, 1 - x) * 30, 0, 1)[None]
@@ -211,6 +211,7 @@ def textura(arq, T=1024):
         m = im[..., 3:4]; from scipy.ndimage import uniform_filter
         cor, pes = im[..., :3] * m, m.copy()
         for e in (5, 21, 61): b = uniform_filter(cor, (e, e, 1)); pb = uniform_filter(pes, (e, e, 1)); v = pes[..., 0] < .02; cor[v] = b[v]; pes[v] = pb[v]
+        v = pes[..., 0] < .02; mt = (im[..., :3] * m).sum((0, 1)) / m.sum(); cor[v] = mt; pes[v] = 1.
         im[..., :3] = cor / np.maximum(1e-3, pes); tudo[:, c * W:(c + 1) * W] = im
     a = np.clip(tudo.reshape(T, S, T, S, 4).mean((1, 3)), 0, 1); im = Image.fromarray((a * 255 + .5).astype(np.uint8), 'RGBA'); im.save(arq, quality=88, alpha_quality=92, exact=True, method=6); return os.path.getsize(arq)
 
