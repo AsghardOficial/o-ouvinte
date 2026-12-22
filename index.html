@@ -6371,9 +6371,9 @@ window.J = window.J || {};
       for ( int i = 0; i < AMOSTRAS; i ++ ) {
         float k = ( float( i ) + 0.5 ) / float( AMOSTRAS ), a = float( i ) * 2.3999632 + giro;
         vec3 V = posV( vUv + vec2( cos( a ) * px.x / px.y, sin( a ) ) * k * R ) - P; float vv = dot( V, V ), f = max( r2 - vv, 0.0 );
-        soma += f * f * f * max( ( dot( V, N ) - 0.012 - 0.0025 * - P.z ) / ( vv + 0.004 ), 0.0 );
+        soma += f * f * f * max( ( dot( V, N ) - 0.014 - 0.003 * - P.z ) / ( vv + 0.010 ), 0.0 );
       }
-      float ao = max( 0.0, 1.0 - soma * forca * 5.0 / ( r2 * r2 * r2 * float( AMOSTRAS ) ) );
+      float ao = max( 0.0, 1.0 - soma * raio * forca * 5.0 / ( r2 * r2 * r2 * float( AMOSTRAS ) ) ); ao = 0.16 + 0.84 * ao;
       gl_FragColor = vec4( mix( ao, 1.0, smoothstep( 12.0, 22.0, - P.z ) ), clamp( - P.z / 25.0, 0.0, 1.0 ), 0.0, 1.0 );
     }`;
   const FS_ALISA = `
@@ -6472,13 +6472,13 @@ window.J = window.J || {};
 
   // ------------------------------------------------------------------ o clima de cada lugar
   const CLIMAS = {
-    casa: { sombra: [0.012, 0.011, 0.016], luzAlta: [1.045, 1.0, 0.93], satur: 0.94, contraste: 0.24, vinheta: 0.40, poeira: 0.00042 },
-    quintal: { sombra: [0.006, 0.013, 0.026], luzAlta: [0.96, 1.0, 1.05], satur: 0.90, contraste: 0.20, vinheta: 0.36, poeira: 0.0008 },
-    shopping: { sombra: [0.006, 0.015, 0.018], luzAlta: [0.98, 1.02, 0.99], satur: 0.88, contraste: 0.24, vinheta: 0.38, poeira: 0.00055 },
-    estrada: { sombra: [0.006, 0.012, 0.024], luzAlta: [1.0, 1.0, 1.0], satur: 0.90, contraste: 0.20, vinheta: 0.36, poeira: 0.0008 },
-    torre: { sombra: [0.006, 0.011, 0.020], luzAlta: [1.02, 1.0, 0.97], satur: 0.98, contraste: 0.14, vinheta: 0.26, poeira: 0.0004 },
-    loja: { sombra: [0.012, 0.009, 0.010], luzAlta: [1.04, 1.0, 0.94], satur: 1.0, contraste: 0.16, vinheta: 0.24, poeira: 0 },
-    menu: { sombra: [0.005, 0.012, 0.026], luzAlta: [0.97, 1.0, 1.04], satur: 0.92, contraste: 0.22, vinheta: 0.34, poeira: 0 }
+    casa: { ao: 1.25, sombra: [0.012, 0.011, 0.016], luzAlta: [1.045, 1.0, 0.93], satur: 0.94, contraste: 0.24, vinheta: 0.40, poeira: 0.00042 },
+    quintal: { ao: 1.0, sombra: [0.006, 0.013, 0.026], luzAlta: [0.96, 1.0, 1.05], satur: 0.90, contraste: 0.20, vinheta: 0.36, poeira: 0.0008 },
+    shopping: { ao: 1.25, sombra: [0.006, 0.015, 0.018], luzAlta: [0.98, 1.02, 0.99], satur: 0.88, contraste: 0.24, vinheta: 0.38, poeira: 0.00055 },
+    estrada: { ao: 1.0, sombra: [0.006, 0.012, 0.024], luzAlta: [1.0, 1.0, 1.0], satur: 0.90, contraste: 0.20, vinheta: 0.36, poeira: 0.0008 },
+    torre: { ao: 0.62, sombra: [0.006, 0.011, 0.020], luzAlta: [1.02, 1.0, 0.97], satur: 0.98, contraste: 0.14, vinheta: 0.26, poeira: 0.00026 },
+    loja: { ao: 0.8, sombra: [0.012, 0.009, 0.010], luzAlta: [1.04, 1.0, 0.94], satur: 1.0, contraste: 0.16, vinheta: 0.24, poeira: 0 },
+    menu: { ao: 1.0, sombra: [0.005, 0.012, 0.026], luzAlta: [0.97, 1.0, 1.04], satur: 0.92, contraste: 0.22, vinheta: 0.34, poeira: 0 }
   };
 
   const geoTela = new THREE.BufferGeometry();
@@ -6540,7 +6540,7 @@ window.J = window.J || {};
     const mDesce1 = mat(FS_DESCE, { tex: null, px: new THREE.Vector2(), corte: 0.9, exposicao: 1 }, { defines: { PRIMEIRO: 1 } }), mDesce = mat(FS_DESCE, { tex: null, px: new THREE.Vector2(), corte: 0, exposicao: 1 });
     const mSobe = mat(FS_SOBE, { tex: null, px: new THREE.Vector2(), peso: 1 }, { transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: UM, blendDst: UM });
     const mOlho = mat(FS_OLHO, { tex: null, antes: null, dt: 0 });
-    const mContato = mat(FS_CONTATO, { tProf: null, invProj: new THREE.Matrix4(), px: new THREE.Vector2(), raio: 0.42, escalaP: 1, forca: 1.15 }, { defines: { AMOSTRAS: op.cel ? 7 : 12 } });
+    const mContato = mat(FS_CONTATO, { tProf: null, invProj: new THREE.Matrix4(), px: new THREE.Vector2(), raio: 0.42, escalaP: 1, forca: 1 }, { defines: { AMOSTRAS: op.cel ? 7 : 12 } });
     const mAlisa = mat(FS_ALISA, { tex: null, px: new THREE.Vector2() });
     const NL = 3, mFeixe = mat(FS_FEIXE, { tProf: null, invProj: new THREE.Matrix4(), camMundo: new THREE.Matrix4(), matSombra: new THREE.Matrix4(), temSombra: 0, tSombra: vazia, dens: 0.02, tempo: 0, longe: 14,
       lPos: Array.from({ length: NL }, () => new THREE.Vector3()), lDir: Array.from({ length: NL }, () => new THREE.Vector3(0, 0, -1)), lCor: Array.from({ length: NL }, () => new THREE.Vector3()), lCone: [1, 1, 1], lForca: [0, 0, 0] }, { defines: { LUZES: NL, PASSOS: op.cel ? 11 : 18 } });
@@ -6581,7 +6581,7 @@ window.J = window.J || {};
       renderer.setRenderTarget(R.cena); renderer.clear(true, true, false); renderer.render(o.cena, cam);
       // 2. sombra de contato e feixe (em imagens menores), somados na cena antes da mao
       if (comAO) {
-        const u = mContato.uniforms; u.tProf.value = R.cena.depthTexture; u.invProj.value.copy(cam.projectionMatrixInverse); u.px.value.set(1 / R.ao1.width, 1 / R.ao1.height); u.escalaP.value = cam.projectionMatrix.elements[5] * 0.5; passe(mContato, R.ao1);
+        const u = mContato.uniforms; u.tProf.value = R.cena.depthTexture; u.invProj.value.copy(cam.projectionMatrixInverse); u.px.value.set(1 / R.ao1.width, 1 / R.ao1.height); u.escalaP.value = cam.projectionMatrix.elements[5] * 0.5; u.forca.value = clima.ao; passe(mContato, R.ao1);
         mAlisa.uniforms.tex.value = R.ao1.texture; mAlisa.uniforms.px.value.set(1 / R.ao1.width, 1 / R.ao1.height); passe(mAlisa, R.ao2);
       }
       if (comFeixe) {
