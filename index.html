@@ -804,9 +804,11 @@ input[type=text]{border-radius:8px;border-color:#2c2a2a}
   <button id="bSairJogo">Sair para o menu</button>
 </div></div>
 
-<div id="fim" class="tela oculto"><div class="painel">
-  <h1 id="fimTitulo">FIM</h1><p class="sub" id="fimTexto"></p><p id="fimMoedas" class="moedas grande"></p>
-  <button id="bMenu" class="forte">Voltar ao menu</button>
+<div id="fim" class="tela oculto"><div id="fimFoto" class="ffFoto" aria-hidden="true"></div><div class="ffPreto" aria-hidden="true"></div><div class="ffCaixa">
+  <p id="fimCap" class="ffCap"></p><h1 id="fimTitulo">Fim</h1><p class="sub" id="fimTexto"></p>
+  <div id="fimGrafBox" class="ffGraf"><header><b>O que ele ouviu</b><em id="fimVezes"></em></header><canvas id="fimGraf" aria-hidden="true"></canvas><p id="fimDica" class="ffDica"></p></div>
+  <dl id="fimNum" class="ffNum"></dl><ul id="fimGente" class="ffGente"></ul>
+  <div id="fimBotoes" class="ffBotoes"></div>
 </div></div>
 
 <div id="bilhete" class="tela oculto" style="z-index:6"><div class="papel">
@@ -11092,6 +11094,205 @@ J.criarPalcoLoja = function (o) {
   if (!J.mobile) addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; temMouse = true; mx = lim(e.clientX / innerWidth * 2 - 0.7, -1, 1.3); my = lim(e.clientY / innerHeight * 2 - 0.8, -1, 1); });
   J.palcoLoja = P; Object.defineProperties(P, Object.getOwnPropertyDescriptors({ arg: o, trocar, previa, abrir, sair, refazer, festa, quadro, medir, get bn() { return bn; }, get mon() { return mon; }, get ocupado() { return !!(bn || mon); }, girar(v) { giro = v; vel = 0; livre = 0; }, get estado() { return { cat, id, giro, zoom, escuro, gesto, F, area }; } })); return P;
 };
+
+// fim.js — a tela de fim: a lanterna caida no chao iluminando a criatura, o grafico do que ela ouviu e os numeros da partida
+'use strict';
+// ---------- a cena 3D da derrota: a camera e a sua lanterna ficam no chao, onde voce foi pego. A criatura continua ali, escutando ----------
+J.fimCena = (() => {
+  const PI = Math.PI;
+  // escolhe de onde olhar: um canto livre perto de onde a pessoa caiu, com espaco para a criatura na frente
+  function lugar(casa, p0) {
+    let R = null, nota = -99; const livre = (x, z, dx, dz, max) => { let l = max; for (const h of [0.16, 0.8, 1.5, 2.0]) l = Math.min(l, casa.sonda(x, p0.y + h, z, dx, dz, max)); return l; };
+    if (!casa.sonda) return { x: p0.x, z: p0.z, a: 0, d: 2.9, L: 4 };
+    const C = [[p0.x, p0.z, 0]]; for (const r of [1.1, 2.2, 3.4]) for (let k = 0; k < 8; k++) { const a = k * PI / 4 + r, dx = Math.sin(a), dz = Math.cos(a); if (livre(p0.x, p0.z, dx, dz, r + 0.5) >= r + 0.45) C.push([p0.x + dx * r, p0.z + dz * r, r]); }
+    for (const [x, z, r] of C) for (let k = 0; k < 24; k++) {
+      const a = k * PI / 12, dx = Math.sin(a), dz = Math.cos(a), L = livre(x, z, dx, dz, 7); if (L < 2.2) continue;
+      const d = Math.min(3.05, L - 0.95), cx = x + dx * d, cz = z + dz * d, lado = Math.min(livre(cx, cz, dz, -dx, 1.3), 1.3) + Math.min(livre(cx, cz, -dz, dx, 1.3), 1.3), lamp = livre(x + dx * 0.3, z + dz * 0.3, -dz, dx, 0.7);
+      const n = d * 1.6 + Math.min(L, 6) * 0.22 + lado * 0.55 + lamp * 0.9 - r * 0.28; if (n > nota) { nota = n; R = { x, z, a, d, L }; }
+    }
+    return R || { x: p0.x, z: p0.z, a: 0, d: 2.0, L: 3 };
+  }
+  // poses da criatura, no espaco dela (x para a direita dela, z para a frente)
+  const par = a => [a, { em: [-a.em[0], a.em[1], a.em[2]], d: [-a.d[0], a.d[1], a.d[2]], n: [-a.n[0], a.n[1], a.n[2]], c: [-a.c[0], a.c[1], a.c[2]], f: a.f }];
+  function criar(S) {
+    const K = J.encena, { V, lim, mix, entre } = K, M = S.monstro, P = S.jog.P, cam = S.camera, casa = S.casa, suave = !!J.cfg.d.sustoSuave, q = lugar(casa, P.pos), fan = M.corpoHD && M.corpoHD.fantasia;
+    const palco = new THREE.Group(); palco.name = 'fim'; palco.position.set(q.x, P.pos.y, q.z); palco.rotation.y = q.a; S.cena.add(palco); // z+ = para onde a camera olha; a direita da tela e x-
+    const chao = new THREE.Group(); palco.add(chao); const dist = suave ? Math.min(q.L - 0.95, q.d + 1.4) : q.d; chao.position.set(0, 0, dist); chao.rotation.y = PI + 0.42; palco.updateMatrixWorld(true);
+    chao.quaternion.premultiply(palco.quaternion); chao.position.applyMatrix4(palco.matrixWorld); palco.remove(chao); S.cena.add(chao); chao.updateMatrixWorld(true); // (o boneco da criatura usa um palco direto na cena)
+    M.emPose = true; M.grupo.visible = true; { const dv = S.roteiro && S.roteiro.davi; if (dv && dv.grupo) dv.grupo.visible = false; } if (M.teleportar) { const a = V(); chao.getWorldPosition(a); M.pos.copy(a); M.ry = chao.rotation.y; }
+    const B = K.bicho(M, chao), lamp = J.pessoa.lanterna(J.peca('lanterna', (J.cfg.d.boneco || {}).lanterna), { seg: 40 }), lg = lamp.grupo; palco.add(lg); lg.traverse(m => { if (m.isMesh) { m.frustumCulled = false; m.castShadow = false; } });
+    lg.position.set(-0.26, 0.031, 1.42); const mira = V(0.02, 0.86, dist - 0.35), va = V(), vb = V(), vc = V(), olho = V(), f = V(), ve = V(), bo = V(), b0 = V(); lg.lookAt(palco.localToWorld(va.copy(mira).setY(0.05))); lg.rotateZ(0.7);
+    if (J.corrigirCores) J.corrigirCores(lg); const brilho = J.halo ? J.halo(0xffb468, 0.24) : null; if (brilho) { brilho.position.set(-0.20, 0.05, 1.56); brilho.material.depthTest = true; palco.add(brilho); }
+    let t = 0, susto = 0, tPisca = 3, apaga = 0, olhando = 0, retr = false, fimSusto = null, atento = 0; const corL = S.jog.corLuz || 0xfff1d6;
+    const luzTras = (ponto, foco) => { // contraluz fria atras dela: recorta a silhueta e acende as orelhas por dentro
+      void foco; ponto.position.copy(palco.localToWorld(vb.set(-0.62, 1.55, dist + 0.95))); ponto.distance = 4.6; ponto.intensity = suave ? 0.9 : 1.5; ponto.color.setHex(0xa9bcd8);
+    };
+    let corB = null; const antes = { fov: cam.fov };
+    function quadro(dt, tt) {
+      t += dt; const w = innerWidth, h = innerHeight, larg = w / h; retr = larg < 1;
+      if (casa.atualizar) casa.atualizar(tt, dt, cam); M.animar(dt, tt, false);
+      // ---- ela: agachada, uma mao no chao, a outra tateando perto da lanterna; escuta e, de tempos em tempos, vira o rosto para voce
+      const ciclo = (t + 3) % 15, alvoO = Math.max(entre(ciclo, 8.2, 9.6) * (1 - entre(ciclo, 12.4, 13.6)), susto > 0 || (atento -= dt) > 0 ? 1 : 0); olhando += (alvoO - olhando) * Math.min(1, dt * (susto > 0 ? 16 : atento > 0 ? 9 : 2.4)); const res = Math.sin(t * 1.55), sb = Math.max(0, susto), o = olhando;
+      const mv = entre(ciclo, 2.2, 3.6) * (1 - entre(ciclo, 6.4, 7.6)), tate = Math.sin(t * 1.9) * mv, bote = susto > 0 ? entre(1 - susto, 0.26, 0.92) : 0;
+      const Q = {
+        q: [0.02 * Math.sin(t * 0.6), 0.66 + 0.012 * res + 0.16 * bote, -0.14 + 0.62 * bote], r: [0.78 + 0.018 * res - 0.20 * bote, 0.05 * Math.sin(t * 0.43), 0], t: [0.50 + 0.03 * res - 0.14 * bote, 0.10 * Math.sin(t * 0.37), 0.03 * Math.sin(t * 0.5)], p: [-0.62 - 0.04 * res, 0.10 * Math.sin(t * 0.8), 0], c: [-0.40, 0, 0.10],
+        b: 0.10 + 0.05 * res + 0.20 * o + 0.9 * bote,
+        m: [{ em: [0.50, 0.018, 0.92 + 0.9 * bote], d: [0.26, -0.08, 1], n: [0, -1, 0], c: [0.95, 0.55, -0.25], f: [0.10, 0.16] }, { em: [-0.42 + 0.06 * tate, 0.02 + 0.20 * mv + 0.6 * bote, 1.02 + 0.10 * mv + 0.7 * bote], d: [-0.15 + 0.12 * tate, -0.10 - 0.25 * mv, 1], n: [0, -1, 0.05], c: [-0.95, 0.55, -0.25], f: [0.10 + 0.22 * mv, 0.16 + 0.30 * mv] }],
+        l: [{ em: [0.34, 0.10, 0.02], c: [0.75, 0.35, 1] }, { em: [-0.40, 0.10, -0.24], c: [-0.75, 0.35, 1] }]
+      };
+      J.cenaPorta.veste(B, Q); olho.copy(cam.position);
+      if (bote > 0.001) { const al = chao.worldToLocal(ve.copy(cam.position)); al.y += 0.02; al.z -= 0; const n = Math.hypot(al.x, al.z), k = bote * bote * (3 - 2 * bote); al.x *= 1 - 0.10 / n; al.z *= 1 - 0.10 / n; for (let v = 0; v < 3; v++) { B.encara(olho, -0.10 + 0.04 * Math.sin(t * 43), 0.04, 1, 0.42 * bote); B.bocaEm(bo); if (!v) b0.copy(bo); Q.q = [Q.q[0] + (mix(b0.x, al.x, k) - bo.x), Q.q[1] + (mix(b0.y, al.y, k) - bo.y), Q.q[2] + (mix(b0.z, al.z, k) - bo.z)]; J.cenaPorta.veste(B, Q); } } // escutando, o rosto fica de lado (a orelha virada para voce); olhando, encara a camera
+      const vira = mix(0.86 + 0.16 * Math.sin(t * 0.31) + 0.05 * Math.sin(t * 2.3), 0.04, o), tomba = mix(0.30 + 0.10 * Math.sin(t * 0.47), -0.10, o) + 0.02 * Math.sin(t * 31) * bote; B.encara(olho, tomba, vira, 1, 0.10 + 0.30 * bote);
+      if (M.anim && M.anim.leque) M.anim.leque(mix(0.80 + 0.20 * Math.sin(t * 0.9), 0.55, o) * (1 - 0.8 * bote), t); void fan;
+      // ---- a camera caida no chao: torta, respirando; a criatura fica do lado direito da tela, o texto do esquerdo
+      const tr = susto > 0 && J.cfg.d.tremor ? 0.03 * bote : 0, ale = () => (Math.random() - 0.5) * tr; va.set(0.05 * Math.sin(t * 0.13) + ale(), 0.20 + 0.012 * Math.sin(t * 0.5) + ale(), 0.05 * Math.sin(t * 0.17)); vb.set(0.02, retr ? 0.62 : 0.80, dist);
+      cam.position.copy(palco.localToWorld(va)); cam.up.set(0, 1, 0); cam.lookAt(palco.localToWorld(vb)); cam.rotateZ(0.075 + 0.012 * Math.sin(t * 0.21)); const fv = retr ? 62 : 44; if (Math.abs(cam.fov - fv) > 0.02 || cam.aspect !== larg) { cam.fov = fv; cam.aspect = larg; }
+      cam.updateProjectionMatrix(); cam.projectionMatrix.elements[8] = retr ? 0 : -0.42; cam.projectionMatrix.elements[9] = retr ? -0.36 : 0; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld();
+      // ---- a luz: a lanterna no chao, com a pilha no fim
+      if ((tPisca -= dt) < 0) { apaga = 0.05 + Math.random() * 0.12; tPisca = Math.random() < 0.35 ? 0.16 : 2.5 + Math.random() * 5; } apaga -= dt; const L = S.jog.luz, fr = (apaga > 0 ? 0.12 : 1) * (0.94 + 0.06 * Math.sin(t * 17) * Math.sin(t * 5.1));
+      J.luzCena = luzTras; J.feixeCena = true; S.jog.apagarParaCena(); S.cenaMao.visible = false; lg.updateMatrixWorld(true); vc.set(0, 0, 0.11); (lamp.lente || lg).getWorldPosition(vc); f.copy(palco.localToWorld(va.copy(mira))); vb.copy(f).sub(vc).normalize(); L.position.copy(vc).addScaledVector(vb, 0.06); L.target.position.copy(f); L.target.updateMatrixWorld(); L.angle = 0.56; L.penumbra = 0.9; L.intensity = 1.5 * fr * entre(t, 0.05, 0.9); if (!corB) corB = L.color.clone(); L.color.setHex(corL);
+      if (lamp.lente && lamp.lente.material && lamp.lente.material.color) lamp.lente.material.color.setHex(corL).multiplyScalar(0.35 + 0.65 * fr);
+      if (susto > 0) { susto = Math.max(0.001, susto - dt / 0.85); if (susto <= 0.0011 && fimSusto) { const q0 = fimSusto; fimSusto = null; q0(); } }
+      if (brilho) { brilho.material.opacity = 0.62 * fr * entre(t, 0.05, 0.9); }
+    }
+    return {
+      quadro, palco, q, get t() { return t; }, set t(v) { t = v; },
+      // ouviu um toque na tela: vira o rosto para voce por um instante
+      escuta() { if (susto <= 0 && atento <= 0) { atento = 1.7; if (M.anim && M.anim.G) M.anim.G.estalo = 0.75; if (!suave) try { J.cenaPorta.sons.osso(null, 0.5); } catch (e) {} } },
+      // o bote: ela pula em cima da camera; depois chama aoFim (a tela ja esta coberta pela boca)
+      bote(aoFim) { if (suave) return false; if (susto <= 0) { susto = 1; fimSusto = aoFim || null; try { J.cenaPorta.sons.susto(0.6); J.cenaDavi.sons.rosna(null, 0.7, 1.1); } catch (e) {} } return true; },
+      fim() { M.emPose = false; J.feixeCena = false; if (J.luzCena === luzTras) J.luzCena = null; try { B.volta(); } catch (e) {} if (M.anim) M.anim.replanta(); S.cena.remove(palco); S.cena.remove(chao); if (corB) S.jog.luz.color.copy(corB); cam.fov = antes.fov; cam.updateProjectionMatrix(); }
+    };
+  }
+  return { criar, lugar };
+})();
+
+// ---------- o diario da partida: guarda o barulho que voce fez, quando ela ouviu e os numeros ----------
+J.diario = (() => {
+  const PASSO = 0.5; let D = null; // uma medida a cada meio segundo
+  // tipos de barulho: o que mostrar no grafico e o conselho para a proxima vez
+  const TIPOS = {
+    passo: ['os seus passos', 'Agachado você não faz barulho nenhum.'], corrida: ['você correndo', 'Correr faz muito barulho. Agachado, nenhum.'], voz: ['a sua voz', 'Passou da linha tracejada, ele ouve. Fale mais baixo.'], grito: ['o seu grito', 'Gritar chama ele na hora.'],
+    tabua: ['uma tábua rangendo', 'Agachado, as tábuas quase não rangem.'], porta: ['a porta rangendo', 'Agachado, você abre as portas sem barulho.'], garrafa: ['o vidro quebrando', 'Jogue a garrafa para longe de você: ele vai até lá.'], tiro: ['o tiro', 'O tiro chama ele na hora. Só vale se acertar.'], missao: ['o barulho da missão', 'Terminou a missão? Saia dali logo.'], perto: ['você perto demais', 'Fique a mais de 3 metros dele e não encoste a luz nele.']
+  };
+  const novo = S => { D = { S, t: 0, acum: 0, pico: 0, tipoPico: '', n: [], k: [], ouviu: [], itens: [], anda: 0, perto: 99, pertos: [], ux: S.jog.P.pos.x, uz: S.jog.P.pos.z, ev: '', evT: -9, vivo: true, tPego: -1 }; };
+  function tipoAgora(P) {
+    if (D.t - D.evT < 0.7) return D.ev; if (P.gritoV > 0.1 && P.gritoV * 0.95 >= P.barulho - 0.02) return 'grito'; if (P.barulho > P.ruidoPasso + 0.02) return 'voz'; return P.correndo ? 'corrida' : 'passo';
+  }
+  function quadro(S, dt) {
+    if (!D || D.S !== S) novo(S); if (S.acabou || (J.cinema && J.cinema.ativa)) return; const P = S.jog.P; if (!P.vivo || P.escapou) return;
+    D.t += dt; D.acum += dt; if (P.barulho > D.pico) { D.pico = P.barulho; D.tipoPico = tipoAgora(P); }
+    const a = Math.hypot(P.pos.x - D.ux, P.pos.z - D.uz); if (a < 0.6) D.anda += a; D.ux = P.pos.x; D.uz = P.pos.z;
+    if (D.acum >= PASSO) { D.acum -= PASSO; D.n.push(D.pico); D.k.push(D.tipoPico); D.pico = 0; D.tipoPico = ''; const M = S.monstro; if (M && M.ativo && !M.morto && !P.escondido) D.pertos.push([D.t, M.pos.distanceTo(P.pos)]); }
+  }
+  return {
+    TIPOS, quadro, get atual() { return D; },
+    marca(tipo, forca) { if (!D) return; D.ev = tipo; D.evT = D.t; if (forca > D.pico) { D.pico = forca; D.tipoPico = tipo; } },
+    item() { if (D && D.vivo) D.itens.push(D.t); },
+    // ela ouviu voce (o mesmo aviso que aparece na tela)
+    ouviu(f, tipo) { if (!D || !D.vivo) return; const P = D.S.jog.P; D.ouviu.push({ t: D.t, f: +f || 0, k: tipo || (P.barulho < 0.12 && D.t - D.evT > 1.5 ? 'perto' : D.pico > P.barulho && D.tipoPico ? D.tipoPico : tipoAgora(P)) }); },
+    pego() { if (D && D.vivo) { D.vivo = false; D.tPego = D.t; } },
+    resumo(S) {
+      if (!D || D.S !== S) return null; const fim = D.tPego >= 0 ? D.tPego : D.t; let perto = 99; for (const [t, d] of D.pertos) if (D.tPego < 0 || t < fim - 4) perto = Math.min(perto, d);
+      const u = D.ouviu.filter(o => o.t > fim - 45).pop() || null; return { t: fim, n: D.n.slice(), k: D.k.slice(), ouviu: D.ouviu.slice(), itens: D.itens.slice(), anda: Math.round(D.anda), perto: perto < 90 ? perto : null, pego: D.tPego >= 0, ultimo: u, limiar: J.LIMIAR || 0.4, passo: PASSO };
+    }
+  };
+})();
+
+// ---------- a tela: titulo datilografado, o grafico do barulho, os numeros e os botoes, por cima da cena ----------
+J.telaFim = (() => {
+  const $ = id => document.getElementById(id), calmo = () => { try { return matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { return false; } };
+  let cena3 = null, segura = false, aberta = false, vez = 0, botes = 0, G = null, tDes = 0, semCena = false;
+  const st = document.createElement('style'); st.id = 'cssFim'; st.textContent = `
+#fim.tela{padding:0;display:block;overflow:hidden;background:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#fim .ffFoto{position:absolute;inset:-2%;background:#060606 center/cover no-repeat;opacity:0}
+#fim.comFoto .ffFoto{opacity:1;animation:ffZoom 46s cubic-bezier(.2,.5,.4,1) forwards}
+#fim::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(4,4,5,.95) 0,rgba(4,4,5,.86) 32%,rgba(4,4,5,.42) 54%,rgba(4,4,5,0) 76%),linear-gradient(0deg,rgba(4,4,5,.6),rgba(4,4,5,0) 26%)}
+#fim .ffPreto{position:absolute;inset:0;z-index:3;background:#000;pointer-events:none;opacity:1}
+#fim.abre .ffPreto{animation:ffAbre 1.5s .12s ease-out forwards}
+#fim.fecha .ffPreto{animation:ffFecha .16s linear forwards}
+@keyframes ffAbre{to{opacity:0}}@keyframes ffFecha{from{opacity:0}to{opacity:1}}@keyframes ffZoom{from{transform:scale(1.06)}to{transform:scale(1)}}
+#fim .ffCaixa{position:absolute;z-index:2;left:0;top:0;bottom:0;width:min(640px,56%);padding:24px 0 24px max(56px,calc(env(safe-area-inset-left) + 18px));display:flex;flex-direction:column;justify-content:center;gap:14px;overflow-y:auto;scrollbar-width:none}
+#fim .ffCap{margin:0 0 -4px;font:500 17px/1.2 "Barlow Condensed",sans-serif;color:#b0a595}
+#fim h1{margin:0;font-size:clamp(46px,5.4vw,84px);line-height:.98;letter-spacing:.01em;color:#ece6d9;animation:none;text-wrap:balance;min-height:.98em}
+#fim.perdeu h1{text-shadow:2px 1px 0 rgba(232,0,30,.72),-1px 0 0 rgba(120,160,190,.28),0 6px 30px rgba(0,0,0,.9)}
+#fim.ganhou h1{text-shadow:0 0 34px rgba(255,205,130,.28),0 6px 30px rgba(0,0,0,.9)}
+#fim .sub{margin:0;max-width:44ch;font:400 20px/1.35 "Barlow Condensed",sans-serif;color:#d5cec0;text-wrap:pretty}
+#fim .ffGraf{margin:4px 0 0}
+#fim .ffGraf header{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin:0 0 6px;font:500 16px/1.2 "Barlow Condensed",sans-serif;color:#a89e8f}
+#fim .ffGraf header b{font-weight:600;color:#ddd5c6}#fim .ffGraf header em{font-style:normal;color:#ff6a78}
+#fim canvas{display:block;width:100%;height:104px}
+#fim .ffDica{margin:6px 0 0;font:400 17px/1.3 "Barlow Condensed",sans-serif;color:#b0a595}#fim .ffDica b{font-weight:600;color:#efe8da}
+#fim .ffNum{display:flex;flex-wrap:wrap;gap:12px 30px;margin:0}
+#fim .ffNum div{display:flex;flex-direction:column}#fim .ffNum dt{order:2;font:400 15px/1.15 "Barlow Condensed",sans-serif;color:#a89e8f}
+#fim .ffNum dd{order:1;margin:0;display:flex;align-items:center;gap:7px;font:600 30px/1.1 "Barlow Condensed",sans-serif;color:#efe8da;font-variant-numeric:tabular-nums}#fim .ffNum dd small{font-size:18px;font-weight:500;color:#b0a595}
+#fim .ffNum .ouro dd{color:#f0c264}#fim .ffNum .ouro .moeda{width:26px;height:26px}
+#fim .ffGente{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;font:500 17px/1.3 "Barlow Condensed",sans-serif;color:#d5cec0}
+#fim .ffGente li{display:flex;align-items:center;gap:7px}#fim .ffGente li::before{content:"";width:9px;height:9px;border-radius:50%;background:#7cc06a}#fim .ffGente li.pego::before{background:#e8001e}#fim .ffGente small{color:#a89e8f;font-size:16px}
+#fim .ffBotoes{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 0}
+#fim .ffBotoes button{min-height:54px;padding:0 24px;font-size:19px;border-radius:8px}#fim .ffBotoes button.forte{padding:0 30px}
+#fim .surge{opacity:0;transform:translateY(8px)}#fim .surge.ja{opacity:1;transform:none;transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.25,1)}
+@media(max-height:760px){#fim .ffCaixa{gap:11px;padding-top:14px;padding-bottom:14px}#fim canvas{height:84px}#fim .sub{font-size:19px}#fim .ffNum dd{font-size:27px}}
+@media(orientation:landscape) and (max-height:540px){#fim .ffCaixa{width:min(560px,57%);gap:9px;padding-top:10px;padding-bottom:10px}#fim h1{font-size:46px}#fim .ffCap{font-size:16px;margin-bottom:-3px}#fim canvas{height:70px}#fim .ffNum{gap:8px 24px}#fim .ffNum dd{font-size:25px}#fim .ffBotoes button{min-height:50px;padding:0 20px}#fim .ffBotoes button.forte{padding:0 26px}}
+@media(orientation:landscape) and (max-height:430px){#fim .ffCaixa{gap:7px}#fim h1{font-size:38px}#fim .sub{font-size:17px}#fim canvas{height:58px}#fim .ffNum dd{font-size:22px}#fim .ffDica{font-size:16px;margin-top:3px}}
+@media(orientation:portrait){#fim .ffCaixa{width:auto;right:0;top:auto;max-height:78%;justify-content:flex-end;padding:20px 22px calc(22px + env(safe-area-inset-bottom))}#fim::before{background:linear-gradient(0deg,rgba(4,4,5,.96) 0,rgba(4,4,5,.88) 44%,rgba(4,4,5,.3) 66%,rgba(4,4,5,0) 82%)}#fim h1{font-size:clamp(38px,11vw,60px)}#fim .ffBotoes button{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){#fim .ffFoto{animation:none!important}#fim .surge{opacity:1;transform:none}}`; document.head.appendChild(st);
+
+  const relogio = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  // o grafico: barras de meio segundo agrupadas; acima da linha tracejada ela ouve. k = quanto ja apareceu (0..1)
+  function desenha(k) {
+    const cv = $('fimGraf'); if (!cv || !G) return; const r = Math.min(3, window.devicePixelRatio || 1), W = cv.clientWidth || 480, H = cv.clientHeight || 84; if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
+    const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, W, H); const base = H - 24, alto = base - 8, N = Math.max(20, Math.floor(W / 5)), pw = W / N, fim = Math.max(1, G.t), y = v => base - Math.max(1.5, Math.pow(Math.min(1, v), 0.85) * alto), yl = y(G.limiar);
+    const g1 = c.createLinearGradient(0, yl, 0, base); g1.addColorStop(0, '#ff2a40'); g1.addColorStop(1, '#8c0214');
+    for (let i = 0; i < N; i++) {
+      const u = (i + 0.5) / N; if (u > k) break; const a = Math.floor(i / N * fim / G.passo), b = Math.max(a + 1, Math.floor((i + 1) / N * fim / G.passo)); let v = 0; for (let j = a; j < b && j < G.n.length; j++) v = Math.max(v, G.n[j]); if (G.pego && i === N - 1) v = 1;
+      const novo = Math.max(0, 1 - (k - u) * 14), alta = v > G.limiar; c.fillStyle = alta ? g1 : '#8d8678'; c.globalAlpha = alta ? 1 : 0.35 + 0.65 * Math.min(1, v / G.limiar); const yy = y(v) - novo * 3; c.fillRect(i * pw + 0.5, yy, pw - 1.7, base - yy); c.globalAlpha *= 0.16; c.fillRect(i * pw + 0.5, base + 2, pw - 1.7, Math.min(9, (base - yy) * 0.2)); c.globalAlpha = 1;
+    }
+    c.strokeStyle = 'rgba(236,230,217,.42)'; c.lineWidth = 1; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(0, Math.round(yl) + 0.5); c.lineTo(W, Math.round(yl) + 0.5); c.stroke(); c.setLineDash([]);
+    // onde ela ouviu: um ponto em cima da barra
+    for (const o of G.ouviu) { const x = Math.min(W - 4, Math.max(4, o.t / fim * W)); if (x / W > k) continue; c.fillStyle = '#ece6d9'; c.beginPath(); c.arc(x, 4, 2.6, 0, 7); c.fill(); }
+    for (const t of G.itens) { const x = Math.min(W - 4, Math.max(4, t / fim * W)); if (x / W > k) continue; c.fillStyle = '#f0c264'; c.save(); c.translate(x, base + 6); c.rotate(Math.PI / 4); c.fillRect(-2.6, -2.6, 5.2, 5.2); c.restore(); }
+    c.font = '500 14px "Barlow Condensed",sans-serif'; c.textBaseline = 'alphabetic'; c.fillStyle = '#978d7e'; c.textAlign = 'left'; c.fillText('0:00', 0, H - 3); c.textAlign = 'right'; if (k > 0.96) { c.fillStyle = G.pego ? '#ff6a78' : '#978d7e'; c.fillText(relogio(G.t) + (G.pego ? ' pego' : ''), W, H - 3); }
+  }
+  const tecla = f => { const s = J.encena && J.encena.som; if (!s || !s.A() || !s.A().tem) return; const o = s.sai(null, 1), t = s.ag(); s.ruido(o, t, 0.012, 2300 + Math.random() * 1200, 2.4, 0.30 * f, 'bandpass'); s.tom(o, t, 'triangle', 230, 130, 0.12 * f, 0.001, 0.03); };
+
+  // o: { tipo: 'morte' | outro, titulo, texto, cap, moedas, lugar, extra: [valor, rotulo] | null, gente: [{ nome, pego }], acoes: [{ t, forte, fn }], foto, S }
+  function mostrar(o) {
+    const el = $('fim'), perdeu = o.tipo === 'morte', eu = ++vez; aberta = true; el.classList.remove('perdeu', 'ganhou', 'abre', 'fecha', 'comFoto'); el.classList.add(perdeu ? 'perdeu' : 'ganhou');
+    G = o.S && J.diario ? J.diario.resumo(o.S) : null; if (G && G.n.length < 4) G = null;
+    $('fimCap').textContent = o.cap || ''; $('fimTitulo').textContent = o.titulo; $('fimTexto').textContent = o.texto || ''; $('fimGrafBox').classList.toggle('oculto', !G);
+    const N = []; if (G) { N.push([relogio(G.t), o.lugar || 'lá dentro']); N.push([G.ouviu.length + '<small>' + (G.ouviu.length === 1 ? 'vez' : 'vezes') + '</small>', 'ele ouviu você']); N.push([G.anda + '<small>m</small>', 'andados']); if (!perdeu && G.perto !== null) N.push([G.perto.toFixed(1).replace('.', ',') + '<small>m</small>', 'ele chegou de você']); }
+    if (o.extra) N.push(o.extra); $('fimNum').innerHTML = N.map(n => '<div><dt>' + n[1] + '</dt><dd>' + n[0] + '</dd></div>').join('') + (o.moedas ? '<div class="ouro"><dt>moedas</dt><dd><i class="moeda"></i><span id="fimMoedas">+' + o.moedas + '</span></dd></div>' : '');
+    $('fimNum').classList.toggle('oculto', !N.length && !o.moedas); const ul = $('fimGente'); ul.innerHTML = ''; ul.classList.toggle('oculto', !(o.gente && o.gente.length > 1)); (o.gente || []).forEach(p => { const li = document.createElement('li'), s = document.createElement('small'); if (p.pego) li.className = 'pego'; li.append(p.nome); s.textContent = p.pego ? 'foi pego' : 'escapou'; li.append(s); ul.appendChild(li); });
+    if (G) { const u = G.ultimo, T = J.diario.TIPOS[u && u.k] || null, d = $('fimDica'); d.innerHTML = ''; const b = document.createElement('b'); $('fimVezes').textContent = G.ouviu.length ? '' : 'Ele não ouviu você nenhuma vez.'; if (perdeu) { b.textContent = T ? 'Por último, ele ouviu ' + T[0] + '.' : 'Ele achou você sem ouvir nada.'; d.append(b, ' ' + (T ? T[1] : J.diario.TIPOS.perto[1])); } d.classList.toggle('oculto', !perdeu); }
+    const bx = $('fimBotoes'); bx.innerHTML = ''; o.acoes.forEach((a, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = a.t; if (a.forte) b.className = 'forte'; b.id = a.id || 'bFim' + i; b.onclick = () => { if (b.disabled) return; if (a.bote && cena3 && !calmo() && (botes === 0 || Math.random() < 0.34) && cena3.bote(() => { el.classList.remove('abre'); el.classList.add('fecha'); setTimeout(a.fn, 190); })) { botes++; bx.querySelectorAll('button').forEach(x => { x.disabled = true; }); return; } a.fn(); }; bx.appendChild(b); });
+    // o fundo: na derrota, a cena da lanterna no chao; na vitoria, a foto do capitulo
+    if (perdeu && o.S && !semCena) try { if (cena3) cena3.fim(); cena3 = J.fimCena.criar(o.S); } catch (e) { console.error('tela de fim', e); cena3 = null; }
+    if (!perdeu && o.foto) { $('fimFoto').style.backgroundImage = o.foto; el.classList.add('comFoto'); }
+    segura = false; const abre = () => { if (eu !== vez) return; document.body.classList.remove('apagado'); el.classList.add('abre'); }; if (cena3) { tDes = 2; esperaAbrir = abre; } else abre();
+    revela(o, eu);
+  }
+  let esperaAbrir = null, pronto = null;
+  // a ordem em que tudo aparece: titulo datilografado, texto, grafico varrido, numeros, botoes. Um toque adianta tudo
+  function revela(o, eu) {
+    const h = $('fimTitulo'), txt = o.titulo, S1 = [$('fimTexto'), $('fimGrafBox'), $('fimNum'), $('fimGente')], bt = $('fimBotoes'), tudo = [...S1, bt]; tudo.forEach(e => { e.classList.add('surge'); e.classList.remove('ja'); }); h.setAttribute('aria-label', txt);
+    const fim = () => { if (eu !== vez) return; pronto = null; h.textContent = txt; tudo.forEach(e => e.classList.add('ja')); desenha(1); if (o.moedas && $('fimMoedas')) $('fimMoedas').textContent = '+' + o.moedas; }; if (calmo()) { fim(); return; }
+    pronto = fim; const t0 = performance.now() + (cena3 ? 950 : 450); let nL = -1, gT = 0, nB = 0, som = false; const TL = 52, tTit = txt.length * TL, G0 = tTit + 420, G1 = 1500; bt.classList.add('ja');
+    const passo = () => { if (eu !== vez || !pronto) return; const t = performance.now() - t0; requestAnimationFrame(passo); const n = Math.max(0, Math.min(txt.length, Math.floor(t / TL))); if (n !== nL) { if (n > 0 && nL >= 0 && txt[n - 1] !== ' ') tecla(1); nL = n; h.textContent = txt.slice(0, n) || '\u00a0'; }
+      if (t > tTit + 120) S1[0].classList.add('ja'); if (t > G0 - 200) S1[1].classList.add('ja'); if (t > G0 && G) { const k = Math.min(1, (t - G0) / G1); if (k !== gT) { gT = k; desenha(k); const j = Math.floor(k * G.n.length); let v = 0; for (let q = nB; q < j; q++) v = Math.max(v, G.n[q]); if (v > G.limiar && t - (som || 0) > 70) { som = t; tecla(0.5 + v * 0.6); } nB = j; } }
+      const tn = G ? G0 + G1 * 0.7 : tTit + 300; if (t > tn) { S1[2].classList.add('ja'); S1[3].classList.add('ja'); const m = $('fimMoedas'); if (o.moedas && m) { const k = Math.min(1, (t - tn) / 900); m.textContent = '+' + Math.round(o.moedas * (1 - Math.pow(1 - k, 3))); if (k > 0.02 && !revela.moeda) { revela.moeda = eu; J.audio.som('moeda'); } } }
+      if (t > tn + 1000) fim(); }; revela.moeda = 0; h.textContent = '\u00a0'; desenha(0); passo();
+  }
+  document.addEventListener('pointerdown', e => { if (!aberta || !e.target.closest || !e.target.closest('#fim') || e.target.closest('button')) return; if (pronto) { pronto(); return; } if (cena3) cena3.escuta(); });
+  addEventListener('resize', () => { if (aberta && !pronto) desenha(1); });
+  return {
+    mostrar, desenha, get cena() { return cena3; }, get aberta() { return aberta; }, get segura() { return segura; },
+    segurar() { segura = true; document.body.classList.add('apagado'); }, // a tela fica preta ate a cena de fim estar pronta
+    fechar() { vez++; aberta = false; segura = false; pronto = null; esperaAbrir = null; const el = $('fim'); if (el) { el.classList.remove('abre', 'fecha', 'comFoto'); } if (cena3) { const c = cena3; cena3 = null; try { c.fim(); } catch (e) { console.error(e); } } },
+    // chamada pelo laco principal: 0 = nada, 1 = a cena da derrota esta no ar, 2 = so a foto (nao precisa desenhar o 3D)
+    quadro(dt, t) { if (!aberta) return 0; if (!cena3) return $('fim').classList.contains('comFoto') ? 2 : 0; try { cena3.quadro(dt, t); } catch (e) { console.error('cena do fim', e); const c = cena3; cena3 = null; semCena = true; try { c.fim(); } catch (x) {} if (esperaAbrir) { esperaAbrir(); esperaAbrir = null; } return 0; } if (esperaAbrir && --tDes <= 0) { esperaAbrir(); esperaAbrir = null; } return 1; }
+  };
+})();
 </script>
 <!-- MOTOR: fim -->
 <script>
@@ -15562,7 +15763,7 @@ J.criarRoteiro = function (n, ctx) {
     if (tipo === 'esperar') { espera = x; return; }
     if (!espelho && ctx.aoAcao && tipo !== 'fim') ctx.aoAcao(a); // online: o anfitriao repete a acao para os amigos
     if (espelho && (tipo === 'monstro' || tipo === 'fim')) return;
-    if (tipo === 'barulho') { const p = v3(x); J.audio.som('martelo', p); setTimeout(() => J.audio.som('martelo', p), 400); if (!espelho) ctx.monstro.ouvir(p, y || 1, 'portao'); return; }
+    if (tipo === 'barulho') { const p = v3(x); J.audio.som('martelo', p); setTimeout(() => J.audio.som('martelo', p), 400); if (J.diario) J.diario.marca('missao', 1); if (!espelho) ctx.monstro.ouvir(p, y || 1, 'portao'); return; }
     if (tipo === 'lanterna') { if (ctx.jog && ctx.jog.P) ctx.jog.P.bateria = 1; return; } // pilhas novas na lanterna
     if (tipo === 'bilhete') ctx.bilhete(T(x), T(y));
     else if (tipo === 'som') J.audio.som(x, y ? v3(y) : null);
@@ -15585,7 +15786,7 @@ J.criarRoteiro = function (n, ctx) {
       else { m = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.12), new THREE.MeshStandardMaterial({ color: 0x8a5a3a })); m.position.set(s.x, s.y + 0.05, s.z); }
       ctx.cena.add(m); caixa.mesh = m;
       for (let k = casa.interativos.length - 1; k >= 0; k--) if (casa.interativos[k].temp) casa.interativos.splice(k, 1);
-    } else if (tipo === 'martelo') { const pp = casa.extras.parede.pos; J.audio.som('martelo', pp); setTimeout(() => J.audio.som('martelo', pp), 450); setTimeout(() => J.audio.som('martelo', pp), 900); if (!espelho) ctx.monstro.ouvir(pp, 1.0, 'parede'); }
+    } else if (tipo === 'martelo') { const pp = casa.extras.parede.pos; J.audio.som('martelo', pp); setTimeout(() => J.audio.som('martelo', pp), 450); setTimeout(() => J.audio.som('martelo', pp), 900); if (J.diario) J.diario.marca('missao', 1); if (!espelho) ctx.monstro.ouvir(pp, 1.0, 'parede'); }
     else if (tipo === 'quebrarParede') { const pa = casa.extras.parede; if (pa && pa.modelo && pa.modelo.agora < 0) pa.modelo.abrir(); }
     else if (tipo === 'davi') {
       criarDavi(); ctx.legenda(casa.extras.parede ? '[Davi, sussurrando] "Eu sabia que você vinha."' : '[Davi, sussurrando] "Não solta a minha mão."', true);
@@ -15653,7 +15854,7 @@ J.criarRoteiro = function (n, ctx) {
       const c = prepararCenas(); if (c && c.abertura && !rec) J.cinema.tocar(c.abertura, ctx.camera); // abertura do capitulo ("Tentar de novo" pula)
     },
     inicio: { pos: v3(cap.inicio), yaw: cap.inicio[3] },
-    get fugindo() { return !!(fuga && fuga.ativa); }, get fuga() { return fuga; },
+    get fugindo() { return !!(fuga && fuga.ativa); }, get fuga() { return fuga; }, get davi() { return davi; },
     ponto: () => fuga ? 'fuga' : null, textoMorte: () => fuga ? 'Ele alcançou vocês antes da porta. Corra sem parar e siga o Davi.' : null, // ("Tentar de novo" volta para a fuga)
     evento: checar,
     usavel(id) { const p = passo(); return !!(p && p.ate.usou === id) && (id !== 'parede' || ctx.temItem('pe')) && (id !== 'portao' || ctx.temItem('alicate')); },
@@ -15998,7 +16199,7 @@ J.partida = (() => {
     }
   }
   function itemPego(id, quem, pid) {
-    const it = S.itens.find(i => i.id === id); if (!it || it.pego) return; const eu = pid === S.meuId; it.pego = true; if (it.haloGaveta) it.haloGaveta.visible = false;
+    const it = S.itens.find(i => i.id === id); if (!it || it.pego) return; const eu = pid === S.meuId; it.pego = true; if (eu && J.diario) J.diario.item(); if (it.haloGaveta) it.haloGaveta.visible = false;
     if (eu && S.jog.dirFP && S.jog.dirFP.ativa && it.mesh.visible) levarItem(it.mesh); else it.mesh.visible = false;
     if (it.tipo === 'chave' && !S.historia) {
       S.chaves++; S.casa.saida.mostrarCadeados(S.chaves); J.audio.som('chave');
@@ -16055,7 +16256,7 @@ J.partida = (() => {
     legendaEm('[tiro de espingarda]', null, 'tiro');
     if (S.autoridade) {
       if (acertou && S.monstro.atordoar(60)) aviso('Acertou! Ele caiu atordoado por 60 segundos. Corra!', 3.5);
-      else { S.monstro.ouvir(pos, 1, S.meuId); if (!acertou) aviso('Errou… e ele ouviu o tiro!', 2.5); }
+      else { if (J.diario) J.diario.marca('tiro', 1); S.monstro.ouvir(pos, 1, S.meuId); if (!acertou) aviso('Errou… e ele ouviu o tiro!', 2.5); }
       if (S.modo === 'host') J.rede.transmitir({ t: 'fx', tipo: 'tiro', x: pos.x, y: pos.y, z: pos.z });
     } else {
       J.rede.enviar({ t: 'tiro', x: pos.x, y: pos.y, z: pos.z, a: acertou ? 1 : 0 });
@@ -16144,8 +16345,8 @@ J.partida = (() => {
     };
     // clima: fundo grave, vento e sustos longe, com legenda
     J.audio.aoSusto = (txt, p) => legendaEm((S.casa && S.casa.trocarSusto) ? S.casa.trocarSusto(txt) : txt, p, 'susto'); J.audio.climaJogo(true);
-    S.jog.P.onImpacto = (p) => { legendaEm('[vidro quebrando]', p, null); if (S.autoridade) S.monstro.ouvir(p, 0.9, null); if (S.modo === 'host') J.rede.transmitir({ t: 'fx', tipo: 'garrafa', x: p.x, y: p.y, z: p.z }); if (S.modo === 'cliente') J.rede.enviar({ t: 'som', x: p.x, y: p.y, z: p.z, f: 0.9 }); };
-    S.jog.P.onTabua = () => legendaEm(S.casa.legendaTabua || '[tábua rangendo]', null, 'tabua');
+    S.jog.P.onImpacto = (p) => { if (J.diario) J.diario.marca('garrafa', 0.9); legendaEm('[vidro quebrando]', p, null); if (S.autoridade) S.monstro.ouvir(p, 0.9, null); if (S.modo === 'host') J.rede.transmitir({ t: 'fx', tipo: 'garrafa', x: p.x, y: p.y, z: p.z }); if (S.modo === 'cliente') J.rede.enviar({ t: 'som', x: p.x, y: p.y, z: p.z, f: 0.9 }); };
+    S.jog.P.onTabua = () => { if (J.diario) J.diario.marca('tabua', 0.55); legendaEm(S.casa.legendaTabua || '[tábua rangendo]', null, 'tabua'); };
     $('hudSala').textContent = o.modo === 'solo' ? 'Sozinho' : o.modo === 'historia' ? capDados.titulo : 'Sala ' + J.rede.codigo + (capDados ? ' · ' + capDados.titulo : '');
     $('espectador').classList.add('oculto'); $('feed').innerHTML = '';
     atualizarInventario();
@@ -16153,7 +16354,7 @@ J.partida = (() => {
     S.poder = J.poderGato ? J.poderGato.criar({ S, aviso, abrirSaida }) : null; // poder do Gato (skin do admin)
   }
 
-  function avisoOuviu(f) { aviso(f >= 0.99 ? 'Ele está vindo atrás de você!' : 'Ele ouviu você…', 2.5); }
+  function avisoOuviu(f) { if (J.diario) J.diario.ouviu(f); aviso(f >= 0.99 ? 'Ele está vindo atrás de você!' : 'Ele ouviu você…', 2.5); }
   function portaBateu(id) { const p = S.casa.portas.find(q => q.id === id); if (p) legendaEm('[porta batendo]', V(p.x, p.y + 1, p.z), 'porta'); }
   function matar(id) {
     const e = S.estados.get(id); if (!e || !e.vivo) return; e.vivo = false;
@@ -16161,7 +16362,7 @@ J.partida = (() => {
     morreuLocal(id, e.nome);
   }
   function morreuLocal(id, nome) {
-    if (id === S.meuId) { if (!S.jog.P.vivo) return; if (S.jog.P.escondido) S.jog.esconder(null); S.jog.P.vivo = false; S.sustoT = 1.7; if (J.captura && !J.cfg.d.sustoSuave) try { S.captura = J.captura.criar({ casa: S.casa, cena: S.cena, camera: S.camera, jog: S.jog, monstro: S.monstro }); S.sustoT = J.captura.DUR; } catch (e) { console.error('captura', e); S.captura = null; } J.audio.grito(); S.monstro.urrar(); if (navigator.vibrate) try { navigator.vibrate([90, 40, 160, 40, 300]); } catch (e) {} }
+    if (id === S.meuId) { if (!S.jog.P.vivo) return; if (J.diario) J.diario.pego(); if (S.jog.P.escondido) S.jog.esconder(null); S.jog.P.vivo = false; S.sustoT = 1.7; if (J.captura && !J.cfg.d.sustoSuave) try { S.captura = J.captura.criar({ casa: S.casa, cena: S.cena, camera: S.camera, jog: S.jog, monstro: S.monstro }); S.sustoT = J.captura.DUR; } catch (e) { console.error('captura', e); S.captura = null; } J.audio.grito(); S.monstro.urrar(); if (navigator.vibrate) try { navigator.vibrate([90, 40, 160, 40, 300]); } catch (e) {} }
     else { feed(nome + ' foi pego.'); const r = S.remotos.get(id); if (r) { r.vivo = false; r.g.visible = false; } }
   }
 
@@ -16199,7 +16400,7 @@ J.partida = (() => {
       else if (m.t === 'acao' && S.roteiro && Array.isArray(m.a)) S.roteiro.acao(m.a.map(v => (typeof v === 'string' ? v.slice(0, 300) : v)));
       else if (m.t === 'passo' && S.roteiro) S.roteiro.setPasso(m.n | 0);
       else if (m.t === 'obj') $('objetivo').textContent = String(m.txt || '').slice(0, 200);
-      else if (m.t === 'fimH') { const f = () => fim(m.morte ? 'morte' : 'historia', m.morte ? (String(m.txt || '').slice(0, 300) || 'Ele ouviu todos vocês. Tentem de novo.') : String(m.txt || '').slice(0, 400)); if (!m.morte && S.emCenaFinal && J.cinema && J.cinema.ativa) S.fimPendente = f; else f(); }
+      else if (m.t === 'fimH') { const f = () => fim(m.morte ? 'morte' : 'historia', m.morte ? String(m.txt || '').slice(0, 300) : String(m.txt || '').slice(0, 400)); if (!m.morte && S.emCenaFinal && J.cinema && J.cinema.ativa) S.fimPendente = f; else f(); }
     }
   }
   function aplicarEstado(m) {
@@ -16224,32 +16425,39 @@ J.partida = (() => {
   }
 
   // ---------- fim ----------
+  // a frase da derrota, conforme o lugar e o momento da historia (a causa e o conselho aparecem embaixo do grafico)
+  function textoFim() {
+    if (S.t2) return 'Lá fora, na estrada, ninguém ouviu nada.'; if (S.capitulo === 4) return 'O portão estava tão perto.';
+    if (S.capitulo > 0) return S.casa && S.casa.saida && !S.casa.saida.trancada ? 'A porta estava logo ali.' : 'O Davi continua lá embaixo, esperando.'; return 'A casa ficou em silêncio de novo.';
+  }
   function fim(tipo, texto, esc, total) {
     if (S.acabou) return; S.acabou = true;
     const eu = S.jog.P; let titulo;
     if (tipo === 'historia') {
-      titulo = 'CAPÍTULO COMPLETO';
+      titulo = 'Capítulo ' + (S.t2 ? S.capitulo - 20 : S.capitulo) + ' completo';
       if (S.t2) { // Temporada 2: progresso proprio (t2cap = proximo capitulo liberado)
-        const n2 = S.capitulo - 20, prim = n2 === (J.cfg.d.t2cap || 1); S.moedas += prim ? 120 : 35; titulo = 'CAPÍTULO ' + n2 + ' COMPLETO';
+        const n2 = S.capitulo - 20, prim = n2 === (J.cfg.d.t2cap || 1); S.moedas += prim ? 120 : 35;
         if (prim) { J.cfg.d.t2cap = n2 + 1; texto += n2 < J.T2.caps.length ? ' O próximo capítulo foi liberado.' : ' Os próximos capítulos da Temporada 2 chegam em breve.'; }
       } else {
       const primeira = S.capitulo === J.cfg.d.capitulo; S.moedas += primeira ? 100 : 30;
       if (primeira) { J.cfg.d.capitulo = S.capitulo + 1; texto += S.capitulo < J.HISTORIA.length ? ' O próximo capítulo foi liberado.' : ' A Temporada 3 foi liberada!'; }
       }
-    } else if (tipo === 'morte') { titulo = S.modo === 'historia' || S.modo === 'solo' ? 'VOCÊ FOI OUVIDO' : 'TODOS FORAM OUVIDOS'; texto = texto || 'Ele escutou cada passo. Tente falar mais baixo.'; }
-    else if (S.modo === 'solo') { titulo = 'VOCÊ ESCAPOU'; texto = 'Você saiu da casa em ' + Math.round(S.tempo) + ' segundos.'; S.moedas += 60; }
-    else { titulo = esc === total ? 'TODOS ESCAPARAM' : esc + ' DE ' + total + ' ESCAPARAM'; texto = eu.escapou ? 'Você escapou.' : 'Você foi pego, mas alguém saiu vivo.'; S.moedas += (eu.escapou ? 60 : 0) + 20; }
+    } else if (tipo === 'morte') { titulo = S.modo === 'historia' || S.modo === 'solo' ? 'Você foi ouvido' : 'Todos foram ouvidos'; texto = texto || textoFim(); }
+    else if (S.modo === 'solo') { titulo = 'Você escapou'; texto = 'Cinco cadeados abertos e a casa ficou para trás.'; S.moedas += 60; }
+    else { titulo = esc === total ? 'Todos escaparam' : esc + ' de ' + total + ' escaparam'; texto = eu.escapou ? 'Você escapou.' : 'Você foi pego, mas alguém saiu vivo.'; S.moedas += (eu.escapou ? 60 : 0) + 20; }
     if (S.moedas) J.cfg.ganhar(S.moedas); else J.cfg.salvar();
     const moedas = S.moedas;
     const final = tipo === 'historia' && S.capitulo === J.HISTORIA.length;
-    J._ultimoFim = { tipo, t2: !!S.t2, modo: S.modo, capitulo: S.capitulo, ponto: tipo === 'morte' && S.roteiro && S.roteiro.ponto ? S.roteiro.ponto() : null };
-    setTimeout(() => { if (J.aoFim) J.aoFim(titulo, texto, moedas, final); }, tipo === 'morte' ? 1800 : 1200);
+    J._ultimoFim = { tipo, t2: !!S.t2, modo: S.modo, capitulo: S.capitulo, ponto: tipo === 'morte' && S.roteiro && S.roteiro.ponto ? S.roteiro.ponto() : null, gente: [...S.estados.values()].map(e => ({ nome: e.nome, pego: !e.vivo })) };
+    // a tela fica preta ate a cena do fim estar pronta (quem fugiu ainda ve a porta por um instante)
+    const s0 = S; if (J.telaFim) { if (tipo === 'solo' || tipo === 'online') setTimeout(() => { if (S === s0) J.telaFim.segurar(); }, 800); else J.telaFim.segurar(); }
+    setTimeout(() => { if (S === s0 && J.aoFim) J.aoFim(titulo, texto, moedas, final); }, tipo === 'morte' ? 900 : 1200);
   }
   function verificarFim() {
     if (!S.autoridade || S.acabou || S.modo === 'historia') return;
     const todos = [...S.estados.values()];
     if (S.historia) { // historia online: so acaba mal se todos forem pegos
-      if (todos.length && todos.every(e => !e.vivo) && S.sustoT <= 0) { const txt = (S.roteiro && S.roteiro.textoMorte && S.roteiro.textoMorte()) || 'Ele ouviu todos vocês. Tentem de novo.'; J.rede.transmitir({ t: 'fimH', morte: 1, txt }); fim('morte', txt); }
+      if (todos.length && todos.every(e => !e.vivo) && S.sustoT <= 0) { const txt = (S.roteiro && S.roteiro.textoMorte && S.roteiro.textoMorte()) || textoFim(); J.rede.transmitir({ t: 'fimH', morte: 1, txt }); fim('morte', txt); }
       return;
     }
     if (todos.length && todos.every(e => !e.vivo || e.esc)) {
@@ -16297,7 +16505,7 @@ J.partida = (() => {
     }
     else if (a.tipo === 'porta' && !a.p.trancada) {
       const abrir = !a.p.aberta; S.casa.abrirPorta(a.p.id, abrir);
-      J.audio.som('rangido', V(a.p.x, a.p.y + 1, a.p.z), P.agachado ? 0.25 : 0.8); P.ruidoPasso = Math.max(P.ruidoPasso, P.agachado ? 0.1 : 0.45);
+      J.audio.som('rangido', V(a.p.x, a.p.y + 1, a.p.z), P.agachado ? 0.25 : 0.8); P.ruidoPasso = Math.max(P.ruidoPasso, P.agachado ? 0.1 : 0.45); if (J.diario && !P.agachado) J.diario.marca('porta', 0.45);
       if (!P.agachado) legendaEm('[porta rangendo]', null, 'rangido');
       if (S.modo === 'host') J.rede.transmitir({ t: 'porta', id: a.p.id, a: abrir ? 1 : 0 }); else if (S.modo === 'cliente') J.rede.enviar({ t: 'porta', id: a.p.id, a: abrir ? 1 : 0 });
     }
@@ -16306,7 +16514,7 @@ J.partida = (() => {
   // ---------- quadro a quadro ----------
   function atualizar(dt, t) {
     if (!S) return;
-    S.tempo += dt;
+    S.tempo += dt; if (J.diario) J.diario.quadro(S, dt); // (o grafico da tela de fim)
     const P = S.jog.P, casa = S.casa, M = S.monstro, cam = S.camera;
     // cena de cinema: a camera segue o roteiro; o jogador e o monstro esperam; a mao some
     const emCena = !!(J.cinema && J.cinema.ativa);
@@ -16384,7 +16592,7 @@ J.partida = (() => {
     if (S.sustoT > 0 && S.captura) { // ela te pega: motor/37_captura.js
       S.sustoT -= dt; let q = null; S.cenaMao.visible = false; try { q = S.captura.quadro(dt); } catch (e) { console.error('captura', e); S.sustoT = 0; }
       $('susto').style.opacity = q ? q.vermelho.toFixed(2) : 0; document.body.classList.toggle('apagado', !!q && q.preto);
-      if (S.sustoT <= 0) { S.captura.fim(); S.captura = null; cam.fov = J.cfg.d.fov; cam.updateProjectionMatrix(); S.jog.apagarParaCena(); $('susto').style.opacity = 0; setTimeout(() => document.body.classList.remove('apagado'), 700); aviso('Você foi ouvido.', 4); if (S.modo === 'solo') verificarFim(); if (S.modo === 'historia') fim('morte', (S.roteiro && S.roteiro.textoMorte && S.roteiro.textoMorte()) || 'Ele te ouviu. Tente de novo, mais devagar e em silêncio.'); }
+      if (S.sustoT <= 0) { S.captura.fim(); S.captura = null; cam.fov = J.cfg.d.fov; cam.updateProjectionMatrix(); S.jog.apagarParaCena(); $('susto').style.opacity = 0; setTimeout(() => { if (!J.telaFim || !J.telaFim.segura) document.body.classList.remove('apagado'); }, 700); aviso('Você foi ouvido.', 4); if (S.modo === 'solo') verificarFim(); if (S.modo === 'historia') fim('morte', (S.roteiro && S.roteiro.textoMorte && S.roteiro.textoMorte()) || ''); }
     } else if (S.sustoT > 0) {
       // SUSTO: o monstro avanca com a boca aberta ate o rosto colar na tela, a lanterna pisca na cara dele e tudo treme
       S.sustoT -= dt; const suave = J.cfg.d.sustoSuave, k = Math.min(1, 1 - S.sustoT / 1.7);
@@ -16399,7 +16607,7 @@ J.partida = (() => {
       const L = S.jog.luz; L.intensity = suave ? 2.5 : (Math.random() > 0.22 ? 6 : 0.4); L.position.copy(cam.position).addScaledVector(f, 0.15).add(V(0.15, -0.3, 0)); L.target.position.copy(alvoR); L.target.updateMatrixWorld();
       $('susto').style.opacity = suave ? 0 : (k < 0.12 ? 0 : (Math.random() > 0.5 ? 0.85 : 0.35));
       document.body.classList.toggle('apagado', !suave && k > 0.88);
-      if (S.sustoT <= 0) { $('susto').style.opacity = 0; cam.fov = J.cfg.d.fov; cam.updateProjectionMatrix(); setTimeout(() => document.body.classList.remove('apagado'), 700); aviso('Você foi ouvido.', 4); if (S.modo === 'solo') verificarFim(); if (S.modo === 'historia') fim('morte', (S.roteiro && S.roteiro.textoMorte && S.roteiro.textoMorte()) || 'Ele te ouviu. Tente de novo, mais devagar e em silêncio.'); }
+      if (S.sustoT <= 0) { $('susto').style.opacity = 0; cam.fov = J.cfg.d.fov; cam.updateProjectionMatrix(); setTimeout(() => { if (!J.telaFim || !J.telaFim.segura) document.body.classList.remove('apagado'); }, 700); aviso('Você foi ouvido.', 4); if (S.modo === 'solo') verificarFim(); if (S.modo === 'historia') fim('morte', (S.roteiro && S.roteiro.textoMorte && S.roteiro.textoMorte()) || ''); }
     }
     // espectador ou dica de interacao
     if ((!P.vivo && S.sustoT <= 0) || P.escapou) {
@@ -16433,6 +16641,7 @@ J.partida = (() => {
   function parar() {
     hudCache.clear(); document.body.classList.remove('comArma', 'comPoder', 'poderPronto');
     if (!S) return;
+    if (J.telaFim) J.telaFim.fechar();
     if (J.cinema && J.cinema.ativa) J.cinema.terminar(true);
     if (S.poder) S.poder.destruir();
     J.audio.climaJogo(false);
@@ -19869,17 +20078,44 @@ J.nuvem = (() => {
     mostrar('clique');
   }
   function sairParaMenu(texto) { if (document.pointerLockElement) document.exitPointerLock(); if (J.p2 && J.p2.jogo && J.p2.jogo.emSala) { J.p2.jogo.aoSair = null; J.p2.jogo.sair(); } J.partida.parar(); J.rede.sair(); pos = null; emSala = false; lobby = []; if (J.amigos) J.amigos.pausar(false); mostrar('menu'); msgMenu(texto || ''); }
+  // ---------- fim da partida: o que mostrar e os botoes (a tela em si: motor/41_fim.js) ----------
+  const semente = () => Math.floor(Math.random() * 1e9), soEu = () => [{ id: 'eu', nome: nome(), b: meuBoneco() }];
+  const jogarHistoria = (n, ponto) => { if (ponto !== undefined) J._recomeco = { capitulo: n, ponto }; prepararAudio(); iniciarPartida({ modo: 'historia', capitulo: n, seed: semente(), meuId: 'eu', nome: nome(), lista: soEu() }); };
+  const abrirCapitulo = n => { // o filme do capitulo passa na primeira vez
+    const v = C().viuCaps = C().viuCaps || []; if (!J.filme || v.includes(n)) { jogarHistoria(n); return; }
+    v.push(n); J.cfg.salvar(); J.partida.parar(); J.filme.tocar('cap' + n, () => { J._filmeCap = n; jogarHistoria(n); });
+  };
+  // a sala continua aberta depois da partida: todos voltam para ela e podem jogar de novo
+  const voltarSala = () => { J.partida.parar(); pos = null; desenharLobby(); mostrar('lobby'); if (J.rede.ehHost) J.rede.transmitir({ t: 'lobby', lista: lobby, cap: salaCap, dia: salaDia }); };
+  function acoesFim(u) {
+    const A = [], sair = { t: 'Voltar ao menu', id: 'bMenu', fn: () => sairParaMenu() };
+    if (u.modo === 'host' || u.modo === 'cliente') {
+      if (u.modo === 'host') {
+        const prox = u.tipo === 'historia' ? (u.t2 ? (J.T2.caps[u.capitulo - 20] ? u.capitulo + 1 : 0) : u.capitulo < J.HISTORIA.length ? u.capitulo + 1 : 0) : 0;
+        A.push({ t: prox ? 'Próximo capítulo' : 'Jogar de novo', forte: 1, fn: () => { if (prox) salaCap = prox; $('bComecar').onclick(); } });
+      }
+      A.push({ t: 'Voltar para a sala', forte: u.modo !== 'host', fn: voltarSala }); sair.t = 'Sair da sala';
+    } else if (u.modo === 'solo') A.push({ t: 'Jogar de novo', forte: 1, bote: 1, fn: () => $('bSolo').onclick() });
+    else if (u.tipo === 'morte') A.push({ t: 'Tentar de novo', id: 'bTentar', forte: 1, bote: 1, fn: () => { if (u.t2) J.T2.tentarDeNovo(); else jogarHistoria(u.capitulo, u.ponto); } });
+    else if (u.t2) A.push({ t: J.T2.caps[u.capitulo - 20] ? 'Próximo capítulo' : 'Ver capítulos', forte: 1, fn: () => { if (J.T2.caps[u.capitulo - 20]) J.T2.jogar(u.capitulo + 1); else { sairParaMenu(); $('bHistoria').onclick(); } } });
+    else if (u.capitulo < J.HISTORIA.length) A.push({ t: 'Próximo capítulo', forte: 1, fn: () => abrirCapitulo(u.capitulo + 1) });
+    else A.push({ t: 'Ver Temporada 2', forte: 1, fn: () => { sairParaMenu(); $('bHistoria').onclick(); } });
+    A.push(sair); return A;
+  }
   J.aoFim = (titulo, texto, moedas, final) => {
     if (document.pointerLockElement) document.exitPointerLock();
     travado = false;
-    $('fimTitulo').textContent = titulo; $('fimTexto').textContent = texto || ''; $('fimMoedas').textContent = moedas ? '+' + moedas + ' moedas' : '';
-    { let bT = $('bTentar'); if (!bT) { bT = document.createElement('button'); bT.id = 'bTentar'; bT.className = 'forte'; bT.textContent = 'Tentar de novo'; $('bMenu').parentNode.insertBefore(bT, $('bMenu')); bT.onclick = () => { const u = J._ultimoFim || {}; if (!u.t2) { J._recomeco = { capitulo: u.capitulo, ponto: u.ponto }; prepararAudio(); iniciarPartida({ modo: 'historia', capitulo: u.capitulo, seed: Math.floor(Math.random() * 1e9), meuId: 'eu', nome: nome(), lista: [{ id: 'eu', nome: nome(), b: meuBoneco() }] }); } else if (J.T2 && J.T2.tentarDeNovo) J.T2.tentarDeNovo(); }; }
-      const u = J._ultimoFim || {}; bT.classList.toggle('oculto', !(u.tipo === 'morte' && u.modo === 'historia')); }
-    const mostrarFim = () => { if (moedas) J.audio.som('moeda'); mostrar('fim'); };
-    if (final && J.filme) { $('bilhete').classList.add('oculto'); mostrar('fim'); J.audio.musica(false); J.audio.climaJogo(false); J.filme.tocar('epilogo', () => J.filme.tocar('creditos', mostrarFim)); } // o fim da historia: epilogo animado e creditos
+    const u = J._ultimoFim || {}, S = J.partida._S, d = u.capitulo > 0 ? J.capDados(u.capitulo) : null, nm = d ? d.titulo.split(': ') : [], grupo = u.modo === 'host' || u.modo === 'cliente';
+    const cap = d ? (u.tipo === 'historia' ? 'Temporada ' + (u.t2 ? 2 : 1) + ' · ' + (nm[1] || nm[0]) : (u.t2 ? 'Temporada 2 · ' : '') + d.titulo.replace(': ', ' · ')) : grupo ? 'Sobrevivência com amigos' : 'Sobreviver sozinho';
+    const passos = d && d.passos ? d.passos.length : u.t2 ? 5 : 0, extra = !d ? (u.tipo === 'morte' ? [(S ? S.chaves : 0) + '<small>de 5</small>', 'chaves achadas'] : null) : u.tipo === 'morte' && passos ? [Math.min(passos, J._passoHist | 0) + '<small>de ' + passos + '</small>', 'missões feitas'] : null;
+    const mostrarFim = () => {
+      J.telaFim.mostrar({ tipo: u.tipo, titulo, texto, cap, moedas, extra, S, gente: grupo ? u.gente : null, acoes: acoesFim(u), lugar: u.t2 ? 'no shopping' : u.capitulo === 4 ? 'no quintal' : 'dentro da casa', foto: J.fotosTela ? J.fotosTela.fundo(d ? (u.t2 ? 't2c' + (u.capitulo - 20) : 'c' + u.capitulo) : 'solo') : '' });
+      mostrar('fim'); if (u.tipo !== 'morte') { J.audio.climaJogo(false); J.audio.musica(true); }
+    };
+    if (final && J.filme) { $('bilhete').classList.add('oculto'); J.telaFim.segurar(); mostrar('fim'); J.audio.musica(false); J.audio.climaJogo(false); J.filme.tocar('epilogo', () => J.filme.tocar('creditos', mostrarFim)); } // o fim da historia: epilogo animado e creditos
     else mostrarFim();
   };
-  $('bMenu').onclick = () => sairParaMenu(); $('bSairJogo').onclick = () => sairParaMenu();
+  $('bSairJogo').onclick = () => sairParaMenu();
   $('bSolo').onclick = () => { prepararAudio(); C().nome = nome(); J.cfg.salvar(); iniciarPartida({ modo: 'solo', seed: Math.floor(Math.random() * 1e9), meuId: 'eu', nome: nome(), lista: [{ id: 'eu', nome: nome(), b: meuBoneco() }] }); };
   // a historia comeca direto: o texto da introducao aparece na cena de cinema de abertura
   // a Parte 2 roda em cima de tudo, com canvas, laco e som proprios; ao sair volta para a lista de capitulos
@@ -20103,9 +20339,10 @@ J.nuvem = (() => {
     if (++corTick % 30 === 0) { if (J.partida.ativo) corrigir(cena, cenaMao); else corrigir(cenaMenu, cenaLoja); }
     // exposicao de cada lugar: dentro da casa mais escuro; quintal (chuva, lua) e menu mais claros
     const Sx = J.partida._S; renderer.toneMappingExposure = !J.partida.ativo ? (tela === 'loja' ? 1.1 : 1.7) : (Sx && Sx.casa && !Sx.casa.gavetas ? 1.35 : video ? 1.15 : 0.95);
+    const noFim = J.telaFim ? J.telaFim.quadro(dt, t) : 0; if (noFim === 2) return; // (na vitoria a tela e uma foto: nao precisa desenhar o 3D)
     if (J.partida.ativo) {
       const sozinho = J.partida.modo === 'solo' || J.partida.modo === 'historia';
-      if (!(sozinho && (!travado || J.partida.lendo))) J.partida.atualizar(dt, t);
+      if (!noFim && !(sozinho && (!travado || J.partida.lendo))) J.partida.atualizar(dt, t);
       if (video) {
         const cs = Sx && Sx.casa, fx = video.fx, pv = Sx && Sx.jog ? Sx.jog.P : null;
         // fora da partida os efeitos de medo voltam a zero devagar
