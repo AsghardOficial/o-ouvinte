@@ -2044,5 +2044,75 @@
    "f7": 12.04,
    "f8": 6.293
   }
+ },
+ "monstro2": {
+  "alta": {
+   "arquivo": "ouvinte2_alta.bin",
+   "bytes": 3326948,
+   "tex": {
+    "1k": {
+     "cor": [
+      "ouvinte2_cor_1k.jpg",
+      160040
+     ],
+     "nor": [
+      "ouvinte2_nor_alta_1k.jpg",
+      250655
+     ],
+     "rug": [
+      "ouvinte2_rug_1k.jpg",
+      162495
+     ]
+    },
+    "2k": {
+     "cor": [
+      "ouvinte2_cor_2k.jpg",
+      505058
+     ],
+     "nor": [
+      "ouvinte2_nor_alta_2k.jpg",
+      1097921
+     ],
+     "rug": [
+      "ouvinte2_rug_2k.jpg",
+      477399
+     ]
+    }
+   }
+  },
+  "ultra": {
+   "arquivo": "ouvinte2_ultra.bin",
+   "bytes": 11097864,
+   "tex": {
+    "2k": {
+     "cor": [
+      "ouvinte2_cor_2k.jpg",
+      505058
+     ],
+     "nor": [
+      "ouvinte2_nor_ultra_2k.jpg",
+      1046160
+     ],
+     "rug": [
+      "ouvinte2_rug_2k.jpg",
+      477399
+     ]
+    },
+    "4k": {
+     "cor": [
+      "ouvinte2_cor_4k.jpg",
+      1359774
+     ],
+     "nor": [
+      "ouvinte2_nor_ultra_4k.jpg",
+      4455099
+     ],
+     "rug": [
+      "ouvinte2_rug_4k.jpg",
+      1227559
+     ]
+    }
+   }
+  }
  }
 }

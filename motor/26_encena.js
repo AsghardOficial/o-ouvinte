@@ -232,7 +232,7 @@ J.encena = (() => {
   // q: bacia no espaco do palco. braco(i, { em, c: para onde o cotovelo aponta, d: dedos para, n: palma para, f: [dobra, dobra] }); perna(i, { em, c })
   function bicho(M, palco) {
     const O = M.ossos, g = M.grupo, L = [O.corpo, O.quadril, O.tronco, O.pescoco, O.cabeca, O.mandibula]; O.pernas.forEach(p => L.push(p.coxa, p.canela, p.canela.ponta)); O.bracos.forEach(b => L.push(b.ombro, b.ante, b.ante.ponta)); O.dedos.forEach(d => L.push(d.f1, d.f2));
-    const salvo = L.map(b => [b, b.position.clone(), b.rotation.clone()]), S = V(), A = V(), D = V(), C = V(), U = V(), F = V(), X = V(), Y = V(), Z = V(), po = V(), qP = Qt(), qW = Qt(), qH = Qt(), mm = new THREE.Matrix4(), eu2 = new THREE.Euler(0, 0, 0, 'YXZ'), LADO = O.bracos.map(b => b.s);
+    const salvo = L.map(b => [b, b.position.clone(), b.rotation.clone()]), S = V(), A = V(), D = V(), C = V(), U = V(), F = V(), X = V(), Y = V(), Z = V(), po = V(), qP = Qt(), qW = Qt(), qH = Qt(), mm = new THREE.Matrix4(), eu2 = new THREE.Euler(0, 0, 0, 'YXZ'), LADO = O.bracos.map(b => b.s), hd = M.corpoHD || null, PALMA = hd ? V(0, -0.092, -0.034) : V(0, -0.070, -0.018), dPe = hd ? hd.hA - 0.075 : 0; // (a mao e o pe do corpo novo sao maiores)
     const dois = (a, b, La, Lb, alvo, polo, joelho) => { // (alvo e polo ja no mundo)
       a.parent.updateWorldMatrix(true, false); a.parent.getWorldQuaternion(qP); S.copy(a.position).applyMatrix4(a.parent.matrixWorld); D.copy(alvo).sub(S); const d = lim(D.length(), 0.12, La + Lb - 0.004); D.normalize(); const x = (La * La - Lb * Lb + d * d) / (2 * d), h = Math.sqrt(Math.max(1e-6, La * La - x * x));
       C.copy(polo).addScaledVector(D, -polo.dot(D)); if (C.lengthSq() < 1e-6) C.set(0, 1, 0).addScaledVector(D, -D.y); C.normalize().multiplyScalar(h).addScaledVector(D, x); U.copy(C).normalize(); F.copy(D).multiplyScalar(d).sub(C).normalize(); const k = Math.acos(lim(U.dot(F), -1, 1)); Y.copy(U).negate(); Z.copy(F).addScaledVector(U, -F.dot(U)); if (Z.lengthSq() < 1e-7) Z.copy(C).cross(X.set(1, 0, 0)); Z.normalize(); if (joelho) Z.negate(); X.crossVectors(Y, Z); qW.setFromRotationMatrix(mm.makeBasis(X, Y, Z));
@@ -241,15 +241,15 @@ J.encena = (() => {
     const mundoP = (e, o) => palco.localToWorld(o.set(e[0], e[1], e[2])), mundoD = (e, o) => o.set(e[0], e[1], e[2]).applyQuaternion(palco.quaternion).normalize();
     const E = {
       M, O, lado: LADO,
-      corpo(q, rx, ry, rz) { eu2.set(rx || 0, ry || 0, rz || 0); g.quaternion.copy(palco.quaternion).multiply(qH.setFromEuler(eu2)); g.position.copy(mundoP(q, A)).sub(po.set(0, 1.3, 0).applyQuaternion(g.quaternion)); O.corpo.rotation.set(0, 0, 0); O.quadril.rotation.set(0, 0, 0); if (O.sombra) O.sombra.visible = false; g.updateMatrixWorld(true); },
+      corpo(q, rx, ry, rz) { eu2.set(rx || 0, ry || 0, rz || 0); g.quaternion.copy(palco.quaternion).multiply(qH.setFromEuler(eu2)); g.position.copy(mundoP(q, A)).sub(po.set(0, 1.3, 0).applyQuaternion(g.quaternion)); O.corpo.position.set(0, 0, 0); O.corpo.rotation.set(0, 0, 0); O.quadril.rotation.set(0, 0, 0); O.peito.scale.set(1, 1, 1); if (O.sombra) O.sombra.visible = false; g.updateMatrixWorld(true); },
       tronco(t, p, c) { O.tronco.rotation.set(t[0], t[1] || 0, t[2] || 0); O.pescoco.rotation.set(p[0], p[1] || 0, p[2] || 0); O.cabeca.rotation.set(c[0], c[1] || 0, c[2] || 0); g.updateMatrixWorld(true); },
       boca(v) { O.mandibula.rotation.x = 0.04 + 0.80 * v; },
       braco(i, o) {
-        const b = O.bracos[i]; mundoP(o.em, A); let Q = null; if (o.d) { Y.copy(mundoD(o.d, po)).negate(); Z.copy(mundoD(o.n || [0, -1, 0], po)).negate(); Z.addScaledVector(Y, -Z.dot(Y)).normalize(); X.crossVectors(Y, Z); Q = qH.setFromRotationMatrix(mm.makeBasis(X, Y, Z)).clone(); A.sub(po.set(0, -0.070, -0.018).applyQuaternion(Q)); }
+        const b = O.bracos[i]; mundoP(o.em, A); let Q = null; if (o.d) { Y.copy(mundoD(o.d, po)).negate(); Z.copy(mundoD(o.n || [0, -1, 0], po)).negate(); Z.addScaledVector(Y, -Z.dot(Y)).normalize(); X.crossVectors(Y, Z); Q = qH.setFromRotationMatrix(mm.makeBasis(X, Y, Z)).clone(); A.sub(po.copy(PALMA).applyQuaternion(Q)); }
         dois(b.ombro, b.ante, 0.82, 0.86, A, mundoD(o.c || [LADO[i], 0.6, -0.3], D.clone())); if (Q) { b.ante.getWorldQuaternion(qP); b.ante.ponta.quaternion.copy(qP.invert()).multiply(Q); } else b.ante.ponta.rotation.set(0, 0, 0);
         const f = o.f || [0.35, 0.45]; for (let k = 0; k < 4; k++) { const d = O.dedos[i * 4 + k]; if (!d) continue; const v = 1 + 0.16 * Math.sin(k * 2.3 + i); d.f1.rotation.x = f[0] * v; d.f2.rotation.x = f[1] * v; }
       },
-      perna(i, o) { const p = O.pernas[i]; dois(p.coxa, p.canela, 0.68, 0.66, mundoP(o.em, A), mundoD(o.c || [LADO[i] * 0.5, 0.3, 1], D.clone()), true); },
+      perna(i, o) { const p = O.pernas[i]; mundoP(o.em, A); if (o.em[1] < 0.5) A.y += dPe; else if (o.em[1] > 2.3) A.y -= dPe + 0.02; dois(p.coxa, p.canela, 0.68, 0.66, A, mundoD(o.c || [LADO[i] * 0.5, 0.3, 1], D.clone()), true); },
       volta() { salvo.forEach(([b, p, r]) => { b.position.copy(p); b.rotation.copy(r); }); if (O.sombra) O.sombra.visible = true; }
     };
     return E;
