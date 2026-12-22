@@ -53,9 +53,15 @@ J.menuCena = (() => {
     const olhar = V3(), vira = V3(), cp = V3(), tmp = V3(), raio = new THREE.Raycaster(); let nivel = 0, alerta = 0, segura = 0, insiste = 0, perto = 0, pertoAlvo = 0, calmo = 0, troca = 0, vira1 = 0, pend = null, mx = 0, my = 0, px = 0, py = 0;
     if (!J.mobile) addEventListener('mousemove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
     // ---------- a sala: cada jogador em pe no caminho, com a roupa que escolheu; o Ouvinte espera la dentro da casa ----------
-    let sala = false, salaK = 0; const gente = new Map(), CS = V3(19.05, 0, 41.75), nGeo = () => new THREE.BufferGeometry().id;
+    let sala = false, salaK = 0, forma = -1; const gente = new Map(), CS = V3(19.05, 0, 41.75), nGeo = () => new THREE.BufferGeometry().id;
     function some(q) { if (q.n) { cena.remove(q.n.grupo); q.meus.forEach(g => { try { g.dispose(); } catch (e) {} }); q.n = null; } q.morto = true; }
-    function arruma() { const L = [...gente.values()].sort((a, b) => a.i - b.i), n = L.length, a = camera.aspect, passo = a > 1.2 ? 0.86 : Math.min(0.72, 0.62 * a / 0.46 * 0.9); L.forEach((q, i) => { const u = i - (n - 1) / 2; q.ax = CS.x + u * passo; q.az = CS.z - Math.abs(u) * 0.16 + (i % 2 ? -0.18 : 0) * (n > 2 ? 1 : 0) - (a > 1.2 ? 0 : 1.0); if (q.x === null) { q.x = q.ax; q.z = q.az; } }); }
+    // lugar de cada um pensado na TELA (do meio para a direita; em pe, na largura toda) e convertido para o chao do quintal
+    function arruma() {
+      const L = [...gente.values()].sort((a, b) => a.i - b.i), n = L.length, a = camera.aspect, pe = a < 1.2, t2 = Math.tan((pe ? 62 : 42) * Math.PI / 360) * a, lente = pe ? 0 : 0.27, yaw = Math.atan2(pe ? 0.75 : 0.4, 15.2);
+      const passo = n > 1 ? Math.min(pe ? 0.27 : 0.15, (pe ? 0.74 : 0.41) / (n - 1)) : 0, meio = pe ? 0.5 : 0.725, d = Math.max(pe ? 5.45 : 3.45, n > 1 ? 0.64 / (passo * 2 * t2) : 0);
+      L.forEach((q, i) => { const u = i - (n - 1) / 2, dz = d + Math.abs(u) * 0.14 + (n > 2 && i % 2 ? 0.16 : 0), nx = (meio + u * passo) * 2 - 1; q.ax = 18.25 + dz * Math.tan(Math.atan((nx - lente) * t2) + yaw); q.az = 45.2 - dz; if (q.x === null) { q.x = q.ax; q.z = q.az; } });
+      if (n) { CS.x = (L[0].ax + L[n - 1].ax) / 2; CS.z = 45.2 - d; if (sala) lugar(); }
+    }
     function entra(p, i) {
       const k = JSON.stringify(p.b || {}), v = gente.get(p.id); if (v && v.k === k) { v.i = i; return; } if (v) some(v); const q = { id: p.id, k, i, n: null, meus: [], x: v ? v.x : null, z: v ? v.z : null, fase: Math.random() * 20, chega: 0 }; gente.set(p.id, q);
       const cria = () => { if (q.morto || !sala) return; const n0 = nGeo(); try { q.n = J.criarBoneco(p.b || {}, { relaxado: true }); } catch (e) { console.warn('sala', e && e.message); return; } const mv = new Set(); q.n.grupo.traverse(m => { if (m.isMesh) m.castShadow = true; if (m.geometry && m.geometry.id > n0) mv.add(m.geometry); if (m.skeleton) mv.add(m.skeleton); }); q.meus = [...mv]; J.corrigirCores(q.n.grupo); cena.add(q.n.grupo); arruma(); };
@@ -64,12 +70,16 @@ J.menuCena = (() => {
     function quadroSala(dt, t) {
       const c = V3(); gente.forEach(q => { if (!q.n) return; q.chega = Math.min(1, q.chega + dt / 0.7); q.x += (q.ax - q.x) * Math.min(1, dt * 5); q.z += (q.az - q.z) * Math.min(1, dt * 5); const g = q.n.grupo; g.position.set(q.x, 0, q.z); g.rotation.y = Math.atan2(camera.position.x - q.x, camera.position.z - q.z) + Math.sin(t * 0.21 + q.fase) * 0.10 + (q.i % 2 ? 0.16 : -0.16); if (q.n.cab) q.n.cab.rotation.x = Math.sin(t * 0.5 + q.fase) * 0.03; q.n.animar(t * 0.0 + q.fase, 0, false, { t: t + q.fase }); if (q.n.cab) q.n.cab.rotation.y = Math.sin(t * 0.33 + q.fase * 2) * 0.22 - (q.i % 2 ? 0.12 : -0.12); });
     }
-    const lugar = () => { if (sala) { alvo.position.set(CS.x, 1.15, CS.z); return; } if (!M) return; const x = P0.x - perto * 1.15, z = P0.z + perto * 2.35; M.pos.set(x, 0, z); alvo.position.set(x, 1.75, z); };
+    const lugar = () => {
+      const pe = camera.aspect < 1.2;
+      if (sala) { const { x, z } = CS; alvo.position.set(x, 1.15, z); tras.position.set(x + 3.0, 3.9, z - 4.4); frente.position.set(x - 2.6, 2.5, z + 4.0); return; } if (!M) return;
+      const bx = P0.x - (pe ? 0.34 : 0), bz = P0.z - (pe ? 1.5 : 0), x = bx - perto * 1.15, z = bz + perto * 2.35; M.pos.set(x, 0, z); alvo.position.set(x, 1.75, z); tras.position.set(bx + 2.6, 3.4, bz - 4.0); frente.position.set(bx - 4.2, 2.6, bz + 3.4);
+    };
     const E = {
       LIMITE: 0.55, get nivel() { return nivel; }, get naSala() { return sala; },
       // lista de jogadores [{ id, nome, b }] ou null para voltar ao menu
       sala(L) {
-        const v = !!(L && L.length); if (v !== sala) { sala = v; if (M) M.grupo.visible = !v; if (v) { tras.position.set(CS.x + 3.0, 3.9, CS.z - 4.4); tras.intensity = 6.5; tras.angle = 0.42; frente.position.set(CS.x - 2.6, 2.5, CS.z + 4.0); frente.intensity = 1.25; frente.angle = 0.52; } else { tras.position.set(P0.x + 2.6, 3.4, P0.z - 4.0); tras.intensity = 6; tras.angle = 0.20; frente.position.set(P0.x - 4.2, 2.6, P0.z + 3.4); frente.intensity = 0.42; frente.angle = 0.30; } lugar(); }
+        const v = !!(L && L.length); if (v !== sala) { sala = v; if (M) M.grupo.visible = !v; if (v) { tras.intensity = 6.5; tras.angle = 0.42; frente.intensity = 1.25; frente.angle = 0.52; } else { tras.intensity = 6; tras.angle = 0.20; frente.intensity = 0.42; frente.angle = 0.30; } lugar(); }
         if (!v) { gente.forEach(some); gente.clear(); return; } const ids = new Set(L.map(p => p.id)); [...gente.keys()].forEach(id => { if (!ids.has(id)) { some(gente.get(id)); gente.delete(id); } }); L.forEach((p, i) => entra(p, i)); arruma();
       },
       // onde fica o pe de cada um na tela (0..1), para as placas de nome
@@ -78,11 +88,11 @@ J.menuCena = (() => {
       // x, y: lugar do toque na tela (0..1); forca 0..1
       ouvir(x, y, forca) { nivel = Math.max(nivel, forca); if (forca < E.LIMITE || !M) return; insiste = calmo < 1.6 ? insiste + 1 : 1; calmo = 0; raio.setFromCamera(tmp.set(x * 2 - 1, 1 - y * 2, 0), camera); pend = raio.ray.origin.clone().addScaledVector(raio.ray.direction, 2.6); segura = 2.6; if (insiste >= 5 && pertoAlvo === 0 && !(J.cfg.d.sustoSuave)) { pertoAlvo = 1; troca = 0.42; if (quintal.relampago) quintal.relampago(0.5); jan.apagar(1.6); } else if (insiste === 1 && Math.random() < 0.35) jan.apagar(0.9); },
       quadro(dt, t) {
-        const a = camera.aspect, larg = sv((a - 0.75) / 0.9); // 0 = em pe, 1 = deitado
+        const a = camera.aspect, larg = sv((a - 0.75) / 0.9); if (Math.abs(a - forma) > 0.02) { forma = a; lugar(); arruma(); } // larg: 0 = em pe, 1 = deitado (girou o celular: muda os lugares)
         px += ((J.mobile ? 0 : mx) - px) * Math.min(1, dt * 2.5); py += ((J.mobile ? 0 : my) - py) * Math.min(1, dt * 2.5);
         camera.position.set(18.25 + Math.sin(t * 0.07) * 0.22 + px * 0.22, 0.82 + Math.sin(t * 0.11) * 0.04 - py * 0.06, 45.2); camera.fov = 62 + (45 - 62) * larg; salaK += ((sala ? 1 : 0) - salaK) * Math.min(1, dt * 3.2); if (salaK < 0.002) salaK = 0; if (salaK > 0) { camera.position.y += (1.12 - camera.position.y) * salaK; camera.fov += (larg > 0.5 ? -3 : 0) * salaK; }
         camera.lookAt(18.65 + (1 - larg) * 0.35 + Math.sin(t * 0.05) * 0.1, (2.75 - (1 - larg) * 0.1) * (1 - salaK) + 1.45 * salaK, 30); camera.updateProjectionMatrix();
-        camera.projectionMatrix.elements[8] = -0.27 * larg; camera.projectionMatrix.elements[9] = -0.30 * (1 - larg); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); camera.updateMatrixWorld();
+        camera.projectionMatrix.elements[8] = -0.27 * larg; camera.projectionMatrix.elements[9] = -(0.30 + 0.36 * salaK) * (1 - larg); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); camera.updateMatrixWorld();
         // o microfone (se ja estiver ligado) tambem conta
         const mic = J.audio && J.audio.micAtivo ? lim((J.audio.nivel || 0) * 1.4, 0, 1) : 0; if (mic > nivel) nivel = mic; if (mic > E.LIMITE && segura < 0.4) E.ouvir(0.5, 0.5, mic); nivel += (0 - nivel) * Math.min(1, dt * 3.4);
         calmo += dt; segura = Math.max(0, segura - dt); if (troca > 0) { troca -= dt; if (troca <= 0) { perto = pertoAlvo; lugar(); } } else if (pertoAlvo && calmo > 7) { pertoAlvo = 0; troca = 0.42; if (quintal.relampago) quintal.relampago(0.9); }

@@ -17,8 +17,8 @@ J.T2.criarFalso = function (cena, o) {
   const cone = J.criarCone(bn.corLuz || 0xfff1d6, 8, 0.42, 0.06); cone.position.set(LP[0], LP[1], LP[2] + 0.04); cone.rotation.y = Math.PI; bn.cab.add(cone);
   // nome e microfone (iguais aos dos amigos de verdade)
   let tag = null, mic = null;
-  if (o.nome && J.partida.nomeSprite) { tag = J.partida.nomeSprite(o.nome, (J.jogadoresInfo || {})[o.id]); tag.position.y = 2.0; g.add(tag); }
-  if (J.partida.texMic && o.mic !== false) { mic = new THREE.Sprite(new THREE.SpriteMaterial({ map: J.partida.texMic(), depthTest: false, transparent: true })); mic.scale.set(0.34, 0.34, 1); mic.position.y = 2.34; mic.visible = false; g.add(mic); }
+  if (o.nome && J.partida.nomeSprite) { tag = J.partida.nomeSprite(o.nome, (J.jogadoresInfo || {})[o.id]); g.add(tag); }
+  if (J.placa && o.mic !== false) { mic = J.placa.mic(); g.add(mic); }
 
   // ---------- a boca que nasce no lugar do rosto ----------
   // (o corpo novo tem queixo, dentes e pele proprios: ver J.pessoa.monstruar. Isto aqui e so para o corpo antigo)
@@ -64,7 +64,7 @@ J.T2.criarFalso = function (cena, o) {
     if (k < 0.05) bn.cab.rotation.x = -F.rx;
     bn.animar(F.fase, F.mov, false, { t, corrida: Math.max(0, Math.min(1, (F.vel - 3.4) / 1.2)) });
     if (k > 0.05) F.morph(k); // a animacao do corpo mexe na cabeca: refaz o morph por cima
-    F.falandoT -= dt; if (mic) { mic.visible = F.falandoT > 0 && !emCena; if (mic.visible) { const s = 0.32 + Math.abs(Math.sin(t * 9)) * 0.06; mic.scale.set(s, s, 1); } }
+    F.falandoT -= dt; if (mic) { mic.visible = F.falandoT > 0 && !emCena; if (mic.visible) mic.userData.pulso = 0.94 + Math.abs(Math.sin(t * 9)) * 0.16; }
     const acesa = F.lanterna && k < 0.5 && !emCena; luz.intensity = acesa ? (PL ? 4.4 : 2.2) : 0; cone.visible = acesa && !(PL && J._video && J._video.feixe);
     if (ext && acesa) { // a luz fica solta na cena: segue a mao e o olhar
       const fx = -Math.sin(F.ry), fz = -Math.cos(F.ry), cp = Math.cos(F.rx), sp = Math.sin(F.rx);

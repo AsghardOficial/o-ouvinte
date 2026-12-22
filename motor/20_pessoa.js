@@ -128,7 +128,7 @@ J.pessoa = (() => {
   // tecido de verdade nunca e tao forte quanto a cor da tela: um pouco menos saturado e sem passar do claro
   const tecidoCor = h => { const c = lin(h), l = c.r * 0.25 + c.g * 0.6 + c.b * 0.15; c.lerp(new THREE.Color(l, l, l), 0.14); const mx = Math.max(c.r, c.g, c.b); if (mx > 0.50) c.multiplyScalar((0.50 + (mx - 0.50) * 0.35) / mx); return c; };
   const NOR = (x) => new THREE.Vector2(x, x);
-  function padrao(o) { return new THREE.MeshStandardMaterial(Object.assign({ skinning: true, vertexColors: true, metalness: 0 }, o)); }
+  function padrao(o) { const m = new THREE.MeshStandardMaterial(Object.assign({ skinning: true, vertexColors: true, metalness: 0 }, o)); m.defines.GENTE = '0.35'; return m; } // (GENTE: veja a luz da lanterna em 10_video)
   function matPele(pele, semOssos, monstro) {
     const c = lin(pele.cor); c.multiplyScalar(0.72 / 0.42); // (a textura da pele e neutra: media 0,42)
     const mp = remendo(padrao({ map: tex('pele_cor', true), normalMap: tex('pele_nor'), roughnessMap: tex('pele_rug'), normalScale: NOR(0.85), color: c, roughness: 1, skinning: !semOssos }), { pele: true, monstro: !!monstro, uni: monstro ? { uMon: monstro } : {} }); if (monstro) mp.userData.uMon = monstro; return mp;

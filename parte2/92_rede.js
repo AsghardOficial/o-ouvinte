@@ -97,14 +97,6 @@
   }
 
   // ================================================================ bonecos dos outros jogadores
-  function nomeSprite(nome) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
-    g.fillStyle = 'rgba(10,8,6,.62)'; g.beginPath(); g.roundRect ? g.roundRect(4, 8, 248, 48, 14) : g.rect(4, 8, 248, 48); g.fill();
-    g.fillStyle = '#efe6cf'; g.font = '26px "Special Elite", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(nome).slice(0, 14), 128, 33);
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, fog: false })); s.scale.set(0.95, 0.24, 1); s.position.y = 2.05; s.renderOrder = 10;
-    return s;
-  }
   function avatar(info) {
     let r = R.remotos.get(info.id); if (r) return r;
     const b = Object.assign({ skin: 'skin0' }, info.b || {});
@@ -115,7 +107,7 @@
     const cone = J.criarCone ? J.criarCone(bn.corLuz || 0xfff1d6, 9, 0.42, 0.05) : null;
     if (cone) { const LP = bn.luzPos || [-0.205, -0.38, 0.6]; cone.position.set(LP[0], LP[1], LP[2] + 0.04); cone.rotation.y = Math.PI; cone.visible = false; bn.cab.add(cone); }
     J.corrigirCores(g);
-    const tag = nomeSprite(info.nome || 'Jogador'); g.add(tag);
+    const tag = J.placa.nome(info.nome || 'Jogador', (J.jogadoresInfo || {})[info.id], { tapa: true, longe: 16 }); g.add(tag);
     g.visible = false; P.cena.add(g);
     r = { id: info.id, nome: info.nome, bn, g, cone, tag, pos: g.position, alvo: V3(0, 0, 0), ry: 0, alvoRy: 0, rx: 0, fase: 0, mov: 0, t: Math.random() * 9, l: 0, a: 0, visto: false, ant: V3(0, 0, 0) };
     R.remotos.set(info.id, r); return r;

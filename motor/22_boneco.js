@@ -172,3 +172,6 @@ J.pessoa.maosDadas = (() => {
     dd.set(0, -1, 0).addScaledVector(lado, -0.35); pa.copy(lado).negate(); B.alcancar(iB, q.copy(m).addScaledVector(lado, 0.026 * eB).add(p.set(0, 0.080 * eB, 0)), w, dd, pa, 0.60);
   };
 })();
+
+// chapeu, mochila e o resto que nao vem do corpo tambem contam como 'gente' para a luz da lanterna
+(() => { const cria = J.criarBoneco; if (cria) J.criarBoneco = function (b, o) { const bn = cria(b, o); if (bn && bn.grupo && J.gente) J.gente(bn.grupo); return bn; }; })();

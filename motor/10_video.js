@@ -25,6 +25,9 @@ window.J = window.J || {};
     return j * j / ( 1.0 + d * d * 0.045 );
   }`;
   // toda SpotLight com penumbra = 1 vira lanterna (as outras continuam como eram)
+  // GENTE: o quanto a luz forte da lanterna e segurada, como uma camera de verdade que fecha a lente. Em pessoa e na
+  // criatura (claras e perto) segura bem mais: o miolo do facho nao vira mais uma mancha branca sem detalhe
+  J.gente = (g, v) => { g.traverse(o => { if (!o.isMesh || !o.material) return; [].concat(o.material).forEach(m => { if (m.isMeshStandardMaterial && m.defines && !m.defines.GENTE) { m.defines.GENTE = v || '0.35'; m.needsUpdate = true; } }); }); };
   J.perfilLanterna = false;
   (function trocarLuz() {
     const C = THREE.ShaderChunk, k = 'lights_pars_begin', s = C[k];
@@ -35,7 +38,7 @@ window.J = window.J || {};
     C[k] = s.replace(re3, m => PERFIL + '\n  ' + m)
       .replace(re, `bool ehLanterna = spotLight.penumbraCos > 0.999999;
       float spotEffect = ehLanterna ? lanternaPerfil( acos( min( angleCos, 1.0 ) ) / max( acos( spotLight.coneCos ), 0.001 ) ) : smoothstep( spotLight.coneCos, spotLight.penumbraCos, angleCos );`)
-      .replace(re2, 'directLight.color *= spotEffect * ( ehLanterna ? lanternaAlcance( lightDistance, spotLight.distance ) : punctualLightIntensityToIrradianceFactor( lightDistance, spotLight.distance, spotLight.decay ) );');
+      .replace(re2, 'directLight.color *= spotEffect * ( ehLanterna ? lanternaAlcance( lightDistance, spotLight.distance ) : punctualLightIntensityToIrradianceFactor( lightDistance, spotLight.distance, spotLight.decay ) );\n      #ifndef GENTE\n      #define GENTE 0.05\n      #endif\n      if ( ehLanterna ) directLight.color /= 1.0 + GENTE * max( directLight.color.r, max( directLight.color.g, directLight.color.b ) );');
     J.perfilLanterna = true;
   })();
 

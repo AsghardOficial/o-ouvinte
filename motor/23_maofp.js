@@ -194,7 +194,7 @@ J.luzDaSala = function (cena, camada, casa, ceu) {
     }
     for (const v of vagas) { // troca de lampada: apaga uma antes de acender a outra
       if (v.de !== v.quer) { v.v = Math.max(0, v.v - dt * 5); if (v.v <= 0) v.de = v.quer || null; } else if (v.de) v.v = Math.min(1, v.v + dt * 5);
-      if (!v.de) { v.l.intensity = 0; continue; } const o = v.de; o.getWorldPosition(v.l.position); v.l.color.copy(o.color); v.l.distance = o.distance; v.l.decay = o.decay; const f = o.isSpotLight ? forca(o, olho) / Math.max(1e-4, Math.pow(Math.max(0, 1 - v.l.position.distanceTo(olho) / (o.distance || 40)), o.decay || 1) * luma(o.color)) : o.intensity; v.l.intensity = (o.visible ? f : 0) * v.v;
+      if (!v.de) { v.l.intensity = 0; continue; } const o = v.de; o.getWorldPosition(v.l.position); v.l.color.copy(o.color); v.l.distance = o.distance; v.l.decay = o.decay; const f = o.isSpotLight ? forca(o, olho) / Math.max(1e-4, Math.pow(Math.max(0, 1 - v.l.position.distanceTo(olho) / (o.distance || 40)), o.decay || 1) * luma(o.color)) : o.intensity; v.l.intensity = (o.visible ? o.isSpotLight ? f / (1 + 0.5 * f) : f : 0) * v.v;
     }
   }
   return { atualizar, vagas, get lista() { return lista; } };

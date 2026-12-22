@@ -2,7 +2,8 @@
 // Tudo segue a mesma ideia: texto na esquerda, a cena inteira aparecendo na direita. O som e o assunto do jogo, entao o menu
 // tem uma linha de som de verdade: cada toque e um barulho, e o que passa da linha tracejada ele ouve (motor/43_menu.js).
 J.fotosTela = (() => {
-  const boa = {}, pedindo = {}; const mini = id => (J.FOTOS_TELA && J.FOTOS_TELA[id]) || '', url = u => u ? 'url("' + u + '")' : '';
+  const boa = {}, pedindo = {}, MEIO = { t2c1: 98, c3: 88, t3: 86 }; // MEIO: que parte da foto aparece com o celular em pe
+  const mini = id => (J.FOTOS_TELA && J.FOTOS_TELA[id]) || '', url = u => u ? 'url("' + u + '")' : '';
   const pode = () => location.protocol.startsWith('http') && !(J.cfg && J.cfg.d.semHD);
   function pedir(id, ok) { // a foto grande chega depois; ate la aparece a pequena, que vem dentro do jogo
     if (boa[id]) { ok && ok(boa[id]); return; } if (!pode() || !mini(id)) return; if (pedindo[id]) { ok && pedindo[id].push(ok); return; }
@@ -10,7 +11,7 @@ J.fotosTela = (() => {
   }
   return { tem: id => !!mini(id), fundo(id) { pedir(id); return url(boa[id] || mini(id)); }, pedir, mini,
     // poe a foto num elemento: a pequena ja, a grande quando chegar (se ele ainda estiver com a mesma foto)
-    por(el, id) { el.dataset.foto = id; el.style.backgroundImage = url(boa[id] || mini(id)); if (!boa[id]) pedir(id, u => { if (el.dataset.foto === id) el.style.backgroundImage = url(u); }); } };
+    por(el, id) { el.dataset.foto = id; el.style.setProperty('--fx', (MEIO[id] || 80) + '%'); el.style.backgroundImage = url(boa[id] || mini(id)); if (!boa[id]) pedir(id, u => { if (el.dataset.foto === id) el.style.backgroundImage = url(u); }); } };
 })();
 
 (() => {
@@ -37,14 +38,14 @@ J.fotosTela = (() => {
   #menu .mnTopo .mnPerfil:hover,#menu .mnTopo .mnMoedas:hover{border-color:rgba(232,0,30,.75);background:rgba(20,8,12,.7)}#menu .mnTopo .mnMoedas{padding:4px 15px 4px 11px;font:600 18px/1 'Barlow Condensed',Arial,sans-serif;font-variant-numeric:tabular-nums}
   #menu .mnPerfil .avatar{width:36px;height:36px;flex:none}#menu .mnPerfil input{display:block;width:9ch;padding:0;border:0;background:none;box-shadow:none;color:#f1ece6;font:600 17px/1.1 'Barlow Condensed',Arial,sans-serif;pointer-events:none;text-overflow:ellipsis;min-height:0;height:auto}#menu .mnPerfil em{display:block;font:400 14px/1 'Barlow Condensed',Arial,sans-serif;color:#a29b94}#menu .mnPerfil.on em{color:#8fd4a4}
   .mnPe{position:absolute;left:calc(var(--mnX) + 58px);right:calc(18px + env(safe-area-inset-right));bottom:calc(9px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:20px;font:400 15px/1 'Barlow Condensed',Arial,sans-serif;color:#8f8982}
-  #menu .mnPe button{min-height:32px;width:auto;margin:0;padding:0;border:0;background:none;box-shadow:none;font:500 16px/1 'Barlow Condensed',Arial,sans-serif;color:#a8a29b;text-transform:none;letter-spacing:0;text-shadow:0 1px 8px #000;cursor:pointer}#menu .mnPe button:hover{color:#fff}
+  #menu .mnPe button{white-space:nowrap;min-height:32px;width:auto;margin:0;padding:0;border:0;background:none;box-shadow:none;font:500 16px/1 'Barlow Condensed',Arial,sans-serif;color:#a8a29b;text-transform:none;letter-spacing:0;text-shadow:0 1px 8px #000;cursor:pointer}#menu .mnPe button:hover{color:#fff}
   #menu .mnPe .mnEst{display:flex;gap:16px;margin-left:auto;text-shadow:0 1px 8px #000}#menu .mnEst .chip{display:flex;align-items:center;gap:6px;padding:0;border:0;background:none;box-shadow:none;font:400 15px/1 'Barlow Condensed',Arial,sans-serif;color:#9d968f;text-transform:none;letter-spacing:0}#menu .mnEst .chip.oculto{display:none}#menu .mnEst .chip em{font-style:normal}
   body[data-tela=menu] #amigosCanto,body[data-tela=lobby] #amigosCanto{left:var(--mnX);bottom:calc(5px + env(safe-area-inset-bottom))}body[data-tela=menu] .amigosBola,body[data-tela=lobby] .amigosBola{width:42px;height:42px;margin-left:-2px}body[data-tela=menu] .amigosBola svg,body[data-tela=lobby] .amigosBola svg{width:20px;height:20px}
   .mnCodigo{display:flex;gap:8px;margin:clamp(4px,1.6vh,12px) 0;width:min(330px,100%)}#menu .mnCodigo input{flex:1;min-width:0;min-height:50px;padding:0 14px;border:1px solid rgba(210,214,226,.24);border-radius:7px;background:rgba(6,9,15,.7);color:#fff;font:400 22px/1 'Special Elite','Courier New',monospace;letter-spacing:.14em;text-transform:uppercase}#menu .mnCodigo input::placeholder{letter-spacing:0;color:#8d867f;font-size:17px;text-transform:none}#menu .mnCodigo button{min-height:50px;width:auto;margin:0;padding:0 18px;border-radius:7px}
   #menu .mnLista h2{margin:0 0 clamp(4px,1.4vh,12px);font:400 clamp(24px,2.5vw,30px)/1.05 'Special Elite','Courier New',monospace;color:#f1ece6;text-transform:none;letter-spacing:0}
   #menu .msg{margin:0;min-height:0;font:500 16px/1.25 'Barlow Condensed',Arial,sans-serif;color:#ffb0b6;text-shadow:0 1px 8px #000}#menu .msg.ok{color:#9fe0b2}#menu .msg:empty{display:none}
   /* sala online */
-  .lbCol{gap:clamp(5px,1.5vh,13px);align-items:flex-start;padding-bottom:clamp(50px,11vh,64px)}.lbCodigo>span,.lbCampo>span{display:block;margin-bottom:3px;font:500 16px/1.1 'Barlow Condensed',Arial,sans-serif;color:#a29b94}.lbCodigo>div{display:flex;align-items:center;gap:14px}
+  .lbCol{gap:clamp(5px,1.5vh,13px);align-items:flex-start;padding-bottom:clamp(50px,11vh,64px)}.lbCodigo>span,.lbCampo>span{display:block;margin-bottom:clamp(3px,1vh,11px);font:500 16px/1.1 'Barlow Condensed',Arial,sans-serif;color:#a29b94}.lbCodigo>div{display:flex;align-items:center;gap:14px}
   #lobby #lobbyCod{padding:0;border:0;background:none;box-shadow:none;font:400 clamp(40px,min(6vw,13.5vh),76px)/.95 'Special Elite','Courier New',monospace;letter-spacing:.06em;color:#f1ece6;text-shadow:.018em .012em 0 rgba(232,0,30,.72)}
   #lobby #bCopiar{width:auto;min-height:42px;margin:0;padding:0 16px;border:1px solid rgba(210,214,226,.26);border-radius:21px;background:rgba(6,9,15,.62);box-shadow:none;font:500 17px/1 'Barlow Condensed',Arial,sans-serif;color:#e9e4de;text-transform:none;letter-spacing:0}#lobby #bCopiar:hover{border-color:rgba(232,0,30,.8)}
   .lbAjuda{margin:0;max-width:36ch;font:400 clamp(15px,1.6vw,17px)/1.3 'Barlow Condensed',Arial,sans-serif;color:#b9b3ac;text-shadow:0 1px 8px #000}.lbAjuda.oculto{display:none}
@@ -54,6 +55,7 @@ J.fotosTela = (() => {
   .lbPlacas{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}#lobby .lbPlacas li{animation:none!important;position:absolute;left:0;top:0;display:block;width:150px;margin:0 0 0 -75px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:center;opacity:0;transition:opacity .4s;will-change:transform;text-shadow:0 1px 3px #000,0 0 14px #000}#lobby .lbPlacas li.ve{opacity:1}
   .lbPlacas b{display:block;font:600 clamp(18px,1.9vw,22px)/1.1 'Barlow Condensed',Arial,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbPlacas small{display:block;font:400 15px/1.15 'Barlow Condensed',Arial,sans-serif;color:#c2bcb5}.lbPlacas li.eu b{color:#ffd9dc}
   /* capitulos */
+  body[data-tela=historia] #amigosCanto{display:none}
   .cpFoto{position:absolute;inset:0;background:#05070b 70% 50%/cover no-repeat;opacity:0;transition:opacity .55s;will-change:opacity,transform}.cpFoto.ve{opacity:1;animation:cpAnda 26s linear both}@keyframes cpAnda{from{transform:scale(1.02)}to{transform:scale(1.10) translateX(-1.2%)}}
   #historia .mnSombra{background:linear-gradient(90deg,rgba(2,4,8,.93) 0,rgba(2,4,8,.82) 26%,rgba(2,4,8,.38) 46%,rgba(2,4,8,0) 64%),linear-gradient(0deg,rgba(2,4,8,.5),rgba(2,4,8,0) 22%),linear-gradient(180deg,rgba(2,4,8,.62) 0,rgba(2,4,8,.40) 11%,rgba(2,4,8,0) 26%);transition:background-color .4s}#historia.fechado .mnSombra{background-color:rgba(2,4,8,.62)}
   .cpCol{position:absolute;left:var(--mnX);top:0;bottom:0;width:min(440px,48vw);display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 0 calc(12px + env(safe-area-inset-bottom))}
@@ -61,6 +63,7 @@ J.fotosTela = (() => {
   #historia #bHistVoltar{display:grid;place-items:center;width:44px;height:44px;min-height:44px;min-width:44px;margin:0 0 0 -10px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#d8d2cb;cursor:pointer}#historia #bHistVoltar:hover{background:rgba(255,255,255,.08);color:#fff}#historia #bHistVoltar svg{width:26px;height:26px}
   #historia .cpAba{position:relative;min-height:44px;width:auto;margin:0;padding:0 1px;border:0;border-radius:0;background:none;box-shadow:none;font:500 clamp(18px,1.9vw,22px)/1 'Barlow Condensed',Arial,sans-serif;color:#918a83;text-transform:none;letter-spacing:0;white-space:nowrap;cursor:pointer;transition:color .15s}#historia .cpAba:hover{color:#ddd7d0}#historia .cpAba.on{color:#fff}
   #historia .cpAba::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;background:var(--sangue);transform:scaleX(0);transform-origin:0 50%;transition:transform .25s cubic-bezier(.2,.8,.25,1)}#historia .cpAba.on::after{transform:none}
+  #cpAbas{display:flex;gap:clamp(16px,2vw,34px)}
   .cpCorpo{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 10px 8px 18px;margin-left:-18px;scrollbar-width:none;display:flex;flex-direction:column}.cpCorpo::-webkit-scrollbar{display:none}.cpCorpo>.cpLista{margin:auto 0;animation:mnEntra .3s cubic-bezier(.2,.8,.25,1) both}
   .cpItem{border-top:1px solid rgba(210,214,226,.10)}.cpItem:first-child{border-top:0}
   #historia .cpOp{width:100%;min-height:clamp(42px,9.6vh,56px);padding:0;font-size:clamp(20px,2.2vw,26px)}#historia .cpOp i.n{flex:none;width:1.1em;font-style:normal;font-weight:400;color:#8d867f}#historia .cpOp span{flex:1;min-width:0}#historia .cpOp svg{flex:none;width:19px;height:19px;color:#8d867f}#historia .cpItem.feito .cpOp svg{color:#8fd4a4}#historia .cpItem.fechado .cpOp{color:#8a847d}
@@ -77,7 +80,7 @@ J.fotosTela = (() => {
     .mnSombra,#historia .mnSombra{background:linear-gradient(0deg,rgba(2,4,8,.96) 0,rgba(2,4,8,.86) 34%,rgba(2,4,8,.34) 54%,rgba(2,4,8,0) 70%),linear-gradient(180deg,rgba(2,4,8,.66),rgba(2,4,8,0) 30%)}
     .mnCol{right:24px;width:auto;top:calc(76px + env(safe-area-inset-top));justify-content:flex-start;padding-bottom:calc(58px + env(safe-area-inset-bottom))}#menu .mnLogo{font-size:min(19vw,96px)}.mnCol .mnLista{margin-top:auto}#menu .mnLista .mnForte{width:100%}.mnCodigo{width:100%}
     .lbCol{top:auto;bottom:0;justify-content:flex-end;padding-bottom:calc(66px + env(safe-area-inset-bottom))}#lobby .mnForte{width:100%}.lbCampo{width:100%}
-    .mnTopo{left:18px;justify-content:space-between}.cpCol{right:24px;width:auto}.cpTopo{overflow-x:auto;scrollbar-width:none}.cpFoto{bottom:34%;background-position:66% 50%}.cpCorpo>.cpLista{margin:auto 0 0}
+    .mnTopo{left:18px;justify-content:space-between}.cpCol{right:24px;width:auto}.cpTopo{overflow-x:auto;scrollbar-width:none}.cpFoto{bottom:34%;background-position:var(--fx,80%) 50%}#historia .cpAba{font-size:17px}#cpAbas{flex:1;gap:9px;justify-content:space-between}.cpTopo{gap:8px}.lbPlacas.cheia small{display:none}#lobby .lbPlacas.cheia li{width:86px;margin-left:-43px}#menu .mnPe{gap:16px}#menu .mnPe .mnEst{gap:12px}#menu #hdChip{display:none}.cpCorpo>.cpLista{margin:auto 0 0}
   }
   @media(max-height:420px) and (min-aspect-ratio:1/1){#menu .mnLogo{font-size:52px}.mnOnda{height:24px}:root{--mnL:34px;--mnT:21px}#menu .mnLista .mnForte{min-height:48px}}
   @media(prefers-reduced-motion:reduce){.mnLista,.cpCorpo>.cpLista,.cpFoto.ve{animation:none!important}.cpFoto{transition:none}}`;
@@ -156,7 +159,7 @@ J.telaSala = (() => {
   const li = new Map(); let ul = null; const el = (t, x) => { const e = document.createElement(t); e.textContent = x; return e; };
   return {
     desenhar(L, eu, max, cena) {
-      ul = document.getElementById('lobbyLista'); const ids = new Set(L.map(p => p.id)); [...li.keys()].forEach(id => { if (!ids.has(id)) { li.get(id).remove(); li.delete(id); } });
+      ul = document.getElementById('lobbyLista'); ul.classList.toggle('cheia', L.length > 2); const ids = new Set(L.map(p => p.id)); [...li.keys()].forEach(id => { if (!ids.has(id)) { li.get(id).remove(); li.delete(id); } });
       L.forEach((p, i) => { let d = li.get(p.id); if (!d) { d = document.createElement('li'); li.set(p.id, d); ul.appendChild(d); } d.textContent = ''; d.className = (p.id === eu ? 'eu' : '') + (d.dataset.ve ? ' ve' : ''); d.append(el('b', p.nome), el('small', p.id === eu ? (i ? 'Você' : 'Você criou a sala') : i ? 'Na sala' : 'Criou a sala')); }); cena.sala(L.length ? L : null);
     },
     quadro(cena) { const r = innerWidth, h = innerHeight; cena.placas().forEach(p => { const d = li.get(p.id); if (!d) return; d.style.transform = 'translate(' + (p.x * r).toFixed(1) + 'px,' + Math.min(h - 54, p.y * h + 4).toFixed(1) + 'px)'; if (p.pronto && !d.dataset.ve) { d.dataset.ve = '1'; d.classList.add('ve'); } }); }

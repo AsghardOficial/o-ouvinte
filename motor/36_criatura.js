@@ -48,7 +48,7 @@ J.criatura = (() => {
       };
       m.customProgramCacheKey = () => 'ouvinte2' + (det ? 'P' : '');
     }
-    Object.assign(m.userData, { lin: true, corLin: true, hdFeito: true, semRelevo: true, relevoAuto: false }); return m;
+    m.defines.GENTE = '1.2'; Object.assign(m.userData, { lin: true, corLin: true, hdFeito: true, semRelevo: true, relevoAuto: false }); return m; // (GENTE: a luz da lanterna em 10_video)
   }
   function textura(img, srgb) { const t = new THREE.Texture(img); t.anisotropy = J.aniso || 4; t.encoding = srgb ? THREE.sRGBEncoding : THREE.LinearEncoding; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t; }
 
