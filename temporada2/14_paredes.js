@@ -7,6 +7,7 @@
     const tinta = cor => M('t' + cor, () => S({ map: TX.parede(cor), roughness: 0.86 })), papel = (a, b, c, hd) => M('p' + a, () => S({ map: marca(JT.papel(a, b, c), hd), roughness: 0.92 })),
       lambri = cor => M('l' + cor, () => S({ map: JT.lambri(cor), roughness: 0.6 })), madeira = cor => M('m' + cor, () => S({ map: JT.madeira(cor), roughness: 0.55 })), azul = cor => M('a' + cor, () => S({ map: TX.ceramica(cor), roughness: 0.3 })),
       marm = cor => M('r' + cor, () => S({ map: TX.marmore(cor), roughness: 0.34, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })), liso = (cor, rug, met) => M('c' + cor, () => S({ color: cor, roughness: rug || 0.6, metalness: met || 0 })), tijolo = () => M('tij', () => S({ map: J.ext.tex.tijolo(), roughness: 0.95 }));
+    const lisa = cor => M('k' + cor, () => { const t = TX.parede(cor).clone(); t.needsUpdate = true; return S({ map: marca(t, 'concreto'), roughness: 0.88 }); }); // parede pintada sem as rachaduras do gesso (senao toda loja teria as mesmas manchas)
     const breu = new THREE.MeshBasicMaterial({ color: 0x040404 }), K0 = kit(quadro(0, 0, 0), 'praca'), KS = kit(quadro(0, 0, 0), 'servico'), poe = (K, g, m, o) => K.obra.fixo(K, g, m, o);
 
     // parede = [A, B, vaos]: de A ate B (A fica a esquerda de quem olha para ela); vaos = [[de, ate, altura, base]...] medidos a partir de A
@@ -32,15 +33,15 @@
     const escuro = madeira('#3a2414'), claro = madeira('#6a4a2e'), creme = liso(0xa89c84, 0.8), latao = liso(0x8a6a30, 0.35, 0.8);
     const FAZ = {
       W1: (K, ws) => classico(K, ws, papel('#8c7660', 'rgba(120,40,50,.5)', 'flor', 'papel_flor'), lambri('#7a5a3c'), claro, creme),
-      W2: (K, ws) => pintada(K, ws, tinta('#1d3550'), 1.15, tinta('#2f93b8'), 0.06, tinta('#8f9aa4')),
+      W2: (K, ws) => pintada(K, ws, tinta('#1d3550'), 1.15, tinta('#2f93b8'), 0.06, lisa('#8f9aa4')),
       W3: (K, ws) => classico(K, ws, papel('#5c7080', 'rgba(20,25,30,.35)', 'listras', 'papel_listras'), lambri('#8a7a62'), claro, creme),
-      E1: (K, ws) => ws.forEach(w => { pele(K, w, 0, 0.92, tinta('#c0942a'), { tile: 3 }); pele(K, w, 0.92, TETO_L, papel('#2c4a86', 'rgba(240,215,120,.7)', 'estrelas', 'papel_estrelas'), { tile: TETO_L - 0.92 }); rodape(K, w, liso(0x7a1c16, 0.5)); ripa(K, w, 0.90, 0.09, 0.03, liso(0x9a2a1e, 0.45)); }),
+      E1: (K, ws) => ws.forEach(w => { pele(K, w, 0, 0.92, lisa('#c0942a'), { tile: 3 }); pele(K, w, 0.92, TETO_L, papel('#2c4a86', 'rgba(240,215,120,.7)', 'estrelas', 'papel_estrelas'), { tile: TETO_L - 0.92 }); rodape(K, w, liso(0x7a1c16, 0.5)); ripa(K, w, 0.90, 0.09, 0.03, liso(0x9a2a1e, 0.45)); }),
       E2: (K, ws) => pintada(K, ws, azul('#cfd2cc'), 1.5, tinta('#2f7a48'), 0.10, tinta('#b4c0b0'), 1.2),
       E3: (K, ws) => classico(K, ws, papel('#a8946e', 'rgba(60,38,20,.34)', 'damasco', 'papel_bege'), lambri('#7a5232'), escuro, creme),
       N1: (K, ws) => classico(K, ws, papel('#3a4a30', 'rgba(198,168,98,.25)', 'damasco', 'papel_vinho2'), lambri('#4a2e1c'), escuro, escuro),
       N2: (K, ws) => ws.forEach((w, i) => { if (i === 1 || i === 2) { pele(K, w, 0, TETO_L, tijolo(), { tile: 0.9 }); rodape(K, w, escuro); return; } pele(K, w, 0, 1.0, lambri('#5c3a22'), { tile: 0.9, tv: 1.0 }); pele(K, w, 1.0, TETO_L, tinta('#a8895a'), { v0: 0 }); rodape(K, w, escuro); ripa(K, w, 0.98, 0.06, 0.034, escuro, 1.2); }),
       N3: (K, ws) => ws.forEach(w => { pele(K, w, 0, 1.0, marm('#6e675c'), { tile: 1.6 }); pele(K, w, 1.0, TETO_L, papel('#5a1f28', 'rgba(188,138,82,.28)', 'damasco', 'papel_vinho'), { tile: TETO_L - 1.0 }); rodape(K, w, MT.preto); ripa(K, w, 0.99, 0.035, 0.022, latao); }),
-      S1: (K, ws) => pintada(K, ws, tinta('#1c3f7a'), 1.1, tinta('#a82a22'), 0.09, tinta('#9ea8b2')),
+      S1: (K, ws) => pintada(K, ws, lisa('#1c3f7a'), 1.1, tinta('#a82a22'), 0.09, lisa('#9ea8b2')),
       S2: (K, ws) => { ws.forEach(w => pele(K, w, 0, TETO_L, tinta('#8f887a'), { v0: 0 })); reboco(K, ws[0], 2.2, 1.5, 2.6, 1.5); reboco(K, ws[0], 6.3, 0.7, 1.7, 1.2); reboco(K, ws[1], 1.5, 2.2, 2.0, 1.4); reboco(K, ws[3], 4.4, 1.2, 3.0, 2.0); }
     };
     LOJAS.forEach(L => {

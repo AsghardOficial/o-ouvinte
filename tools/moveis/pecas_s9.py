@@ -101,3 +101,32 @@ def camaD(): # cama de campanha do vigia: armacao, colchao listrado fino, traves
 def paleteiraP(): # carrinho hidraulico de paletes
     m = Movel('paleteiraP', chao=0, alc=.3); C = sujo('#9a3a10', '#2a1a10', 5., .55, True); m.add('fundido', junta(*[cx(.155, .055, 1.12, s * .195, .095, -.12, .008, 1, corte=.5) for s in (-1, 1)], cx(.54, .22, .10, 0, .17, .45, .010, 1), cx(.20, .30, .16, 0, .30, .53, .012, 1)), cor=C); m.add('preto', junta(*[_roda(.038, .10, s * .195, .042, -.60) for s in (-1, 1)], *[_roda(.092, .055, s * .06, .094, .60) for s in (-1, 1)])); H = [V3(0, .42, .60), V3(0, .80, .72), V3(0, 1.16, .84)]
     m.add('fundido', junta(tubo(H, .020, 9), tubo(catmull([V3(-.03, 1.12, .826), V3(-.15, 1.22, .86), V3(-.14, 1.34, .90), V3(0, 1.36, .905), V3(.14, 1.34, .90), V3(.15, 1.22, .86), V3(.03, 1.12, .826)], 4), .014, 8)), cor=C); m.add('cromado', junta(mv(torno([(.030, 0), (.030, .16), (.018, .165), (.018, .26), (0, .262)], 12), (0, .34, .60)), tubo([V3(.02, 1.18, .84), V3(.02, 1.28, .885)], .006, 5)), cor='#8a8a84'); m.add('tinta', junta(*[tab(.05, .012, .001, s * .195, .122, -.55) for s in (-1, 1)]), cor='#a89a2a'); return m
+
+def _louca(R1, R2, prof, labio): # mictorio de parede: casca oval; o labio de baixo avanca mais. v: fundo de fora -> borda -> dentro
+    def f(u, v):
+        t = 2 * pi * u; c, s = cos(t), sin(t); zr = prof * (.78 - labio * s + .10 * abs(c)); 
+        if v < .42: k = v / .42; r, z = .86 + .14 * k ** .5, zr * k
+        elif v < .58: k = (v - .42) / .16; r, z = 1 - .085 * k, zr + .012 * sin(pi * k)
+        else: k = (v - .58) / .42 * .975; r, z = .915 * (1 - k) ** .62, zr - (zr - .055) * (1 - (1 - k) ** 2.4)
+        return V3(R1 * r * c, R2 * r * s - .17 * max(0, .915 - r) * (v > .5), z)
+    return certo(superf(f, 33, 25))
+def mictorioP(): # quatro mictorios com divisorias; um esta interditado com saco preto e fita
+    m = Movel('mictorioP', chao=0, parede=0, alc=.3); r = np.random.default_rng(5); L = sujo('#c8c6ba', '#7a6438', 5., .45); q = _louca(.185, .33, .30, .30)
+    for i in range(4):
+        x = -1.05 + .70 * i; m.add('brilho', mv(q, (x, .72, .004)), cor=L, ang=70); m.add('preto', mv(torno([(.034, 0), (.034, .006), (0, .008)], 14, 'z'), (x, .580, .0545)))
+        m.add('cromado', junta(tubo(catmull([V3(x, 1.045, .10), V3(x, 1.12, .10), V3(x, 1.18, .085), V3(x, 1.20, .02)], 4), .014, 8), mv(torno([(.034, 0), (.034, .006), (.024, .012)], 14, 'z'), (x, 1.20, .001)), mv(torno([(.026, -.03), (.030, -.02), (.030, .02), (.022, .03), (.010, .05), (0, .051)], 12), (x, 1.10, .10))), cor='#9a9a94')
+        for k in range(3): m.add('tinta', mv(torno([(0, 0), (.0045, .0), (.0045, .002), (0, .002)], 6), (x + .012 * (k - 1), .5405, .135 + .01 * (k % 2))), cor='#5a5a54')
+    m.add('fundido', junta(*[cx(.022, .95, .46, -1.40 + .70 * i, 1.02, .235, .006, 1, corte=.5) for i in range(5)]), cor=sujo('#4a6a70', '#2a2a20', 3., .4)); m.add('cromado', junta(*[cx(.030, .045, .030, -1.40 + .70 * i, y, .018, .003, corte=0) for i in range(5) for y in (.70, 1.36)]), cor='#7a7a76')
+    from mathutils import noise; nz = lambda a, b, c: noise.noise((a, b, c)) # saco de lixo por cima do terceiro
+    sc = superf(lambda u, v: (lambda t, b: V3(.35 + (.235 + .02 * nz(3 * cos(t), 3 * sin(t), 4 * v)) * b * cos(t), .72 + (.385 + .02 * nz(5 * cos(t), 4 * v, 1.)) * b * sin(t), .002 + .355 * (1 - b ** 3.2) * (.80 - .24 * sin(t) * b) + .016 * nz(7 * cos(t) * b, 7 * sin(t) * b, 2.) + .010 * nz(16 * cos(t) * b, 16 * sin(t) * b, 5.)))(2 * pi * u, 1 - .985 * v), 41, 21); m.add('verniz', certo(sc), cor='#0e0f10', ang=50)
+    m.add('tinta', certo(superf(lambda u, v: (lambda x: V3(.35 + x, .80 + .05 * v + .03 * x, .335 - 1.9 * x * x))(-.22 + .44 * u), 11, 2)), cor='#b8941c'); [m.add('tinta', certo(superf(lambda u, v, x0=x0: (lambda x: V3(.35 + x, .80 + .05 * v + .03 * x, .3365 - 1.9 * x * x))(x0 + .035 * u + .02 * v), 3, 2)), cor='#141210') for x0 in np.arange(-.20, .17, .075)]; return m
+
+def secadorP(): # secador de maos de metal esmaltado; origem no centro, z = 0 na parede
+    m = Movel('secadorP', chao=-9, parede=0, alc=.14); C = sujo('#b0aea4', '#6a5a3c', 7., .4); m.add('verniz', cx(.25, .23, .135, 0, 0, .0675, .028, 3, corte=0), cor=C, ang=60); m.add('fundido', junta(cx(.262, .008, .142, 0, -.112, .070, .003, corte=0), cx(.262, .242, .010, 0, 0, .005, .003, corte=0)), cor='#4a4a46')
+    m.add('cromado', junta(tubo(catmull([V3(0, -.10, .080), V3(0, -.145, .085), V3(0, -.165, .11), V3(0, -.175, .145)], 4), .024, 14), mv(torno([(.032, 0), (.032, .008), (.026, .014), (.022, .012), (0, .013)], 18, 'z'), (0, .045, .135))), cor='#a0a09a'); m.add('preto', mv(torno([(0, 0), (.020, 0)], 12, 'z'), (0, -.176, .1465))); m.add('tinta', tab(.10, .018, .001, 0, -.035, .1355), cor='#3a3a36'); return m
+
+def trocadorP(): # trocador de bebe de parede, aberto; origem no chao, encostado
+    m = Movel('trocadorP', chao=0, parede=0, alc=.3); C = sujo('#a89e8a', '#5a4a2c', 4., .45); m.add('verniz', cx(.90, .56, .11, 0, 1.12, .055, .030, 3, corte=.5), cor=C, ang=60); m.add('preto', cx(.78, .44, .02, 0, 1.12, .108, .02, 2, corte=0))
+    bdj = superf(lambda u, v: V3((u - .5) * .84, .845 + .075 * min(1, abs(2 * u - 1) ** 6 + abs(2 * v - 1) ** 6) + .018 * (2 * u - 1) ** 2, .12 + .50 * v), 21, 15); m.add('verniz', junta(certo(bdj, 1), vira(certo(bdj, 1)), mv(moldura([(-.012, -.10), (-.012, .008), (.010, .008), (.010, -.10)], .84, .50), (0, .935, .37), rx(-pi / 2))), cor=C, ang=60)
+    m.add('preto', junta(*[certo(superf(lambda u, v, a=a: V3((u - .5) * .82, .872 + .045 * sin(pi * u) + .02 * a, .30 + .10 * a + .045 * v + .02 * sin(7 * u + a)), 13, 2)) for a in (0, 1)])); m.add('fundido', junta(*[tubo([V3(s * .40, .92, .56), V3(s * .41, 1.26, .10)], .008, 6) for s in (-1, 1)]), cor='#5a5a56'); m.add('tinta', mv(tab(.12, .12, .001, .28, 1.30, .111)), cor='#4a6a86'); return m
+

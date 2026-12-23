@@ -618,7 +618,7 @@ J.T2.criarRoteiro = function (n, ctx) {
   function espalharItens() {
     const RS = J.rng(((ctx.seed | 0) >>> 0) + 2121), lugares = [];
     for (const k of Object.keys(casa.spots).sort()) {
-      const s = casa.spots[k]; if (s.y > 2.5 || s.z > ZF - 1.5 || Math.abs(s.x) > 24.5) continue;
+      const s = casa.spots[k]; if (s.y > 1.4 || s.z > ZF - 1.5 || Math.abs(s.x) > 24.5) continue; // (nada em pilha mais alta que os olhos: ninguem acharia)
       if (/^sala3/.test(k) || k === 'E1_chao' || naSala(V(s.x, s.y, s.z))) continue; lugares.push(k);
     }
     const usar = (filtro) => { const l = lugares.filter(k => filtro(casa.spots[k])); if (!l.length) return null; const k = l[Math.floor(RS() * l.length)]; lugares.splice(lugares.indexOf(k), 1); return k; };

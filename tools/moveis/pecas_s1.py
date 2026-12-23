@@ -220,10 +220,10 @@ def estFarmF(): # atras do balcao: gaveteiro de botica embaixo e prateleiras che
     m.add(W, cx(L - .04, .030, D, 0, ys[1] + .010, 0, .005, veio=0), cor=c); nx, ny = 12, 3; w = (L - .08) / nx; h = (ys[1] - .09) / ny
     for i in range(nx):
         for j in range(ny): x = -L / 2 + .04 + w * (i + .5); y = .085 + h * (j + .5); z = D / 2 - .014 + (.05 if (i, j) in ((3, 1), (8, 2)) else 0); m.add(W, cx(w - .012, h - .012, .020, x, y, z, .004, veio=0, corte=0), cor=tons2(['#d8bc94', '#c8ae8c', '#dcc4a0'][(i * 3 + j) % 3], .2, 5)); m.add('latao', cx(.050, .022, .003, x, y + h * .16, z + .011, .0006, corte=0)); m.add('tinta', tab(.044, .016, .001, x, y + h * .16, z + .0130), cor='#b8ac8c'); m.add('latao', mv(torno([(.0075, 0), (.0045, .006), (.0085, .012), (.006, .018), (0, .019)], 8, 'z'), (x, y - h * .16, z + .010)), ang=60)
-    [m.add(W, cx(.022, A - ys[1], D - .03, x, (A + ys[1]) / 2, 0, .002, veio=1), cor=c) for x in (-.88, 0.02, .90)]; bd = [-L / 2 + .03, -.88, .02, .90, L / 2 - .03]
+    [m.add(W, cx(.022, A - ys[1], D - .03, x, (A + ys[1]) / 2, 0, .002, veio=1), cor=c) for x in (-.88, .15, .90)]; bd = [-L / 2 + .03, -.88, .15, .90, L / 2 - .03]
     for i in (1, 2, 3):
         y = ys[i]; i > 1 and m.add(W, cx(L - .05, .022, D - .02, 0, y + .0125, 0, .003, veio=0), cor=c)
-        for a, b in zip(bd[:-1], bd[1:]): enche(m, r, a + .014, b - .014, y + .0255, ys[i + 1] - y - .05, D / 2 - .03, D - .04, [[F_med, F_med, F_boti]][0], .10, 0)
+        for a, b in zip(bd[:-1], bd[1:]): enche(m, r, a + .014, -.12 if i == 1 and b == .15 else b - .014, y + .0255, ys[i + 1] - y - .05, D / 2 - .03, D - .04, [[F_med, F_med, F_boti]][0], .10, 0)
     m.add(W, cornija([(0, 2.16), (.012, 2.162), (.018, 2.180), (.036, 2.200), (.046, 2.216), (.046, 2.232), (-.02, 2.232)], L, D), cor=c); m.add('atlas3', n3(disco(.17, 24, 0, 2.43, .10), 'cruz'), atlas=True); m.add('verniz', mv(torno([(0, -.02), (.18, -.02), (.18, .018), (.172, .024), (.165, .018)], 28, 'z'), (0, 2.43, .085)), cor='#0c2a18'); return m
 def F_boti(m, r, x, y, zf, alt, prof, lx): # vidros antigos de botica
     if lx < .10: return 0
@@ -277,7 +277,7 @@ def _aco(nome, larg, alt, prof, plano, sem, cor='#5a5e62', vao=.17): # estante d
     m = Movel(nome, parede=-prof / 2 - .002, alc=.34); r = np.random.default_rng(sem); f = ferro_velho(cor, '#4a4e52', '#4a2814', .55); ys = Ys(alt); n = len(ys); nc = max(2, int(round(larg / 1.3)) + 1)
     for k in range(nc):
         x = -larg / 2 + .02 + (larg - .04) * k / (nc - 1)
-        for s in (-1, 1): m.add('fundido', junta(tab(.036, alt, .003, x, alt / 2, s * (prof / 2 - .0015), 1), tab(.003, alt, .036, x + (.0165 if k == 0 else -.0165) * (-1 if k == 0 else 1), alt / 2, s * (prof / 2 - .018), 1)), cor=f); s > 0 and m.add('tinta', junta(*[tab(.008, .014, .0006, x, .10 + .09 * j, prof / 2 + .0004) for j in range(int(alt / .09) - 1)]), cor='#0c0c0c')
+        for s in ((-1, 1) if k in (0, nc - 1) else (-1,)): m.add('fundido', junta(tab(.036, alt, .003, x, alt / 2, s * (prof / 2 - .0015), 1), tab(.003, alt, .036, x + (.0165 if k == 0 else -.0165) * (-1 if k == 0 else 1), alt / 2, s * (prof / 2 - .018), 1)), cor=f); s > 0 and m.add('tinta', junta(*[tab(.008, .014, .0006, x, .10 + .09 * j, prof / 2 + .0004) for j in range(int(alt / .09) - 1)]), cor='#0c0c0c')
     for i, y in enumerate(ys): m.add('fundido', cx(larg - .02, .030, prof - .012, 0, y + .010, 0, .003, corte=.6), cor=f); i < n - 1 and enche(m, r, -larg / 2 + .05, larg / 2 - .05, y + .0255, ys[i + 1] - y - .05, prof / 2 - .01, prof - .02, plano[min(i, len(plano) - 1)], .14, vao if i == 1 else 0)
     w = (larg - .04) / (nc - 1); a = atan2(alt * .5, w); [m.add('fundido', mv(tab(hypot(w, alt * .5), .020, .002, 0, 0, 0, 0), (0 if nc == 2 else -larg / 2 + .02 + w / 2, alt * .62, -prof / 2 - .0005 * s), rz(s * a)), cor=f) for s in (-1, 1)]; return m
 def estEstoque(): return _aco('estEstoque', 2.4, 2.1, .45, [[F_papelao]], 59)

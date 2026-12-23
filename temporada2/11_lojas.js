@@ -123,7 +123,7 @@ J.T2 = J.T2 || {};
     K.col(lx - W / 2, lz - D / 2, lx + W / 2, lz + D / 2, 0, 1.05);
     if (nome) K.spot(nome, lx + (gira ? 0 : comp * 0.25), 1.04, lz + (gira ? comp * 0.25 : 0));
     if (esconde) { // atras do balcao, agachado
-      const tx = lx - frente[0] * 0.75, tz = lz - frente[1] * 0.75;
+      const dl = Math.min(/quiosque/.test(esconde) ? 0.36 : 0.62, comp * 0.25 - 0.03), tx = lx - frente[0] * 0.75 + (gira ? 0 : dl), tz = lz - frente[1] * 0.75 + (gira ? dl : 0); // (ao lado da registradora: ela ficava bem na frente dos olhos)
       K.esc({ tipo: 'balcao', l: [tx, tz], cam: [tx + frente[0] * 0.2, 1.12, tz + frente[1] * 0.2], olhar: ry || 0, rotulo: esconde }); // espia por cima do tampo
     }
   }
