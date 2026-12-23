@@ -1237,6 +1237,20 @@
   }
  },
  "sons": {
+  "agarra1": {
+   "arquivo": "agarra1.mp3",
+   "bytes": 16972,
+   "cat": "monstro",
+   "dur": 1.35,
+   "fora": 1
+  },
+  "agarra2": {
+   "arquivo": "agarra2.mp3",
+   "bytes": 16972,
+   "cat": "monstro",
+   "dur": 1.35,
+   "fora": 1
+  },
   "alivio1": {
    "arquivo": "alivio1.mp3",
    "bytes": 33899,
@@ -1535,6 +1549,13 @@
    "bytes": 19480,
    "cat": "monstro",
    "dur": 1.55,
+   "fora": 1
+  },
+  "espinha1": {
+   "arquivo": "espinha1.mp3",
+   "bytes": 28884,
+   "cat": "monstro",
+   "dur": 2.35,
    "fora": 1
   },
   "estalo": {
@@ -2018,6 +2039,20 @@
    ],
    "dur": 40.5
   },
+  "rasga1": {
+   "arquivo": "rasga1.mp3",
+   "bytes": 35153,
+   "cat": "monstro",
+   "dur": 2.85,
+   "fora": 1
+  },
+  "rasga2": {
+   "arquivo": "rasga2.mp3",
+   "bytes": 32018,
+   "cat": "monstro",
+   "dur": 2.6,
+   "fora": 1
+  },
   "respira2": {
    "arquivo": "respira2.mp3",
    "bytes": 95653,
@@ -2054,6 +2089,41 @@
     4.25
    ],
    "dur": 4.5
+  },
+  "splat1": {
+   "arquivo": "splat1.mp3",
+   "bytes": 13524,
+   "cat": "monstro",
+   "dur": 1.07,
+   "fora": 1
+  },
+  "splat2": {
+   "arquivo": "splat2.mp3",
+   "bytes": 13524,
+   "cat": "monstro",
+   "dur": 1.07,
+   "fora": 1
+  },
+  "splat3": {
+   "arquivo": "splat3.mp3",
+   "bytes": 13524,
+   "cat": "monstro",
+   "dur": 1.07,
+   "fora": 1
+  },
+  "sufoco1": {
+   "arquivo": "sufoco1.mp3",
+   "bytes": 17599,
+   "cat": "voz_jogador",
+   "dur": 1.4,
+   "fora": 1
+  },
+  "sufoco2": {
+   "arquivo": "sufoco2.mp3",
+   "bytes": 14151,
+   "cat": "voz_jogador",
+   "dur": 1.1,
+   "fora": 1
   },
   "sussurro1": {
    "arquivo": "sussurro1.mp3",
@@ -2251,6 +2321,20 @@
    "bytes": 37974,
    "cat": "efeito",
    "dur": 3.1
+  },
+  "visceras1": {
+   "arquivo": "visceras1.mp3",
+   "bytes": 30765,
+   "cat": "monstro",
+   "dur": 2.5,
+   "fora": 1
+  },
+  "visceras2": {
+   "arquivo": "visceras2.mp3",
+   "bytes": 30765,
+   "cat": "monstro",
+   "dur": 2.5,
+   "fora": 1
   }
  },
  "voz": {
@@ -2671,5 +2755,75 @@
  "torre": {
   "arquivo": "torre1.bin",
   "bytes": 2895114
+ },
+ "monstro3": {
+  "alta": {
+   "arquivo": "ouvinte3_alta.bin",
+   "bytes": 3608316,
+   "tex": {
+    "1k": {
+     "cor": [
+      "ouvinte3_cor_1k.jpg",
+      172866
+     ],
+     "nor": [
+      "ouvinte3_nor_alta_1k.jpg",
+      345638
+     ],
+     "rug": [
+      "ouvinte3_rug_1k.jpg",
+      263602
+     ]
+    },
+    "2k": {
+     "cor": [
+      "ouvinte3_cor_2k.jpg",
+      581557
+     ],
+     "nor": [
+      "ouvinte3_nor_alta_2k.jpg",
+      1436203
+     ],
+     "rug": [
+      "ouvinte3_rug_2k.jpg",
+      838350
+     ]
+    }
+   }
+  },
+  "ultra": {
+   "arquivo": "ouvinte3_ultra.bin",
+   "bytes": 12060756,
+   "tex": {
+    "2k": {
+     "cor": [
+      "ouvinte3_cor_2k.jpg",
+      581557
+     ],
+     "nor": [
+      "ouvinte3_nor_ultra_2k.jpg",
+      1335235
+     ],
+     "rug": [
+      "ouvinte3_rug_2k.jpg",
+      838350
+     ]
+    },
+    "4k": {
+     "cor": [
+      "ouvinte3_cor_4k.jpg",
+      1590935
+     ],
+     "nor": [
+      "ouvinte3_nor_ultra_4k.jpg",
+      5407776
+     ],
+     "rug": [
+      "ouvinte3_rug_4k.jpg",
+      2076950
+     ]
+    }
+   }
+  }
  }
 }

@@ -246,10 +246,13 @@ def etapa_forno(D, quais=None):
         t = time.time(); c, n, r = forno.assar(m, o['niveis'], aos, o['ks'], o['r'], m.T['cabeca'], nivel, S, ruido, fbm, vP, None, print)
         for k, a, ql in (('cor', c, 88), ('nor', n * .5 + .5, 90), ('rug', r, 86)): Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(D + '/%s_%d.jpg' % (k, S), quality=ql, subsampling=0 if k != 'cor' else 1, optimize=True)
         print('texturas', S, '%.1fs' % (time.time() - t), {k: os.path.getsize(D + '/%s_%d.jpg' % (k, S)) // 1024 for k in ('cor', 'nor', 'rug')}, flush=True)
-def etapa_instala(D):  # copia para assets/monstro2, atualiza o manifesto e gera a versao compacta que vai dentro do index.html
+def etapa_sangue(D, quais=None):   # sangue por cima da pele pronta: grava em D/s/
+    import sangue
+    o = pickle.load(open(D + '/nivel.pkl', 'rb')); aos = pickle.load(open(D + '/ao.pkl', 'rb')); lados = [int(x) for x in os.environ.get('LADOS', '1024,2048,4096').split(',')]; sangue.etapa(D, o, cria(), aos, lados, ruido, fbm)
+def etapa_instala(D):  # copia para assets/monstro3 (com as peles de D/s, que ja tem sangue), atualiza o manifesto e gera a versao compacta que vai dentro do index.html
     import base64, io, json, shutil
     from PIL import Image
-    RAIZ = os.path.join(AQUI, '..', '..'); A = os.path.join(RAIZ, 'assets', 'monstro2'); os.makedirs(A, exist_ok=True); tam = lambda f: os.path.getsize(os.path.join(A, f))
+    RAIZ = os.path.join(AQUI, '..', '..'); P_ = D + '/s' if os.path.exists(D + '/s/cor_2048.jpg') else D; A = os.path.join(RAIZ, 'assets', 'monstro3'); os.makedirs(A, exist_ok=True); tam = lambda f: os.path.getsize(os.path.join(A, f))
     def reduz(im, S, normal):
         if im.size[0] == S: return im
         if not normal: return im.resize((S, S), Image.LANCZOS)
@@ -258,17 +261,17 @@ def etapa_instala(D):  # copia para assets/monstro2, atualiza o manifesto e gera
     def grava(k, S0, S, nome, q):
         if nome in feitos: return [nome + '.jpg', tam(nome + '.jpg')]
         feitos.add(nome)
-        im = reduz(Image.open(D + '/%s_%d.jpg' % (k, S0)), S, k == 'nor'); f = '%s.jpg' % nome
-        if S0 == S: shutil.copyfile(D + '/%s_%d.jpg' % (k, S0), os.path.join(A, f))
+        im = reduz(Image.open(P_ + '/%s_%d.jpg' % (k, S0)), S, k == 'nor'); f = '%s.jpg' % nome
+        if S0 == S: shutil.copyfile(P_ + '/%s_%d.jpg' % (k, S0), os.path.join(A, f))
         else: im.save(os.path.join(A, f), quality=q, subsampling=1 if k == 'cor' else 0, optimize=True)
         return [f, tam(f)]
     man = {}
     for nv, S0, ts in (('alta', 2048, ((1024, '1k'), (2048, '2k'))), ('ultra', 4096, ((2048, '2k'), (4096, '4k')))):
-        if not os.path.exists(D + '/nor_%d.jpg' % S0): print('sem', S0); continue
-        f = 'ouvinte2_%s.bin' % nv; shutil.copyfile(D + '/' + f, os.path.join(A, f)); man[nv] = dict(arquivo=f, bytes=tam(f), tex={n: dict(cor=grava('cor', S0, S, 'ouvinte2_cor_' + n, 86), nor=grava('nor', S0, S, 'ouvinte2_nor_%s_%s' % (nv, n), 88), rug=grava('rug', S0, S, 'ouvinte2_rug_' + n, 84)) for S, n in ts})
-    mp = os.path.join(RAIZ, 'assets', 'manifesto.json'); m = json.load(open(mp, encoding='utf-8')); m['monstro2'] = man; json.dump(m, open(mp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        if not os.path.exists(P_ + '/nor_%d.jpg' % S0): print('sem', S0); continue
+        f = 'ouvinte3_%s.bin' % nv; shutil.copyfile(D + '/ouvinte2_%s.bin' % nv, os.path.join(A, f)); man[nv] = dict(arquivo=f, bytes=tam(f), tex={n: dict(cor=grava('cor', S0, S, 'ouvinte3_cor_' + n, 86), nor=grava('nor', S0, S, 'ouvinte3_nor_%s_%s' % (nv, n), 88), rug=grava('rug', S0, S, 'ouvinte3_rug_' + n, 84)) for S, n in ts})
+    mp = os.path.join(RAIZ, 'assets', 'manifesto.json'); m = json.load(open(mp, encoding='utf-8')); m['monstro3'] = man; json.dump(m, open(mp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     b64 = lambda b: base64.b64encode(b).decode()
-    def jpg(k, S, q): im = reduz(Image.open(D + '/%s_1024.jpg' % k), S, k == 'nor'); b = io.BytesIO(); im.save(b, 'JPEG', quality=q, subsampling=2 if k != 'nor' else 0, optimize=True); return 'data:image/jpeg;base64,' + b64(b.getvalue())
+    def jpg(k, S, q): im = reduz(Image.open(P_ + '/%s_1024.jpg' % k), S, k == 'nor'); b = io.BytesIO(); im.save(b, 'JPEG', quality=q, subsampling=2 if k != 'nor' else 0, optimize=True); return 'data:image/jpeg;base64,' + b64(b.getvalue())
     js = '// gerado por tools/criatura/gerar.py (etapa instala): a criatura em tamanho compacto, para quando a versao de alta definicao nao estiver disponivel\nJ.criaturaDados = { cor: "%s",\nnor: "%s",\nrug: "%s",\nbin: "%s" };\n' % (jpg('cor', 1024, 78), jpg('nor', 1024, 80), jpg('rug', 512, 80), b64(open(D + '/ouvinte2_baixa.bin', 'rb').read())); js = 'window.J = window.J || {};\n' + js; open(os.path.join(RAIZ, 'motor', '35_criatura_dados.js'), 'w').write(js); print('manifesto', {k: (v['bytes'] // 1024, {n: [x[1] // 1024 for x in t.values()] for n, t in v['tex'].items()}) for k, v in man.items()}, 'dentro do jogo', len(js) // 1024, 'KB')
 if __name__ == '__main__':
     D = sys.argv[1]; os.makedirs(D, exist_ok=True)

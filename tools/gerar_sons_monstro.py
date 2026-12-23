@@ -424,6 +424,81 @@ def falha(r, zum):
 for _i, _z in enumerate((.10, .22, .34)): som(f'luzfalha{_i + 1}', cat='efeito')(lambda r, z=_z: falha(r, z))
 
 
+# ------------------------------------------------------------------ A CAPTURA: agarra, rasga, a espinha saindo, orgaos caindo
+def agarra(r):
+    """as duas maos fecham em voce: tranco grave, pano esticando, unhas entrando"""
+    n = n_(.85); t = tempo(n); x = np.sin(PI2 * np.cumsum(58 * (1 + 1.6 * np.exp(-t / .018))) / SR) * np.exp(-t / .11) * .9 + filtro(r.standard_normal(n), 'bandpass', [180, 1500]) * np.exp(-t / .030) * .9
+    pano = filtro(r.standard_normal(n), 'bandpass', [900, 5200]) * (.35 + .65 * np.abs(curva(n, r, 55, False))) * np.exp(-((t - .13) / .09) ** 2); x += pano * .55
+    for k in range(8): colar(x, tique(r, .8) * r.uniform(.3, .8), .02 + k * r.uniform(.006, .018))
+    for k in range(6): colar(x, bolha(r.uniform(280, 900), r.uniform(.03, .07), r, 6) * r.uniform(.15, .45), .10 + r.uniform(0, .22))
+    return normal(sat(reverb(x, .5, .14, r), 1.5), .92)
+
+
+som('agarra1')(agarra); som('agarra2')(agarra)
+
+
+def rasga(r, d=1.55):
+    """a carne esticando ate ceder: fibras arrebentando cada vez mais depressa, estalos do pescoco e o arranco no fim"""
+    n = n_(d + .75); t = tempo(n); f = np.clip(t / d, 0, 1); x = np.zeros(n); m = n_(d); tm = tempo(m); fm = tm / d
+    fib = np.zeros(m); q = .02
+    while q < d - .02:
+        k = n_(r.uniform(.004, .016)); colar(fib, filtro(r.standard_normal(k + 40), 'bandpass', [500 + 900 * q / d, 3600 + 2600 * q / d])[:k] * np.exp(-tempo(k) / .003) * r.uniform(.25, 1) * (.35 + .65 * q / d), q); q += r.exponential(.030 * (1 - .82 * q / d) + .0016)
+    fib = fib[:m]; fib /= np.abs(fib).max() + 1e-9; umido = filtro(r.standard_normal(m), 'bandpass', [240, 1900]) * (.3 + .7 * np.abs(curva(m, r, 26, False))) * fm ** 1.3; umido /= np.abs(umido).max() + 1e-9
+    gemido = np.sin(PI2 * np.cumsum(trajeto(m, [(0, 92), (.7, 150), (1, 240)]) * (1 + .05 * curva(m, r, 12))) / SR); gemido = filtro(sat(gemido * (1 + .6 * curva(m, r, 48)), 2.4), 'bandpass', [160, 1300]) * fm ** 1.6 * .28
+    x[:m] += fib * .95 + umido * .55 + gemido
+    for a, v in ((.18, .5), (.42, .62), (.60, .7), (.76, .8), (.88, .95)): colar(x, junta(r, int(r.integers(1, 4)), (.02, .05)) * v, a * d)
+    # o arranco
+    k = n_(.6); tk = tempo(k); po = np.sin(PI2 * np.cumsum(74 * (1 + 2.6 * np.exp(-tk / .022))) / SR) * np.exp(-tk / .13) * 1.2 + filtro(r.standard_normal(k), 'bandpass', [260, 4200]) * (np.exp(-tk / .028) + .35 * np.exp(-((tk - .10) / .05) ** 2)) * 1.3; colar(x, po, d); colar(x, junta(r, 4, (.012, .03)) * 1.1, d - .01)
+    for _ in range(22): colar(x, bolha(r.uniform(320, 1700), r.uniform(.02, .06), r, 6) * r.uniform(.08, .5), d + abs(r.normal(.05, .16)))
+    return normal(sat(reverb(x, .55, .15, r), 1.7), .95)
+
+
+som('rasga1')(rasga); som('rasga2')(lambda r: rasga(r, 1.3))
+
+
+def espinha(r, d=1.15):
+    """as vertebras saindo uma a uma, molhadas, cada vez mais depressa; no fim a ponta chicoteia"""
+    x = np.zeros(n_(d + .7)); q, k = .03, 0
+    while q < d:
+        m = n_(.05); tk = tempo(m); f = r.uniform(520, 980) * (1 + .35 * q / d); imp = np.zeros(m); imp[0] = 1; c = modos(imp, [(f, 6, 1), (f * 2.2, 8, .7), (f * 3.7, 9, .4)]); c /= np.abs(c).max(); colar(x, (c * .7 + filtro(r.standard_normal(m), 'bandpass', [1200, 6000]) * np.exp(-tk / .002) * .6) * r.uniform(.6, 1), q)
+        colar(x, bolha(r.uniform(420, 1300), r.uniform(.03, .06), r, 7) * r.uniform(.25, .6), q + .008); q += (.105 - .070 * q / d) * r.uniform(.8, 1.2); k += 1
+    n = n_(d); t = tempo(n); sug = filtro(r.standard_normal(n), 'bandpass', [330, 2600]) * (.25 + .75 * np.abs(curva(n, r, 17, False))) * np.sin(np.pi * t / d) ** .6; colar(x, sug / np.abs(sug).max() * .5, 0)
+    m = n_(.22); tk = tempo(m); colar(x, filtro(r.standard_normal(m), 'bandpass', [700, 5200]) * np.exp(-((tk - .05) / .018) ** 2) * .9 + filtro(r.standard_normal(m), 'bandpass', [300, 1800]) * np.exp(-np.clip(tk - .06, 0, 1) / .03) * (tk > .06) * .8, d)
+    return normal(reverb(x, .5, .14, r), .9)
+
+
+som('espinha1')(espinha)
+
+
+def splat(r, peso=1.0):
+    n = n_(.62); t = tempo(n); x = filtro(r.standard_normal(n), 'bandpass', [210 / peso, 2600]) * (np.exp(-t / .018) + .42 * np.exp(-((t - .045) / .022) ** 2)) * 1.1 + np.sin(PI2 * np.cumsum(96 / peso * (1 + 1.4 * np.exp(-t / .012))) / SR) * np.exp(-t / (.06 * peso)) * .9
+    for _ in range(int(16 * peso)): colar(x, bolha(r.uniform(300, 1900), r.uniform(.015, .05), r, 6) * r.uniform(.06, .42), .01 + abs(r.normal(0, .10)))
+    return normal(reverb(x, .45, .12, r), .9)
+
+
+for _i, _p in enumerate((.85, 1.0, 1.25)): som(f'splat{_i + 1}')(lambda r, p=_p: splat(r, p))
+
+
+def visceras(r):
+    """tudo despencando: um baque mole atras do outro, escorregando"""
+    x = np.zeros(n_(2.0)); n = n_(1.5); t = tempo(n); esc_ = filtro(r.standard_normal(n), 'bandpass', [200, 1700]) * (.2 + .8 * np.abs(curva(n, r, 13, False))) * np.sin(np.pi * np.clip(t / 1.5, 0, 1)) ** .7; colar(x, esc_ / np.abs(esc_).max() * .55, 0)
+    for q, v, p in ((.02, .5, .8), (.22, .75, 1.0), (.36, 1.0, 1.3), (.55, .6, .9), (.78, .85, 1.15), (1.05, .45, .8)): colar(x, splat(r, p) * v, q + r.uniform(-.02, .02))
+    for _ in range(40): colar(x, bolha(r.uniform(260, 1500), r.uniform(.02, .07), r, 6) * r.uniform(.05, .32), r.uniform(0, 1.4))
+    return normal(reverb(x, .5, .13, r), .93)
+
+
+som('visceras1')(visceras); som('visceras2')(visceras)
+
+
+def sufoco(r, d):
+    """voce, apertado, tentando puxar o ar: a garganta fecha e corta"""
+    n = n_(d); t = tempo(n); F = vogal_traj(n, [(0, 'e'), (.6, 'y'), (1, 'u')]); e = np.sin(np.pi * np.clip(t / d, 0, 1)) ** .5 * (.55 + .45 * np.abs(curva(n, r, 21, False))); a = formantes(r.standard_normal(n), F, 1.1); a /= np.abs(a).max(); v = formantes(glote(trajeto(n, [(0, 190), (.3, 250), (1, 160)]), r, .16, .7, .9), F, 1.1); v /= np.abs(v).max() + 1e-9
+    corta = np.clip((d - t) / .012, 0, 1); x = np.zeros(n + n_(.3)); x[:n] = (a * .75 + v * .22) * e * corta; k = n_(.03); colar(x, filtro(r.standard_normal(k), 'bandpass', [700, 3200]) * np.exp(-tempo(k) / .005) * .6, d); return normal(filtro(reverb(x, .25, .06, r), 'highpass', 150), .75)
+
+
+som('sufoco1', cat='voz_jogador')(lambda r: sufoco(r, .85)); som('sufoco2', cat='voz_jogador')(lambda r: sufoco(r, .55))
+
+
 def main():
     nomes = sys.argv[1:] or list(NOVOS); os.makedirs(g.SAIDA, exist_ok=True); man = json.load(open(MAN))
     with Pool(int(os.environ.get('PROCS', 3))) as p: feitos = p.map(g.gravar, nomes, chunksize=1)
