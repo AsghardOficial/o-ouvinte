@@ -241,7 +241,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     M.vel = modoIA === 'linha' ? M.vel : 0;
   };
   function irRoteiro(dest, vel, chegou, estado, op) {
-    rota = casa.caminho(M.pos, dest); rotaVel = vel; aoChegarM = chegou || null; modoIA = 'roteiro';
+    rota = casa.caminho(M.pos, dest); rotaVel = vel; aoChegarM = chegou || null; modoIA = 'roteiro'; if (M.zerar) M.zerar();
     pegaNoRoteiro = !(op && op.semPegar); sentidosNoRoteiro = !(op && op.surdo);
     if (estado) M.aplicarRede({ st: estado });
     return rota.length > 0;
@@ -314,7 +314,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     return { copia, vitima: vit.id };
   }
   function podeDisfarcar() {
-    return M.ativo && !M.morto && modoIA === 'ia' && ['vagando', 'procurando', 'ouvindo'].includes(M.estado) && /^m[1-4]$/.test(E.f) && !emCena() && S.sustoT <= 0 && !UI.qteAtivo && !E.contando;
+    return M.ativo && !M.morto && modoIA === 'ia' && ['vagando', 'procurando', 'ouvindo'].includes(M.estado) && !M.modo && !(M.tetoK > 0) && !(M.sup && M.sup.ativo) && /^m[1-4]$/.test(E.f) && !emCena() && S.sustoT <= 0 && !UI.qteAtivo && !E.contando;
   }
   function tentarDisfarce() {
     const a = escolherAlvos(); if (!a) return false;
@@ -335,7 +335,7 @@ J.T2.criarRoteiro = function (n, ctx) {
   function iniciarDisfarce(copia, vitima, p, ry) {
     criarFalsoLocal(copia, vitima, p, ry);
     DISF.t = 0; DISF.luzT = 0; DISF.brecha = 0; DISF.colado = 0; DISF.longeT = 0; DISF.falaT = 2.0; DISF.rota = []; DISF.rotaT = 0; DISF.falouLuz = false;
-    M.ativo = false; modoIA = 'off'; M.caminho = []; M.som = null;
+    M.ativo = false; modoIA = 'off'; M.caminho = []; M.som = null; if (M.zerar) M.zerar();
     enviarTodos({ k: 'fk', c: copia, v: vitima, x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), ry: +ry.toFixed(2) });
   }
   function falarFalso(txt) {
@@ -525,7 +525,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     if (!M.ativo) { M.ativo = true; M.teleportar(V(-1, 0, 17.5)); }
     let r = casa.caminho(M.pos, alvo), L = compr(M.pos, r);
     if (!r.length || L > 24 || passaGrade(r) || M.pos.y > AND - 0.5 && M.pos.z < ZG + 0.35) { M.teleportar(V(-1, 0, 17.5)); r = casa.caminho(M.pos, alvo); L = compr(M.pos, r); }
-    modoIA = 'roteiro'; rota = r; rotaVel = Math.max(1.4, Math.min(6, (L - 0.3) / G.T)); aoChegarM = null; pegaNoRoteiro = false; sentidosNoRoteiro = false; M.aplicarRede({ st: 'cacando' });
+    modoIA = 'roteiro'; rota = r; rotaVel = Math.max(1.4, Math.min(6, (L - 0.3) / G.T)); aoChegarM = null; pegaNoRoteiro = false; sentidosNoRoteiro = false; if (M.zerar) M.zerar(); M.aplicarRede({ st: 'cacando' }); M.modo = 'quatro';
     if (NPC) dizer('Davi', 'FECHA A GRADE!!', '', 0.1);
   }
   function acertoGrade() {
@@ -539,7 +539,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     const bater = () => {
       if (bateu || E.f !== 'grade') return; bateu = true;
       if (plano(M.pos, ALVO_GRADE) > 1.6 || Math.abs(M.pos.y - AND) > 0.6) M.teleportar(ALVO_GRADE.clone());
-      rota = []; aoChegarM = null; M.ry = Math.PI; M.vel = 0; modoIA = 'off'; fxTodos('bate');
+      rota = []; aoChegarM = null; M.ry = Math.PI; M.vel = 0; M.modo = ''; modoIA = 'off'; fxTodos('bate');
       depois(0.9, () => { setFase('final'); enviarTodos({ k: 'cena' }); tocarFinal(); });
     };
     rotaVel = Math.max(rotaVel, 5.5); aoChegarM = bater;

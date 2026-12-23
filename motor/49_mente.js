@@ -15,11 +15,10 @@ J.mente = (() => {
   const PG = [0, 1].map(() => ({ p: [0, 0, 0], d: [0, 0, 1], n: [0, -1, 0], c: null, f: [0.5, 0.8], k: 1 }));
   function corpo(M, casa, dt, t) {
     if (M.modo !== M._modo) { const a = M._modo; M._modo = M.modo; M._tModo = 0; M._feito = false; if (M.onModo) M.onModo(M.modo, a || ''); } M._tModo += dt; const tm = M._tModo;
-    // teto: sobe num pulo, cai com o peso todo
-    if (M.modo === 'teto') { if (!M.tetoK) M.tetoY = M.pos.y + (casa.alturaLivre ? lim(casa.alturaLivre(M.pos.x, M.pos.z, M.pos.y), 2.3, 4.6) : 3); M.tetoK = Math.min(1, (M.tetoK || 0) + dt / 0.55); }
-    else if (M.tetoK > 0) { M.tetoK = Math.max(0, M.tetoK - dt / 0.40); if (!M.tetoK && M.onCair) M.onCair(); }
+    M.espiaTeto = M.modo === 'espia' && M.modoId >= 1000; // (espiando pendurada no teto, por cima da porta)
     if (M.modo === 'espia') { // atras do batente: os dedos dobram na quina, um em cima do outro, e a cabeca aparece de lado
-      const b = batente(M, casa, M.modoId >> 1, M.modoId & 1); if (b) {
+      const id = M.modoId % 1000, b = batente(M, casa, id >> 1, id & 1); if (b) {
+        if (M.anim) { const e = M.grupo.scale.y || 1, dx = b.qx - M.pos.x, dz = b.qz - M.pos.z, c = Math.cos(M.ry), n = Math.sin(M.ry), q = M.anim.G.quina || (M.anim.G.quina = [0, 0]); q[0] = (dx * c - dz * n) / e * (M.espiaTeto ? -1 : 1); q[1] = (dx * n + dz * c) / e; b.y = casa.portas[id >> 1].y || M.pos.y; M.anim.G.bat = b; if (M.espiaTeto) M.anim.G.viga = (J.paredes.altoDe(M, casa) || 3) - 2.2 - (b.y - M.pos.y); } // a quina, vista por ela
         M.ladoEspia = b.lado; const i = b.lado > 0 ? 1 : 0; [[i, 1.22, 0.02], [1 - i, 1.72, 0.10]].forEach(([q, h, at]) => { const g = PG[q], ent = sv(tm, 0.15 + at * 6, 0.9 + at * 6), un = 0.03 * Math.sin(t * 5.1 + q * 2); g.p[0] = b.qx - b.ox * (0.115 + 0.05 * (1 - ent)); g.p[1] = M.pos.y + h; g.p[2] = b.qz - b.oz * (0.115 + 0.05 * (1 - ent)); g.p[0] += b.sx * 0.075; g.p[2] += b.sz * 0.075; g.d[0] = b.ox * 0.92 - b.sx * 0.10; g.d[1] = 0.34; g.d[2] = b.oz * 0.92 - b.sz * 0.10; g.n[0] = -b.sx; g.n[1] = 0; g.n[2] = -b.sz; g.c = [b.sx * 0.8 - b.ox * 0.5, -0.55, b.sz * 0.8 - b.oz * 0.5]; g.f[0] = 0.72 + un; g.f[1] = 1.05 - un; g.k = 1; }); M.pega = PG;
       }
     } else if (M.modo === 'armario' || M.modo === 'murro' || M.modo === 'abre') {
@@ -49,8 +48,8 @@ J.mente = (() => {
   function criar(M, casa) {
     const olho = () => V3(M.pos.x, M.pos.y + 2.0, M.pos.z), dificil = () => J.modoAudicao === 'dificil', limiar = () => J.LIMIAR || 0.4; // audicao dificil: quase surdo, mas a voz acima da linha faz ele CORRER
     const pressaDe = f => lim((f - limiar()) / (1 - limiar()), 0, 1); // quanto mais alto acima da linha do medidor, mais rapido ele corre
-    Object.assign(M, { modo: '', modoId: -1, foco: null, mudo: 0, perto: 99, pega: null, tetoK: 0, tetoY: 0, ladoEspia: 1, ladoChao: 1, tregua: 0, _modo: '', _tModo: 0 });
-    let plano = null, rit = 1, tRit = 1, sumido = 0; const cd = { espia: 8, raiva: 25, finge: 20, sussurro: 18, toc: 30, grita: 60, sair: 0 }, cheirou = new Map(), tPorta = new Map(), vistos = new Map(), gosto = {};
+    Object.assign(M, { modo: '', modoId: -1, jeito: 0, foco: null, mudo: 0, perto: 99, pega: null, tetoK: 0, ladoEspia: 1, ladoChao: 1, tregua: 0, _modo: '', _tModo: 0 });
+    let plano = null, rit = 1, tRit = 1, sumido = 0; const cd = { espia: 8, raiva: 25, finge: 20, sussurro: 18, toc: 30, grita: 60, sair: 0, teto: 14, parede: 3 }, cheirou = new Map(), tPorta = new Map(), vistos = new Map(), gosto = {};
     const dir = { tensao: 0, calmo: 0, alivio: 0, esp: 48 + R() * 30, d: 99, quem: null };
 
     function mudar(e, modo, id) {
@@ -60,7 +59,7 @@ J.mente = (() => {
     }
     const irPara = p => { M.caminho = casa.caminho(M.pos, p); return M.caminho.length > 0; };
     const compr = (de, cam) => { let l = 0, u = de; for (const q of cam) { l += Math.hypot(q.x - u.x, q.z - u.z); u = q; } return l; };
-    const para = (modo, t, id) => { mudar('ouvindo', modo, id); M.pausa = t; };
+    const para = (modo, t, id) => { M.semEspaco = espaco(M.pos, 0.4) < 0.60; mudar('ouvindo', modo, id); M.pausa = t; };
     const vel = {}; // para onde cada pessoa esta indo (so para o teatro: escolher onde esperar)
 
     // MEMORIA: onde ele ouviu gente nos ultimos minutos (vagando, ele volta a rondar esses lugares)
@@ -87,7 +86,7 @@ J.mente = (() => {
       let d = 99, quem = null; for (const j of vivos) { const q = plano2(j.pos, M.pos) + Math.abs(j.pos.y - M.pos.y) * 3; if (q < d) { d = q; quem = j; } const u = vel[j.id] || (vel[j.id] = { x: j.pos.x, z: j.pos.z, dx: 0, dz: 0 }), k = Math.min(1, dt * 0.5); u.dx += ((j.pos.x - u.x) / Math.max(dt, 0.001) - u.dx) * k; u.dz += ((j.pos.z - u.z) / Math.max(dt, 0.001) - u.dz) * k; u.x = j.pos.x; u.z = j.pos.z; } dir.d = d; dir.quem = quem;
       const press = M.estado === 'cacando' || M.estado === 'investigando'; for (const k in cd) cd[k] -= dt; M.tregua = Math.max(0, M.tregua - dt);
       if (press) { dir.calmo = 0; dir.tensao = Math.min(1, dir.tensao + dt * 0.040); } else if (d < 9) { dir.calmo = Math.max(0, dir.calmo - dt * 0.4); dir.tensao = Math.min(1, dir.tensao + dt * 0.014); } else { dir.calmo += dt; dir.tensao = Math.max(0, dir.tensao - dt * 0.012); }
-      if (dir.alivio > 0) { dir.alivio -= dt; if (dir.alivio <= 0) dir.tensao = 0.15; } else { dir.esp -= dt * (dir.calmo > 30 ? 1.5 : 1); if (dir.tensao >= 1 && (M.estado === 'vagando' || M.estado === 'procurando' || M.estado === 'ouvindo') && !plano && M.modo !== 'teto') aliviar(vivos); }
+      if (dir.alivio > 0) { dir.alivio -= dt; if (dir.alivio <= 0) dir.tensao = 0.15; } else { dir.esp -= dt * (dir.calmo > 30 ? 1.5 : 1); if (dir.tensao >= 1 && (M.estado === 'vagando' || M.estado === 'procurando' || M.estado === 'ouvindo') && !plano && !(M.tetoK > 0)) aliviar(vivos); }
     }
     function longe(vivos, min) { let m = null; for (let k = 0; k < 26; k++) { const p = casa.pontoAleatorio(); let d = 99; for (const j of vivos) d = Math.min(d, plano2(j.pos, p) + Math.abs(j.pos.y - p.y) * 3); if (d >= min && (!m || d > m.d)) m = { p, d }; } return m && m.p; }
     function aliviar(vivos) { // ja apertou bastante: vai para longe e deixa respirar
@@ -114,10 +113,12 @@ J.mente = (() => {
       if (plano) { const f = plano.f; plano = null; if (f && f(vivos)) return; }
       if (dir.alivio <= 0 && dir.esp <= 0 && especial(vivos)) return;
       const r = R(), alt = casa.alturaLivre ? casa.alturaLivre(M.pos.x, M.pos.z, M.pos.y) : 9, folga = espaco(M.pos, 0.4), escada = casa.naEscada && casa.naEscada(M.pos.x, M.pos.z);
-      if (r < 0.26) para('', 2 + R() * 2);
-      else if (r < 0.46 && folga > 0.85 && !escada) { M.ladoChao = R() < 0.5 ? 1 : -1; para('chao', 4.5 + R() * 2.5); }
-      else if (r < 0.58 && alt > 2.7 && !escada) para('alto', 2.8 + R() * 1.6);
-      else if (r < 0.68 && !escada) { let md = 1.7, ma; if (casa.sonda) for (let k = 0; k < 8; k++) { const d = casa.sonda(M.pos.x, M.pos.y + 1.2, M.pos.z, Math.sin(k * PI / 4), Math.cos(k * PI / 4), 2); if (d < md) { md = d; ma = k * PI / 4; } } if (ma !== undefined) M.ryAlvo = ma; para('parado', 5 + R() * 5); M.mudo = 0.7; } // so fica ali, virado para a parede, sem fazer som nenhum
+      if (r < 0.24) para('', 4.5 + R() * 3.5);
+      else if (r < 0.50 && cd.teto <= 0 && !escada && subir(vivos)) return;
+      else if (r < 0.60 && !escada && colarNaParede()) return;
+      else if (r < 0.70 && folga > 0.85 && !escada) { M.ladoChao = R() < 0.5 ? 1 : -1; para('chao', 4.5 + R() * 2.5); }
+      else if (r < 0.75 && alt > 2.7 && !escada) para('alto', 2.8 + R() * 1.6);
+      else if (r < 0.84 && !escada) { let md = 1.7, ma; if (casa.sonda) for (let k = 0; k < 8; k++) { const d = casa.sonda(M.pos.x, M.pos.y + 1.2, M.pos.z, Math.sin(k * PI / 4), Math.cos(k * PI / 4), 2); if (d < md) { md = d; ma = k * PI / 4; } } if (ma !== undefined) M.ryAlvo = ma; para('parado', 5 + R() * 5); M.mudo = 0.7; } // so fica ali, virado para a parede, sem fazer som nenhum
       else vagar(vivos);
     }
 
@@ -148,6 +149,50 @@ J.mente = (() => {
       if (!me || !irPara(me.p)) return false; dir.esp = 62 + R() * 50; M.rapido = true; const cam = M.caminho; mudar('vagando', 'quatro'); M.caminho = cam; M.mudo = 1;
       plano = { tipo, f(vv) { M.rapido = false; if (vistoPor(vv, M.pos, 1.4, 11)) return false; if (tipo === 'teto') para('teto', 17 + R() * 12); else { const q = dir.quem; if (q) M.ryAlvo = Math.atan2(q.pos.x - M.pos.x, q.pos.z - M.pos.z); para('parado', 11 + R() * 7); } return true; } }; return true;
     }
+    // ---------- paredes e teto (motor/48_paredes.js leva o corpo; aqui ela so decide) ----------
+    const PD = J.paredes, rumoDe = d => Math.atan2(PD.DIR[d][0], PD.DIR[d][1]), rumoOp = d => Math.atan2(-PD.DIR[d][0], -PD.DIR[d][1]), tetoEm = p => casa.alturaLivre ? casa.alturaLivre(p.x, p.z, p.y) : 0;
+    const podeTeto = p => { const a = tetoEm(p); return a > 2.55 && a < 4.7 && !(casa.naEscada && casa.naEscada(p.x, p.z)); };
+    const longeLuz = (a, b) => !(casa.lampadas || []).some(l => { const q = l.pos || (l.luz && l.luz.position); if (!q || Math.abs(q.y - M.pos.y) > 4.6 || q.y < M.pos.y) return false; const dx = b.x - a.x, dz = b.z - a.z, d2 = dx * dx + dz * dz || 1, k = lim(((q.x - a.x) * dx + (q.z - a.z) * dz) / d2, 0, 1); return Math.hypot(a.x + dx * k - q.x, a.z + dz * k - q.z) < 0.62; });
+    // da para ir rastejando em linha reta pelo teto? (sem viga, sem parede em cima da porta, com a mesma altura)
+    function reto(a, b) { const l = plano2(a, b); if (l < 0.05) return true; const h = tetoEm(a) - 0.42, ux = (b.x - a.x) / l, uz = (b.z - a.z) / l; for (const s of [0, -0.34, 0.34]) if (casa.sonda(a.x - uz * s, a.y + h, a.z + ux * s, ux, uz, l + 0.62) < l + 0.6) return false; for (let k = 1; k <= 3; k++) { const p = V3(a.x + (b.x - a.x) * k / 3, a.y, a.z + (b.z - a.z) * k / 3); if (Math.abs(tetoEm(p) - tetoEm(a)) > 0.05) return false; } return longeLuz(a, b); }
+    // um pe de parede lisa, do chao ao teto, por onde subir ou descer
+    function peDeParede(c, r, peloTeto) {
+      let me = null; const a0 = tetoEm(c), hs = [0.25, 0.9, 1.6, 2.2, a0 - 0.35]; for (let k = 0; k < 44; k++) {
+        const an = R() * PI * 2, q = Math.sqrt(R()) * r, x = c.x + Math.cos(an) * q, z = c.z + Math.sin(an) * q, d = Math.floor(R() * 4), D = PD.lisa(casa, x, c.y, z, d, 2.6, hs); if (!D) continue;
+        const p = V3(x + PD.DIR[d][0] * (D - PD.BASE), c.y, z + PD.DIR[d][1] * (D - PD.BASE)), t = p.clone(); casa.colidir(t, 0.3); if (plano2(t, p) > 0.05 || !podeTeto(p) || casa.portas.some(o => Math.abs(o.y - p.y) < 1.5 && Math.hypot(o.x - p.x, o.z - p.z) < 1.25)) continue; const u = V3(p.x - PD.DIR[d][0] * (PD.A2 - PD.BASE), p.y, p.z - PD.DIR[d][1] * (PD.A2 - PD.BASE)); if (peloTeto && !reto(c, u)) continue;
+        const l = plano2(p, c); if (!me || l < me.l) me = { p, u, d, l, alto: tetoEm(p) }; if (me && k > 16) break; } return me;
+    }
+    // vai ate o pe da parede, encosta, e sobe
+    function subir(vivos) {
+      if (!casa.sonda || !podeTeto(M.pos)) return false; const s = peDeParede(M.pos, 6); if (!s || !irPara(s.p) || compr(M.pos, M.caminho) > 12) return false; cd.teto = 30 + R() * 36; const cam = M.caminho; mudar(M.pontos.length ? 'procurando' : 'vagando'); M.caminho = cam;
+      plano = { tipo: 'subir', f() { if (plano2(M.pos, s.p) > 0.5) return false; para('', 0.55); M.ryAlvo = rumoDe(s.d); plano = { tipo: 'subir', f() { M.pos.x = s.p.x; M.pos.z = s.p.z; M.ry = M.ryAlvo = rumoDe(s.d); para('sobe', PD.tempo(s.alto), s.d); M.mudo = 0.7; plano = { tipo: 'teto', f(v2) { M.pos.x = s.u.x; M.pos.z = s.u.z; M.ry = rumoOp(s.d); M.ryAlvo = undefined; return passeio(v2, 0, s.d); } }; return true; } }; return true; } }; return true;
+    }
+    // la em cima: rasteja pelo teto ou pela quina, para em cima de alguem, espia por cima da porta, e desce de cabeca
+    function passeio(vivos, n, dp) {
+      M.mudo = 0.8; M.ryAlvo = undefined; const vai = (modo, p, id, depois) => { mudar('vagando', modo, id); M.caminho = [p]; plano = { tipo: 'teto', f: depois }; return true; }, seguir = v => (n < 2 && R() < 0.55 ? passeio(v, n + 1) : descer(v)), parar = v => { para('teto', 3.5 + R() * 4.5); M.mudo = 0.95; plano = { tipo: 'teto', f: seguir }; return true; };
+      if (dp !== undefined && R() < 0.55) { const [dx, dz] = PD.DIR[dp], h = tetoEm(M.pos), sg = R() < 0.5 ? 1 : -1; for (const s of [sg, -sg]) { const ux = -dz * s, uz = dx * s, parede = R() < 0.5, L = PD.trecho(casa, M.pos.x, M.pos.y, M.pos.z, dp, ux, uz, 7, parede ? [1.75, 2.3, h - 0.35] : [h - 0.35]) - 0.6; if (L < 1.8) continue; const l = Math.min(L, 2 + R() * 4), p = V3(M.pos.x + ux * l, M.pos.y, M.pos.z + uz * l); if (!reto(M.pos, p)) continue; return vai(parede ? 'parede' : 'quina', p, dp + 4 * Math.floor(R() * 8), v => { if (R() < 0.4) { para(M.modo, 3 + R() * 3, M.modoId); M.mudo = 0.95; plano = { tipo: 'teto', f: v2 => passeio(v2, n + 1) }; return true; } return passeio(v, n + 1); }); } }
+      if (R() < 0.45) { // uma porta aberta neste comodo: pendura a cabeca por cima dela
+        const ls = casa.portas.map((po, i) => ({ po, i, d: Math.hypot(po.x - M.pos.x, po.z - M.pos.z) })).filter(o => o.po.aberta && o.po.col && Math.abs(o.po.y - M.pos.y) < 1.2 && o.d < 7.5).sort((a, b) => a.d - b.d); for (const { i } of ls) { const db = dobradica(casa.portas[i]), ed = db === 0 ? 1 : db === 1 ? 0 : R() < 0.5 ? 1 : 0, b = batente(M, casa, i, ed), p = V3(b.qx + b.ox * 0.42 + b.sx * 0.50, M.pos.y, b.qz + b.oz * 0.42 + b.sz * 0.50); if (tetoEm(p) > 3.7 || !longeLuz(M.pos, p) || casa.sonda(M.pos.x, M.pos.y + 2.6, M.pos.z, (p.x - M.pos.x) / (plano2(p, M.pos) || 1), (p.z - M.pos.z) / (plano2(p, M.pos) || 1), plano2(p, M.pos) + 0.05) < plano2(p, M.pos)) continue; return vai('teto', p, -1, () => { M.ryAlvo = Math.atan2(-b.sx, -b.sz); para('espia', 4.5 + R() * 2.5, 1000 + i * 2 + ed); M.mudo = 0.95; plano = { tipo: 'teto', f: v2 => { mudar('ouvindo', 'teto'); return descer(v2); } }; return true; }); }
+      }
+      const gente = vivos.filter(j => !j.escondido && Math.abs(j.pos.y - M.pos.y) < 1.2 && plano2(j.pos, M.pos) < 8); for (let k = 0; k < 34; k++) { const j = gente.length && k < 12 ? gente[Math.floor(R() * gente.length)].pos : null, a = R() * PI * 2, r = j ? 0.9 + R() * 1.1 : 1.8 + R() * 4.2, c = j || M.pos, p = V3(c.x + Math.cos(a) * r, M.pos.y, c.z + Math.sin(a) * r); if (!podeTeto(p) || plano2(p, M.pos) < 1.2 || !reto(M.pos, p)) continue; return vai('teto', p, -1, parar); }
+      return n ? descer(vivos) : parar(vivos);
+    }
+    function descer(vivos) { // desce a parede de cabeca para baixo (se nao achar por onde, se solta)
+      const s = peDeParede(M.pos, 5.5, true); if (!s) { M.mudo = 0; mudar('vagando'); vagar(vivos); return true; } M.mudo = 0.8; mudar('vagando', 'teto'); M.caminho = plano2(M.pos, s.u) > 0.15 ? [s.u] : [];
+      plano = { tipo: 'teto', f() { M.pos.x = s.u.x; M.pos.z = s.u.z; M.ryAlvo = rumoDe(s.d); para('teto', 0.7); M.mudo = 0.8; plano = { tipo: 'descer', f() { M.pos.x = s.p.x; M.pos.z = s.p.z; M.ry = M.ryAlvo = rumoDe(s.d); para('desce', PD.tempo(s.alto), s.d); M.mudo = 0.7; plano = { tipo: 'desceu', f(v2) { M.pos.x = s.u.x; M.pos.z = s.u.z; M.ry = rumoOp(s.d); M.ryAlvo = undefined; M.mudo = 0; if (M.pontos.length) proximoPonto(v2); else vagar(v2); return true; } }; return true; } }; return true; } }; if (!M.caminho.length) { const f = plano.f; plano = null; f(vivos); } return true;
+    }
+    function andarAlto(dt) { const p = M.caminho[0], dx = p.x - M.pos.x, dz = p.z - M.pos.z, d = Math.hypot(dx, dz); if (d < 0.10) { M.caminho.shift(); return; } const dr = volta(Math.atan2(dx, dz) - M.ry); M.ry += lim(dr * Math.min(1, dt * 5), -2.3 * dt, 2.3 * dt); M.virando = 0; const q = Math.min(d, M.vel * Math.max(0.10, Math.cos(Math.min(Math.abs(dr), PI / 2))) * dt); M.pos.x += dx / d * q; M.pos.z += dz / d * q; }
+    // encosta as palmas e a orelha na parede, para ouvir o comodo do lado
+    function colarNaParede() {
+      if (!casa.sonda) return false; for (let k = 0; k < 30; k++) { const an = R() * PI * 2, q = R() * 4, x = M.pos.x + Math.cos(an) * q, z = M.pos.z + Math.sin(an) * q, d = Math.floor(R() * 4), D = PD.lisa(casa, x, M.pos.y, z, d, 2.4, [0.3, 1.0, 1.7, 2.1]); if (!D) continue; const p = V3(x + PD.DIR[d][0] * (D - 0.62), M.pos.y, z + PD.DIR[d][1] * (D - 0.62)), t = p.clone(); casa.colidir(t, 0.3); if (plano2(t, p) > 0.05 || !irPara(p) || compr(M.pos, M.caminho) > 7) continue; const cam = M.caminho; mudar(M.pontos.length ? 'procurando' : 'vagando'); M.caminho = cam; plano = { tipo: 'cola', f() { if (plano2(M.pos, p) > 0.45) return false; M.ryAlvo = rumoDe(d); M.querJeito = 94; para('', 5.5 + R() * 3); M.temParede = true; plano = { tipo: 'cola', f(v2) { M.temParede = false; if (M.pontos.length) proximoPonto(v2); else vagar(v2); return true; } }; return true; } }; return true; } return false;
+    }
+    // cacando: num trecho reto, rente a uma parede lisa, ela pula para a parede e continua o galope por la
+    function correrNaParede() {
+      if (cd.parede > 0 || !casa.sonda || !M.caminho.length || (casa.naEscada && casa.naEscada(M.pos.x, M.pos.z))) return false; const p = M.caminho[0], l = plano2(p, M.pos); if (l < 3.6) return false; const ux = (p.x - M.pos.x) / l, uz = (p.z - M.pos.z) / l, ex = Math.abs(ux) > Math.abs(uz); if (Math.max(Math.abs(ux), Math.abs(uz)) < 0.93 || Math.abs(volta(Math.atan2(ux, uz) - M.ry)) > 0.35) return false; cd.parede = 0.3; const alto = tetoEm(M.pos) || 9; if (alto < 2.7) return false;
+      for (const d of (R() < 0.5 ? [0, 1] : [1, 0])) { const id = ex ? 2 + d : d, [dx, dz] = PD.DIR[id], D = casa.sonda(M.pos.x, M.pos.y + 2.05, M.pos.z, dx, dz, 1.9); if (D > 1.8) continue; const L = PD.trecho(casa, M.pos.x, M.pos.y, M.pos.z, id, ex ? Math.sign(ux) : 0, ex ? 0 : Math.sign(uz), Math.min(l, 10), [1.7, 2.05, Math.min(2.7, alto - 0.3)]) - 0.7; if (L < 2.9) continue; M.modo = 'parede'; M.modoId = id + 4 * Math.floor(R() * 8); M.fimParede = { x: M.pos.x + ux * L, z: M.pos.z + uz * L, ux, uz }; cd.parede = 6 + R() * 7; return true; } return false;
+    }
+    const sairDaParede = l => { const f = M.fimParede; if (!f || l < 3.0) return true; if ((f.x - M.pos.x) * f.ux + (f.z - M.pos.z) * f.uz < 0.5) return true; const p = M.caminho[0]; if (!p) return true; const q = plano2(p, M.pos) || 1; return ((p.x - M.pos.x) * f.ux + (p.z - M.pos.z) * f.uz) / q < 0.9; };
+
     function cair(p, quem) { // ouviu alguem embaixo: solta o teto (da um segundo de vantagem para a pessoa correr)
       const agora = performance.now(); M.som = { p: p.clone(), forca: 0.8, prioridade: 1, t: agora, quem, voz: false }; lembrar(p, quem); M.pressa = 0.75; M.pontos = []; M.buscar = true; plano = null; M.mudo = 0; mudar('cacando', 'quatro'); M.reacao = 1.05; M.tregua = 1.05; irPara(p); M.recalc = 0.4; M.ultCaminho = agora; if (M.onOuviu && quem !== undefined) M.onOuviu(quem, 0.8);
     }
@@ -222,7 +267,7 @@ J.mente = (() => {
       const alcance = voz ? 80 : (6 + forca * 30) * fator * (dif ? 0.55 : 1) * (M.modo === 'chao' ? 1.25 : 1);
       if (d > alcance) return;
       const prioridade = forca * (1 - d / alcance) + 0.05, agora = performance.now();
-      if (M.modo === 'teto' && d < 3.6 && Math.abs(p.y - M.pos.y) < 1.2) { cair(p, quem); return; }
+      if (M.tetoK > 0.5 && M.estado !== 'cacando' && d < 3.6 && Math.abs(p.y - M.pos.y) < 1.2) { cair(p, quem); return; }
       // ja esta correndo atras de um som forte: um som mais fraco de outro lugar nao tira a atencao dele
       if (M.som && agora - M.som.t < FRESCO && quem !== M.som.quem && prioridade < M.som.prioridade * 0.8) return;
       M.tregua = 0; M.som = { p: p.clone(), forca, prioridade, t: agora, quem, voz }; M.foco = { x: p.x, z: p.z };
@@ -258,7 +303,7 @@ J.mente = (() => {
         if (j.escondido || Math.abs(j.pos.y - M.pos.y) > 1.2 || M.estado === 'comendo') continue;
         const d = plano2(j.pos, M.pos), emPe = !j.agachado && andou > (dif ? 1.5 : 0.8) && andou < 40, sussurra = j.barulho > (dif ? 0.3 : 0.12);
         const luz = j.lanterna && d < (dif ? 4.5 : 7) && (() => { const fx = -Math.sin(j.yaw), fz = -Math.cos(j.yaw), dx = M.pos.x - j.pos.x, dz = M.pos.z - j.pos.z; return (fx * dx + fz * dz) / (d || 1) > 0.95 && casa.visao(olho(), V3(j.pos.x, j.pos.y + 1.2, j.pos.z)); })();
-        if (M.modo === 'teto') { if (M.tetoK > 0.95 && d < (dif ? 2.0 : 3.0) && (emPe || sussurra)) { cair(j.pos, j.id); return; } if (luz && d < 4.5) { M.tLuz = (M.tLuz || 0) + dt; M.foco = { x: j.pos.x, z: j.pos.z }; if (M.tLuz > 1.5) { M.tLuz = 0; cair(j.pos, j.id); return; } } continue; }
+        if (M.tetoK > 0 && M.estado !== 'cacando') { if (M.tetoK > 0.95 && d < (dif ? 2.0 : 3.0) && (emPe || sussurra)) { cair(j.pos, j.id); return; } if (luz && d < 4.5) { M.tLuz = (M.tLuz || 0) + dt; M.foco = { x: j.pos.x, z: j.pos.z }; if (M.tLuz > 1.5) { M.tLuz = 0; cair(j.pos, j.id); return; } } continue; }
         if (M.modo === 'cheira' || M.modo === 'grita') { // o rosto dela esta a um palmo do seu
           if (j.id !== M.cheiraId) { if (d < 2.6 && (emPe || sussurra)) M.ouvir(j.pos, limiar() + 0.05, j.id); continue; }
           M.tLuz = luz ? (M.tLuz || 0) + dt : 0; const g = M.modo === 'grita', pio = g ? M._tModo > 0.8 && j.barulho > limiar() : M._tModo > 0.4 && j.barulho > (dif ? 0.35 : 0.2); if (pio || (emPe && andou > 1.2) || M.tLuz > (g ? 1.2 : 0.7)) { M.tregua = 0; pegar(j); return; } continue; }
@@ -280,17 +325,17 @@ J.mente = (() => {
         if (M.som && M.som.voz && agora - M.som.t < FRESCO) velAlvo = VEL.corrida; // dificil: ouviu a voz = corre (quase tao rapido quanto voce correndo)
         if (M.reacao > 0) { M.reacao -= dt; velAlvo = 0; if (M.som && !(M.tetoK > 0)) M.ry += volta(Math.atan2(M.som.p.x - M.pos.x, M.som.p.z - M.pos.z) - M.ry) * Math.min(1, dt * 5); }
         else { // longe do som: cai de quatro e galopa; chegando perto, se levanta de bracos abertos
-          const l = M.caminho.length ? compr(M.pos, M.caminho) : 0, q = M.modo === 'quatro'; M.modo = l > (q ? 2.9 : 4.6) && velAlvo > 2.0 ? 'quatro' : ''; }
+          const l = M.caminho.length ? compr(M.pos, M.caminho) : 0, q = M.modo === 'quatro'; if (M.modo === 'parede' && !sairDaParede(l)) velAlvo *= 1.08; else { M.modo = l > (q || M.modo === 'parede' ? 2.9 : 4.6) && velAlvo > 2.0 ? 'quatro' : ''; if (M.modo && l > 4.4) correrNaParede(); } }
         M.recalc -= dt;
         if (M.som && M.som.t > M.ultCaminho && M.recalc <= 0) { let p = M.som.p; const r = plano2(p, M.pos) > 4.5 && rumo(M.som.quem); if (r) { const k = Math.min(2.6, plano2(p, M.pos) * 0.3), q = V3(p.x + r.x * k, p.y, p.z + r.z * k), c1 = casa.caminho(p, q); if (c1.length && compr(p, c1) < k * 1.4 + 0.4) p = q; } irPara(p); M.recalc = 0.4; M.ultCaminho = M.som.t; } // corta caminho: mira um pouco a frente de quem esta correndo
         if (!M.som || agora - M.som.t > FRESCO) { // ficou em silencio: ele so sabe onde foi o ultimo barulho
           if (M.som && M.som.t > M.ultCaminho) { irPara(M.som.p); M.ultCaminho = M.som.t; }
-          const cam = M.caminho; mudar('investigando', compr(M.pos, cam) > 5 ? 'quatro' : ''); M.caminho = cam;
+          const cam = M.caminho, pr = M.modo === 'parede' && !sairDaParede(compr(M.pos, cam)); mudar('investigando', pr ? 'parede' : compr(M.pos, cam) > 5 ? 'quatro' : '', pr ? M.modoId : -1); M.caminho = cam;
         }
         else if (!M.caminho.length && M.reacao <= 0) para('', 2.6 + R() * 1.4);
       } else if (M.estado === 'investigando') {
         velAlvo = M.som && M.som.voz ? VEL.investigaRapido : M.furtivo ? VEL.furtivo : VEL.investigando; // dificil: vai depressa ate onde ouviu a voz por ultimo
-        if (M.modo === 'quatro' && !M.furtivo && compr(M.pos, M.caminho) < 2.4) M.modo = '';
+        if (M.modo === 'quatro' && !M.furtivo && compr(M.pos, M.caminho) < 2.4) M.modo = ''; if (M.modo === 'parede' && sairDaParede(compr(M.pos, M.caminho))) M.modo = 'quatro';
         if (!M.caminho.length) { // chegou: fica parado escutando (as vezes, com raiva, grita e quebra tudo antes de prender a respiracao)
           if (M.furtivo) { M.furtivo = false; para(R() < 0.5 ? 'chao' : 'parado', 3.5 + R() * 2); M.mudo = 1; }
           else if (cd.raiva <= 0 && R() < 0.45) { cd.raiva = 55 + R() * 40; para('raiva', 5.0); M.urrar(); }
@@ -305,7 +350,7 @@ J.mente = (() => {
           const a = vivos.find(q => q.id === M.cheiraId); if (!a || a.escondido) M.pausa = Math.min(M.pausa, 0.4); else { const dx = a.pos.x - M.pos.x, dz = a.pos.z - M.pos.z, d = Math.hypot(dx, dz) || 1, q = lim(d - 1.24, -0.5, 0.6); M.foco = { x: a.pos.x, z: a.pos.z }; M.ryAlvo = Math.atan2(dx, dz); if (M.modo === 'cheira') M.modoId = a.agachado ? 1 : 0; if (Math.abs(q) > 0.07) { M.pos.x += dx / d * q * dt * 1.5; M.pos.z += dz / d * q * dt * 1.5; casa.colidir(M.pos, 0.25); M.pos.y = casa.alturaChao(M.pos.x, M.pos.z, M.pos.y); } if (d > 3.2) M.pausa = Math.min(M.pausa, 0.8); }
         }
         // parado escutando perto de um esconderijo: se quem esta la dentro fizer qualquer barulho, abre e pega
-        if (M.estado === 'ouvindo' && M.modo !== 'teto') for (const j of vivos) if (j.escondido && j.barulho > (dif ? 0.3 : 0.12) && j.pos.distanceTo(M.pos) < (dif ? 1.6 : 2.2)) { pegar(j); return; }
+        if (M.estado === 'ouvindo' && !(M.tetoK > 0)) for (const j of vivos) if (j.escondido && j.barulho > (dif ? 0.3 : 0.12) && j.pos.distanceTo(M.pos) < (dif ? 1.6 : 2.2)) { pegar(j); return; }
         if (M.pausa <= 0) {
           M.ryAlvo = undefined; const mudoAntes = M.mudo; M.mudo = 0;
           if (M.estado === 'comendo') { M.pontos = []; M.buscar = false; vagar(vivos); }
@@ -315,17 +360,18 @@ J.mente = (() => {
           else { M.som = null; vagar(vivos); }
         }
       } else { // vagando
-        velAlvo = M.modo === 'quatro' ? (M.rapido ? 2.9 : 1.5) : VEL.vagando * (sumido ? 1.45 : 1) * ritmo(dt); brusco = 6;
+        velAlvo = M.modo === 'quatro' ? (M.rapido ? 2.9 : 1.5 * ritmo(dt)) : (M.tetoK > 0 ? 1.15 : VEL.vagando) * (sumido ? 1.45 : 1) * ritmo(dt); brusco = 6;
         if (!M.caminho.length) { M.rapido = false; sumido = 0; descansar(vivos); }
         if (cd.sussurro <= 0 && dir.d < 13 && dir.d > 4 && !M.mudo && dir.alivio <= 0) { cd.sussurro = 26 + R() * 34; if (M.emissor && R() < 0.7) { M.emissor.som('sussurro', 0.9); if (M.onSom) M.onSom('sussurro'); } }
       }
       if (M.estado !== 'ouvindo') M.ryAlvo = undefined;
       M.vel += (velAlvo - M.vel) * Math.min(1, dt * brusco);
-      if (M.caminho.length && velAlvo > 0) andar(dt, vivos);
+      if (M.caminho.length && M.estado === 'vagando' && (M.modo === 'teto' || M.modo === 'quina' || M.modo === 'parede')) andarAlto(dt);
+      else if (M.caminho.length && velAlvo > 0) andar(dt, vivos);
       else { M.tPreso = 0; if (M.estado !== 'vagando' && M.estado !== 'procurando') M.presoN = 0; M.ancora.copy(M.pos); M.virando = 0; }
     };
     // o jeito de andar: para do nada, sacode a cabeca, da uma corridinha, arrasta de novo. Nunca no mesmo passo.
-    function ritmo(dt) { tRit -= dt; if (tRit <= 0) { const r = R(); if (r < 0.20) { rit = 0; tRit = 0.35 + R() * 1.0; if (M.anim && M.anim.G) M.anim.G.tOlha = 0; } else if (r < 0.32) { rit = 1.9; tRit = 0.35 + R() * 0.4; } else { rit = 0.75 + R() * 0.5; tRit = 1.2 + R() * 2.6; } } return rit; }
+    function ritmo(dt) { const e = J.estilos ? J.estilos.ritmo(M) : -1; tRit -= dt; if (tRit <= 0) { const r = R(); if (r < 0.16) { rit = 0; tRit = 0.35 + R() * 1.0; if (M.anim && M.anim.G) M.anim.G.tOlha = 0; } else if (r < 0.26) { rit = e < 0 ? 1.9 : 1.45; tRit = 0.35 + R() * 0.4; } else { rit = 0.8 + R() * 0.4; tRit = 1.2 + R() * 2.6; } } return e < 0 ? rit : rit * e; } // (cada jeito de andar tem a sua velocidade)
 
     // ANDAR: vira antes de sair andando (curva fechada = quase para e gira no lugar), abre a porta que esta no caminho,
     // nao deixa o peito/cabeca entrar na parede e, se ficar preso, recalcula; preso de novo, recua e tenta outro caminho.
@@ -377,11 +423,9 @@ J.mente = (() => {
         M.ancora.copy(M.pos); M.tPreso = 0;
       }
     }
-    M.zerar = () => { plano = null; M.modo = ''; M.modoId = -1; M.mudo = 0; M.rapido = false; M.furtivo = false; M.ryAlvo = undefined; M.tetoK = 0; sumido = 0; M.tregua = 0; };
-    M.cabecaDele = { dir, cd, gosto, get plano() { return plano ? plano.tipo : ''; }, espiar: (i, ed) => { const b = batente(M, casa, i, ed || 0); if (!b) return null; M.pos.x = b.px; M.pos.z = b.pz; M.ry = M.ryAlvo = b.ry; para('espia', 4, i * 2 + (ed || 0)); return b; }, especial, fingir, escutaEsc, vagar, para, cheirar }; // (para os testes)
+    M.zerar = () => { plano = null; M.modo = ''; M.modoId = -1; M.mudo = 0; M.rapido = false; M.furtivo = false; M.ryAlvo = undefined; sumido = 0; M.tregua = 0; M.temParede = false; PD.solta(M); };
+    M.cabecaDele = { dir, cd, gosto, get plano() { return plano ? plano.tipo : ''; }, espiar: (i, ed) => { const b = batente(M, casa, i, ed || 0); if (!b) return null; M.pos.x = b.px; M.pos.z = b.pz; M.ry = M.ryAlvo = b.ry; para('espia', 4, i * 2 + (ed || 0)); return b; }, especial, fingir, escutaEsc, vagar, para, cheirar, subir, passeio, descer, colarNaParede, correrNaParede, peDeParede, reto }; // (para os testes)
     return { mudar };
   }
-  // no teto o corpo inteiro vira de cabeca para baixo; caindo, desvira no ar
-  function pousa(M, g) { const k = M.tetoK; if (!(k > 0)) return; const sobe = M.modo === 'teto', h = sobe ? k * k * (3 - 2 * k) : 1 - (1 - k) * (1 - k); g.position.y = M.pos.y + (M.tetoY - M.pos.y) * h; g.rotation.z += PI * (sobe ? sv(k, 0.1, 0.9) : 1 - sv(1 - k, 0, 0.8)); }
-  return { criar, corpo, pousa, batente, dobradica, VEL };
+  return { criar, corpo, batente, dobradica, VEL };
 })();

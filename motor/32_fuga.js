@@ -103,6 +103,7 @@ body.emFuga #objetivo,body.emFuga #aviso{display:none}
       velM += (v - velM) * Math.min(1, dt * (v > velM ? 4 : 7)); M.vel = velM; M.pressa = 1; estadoM(v === 0 && velM < 0.6 ? 'ouvindo' : 'cacando');
       const q = c[0], dx = q.x - M.pos.x, dz = q.z - M.pos.z, L = Math.hypot(dx, dz) || 1, olhaP = velM < 0.4; let d = Math.atan2(olhaP ? alvo.pos.x - M.pos.x : dx, olhaP ? alvo.pos.z - M.pos.z : dz) - M.ry; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; M.ry += lim(d * Math.min(1, dt * 10), -9 * dt, 9 * dt);
       const passo = Math.min(L, velM * dt * Math.max(0.35, Math.cos(Math.min(Math.abs(d), PI / 2)))); M.pos.x += dx / L * passo; M.pos.z += dz / L * passo; casa.colidir(M.pos, 0.2); M.pos.y = casa.alturaChao(M.pos.x, M.pos.z, M.pos.y); F.gap = gap;
+      M.modo = velM > 3 && gap > (M.modo === 'quatro' ? 2.6 : 3.8) && !(casa.naEscada && casa.naEscada(M.pos.x, M.pos.z)) ? 'quatro' : ''; // longe, ela vem de quatro; perto, se levanta para agarrar
       if (F.rodando && urros < 2 && F.falta < [T * 0.66, T * 0.28][urros]) { urros++; if (M.emissor && M.emissor.urro) M.emissor.urro(); }
     }
     if (!h.espelho) M.atualizarIA = moverCriatura;

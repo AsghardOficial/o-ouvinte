@@ -790,7 +790,7 @@ J.criarShopping = function (cena, seed, opts) {
       if (!pk.fixo && prox && pk.c === ult.c && prox.c === ult.c && retaLivre(ult.v, prox.v, ult.c)) continue;
       out.push(pk.v); ult = pk;
     }
-    if (out.length && !eb) { const f = out[out.length - 1]; f.set(b.x, f.y, b.z); colidir(f, 0.34); }
+    if (out.length && !eb) { const f = out[out.length - 1], cx = f.x, cz = f.z; f.set(b.x, f.y, b.z); colidir(f, 0.34); const d = Math.hypot(f.x - cx, f.z - cz); if (d > 0.05 && sonda(cx, f.y + 1, cz, (f.x - cx) / d, (f.z - cz) / d, d) < d - 0.02) { f.x = cx; f.z = cz; } } // o fim nunca fica dentro (nem do outro lado) de uma parede
     return out;
   }
   function pontoAleatorio(c) {
