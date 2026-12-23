@@ -16,7 +16,8 @@ J.captura = (() => {
     const maoEm = curva([[0, 0.62, 1.30, 0.95, 0.15, 0.25], [0.24, 0.300, 1.50, 0.33, 0.30, 0.45], [0.40, 0.268, 1.51, 0.30, 0.42, 0.62], [1.26, 0.262, 1.55, 0.29, 0.46, 0.68], [1.45, 0.21, 1.60, 0.20, 0.55, 0.75], [DUR, 0.21, 1.60, 0.20, 0.55, 0.75]]);
     const ap = [[0.10, 0.15], [0.29, 0.33], [0.90, 0.97], [1.09, 1.12]], a = V(), alvo = V(), bo = V(), f = V(), olho = V(), mundo = V(), feito = new Set(), tir = J.esconde && J.esconde.tirada, de = tir ? tir.clone() : null; let t = 0; // (de: voce estava escondido e ela te puxa la de dentro)
     const ev = [[0, () => sd.susto(0.7)], [0.22, () => { sd.baque(palco.localToWorld(V(0, 1.4, 0.4)), 0.8); sd.unha(palco.localToWorld(V(0, 1.4, 0.3)), 1); }], [0.40, () => J.cenaDavi.sons.rosna(palco.localToWorld(V(0, 1.6, 0.7)), 0.6, 1.2)], [0.88, () => sd.osso(palco.localToWorld(V(0, 1.6, 0.6)), 1.4)], [0.98, () => M.urrar()],
-      [1.42, () => J.audio.no('monstro', () => { const o = som.sai(palco.localToWorld(V(0, 1.6, 0.2)), 3, 0.4), q = som.ag(); som.tom(o, q, 'sine', 120, 34, 1.4, 0.002, 0.35); som.ruido(o, q, 0.10, 900, 0.8, 1.2, 'bandpass'); for (let i = 0; i < 9; i++) som.ruido(o, q + 0.03 + i * 0.035 + Math.random() * 0.02, 0.018, 1300 + Math.random() * 1700, 2.2, 0.9 - i * 0.07, 'bandpass'); som.ruido(o, q + 0.12, 0.5, 420, 0.7, 0.6, 'lowpass'); })]];
+      [1.42, () => J.audio.no('monstro', () => { const o = som.sai(palco.localToWorld(V(0, 1.6, 0.2)), 3, 0.4), q = som.ag(); som.tom(o, q, 'sine', 120, 34, 1.4, 0.002, 0.35); som.ruido(o, q, 0.10, 900, 0.8, 1.2, 'bandpass'); for (let i = 0; i < 9; i++) som.ruido(o, q + 0.03 + i * 0.035 + Math.random() * 0.02, 0.018, 1300 + Math.random() * 1700, 2.2, 0.9 - i * 0.07, 'bandpass'); som.ruido(o, q + 0.12, 0.5, 420, 0.7, 0.6, 'lowpass'); })],
+      [1.40, () => { if (J.cfg.d.sangue !== false && J.sangue) { J.sangue.naTela().jorro(!!J.cfg.d.sustoSuave); J.audio.som('jorro', palco.localToWorld(V(0, 1.6, 0.2)), 1.2); } if (treme && navigator.vibrate) try { navigator.vibrate([90, 40, 160]); } catch (x) {} }], [1.75, () => J.audio.som('mastiga', palco.localToWorld(V(0, 1.6, 0.2)), 1.1)]];
     function quadro(dt) {
       t += dt; ev.forEach((e, i) => { if (t >= e[0] && !feito.has(i)) { feito.add(i); try { e[1](); } catch (x) {} } });
       // a camera: um tranco que te vira para ela; depois a cabeca presa, tremendo, sendo erguida
@@ -33,7 +34,7 @@ J.captura = (() => {
       const L = h.jog.luz, apagou = ap.some(q => t > q[0] && t < q[1]); h.jog.apagarParaCena(); L.intensity = (apagou ? 0.10 : 1) * mix(1.9, 1.15, entre(t, 0.2, 0.6)) * (h.brilho || 1); mundo.set(-0.30, hy - 0.62, 0.02); palco.localToWorld(mundo); L.position.copy(mundo); mundo.copy(alvo); mundo.y += 0.05; palco.localToWorld(mundo); L.target.position.copy(mundo); L.target.updateMatrixWorld(); L.angle = 0.62; L.penumbra = 0.9;
       return { preto: t > 1.465, vermelho: t > 1.24 && t < 1.47 ? 0.55 * entre(t, 1.24, 1.42) : 0, fim: t >= DUR };
     }
-    return { quadro, get t() { return t; }, fim() { M.emPose = false; try { B.volta(); } catch (e) {} if (M.anim) M.anim.replanta(); h.cena.remove(palco); } };
+    return { quadro, get t() { return t; }, fim() { M.emPose = false; try { B.volta(); } catch (e) {} if (M.anim) M.anim.replanta(); h.cena.remove(palco); if (J.sangue) J.sangue.naTela().some(0.7); } };
   }
   return { criar, DUR };
 })();

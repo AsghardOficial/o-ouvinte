@@ -374,7 +374,7 @@ J.estilos = (() => {
     if (es === 'ouvindo') return md === '' ? 'escuta' : ''; if (!anda || (md && md !== 'quatro')) return ''; if (md === 'quatro') return veloz || es === 'cacando' ? 'galope' : 'quatro'; return es === 'cacando' ? 'caca' : es === 'vagando' ? 'calmo' : 'procura';
   }
   function escolhe(M, dt) {
-    if (M.semJeito || M.jeitoFixo) return; const cat = categoria(M); if (M.querJeito) { M._cat = cat; M.jeito = M.querJeito + (R() < 0.5 ? 128 : 0); M._tJ = 9; M.querJeito = 0; return; } M._tJ = (M._tJ || 0) - dt; if (cat === M._cat && M._tJ > 0) return; const mudou = cat !== M._cat; M._cat = cat; if (!cat) { M.jeito = 0; return; }
+    if (M.semJeito || M.jeitoFixo) return; const cat = categoria(M); if (M.querJeito) { M._cat = cat; M.jeito = M.querJeito + (R() < 0.5 ? 128 : 0); M._tJ = M.querTempo || 9; M.querJeito = M.querTempo = 0; return; } M._tJ = (M._tJ || 0) - dt; if (cat === M._cat && M._tJ > 0) return; const mudou = cat !== M._cat; M._cat = cat; if (!cat) { M.jeito = 0; return; }
     if (!mudou && (cat === 'escuta' || cat === 'escutasup' || cat === 'espia' || cat === 'sobe' || cat === 'desce')) return; M._tJ = cat === 'caca' || cat === 'galope' ? 3.6 + R() * 3 : 8 + R() * 9; const alt = cat === 'parede corre' || cat === 'teto corre' ? cat.split(' ')[0] : null; let id = 0;
     if (alt) id = sorteia(M, 'corre', o => o.cat.indexOf(alt) >= 0) || sorteia(M, alt); else id = sorteia(M, cat, o => !(o.livre && M.semEspaco && cat === 'escuta') && !(o.quer === 'parede') && !(cat === 'espia' && !!M.espiaTeto !== (o.sup === 'teto')) && !(cat === 'escutasup' && M.modo !== 'teto' && o.tipo === 'parede') && !(o.id === 90 && M.modo === 'quina')); M.jeito = id ? id + (R() < 0.5 ? 128 : 0) : 0;
   }

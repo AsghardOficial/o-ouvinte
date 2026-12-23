@@ -205,7 +205,9 @@ def murro(r, f=1.0):
     x = modos(imp, [(58 * f, 3, 1.7), (96 * f, 4, 1.3), (165 * f, 5, 1), (290 * f, 6, .7), (470 * f, 8, .5), (860 * f, 9, .3), (1500 * f, 10, .15)]); x /= np.abs(x).max()
     x += filtro(r.standard_normal(n), 'lowpass', 230) * np.exp(-t / .08) * 2.4 + filtro(r.standard_normal(n), 'bandpass', [900, 5200]) * np.exp(-t / .010) * .9
     for k in range(9): i = n_(r.uniform(.05, .55)); m = n_(.05); x[i:i + m] += metal(r.uniform(1900, 3600), .05, r, decai=.012)[:m] * r.uniform(.02, .10)  # dobradicas
-    x += graos(n, r, 60, [700, 3500], .004, np.exp(-t / .25)) * .25; return normal(sat(reverb(x, .55, .20, r), 1.8), .95)
+    x += graos(n, r, 60, [700, 3500], .004, np.exp(-t / .25)) * .25
+    oca = modos(imp, [(520 * f, 7, 1), (760 * f, 9, .9), (1180 * f, 10, .7), (1900 * f, 11, .4)]); x += oca / (np.abs(oca).max() + 1e-9) * .75 + filtro(r.standard_normal(n), 'bandpass', [450, 2600]) * np.exp(-t / .030) * 1.1  # a madeira oca: e isso que o celular consegue tocar
+    return normal(sat(reverb(x, .55, .20, r), 2.6), .97)
 
 
 som('murro1')(lambda r: murro(r)); som('murro2')(lambda r: murro(r, .86))
@@ -215,7 +217,8 @@ def tapa(r):
     n = n_(.42); t = tempo(n); x = passo(r)[:n] * .55; esc = r.uniform(.9, 1.15)
     x = x + filtro(r.standard_normal(n), 'bandpass', [420 * esc, 3000 * esc]) * np.exp(-t / .007) * .85 + np.sin(PI2 * np.cumsum(118 * esc * (1 + .9 * np.exp(-t / .010))) / SR) * np.exp(-t / .045) * .8
     for k in range(4): colar(x, tique(r, r.uniform(.12, .34)), .010 + k * r.uniform(.006, .015))
-    return normal(reverb(fade(x, .0004, .05), .45, .12, r))
+    x += filtro(r.standard_normal(n), 'bandpass', [600, 2600]) * np.exp(-t / .020) * .55
+    return normal(sat(reverb(fade(x, .0004, .05), .45, .14, r), 2.2))
 
 
 for _i in range(4): som(f'tapa{_i + 1}')(tapa)
@@ -248,7 +251,116 @@ def s_cai(r):
     x = np.zeros(n_(2.2)); colar(x, boom(1.0, r, 50, 1.1) * 1.0, 0); colar(x, passo(r, pesado=True) * .9, .0); colar(x, passo(r, pesado=True, rangir=True) * .7, .055)
     for k in range(4): colar(x, tapa(r) * r.uniform(.25, .5), .01 + k * r.uniform(.015, .04))
     colar(x, junta(r, 6, (.03, .09)) * .45, .10); m = n_(1.6); colar(x, graos(m, r, 45, [500, 4200], .005, np.exp(-tempo(m) / .45)) * .35, .12)
-    return normal(sat(reverb(x, 1.1, .26, r), 1.5), .95)
+    k = n_(.5); tk = tempo(k); colar(x, filtro(r.standard_normal(k), 'bandpass', [380, 2400]) * np.exp(-tk / .045) * 1.5, .0); imp = np.zeros(k); imp[0] = 1; tb = modos(imp, [(340, 6, 1), (560, 7, .9), (930, 9, .6), (1500, 10, .35)]); colar(x, tb / np.abs(tb).max() * .8, .004)
+    return normal(sat(reverb(x, 1.1, .26, r), 2.4), .97)
+
+
+# ------------------------------------------------------------------ PASSOS de pe descalco e molhado, UNHA no reboco, CORPO arrastado
+def pisa(r):
+    n = n_(.62); t = tempo(n); x = np.zeros(n); k = r.uniform(.88, 1.14); e = np.exp(-t / .016)
+    x += filtro(r.standard_normal(n), 'bandpass', [330 * k, 2300 * k]) * e * 1.0  # a sola batendo
+    x += np.sin(PI2 * np.cumsum(66 * k * (1 + 1.0 * np.exp(-t / .012))) / SR) * np.exp(-t / .070) * .95; imp = np.zeros(n); imp[0] = 1; tb = modos(imp, [(176 * k, 6, 1), (312 * k, 7, .9), (545 * k, 9, .9), (930 * k, 10, .7), (1480 * k, 11, .4)]); x += tb / np.abs(tb).max() * .75  # o assoalho responde
+    t0 = r.uniform(.10, .17); m = n_(.11); tm = tempo(m); fs = np.cumsum(PI2 * trajeto(m, [(0, 420 * k), (1, 1250 * k)]) / SR); colar(x, (filtro(r.standard_normal(m), 'bandpass', [600, 3800]) * .35 + np.sin(fs) * .12 * (1 + curva(m, r, 120, False))) * np.sin(np.pi * tm / .11) ** 2 * .55, t0)  # a pele molhada descolando do chao
+    for _ in range(r.integers(2, 5)): colar(x, bolha(r.uniform(420, 1300), r.uniform(.02, .05), r, 6) * r.uniform(.04, .13), r.uniform(.02, .24))
+    for q in range(r.integers(1, 4)): colar(x, tique(r, r.uniform(.08, .20)), .006 + q * r.uniform(.007, .018))  # as unhas do pe
+    return normal(sat(reverb(fade(x, .0004, .08), .5, .16, r), 2.4), .92)
+
+
+for _i in range(5): som(f'pisa{_i + 1}')(pisa)
+
+
+def escala(r):
+    n = n_(1.05); t = tempo(n); x = filtro(r.standard_normal(n), 'bandpass', [480, 3300]) * np.exp(-t / .016) * .9 + np.sin(PI2 * np.cumsum(104 * (1 + .8 * np.exp(-t / .012))) / SR) * np.exp(-t / .05) * .8
+    for q in range(4): colar(x, tique(r, r.uniform(.2, .5)), .004 + q * r.uniform(.008, .022))
+    m = n_(.26); a = r.uniform(.08, .16); colar(x, unha(r, .26, r.uniform(120, 170), r.uniform(60, 90)) * .30, a); q = n_(.85); tq = tempo(q); colar(x, graos(q, r, 95, [900, 6200], .0028, np.exp(-tq / .26)) * .60, .05); colar(x, graos(q, r, 26, [2200, 7800], .0040, np.exp(-((tq - .42) / .16) ** 2)) * .40, .10)  # o reboco esfarelando e caindo la embaixo
+    return normal(reverb(x, .5, .14, r), .9)
+
+
+for _i in range(4): som(f'escala{_i + 1}')(escala)
+
+
+def arrasta(r, d):
+    n = n_(d); t = tempo(n); e = np.sin(np.pi * np.clip(t / d, 0, 1)) ** .7; at = .45 + .55 * np.abs(curva(n, r, 9, False)); x = filtro(r.standard_normal(n), 'bandpass', [170, 1300]) * at * .9; x /= np.abs(x).max()
+    taxa = trajeto(n, [(0, 34), (.5, 58), (1, 26)]) * np.exp(curva(n, r, 6, False) * .5); ks = np.nonzero(np.diff(np.floor(np.cumsum(taxa / SR))) > 0)[0]; imp = np.zeros(n); imp[ks] = r.uniform(.2, 1, len(ks)); g2 = modos(imp, [(150, 5, 1), (262, 6, .9), (480, 8, .7), (870, 9, .4)]); g2 /= np.abs(g2).max() + 1e-9
+    y = (x * .7 + g2 * .55) * e; c = r.uniform(.2, .5) * d
+    for _ in range(9): colar(y, bolha(r.uniform(300, 900), r.uniform(.03, .07), r, 6) * r.uniform(.04, .14), r.uniform(.05, d * .85))
+    return normal(reverb(y, .5, .13, r), .85)
+
+
+som('arrasta1')(lambda r: arrasta(r, .85)); som('arrasta2')(lambda r: arrasta(r, 1.15)); som('arrasta3')(lambda r: arrasta(r, .65))
+
+
+# ------------------------------------------------------------------ BOCA: a lingua que estala, os dentes batendo, a carne, o sangue espirrando
+def clique(r, qts):
+    x = np.zeros(n_(.16 + qts * .24)); t0 = .01
+    for q in range(qts):
+        k = n_(.09); tk = tempo(k); f = r.uniform(.85, 1.15); imp = np.zeros(k); imp[0] = 1; imp[n_(r.uniform(.005, .010))] = .5; c = modos(imp, [(560 * f, 7, 1), (1240 * f, 10, .95), (2350 * f, 12, .5), (3600 * f, 12, .2)]); c /= np.abs(c).max(); c += filtro(r.standard_normal(k), 'bandpass', [1500, 7000]) * np.exp(-tk / .0014) * .5
+        colar(x, c * r.uniform(.6, 1), t0); colar(x, bolha(r.uniform(500, 1100), .035, r, 6) * .16, t0 + .018); t0 += r.uniform(.07, .23)
+    return normal(reverb(filtro(x, 'highpass', 200), .8, .20, r), .85)
+
+
+for _i, _q in enumerate((1, 2, 3, 5)): som(f'clique{_i + 1}')(lambda r, q=_q: clique(r, q))
+
+
+def dentes(r, d, taxas):
+    n = n_(d); taxa = trajeto(n, taxas) * np.exp(curva(n, r, 6, False) * .30); ks = np.nonzero(np.diff(np.floor(np.cumsum(taxa / SR))) > 0)[0]; imp = np.zeros(n); imp[ks] = r.uniform(.35, 1, len(ks)) * np.abs(1 + .4 * r.standard_normal(len(ks)))
+    x = modos(imp, [(690, 6, .8), (1850, 9, 1), (3050, 11, .8), (5100, 12, .4)]); x /= np.abs(x).max() + 1e-9; return normal(reverb(x * janela(n, .05, .25), .5, .15, r), .8)
+
+
+som('dentes1')(lambda r: dentes(r, 1.5, [(0, 9), (.4, 17), (1, 12)])); som('dentes2')(lambda r: dentes(r, 2.2, [(0, 6), (.3, 19), (.6, 21), (1, 7)]))
+
+
+def mastiga(r, vezes):
+    x = np.zeros(n_(vezes * .46 + .6)); t0 = .02
+    for _ in range(vezes):
+        d = r.uniform(.24, .36); n = n_(d); t = tempo(n); e = np.sin(np.pi * t / d) ** 1.4; q = filtro(r.standard_normal(n), 'bandpass', [260, 2100]) * (.4 + .6 * np.abs(curva(n, r, 40, False))); q /= np.abs(q).max(); colar(x, q * e * .8, t0); g2 = graos(n, r, 130, [600, 3000], .005, e); colar(x, g2 / (np.abs(g2).max() + 1e-9) * .5, t0)
+        for _k in range(9): colar(x, bolha(r.uniform(260, 1100), r.uniform(.02, .07), r, 6) * r.uniform(.08, .30), t0 + r.uniform(0, d))
+        if r.random() < .5: colar(x, junta(r, 2, (.02, .05)) * .35, t0 + d * .5)
+        t0 += d + r.uniform(.05, .16)
+    return normal(reverb(x, .45, .12, r), .85)
+
+
+som('mastiga1')(lambda r: mastiga(r, 4)); som('mastiga2')(lambda r: mastiga(r, 6))
+
+
+def jorro(r):
+    n = n_(1.1); t = tempo(n); x = filtro(r.standard_normal(n), 'bandpass', [260, 3600]) * (np.exp(-t / .035) * 1.1 + .5 * np.exp(-((t - .07) / .03) ** 2)); f = np.cumsum(PI2 * trajeto(n, [(0, 900), (.15, 260), (1, 200)]) / SR); x += np.sin(f) * np.exp(-t / .05) * .35
+    for _ in range(26): colar(x, (bolha(r.uniform(500, 2200), r.uniform(.02, .05), r, 5) * .5) * r.uniform(.08, .5), .05 + abs(r.normal(0, .28)))
+    return normal(reverb(x, .5, .14, r), .9)
+
+
+som('jorro1')(jorro); som('jorro2')(jorro)
+
+
+@som('tamborila1')
+def s_tb1(r): return tambor(r, 3)
+
+
+@som('tamborila2')
+def s_tb2(r): return tambor(r, 2)
+
+
+def tambor(r, voltas):
+    x = np.zeros(n_(voltas * .62 + .3)); t0 = .02
+    for v in range(voltas):
+        for k in range(4): colar(x, tique(r, r.uniform(.55, 1) * (.75 + .12 * k)), t0); t0 += .066 + .016 * r.random()
+        t0 += r.uniform(.20, .42)
+    return normal(reverb(filtro(x, 'highpass', 120), .5, .14, r), .85)
+
+
+# ------------------------------------------------------------------ CANTIGA: de tanto escutar aquela casa, ele aprendeu a cantiga que a mae cantava. Boca fechada, desafinado, a garganta falhando (melodia tradicional)
+def canta(r, notas, tom, batida):
+    d = sum(q[1] for q in notas) * batida + 1.2; n = n_(d); t = tempo(n); pts = []; amp = []; t0 = .25
+    for g0, dur in notas:
+        f = tom * 2 ** ((g0 + r.normal(0, .22)) / 12); a = t0 / d; b = (t0 + dur * batida) / d; pts += [(a + .055 / d, f * r.uniform(.97, 1.0)), (a + (b - a) * .5, f), (b - .05 / d, f * r.uniform(.955, 1.0))]; amp += [(a, .12), (a + .10 / d, 1), (b - .16 / d, r.uniform(.6, .9)), (b, .10)]; t0 += dur * batida
+    f0 = trajeto(n, [(0, pts[0][1])] + pts + [(1, pts[-1][1] * .8)]) * (1 + .012 * np.sin(PI2 * 4.6 * t) + .012 * curva(n, r, 5, False)); e = trajeto(n, [(0, .002)] + amp + [(1, .002)]) * (1 - .55 * np.clip(curva(n, r, 3.2, False) - .35, 0, 1))
+    F = [290, 880, 2150, 3200]; hum = formantes(glote(f0, r, .035, .35, .55), F, .92, larg=(60, 110, 190, 260), ganhos=(1, .42, .20, .10)); hum /= np.abs(hum).max(); baixo = formantes(glote(f0 * .5, r, .08, .8, .9), F, .80, larg=(60, 110, 190, 260), ganhos=(1, .6, .35, .2)); baixo /= np.abs(baixo).max()
+    seg = formantes(glote(f0 * 2 ** (-1.12 / 12), r, .05, .6, .7), F, .86, larg=(60, 110, 190, 260), ganhos=(1, .5, .25, .12)); seg /= np.abs(seg).max(); ar = formantes(r.standard_normal(n), F, .95); ar /= np.abs(ar).max(); x = (hum * .8 + baixo * .30 + seg * .26 + ar * .16) * e
+    m = n_(d - .3); fr = garganta(r, d - .3, [(0, 22), (.5, 31), (1, 9)], (('u', 0), ('o', .5), ('u', 1)), esc=.8); colar(x, fr * .10 * np.clip(curva(m, r, 1.4, False)[:len(fr)] + .2, 0, 1), .15); return normal(reverb(sat(x * 1.2, 1.6), 1.7, .30, r), .8)
+
+
+NANA = [(7, 1.5), (4, .5), (7, 1), (4, 1.6), (4, .4), (7, .5), (7, .5), (5, .5), (4, .5), (2, 1.8), (2, .4), (5, .6), (5, .4), (4, .5), (2, .5), (7, .9), (5, .5), (4, .5), (2, .5), (0, 2.2)]
+som('canta1')(lambda r: canta(r, NANA, 174.6, .60)); som('canta2')(lambda r: canta(r, NANA[:10], 155.6, .74))
 
 
 # ------------------------------------------------------------------ RESPIRACAO de perto (laco), PRESENCA (laco) e o susto de PERCEBER
@@ -266,7 +378,7 @@ def s_pres(r):
     N = n_(12); t = tempo(N); per = lambda f: round(f * N / SR) * SR / N; y = []
     for c in range(2):
         a = sum(np.sin(PI2 * per(f) * t + r.uniform(0, 6)) * v for f, v in ((31, .8), (33.4, .7), (47, .45), (62.3, .35))); res = .55 + .45 * np.sin(PI2 * per(.17) * t + c)
-        hum = sum(np.sin(PI2 * per(f) * t + .8 * np.sin(PI2 * per(.25) * t + c + f) + r.uniform(0, 6)) * v for f, v in ((116.5, .22), (123.5, .20), (174.6, .10), (185, .09), (246.9, .04)))  # um coro parado, desafinado: o que se ouve no celular
+        hum = sum(np.sin(PI2 * per(f) * t + .8 * np.sin(PI2 * per(.25) * t + c + f) + r.uniform(0, 6)) * v for f, v in ((116.5, .22), (123.5, .20), (174.6, .10), (185, .09), (246.9, .11), (349.2, .11), (370, .11), (523.3, .085), (554.4, .085), (740, .05), (784, .045)))  # um coro parado, desafinado: o que se ouve no celular
         ru = espectral(N, r, lambda f: np.exp(-((f - 240) / 130) ** 2)) * .10 * (.6 + .4 * curva(N, r, .4)); fi = sum(np.sin(PI2 * per(f) * t) * v for f, v in ((5200, .010), (5214, .010), (7900, .006)))
         y.append(a * res * .5 + hum * (1.3 - .5 * res) + ru + fi)
     return rms_alvo(np.array(y), -21)
@@ -277,7 +389,10 @@ def perceber(r, tipo):
     for f in ((233, 247, 349, 370, 523) if tipo == 0 else (207, 220, 311, 466, 494, 698)):  # um cluster que incha de tras para a frente e para de repente
         v = r.uniform(.6, 1); fz = np.cumsum(PI2 * f * (1 + .004 * np.sin(PI2 * 5.7 * t + r.uniform(0, 6)) + .0025 * curva(n, r, 9, False)) / SR); s = sum(np.sin(fz * k) / k for k in range(1, 9)); e = np.where(t < T0, (t / T0) ** 2.6, np.exp(-(t - T0) / .055)); p = r.uniform(.2, .8); x[0] += s * e * v * p; x[1] += s * e * v * (1 - p)
     x /= np.abs(x).max(); b = boom(1.0, r, 41, m / SR)[:m]; x[:, ini:ini + len(b)] += b * .85; cor = sum(np.sin(PI2 * f * tk + r.uniform(0, 6)) * v for f, v in ((61.7, .5), (92.5, .35), (130.8, .2), (138.6, .2))) * np.exp(-tk / .7) * np.clip(tk / .02, 0, 1); x[:, ini:] += cor * .5
-    return normal(reverb(x, 2.2, .30, r), .85)
+    for c in range(2):  # metal arranhado por cima: aparece no celular
+        for f in (1865, 1976, 2794, 3136): x[c] += np.sin(np.cumsum(PI2 * f * (1 + .006 * curva(n, r, 11, False)) / SR)) * np.where(t < T0, (t / T0) ** 3.4, np.exp(-(t - T0) / .30)) * r.uniform(.03, .07)
+        x[c, ini:] += filtro(r.standard_normal(m), 'bandpass', [500, 2600]) * np.exp(-tk / .035) * .9
+    return normal(sat(reverb(x, 2.2, .30, r), 1.9), .95)
 
 
 som('perceber1', cat='efeito', estereo=True)(lambda r: perceber(r, 0)); som('perceber2', cat='efeito', estereo=True)(lambda r: perceber(r, 1))

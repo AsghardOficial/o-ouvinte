@@ -1257,6 +1257,27 @@
    "cat": "monstro",
    "dur": 2.4
   },
+  "arrasta1": {
+   "arquivo": "arrasta1.mp3",
+   "bytes": 16972,
+   "cat": "monstro",
+   "dur": 1.35,
+   "fora": 1
+  },
+  "arrasta2": {
+   "arquivo": "arrasta2.mp3",
+   "bytes": 20734,
+   "cat": "monstro",
+   "dur": 1.65,
+   "fora": 1
+  },
+  "arrasta3": {
+   "arquivo": "arrasta3.mp3",
+   "bytes": 14778,
+   "cat": "monstro",
+   "dur": 1.15,
+   "fora": 1
+  },
   "arrasto": {
    "arquivo": "arrasto.mp3",
    "bytes": 45184,
@@ -1337,6 +1358,20 @@
     21.67857
    ],
    "dur": 21.929
+  },
+  "canta1": {
+   "arquivo": "canta1.mp3",
+   "bytes": 149256,
+   "cat": "monstro",
+   "dur": 12.38,
+   "fora": 1
+  },
+  "canta2": {
+   "arquivo": "canta2.mp3",
+   "bytes": 113834,
+   "cat": "monstro",
+   "dur": 9.412,
+   "fora": 1
   },
   "cap1": {
    "arquivo": "cap1.mp3",
@@ -1419,6 +1454,34 @@
    ],
    "dur": 24.5
   },
+  "clique1": {
+   "arquivo": "clique1.mp3",
+   "bytes": 15091,
+   "cat": "monstro",
+   "dur": 1.2,
+   "fora": 1
+  },
+  "clique2": {
+   "arquivo": "clique2.mp3",
+   "bytes": 18226,
+   "cat": "monstro",
+   "dur": 1.44,
+   "fora": 1
+  },
+  "clique3": {
+   "arquivo": "clique3.mp3",
+   "bytes": 21047,
+   "cat": "monstro",
+   "dur": 1.68,
+   "fora": 1
+  },
+  "clique4": {
+   "arquivo": "clique4.mp3",
+   "bytes": 26689,
+   "cat": "monstro",
+   "dur": 2.16,
+   "fora": 1
+  },
   "coracao": {
    "arquivo": "coracao.mp3",
    "bytes": 8195,
@@ -1426,11 +1489,53 @@
    "dur": 0.62,
    "fora": 1
   },
+  "dentes1": {
+   "arquivo": "dentes1.mp3",
+   "bytes": 24809,
+   "cat": "monstro",
+   "dur": 2.0,
+   "fora": 1
+  },
+  "dentes2": {
+   "arquivo": "dentes2.mp3",
+   "bytes": 33272,
+   "cat": "monstro",
+   "dur": 2.7,
+   "fora": 1
+  },
   "epilogo": {
    "arquivo": "epilogo.mp3",
    "bytes": 993115,
    "cat": "musica",
    "dur": 62.0
+  },
+  "escala1": {
+   "arquivo": "escala1.mp3",
+   "bytes": 19480,
+   "cat": "monstro",
+   "dur": 1.55,
+   "fora": 1
+  },
+  "escala2": {
+   "arquivo": "escala2.mp3",
+   "bytes": 19480,
+   "cat": "monstro",
+   "dur": 1.55,
+   "fora": 1
+  },
+  "escala3": {
+   "arquivo": "escala3.mp3",
+   "bytes": 19480,
+   "cat": "monstro",
+   "dur": 1.55,
+   "fora": 1
+  },
+  "escala4": {
+   "arquivo": "escala4.mp3",
+   "bytes": 19480,
+   "cat": "monstro",
+   "dur": 1.55,
+   "fora": 1
   },
   "estalo": {
    "arquivo": "estalo.mp3",
@@ -1582,6 +1687,20 @@
    "dur": 1.95,
    "fora": 1
   },
+  "jorro1": {
+   "arquivo": "jorro1.mp3",
+   "bytes": 20107,
+   "cat": "monstro",
+   "dur": 1.6,
+   "fora": 1
+  },
+  "jorro2": {
+   "arquivo": "jorro2.mp3",
+   "bytes": 20107,
+   "cat": "monstro",
+   "dur": 1.6,
+   "fora": 1
+  },
   "junta1": {
    "arquivo": "junta1.mp3",
    "bytes": 12897,
@@ -1636,6 +1755,20 @@
    "bytes": 20107,
    "cat": "efeito",
    "dur": 1.6
+  },
+  "mastiga1": {
+   "arquivo": "mastiga1.mp3",
+   "bytes": 35467,
+   "cat": "monstro",
+   "dur": 2.89,
+   "fora": 1
+  },
+  "mastiga2": {
+   "arquivo": "mastiga2.mp3",
+   "bytes": 46438,
+   "cat": "monstro",
+   "dur": 3.81,
+   "fora": 1
   },
   "menu": {
    "arquivo": "menu.mp3",
@@ -1805,6 +1938,41 @@
    ],
    "dur": 44.136
   },
+  "pisa1": {
+   "arquivo": "pisa1.mp3",
+   "bytes": 14151,
+   "cat": "monstro",
+   "dur": 1.12,
+   "fora": 1
+  },
+  "pisa2": {
+   "arquivo": "pisa2.mp3",
+   "bytes": 14151,
+   "cat": "monstro",
+   "dur": 1.12,
+   "fora": 1
+  },
+  "pisa3": {
+   "arquivo": "pisa3.mp3",
+   "bytes": 14151,
+   "cat": "monstro",
+   "dur": 1.12,
+   "fora": 1
+  },
+  "pisa4": {
+   "arquivo": "pisa4.mp3",
+   "bytes": 14151,
+   "cat": "monstro",
+   "dur": 1.12,
+   "fora": 1
+  },
+  "pisa5": {
+   "arquivo": "pisa5.mp3",
+   "bytes": 14151,
+   "cat": "monstro",
+   "dur": 1.12,
+   "fora": 1
+  },
   "porta_bate": {
    "arquivo": "porta_bate.mp3",
    "bytes": 35780,
@@ -1940,6 +2108,20 @@
    "bytes": 28570,
    "cat": "efeito",
    "dur": 2.3
+  },
+  "tamborila1": {
+   "arquivo": "tamborila1.mp3",
+   "bytes": 32645,
+   "cat": "monstro",
+   "dur": 2.66,
+   "fora": 1
+  },
+  "tamborila2": {
+   "arquivo": "tamborila2.mp3",
+   "bytes": 25436,
+   "cat": "monstro",
+   "dur": 2.04,
+   "fora": 1
   },
   "tapa1": {
    "arquivo": "tapa1.mp3",

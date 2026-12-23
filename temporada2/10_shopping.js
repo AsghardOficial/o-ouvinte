@@ -856,6 +856,7 @@ J.criarShopping = function (cena, seed, opts) {
       if (l.modo === 'emergencia') v = l.base * (0.75 + 0.25 * Math.sin(t * 1.3 + l.fase));
       else if (l.modo === 'acesa') v = l.base * 1.8;
       else if (l.piscar) { const n = Math.sin(t * 13 + l.fase) * Math.sin(t * 7.3 + l.fase * 2) + Math.sin(t * 0.7 + l.fase); v = n > 1.2 ? 0.03 : l.base * (0.85 + 0.15 * Math.sin(t * 50 + l.fase)); }
+      if (l.assombro < 1) v *= l.assombro; // (falham quando a criatura passa: motor/51_assombro.js)
       l.luz.intensity = v;
     }
     atualizarPool(cam, dt);
