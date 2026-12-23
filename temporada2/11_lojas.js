@@ -257,7 +257,28 @@ J.T2 = J.T2 || {};
     [[-1, -0.40, 0.255], [1, -0.40, 0.255], [-1, 0.40, 0.165], [1, 0.40, 0.165]].forEach(([s, z, x], k) => { const g = new THREE.CylinderGeometry(0.058, 0.058, 0.026, 14); g.rotateZ(Math.PI / 2); g.rotateY(k * 1.3); g.translate(s * x, 0.058, z); poe(g, M.borracha); poe(new THREE.BoxGeometry(0.038, 0.10, 0.022).rotateY(k * 1.3).translate(s * x, 0.115, z), M.metal); });
     K.col(lx - 0.45, lz - 0.45, lx + 0.45, lz + 0.45, 0, tombado ? 0.6 : 1.0);
   }
-  T2.moveis = { arara, araraRedonda, manequim, estante, gondola, balcao, provadores, mesaCafe, paredeTVs, mesaExpo, urso, pilhaCaixas, palete, quadroEletrico, armarioAco, mesaMonitores, cabines, pias, reforma, bancada, carrinho };
+  // ---------- praca e miudezas (cada uma vira uma peca modelada em 13_moveis3d.js) ----------
+  function bancoSapato(K, x, z, nome) { cx(K, 1.1, 0.42, 0.45, x, 0, z, K.M.mdfVerm); K.col(x - 0.55, z - 0.23, x + 0.55, z + 0.23, 0, 0.42); if (nome) K.spot(nome, x, 0.42, z); }
+  function espelhoPe(K, x, z) { cx(K, 0.5, 1.6, 0.03, x, 0.2, z, K.M.espelho); }
+  function maqCafe(K, x, z) { cx(K, 0.6, 0.5, 0.45, x, 1.04, z, K.M.cromo); }
+  function bolas(K, x, z) { for (let k = 0; k < 6; k++) es(K, 0.11, x + k * 0.25, 0.12, z + (k % 2) * 0.2, k % 2 ? K.M.plastAmar : K.M.mdf); }
+  // quiosque: balcao em U (frente e lados) com a passagem do funcionario atras; atras do balcao da frente da para se esconder
+  function quiosque(K, placa, MT) {
+    balcao(K, 0, 0.95, 2.4, 0, K.nome + '_b', 'atrás do quiosque'); balcao(K, -1.05, 0.0, 1.6, Math.PI / 2, null, null); balcao(K, 1.05, 0.0, 1.6, -Math.PI / 2, null, null);
+    [-1, 1].forEach(s => { cx(K, 0.62, 1.0, 0.65, s * 1.06, 0, -0.98, K.M.mdfPreto); K.col(s * 1.06 - 0.31, -1.3, s * 1.06 + 0.31, -0.65, 0, 1.0); }); // a passagem fica no meio, atras
+    [[-1.3, -1.25], [1.3, -1.25], [-1.3, 1.25], [1.3, 1.25]].forEach(([a, b]) => ci(K, 0.035, 0.035, 2.6, a, 0, b, MT.aco, 8)); cx(K, 2.9, 0.25, 2.9, 0, 2.6, 0, MT.preto); cx(K, 2.0, 0.7, 0.06, 0, 1.8, -1.25, K.M.mdf); // (o cardapio fica alto: da para passar por baixo)
+  }
+  function canteiro(K, MT) {
+    const M = K.M, R = K.R, w = 1.4, d = 3.6; cx(K, w, 0.55, d, 0, 0, 0, MT.granito); K.add(K.fr.geo(G().chao(-w / 2 + 0.08, -d / 2 + 0.08, w / 2 - 0.08, d / 2 - 0.08, 0.555)), MT.concreto, { tile: 2 }); K.col(-w / 2, -d / 2, w / 2, d / 2, 0, 0.55);
+    for (let k = 0; k < 5; k++) { const px = (R() - 0.5) * (w - 0.5), pz = (R() - 0.5) * (d - 0.5), h = 0.6 + R() * 1.2; ci(K, 0.015, 0.03, h, px, 0.5, pz, M.papelaoEsc, 5); for (let f = 0; f < 4; f++) { const g = new THREE.PlaneGeometry(0.35, 0.12); g.rotateY(R() * 6); g.rotateZ(0.3 + R() * 0.6); g.translate(px, 0.5 + h * (0.5 + R() * 0.5), pz); K.add(K.fr.geo(g), M.papelao); } }
+  }
+  function banco(K, MT) { cx(K, 1.8, 0.08, 0.5, 0, 0.42, 0, K.M.madeira); cx(K, 1.8, 0.5, 0.06, 0, 0.5, -0.24, K.M.madeira); [-0.75, 0.75].forEach(a => cx(K, 0.08, 0.42, 0.45, a, 0, 0, MT.aco)); K.col(-0.9, -0.27, 0.9, 0.25, 0, 0.9); }
+  function lixeira(K, MT) { ci(K, 0.25, 0.22, 0.85, 0, 0, 0, MT.aco, 14); K.col(-0.26, -0.26, 0.26, 0.26, 0, 0.85); }
+  function totem(K, MT) { cx(K, 1.3, 2.0, 0.12, 0, 0.3, 0, MT.preto); K.col(-0.65, -0.1, 0.65, 0.1, 0, 2.3); }
+  function coluna(K, x, z, MT) { ci(K, 0.44, 0.44, 0.12, x, 0, z, MT.granito, 20); K.col(x - 0.38, z - 0.38, x + 0.38, z + 0.38, 0, 25); }
+  // barricada de mesas (alguem tentou se trancar aqui)
+  function barricada(K) { for (let k = 0; k < 4; k++) cx(K, 1.2, 0.05, 0.7, (k - 1.5) * 0.4, 0.75 + k * 0.08, 0, K.M.madeira, { ry: K.R() - 0.5, rz: (K.R() - 0.5) * 0.5 }); K.col(-1.0, -0.5, 0.6, 0.5, 0, 1.0); }
+  T2.moveis = { bancoSapato, espelhoPe, maqCafe, bolas, quiosque, canteiro, banco, lixeira, totem, coluna, barricada, arara, araraRedonda, manequim, estante, gondola, balcao, provadores, mesaCafe, paredeTVs, mesaExpo, urso, pilhaCaixas, palete, quadroEletrico, armarioAco, mesaMonitores, cabines, pias, reforma, bancada, carrinho };
 
   // ---------- cada tipo de loja ----------
   // Local: largura W em x (-W/2..W/2), fundo D em z (-D/2 = parede de tras, +D/2 = vitrine). Estoque no fundo (zE: parede do estoque).
@@ -301,10 +322,10 @@ J.T2 = J.T2 || {};
       MV.estante(K, -0.6, zE + 0.3, 3.6, 2.2, 0.4, 0, 'remedio', n + '_fundo');
     },
     calcados(K, W, D, zE) {
-      const n = K.nome, M = K.M;
+      const n = K.nome;
       MV.estante(K, -W / 2 + 0.3, 0.6, 4.0, 2.3, 0.4, Math.PI / 2, 'sapato', n + '_e1'); MV.estante(K, W / 2 - 0.3, 0.9, 3.4, 2.3, 0.4, -Math.PI / 2, 'sapato', n + '_e2');
-      [[-0.8, 0.6], [0.9, 1.6], [0, -0.4]].forEach(([x, z], k) => { T2.pecas.cx(K, 1.1, 0.42, 0.45, x, 0, z, M.mdfVerm); K.col(x - 0.55, z - 0.23, x + 0.55, z + 0.23, 0, 0.42); if (!k) K.spot(n + '_banco', x, 0.42, z); });
-      T2.pecas.cx(K, 0.5, 1.6, 0.03, -1.6, 0.2, zE + 0.12, M.espelho);
+      [[-0.8, 0.6], [0.9, 1.6], [0, -0.4]].forEach(([x, z], k) => MV.bancoSapato(K, x, z, k ? null : n + '_banco'));
+      MV.espelhoPe(K, -1.6, zE + 0.12);
       MV.balcao(K, -0.4, zE + 1.6, 2.0, 0, n + '_caixa', 'atrás do balcão');
     },
     livraria(K, W, D, zE) {
@@ -317,19 +338,19 @@ J.T2 = J.T2 || {};
     cafe(K, W, D, zE) {
       const n = K.nome, M = K.M;
       MV.balcao(K, -0.6, zE + 1.4, 3.6, 0, n + '_balcao', 'atrás do balcão do café', M.madeira);
-      T2.pecas.cx(K, 0.6, 0.5, 0.45, -1.8, 1.04, zE + 1.4, M.cromo); // maquina de cafe
+      MV.maqCafe(K, -1.8, zE + 1.4);
       MV.estante(K, -0.6, zE + 0.25, 3.6, 2.0, 0.35, 0, 'caixa', n + '_est');
       [[-2.0, 0.8], [1.6, 0.6], [-0.2, 2.2], [-2.1, 3.2], [2.0, 2.8]].forEach(([x, z], k) => MV.mesaCafe(K, x, z, k < 2 ? n + '_m' + k : null));
     },
     esporte(K, W, D, zE) {
-      const n = K.nome, M = K.M;
+      const n = K.nome;
       MV.arara(K, -W / 2 + 0.45, 0.9, 3.0, 1); MV.araraRedonda(K, 1.4, 1.4); MV.gondola(K, 0.0, -0.2, 2.0, Math.PI / 2, 'caixa', n + '_g');
-      for (let k = 0; k < 6; k++) T2.pecas.es(K, 0.11, 1.0 + k * 0.25, 0.12, 2.6 + (k % 2) * 0.2, k % 2 ? M.plastAmar : M.mdf); // bolas no chao
+      MV.bolas(K, 1.0, 2.6);
       MV.balcao(K, -2.0, zE + 1.6, 1.8, 0, n + '_caixa', 'atrás do balcão');
     },
     otica(K, W, D, zE) { // fechada (grade abaixada): vitrines de oculos e o balcao
       const n = K.nome; MV.mesaExpo(K, -1.6, 1.0, 1.6, 0.7, n + '_m1'); MV.mesaExpo(K, 1.2, 2.4, 1.6, 0.7); MV.estante(K, -W / 2 + 0.3, 0.8, 3.0, 2.0, 0.35, Math.PI / 2, 'caixa', n + '_est');
-      MV.balcao(K, -1.0, zE + 1.6, 2.2, 0, n + '_caixa', 'atrás do balcão'); T2.pecas.cx(K, 0.5, 1.6, 0.03, -2.6, 0.2, zE + 0.12, K.M.espelho);
+      MV.balcao(K, -1.0, zE + 1.6, 2.2, 0, n + '_caixa', 'atrás do balcão'); MV.espelhoPe(K, -2.6, zE + 0.12);
     },
     joias(K, W, D, zE) { // fechada: balcoes de vidro (vazios: levaram tudo)
       const n = K.nome; [[-2.0, 1.4], [0.6, 2.6], [-0.6, -0.2]].forEach(([x, z], k) => MV.mesaExpo(K, x, z, 1.8, 0.6, k ? null : n + '_vit'));

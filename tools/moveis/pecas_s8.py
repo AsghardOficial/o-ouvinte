@@ -1,0 +1,26 @@
+# pecas_s8.py — portas do shopping. Dobradica em x = 0, folha de x 0 a 0,96, y 0 a 2,16, espessura 0,05 centrada em z = 0.
+from pecas_s6 import *
+
+def _trinco(m, mat='cromado', cor='#8c8c8a', x=.862, y=1.02): # espelho, alavanca e cilindro dos dois lados
+    for s in (1, -1):
+        m.add(mat, junta(cx(.046, .210, .007, x, y, s * .0265, .003, corte=0), mv(torno([(.017, 0), (.017, .010), (.010, .016), (.010, .040), (.013, .046), (0, .050)], 12, 'z'), (x, y + .035, .029), None if s > 0 else ry(pi)) if s > 0 else mv(torno([(.017, 0), (.017, .010), (.010, .016), (.010, .040), (.013, .046), (0, .050)], 12, 'z'), (x, y + .035, -.029), ry(pi)),
+            tubo(catmull([V3(x, y + .035, s * .066), V3(x - .030, y + .035, s * .070), V3(x - .085, y + .033, s * .068), V3(x - .125, y + .030, s * .062)], 3), .0085, 8), mv(torno([(.011, 0), (.011, .010), (.008, .013), (0, .013)], 12, 'z'), (x, y - .055, s * .029), ry(0 if s > 0 else pi))), cor=cor, ang=50)
+    m.add('preto', junta(*[cx(.0022, .010, .001, x, y - .055, s * .0425, 0) for s in (1, -1)]))
+def _dobr(m, ys=(.22, 1.08, 1.94)): m.add('cromado', junta(*[mv(torno([(.0, -.055), (.010, -.053), (.010, .053), (.0, .055)], 10), (-.004, y, .030)) for y in ys], *[cx(.050, .096, .003, .024, y, .0262, 0) for y in ys]), cor='#6a6a68')
+def _mola(m): # braco de fechar a porta
+    m.add('fundido', cx(.250, .058, .046, .200, 2.085, .050, .008, corte=0), cor='#5a5c5c'); m.add('fundido', junta(mv(torno([(.016, 0), (.016, .010), (0, .012)], 12), (.255, 2.114, .050)), mv(cx(.200, .007, .022, .100, 0, 0, .002, corte=0), (.255, 2.122, .050), ry(-.60))), cor='#6a6c6c')
+def _folha(m, C, x0, x1, a, b): # chapa inteira com o vao recortado
+    q = extruda([(.004, .012), (.956, .012), (.956, 2.148), (.004, 2.148)], .046, 0, [[(x0, a), (x0, b), (x1, b), (x1, a)]]); z = q[0][:, 2]; m.add('fundido', mv(q, (0, 0, -(z.min() + z.max()) / 2)), cor=C, ang=30)
+def portaS(): # porta de aco de servico: chapa de chute, trinco, tres dobradicas, veneziana embaixo
+    m = Movel('portaS', chao=0, alc=.16); C = sujo('#4c565e', '#2a1a10', 3.2, .5, True); x0, x1, a, b = .20, .76, .34, .66; _folha(m, C, x0, x1, a, b)
+    m.add('fundido', junta(*[mv(cx(x1 - x0, .004, .046, 0, 0, 0, .001, corte=.8), (.48, y, 0), rx(.62)) for y in np.arange(a + .020, b, .034)]), cor=C); m.add('fundido', junta(*[mv(moldura([(-.012, 0), (-.012, .005), (.010, .005), (.010, 0)], x1 - x0, b - a), (.48, (a + b) / 2, s * .023), None if s > 0 else ry(pi)) for s in (1, -1)]), cor='#3e464c')
+    m.add('fundido', junta(*[cx(.90, .230, .0030, .48, .170, s * .0258, .001, corte=.8) for s in (1, -1)]), cor=sujo('#7c7c78', '#3a2412', 6., .6, True)); m.add('cromado', junta(*[mv(torno([(.0045, 0), (.004, .0015), (0, .002)], 6, 'z'), (x, y, s * .0272), ry(0 if s > 0 else pi)) for s in (1, -1) for x in (.05, .34, .62, .91) for y in (.068, .272)]), cor='#5a5a56')
+    m.add('fundido', junta(*[mv(moldura([(-.004, 0), (-.004, .004), (.004, .004), (.004, 0)], .70, 1.20), (.48, 1.36, s * .0230), None if s > 0 else ry(pi)) for s in (1, -1)]), cor='#434c53'); _trinco(m); _dobr(m); _mola(m); return m
+def portaV(): # a mesma porta, com janelinha (0,30 x 0,40; o vidro e do jogo)
+    m = Movel('portaV', chao=0, alc=.16); C = sujo('#3a4a5a', '#1c140e', 3.2, .5, True); x0, x1, a, b = .33, .63, 1.25, 1.65; _folha(m, C, x0, x1, a, b)
+    m.add('fundido', junta(*[mv(moldura([(-.004, 0), (-.004, .010), (.004, .014), (.026, .014), (.030, 0)], x1 - x0, b - a), (.48, (a + b) / 2, s * .023), None if s > 0 else ry(pi)) for s in (1, -1)]), cor='#262e36'); G = [tubo([V3(.48 + t, a, 0), V3(.48 + t, b, 0)], .0011, 4) for t in np.arange(-.125, .13, .025)] + [tubo([V3(x0, a + t, 0), V3(x1, a + t, 0)], .0011, 4) for t in np.arange(.025, .39, .025)]; m.add('fundido', junta(*G), cor='#3a3c3c')
+    m.add('fundido', junta(*[cx(.90, .230, .0030, .48, .170, s * .0258, .001, corte=.8) for s in (1, -1)]), cor=sujo('#7c7c78', '#3a2412', 6., .6, True)); m.add('fundido', junta(*[mv(moldura([(-.004, 0), (-.004, .004), (.004, .004), (.004, 0)], .70, .62), (.48, .76, s * .0230), None if s > 0 else ry(pi)) for s in (1, -1)]), cor='#32404e'); _trinco(m); _dobr(m); _mola(m); return m
+def portaM(): # porta de madeira com duas almofadas
+    m = Movel('portaM', chao=0, alc=.16); c = MAD('#8a6440', 5); A = [(.13, .83, .30, .92), (.13, .83, 1.10, 2.00)]; m.add('madeira', junta(cx(.126, 2.148, .046, .067, 1.086, 0, .004, veio=1), cx(.126, 2.148, .046, .893, 1.086, 0, .004, veio=1), cx(.704, .288, .044, .48, .156, 0, .003), cx(.704, .180, .044, .48, 1.010, 0, .003), cx(.704, .160, .044, .48, 2.080, 0, .003)), cor=c)
+    m.add('madeira', junta(*[cx(x1 - x0, y1 - y0, .018, (x0 + x1) / 2, (y0 + y1) / 2, 0, .001, veio=1) for x0, x1, y0, y1 in A], *[cx(x1 - x0 - .13, y1 - y0 - .13, .034, (x0 + x1) / 2, (y0 + y1) / 2, 0, .010, 2, veio=1) for x0, x1, y0, y1 in A]), cor=MAD('#7a5636', 6)); m.add('madeira', junta(*[mv(moldura([(0, -.012), (0, .001), (-.006, .003), (-.014, -.004), (-.018, -.012)], x1 - x0, y1 - y0), ((x0 + x1) / 2, (y0 + y1) / 2, s * .022), None if s > 0 else ry(pi)) for x0, x1, y0, y1 in A for s in (1, -1)]), cor=MAD('#6a4a2e'))
+    m.add('fundido', junta(*[cx(.90, .200, .0030, .48, .155, s * .0258, .001, corte=.8) for s in (1, -1)]), cor=sujo('#7a7668', '#3a2412', 6., .6, True)); _trinco(m, cor='#8a7a58'); _dobr(m); return m

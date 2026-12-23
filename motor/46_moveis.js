@@ -41,7 +41,7 @@ J.moveis3D = (() => {
     verniz: () => new THREE.MeshStandardMaterial({ roughness: 0.36 }), cabelo: () => new THREE.MeshStandardMaterial({ roughness: 0.55, side: THREE.DoubleSide }), cromado: () => new THREE.MeshStandardMaterial({ color: 0x9a9894, metalness: 0.88, roughness: 0.28 }),
     brasa: () => new THREE.MeshBasicMaterial({ color: 0xff7a2a }), atlas2: () => new THREE.MeshStandardMaterial({ map: st.folha2, roughness: 0.62 }), papel2: () => new THREE.MeshStandardMaterial({ map: st.folha2, roughness: 0.93 }), laca2: () => new THREE.MeshStandardMaterial({ map: st.folha2, roughness: 0.27 }),
     atlas3: () => new THREE.MeshStandardMaterial({ map: st.folha3, roughness: 0.62 }), papel3: () => new THREE.MeshStandardMaterial({ map: st.folha3, roughness: 0.93 }), laca3: () => new THREE.MeshStandardMaterial({ map: st.folha3, roughness: 0.27 }),
-    espelhado: () => new THREE.MeshStandardMaterial({ map: st.folha2, color: 0x8d9aa0, metalness: 1, roughness: 0.09 }),
+    espelhado: () => new THREE.MeshStandardMaterial({ map: st.folha2, color: 0x98a4a6, metalness: 0.42, roughness: 0.2, envMap: J.ambiente3D || null, envMapIntensity: 1.2 }), // (espelho velho e empoeirado: a lanterna clareia a poeira)
   });
   // materiais do pacote HD com a cor vinda dos vertices: [textura, metros por repeticao, brilho, metal, dois lados]
   const PANO = { lencol: ['malha', 1.1, 1, 0, 1], linho: ['malha', 0.8, 1, 0, 1], vestido: ['malha', 0.45, 1, 0, 1], casaco: ['tecido', 0.8, 1, 0, 1], feltro: ['tecido', 0.5, 1, 0, 1], estofo: ['veludo', 0.7, 0.95], couro: ['couro', 0.6, 0.62], fundido: ['metal', 1.1, 0.66, 0.42], velha: ['madeira', 1.1, 0.85], tijolos: ['tijolo', 1, 0.95], papelaoV: ['papelao', 0.7, 1], marmore: ['marmore', 1.4, 0.24], jeans: ['jeans', 0.5, 1, 0, 1], azulejo: ['azulejo', 1.2, 0.3], cimento: ['concreto', 2.2, 0.95], terra: ['terra', 1.1, 1] };
@@ -54,7 +54,7 @@ J.moveis3D = (() => {
   const tem = n => !!(st.pronto && st.cab[n] && !leve() && !J.cfg.d.moveisSimples);
   // poe o objeto no grupo; troca = { material do modelo: material usado }. devolve os grupos que se mexem
   function por(g, nome, h, troca) { g.userData.movel = nome;
-    const c = st.cab[nome], r = {}; c.p.forEach((p, i) => {
+    const c = st.cab[nome], r = {}; c.p.forEach((p, i) => { if (troca && troca[p[1]] === false) return; // (false: sem essa parte)
       const m = mat(h, (troca && troca[p[1]]) || p[1]), me = new THREE.Mesh(geo(nome, i, p[2] ? 1 : ((m.userData.tile || 1) / h.K)), m), vid = p[1] === 'vidro'; me.castShadow = !vid; me.receiveShadow = !vid; let pai = g;
       if (p[0] === 'fixo') me.userData.estatico = true; else { pai = r[p[0]]; if (!pai) { pai = r[p[0]] = new THREE.Group(); pai.userData.dinamico = true; pai.position.fromArray(c.e[p[0]] || [0, 0, 0]); g.add(pai); } }
       pai.add(me);

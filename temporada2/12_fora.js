@@ -251,7 +251,7 @@ const NT = 20, NP = 34, cup = r => { const p = [], ix = []; for (let a = 0; a <=
     lampada(k, v) { if (vidroLamp[k]) vidroLamp[k].color.setRGB(0.02 + v * 1.9, 0.015 + v * 0.95, 0.01 + v * 0.36); },
     atualizar(t, dt, cam, vis, cine) {
       uT.value = t % 3600; if (!noite) return; const z = cam ? cam.position.z : 0, fora = cam && (z > ZS || cam.position.y > 27 || Math.abs(cam.position.x) > XO), k = X.forcar !== null ? X.forcar : !cam ? 0 : fora ? sv(ZS - 0.2, ZS + 0.6, z) || (z < ZS ? 1 : 0) : 0;
-      g.visible = vis; gL.visible = vis && (k > 0 || z > 12); noite.grupo.visible = vis; noite.ch.visible = noite.re.visible = vis && (k > 0 || z > 20); cortina.visible = vis && (k > 0 || z > 20);
+      g.visible = vis; gL.visible = vis && (k > 0 || z > 16); noite.grupo.visible = vis; noite.ch.visible = noite.re.visible = vis && (k > 0 || z > 20); cortina.visible = vis && (k > 0 || z > 20);
       if (!cine) { prox -= dt; if (prox <= 0) { prox = 26 + Math.random() * 34; X.relampago(); } }
       if (flash >= 0) { flash += dt; if (flash > 0.85) flash = -1; } clarao = flash >= 0 ? brilhoRaio(flash) * forcaR : 0; if (cam) { camE = cam.matrixWorld.elements; riscos.quadro(forcaR > 0.5 ? clarao : 0, cam, vis && k > 0); }
       if (vis) {

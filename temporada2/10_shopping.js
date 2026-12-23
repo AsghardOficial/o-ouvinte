@@ -16,6 +16,8 @@ J.criarShopping = function (cena, seed, opts) {
   const grupo = new THREE.Group(); grupo.name = 'shopping'; cena.add(grupo);
   const yDe = c => c * AND, camada = y => Math.max(0, Math.min(1, Math.round(y / AND)));
   const lote = T2.lote(), add = (g, m, o) => lote.add(g, m, o);
+  const obra = T2.obra(grupo, { andar: AND, get lojas() { return LOJAS; }, mudou: () => luzesFixas.forEach(l => { l.userData.sombraFixa = Math.max(l.userData.sombraFixa || 0, 1); }) }); // os moveis modelados (13_moveis3d.js)
+  const TILE = { ceramica: 1.2, xadrez: 1.2, xadrezV: 1.2, taco: 2.0, madeira: 1.7, madeiraClara: 1.7, carpeteVinho: 0.9, carpeteAzul: 0.9, ardosia: 1.6, marmore: 1.6 }; // metros que cada textura de piso cobre
   const densAntes = cena.fog ? cena.fog.density : 0; if (cena.fog) cena.fog.density = 0.042;
 
   // ---------- medidas da planta ----------
@@ -40,17 +42,18 @@ J.criarShopping = function (cena, seed, opts) {
     // a frente do shopping: caixilho fosco (a lanterna nao estoura nele) e vidro velho, que nao espelha a lua
     caixilho: S({ color: 0x55585b, roughness: 0.66, metalness: 0.55 }), vidroF: S({ color: 0x74858e, roughness: 0.50, metalness: 0.32, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }),
     asfalto: S({ map: TX.asfalto(), roughness: 0.96 }), fachada: S({ map: TX.fachada(), roughness: 0.9 }), faixa: S({ color: 0xc8c4b4, roughness: 0.85 }), faixaAm: S({ color: 0xc89a18, roughness: 0.85 }),
-    grama: S({ color: 0x1a2416, roughness: 1 }), corrimao: S({ color: 0x111112, roughness: 0.45 }), degrau: S({ map: TX.degrau(), roughness: 0.4, metalness: 0.6 }),
+    grama: S({ color: 0x1a2416, roughness: 1 }), corrimao: S({ color: 0x111112, roughness: 0.45 }), coluna: S({ map: TX.parede('#8a8478'), roughness: 0.8 }), degrau: S({ map: TX.degrau(), roughness: 0.4, metalness: 0.6 }),
     madeira: S({ map: TX.laminado('#7a5a3c'), roughness: 0.55 }), madeiraClara: S({ map: TX.laminado('#a5865e'), roughness: 0.55 }), ceramica: S({ map: TX.ceramica('#d4d0c6'), roughness: 0.25 }),
     carpeteAzul: S({ map: TX.carpete('#2a3a52'), roughness: 1 }), carpeteVinho: S({ map: TX.carpete('#4a1e24'), roughness: 1 }), ardosia: S({ map: TX.ceramica('#3a3c40'), roughness: 0.35 }),
+    xadrez: S({ map: J.tex.xadrez('#d2ccbd', '#1c1a18'), roughness: 0.42 }), xadrezV: S({ map: J.tex.xadrez('#bdb6a5', '#33402f'), roughness: 0.42 }), taco: S({ map: J.tex.taco(), color: new THREE.Color(1.85, 1.75, 1.6), roughness: 0.6 }), marmore: S({ map: TX.marmore('#5a5248'), roughness: 0.3 }),
     sujeira: new THREE.MeshBasicMaterial({ map: TX.sujeira(), transparent: true, depthWrite: false, color: 0x000000, opacity: 0.85, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     poca: S({ map: TX.poca(), transparent: true, depthWrite: false, roughness: 0.04, metalness: 0.5, color: 0x202428, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }),
     papeis: S({ map: TX.papeis(), transparent: true, alphaTest: 0.4, roughness: 0.9, side: THREE.DoubleSide }),
     notas: S({ map: TX.notas(), transparent: true, alphaTest: 0.3, roughness: 0.8, side: THREE.DoubleSide }),
-    saida: new THREE.MeshBasicMaterial({ map: TX.saida() }), luminaria: new THREE.MeshBasicMaterial({ color: 0x1c1d1f }),
+    saida: new THREE.MeshBasicMaterial({ map: TX.saida() }), luminaria: S({ color: 0xb4bab8, roughness: 0.35, emissive: 0xe8f0ff, emissiveIntensity: 0 }), calha: S({ color: 0x9a9a94, roughness: 0.55, metalness: 0.1 }),
     ceu: new THREE.MeshBasicMaterial({ map: TX.ceu(), fog: false }), placas: null
   };
-  MT.paredeLoja.userData.tile = 3;
+  MT.paredeLoja.userData.tile = 3.2; MT.ceramica.userData.tile = 1.2;
 
   // ---------- colisao ----------
   const colisores = [], BK = 2, baldes = new Map(), chave = (i, j) => (i + 500) * 2000 + (j + 500);
@@ -70,6 +73,10 @@ J.criarShopping = function (cena, seed, opts) {
 
   // ---------- paredes com vaos ----------
   // horiz: parede ao longo de x (na linha z = fixo); senao ao longo de z. vaos: [{c, w, h, porta?, id?, trancada?, mat?}]
+  // nome da loja (ou da sala) que fica atras de cada porta
+  const NOMES_PORTA = ['VESTA MODA', 'PIXEL PRIME', 'ÓTICA LUMEN', 'PLANETA BRINQUEDO', 'FARMÁCIA BEM VIVER', 'PASSO FIRME', 'LIVRARIA PÁGINA 9', 'CAFÉ AROMA', 'JOALHERIA AURUM', 'ESPORTE TOTAL', 'LOJA 11', 'MANUTENÇÃO', 'DEPÓSITO', 'SEGURANÇA', 'SAÍDA DE EMERGÊNCIA'];
+  MT.plaquinhas = S({ map: TX.plaquinhas(NOMES_PORTA), roughness: 0.6 });
+  const PLACA_PORTA = id => { const l = ['W1', 'W2', 'W3', 'E1', 'E2', 'E3', 'N1', 'N2', 'N3', 'S1', 'S2'].findIndex(q => id.indexOf('p' + q) === 0); return l >= 0 ? l : /^pManut/.test(id) ? 11 : /^pDep/.test(id) ? 12 : /^seg|^pSeg/.test(id) ? 13 : /^emerg/.test(id) ? 14 : -1; }, portasV = [];
   const portas = [], esconderijos = [], spots = {}, interativos = [], dinamicos = [], telas = [];
   const mPorta = S({ color: 0x5a5f66, roughness: 0.6, metalness: 0.35 }), mPortaMad = S({ map: J.tex.madeira('#5a4030'), roughness: 0.6 }), mMacaneta = S({ color: 0xb8b8b8, metalness: 0.9, roughness: 0.3 });
   function trecho(horiz, fixo, a, b, y0, y1, esp, mat, rodape) {
@@ -98,7 +105,10 @@ J.criarShopping = function (cena, seed, opts) {
     const mt = v.madeira ? mPortaMad : mPorta, h = (v.h || 2.2) - 0.04;
     const fl = new THREE.Mesh(new THREE.BoxGeometry(horiz ? w - 0.04 : 0.05, h, horiz ? 0.05 : w - 0.04), mt); fl.position.set(horiz ? (w - 0.04) / 2 : 0, h / 2, horiz ? 0 : (w - 0.04) / 2); fl.castShadow = fl.receiveShadow = true; pivo.add(fl);
     if (v.visor) { const vi = new THREE.Mesh(new THREE.BoxGeometry(horiz ? 0.3 : 0.06, 0.4, horiz ? 0.06 : 0.3), MT.vidro); vi.position.set(horiz ? (w - 0.04) / 2 : 0, 1.45, horiz ? 0 : (w - 0.04) / 2); pivo.add(vi); }
-    pivo.add(new THREE.Mesh(J.juntarGeos([-1, 1].map(s => { const g = new THREE.BoxGeometry(horiz ? 0.14 : 0.04, 0.03, horiz ? 0.04 : 0.14).toNonIndexed(); g.translate(horiz ? w - 0.16 : s * 0.05, 1.0, horiz ? s * 0.05 : w - 0.16); return g; })), mMacaneta));
+    const trinco = new THREE.Mesh(J.juntarGeos([-1, 1].map(s => { const g = new THREE.BoxGeometry(horiz ? 0.14 : 0.04, 0.03, horiz ? 0.04 : 0.14).toNonIndexed(); g.translate(horiz ? w - 0.16 : s * 0.05, 1.0, horiz ? s * 0.05 : w - 0.16); return g; })), mMacaneta); pivo.add(trinco); portasV.push(pivo);
+    // plaquinha dos dois lados e a porta modelada (13_moveis3d.js troca a folha simples quando o pacote chega)
+    const nome = PLACA_PORTA(id); if (nome >= 0) pivo.add(new THREE.Mesh(J.juntarGeos([-1, 1].map(s => { const g = new THREE.PlaneGeometry(0.36, 0.072).toNonIndexed(), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (nome % 2 + uv.getX(i)) / 2, 1 - (Math.floor(nome / 2) + 1 - uv.getY(i)) / 10); if (s < 0) g.rotateY(Math.PI); g.translate((w - 0.04) / 2, v.visor ? 1.80 : 1.62, s * 0.0275); if (!horiz) g.rotateY(-Math.PI / 2); return g; })), MT.plaquinhas));
+    obra.pedir(kit(quadro(0, 0, 0), 'servico'), P => { const q = P(v.madeira ? 'portaM' : v.visor ? 'portaV' : 'portaS', 0, 0, 0, horiz ? 0 : -Math.PI / 2, { em: pivo, vivo: true, s: [(w - 0.04) / 0.96, h / 2.16, 1] }); if (q) { pivo.remove(fl); pivo.remove(trinco); } });
     const col = horiz ? { x0: ia, z0: fixo - 0.09, x1: ib, z1: fixo + 0.09, y0, y1: y0 + 2.2 } : { x0: fixo - 0.09, z0: ia, x1: fixo + 0.09, z1: ib, y0, y1: y0 + 2.2 };
     const p = { id, camada: camada(y0), x: horiz ? (ia + ib) / 2 : fixo, y: y0, z: horiz ? fixo : (ia + ib) / 2, horiz, aberta: false, ang: 0, alvo: 0, vel: 3, pivo, col, trancada: !!v.trancada, cadeados: [], rotulo: v.rotulo || '' };
     if (v.aberta) { p.aberta = true; p.ang = p.alvo = -1.7; pivo.rotation.y = p.ang; }
@@ -176,7 +186,7 @@ J.criarShopping = function (cena, seed, opts) {
     { nome: 'Depósito', x0: -XS, z0: PZ, x1: -PX, z1: ZSS, chao: MT.concreto, lado: 'o' },
     { nome: 'Sala de segurança', x0: PX, z0: PZ, x1: XS, z1: ZSS, chao: MT.carpeteAzul, lado: 'l' }
   ];
-  SALAS.forEach(s => { chao(s.x0, s.z0, s.x1, s.z1, 0, s.chao, s.chao === MT.ceramica ? 1.2 : 2.4); teto(s.x0, s.z0, s.x1, s.z1, TETO_L, MT.forro); COMODOS.push([0, s.x0, s.z0, s.x1, s.z1, s.nome, s.lado]); });
+  SALAS.forEach(s => { chao(s.x0, s.z0, s.x1, s.z1, 0, s.chao, s.chao === MT.ceramica ? 1.2 : s.chao === MT.carpeteAzul ? 0.9 : 3); teto(s.x0, s.z0, s.x1, s.z1, TETO_L, MT.forro); COMODOS.push([0, s.x0, s.z0, s.x1, s.z1, s.nome, s.lado]); });
 
   // ---------- LOJAS do terreo ----------
   // frente para a praca. a = angulo do quadro local (frente = +z local). W: largura, D: fundo
@@ -184,13 +194,13 @@ J.criarShopping = function (cena, seed, opts) {
     { id: 'W1', nome: 'Vesta Moda', tipo: 'roupas', x0: -XS, z0: -ZB, x1: -PX, z1: -4.83, a: Math.PI / 2, chao: 'madeiraClara', placa: 0 },
     { id: 'W2', nome: 'Pixel Prime', tipo: 'eletro', x0: -XS, z0: -4.83, x1: -PX, z1: 4.83, a: Math.PI / 2, chao: 'ardosia', placa: 1 },
     { id: 'W3', nome: 'Ótica Lumen', tipo: 'otica', fechada: true, x0: -XS, z0: 4.83, x1: -PX, z1: ZB, a: Math.PI / 2, chao: 'carpeteVinho', placa: 2 },
-    { id: 'E1', nome: 'Planeta Brinquedo', tipo: 'brinquedos', x0: PX, z0: -ZB, x1: XS, z1: -4.83, a: -Math.PI / 2, chao: 'ceramica', placa: 3 },
+    { id: 'E1', nome: 'Planeta Brinquedo', tipo: 'brinquedos', x0: PX, z0: -ZB, x1: XS, z1: -4.83, a: -Math.PI / 2, chao: 'xadrez', placa: 3 },
     { id: 'E2', nome: 'Farmácia Bem Viver', tipo: 'farmacia', x0: PX, z0: -4.83, x1: XS, z1: 4.83, a: -Math.PI / 2, chao: 'ceramica', placa: 4 },
-    { id: 'E3', nome: 'Passo Firme', tipo: 'calcados', x0: PX, z0: 4.83, x1: XS, z1: ZB, a: -Math.PI / 2, chao: 'madeira', placa: 5 },
+    { id: 'E3', nome: 'Passo Firme', tipo: 'calcados', x0: PX, z0: 4.83, x1: XS, z1: ZB, a: -Math.PI / 2, chao: 'taco', placa: 5 },
     { id: 'N1', nome: 'Livraria Página 9', tipo: 'livraria', x0: -PX, z0: ZSN, x1: -4, z1: -PZ, a: 0, chao: 'carpeteVinho', placa: 6 },
-    { id: 'N2', nome: 'Café Aroma', tipo: 'cafe', x0: -4, z0: ZSN, x1: 4, z1: -PZ, a: 0, chao: 'madeira', placa: 7 },
-    { id: 'N3', nome: 'Joalheria Aurum', tipo: 'joias', fechada: true, x0: 4, z0: ZSN, x1: PX, z1: -PZ, a: 0, chao: 'ardosia', placa: 8 },
-    { id: 'S1', nome: 'Esporte Total', tipo: 'esporte', x0: -PX, z0: PZ, x1: -4, z1: ZSS, a: Math.PI, chao: 'ardosia', placa: 9, meia: true },
+    { id: 'N2', nome: 'Café Aroma', tipo: 'cafe', x0: -4, z0: ZSN, x1: 4, z1: -PZ, a: 0, chao: 'xadrezV', placa: 7 },
+    { id: 'N3', nome: 'Joalheria Aurum', tipo: 'joias', fechada: true, x0: 4, z0: ZSN, x1: PX, z1: -PZ, a: 0, chao: 'marmore', placa: 8 },
+    { id: 'S1', nome: 'Esporte Total', tipo: 'esporte', x0: -PX, z0: PZ, x1: -4, z1: ZSS, a: Math.PI, chao: 'madeiraClara', placa: 9, meia: true },
     { id: 'S2', nome: 'ALUGA-SE', tipo: 'vazia', x0: 4, z0: PZ, x1: PX, z1: ZSS, a: Math.PI, chao: 'concreto', placa: 10 }
   ];
   // quadro local de uma sala (rotacao em multiplos de 90 graus: caixas de colisao continuam alinhadas)
@@ -202,7 +212,7 @@ J.criarShopping = function (cena, seed, opts) {
   // contexto de mobilia para uma sala
   function kit(fr, nome) {
     return {
-      fr, R: RV, M: MV, nome, telas,
+      fr, R: RV, M: MV, nome, telas, obra,
       add: (g, m, o) => add(g, m, Object.assign({ sombra: true }, o || {})),
       col: (lx0, lz0, lx1, lz1, y0, y1) => { const b = fr.box(lx0, lz0, lx1, lz1); return colisor(b[0], b[1], b[2], b[3], y0, y1); },
       spot: (n, lx, y, lz) => { const [x, z] = fr.P(lx, lz); spots[n] = { nome: n, x, y, z }; },
@@ -266,7 +276,7 @@ J.criarShopping = function (cena, seed, opts) {
   for (const L of LOJAS) {
     const cx = (L.x0 + L.x1) / 2, cz = (L.z0 + L.z1) / 2, vert = Math.abs(Math.sin(L.a)) > 0.5, W = vert ? L.z1 - L.z0 : L.x1 - L.x0, D = vert ? L.x1 - L.x0 : L.z1 - L.z0;
     const fr = quadro(cx, cz, L.a); L.fr = fr; L.W = W; L.D = D;
-    chao(L.x0, L.z0, L.x1, L.z1, 0.002, MT[L.chao] || MT.madeira, L.chao === 'ceramica' ? 1.2 : 2.4); teto(L.x0, L.z0, L.x1, L.z1, TETO_L, MT.forro);
+    chao(L.x0, L.z0, L.x1, L.z1, 0.002, MT[L.chao] || MT.madeira, TILE[L.chao] || 2.4); teto(L.x0, L.z0, L.x1, L.z1, TETO_L, MT.forro);
     COMODOS.push([0, L.x0, L.z0, L.x1, L.z1, L.nome === 'ALUGA-SE' ? 'Loja vazia' : L.nome, vert ? (L.a > 0 ? 'o' : 'l') : (cx < 0 ? 'o' : 'l')]);
     frenteLoja(L, fr, W, D);
     if (L.fechada) { const [px, pz] = fr.P(0, D / 2 + 0.1); picho(Math.floor(RV() * 5), px, 1.7, pz, 2.6, Math.sin(L.a), Math.cos(L.a)); }
@@ -320,27 +330,17 @@ J.criarShopping = function (cena, seed, opts) {
   const COLUNAS = [];
   [-VZ - 0.35, -7.4, -PT - 0.35, PT + 0.35, 7.4, VZ + 0.35].forEach(z => [-VX - 0.35, VX + 0.35].forEach(x => COLUNAS.push([x, z])));
   [-3.5, 3.5].forEach(x => [-VZ - 0.35, VZ + 0.35].forEach(z => COLUNAS.push([x, z])));
-  COLUNAS.forEach(([x, z]) => { add(GE.cil(0.36, 0.36, 5 * AND, x, 0, z, 20), MT.aco, { sombra: true }); add(GE.cil(0.44, 0.44, 0.12, x, 0, z, 20), MT.granito); colisor(x - 0.36, z - 0.36, x + 0.36, z + 0.36, 0, 5 * AND); });
+  { const K = kit(quadro(0, 0, 0), 'praca'); COLUNAS.forEach(([x, z]) => { add(GE.cil(0.36, 0.36, 5 * AND, x, 0, z, 20), MT.coluna, { sombra: true, tile: 3 }); MOV.coluna(K, x, z, MT); }); }
   // quiosques (balcao em volta, telhadinho) — atras do balcao da para se esconder
-  // quiosque: balcao em U (frente e lados) com a passagem do funcionario atras; atras do balcao da frente da para se esconder
-  const quiosque = (x, z, nome, k) => {
-    const fr = quadro(x, z, 0), K = kit(fr, nome);
-    MOV.balcao(K, 0, 0.95, 2.4, 0, nome + '_b', 'atrás do quiosque'); MOV.balcao(K, -1.05, 0.0, 1.6, Math.PI / 2, null, null); MOV.balcao(K, 1.05, 0.0, 1.6, -Math.PI / 2, null, null);
-    [-1, 1].forEach(s => { T2.pecas.cx(K, 0.62, 1.0, 0.65, s * 1.06, 0, -0.98, MV.mdfPreto); K.col(s * 1.06 - 0.31, -1.3, s * 1.06 + 0.31, -0.65, 0, 1.0); }); // a passagem fica no meio, atras
-    [[-1.3, -1.25], [1.3, -1.25], [-1.3, 1.25], [1.3, 1.25]].forEach(([a, b]) => add(fr.geo(GE.cil(0.035, 0.035, 2.6, a, 0, b, 8)), MT.aco));
-    add(fr.geo(GE.caixa(2.9, 0.25, 2.9, 0, 2.6, 0)), MT.preto, { sombra: true });
-    add(fr.geo(GE.caixa(2.0, 0.7, 0.06, 0, 1.8, -1.25)), MV.mdf); // cardapio pendurado la atras (alto: passa por baixo)
-    letreiro(k, x, 2.73, z + 1.47, 2.4, 0.3, 0, 1);
-  };
+  const quiosque = (x, z, nome, k) => { MOV.quiosque(kit(quadro(x, z, 0), nome), k, MT); letreiro(k, x, 2.73, z + 1.47, 2.4, 0.3, 0, 1); };
   quiosque(-4.2, -6.8, 'quiosque1', 13); quiosque(4.2, -6.8, 'quiosque2', 18);
   // canteiros com plantas mortas e bancos no anel da praca
   const canteiro = (x, z, w, d) => {
-    add(GE.caixa(w, 0.55, d, x, 0, z), MT.granito, { sombra: true }); add(GE.chao(x - w / 2 + 0.08, z - d / 2 + 0.08, x + w / 2 - 0.08, z + d / 2 - 0.08, 0.5), MT.concreto, { tile: 2 }); colisor(x - w / 2, z - d / 2, x + w / 2, z + d / 2, 0, 0.55);
-    for (let k = 0; k < 5; k++) { const px = x + (RV() - 0.5) * (w - 0.5), pz = z + (RV() - 0.5) * (d - 0.5), h = 0.6 + RV() * 1.2; add(GE.cil(0.015, 0.03, h, px, 0.5, pz, 5), MV.papelaoEsc); for (let f = 0; f < 4; f++) { const g = new THREE.PlaneGeometry(0.35, 0.12); g.rotateY(RV() * 6); g.rotateZ(0.3 + RV() * 0.6); g.translate(px, 0.5 + h * (0.5 + RV() * 0.5), pz); add(g, MV.papelao); } }
+    MOV.canteiro(kit(quadro(x, z, 0), 'praca'), MT);
     spots['cant' + Object.keys(spots).length] = { nome: 'cant', x: x + w / 2 - 0.2, y: 0.55, z };
   };
   canteiro(-9.6, -8.5, 1.4, 3.6); canteiro(9.6, -8.5, 1.4, 3.6); canteiro(-9.6, 8.5, 1.4, 3.6); canteiro(9.6, 8.5, 1.4, 3.6);
-  const banco = (x, z, ry) => { const fr = quadro(x, z, ry); add(fr.geo(GE.caixa(1.8, 0.08, 0.5, 0, 0.42, 0)), MV.madeira, { sombra: true }); add(fr.geo(GE.caixa(1.8, 0.5, 0.06, 0, 0.5, -0.24)), MV.madeira); [-0.75, 0.75].forEach(a => add(fr.geo(GE.caixa(0.08, 0.42, 0.45, a, 0, 0)), MT.aco)); const b = fr.box(-0.9, -0.27, 0.9, 0.25); colisor(b[0], b[1], b[2], b[3], 0, 0.9); };
+  const banco = (x, z, ry) => MOV.banco(kit(quadro(x, z, ry), 'praca'), MT);
   banco(-9.6, -2.5, Math.PI / 2); banco(9.6, 2.5, -Math.PI / 2); banco(-9.6, 3.0, Math.PI / 2); banco(9.6, -3.0, -Math.PI / 2); banco(-3.5, -14.8, 0); banco(3.5, -14.8, 0);
   // balcao de informacoes perto da entrada
   { const fr = quadro(-7.5, 14.3, Math.PI), K = kit(fr, 'info'); MOV.balcao(K, 0, 0, 3.0, 0, 'info_b', 'atrás do balcão de informações', MT.granito);
@@ -353,11 +353,13 @@ J.criarShopping = function (cena, seed, opts) {
     { x0: -PX, z0: -PZ, x1: PX, z1: PZ, cor: '#efe9dc', rotulo: 'Praça\ncentral' }, { x0: -1.75, z0: 2.5, x1: 1.75, z1: 12.36, cor: '#6a7a8a', rotulo: '' }
   ];
   const mMapa = S({ map: TX.mapa(PLANTA), roughness: 0.5 });
-  [[3.2, 15.6, 0]].forEach(([x, z, ry]) => { const fr = quadro(x, z, ry); add(fr.geo(GE.caixa(1.3, 2.0, 0.12, 0, 0.3, 0)), MT.preto, { sombra: true }); const g = new THREE.PlaneGeometry(1.1, 1.38); g.translate(0, 1.4, 0.065); add(fr.geo(g), mMapa); const b = fr.box(-0.65, -0.1, 0.65, 0.1); colisor(b[0], b[1], b[2], b[3], 0, 2.3); });
+  [[3.2, 15.6, 0]].forEach(([x, z, ry]) => { const fr = quadro(x, z, ry), g = new THREE.PlaneGeometry(1.1, 1.38); MOV.totem(kit(fr, 'praca'), MT); g.translate(0, 1.4, 0.065); add(fr.geo(g), mMapa); });
   // lixeiras, cadeiras caidas, carrinhos e uma barricada de mesas (alguem tentou se trancar aqui)
-  [[-11.2, -12.5], [11.2, 12.5], [-6, 16.2], [6.5, -16.3]].forEach(([x, z]) => { add(GE.cil(0.25, 0.22, 0.85, x, 0, z, 14), MT.aco, { sombra: true }); colisor(x - 0.26, z - 0.26, x + 0.26, z + 0.26, 0, 0.85); });
+  [[-11.2, -12.5], [11.2, 12.5], [-6, 16.2], [6.5, -16.3]].forEach(([x, z]) => MOV.lixeira(kit(quadro(x, z, 0), 'praca'), MT));
   { const fr = quadro(0, 0, 0), K = kit(fr, 'praca'); MOV.carrinho(K, -5.5, 9.5, 0.6, false); MOV.carrinho(K, 6.2, 3.5, 2.1, true); MOV.mesaCafe(K, -2.6, -11.2, 'praca_m1'); MOV.mesaCafe(K, 9.8, 14.6, 'praca_m2'); }
-  { const fr = quadro(-9.2, -15.4, 0.0), K = kit(fr, 'barric'); for (let k = 0; k < 4; k++) T2.pecas.cx(K, 1.2, 0.05, 0.7, (k - 1.5) * 0.4, 0.75 + k * 0.08, 0, MV.madeira, { ry: RV() - 0.5, rz: (RV() - 0.5) * 0.5 }); MOV.pilhaCaixas(K, 1.0, 0.4, 2, 'barric_cx'); K.col(-1.0, -0.5, 0.6, 0.5, 0, 1.0); }
+  { const fr = quadro(-9.2, -15.4, 0.0), K = kit(fr, 'barric'); MOV.barricada(K); MOV.pilhaCaixas(K, 1.0, 0.4, 2, 'barric_cx'); }
+  T2.revestir({ LOJAS, SALAS, kit, quadro, MT, TETO_L, TETO_C, TETO_S, XS, XO, PX, PZ, ZB, ZSN, ZSS, ZN, ZS }); // papel de parede, azulejo, lambri, forro (14_paredes.js)
+  T2.enfeitar(kit, quadro, LOJAS); // cartazes, maquina de refrigerante, telefones, foguete, extintores...
 
   // ---------- ENTRADA: fachada de vidro (a porta que e arrombada na abertura), vestibulo e porta de dentro ----------
   const ZV = 27; // portas de vidro de dentro
@@ -539,7 +541,7 @@ J.criarShopping = function (cena, seed, opts) {
       else if (r < 0.3) { const s = 0.6 + RV() * 1.4, g = new THREE.PlaneGeometry(s, s * 0.7); g.rotateX(-Math.PI / 2); g.rotateY(RV() * 6); g.translate(x, 0.007, z); add(g, MT.poca); }
       else if (r < 0.75) { const s = 0.18 + RV() * 0.22, g = new THREE.PlaneGeometry(s, s), q = Math.floor(RV() * 16), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (q % 4 + uv.getX(i)) / 4, 1 - (Math.floor(q / 4) + 1 - uv.getY(i)) / 4); g.rotateX(-Math.PI / 2 + (RV() - 0.5) * 0.3); g.rotateY(RV() * 6); g.translate(x, 0.012 + RV() * 0.01, z); add(g, MT.papeis); }
       else if (r < 0.9) { const g = new THREE.PlaneGeometry(0.16, 0.075), q = Math.floor(RV() * 4), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, ((q % 2) + uv.getX(i)) / 2, 1 - (Math.floor(q / 2) + 1 - uv.getY(i)) / 2); g.rotateX(-Math.PI / 2); g.rotateY(RV() * 6); g.translate(x, 0.01 + RV() * 0.008, z); add(g, MT.notas); }
-      else { const g = new THREE.BoxGeometry(0.6, 0.02, 0.6); g.rotateY(RV() * 0.4); g.rotateZ((RV() - 0.5) * 0.2); g.translate(x, 0.01, z); add(g, MT.forro, { tile: 0.6 }); } // placa do forro que caiu
+      else { const g = new THREE.BoxGeometry(0.6, 0.02, 0.6); g.rotateY(RV() * 0.4); g.rotateZ((RV() - 0.5) * 0.2); g.translate(x, 0.01, z); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.25, uv.getY(i) * 0.25); add(g, MT.forro); } // placa do forro que caiu
     }
   }
   // copos e latas
@@ -556,11 +558,11 @@ J.criarShopping = function (cena, seed, opts) {
   const lampadas = [];
   function lampada(x, y, z, cor, alcance, base, piscar, tipo) { const luz = { position: new THREE.Vector3(x, y, z), color: new THREE.Color(cor), intensity: 0, distance: alcance, decay: 2 }; const l = { luz, base, piscar: !!piscar, fase: RV() * 100, modo: tipo === 'emerg' ? 'emergencia' : tipo === 'fora' ? 'normal' : 'apagada', tipo: tipo || 'rede' }; lampadas.push(l); return l; }
   // luminarias fluorescentes (caixa no teto que acende junto)
-  const luminaria = (x, y, z, w, d) => add(GE.caixa(w, 0.06, d, x, y - 0.06, z), MT.luminaria);
+  const luminaria = (x, y, z, w, d, torta) => T2.calha(x, y, z, w, d, MT, add, torta);
   [[-9.5, -10], [9.5, -10], [-9.5, 0], [9.5, 0], [-9.5, 10], [9.5, 10], [-4, -14.5], [4, 14.5]].forEach(([x, z], k) => { lampada(x, TETO_C - 0.25, z, 0xdfe8ff, 13, 1.25, k % 3 === 1); luminaria(x, TETO_C, z, 0.3, 1.2); });
   [[0, 20.5], [0, 25]].forEach(([x, z]) => { lampada(x, TETO_C - 0.25, z, 0xdfe8ff, 10, 1.0, false); luminaria(x, TETO_C, z, 1.2, 0.3); });
   [[-17.75, -15.75], [17.75, -15.75], [-17.75, 15.75], [17.75, 15.75]].forEach(([x, z], k) => { lampada(x, TETO_L - 0.2, z, 0xfff0d8, 8, 0.9, k === 2); luminaria(x, TETO_L, z, 1.2, 0.3); });
-  LOJAS.forEach((L, k) => { const [x, z] = L.fr.P(0, 0.5); lampada(x, TETO_L - 0.2, z, L.tipo === 'farmacia' ? 0xe8fff0 : 0xffe8c8, 10, L.fechada ? 0.7 : 1.0, k % 4 === 2); luminaria(x, TETO_L, z, 1.2, 0.3); });
+  LOJAS.forEach((L, k) => { const [x, z] = L.fr.P(0, 0.5); lampada(x, TETO_L - 0.2, z, L.tipo === 'farmacia' ? 0xe8fff0 : 0xffe8c8, 10, L.fechada ? 0.7 : 1.0, k % 4 === 2); luminaria(x, TETO_L, z, 1.2, 0.3, k % 4 === 2); });
   SALAS.forEach((s, k) => { const x = (s.x0 + s.x1) / 2, z = (s.z0 + s.z1) / 2; lampada(x, TETO_L - 0.2, z, 0xfff0d0, 10, 0.9, k === 0); luminaria(x, TETO_L, z, 1.2, 0.3); });
   [[-24.75, -20], [-24.75, 0], [-24.75, 20], [24.75, -20], [24.75, 0], [24.75, 20], [-12, -29.75], [12, -29.75], [-14, 29.75], [14, 29.75]].forEach(([x, z]) => lampada(x, TETO_S - 0.15, z, 0xffc890, 7, 0.8, RV() < 0.3));
   // emergencia (bateria): vermelhas fracas que piscam devagar — as unicas acesas antes da energia voltar
@@ -595,7 +597,7 @@ J.criarShopping = function (cena, seed, opts) {
   function luzes(modo) { // 'apagada' (sem energia), 'normal' (energia de volta), 'acesa' (clarao), 'emergencia'
     if (modo === 'normal') energia = true; if (modo === 'apagada') energia = false;
     lampadas.forEach(l => { if (l.tipo === 'emerg') l.modo = modo === 'normal' ? 'apagada' : 'emergencia'; else if (l.tipo !== 'fora') l.modo = modo === 'emergencia' ? 'apagada' : modo; });
-    MT.luminaria.color.setHex(energia || modo === 'acesa' ? 0xe8f0ff : 0x1c1d1f); MT.placas.emissiveIntensity = energia ? 0.35 : 0;
+    MT.luminaria.emissiveIntensity = energia || modo === 'acesa' ? 1 : 0; MT.placas.emissiveIntensity = energia ? 0.35 : 0;
   }
 
   // ---------- CHAO (para pisar) ----------
@@ -820,10 +822,11 @@ J.criarShopping = function (cena, seed, opts) {
   dinamicos.push({ atualizar(t) { if (!energia || !malhaTelas) return; texChiado.offset.set(Math.random(), Math.random()); } });
 
   // ---------- junta tudo ----------
-  const malhas = lote.fechar(grupo, 16, AND);
+  // regioes: 'fora' = depois da frente do predio; 'cima' = nada chega ao terreo; 'baixo' = o resto. A casca toda pesa pouco: poucos pedacos grandes desenham mais rapido que centenas de pequenos
+  const regiao = b => b.min.z > ZS + 0.3 ? 'fora' : b.min.y > 3.7 && b.min.z < ZS ? 'cima' : 'baixo';
+  let malhas = lote.fechar(grupo, 16, AND, regiao);
   // pedacos por regiao: o que fica la fora e os andares de cima so aparecem quando da para ver (dentro de loja nao)
   const porRegiao = { cima: [], fora: [] };
-  malhas.forEach(m => { const b = m.geometry.boundingBox, cz = (b.min.z + b.max.z) / 2; if (m.userData.andar >= 1 && b.min.z < ZS) porRegiao.cima.push(m); else if (b.min.z > ZS - 0.5) porRegiao.fora.push(m); });
   let visKey = '', verTudo = false, foraVisivel = true;
   // do corredor de servico e das salas dos cantos nao se ve o atrio nem a rua: esconde (menos coisa para desenhar no celular)
   function visibilidade(cam) {
@@ -831,6 +834,7 @@ J.criarShopping = function (cena, seed, opts) {
     const servico = Math.abs(p.x) > XS || p.z < ZSN || (p.z > ZSS && Math.abs(p.x) > 4), canto = Math.abs(p.x) > PX && Math.abs(p.z) > PZ;
     const cimaV = verTudo || foraP || p.y > AND * 0.6 || !(servico || canto);
     const foraVis = verTudo || foraP || (!servico && !canto && p.z > -PZ - 1 && Math.abs(p.x) < PX + 0.5);
+    obra.ver(p, verTudo || foraP, servico || canto); for (const o of portasV) { const v = !!verTudo || foraP || Math.hypot(o.position.x - p.x, o.position.z - p.z) < 24; if (o.visible !== v) o.visible = v; }
     foraVisivel = foraVis; const k = (cimaV ? 1 : 0) + '' + (foraVis ? 1 : 0); if (k === visKey) return; visKey = k;
     porRegiao.cima.forEach(m => m.visible = cimaV); porRegiao.fora.forEach(m => m.visible = foraVis);
     escadas.forEach((e, i) => { if (i) e.pistas.forEach(q => q.m.visible = cimaV); });
@@ -888,7 +892,11 @@ J.criarShopping = function (cena, seed, opts) {
     return { pos: V(0, 1.2, 0.75), onde: lp.nome, ry: lp.ry, frente: f, alavancas: [-0.36, 0, 0.36].map(ox => V(ox, 1.18, 0.17 + 0.25)), luzes: [-0.36, 0, 0.36].map(ox => V(ox, 1.42, 0.17 + 0.27)), porta: V(0, 1.1, 0.17 + 0.18) };
   })();
   // fecha a geometria que o painel acabou de pedir
-  lote.fechar(grupo, 16, AND).forEach(m => malhas.push(m));
+  lote.fechar(grupo, 16, AND, regiao).forEach(m => malhas.push(m));
+  // com as texturas HD ja na memoria, os materiais que usam a mesma textura viram um so (motor/45_misto.js)
+  if (J.fundirMisto && J.hd && J.hd.estado && J.hd.estado.texPronto) { J.corrigirCores(grupo); J.hd.aplicar(grupo); malhas = J.fundirMisto(grupo, { malhas, guarda: obra.mistos, regiao: m => m.userData.regiao, lim: 1e9 }); }
+  malhas.forEach(m => { const q = porRegiao[m.userData.regiao]; if (q) q.push(m); });
+  obra.fechar(); dinamicos.push({ atualizar: (t, dt, cam) => { obra.quadro(); obra.atualizar(t, dt, cam); } });
 
   // ---------- extras para o roteiro do capitulo ----------
   const extras = {

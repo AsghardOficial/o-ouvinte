@@ -55,19 +55,20 @@ J.T2 = J.T2 || {};
     })),
     // carpete (livraria/eletronicos): textura de fio + manchas
     carpete: (cor) => memo('car' + cor, () => tex(256, 256, (g, w, h) => { g.fillStyle = cor; g.fillRect(0, 0, w, h); grao(g, w, h, 46); manchas(g, w, h, 12, 'rgba(0,0,0,.25)', 10, 60); for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(${R() < 0.5 ? '255,255,255' : '0,0,0'},.05)`; g.fillRect(R() * w, R() * h, 2, 2); } })),
+    // marmore polido (a textura de alta qualidade entra por cima, com a mesma cor media)
+    marmore: (cor) => memo('mar' + cor, () => tex(256, 256, (g, w, h) => { g.fillStyle = cor; g.fillRect(0, 0, w, h); manchas(g, w, h, 16, 'rgba(255,250,240,.07)', 20, 70); manchas(g, w, h, 14, 'rgba(0,0,0,.10)', 20, 70); for (let i = 0; i < 9; i++) { g.strokeStyle = `rgba(${R() < 0.5 ? '255,250,240' : '20,16,12'},.16)`; g.lineWidth = 1; g.beginPath(); let x = R() * w, y = 0; g.moveTo(x, y); for (let q = 0; q < 9; q++) { x += (R() - 0.5) * 50; y += h / 8; g.lineTo(x, y); } g.stroke(); } grao(g, w, h, 8); })),
     // reboco pintado com sujeira: escorrido de agua, mofo no rodape e marcas de mao (a textura cobre 3 m)
     parede: (cor) => memo('par' + cor, () => tex(512, 512, (g, w, h) => {
       g.fillStyle = cor; g.fillRect(0, 0, w, h); manchas(g, w, h, 26, 'rgba(255,255,255,.05)', 30, 120); manchas(g, w, h, 30, 'rgba(40,36,28,.10)', 20, 110);
       escorridos(g, w, h, 14, 'rgba(60,50,30,.16)'); grao(g, w, h, 16);
     })),
-    // forro de placas 60 cm (a textura cobre 2,4 m): furinhos, manchas de infiltracao amarelas e placas faltando (escuro)
+    // forro de placas 60 cm (a textura cobre 2,4 m): furinhos e manchas de infiltracao (as placas que faltam: 14_paredes.js)
     forro: () => memo('forro', () => tex(512, 512, (g, w, h) => {
       const n = 4, s = w / n;
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
         const v = 168 + (R() - 0.5) * 18, x = i * s, y = j * s; g.fillStyle = `rgb(${v},${v - 4},${v - 12})`; g.fillRect(x, y, s, s);
         g.fillStyle = 'rgba(80,76,70,.28)'; for (let k = 0; k < 140; k++) g.fillRect(x + R() * s, y + R() * s, 1.6, 1.6);
         if (R() < 0.35) { mancha(g, x + R() * s, y + R() * s, s * (0.2 + R() * 0.35), 'rgba(140,100,40,.35)'); g.strokeStyle = 'rgba(110,70,20,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(x + s / 2, y + s / 2, s * 0.28, 0, 7); g.stroke(); }
-        if (R() < 0.08) { g.fillStyle = '#0a0908'; g.fillRect(x + 3, y + 3, s - 6, s - 6); }
       }
       g.fillStyle = '#9c968c'; for (let k = 0; k <= n; k++) { g.fillRect(k * s - 2, 0, 4, h); g.fillRect(0, k * s - 2, w, 4); }
       grao(g, w, h, 10);
@@ -180,9 +181,21 @@ J.T2 = J.T2 || {};
       g.fillStyle = '#c0281e'; g.beginPath(); g.arc(X(0), Z(16), 9, 0, 7); g.fill(); g.font = 'bold 14px Arial, sans-serif'; g.fillText('VOCÊ ESTÁ AQUI', X(0), Z(16) + 24);
       manchas(g, w, h, 14, 'rgba(90,70,30,.2)', 20, 90); riscos(g, w, h, 30, 'rgba(40,30,20,.25)', 10, 50); grao(g, w, h, 10);
     })),
+    // plaquinhas das portas: 2 colunas x 10 linhas (nome grande + 'somente funcionarios')
+    plaquinhas: (nomes) => memo('plaquinhas', () => tex(1024, 1024, (g, w, h) => {
+      const cw = w / 2, ch = h / 10; nomes.forEach((n, k) => {
+        const x = (k % 2) * cw, y = Math.floor(k / 2) * ch, alerta = /^SA/.test(n); g.fillStyle = alerta ? '#1f6a3a' : '#c9c4b4'; g.fillRect(x, y, cw, ch); g.strokeStyle = alerta ? '#e8efe6' : '#22262a'; g.lineWidth = w / 256; g.strokeRect(x + w / 128, y + w / 128, cw - w / 64, ch - w / 64);
+        g.fillStyle = alerta ? '#e8efe6' : '#1c2024'; g.textAlign = 'center'; g.textBaseline = 'middle'; let f = Math.round(ch * 0.44); do { g.font = `bold ${f}px Arial, sans-serif`; f--; } while (g.measureText(n).width > cw * 0.88 && f > 8); g.fillText(n, x + cw / 2, y + ch * (alerta ? 0.52 : 0.40));
+        if (!alerta) { g.fillStyle = '#8a1c14'; g.font = `bold ${Math.round(ch * 0.19)}px Arial, sans-serif`; g.fillText('SOMENTE FUNCIONÁRIOS', x + cw / 2, y + ch * 0.76); }
+      });
+      manchas(g, w, h, 40, 'rgba(70,50,20,.22)', w / 60, w / 14); riscos(g, w, h, 60, 'rgba(30,24,16,.3)', 8, 50); grao(g, w, h, 10);
+    })),
     // ceu noturno da claraboia (azul escuro com nuvens e a lua)
     ceu: () => memo('ceu', () => tex(512, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#0c1424'); gr.addColorStop(1, '#05080e'); g.fillStyle = gr; g.fillRect(0, 0, w, h); manchas(g, w, h, 20, 'rgba(70,84,110,.18)', 30, 120); mancha(g, w * 0.7, h * 0.3, 60, 'rgba(210,220,240,.55)'); mancha(g, w * 0.7, h * 0.3, 20, 'rgba(240,245,255,.9)'); for (let i = 0; i < 80; i++) { g.fillStyle = `rgba(255,255,255,${R() * 0.6})`; g.fillRect(R() * w, R() * h, 1.5, 1.5); } }))
   };
+
+  // nome da textura de alta qualidade (assets/tex) que substitui cada uma quando os arquivos extras carregam; fica com a mesma cor media
+  [['laminado', 'tabuas'], ['ceramica', 'azulejo'], ['parede', 'gesso'], ['carpete', 'tecido'], ['marmore', 'marmore']].forEach(([k, n]) => { const f = TX[k]; TX[k] = cor => { const t = f(cor); t.userData = t.userData || {}; t.userData.hd = n; t.userData.escuro = true; return t; }; });
 
   // ---------- LOTE: geometria parada vai para cá; no fim vira uma malha por material (por pedaco do mapa e por andar) ----------
   // Toda geometria chega ja na posicao do mundo. UV em metros alinhado ao mundo: paredes vizinhas continuam a textura sem emenda.
@@ -205,14 +218,14 @@ J.T2 = J.T2 || {};
       let lst = porMat.get(mat); if (!lst) porMat.set(mat, lst = { geos: [], sombra: false }); lst.geos.push(g); if (o.sombra) lst.sombra = true;
       return g;
     }
-    // junta tudo: um pedaco por material em cada "quadra" (tam x tam metros) e em cada andar
-    function fechar(grupo, tamQ, alturaAndar) {
+    // junta tudo: um pedaco por material em cada "quadra" (tam x tam metros) e em cada andar, ou em cada regiao(caixa) quando ela vem
+    function fechar(grupo, tamQ, alturaAndar, regiao) {
       const out = [];
       for (const [mat, { geos, sombra }] of porMat) {
         const pedacos = new Map();
         for (const g of geos) {
           g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()), andar = Math.max(-1, Math.floor((c.y + 0.6) / alturaAndar)), q = andar >= 2 ? tamQ * 3 : tamQ; // la em cima ninguem anda: pedacos maiores (menos desenhos)
-          const k = Math.floor(c.x / q) + '|' + Math.floor(c.z / q) + '|' + andar;
+          const k = regiao ? '0|0|' + andar + '|' + regiao(g.boundingBox) : Math.floor(c.x / q) + '|' + Math.floor(c.z / q) + '|' + andar;
           if (!pedacos.has(k)) pedacos.set(k, []); pedacos.get(k).push(g);
         }
         for (const [k, lista] of pedacos) {
@@ -220,7 +233,7 @@ J.T2 = J.T2 || {};
           const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2); let a3 = 0, a2 = 0;
           for (const g of lista) { const c = g.attributes.position.count; pos.set(g.attributes.position.array, a3); nor.set(g.attributes.normal.array, a3); uv.set(g.attributes.uv.array, a2); a3 += c * 3; a2 += c * 2; g.dispose(); }
           const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); bg.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); bg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); bg.computeBoundingSphere(); bg.computeBoundingBox();
-          const me = new THREE.Mesh(bg, mat); me.castShadow = sombra; me.receiveShadow = !mat.transparent; me.userData.fundido = true; me.userData.andar = +k.split('|')[2]; me.matrixAutoUpdate = false; me.updateMatrix(); grupo.add(me); out.push(me);
+          const me = new THREE.Mesh(bg, mat); me.castShadow = sombra; me.receiveShadow = !mat.transparent; me.userData.fundido = true; me.userData.andar = +k.split('|')[2]; if (regiao) me.userData.regiao = k.split('|')[3]; me.matrixAutoUpdate = false; me.updateMatrix(); grupo.add(me); out.push(me);
         }
       }
       porMat.clear(); return out;
