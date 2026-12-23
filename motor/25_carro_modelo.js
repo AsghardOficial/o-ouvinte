@@ -204,7 +204,7 @@ J.carro = (() => {
       luz(k) { if (k.painel !== undefined) { MT.mostrador.emissiveIntensity = k.painel * 1.5; mPt.emissiveIntensity = k.painel * 1.6; est.painel = k.painel; } if (k.dial !== undefined) { MT.dial.emissiveIntensity = k.dial * 2.4; est.dial = k.dial; } if (k.farol !== undefined) { MT.farol.userData.uni.aceso.value = k.farol; est.farol = k.farol; halo(k.farol); } if (k.lanterna !== undefined) MT.lamp.userData.uni.aceso.value = k.lanterna; },
       ponteiros(v, gas) { pts[0].rotation.z = VEL0 - Math.PI * 1.40 * lim(v, 0, 1); pts[1].rotation.z = GAS0 - Math.PI * 1.10 * lim(gas, 0, 1); },
       trincar(p, k) { mVq.userData.uni.impacto.value.set(p.z, p.y); mVq.userData.uni.trinca.value = k; }, quebrar, cacos: null, inteiro() { partes.vidroE.visible = true; mVq.userData.uni.trinca.value = 0; if (o.cacos) { g.remove(o.cacos.im); o.cacos = null; } if (o.restos) o.restos.visible = false; },
-      ver(cam) { const d = g.getWorldPosition(vT).distanceTo(cam.position), perto = d < (leve() ? 9 : 15) || o.sempre; if (perto !== est.perto) { est.perto = perto; dentro.forEach(m => { m.visible = perto; }); } },
+      ver(cam) { const d = g.getWorldPosition(vT).distanceTo(cam.position), perto = d < (leve() ? 9 : 15) || !!o.sempre; if (perto !== est.perto) { est.perto = perto; dentro.forEach(m => { m.visible = perto; }); } },
       sombraDentro(v) { dentro.forEach(m => { if (m.material === MT.mI) m.castShadow = v; }); }, vento(t) { ch.rotation.set(0.05 * Math.sin(t * 1.3), t * 0.12 % 6.28, 0.06 * Math.sin(t * 1.7 + 1)); },
       descartar() { Object.values(MT).forEach(m => m.dispose()); mVq.dispose(); mPt.dispose(); }
     }, vT = V();
@@ -227,5 +227,44 @@ J.carro = (() => {
     g.children.forEach(m => { if (m.isMesh && m.material === MT.tinta) m.onBeforeRender = (r, sc, cam) => { if (cam.isPerspectiveCamera) o.ver(cam); }; }); // (longe, a cabine nao e desenhada)
     o.sintonia(0.22); return o;
   }
-  return { criar, ler, T, R, campo, dados, get info() { ler(); return info; }, MIUDOS, remenda, U, pronto, amb };
+  // ---------- carro largado (visto so por fora): tudo junto em poucas malhas. De perto, a lataria inteira e um miolo simples
+  // atras do vidro sujo; de longe (e no aparelho fraco), uma versao com um sexto dos triangulos e os vidros escuros. ----------
+  function junta(lista) { // lista: [[geometria, matriz ou null]] com os mesmos atributos
+    const g0 = lista[0][0], g = new THREE.BufferGeometry(), v = V(), nm = new THREE.Matrix3(); let nv = 0, ni = 0; for (const [q] of lista) { nv += q.attributes.position.count; ni += q.index.count; }
+    const I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+    for (const k in g0.attributes) { const a0 = g0.attributes[k], s = a0.itemSize, A = new a0.array.constructor(nv * s); let o = 0; for (const [q, m] of lista) { const at = q.attributes[k]; A.set(at.array.length === at.count * s ? at.array : at.array.subarray(0, at.count * s), o * s); if (m && (k === 'position' || k === 'normal')) { if (k === 'normal') nm.getNormalMatrix(m); for (let i = 0; i < at.count; i++) { const j = (o + i) * s; v.set(A[j], A[j + 1], A[j + 2]); if (k === 'normal') { v.applyMatrix3(nm).normalize().multiplyScalar(127); A[j] = Math.round(v.x); A[j + 1] = Math.round(v.y); A[j + 2] = Math.round(v.z); } else { v.applyMatrix4(m); A[j] = v.x; A[j + 1] = v.y; A[j + 2] = v.z; } } } o += at.count; } g.setAttribute(k, new THREE.BufferAttribute(A, s, a0.normalized)); }
+    let o = 0, b = 0; for (const [q, m] of lista) { const x = q.index.array, vira = m && m.determinant() < 0; for (let i = 0; i < x.length; i += 3) { I[o++] = x[i] + b; I[o++] = x[i + (vira ? 2 : 1)] + b; I[o++] = x[i + (vira ? 1 : 2)] + b; } b += q.attributes.position.count; }
+    g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); return g;
+  }
+  function simplifica(geo, h) { // junta os vertices que caem no mesmo cubinho e olham para o mesmo lado; some o triangulo que virou linha
+    const P = geo.attributes.position, N = geo.attributes.normal, n = P.count, mapa = new Map(), novo = new Int32Array(n), soma = [], repr = []; let m = 0;
+    for (let i = 0; i < n; i++) { const nx = N.array[i * 4], ny = N.array[i * 4 + 1], nz = N.array[i * 4 + 2], ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz), f = ax > ay && ax > az ? (nx > 0 ? 0 : 1) : ay > az ? (ny > 0 ? 2 : 3) : (nz > 0 ? 4 : 5), k = ((Math.round(P.getX(i) / h) + 200) * 401 + Math.round(P.getY(i) / h) + 200) * 401 + Math.round(P.getZ(i) / h) + 200, c = k * 6 + f; let j = mapa.get(c); if (j === undefined) { j = m++; mapa.set(c, j); soma.push([0, 0, 0, 0, 0, 0, 0, k]); repr.push(i); } const s = soma[j]; s[0] += P.getX(i); s[1] += P.getY(i); s[2] += P.getZ(i); s[3] += nx; s[4] += ny; s[5] += nz; s[6]++; novo[i] = j; }
+    const I = [], x = geo.index.array, ja = new Set(); for (let i = 0; i < x.length; i += 3) { const a = novo[x[i]], b = novo[x[i + 1]], c = novo[x[i + 2]], ka = soma[a][7], kb = soma[b][7], kc = soma[c][7]; if (ka === kb || kb === kc || ka === kc) continue; const q = [a, b, c].sort((p, r) => p - r), t = q[0] * 4e9 + q[1] * 65536 + q[2]; if (ja.has(t)) continue; ja.add(t); I.push(a, b, c); }
+    const g = new THREE.BufferGeometry(); for (const k in geo.attributes) { const a0 = geo.attributes[k], s = a0.itemSize, A = new a0.array.constructor(m * s); for (let j = 0; j < m; j++) for (let q = 0; q < s; q++) A[j * s + q] = a0.array[repr[j] * s + q]; if (k === 'position') for (let j = 0; j < m; j++) for (let q = 0; q < 3; q++) A[j * s + q] = soma[j][q] / soma[j][6]; if (k === 'normal') for (let j = 0; j < m; j++) { const l = 127 / Math.max(1, Math.hypot(soma[j][3], soma[j][4], soma[j][5])); for (let q = 0; q < 3; q++) A[j * s + q] = Math.round(soma[j][3 + q] * l); } g.setAttribute(k, new THREE.BufferAttribute(A, s, a0.normalized)); }
+    g.setIndex(new THREE.BufferAttribute(m > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1)); g.computeBoundingSphere(); return g;
+  }
+  let pecasP = null; const longeP = {};
+  function pecasParado() {
+    if (pecasP) return pecasP; const L = ler(), P = info.piv, por = {}, pv = n => P[n] || [0, 0, 0], poe = (c, g, m) => (por[c] = por[c] || []).push([g, m || null]), M4 = () => new THREE.Matrix4();
+    for (const n in L) { if (/^(roda|rodaMurcha|cheirinho)$/.test(n) || MIUDOS.indexOf(n) >= 0) continue; L[n].forEach(({ c, g }) => { if (!/^(rot|dial|mostrador)$/.test(c)) poe(c, g); }); }
+    { const a = pv('portaD'), b = pv('portaE'), m = M4().makeTranslation(...a).multiply(M4().makeScale(-1, 1, 1)).multiply(M4().makeTranslation(-b[0], -b[1], -b[2])); ['portaE', 'vidroE'].forEach(n => L[n].forEach(({ c, g }) => { if (!/^(rot|dial|mostrador)$/.test(c)) poe(c, g, m); })); }
+    [['roda', 1, 0.305, 1.36], ['roda', -1, 0.305, 1.36], ['roda', 1, 0.305, -1.22], ['rodaMurcha', -1, 0.240, -1.22]].forEach(([n, l, y, z]) => { const m = M4().makeTranslation(l * 0.69, y, z); if (l < 0) m.multiply(M4().makeRotationY(Math.PI)); L[n].forEach(({ c, g }) => poe(c, g, m)); });
+    pecasP = {}; for (const c in por) { const at = Object.keys(por[c][0][0].attributes).filter(k => por[c].every(([g]) => g.attributes[k])); pecasP[c] = junta(por[c].map(([g, m]) => { const q = new THREE.BufferGeometry(); at.forEach(k => q.setAttribute(k, g.attributes[k])); q.setIndex(g.index); return [q, m]; })); }
+    pecasP.miolo = simplifica(pecasP.mI, 0.055); return pecasP;
+  }
+  const pecaLonge = c => longeP[c] || (longeP[c] = simplifica(pecasParado()[c], c === 'mE' ? 0.050 : 0.042));
+  let vidroP = null;
+  function parado(op) { // o mesmo carro de criar(), sem nada que mexe: { grupo, mats, descartar }
+    op = op || {}; luzTex(); const G = pecasParado(), g = new THREE.Group(), fraco = leve(), det = new THREE.Group(), longe = new THREE.Group();
+    const MT = { tinta: mTinta(op), mE: mVario('fora', false), lamp: mVario('lamp', false) }; if (!vidroP) vidroP = amb(pronto(new THREE.MeshStandardMaterial({ color: new THREE.Color(0.006, 0.008, 0.010), roughness: 0.16, metalness: 0, side: THREE.DoubleSide })), 1.0);
+    const m = (pai, geo, mat, som, ord) => { const q = new THREE.Mesh(geo, mat); q.castShadow = !!som && op.sombra !== false; q.receiveShadow = !!som; q.userData.dinamico = true; if (ord) q.renderOrder = ord; pai.add(q); return q; };
+    m(longe, pecaLonge('tinta'), MT.tinta, true); m(longe, pecaLonge('mE'), MT.mE, true); m(longe, G.vidro, vidroP); m(longe, G.farol, vidroP); m(longe, G.lamp, MT.lamp);
+    if (fraco) { g.add(longe); } else {
+      MT.vidro = mVidro({ sujo: op.sujo === undefined ? 1.0 : op.sujo }); MT.farol = mVidro({ farol: true, sujo: 0.8 }); MT.dentro = mVario('dentro', true);
+      m(det, G.tinta, MT.tinta, true); m(det, G.mE, MT.mE, true); m(det, G.miolo, MT.dentro); m(det, G.lamp, MT.lamp); m(det, G.vidro, MT.vidro, false, 3); m(det, G.farol, MT.farol, false, 3);
+      const lod = new THREE.LOD(); lod.addLevel(det, 0); lod.addLevel(longe, op.troca || 14); g.add(lod);
+    }
+    return { grupo: g, mats: MT, descartar() { Object.values(MT).forEach(x => x.dispose()); } };
+  }
+  return { criar, parado, pecasParado, pecaLonge, ler, T, R, campo, dados, get info() { ler(); return info; }, MIUDOS, remenda, U, pronto, amb };
 })();

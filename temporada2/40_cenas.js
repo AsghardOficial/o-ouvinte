@@ -29,6 +29,8 @@ J.T2.cenas = (() => {
   // ---------- ABERTURA ----------
   // c: { cena, monstro, bProt, bDavi, escDavi, porta (Vector3 da porta), aoAcabar }
   function abertura(c) {
+    // o filme novo (39_abertura.js); o de baixo fica de reserva
+    if (J.T2.abertura && c.casa && c.casa.fora && c.casa.extras && c.casa.extras.portaFrente) { const n = J.T2.abertura.criar(c); if (n) return { tomadas: n.tomadas, op: n.op, ativoAntes: c.monstro.ativo, nova: n }; }
     const prot = ator(c.cena, c.bProt, 1), davi = ator(c.cena, c.bDavi, c.escDavi || 0.78, true), M = c.monstro;
     // os irmaos: vem do oeste pela estrada, viram no estacionamento e chegam na porta
     const rotaIrmaos = [V(-62, 0, 56.2), V(-34, 0, 56.0), V(-18, 0, 54.4), V(-9, 0, 47), V(-2.5, 0, 38), V(-0.4, 0, 33.6)];

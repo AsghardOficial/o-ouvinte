@@ -23,6 +23,7 @@ J.T2 = J.T2 || {};
       pelucia: S({ color: 0x8a5a36, roughness: 1 }), peluciaClara: S({ color: 0xd8c8a8, roughness: 1 }), borracha: S({ color: 0x111111, roughness: 0.9 }),
       espelho: S({ color: 0x1a2024, metalness: 0.95, roughness: 0.12 }), louca: S({ color: 0xdedbd2, roughness: 0.18 }), lona: S({ color: 0x2a4a6a, roughness: 0.85, side: THREE.DoubleSide }),
       cortina: S({ map: J.tex.tecido('#5a1f24'), roughness: 1, side: THREE.DoubleSide }), tinta: S({ color: 0xc8c4b8, roughness: 0.9 }), papel: S({ color: 0xd8d2c0, roughness: 0.95, side: THREE.DoubleSide }),
+      arame: S({ map: (() => { const t = J.textura(64, 128, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#ffffff'; c.fillRect(w / 2 - 6, 0, 12, h); c.fillRect(0, h / 2 - 7, w, 14); }); t.anisotropy = 8; return t; })(), color: 0xa9adb2, metalness: 0.9, roughness: 0.34, alphaTest: 0.38, side: THREE.DoubleSide }),
       painelEletr: S({ color: 0x7c8288, metalness: 0.45, roughness: 0.5 }), amarelo: S({ color: 0xd8a818, roughness: 0.5 }), luzVerde: new THREE.MeshBasicMaterial({ color: 0x22ff66 }), luzVerm: new THREE.MeshBasicMaterial({ color: 0xff2a1a })
     };
     return (T2._mm = M);
@@ -242,12 +243,19 @@ J.T2 = J.T2 || {};
     cx(K, 0.3, 0.15, 0.2, lx, 0.95, lz, M.plastVerm); cx(K, 0.05, 0.05, 0.4, lx + 0.4, 0.95, lz, M.metal);
     K.col(lx - (gira ? 0.36 : 1.02), lz - (gira ? 1.02 : 0.36), lx + (gira ? 0.36 : 1.02), lz + (gira ? 1.02 : 0.36), 0, 0.96); if (nome) K.spot(nome, lx - 0.3, 0.955, lz);
   }
-  // carrinho de compras (largado)
+  // carrinho de compras (largado): cesto de arame, aro de tubo, pega de plastico, estrado de baixo e quatro rodizios
   function carrinho(K, lx, lz, ry, tombado) {
-    const M = K.M, o = { ry, rz: tombado ? 1.45 : 0 }, y = tombado ? 0.3 : 0.15;
-    cx(K, 0.55, 0.45, 0.85, lx, y + 0.35, lz, M.cromo, o); cx(K, 0.5, 0.02, 0.8, lx, y + 0.36, lz, M.metalEsc, o);
-    if (!tombado) { [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([u, v]) => { const c = Math.cos(ry), s = Math.sin(ry); ci(K, 0.06, 0.06, 0.04, lx + u * 0.22 * c + v * 0.35 * s, 0, lz - u * 0.22 * s + v * 0.35 * c, M.borracha, 8, { rz: Math.PI / 2 }); }); }
-    K.col(lx - 0.45, lz - 0.45, lx + 0.45, lz + 0.45, 0, 1.0);
+    const M = K.M, V = (x, y, z) => new THREE.Vector3(x, y, z), m4 = new THREE.Matrix4(), um = V(1, 1, 1), up = V(0, 1, 0);
+    m4.compose(V(lx, tombado ? 0.285 : 0, lz), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), um); if (tombado) m4.multiply(new THREE.Matrix4().makeRotationZ(1.50)).multiply(new THREE.Matrix4().makeTranslation(0, -0.5, 0));
+    const poe = (g, m) => { g.applyMatrix4(m4); K.add(K.fr.geo(g), m); }, tubo = (a, b, r, m, seg) => { const d = b.clone().sub(a), l = d.length(); poe(new THREE.CylinderGeometry(r, r, l, seg || 7).applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(up, d.divideScalar(l)), um)), m || M.cromo); };
+    const quad = (a, b, c, d) => { const g = new THREE.BufferGeometry(), w = (a.distanceTo(b) + c.distanceTo(d)) / 2 / 0.030, h = (a.distanceTo(d) + b.distanceTo(c)) / 2 / 0.075; g.setAttribute('position', new THREE.Float32BufferAttribute([a, b, c, d].reduce((l, v) => l.concat(v.toArray()), []), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, w, 0, w, h, 0, h], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); poe(g, M.arame); };
+    const T = s => V(s * 0.27, 0.98, -0.40), F = s => V(s * 0.235, 0.94, 0.46), t = s => V(s * 0.23, 0.50, -0.33), f = s => V(s * 0.175, 0.565, 0.39);
+    [-1, 1].forEach(s => { quad(t(s), f(s), F(s), T(s)); tubo(T(s), F(s), 0.0085); tubo(t(s), f(s), 0.006); tubo(F(s), f(s), 0.006); tubo(T(s), t(s), 0.0075); }); quad(f(-1), f(1), F(1), F(-1)); quad(t(-1), t(1), f(1), f(-1)); quad(V(-0.225, 0.52, -0.31), V(0.225, 0.52, -0.31), V(0.262, 0.97, -0.385), V(-0.262, 0.97, -0.385));
+    quad(V(-0.22, 0.74, -0.33), V(0.22, 0.74, -0.33), V(0.23, 0.72, -0.12), V(-0.23, 0.72, -0.12)); quad(V(-0.23, 0.72, -0.12), V(0.23, 0.72, -0.12), V(0.24, 0.93, -0.07), V(-0.24, 0.93, -0.07)); // cadeirinha
+    tubo(F(-1), F(1), 0.0085); tubo(T(-1), T(1), 0.0085); tubo(f(-1), f(1), 0.006); [-1, 1].forEach(s => { tubo(T(s), V(s * 0.262, 1.035, -0.50), 0.0095); tubo(V(s * 0.262, 1.035, -0.50), V(s * 0.19, 1.035, -0.50), 0.0095); tubo(t(s), V(s * 0.255, 0.155, -0.40), 0.0105); tubo(V(s * 0.255, 0.155, -0.40), V(s * 0.165, 0.175, 0.40), 0.0105); tubo(V(s * 0.215, 0.165, -0.02), V(s * 0.20, 0.53, 0.05), 0.008); });
+    tubo(V(-0.20, 1.035, -0.50), V(0.20, 1.035, -0.50), 0.017, M.plastVerm, 10); tubo(V(-0.255, 0.155, -0.40), V(0.255, 0.155, -0.40), 0.0095); tubo(V(-0.165, 0.175, 0.40), V(0.165, 0.175, 0.40), 0.0095); quad(V(-0.24, 0.17, -0.36), V(0.24, 0.17, -0.36), V(0.17, 0.19, 0.36), V(-0.17, 0.19, 0.36));
+    [[-1, -0.40, 0.255], [1, -0.40, 0.255], [-1, 0.40, 0.165], [1, 0.40, 0.165]].forEach(([s, z, x], k) => { const g = new THREE.CylinderGeometry(0.058, 0.058, 0.026, 14); g.rotateZ(Math.PI / 2); g.rotateY(k * 1.3); g.translate(s * x, 0.058, z); poe(g, M.borracha); poe(new THREE.BoxGeometry(0.038, 0.10, 0.022).rotateY(k * 1.3).translate(s * x, 0.115, z), M.metal); });
+    K.col(lx - 0.45, lz - 0.45, lx + 0.45, lz + 0.45, 0, tombado ? 0.6 : 1.0);
   }
   T2.moveis = { arara, araraRedonda, manequim, estante, gondola, balcao, provadores, mesaCafe, paredeTVs, mesaExpo, urso, pilhaCaixas, palete, quadroEletrico, armarioAco, mesaMonitores, cabines, pias, reforma, bancada, carrinho };
 

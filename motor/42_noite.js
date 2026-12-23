@@ -58,12 +58,19 @@ J.noite = (() => {
     })), o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 4; o.name = 'respingos'; return o;
   }
 
+  function nevoaDoChao(cor) {
+    const N = 48, el = [4.2, 2.4, 1.0, 0, -2.5, -12, -90], p = [], ix = []; el.forEach((e, a) => { const y = Math.sin(e * Math.PI / 180), r = Math.cos(e * Math.PI / 180); for (let i = 0; i <= N; i++) { const q = i / N * Math.PI * 2; p.push(Math.sin(q) * r, y, Math.cos(q) * r); if (a && i) { const k = a * (N + 1) + i; ix.push(k - N - 2, k - 1, k - N - 1, k - N - 1, k - 1, k); } } });
+    const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); ge.setIndex(ix);
+    const m = new THREE.Mesh(ge, pronto(new THREE.ShaderMaterial({ uniforms: { cor: { value: cor.clone() } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying float vE; void main(){ vE = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }', fragmentShader: `uniform vec3 cor; varying float vE; void main(){ gl_FragColor = vec4( cor, 1.0 - smoothstep( -0.002, 0.070, vE ) ); ${SAIDA} }` }))); m.frustumCulled = false; m.renderOrder = -4; return m;
+  }
+
   function criar(o) {
     const { cena } = o, R = J.rng(771), nivel = J.ext && J.ext.nivel ? J.ext.nivel() : 1, leve = J.cfg.d.qualidade === 'baixa' || (J.mobile && !J.celForte), F = o.neblina === undefined ? 0.030 : o.neblina, K = o.ceu || 0.62;
     const antes = { cor: cena.fog ? cena.fog.color.clone() : null, d: cena.fog ? cena.fog.density : 0 }, corF = new THREE.Color(HORIZONTE[0] * K, HORIZONTE[1] * K, HORIZONTE[2] * K), g = new THREE.Group(); g.name = 'noite'; g.userData.dinamico = true; cena.add(g);
     if (cena.fog) { cena.fog.color.copy(corF); cena.fog.density = F; }
     // ceu: a mesma pintura que aparece pela porta da frente no capitulo 3
     const mCeu = pronto(new THREE.MeshBasicMaterial({ map: J.fora && J.fora.ceu ? J.fora.ceu() : null, side: THREE.DoubleSide, fog: false, depthWrite: false })), dome = new THREE.Mesh(J.fora.domo(), mCeu); mCeu.color.setScalar(K); dome.frustumCulled = false; dome.renderOrder = -5; g.add(dome);
+    const saia = nevoaDoChao(corF); dome.add(saia); // a neblina junto do chao: emenda o gramado com o ceu, de qualquer altura
     const V3 = () => new THREE.Vector3(), z4 = () => new THREE.Vector4(0, 0, -1, -1), U = { uT: { value: 0 }, lanP: { value: V3() }, lanD: { value: new THREE.Vector3(0, 0, -1) }, lanC: { value: V3() }, lanA: { value: 0 }, ambC: { value: V3() }, pP: { value: [V3(), V3(), V3()] }, pC: { value: [V3(), V3(), V3()] }, cob: { value: [z4(), z4(), z4(), z4()] }, cobT: { value: [0, 0, 0, 0] }, carro: { value: new THREE.Vector4(0, 0, 0, 0) } };
     (o.cobertos || []).slice(0, 4).forEach(([a, b, c, d, t], i) => { U.cob.value[i].set(a, b, c, d); U.cobT.value[i] = t; }); if (o.carro) U.carro.value.set(o.carro.x, o.carro.z, o.carro.ang, 1);
     const ch = chuva(U, R, leve ? 420 : [1100, 2600, 4600, 6500][nivel], leve ? [13, 8, 13] : [17, 9, 17]), re = respingos(U, R, leve ? 40 : [90, 200, 380, 560][nivel], leve ? 9 : 13); g.add(ch, re);
@@ -71,13 +78,13 @@ J.noite = (() => {
     return {
       grupo: g, dome, ch, re, U, set lampadas(l) { lampadas = l; },
       atualizar(t, dt, cam, clarao) {
-        U.uT.value = t % 3600; brilho += ((clarao || 0) - brilho) * Math.min(1, dt * ((clarao || 0) > brilho ? 60 : 9)); const k = 1 + 5.5 * brilho; J.claraoCeu = brilho; mCeu.color.setScalar(K * k); if (cena.fog) cena.fog.color.setRGB(corF.r * k, corF.g * k, corF.b * k);
+        U.uT.value = t % 3600; brilho += ((clarao || 0) - brilho) * Math.min(1, dt * ((clarao || 0) > brilho ? 60 : 9)); const k = 1 + 5.5 * brilho; J.claraoCeu = brilho; mCeu.color.setScalar(K * k); saia.material.uniforms.cor.value.setRGB(corF.r * k, corF.g * k, corF.b * k); if (cena.fog) cena.fog.color.setRGB(corF.r * k, corF.g * k, corF.b * k);
         U.ambC.value.set(0.10 * k, 0.145 * k, 0.235 * k); if (!cam) return; dome.position.copy(cam.position); dome.scale.setScalar((cam.far || 90) * 0.93);
         const h = J._renderer ? J._renderer.getDrawingBufferSize(tam).y : 1000; ch.material.uniforms.pxM.value = 2 / (cam.projectionMatrix.elements[5] * h);
         const l = J.partida && J.partida.ativo && J.partida._S && J.partida._S.cena === cena && J.partida._S.jog.luz; if (l && l.visible !== false && l.intensity > 0.01) { l.getWorldPosition(U.lanP.value); l.target.getWorldPosition(v); U.lanD.value.subVectors(v, U.lanP.value).normalize(); U.lanC.value.set(l.color.r, l.color.g, l.color.b).multiplyScalar(l.intensity * 0.17); U.lanA.value = l.angle; } else U.lanA.value = 0;
         for (let i = 0; i < 3; i++) { const p = lampadas[i], q = p && (p.luz || p), c = U.pC.value[i]; if (!q || q.visible === false || !(q.intensity > 0)) { c.set(0, 0, 0); continue; } q.getWorldPosition(U.pP.value[i]); c.set(q.color.r, q.color.g, q.color.b).multiplyScalar(q.intensity * 0.42); }
       },
-      descartar() { cena.remove(g); J.claraoCeu = 0; [dome, ch, re].forEach(x => { x.geometry.dispose(); x.material.dispose(); }); if (cena.fog && antes.cor) { cena.fog.color.copy(antes.cor); cena.fog.density = antes.d; } }
+      descartar() { cena.remove(g); J.claraoCeu = 0; [dome, saia, ch, re].forEach(x => { x.geometry.dispose(); x.material.dispose(); }); if (cena.fog && antes.cor) { cena.fog.color.copy(antes.cor); cena.fog.density = antes.d; } }
     };
   }
   return { criar, chuva, respingos, HORIZONTE };

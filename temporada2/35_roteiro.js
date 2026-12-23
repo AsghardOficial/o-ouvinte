@@ -478,14 +478,14 @@ J.T2.criarRoteiro = function (n, ctx) {
       modo: 'sequencia', n: 999, janela: dificil() ? 1.2 : 1.5, rotuloToque: 'CHUTAR!',
       perigo: () => Q.prog, textoPerigo: p => p > 0.78 ? 'ELE ESTÁ CHEGANDO!' : p > 0.45 ? 'Ele está atravessando o estacionamento…' : 'Ele está vindo pela estrada…',
       contador: () => 'Porta: ' + Q.hits + ' de ' + Q.N,
-      aoAcerto: () => { SOM && SOM.chute(PORTA, 1); tremor = 0.09; if (host) acertoQTE(S.meuId); else enviarHost({ k: 'qh' }); },
+      aoAcerto: () => { SOM && SOM.chute(PORTA, 1); tremor = 0.09; X.portaFrente.bate(1); if (host) acertoQTE(S.meuId); else enviarHost({ k: 'qh' }); },
       aoErro: () => { if (host) erroQTE(); else enviarHost({ k: 'qe' }); }
     });
     if (NPC) { dizer('Davi', 'Chuta! Chuta essa porta!', '', 0.2); NPC.olhar = V(0, 1, ZF); }
   }
   function acertoQTE(quem) {
     if (!Q.ativo) return; Q.hits++; atualizarTrinca(); if (SOM) SOM.trinca(PORTA);
-    if (quem !== S.meuId && SOM) SOM.chute(PORTA, 0.9);
+    if (quem !== S.meuId) { X.portaFrente.bate(0.9); if (SOM) SOM.chute(PORTA, 0.9); }
     enviarTodos({ k: 'qp', h: Q.hits, p: +Q.prog.toFixed(3), q: quem });
     if (NPC && Q.hits % 2 === 0 && Q.hits < Q.N) dizer('Davi', escolher(FALAS_PORTA), '', 0);
     if (Q.hits >= Q.N) sucessoQTE();
@@ -712,7 +712,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     depois(1.6, () => { if (E.f === 'abertura') { setFase('qte'); Q.prog = 0; M.aplicarRede({ st: 'cacando' }); } });
   }
   function tocarAbertura() {
-    const c = J.T2.cenas.abertura({ cena, monstro: M, bProt: bonecoDe(protId), bDavi: bonecoDe(daviId), escDavi: 0.78, porta: PORTA, ehHost: host });
+    const c = J.T2.cenas.abertura({ cena, monstro: M, bProt: bonecoDe(protId), bDavi: bonecoDe(daviId), escDavi: 0.78, porta: PORTA, ehHost: host, casa });
     if (NPC) NPC.visivel = false;
     J.cinema.tocar(c.tomadas, ctx.camera, () => {
       if (NPC) { NPC.visivel = true; NPC.pos.set(0.95, 0, 33.35); NPC.ry = 0; }
@@ -918,7 +918,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     switch (m.k) { // do anfitriao
       case 'st': aplicarSt(m); break;
       case 'fase': { const f = String(m.f || ''); if (f && f !== E.f) { if (emCena() && f !== 'final') J.cinema.terminar(true); E.f = f; E.tf = 0; efeitosFase(f); } break; }
-      case 'qp': { const h = m.h | 0; if (h > Q.hits && SOM) { SOM.trinca(PORTA); if (m.q && m.q !== S.meuId) SOM.chute(PORTA, 0.9); } Q.hits = h; Q.prog = Math.max(0, Math.min(1, +m.p || 0)); atualizarTrinca(); break; }
+      case 'qp': { const h = m.h | 0; if (h > Q.hits) { if (SOM) SOM.trinca(PORTA); if (m.q && m.q !== S.meuId) { X.portaFrente.bate(0.9); if (SOM) SOM.chute(PORTA, 0.9); } } Q.hits = h; Q.prog = Math.max(0, Math.min(1, +m.p || 0)); atualizarTrinca(); break; }
       case 'fx': aplicarFx(String(m.e || ''), m.a, m.b); break;
       case 'aviso': ctx.aviso(String(m.txt || '').slice(0, 200), Math.min(8, +m.s || 3.5)); break;
       case 'fala': if (DISF.F) { UI.fala(String(m.q || '').slice(0, 20), String(m.txt || '').slice(0, 160), ''); J.audio.som('sussurro', V(DISF.F.pos.x, DISF.F.pos.y + 1.4, DISF.F.pos.z), 0.9); DISF.F.falar(2.8); } break;
