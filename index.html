@@ -11941,7 +11941,7 @@ J.moveis3D = (() => {
     espelhado: () => new THREE.MeshStandardMaterial({ map: st.folha2, color: 0x8d9aa0, metalness: 1, roughness: 0.09 }),
   });
   // materiais do pacote HD com a cor vinda dos vertices: [textura, metros por repeticao, brilho, metal, dois lados]
-  const PANO = { lencol: ['malha', 1.1, 1, 0, 1], linho: ['malha', 0.8, 1, 0, 1], vestido: ['malha', 0.45, 1, 0, 1], casaco: ['tecido', 0.8, 1, 0, 1], feltro: ['tecido', 0.5, 1, 0, 1], estofo: ['veludo', 0.7, 0.95], couro: ['couro', 0.6, 0.62], fundido: ['metal', 1.1, 0.66, 0.42], velha: ['madeira', 1.1, 0.85], tijolos: ['tijolo', 1, 0.95], papelaoV: ['papelao', 0.7, 1] };
+  const PANO = { lencol: ['malha', 1.1, 1, 0, 1], linho: ['malha', 0.8, 1, 0, 1], vestido: ['malha', 0.45, 1, 0, 1], casaco: ['tecido', 0.8, 1, 0, 1], feltro: ['tecido', 0.5, 1, 0, 1], estofo: ['veludo', 0.7, 0.95], couro: ['couro', 0.6, 0.62], fundido: ['metal', 1.1, 0.66, 0.42], velha: ['madeira', 1.1, 0.85], tijolos: ['tijolo', 1, 0.95], papelaoV: ['papelao', 0.7, 1], marmore: ['marmore', 1.4, 0.24], jeans: ['jeans', 0.5, 1, 0, 1], azulejo: ['azulejo', 1.2, 0.3], cimento: ['concreto', 2.2, 0.95], terra: ['terra', 1.1, 1] };
   function mat(h, nome) {
     const g = h.mats3D || (h.mats3D = {}); if (g[nome]) return g[nome]; const [n, c] = nome.split(':'); let m;
     if (PANO[n]) { const [k, r, br, me, dois] = PANO[n], x = J.textura(32, 32, (q, w, a) => { q.fillStyle = '#ffffff'; q.fillRect(0, 0, w, a); }); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.userData = { hd: k }; m = new THREE.MeshStandardMaterial({ map: x, roughness: br, metalness: me || 0, side: dois ? THREE.DoubleSide : THREE.FrontSide }); m.userData.tile = r; }

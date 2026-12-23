@@ -192,7 +192,7 @@ def F_bolas(m, r, x, y, zf, alt, prof, lx):
 def F_garrafinha(m, r, x, y, zf, alt, prof, lx):
     c = ['#1e4a8a', '#8a1c18', '#1c5a34', '#a8a49a'][int(r.integers(4))]; m.add('brilho', mv(torno([(0, 0), (.034, 0), (.036, .006), (.036, .060), (.032, .075), (.036, .090), (.036, .150), (.026, .168), (.026, .172)], 11), (x + .036, y, zf - .06)), cor=c, ang=50); m.add('tinta', mv(torno([(.030, .170), (.030, .192), (.012, .196), (.010, .214), (0, .216)], 9), (x + .036, y, zf - .06)), cor='#14141a', ang=50); return .072
 def gondLivro(): # ilha baixa de madeira com livros dos dois lados
-    m = Movel('gondLivro', alc=.34); r = np.random.default_rng(17); comp, alt, P2 = 2.6, 1.5, 1.05; c = tons2('#8a7a66', .25, 3); W = 'madeira'
+    m = Movel('gondLivro', alc=.34); r = np.random.default_rng(17); comp, alt, P2 = 2.6, 1.5, 1.05; c = tons2('#c8a478', .25, 3); W = 'madeira'
     m.add(W, cx(comp, .09, P2 - .06, 0, .045, 0, .004, veio=0), cor='#5a4a3a'); m.add(W, cx(comp + .06, .036, .30, 0, alt - .018, 0, .010, 2, 0), cor=c); m.add(W, cx(comp - .02, alt - .12, .022, 0, .75, 0, .002, veio=0), cor=c)
     for s in (-1, 1): m.add(W, mv(extruda([(-P2 / 2, .03), (P2 / 2, .03), (P2 / 2, .30), (.145, alt - .036), (-.145, alt - .036), (-P2 / 2, .30)], .030, .004, seg=1), (s * (comp / 2 - .005), 0, 0), ry(pi / 2)), cor=c)
     ys = Ys(alt)
@@ -216,10 +216,10 @@ def parede_(nome, larg, alt, prof, plano, sem, mat='verniz', cor=BR_, fundo=None
 def estBrinq(): m = parede_('estBrinq', 2.6, 2.2, .45, [[F_brinq], [F_pelucia, F_brinq], [F_brinq, F_avulso], [F_pelucia, F_brinq]], 21, 'verniz', '#a87a14', '#24406a', div=(-.435, .435)); m.add('verniz', mv(extruda([(-1.30, 0), (1.30, 0), (1.30, .05), *[(1.30 * cos(a), .05 + .20 * sin(a)) for a in np.linspace(0, pi, 15)], (-1.30, .05)], .024, .004), (0, 2.2, .19)), cor='#8a1c18', ang=30); return m
 def estFarm(): m = parede_('estFarm', 3.2, 2.0, .40, [[F_frasco, F_med], [F_med], [F_frasco], [F_med, F_frasco]], 23, 'verniz', BR_, div=(-.55, .55)); m.add('atlas3', n3(retg(1.60, .20, 0, 2.115, .16), 'remfaixa'), atlas=True); m.add('verniz', cx(1.64, .23, .03, 0, 2.115, .143, .004), cor='#1c4a2c'); return m
 def estFarmF(): # atras do balcao: gaveteiro de botica embaixo e prateleiras cheias em cima
-    m = Movel('estFarmF', parede=-.202, alc=.32); r = np.random.default_rng(29); L, A, D = 3.6, 2.2, .40; W = 'madeira'; c = tons2('#a08a70', .25, 3); corpoP(m, L, A, D, W, c, fundo='#5a4c3c'); ys = Ys(A)
+    m = Movel('estFarmF', parede=-.202, alc=.32); r = np.random.default_rng(29); L, A, D = 3.6, 2.2, .40; W = 'madeira'; c = tons2('#d8bc94', .25, 3); corpoP(m, L, A, D, W, c, fundo='#8a765c'); ys = Ys(A)
     m.add(W, cx(L - .04, .030, D, 0, ys[1] + .010, 0, .005, veio=0), cor=c); nx, ny = 12, 3; w = (L - .08) / nx; h = (ys[1] - .09) / ny
     for i in range(nx):
-        for j in range(ny): x = -L / 2 + .04 + w * (i + .5); y = .085 + h * (j + .5); z = D / 2 - .014 + (.05 if (i, j) in ((3, 1), (8, 2)) else 0); m.add(W, cx(w - .012, h - .012, .020, x, y, z, .004, veio=0, corte=0), cor=tons2(['#a08a70', '#94806a', '#a8927a'][(i * 3 + j) % 3], .2, 5)); m.add('latao', cx(.050, .022, .003, x, y + h * .16, z + .011, .0006, corte=0)); m.add('tinta', tab(.044, .016, .001, x, y + h * .16, z + .0130), cor='#b8ac8c'); m.add('latao', mv(torno([(.0075, 0), (.0045, .006), (.0085, .012), (.006, .018), (0, .019)], 8, 'z'), (x, y - h * .16, z + .010)), ang=60)
+        for j in range(ny): x = -L / 2 + .04 + w * (i + .5); y = .085 + h * (j + .5); z = D / 2 - .014 + (.05 if (i, j) in ((3, 1), (8, 2)) else 0); m.add(W, cx(w - .012, h - .012, .020, x, y, z, .004, veio=0, corte=0), cor=tons2(['#d8bc94', '#c8ae8c', '#dcc4a0'][(i * 3 + j) % 3], .2, 5)); m.add('latao', cx(.050, .022, .003, x, y + h * .16, z + .011, .0006, corte=0)); m.add('tinta', tab(.044, .016, .001, x, y + h * .16, z + .0130), cor='#b8ac8c'); m.add('latao', mv(torno([(.0075, 0), (.0045, .006), (.0085, .012), (.006, .018), (0, .019)], 8, 'z'), (x, y - h * .16, z + .010)), ang=60)
     [m.add(W, cx(.022, A - ys[1], D - .03, x, (A + ys[1]) / 2, 0, .002, veio=1), cor=c) for x in (-.88, 0.02, .90)]; bd = [-L / 2 + .03, -.88, .02, .90, L / 2 - .03]
     for i in (1, 2, 3):
         y = ys[i]; i > 1 and m.add(W, cx(L - .05, .022, D - .02, 0, y + .0125, 0, .003, veio=0), cor=c)
@@ -229,8 +229,8 @@ def F_boti(m, r, x, y, zf, alt, prof, lx): # vidros antigos de botica
     if lx < .10: return 0
     c = ['#2c1a0c', '#1c2c16', '#2a2418'][int(r.integers(3))]; h = min(alt - .02, .17 + .08 * r.random()); rr = .036; m.add('brilho', mv(torno([(0, .002), (rr * .95, 0), (rr, .006), (rr, h * .62), (rr * .8, h * .72), (rr * .42, h * .78), (rr * .42, h * .88), (rr * .56, h * .89), (rr * .56, h * .91), (rr * .36, h * .92), (rr * .50, h * .97), (rr * .30, h), (0, h)], 12), (x + rr, y, zf - .05)), cor=c, ang=50); m.add('atlas3', mv(rotulo3(f'rot{int(r.integers(5, 8))}', rr, h * .16, h * .34, 1.7, 5), (x + rr, y, zf - .05), ry(r.normal(0, .3))), atlas=True, ang=80); return 2 * rr + .01
 def _sapatos(nome, larg, sem): # parede canelada com apoios inclinados e sapatos; caixas embaixo
-    m = Movel(nome, parede=-.202, alc=.30); r = np.random.default_rng(sem); A, D = 2.3, .40; c = tons2('#8a6a4a', .22, 3); W = 'madeira'; corpoP(m, larg, A, D, W, c, fundo='#4a3828'); ys = Ys(A)
-    [m.add(W, tab(larg - .06, .068, .010, 0, .72 + .078 * k, -D / 2 + .017, 0), cor=tons2(['#8a6a4a', '#80624a'][k % 2], .2, 4)) for k in range(20)]; nd = max(1, int(round(larg / 1.35))); [m.add(W, cx(.022, A - .05, D - .03, -larg / 2 + larg * k / nd, A / 2, 0, .002, veio=1), cor=c) for k in range(1, nd)]
+    m = Movel(nome, parede=-.202, alc=.30); r = np.random.default_rng(sem); A, D = 2.3, .40; c = tons2('#dcb488', .22, 3); W = 'madeira'; corpoP(m, larg, A, D, W, c, fundo='#8a6a4c'); ys = Ys(A)
+    [m.add(W, tab(larg - .06, .068, .010, 0, .72 + .078 * k, -D / 2 + .017, 0), cor=tons2(['#d8b084', '#c8a47c'][k % 2], .2, 4)) for k in range(20)]; nd = max(1, int(round(larg / 1.35))); [m.add(W, cx(.022, A - .05, D - .03, -larg / 2 + larg * k / nd, A / 2, 0, .002, veio=1), cor=c) for k in range(1, nd)]
     for i in range(4):
         y = ys[i]
         if i == 0: m.add(W, cx(larg - .05, .024, D - .016, 0, y + .0125, 0, .003, veio=0), cor=c); enche(m, r, -larg / 2 + .04, larg / 2 - .04, y + .0255, ys[1] - y - .05, D / 2 - .012, D - .03, [F_sapcaixa], .10); continue
@@ -243,7 +243,7 @@ def _sapatos(nome, larg, sem): # parede canelada com apoios inclinados e sapatos
 def estSapatoA(): return _sapatos('estSapatoA', 4.0, 31)
 def estSapatoB(): return _sapatos('estSapatoB', 3.4, 37)
 def _livros(nome, larg, sem): # estante alta de madeira com cornija e luminarias de latao
-    m = Movel(nome, parede=-.177, alc=.32); r = np.random.default_rng(sem); A, D = 2.4, .35; W = 'madeira'; c = tons2('#6a5442', .25, 2.5); corpoP(m, larg, A, D, W, c, .030, '#30241a', .078); ys = Ys(A); nd = int(round(larg / 1.0)); dv = [-larg / 2 + larg * k / nd for k in range(1, nd)]; bd = [-larg / 2 + .03, *dv, larg / 2 - .03]
+    m = Movel(nome, parede=-.177, alc=.32); r = np.random.default_rng(sem); A, D = 2.4, .35; W = 'madeira'; c = tons2('#c89a6a', .25, 2.5); corpoP(m, larg, A, D, W, c, .030, '#5a4430', .078); ys = Ys(A); nd = int(round(larg / 1.0)); dv = [-larg / 2 + larg * k / nd for k in range(1, nd)]; bd = [-larg / 2 + .03, *dv, larg / 2 - .03]
     for x in dv: m.add(W, cx(.026, A - .05, D - .010, x, A / 2, .002, .003, veio=1), cor=c)
     for x in [-larg / 2 + .015, *dv, larg / 2 - .015]: m.add(W, cx(.050, A - .16, .014, x, A / 2, D / 2 + .004, .004, veio=1, corte=.6), cor=c); m.add(W, cx(.062, .05, .020, x, A - .10, D / 2 + .006, .004, corte=0), cor=c)
     for i in range(len(ys) - 1):
@@ -255,7 +255,7 @@ def estLivroA(): return _livros('estLivroA', 5.0, 41)
 def estLivroB(): return _livros('estLivroB', 4.0, 43)
 def estEletro(): return parede_('estEletro', 3.0, 2.0, .45, [[F_eletro], [F_radio, F_eletro], [F_tvzinha, F_eletro], [F_radio, F_eletro]], 47, 'verniz', '#26282c', '#101216', div=(-.75, .75), falta=.14)
 def estRoupa(): # nichos com camisas e calcas dobradas
-    m = Movel('estRoupa', parede=-.227, alc=.30); L, A, D = 1.0, 2.1, .45; W = 'madeira'; c = tons2('#a89880', .2, 3); corpoP(m, L, A, D, W, c); ys = Ys(A); m.add(W, cx(.020, A - .05, D - .02, 0, A / 2, 0, .002, veio=1), cor=c) if False else None; C = ['#5a1f26', '#20364e', '#3c4a2e', '#8a7a56', '#26262a', '#6a6e74', '#7a4426', '#b0a890', '#4a2444', '#2e4a5a']; r = np.random.default_rng(3)
+    m = Movel('estRoupa', parede=-.227, alc=.30); L, A, D = 1.0, 2.1, .45; W = 'madeira'; c = tons2('#e0d0b4', .2, 3); corpoP(m, L, A, D, W, c); ys = Ys(A); m.add(W, cx(.020, A - .05, D - .02, 0, A / 2, 0, .002, veio=1), cor=c) if False else None; C = ['#5a1f26', '#20364e', '#3c4a2e', '#8a7a56', '#26262a', '#6a6e74', '#7a4426', '#b0a890', '#4a2444', '#2e4a5a']; r = np.random.default_rng(3)
     for i in range(len(ys) - 1):
         y = ys[i]; m.add(W, cx(L - .05, .024, D - .016, 0, y + .0125, 0, .003, veio=0), cor=c)
         for k, x in enumerate((-.31, 0, .31)):
@@ -272,7 +272,7 @@ def F_cafe(m, r, x, y, zf, alt, prof, lx):
     if t == 3: garrafa(m, x + .04, y, zf - .07, min(alt - .02, .29), ['#1c2c16', '#3a1a0c', '#6a1014'][int(r.integers(3))]); return .085
     if lx > .16: n = int(r.integers(4, 10)); m.add('brilho', mv(torno([(.045, 0)] + sum([[(.078, .008 + .009 * j), (.070, .010 + .009 * j)] for j in range(n)], []) + [(.040, .009 * n - .003), (0, .009 * n - .003)], 13), (x + .08, y, zf - .10)), cor='#c0bcb0', ang=30); return .165
     return 0
-def estCafe(): m = parede_('estCafe', 3.6, 2.0, .35, [[F_papelao, F_cafe], [F_cafe], [F_cafe], [F_cafe]], 53, 'madeira', tons2('#7a5a40', .25, 3), '#3a2a1e', False, (-.60, .60), .12); return m
+def estCafe(): m = parede_('estCafe', 3.6, 2.0, .35, [[F_papelao, F_cafe], [F_cafe], [F_cafe], [F_cafe]], 53, 'madeira', tons2('#c09068', .25, 3), '#6a4e38', False, (-.60, .60), .12); return m
 def _aco(nome, larg, alt, prof, plano, sem, cor='#5a5e62', vao=.17): # estante de aco do estoque: cantoneiras furadas, bandejas e X atras
     m = Movel(nome, parede=-prof / 2 - .002, alc=.34); r = np.random.default_rng(sem); f = ferro_velho(cor, '#4a4e52', '#4a2814', .55); ys = Ys(alt); n = len(ys); nc = max(2, int(round(larg / 1.3)) + 1)
     for k in range(nc):
