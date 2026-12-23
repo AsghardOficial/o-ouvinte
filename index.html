@@ -64,6 +64,8 @@ html,body{margin:0;height:100%;background:var(--fundo);color:var(--osso);font:16
 .videoNovo #vinheta,.videoNovo #grao,.videoNovo #pulso{display:none!important} /* o video novo desenha a vinheta, o granulado e o medo dentro da imagem */
 #frestas{position:fixed;inset:0;pointer-events:none;z-index:2;display:none}
 #frestas.armario{display:block;background:repeating-linear-gradient(180deg,#000000 0 26px,transparent 26px 34px)}
+#frestas.armario3d{display:block;background:radial-gradient(ellipse 78% 92% at 50% 48%,transparent 42%,rgba(0,0,0,.50) 74%,rgba(0,0,0,.92) 100%)}
+#frestas.cama3d{display:block;background:linear-gradient(180deg,rgba(0,0,0,.86) 0,rgba(0,0,0,.30) 26%,transparent 42%),radial-gradient(ellipse 80% 90% at 50% 56%,transparent 44%,rgba(0,0,0,.48) 76%,rgba(0,0,0,.90) 100%)}
 #frestas.cama{display:block;background:linear-gradient(180deg,#000000 0 38%,rgba(0,0,0,.6) 46%,transparent 60%)}
 #frestas.arbusto{display:block;background:radial-gradient(ellipse at center,transparent 22%,rgba(8,22,8,.75) 55%,rgba(4,10,4,.97) 80%)}
 #frestas.carro{display:block;background:linear-gradient(180deg,rgba(0,0,0,.85) 0 14%,transparent 30%,transparent 72%,rgba(0,0,0,.85) 86%)}
@@ -5623,12 +5625,13 @@ J.criarMoveis = function (ctx) {
     cama(x, y, z, rot, casal, nome) {
       const g = base(x, y, z, rot), w = casal ? 1.6 : 1.0, mm = m.madeira(), cor = casal ? '#5b2f35' : '#2f4a6b';
       // estrado com travessas laterais, colchao de quinas redondas
-      [-1, 1].forEach(s0 => box(g, 0.05, 0.2, 2.02, mm, s0 * (w / 2 - 0.05), 0.36, 0, 0.008));
-      box(g, w - 0.1, 0.04, 1.96, mm, 0, 0.3, 0, 0);
+      [-1, 1].forEach(s0 => box(g, 0.05, 0.13, 2.02, mm, s0 * (w / 2 - 0.05), 0.395, 0, 0.008));
+      box(g, w - 0.1, 0.03, 1.96, mm, 0, 0.375, 0, 0);
+      const breu = M('sobCama', () => new THREE.MeshBasicMaterial({ color: 0x020202 })); box(g, w - 0.13, 0.008, 1.94, breu, 0, 0.352, 0, 0); [-1, 1].forEach(s0 => box(g, 0.004, 0.11, 1.98, breu, s0 * (w / 2 - 0.078), 0.400, 0, 0)); // (embaixo da cama nao bate luz nenhuma)
       box(g, w - 0.04, 0.24, 1.98, linho('#cfc8b6'), 0, 0.5, 0, 0.07);
       // colcha que dobra na quina e cai pelos lados e pelo pe (tecido de verdade, com pregas)
       const mC = M('colcha' + cor, () => { const c = m.tecido(cor).clone(); c.side = THREE.DoubleSide; c.userData.tile = m.tecido(cor).userData.tile; return c; });
-      malha(g, colcha(w - 0.02, 2.0, 0.635, casal ? 0.3 : 0.28, 0.06, -0.42, mC.userData.tile || 0.7), mC);
+      malha(g, colcha(w - 0.02, 2.0, 0.635, casal ? 0.225 : 0.21, 0.06, -0.42, mC.userData.tile || 0.7), mC);
       box(g, w - 0.01, 0.035, 0.18, linho('#d6cfbf'), 0, 0.655, -0.33, 0.017); // o lencol dobrado por cima da colcha
       // travesseiros fofos, encostados na cabeceira
       const nT = casal ? 2 : 1;
@@ -5648,7 +5651,7 @@ J.criarMoveis = function (ctx) {
       const corr = cil(g, 0.028, 0.028, w + 0.06, mm, 0, 0.68, 1.06, 12); corr.rotation.z = Math.PI / 2;
       colide(x, y, z, rot, w / 2 + 0.03, 1.1, 0, 1.1);
       const lado = w / 2 + 0.55, ent = ponto(x, y, z, rot, lado, 0, 0.2);
-      ctx.esconderijo({ tipo: 'cama', entrada: ent, saida: ent, cam: ponto(x, y, z, rot, 0.05, 0.17, 0.2), yaw: yawPara(rot, 1, 0), rotulo: casal ? 'debaixo da cama' : 'debaixo da cama' });
+      ctx.esconderijo({ tipo: 'cama', vista: 'cama3d', entrada: ent, saida: ent, cam: ponto(x, y, z, rot, w / 2 - 0.44, 0.165, 0.2), yaw: yawPara(rot, 1, 0), rotulo: casal ? 'debaixo da cama' : 'debaixo da cama' });
       if (nome) spot(nome, x, y, z, rot, 0, 0.74, 0.5);
     },
     guardaRoupa(x, y, z, rot) {
@@ -6099,7 +6102,14 @@ J.fundirEstaticos = function (raiz, tam) {
     const grupo = porMat.get(k); grupo.geos.push(g); if (o.castShadow) grupo.sombra = true; mortos.push(o); // chao e teto nao fazem sombra (menos trabalho)
   });
   mortos.forEach(o => { o.parent.remove(o); if (!(o.geometry.attributes.color && J.moveis3D)) o.geometry.dispose(); });
-  for (const { mat, geos, andar, sombra } of porMat.values()) {
+  // grupo pesado (moveis detalhados) vira varios pedacos vizinhos: a camera e cada lado das lampadas so desenham os que estao na frente
+  const LIM = 3 * 9000, conta = l => l.reduce((q, g) => q + g.idx.length, 0), pedacos = [], corta = (gr, geos) => {
+    const ni = conta(geos); let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity; if (ni > LIM && geos.length > 1) for (const g of geos) { a = Math.min(a, g.ctr.x); b = Math.max(b, g.ctr.x); c = Math.min(c, g.ctr.z); d = Math.max(d, g.ctr.z); }
+    if (!(Math.max(b - a, d - c) > 3)) { pedacos.push(Object.assign({}, gr, { geos })); return; }
+    const e = b - a > d - c ? 'x' : 'z', l = geos.slice().sort((p, q) => p.ctr[e] - q.ctr[e]); let i = 0, q = 0; while (i < l.length - 1 && q < ni / 2) q += l[i++].idx.length; corta(gr, l.slice(0, i)); corta(gr, l.slice(i));
+  };
+  for (const gr of porMat.values()) corta(gr, gr.geos);
+  for (const { mat, geos, andar, sombra } of pedacos) {
     let n = 0, ni = 0; geos.forEach(g => { n += g.n; ni += g.idx.length; });
     const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), uv = new Float32Array(n * 2), cor = mat.vertexColors ? new Uint8Array(n * 4) : null, idx = n > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v = 0, k = 0;
     for (const g of geos) { pos.set(g.pos, v * 3); nor.set(g.nor, v * 4); uv.set(g.uv, v * 2); if (cor) cor.set(g.cor, v * 4); for (let i = 0; i < g.idx.length; i++) idx[k + i] = g.idx[i] + v; v += g.n; k += g.idx.length; }
@@ -6534,7 +6544,7 @@ window.J = window.J || {};
       if (o.mao) { copia = 1; renderer.setRenderTarget(R.cena); renderer.clearDepth(); renderer.render(o.mao, o.camMao || cam); }
       copia = 3;
       // 4. brilho das luzes: desce de tamanho e volta somando
-      const niv = R.niv, exp = (o.exposicao === undefined ? 1 : o.exposicao), n = niv.length;
+      const niv = R.niv, exp = (o.exposicao === undefined ? 1 : o.exposicao) * (olho ? 1 : 1 + 0.9 * V.fx.breu), n = niv.length;
       mDesce1.uniforms.tex.value = R.cena.texture; mDesce1.uniforms.px.value.set(1 / w, 1 / h); mDesce1.uniforms.exposicao.value = HDR ? exp : 1; mDesce1.uniforms.corte.value = HDR ? 0.95 : 0.72; passe(mDesce1, niv[0]);
       for (let i = 1; i < n; i++) { mDesce.uniforms.tex.value = niv[i - 1].texture; mDesce.uniforms.px.value.set(1 / niv[i - 1].width, 1 / niv[i - 1].height); passe(mDesce, niv[i]); }
       if (olho) { const de = olho[iOlho], para = olho[1 - iOlho]; mOlho.uniforms.tex.value = niv[n - 1].texture; mOlho.uniforms.antes.value = de.texture; mOlho.uniforms.dt.value = olhoNovo ? 99 : dt; olhoNovo = false; passe(mOlho, para); iOlho = 1 - iOlho; }
@@ -6544,7 +6554,7 @@ window.J = window.J || {};
       u.tCor.value = R.cena.texture; u.tBrilho.value = niv[0].texture; u.tOlho.value = olho ? olho[iOlho].texture : null; u.px.value.set(1 / w, 1 / h); u.exposicao.value = exp; u.brilho.value = V.brilho * (o.brilho === undefined ? 1 : o.brilho); u.tempo.value = o.t % 100;
       u.grao.value = cf.granulado ? 0.055 * (o.grao === undefined ? 1 : o.grao) : 0; u.tamGrao.value = Math.max(1, pr * 0.75); u.vinheta.value = clima.vinheta; u.aberra.value = V.simples ? 0 : 0.010; u.nitidez.value = 0.42 + (1 - V.escala) * 0.6; u.satur.value = clima.satur; u.contraste.value = clima.contraste;
       u.gama.value = 1 / Math.max(0.5, V.gama); u.sombra.value.fromArray(clima.sombra); u.luzAlta.value.fromArray(clima.luzAlta); u.asp.value = rc.w / rc.h;
-      u.olhoK.value = olho ? (o.olho === undefined ? 0.34 : o.olho) : 0; u.olhoAlvo.value = o.olhoAlvo || 0.012;
+      u.olhoK.value = olho ? (o.olho === undefined ? 0.34 : o.olho) + 0.24 * fx.breu : 0; u.olhoMax.value = 2.2 + 3.0 * fx.breu; u.olhoAlvo.value = o.olhoAlvo || 0.012;
       u.medo.value = fx.medo; u.caca.value = fx.caca; u.dano.value = fx.dano; u.escuro.value = fx.escuro;
       quad.material = mFinal; renderer.setRenderTarget(null);
       if (o.rect) { renderer.setViewport(rc.x, rc.y, rc.w, rc.h); renderer.setScissor(rc.x, rc.y, rc.w, rc.h); renderer.setScissorTest(true); }
@@ -6556,7 +6566,7 @@ window.J = window.J || {};
     const V = {
       modo: cfg.nome, cfg, provas, quadro, soltar, HDR,
       escala: 1, msaa: true, contato: true, feixe: true, simples: false, brilho: 0.5, gama: 1,
-      fx: { medo: 0, caca: 0, dano: 0, escuro: 0 },
+      fx: { medo: 0, caca: 0, dano: 0, escuro: 0, breu: 0 }, // (breu: escondido, parado no escuro, o olho acaba enxergando)
       novaCena() { olhoNovo = true; climaNome = ''; }, // troca de lugar: o olho e a cor nao vem "arrastando" do lugar antigo
       // claridade media (so para os testes)
       medirOlho() { if (!olho) return null; const b = alvo(1, 1, { tipo: THREE.UnsignedByteType }), p = new Uint8Array(4); mDesce.uniforms.tex.value = olho[iOlho].texture; mDesce.uniforms.px.value.set(0, 0); passe(mDesce, b); renderer.readRenderTargetPixels(b, 0, 0, 1, 1, p); renderer.setRenderTarget(null); b.dispose(); return Math.pow(2, (p[0] / 255 - 0.6) * 20); },
@@ -10280,7 +10290,7 @@ J.captura = (() => {
     const par = a => [a, { em: [-a.em[0], a.em[1], a.em[2]], d: [-a.d[0], a.d[1], a.d[2]], n: [-a.n[0], a.n[1], a.n[2]], c: [-a.c[0], a.c[1], a.c[2]], f: a.f }];
     const perto = curva([[0, 1.20], [0.26, 0.70], [0.52, 0.45], [0.90, 0.38], [1.22, 0.47], [1.45, 0.04], [DUR, 0.03]]), abre = curva([[0, 1.0], [0.24, 0.50], [0.46, 0.14], [0.86, 0.10], [1.00, 0.62], [1.20, 1.30], [1.45, 1.45], [DUR, 1.4]]);
     const maoEm = curva([[0, 0.62, 1.30, 0.95, 0.15, 0.25], [0.24, 0.300, 1.50, 0.33, 0.30, 0.45], [0.40, 0.268, 1.51, 0.30, 0.42, 0.62], [1.26, 0.262, 1.55, 0.29, 0.46, 0.68], [1.45, 0.21, 1.60, 0.20, 0.55, 0.75], [DUR, 0.21, 1.60, 0.20, 0.55, 0.75]]);
-    const ap = [[0.10, 0.15], [0.29, 0.33], [0.90, 0.97], [1.09, 1.12]], a = V(), alvo = V(), bo = V(), f = V(), olho = V(), mundo = V(), feito = new Set(); let t = 0;
+    const ap = [[0.10, 0.15], [0.29, 0.33], [0.90, 0.97], [1.09, 1.12]], a = V(), alvo = V(), bo = V(), f = V(), olho = V(), mundo = V(), feito = new Set(), tir = J.esconde && J.esconde.tirada, de = tir ? tir.clone() : null; let t = 0; // (de: voce estava escondido e ela te puxa la de dentro)
     const ev = [[0, () => sd.susto(0.7)], [0.22, () => { sd.baque(palco.localToWorld(V(0, 1.4, 0.4)), 0.8); sd.unha(palco.localToWorld(V(0, 1.4, 0.3)), 1); }], [0.40, () => J.cenaDavi.sons.rosna(palco.localToWorld(V(0, 1.6, 0.7)), 0.6, 1.2)], [0.88, () => sd.osso(palco.localToWorld(V(0, 1.6, 0.6)), 1.4)], [0.98, () => M.urrar()],
       [1.42, () => { const o = som.sai(palco.localToWorld(V(0, 1.6, 0.2)), 3, 0.4), q = som.ag(); som.tom(o, q, 'sine', 120, 34, 1.4, 0.002, 0.35); som.ruido(o, q, 0.10, 900, 0.8, 1.2, 'bandpass'); for (let i = 0; i < 9; i++) som.ruido(o, q + 0.03 + i * 0.035 + Math.random() * 0.02, 0.018, 1300 + Math.random() * 1700, 2.2, 0.9 - i * 0.07, 'bandpass'); som.ruido(o, q + 0.12, 0.5, 420, 0.7, 0.6, 'lowpass'); }]];
     function quadro(dt) {
@@ -10288,7 +10298,7 @@ J.captura = (() => {
       // a camera: um tranco que te vira para ela; depois a cabeca presa, tremendo, sendo erguida
       const vira = 1 - Math.pow(1 - lim(t / 0.24, 0, 1), 3), tr = treme ? 0.004 + 0.045 * golpe(t, 0.22, 9) + 0.010 * entre(t, 0.95, 1.2) + 0.03 * golpe(t, 1.42, 8) : 0.001, ale = () => (Math.random() - 0.5) * tr, hy = mix(h0, 1.56, entre(t, 0.04, 0.36)) + 0.10 * entre(t, 0.85, 1.40);
       a.set(ale(), hy + ale(), 0.02 + ale() - 0.05 * golpe(t, 0.22, 7)); const an = giro * (vira - 1), pit = mix(p0, 0.06 + 0.03 * Math.sin(t * 9), vira); f.set(Math.sin(an) * Math.cos(pit), Math.sin(pit), Math.cos(an) * Math.cos(pit));
-      olho.copy(a); palco.localToWorld(olho); cam.position.copy(olho); mundo.copy(a).add(f); palco.localToWorld(mundo); cam.up.set(0, 1, 0); cam.lookAt(mundo); cam.rotateZ(0.05 * Math.sin(t * 5.3) * vira + ale() * 1.2 - 0.10 * entre(t, 1.26, 1.45));
+      olho.copy(a); palco.localToWorld(olho); cam.position.copy(olho); mundo.copy(a).add(f); palco.localToWorld(mundo); if (de && t < 0.34) { cam.position.lerpVectors(de, olho, entre(t, 0.05, 0.34)); mundo.add(cam.position).sub(olho); } cam.up.set(0, 1, 0); cam.lookAt(mundo); cam.rotateZ(0.05 * Math.sin(t * 5.3) * vira + ale() * 1.2 - 0.10 * entre(t, 1.26, 1.45));
       const fv = fov0 + 7 * golpe(t, 0.02, 5) - 9 * entre(t, 0.3, 0.9) + 8 * entre(t, 1.26, 1.45); if (Math.abs(cam.fov - fv) > 0.02) { cam.fov = fv; cam.updateProjectionMatrix(); } cam.updateMatrixWorld();
       // ela: bacia, maos e pes marcados; a boca vai para onde a cena manda e o rosto encara (ou mostra a orelha)
       const esc = entre(t, 0.36, 0.54) * (1 - entre(t, 0.84, 0.94)), sobe = entre(t, 0.92, 1.12), nerv = 0.02 * Math.sin(t * 39) * entre(t, 0.95, 1.1), d = perto(t)[0], m = maoEm(t), dy = hy - 1.56;
@@ -11764,10 +11774,10 @@ J.moveis3D = (() => {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(cor, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return st.geo[ch] = g;
   }
   async function carregar(baixar, man) {
-    const fig = o => { const f = qual(o); return f ? baixar('moveis/' + f[0], f[1]).then(q => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(new Blob([q], { type: 'image/webp' })); })) : null; }, [b, im, iq] = await Promise.all([baixar('moveis/' + man.arquivo, man.bytes), fig(man.folha), fig(man.quadros)]);
-    const tex = (t, i) => { t = t || new THREE.Texture(); t.image = i; t.encoding = THREE.sRGBEncoding; t.anisotropy = J.aniso || 4; t.needsUpdate = true; return t; }; ler(b); if (im) st.folha = tex(st.folha, im); if (iq) st.quadros = tex(st.quadros, iq); st.pronto = true;
+    const fig = o => { const f = qual(o); return f ? baixar('moveis/' + f[0], f[1]).then(q => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(new Blob([q], { type: 'image/webp' })); })) : null; }, [b, im, iq, i2] = await Promise.all([baixar('moveis/' + man.arquivo, man.bytes), fig(man.folha), fig(man.quadros), fig(man.folha2)]);
+    const tex = (t, i) => { t = t || new THREE.Texture(); t.image = i; t.encoding = THREE.sRGBEncoding; t.anisotropy = J.aniso || 4; t.needsUpdate = true; return t; }; ler(b); if (im) st.folha = tex(st.folha, im); if (iq) st.quadros = tex(st.quadros, iq); if (i2) st.folha2 = tex(st.folha2, i2); st.pronto = true;
   }
-  const qual = o => o && (o[J.mobile && !J.celForte ? '1k' : '2k'] || Object.values(o)[0]), bytes = man => man && !leve() ? man.bytes + [man.folha, man.quadros].reduce((s, o) => s + ((qual(o) || [0, 0])[1] || 0), 0) : 0;
+  const qual = o => o && (o[J.mobile && !J.celForte ? '1k' : '2k'] || Object.values(o)[0]), bytes = man => man && !leve() ? man.bytes + [man.folha, man.quadros, man.folha2].reduce((s, o) => s + ((qual(o) || [0, 0])[1] || 0), 0) : 0;
 
   // ---------- materiais: os da casa com a sombra de contato guardada nos vertices, mais alguns proprios ----------
   const proprios = {
@@ -11780,7 +11790,8 @@ J.moveis3D = (() => {
   Object.assign(proprios, {
     laca: () => new THREE.MeshStandardMaterial({ map: st.folha, roughness: 0.27 }), olhos: () => new THREE.MeshStandardMaterial({ map: st.folha, roughness: 0.05 }), papel: () => new THREE.MeshStandardMaterial({ map: st.folha, roughness: 0.93 }),
     verniz: () => new THREE.MeshStandardMaterial({ roughness: 0.36 }), cabelo: () => new THREE.MeshStandardMaterial({ roughness: 0.55, side: THREE.DoubleSide }), cromado: () => new THREE.MeshStandardMaterial({ color: 0x9a9894, metalness: 0.88, roughness: 0.28 }),
-    brasa: () => new THREE.MeshBasicMaterial({ color: 0xff7a2a }),
+    brasa: () => new THREE.MeshBasicMaterial({ color: 0xff7a2a }), atlas2: () => new THREE.MeshStandardMaterial({ map: st.folha2, roughness: 0.62 }), papel2: () => new THREE.MeshStandardMaterial({ map: st.folha2, roughness: 0.93 }), laca2: () => new THREE.MeshStandardMaterial({ map: st.folha2, roughness: 0.27 }),
+    espelhado: () => new THREE.MeshStandardMaterial({ map: st.folha2, color: 0x8d9aa0, metalness: 1, roughness: 0.09 }),
   });
   // materiais do pacote HD com a cor vinda dos vertices: [textura, metros por repeticao, brilho, metal, dois lados]
   const PANO = { lencol: ['malha', 1.1, 1, 0, 1], linho: ['malha', 0.8, 1, 0, 1], vestido: ['malha', 0.45, 1, 0, 1], casaco: ['tecido', 0.8, 1, 0, 1], feltro: ['tecido', 0.5, 1, 0, 1], estofo: ['veludo', 0.7, 0.95], couro: ['couro', 0.6, 0.62], fundido: ['metal', 1.1, 0.66, 0.42], velha: ['madeira', 1.1, 0.85], tijolos: ['tijolo', 1, 0.95], papelaoV: ['papelao', 0.7, 1] };
@@ -11802,7 +11813,7 @@ J.moveis3D = (() => {
 
   // ---------- as pecas da casa ----------
   function trocar(api, h) {
-    if (!st.pronto || leve()) return; const { base, colide, ponto, ctx } = h;
+    if (!st.pronto || leve()) return; const { base, colide, ponto, ctx, K } = h;
     if (tem('relogio')) api.relogio = (x, y, z, rot) => {
       const g = base(x, y, z, rot), q = por(g, 'relogio', h), t0 = (3 * 60 + 7) * 60; colide(x, y, z, rot, 0.26, 0.18, 0, 2.1);
       ctx.dinamico({ atualizar(t) { q.pendulo.rotation.z = Math.sin(t * Math.PI) * 0.095; const s = t0 + t; q.minuto.rotation.z = -s / 3600 * Math.PI * 2; q.hora.rotation.z = -s / 43200 * Math.PI * 2; } }); return ponto(x, y, z, rot, 0, 1.6, 0.2);
@@ -11830,6 +11841,45 @@ J.moveis3D = (() => {
       const g = base(x, y, z, rot), q = por(g, 'boneca', h).cabeca, al = new THREE.Vector3(); q.traverse(o => { o.userData.dinamico = true; });
       ctx.dinamico({ atualizar(t, dt, cam) { if (!cam) return; q.getWorldPosition(al); let d = Math.atan2(cam.position.x - al.x, cam.position.z - al.z) - g.rotation.y - q.rotation.y; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; q.rotation.y += d * Math.min(1, dt * 0.6); const l = Math.hypot(cam.position.x - al.x, cam.position.z - al.z); q.rotation.x += (Math.max(-0.35, Math.min(0.25, -Math.atan2(cam.position.y - al.y, l) * 0.6)) - q.rotation.x) * Math.min(1, dt * 0.6); } });
     };
+    // ---------- 2o lote: moveis de madeira, estofados, estantes, prateleiras, caixas e espelhos (tools/moveis/pecas_d.py e pecas_e.py) ----------
+    const velho = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.substr(i, 2), 16) * 0.70).toString(16).padStart(2, '0')).join(''); // estofado escurecido pelo tempo
+    const G = pai => { const q = new THREE.Group(); pai.add(q); return q; }, acaso = (x, y, z) => { const v = Math.sin(x * 12.9898 + y * 4.1414 + z * 78.233) * 43758.5453; return v - Math.floor(v); };
+    if (tem('cadeira')) {
+      api.cadeira = (x, y, z, rot) => { por(base(x, y, z, rot), 'cadeira', h); colide(x, y, z, rot, 0.23, 0.23, 0, 1.0); };
+      api.cadeiraCaida = (x, y, z, rot) => { // deitada de costas ou de lado, apoiada no assento e nos pes
+        const lado = rot % 2, g = base(x, y, z, 0), q = G(g), r = G(q); q.rotation.x = -Math.PI / 2 + (lado ? 0.049 : 0.028); q.position.y = lado ? 0.208 : 0.284; r.rotation.y = lado ? Math.PI / 2 : 0; por(r, 'cadeira', h); ctx.colisor(x - 0.3 * K, z - 0.95 * K, x + 0.3 * K, z + 0.25 * K, y, y + 0.5 * K);
+      };
+    }
+    if (tem('poltrona')) api.poltrona = (x, y, z, rot, cor) => { const g = base(x, y, z, rot); por(g, 'poltrona', h, { tecido: 'tecido:' + velho(cor || '#2f4a3a') }); if (tem('croche') && acaso(x, y, z) > 0.45) por(g, 'croche', h); colide(x, y, z, rot, 0.45, 0.43, 0, 1.0); };
+    if (tem('sofa')) api.sofa = (x, y, z, rot, cor, nome) => { por(base(x, y, z, rot), 'sofa', h, { tecido: 'tecido:' + velho(cor || '#5a2a2a') }); colide(x, y, z, rot, 1.1, 0.45, 0, 0.95); if (nome) h.spot(nome, x, y, z, rot, 0.5, 0.6, 0.1); };
+    if (tem('guardaRoupa')) api.guardaRoupa = (x, y, z, rot) => { // portas de veneziana: quem se esconde enxerga pelas frestas (motor/47_esconde.js abre e fecha)
+      const g = base(x, y, z, rot), q = por(g, 'guardaRoupa', h), a = acaso(x, y, z), portas = [[q.portaE, -1], [q.portaD, 1]].filter(p => p[0]), abre = v => portas.forEach(([p, s]) => { p.rotation.y = s * v; }); colide(x, y, z, rot, 0.7, 0.31, 0, 2.1); abre(0);
+      const cima = (n, px, pz, r) => { const t = G(g); t.position.set(px, 2.078, pz); t.rotation.y = r; por(t, n, h); }; if (a < 0.62 && tem('mala')) cima('mala', a < 0.3 ? -0.3 : 0.26, -0.04, a * 0.5 - 0.1); if (a > 0.45 && a < 0.8 && tem('chapeleira')) cima('chapeleira', a < 0.62 ? -0.36 : 0.3, -0.03, a * 9);
+      const ent = ponto(x, y, z, rot, 0, 0, 0.95); ctx.esconderijo({ tipo: 'armario', vista: 'armario3d', abre, entrada: ent, saida: ent, cam: ponto(x, y, z, rot, -0.31, 1.58 / K, -0.02), meio: ponto(x, y, z, rot, -0.05, 1.60 / K, 0.62), yaw: h.yawPara(rot, 0, 1), rotulo: 'dentro do arm\u00e1rio' });
+    };
+    if (tem('estante12') && tem('cristaleira12')) api.estante = (x, y, z, rot, w, nome) => {
+      w = w || 1.2; const g = base(x, y, z, rot), g2 = w < 1.3, v = nome === 'estanteBrinquedos' && g2 && tem(nome) ? nome : nome && nome.startsWith('cristaleira') ? (g2 ? 'cristaleira12' : 'cristaleira14') : g2 ? 'estante12' : nome || acaso(x, y, z) > 0.5 ? 'estante14A' : 'estante14B'; por(g, v, h); colide(x, y, z, rot, w / 2, 0.18, 0, 2.0);
+      if (nome) h.spot(nome, x, y, z, rot, 0, 1.0, 0.1); else if (tem('miolo')) { const q = G(g); q.position.y = 1.005; por(q, 'miolo', h); }
+    };
+    if (tem('prateleiraRoupa') && tem('prateleiraPorao')) api.prateleira = (x, y, z, rot, nome) => { // o que tem em cima depende do lugar: porao, despensa ou andar de cima
+      const a = acaso(x, y, z), v = y < -1 ? (nome === 'prateleiraPorao2' || (nome !== 'prateleiraPorao' && nome !== 'ferramentas' && a > 0.4) ? 'prateleiraRadio' : 'prateleiraPorao') : y < 1 ? (nome === 'despensa' ? 'prateleiraDespensa' : 'prateleiraDespensa2') : nome === 'tecidos' || (!nome && a > 0.5) ? 'prateleiraTecido' : 'prateleiraRoupa';
+      por(base(x, y, z, rot), v, h); colide(x, y, z, rot, 0.6, 0.23, 0, 1.8); if (nome) h.spot(nome, x, y, z, rot, 0.15, 1.22, 0.05);
+    };
+    if (tem('caixaA')) api.caixa = (x, y, z, rot, s) => { // as que seguram outra por cima ficam fechadas
+      s = s || 1; const a = acaso(x, y, z), cheia = (z < 1 && x > 25.5 && x < 27) || (Math.abs(x - 24.6) < 0.1 && z < 5) || a < 0.42, q = G(base(x, y, z, rot)); q.scale.setScalar(s); por(q, cheia ? (a * 50 % 1 < 0.5 ? 'caixaA' : 'caixaB') : a < 0.74 ? 'caixaC' : 'caixaD', h); colide(x, y, z, rot, 0.28 * s, 0.26 * s, 0, 0.42 * s);
+    };
+    if (tem('espelhoA')) {
+      const quadroE = (pai, w, a) => { const v = w > a ? ['espelhoA', 0.9, 0.62] : a / w > 1.2 || w > 0.7 ? ['espelhoB', 0.7, 0.9] : ['espelhoC', 0.6, 0.7]; pai.scale.set(w / v[1], a / v[2], 1); return por(pai, v[0], h); }, comoda = api.comoda;
+      api.espelho = (x, y, z, rot, w, a) => { quadroE(G(base(x, y, z, rot)), w, a); };
+      api.comoda = (x, y, z, rot, nome, sem) => { comoda(x, y, z, rot, nome, true); if (!sem) { const q = G(base(x, y, z, rot)); q.position.set(0, 1.36, -0.215); quadroE(q, 0.76, 0.86); } };
+    }
+    if (tem('banco')) api.banco = (x, y, z, rot, w) => { w = w || 1.4; const q = G(base(x, y, z, rot)); q.scale.x = w / 1.4; por(q, 'banco', h); colide(x, y, z, rot, w / 2, 0.21, 0, 0.98); };
+    if (tem('pernaMesa')) api.mesa = (x, y, z, rot, w, d, a, nome, mt) => { // tampo com quina boleada, saia com friso e pernas torneadas
+      const g = base(x, y, z, rot), mm = mt || h.m.madeira(), e = a > 0.6 ? 1 : 0.86; h.box(g, w, 0.030, d, mm, 0, a - 0.015, 0, 0.011); h.box(g, w - 0.036, 0.014, d - 0.036, mm, 0, a - 0.037, 0, 0.005);
+      const px = w / 2 - 0.062, pz = d / 2 - 0.062, ys = a - 0.044, hs = a > 0.6 ? 0.088 : 0.062; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([i, j]) => { const q = G(g); q.position.set(i * px, 0, j * pz); q.scale.set(e, ys / 0.701, e); por(q, 'pernaMesa', h); });
+      [-1, 1].forEach(s => { h.box(g, 2 * px - 0.06, hs, 0.018, mm, 0, ys - hs / 2, s * (pz + 0.018), 0.003); h.box(g, 0.018, hs, 2 * pz - 0.06, mm, s * (px + 0.018), ys - hs / 2, 0, 0.003); h.box(g, 2 * px - 0.06, 0.010, 0.025, mm, 0, ys - hs + 0.004, s * (pz + 0.019), 0.003); h.box(g, 0.025, 0.010, 2 * pz - 0.06, mm, s * (px + 0.019), ys - hs + 0.004, 0, 0.003); });
+      colide(x, y, z, rot, w / 2, d / 2, 0, a); if (nome) h.spot(nome, x, y, z, rot, 0, a + 0.02, 0);
+    };
     // quadros: 20 pinturas (5 x 4 na folha) feitas em tools/moveis/oleo.py — a familia, os antepassados, a casa, a torre e o desenho da Clara
     const CEL = (g, i, w, h, z) => { const p = new THREE.PlaneGeometry(w, h), u = p.attributes.uv, c = i % 5, l = (i / 5) | 0; for (let q = 0; q < 4; q++) u.setXY(q, (c + 0.008 + u.getX(q) * 0.984) / 5, 1 - (l + 0.006 + (1 - u.getY(q)) * 0.988) / 4); p.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(16).fill(255), 4, true)); const me = new THREE.Mesh(p, mat(h2, 'quadro')); me.position.z = z; me.receiveShadow = true; me.userData.estatico = true; g.add(me); return me; }, h2 = h;
     if (tem('quadroA') && st.quadros) {
@@ -11841,6 +11891,70 @@ J.moveis3D = (() => {
     }
   }
   return { carregar, bytes, ler, tem, por, trocar, geo, mat, estado: st, get pronto() { return st.pronto && !leve(); } };
+})();
+
+// esconde.js — entrar e sair dos esconderijos. O armario abre as portas, voce entra com a lanterna acesa, vira, apaga a luz e
+// elas se fecham; embaixo da cama voce se deita e escorrega de costas. O estado do jogo (escondido ou nao) muda na hora, como
+// sempre foi: aqui so andam a camera, as portas e a luz. As portas tambem se mexem quando quem se esconde e um amigo.
+window.J = window.J || {};
+J.esconde = (() => {
+  const PI = Math.PI, V = () => new THREE.Vector3(), lim = (v, a, b) => Math.max(a, Math.min(b, v)), sm = (a, b, x) => { x = lim((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, volta = a => { while (a > PI) a -= 2 * PI; while (a < -PI) a += 2 * PI; return a; };
+  const p0 = V(), pm = V(), pf = V(), tirada = V(), andando = [], $ = id => document.getElementById(id);
+  // [comeca, termina, angulo, som]: abre, espera voce passar e fecha
+  const ENTRA = [[0, 0.34, 1.78, 'range'], [0.80, 1.14, 0, 'range2'], [1.14, 1.16, 0, 'fecha']], SAI = [[0, 0.24, 1.72, 'range'], [0.62, 1.02, 0, 'range2'], [1.02, 1.04, 0, 'fecha']], ARROMBA = [[0, 0.10, 2.05, 'bate']];
+  let A = null, tTirada = 9, tFresta = 0;
+  function som(e, q) {
+    const a = J.audio; if (!a || !a.som) return; const p = { x: e.entrada.x, y: e.entrada.y + 1.2, z: e.entrada.z };
+    if (q === 'range') a.som('rangido', p, 0.30); else if (q === 'range2') a.som('rangido', p, 0.16); else if (q === 'fecha') a.som('gaveta', p, 0.22); else if (q === 'bate') a.som('batida', p, 1);
+  }
+  function mexe(e, passos) { if (!e || !e.abre) return; const i = andando.findIndex(q => q.e === e); if (i >= 0) andando.splice(i, 1); andando.push({ e, passos, t: 0, k: 0, de: e._ang || 0, tocou: false }); }
+  function fresta(v) { const f = $('frestas'); if (f) f.style.opacity = v; }
+  // o jogo ja mudou o estado; 'cam' ainda esta onde estava
+  function comeca(tipo, e, cam, P) {
+    const nada = e.tipo === 'armario' && !e.abre; tFresta = 0; if (tTirada < 0.05) { A = null; fresta(''); return; } // (arrancada do esconderijo: a cena da captura cuida da camera)
+    A = nada ? null : { tipo, e, t: 0, y0: cam.rotation.y, x0: cam.rotation.x, luz: tipo === 'entra' && !!P.lanternaAntes, calmo: !(J.cfg && J.cfg.d.tremor), dur: tipo === 'entra' ? (e.abre ? 1.16 : e.tipo === 'cama' ? 0.98 : 0.62) : e.abre ? 0.66 : e.tipo === 'cama' ? 0.80 : 0.45 };
+    p0.copy(cam.position); mexe(e, tipo === 'entra' ? ENTRA : SAI); fresta(tipo === 'entra' && A ? 0 : ''); if (tipo === 'sai' && $('frestas')) { $('frestas').className = ''; }
+    if (e.tipo === 'cama' && J.audio && J.audio.som) J.audio.som('deslize', null, 0.35);
+  }
+  // depois que o jogo poe a camera no lugar final: traz ela de onde estava ate la
+  function camera(dt, cam) {
+    if (!A) return; A.t += dt; const t = A.t, e = A.e, d = A.dur; if (t >= d) { if (A.tipo === 'entra') fresta(''); A = null; return; }
+    pf.copy(cam.position); const yf = cam.rotation.y, xf = cam.rotation.x, zf = cam.rotation.z; let y, x = xf, z = zf;
+    if (A.tipo === 'entra') {
+      if (e.abre && !A.calmo) { // de frente para o armario; entra; vira passando pelas roupas penduradas; a porta fecha
+        pm.set(e.meio.x, e.meio.y, e.meio.z); const a = sm(0.14, 0.54, t), b = sm(0.46, 0.94, t), ya = e.yaw + PI, g = sm(0, 0.30, t), v = sm(0.50, 1.06, t), y1 = A.y0 + volta(ya - A.y0) * g;
+        cam.position.lerpVectors(p0, pm, a).lerp(pf, b); cam.position.y -= 0.055 * Math.sin(PI * sm(0.30, 0.86, t)) + 0.012 * Math.sin(t * 13) * a * (1 - b);
+        y = y1 + (ya - PI + volta(yf - (ya - PI)) - ya) * v; if (g < 1) y = y1; x = A.x0 + (-0.10 - A.x0) * g; x += (xf - x) * v; z = zf - 0.07 * Math.sin(PI * v);
+      } else if (e.tipo === 'cama' && !A.calmo) { // ajoelha, deita olhando para fora e escorrega de costas
+        pm.set(e.entrada.x, e.entrada.y + 0.40, e.entrada.z); const a = sm(0, 0.46, t), b = sm(0.38, 0.94, t), v = sm(0.04, 0.56, t); cam.position.lerpVectors(p0, pm, a).lerp(pf, b);
+        y = A.y0 + volta(yf - A.y0) * v; x = A.x0 + (xf - A.x0) * v - 0.42 * Math.sin(PI * sm(0, 0.62, t)); z = zf + 0.20 * Math.sin(PI * sm(0.12, 0.90, t));
+      } else { const v = sm(0, d * 0.9, t); cam.position.lerpVectors(p0, pf, v); if (!A.calmo) cam.position.y -= 0.10 * Math.sin(PI * v); y = A.y0 + volta(yf - A.y0) * v; x = A.x0 + (xf - A.x0) * v; }
+      fresta(sm(d - 0.36, d, t).toFixed(2));
+    } else {
+      const v = e.abre ? sm(0.12, d, t) : sm(0, d, t);
+      if (e.tipo === 'cama' && !A.calmo) { pm.set(e.saida.x, e.saida.y + 0.32, e.saida.z); cam.position.lerpVectors(p0, pm, sm(0, 0.46, t)).lerp(pf, sm(0.34, d, t)); z = zf - 0.16 * Math.sin(PI * sm(0, 0.7, t)); } else cam.position.lerpVectors(p0, pf, v);
+      y = A.y0 + volta(yf - A.y0) * v; x = A.x0 + (xf - A.x0) * v;
+    }
+    cam.rotation.set(x, y, z, 'YXZ');
+  }
+  return {
+    entrar(e, cam, P) { comeca('entra', e, cam, P); }, sair(e, cam, P) { comeca('sai', e, cam, P); }, camera,
+    // a lanterna so apaga depois que voce entrou
+    luz() { if (!A || !A.luz) return false; if (A.t < (A.e.abre ? 0.82 : A.dur * 0.55)) return true; A.luz = false; if (J.audio && J.audio.clique) J.audio.clique(); return false; },
+    // ela te achou la dentro: as portas voam e a camera sai do lugar onde estava (motor/37_captura.js)
+    arromba(e, cam) { tirada.copy(cam.position); tTirada = 0; A = null; mexe(e, ARROMBA); },
+    get tirada() { return tTirada < 0.5 ? tirada : null; },
+    outro(r, casa) { if (r.h === r._hh) return; const de = r._hh; r._hh = r.h; if (de === undefined) return; if (r.h >= 0) mexe(casa.esconderijos[r.h], ENTRA); else if (de >= 0) mexe(casa.esconderijos[de], SAI); },
+    quadro(dt, parado) { // todo quadro, mesmo nas cenas
+      if (parado && A) { A = null; fresta(''); } tTirada += dt;
+      for (let i = andando.length - 1; i >= 0; i--) {
+        const b = andando[i]; b.t += dt; let [t0, t1, alvo, s] = b.passos[b.k]; if (!b.tocou && b.t >= t0) { b.tocou = true; som(b.e, s); }
+        const v = b.de + (alvo - b.de) * sm(t0, t1, b.t); if (v !== b.e._ang) b.e.abre(b.e._ang = v);
+        if (b.t >= t1) { b.de = alvo; b.tocou = false; if (++b.k >= b.passos.length) andando.splice(i, 1); }
+      }
+    },
+    limpar() { A = null; andando.length = 0; tTirada = 9; fresta(''); }, get ativo() { return !!A; }, _: { mexe, ENTRA, SAI, ARROMBA }
+  };
 })();
 </script>
 <!-- MOTOR: fim -->
@@ -12511,6 +12625,7 @@ J.criarCasa = function (cena, seed, opts) {
     if (i < NSOMBRA) {
       p.castShadow = true; p.shadow.mapSize.setScalar(J.ehMaximo() ? 2048 : ULTRA ? 1024 : 512); p.shadow.bias = -0.003; p.shadow.normalBias = 0.02;
       p.shadow.camera.near = 0.15; if (ULTRA) p.shadow.radius = 2; p.userData.sombraFixa = 2; luzesFixas.push(p);
+      p.userData.antesSombra = () => { const c = camada(p.position.y - 1.5), fora = []; for (const k of [-1, 0, 1]) if (k !== c) for (const o of porAndar[k]) if (o.visible) { o.visible = false; fora.push(o); } return () => fora.forEach(o => { o.visible = true; }); }; // (a lampada so faz sombra dos moveis do andar dela)
     }
     pool.push({ luz: p, dono: null });
   }
@@ -12524,7 +12639,7 @@ J.criarCasa = function (cena, seed, opts) {
       pool.forEach((p, i) => {
         const dono = ord[i] ? ord[i].l : null; if (p.dono === dono) return; p.dono = dono; if (!dono) return;
         p.luz.position.copy(dono.luz.position); p.luz.distance = dono.luz.distance; p.luz.decay = dono.luz.decay;
-        if (p.luz.castShadow) { p.luz.shadow.camera.far = dono.luz.distance || 12; p.luz.shadow.camera.updateProjectionMatrix(); p.luz.userData.sombraFixa = 2; }
+        if (p.luz.castShadow) { p.luz.shadow.camera.far = dono.luz.distance || 12; p.luz.shadow.camera.updateProjectionMatrix(); p.luz.userData.sombraFixa = p.luz.userData.antesSombra ? 1 : 2; }
       });
     }
     for (const p of pool) { const d = p.dono; if (!d) { p.luz.intensity = 0; continue; } p.luz.intensity = d.luz.intensity; p.luz.color.copy(d.luz.color).convertSRGBToLinear(); }
@@ -14772,8 +14887,8 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
     P.balanco += dx * 0.00004; P.balancoY += dy * 0.00003 * (cfg.inverterY ? -1 : 1);
   }
   function esconder(e) {
-    if (e) { P.escondido = e; e.ocupado = true; P.lanternaAntes = P.lanterna; P.lanterna = false; P.yaw = e.yaw; P.pitch = e.tipo === 'cama' ? 0.05 : 0; P.pos.set(e.entrada.x, e.entrada.y, e.entrada.z); }
-    else if (P.escondido) { const s = P.escondido; s.ocupado = null; P.escondido = null; P.pos.set(s.saida.x, s.saida.y, s.saida.z); P.lanterna = P.lanternaAntes && P.bateria > 0.05; }
+    if (e) { P.escondido = e; e.ocupado = true; P.lanternaAntes = P.lanterna; P.lanterna = false; P.yaw = e.yaw; P.pitch = e.tipo === 'cama' ? 0.05 : 0; P.pos.set(e.entrada.x, e.entrada.y, e.entrada.z); if (J.esconde) J.esconde.entrar(e, camera, P); }
+    else if (P.escondido) { const s = P.escondido; s.ocupado = null; P.escondido = null; P.pos.set(s.saida.x, s.saida.y, s.saida.z); P.lanterna = P.lanternaAntes && P.bateria > 0.05; if (J.esconde) J.esconde.sair(s, camera, P); }
   }
   function jogarGarrafa() {
     if (P.garrafas <= 0 || !P.vivo || P.escondido) return false;
@@ -14859,7 +14974,8 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
     const fovAlvo = cfg.fov + (P.correndo ? (P.adrenalina ? 10 : 5) : 0) * mexe * P.mov;
     if (Math.abs(cam.fov - fovAlvo) > 0.01) { cam.fov += (fovAlvo - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); }
     const rolagem = (P.inclina + Math.sin(P.ritmo) * 0.005 * P.mov) * mexe;
-    cam.rotation.set(P.pitch + respY * 0.25, P.yaw, rolagem, 'YXZ');
+    cam.rotation.set(P.pitch + respY * 0.25, P.yaw, rolagem, 'YXZ'); if (J.esconde) J.esconde.camera(dt, cam); // (entrando ou saindo do esconderijo: motor/47_esconde.js)
+    const luzEsc = !!(J.esconde && J.esconde.luz());
     // mao com a lanterna: atrasa um pouco quando voce vira (inercia), balanca com os passos e com a respiracao
     P.balanco *= Math.pow(0.02, dt); P.balancoY *= Math.pow(0.02, dt);
     const sx = Math.cos(P.ritmo) * ampV * 0.55 + Math.sin(t * 1.3) * 0.0028 * mexe * (1 - P.mov);
@@ -14874,7 +14990,7 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
     dir.set(0.03 + sx * 0.18 + P.balanco * 0.5 + (mao.novo ? Math.sin(P.ritmo) * 0.045 * corre * mexe : 0) + Math.sin(t * 57) * tr, 0.02 - sy * 0.2 - corre * 0.04 + (mao.novo ? Math.cos(P.ritmo * 2) * 0.02 * corre * mexe : 0) + Math.sin(t * 71 + 1) * tr, -1).normalize().applyQuaternion(cam.quaternion);
     dirSuave.lerp(dir, Math.min(1, dt * 14)).normalize();
     if (mao.novo) { // a luz sai da lente de verdade; colado na parede ela recua junto com a mao (antes ela passava para o outro lado e a parede ficava preta)
-      mao.animar(dt, t, { some: !!P.escondido, corre: corre * mexe, ritmo: P.ritmo, medo: P.medo, mexe, perto: Math.max(0, Math.min(1, (0.95 - rebote.d) / 0.6)) }); if (dirFP) dirFP.animar(dt);
+      mao.animar(dt, t, { some: !!P.escondido && !luzEsc, corre: corre * mexe, ritmo: P.ritmo, medo: P.medo, mexe, perto: Math.max(0, Math.min(1, (0.95 - rebote.d) / 0.6)) }); if (dirFP) dirFP.animar(dt);
       mao.ponta(ponta); const dp = ponta.distanceTo(cam.position), kp = Math.max(0.1, Math.min(1, (rebote.d - 0.20) / dp)); if (kp < 1) ponta.sub(cam.position).multiplyScalar(kp).add(cam.position); if (sala) sala.atualizar(dt, cam.position);
     } else ponta.set(-0.22 + sx, -0.2 - sy, -0.6).applyQuaternion(cam.quaternion).add(cam.position);
     luz.position.copy(ponta); alvo.position.copy(ponta).addScaledVector(dirSuave, 10);
@@ -14890,7 +15006,7 @@ J.criarJogador = function (camera, casa, cena, cenaMao) {
       fraca = P.nivelPisca;
     }
     if (P.tLiga > 0) { P.tLiga -= dt; fraca *= Math.random() < 0.45 ? 0.35 : 1; }
-    const ligada = P.lanterna && P.vivo && !P.escapou;
+    const ligada = (P.lanterna || luzEsc) && P.vivo && !P.escapou;
     luz.intensity = ligada ? forca * fraca * (0.55 + 0.45 * Math.min(1, P.bateria * 3)) : 0;
     brilho.intensity = (ligada ? (PL ? 0.95 / (1 + rebote.d * 0.10) : 0.22) * fraca : 0) + (P.tClarao > 0 ? 7 : 0); brilho.distance = PL && P.tClarao <= 0 ? 7 : 4; if (PL) brilho.decay = 2; // + clarao do tiro iluminando o comodo
     if (brilho.userData.mudouCor) { brilho.userData.mudouCor = false; brilho.color.set(mao.corLuz); if (brilho.userData.corLin) brilho.color.convertSRGBToLinear(); }
@@ -16893,7 +17009,7 @@ J.partida = (() => {
     morreuLocal(id, e.nome);
   }
   function morreuLocal(id, nome) {
-    if (id === S.meuId) { if (!S.jog.P.vivo) return; if (J.diario) J.diario.pego(); if (S.jog.P.escondido) S.jog.esconder(null); S.jog.P.vivo = false; S.sustoT = 1.7; if (J.captura && !J.cfg.d.sustoSuave) try { S.captura = J.captura.criar({ casa: S.casa, cena: S.cena, camera: S.camera, jog: S.jog, monstro: S.monstro }); S.sustoT = J.captura.DUR; } catch (e) { console.error('captura', e); S.captura = null; } J.audio.grito(); S.monstro.urrar(); if (navigator.vibrate) try { navigator.vibrate([90, 40, 160, 40, 300]); } catch (e) {} }
+    if (id === S.meuId) { if (!S.jog.P.vivo) return; if (J.diario) J.diario.pego(); if (S.jog.P.escondido) { if (J.esconde) J.esconde.arromba(S.jog.P.escondido, S.camera); S.jog.esconder(null); $('frestas').className = ''; } S.jog.P.vivo = false; S.sustoT = 1.7; if (J.captura && !J.cfg.d.sustoSuave) try { S.captura = J.captura.criar({ casa: S.casa, cena: S.cena, camera: S.camera, jog: S.jog, monstro: S.monstro }); S.sustoT = J.captura.DUR; } catch (e) { console.error('captura', e); S.captura = null; } J.audio.grito(); S.monstro.urrar(); if (navigator.vibrate) try { navigator.vibrate([90, 40, 160, 40, 300]); } catch (e) {} }
     else { feed(nome + ' foi pego.'); const r = S.remotos.get(id); if (r) { r.vivo = false; r.g.visible = false; } }
   }
 
@@ -17023,12 +17139,12 @@ J.partida = (() => {
   }
   function interagir() {
     if (!S || S.sustoT > 0) return; const a = alvoInteracao(); if (!a) return; const P = S.jog.P;
-    if (S.jog.gesto) S.jog.gesto(a.tipo === 'item' ? 'pegar' : a.tipo === 'gaveta' ? 'gaveta' : a.tipo === 'porta' ? (a.p.trancada ? 'usar' : 'porta') : a.tipo === 'usar' ? 'usar' : ''); // a mao direita aparece fazendo o gesto
+    if (S.jog.gesto) S.jog.gesto(a.tipo === 'item' ? 'pegar' : a.tipo === 'gaveta' ? 'gaveta' : a.tipo === 'porta' ? (a.p.trancada ? 'usar' : 'porta') : a.tipo === 'usar' ? 'usar' : a.tipo === 'esconder' && a.e.abre ? 'porta' : ''); // a mao direita aparece fazendo o gesto
     if (a.tipo === 'sair') { S.jog.esconder(null); $('frestas').className = ''; }
     else if (a.tipo === 'item') { if (S.autoridade) { itemPego(a.it.id, S.nome, S.meuId); if (S.modo === 'host') J.rede.transmitir({ t: 'item', id: a.it.id, por: S.nome, pid: S.meuId }); } else J.rede.enviar({ t: 'pegar', item: a.it.id }); }
     else if (a.tipo === 'usar') { if (S.autoridade) S.roteiro.evento({ tipo: 'usou', id: a.it.id, quem: S.meuId }); else J.rede.enviar({ t: 'usar', id: a.it.id }); }
     else if (a.tipo === 'vitrine') { if (S.autoridade) pegarVitrine(S.meuId, S.nome); else J.rede.enviar({ t: 'vitrine' }); }
-    else if (a.tipo === 'esconder') { S.jog.esconder(a.e); $('frestas').className = a.e.tipo; }
+    else if (a.tipo === 'esconder') { S.jog.esconder(a.e); $('frestas').className = a.e.vista || a.e.tipo; }
     else if (a.tipo === 'gaveta') {
       const abrir = !a.g.aberta; S.casa.abrirGaveta(a.g.id, abrir);
       J.audio.som('gaveta', V(a.g.pos.x, a.g.pos.y, a.g.pos.z), P.agachado ? 0.45 : 1); P.ruidoPasso = Math.max(P.ruidoPasso, P.agachado ? 0.05 : 0.3); // abaixo da linha: so se ouve colado nele
@@ -17061,6 +17177,7 @@ J.partida = (() => {
       if (h) h.scale.setScalar(it.mesh.userData.tamHalo * pulso);
     }
     if (S.levando && S.levando.length) moverLevados(dt);
+    if (J.esconde) J.esconde.quadro(dt, emCena || S.sustoT > 0);
     if (S.roteiro) S.roteiro.atualizar(dt, t);
     if (S.poder) S.poder.atualizar(dt, emCena);
     // fugir pela porta da frente
@@ -17103,6 +17220,7 @@ J.partida = (() => {
         r.vel += ((dt > 0 ? d / dt : 0) - r.vel) * Math.min(1, dt * 5); // velocidade suavizada: acima de ~3,5 m/s ele esta correndo
         if (r.dist > 1.7) { r.dist = 0; if (!r.a) J.audio.passo(0.35, V(r.pos.x, r.pos.y + 0.1, r.pos.z)); }
       }
+      if (J.esconde) J.esconde.outro(r, casa);
       r.g.visible = r.vivo && !r.esc && r.h < 0 && !emCena; // na cena de cinema os amigos somem (a camera passeia pela casa)
       r.g.position.copy(r.pos); r.g.rotation.y = r.ry + Math.PI; r.bn.cab.rotation.x = -r.rx; r.bn.animar(r.fase, r.mov, !!r.a, { t, corrida: Math.max(0, Math.min(1, (r.vel - 3.4) / 1.2)) });
       if (r.luz) r.luz.intensity = r.l && r.g.visible ? (J.perfilLanterna ? 4.6 : 2.4) : 0; r.cone.visible = !!(r.l && r.g.visible) && !(J._video && J._video.feixe && r.luz);
@@ -17118,6 +17236,7 @@ J.partida = (() => {
     P.perigo = perigo; J.audio.batimento(perigo, dt); J.audio.perseguicao(M.ativo && P.vivo && !P.escapou && M.estado === 'cacando' ? 1 : 0, dt);
     if (J._video) { // o medo entra na propria imagem: bordas fecham, a cor some e, sendo cacado, a borda pulsa em vermelho
       const fx = J._video.fx, cac = M.ativo && M.estado === 'cacando' && P.vivo && !P.escapou ? 1 : 0, k = Math.min(1, dt * 2.6);
+      fx.breu += ((P.escondido && P.vivo && !(J.esconde && J.esconde.ativo) ? 1 : 0) - fx.breu) * Math.min(1, dt * (P.escondido ? 1.1 : 3.5));
       fx.medo += (perigo * (0.86 + 0.14 * Math.sin(t * 7.4)) - fx.medo) * k; fx.caca += (cac * Math.min(1, perigo * 1.25) * (0.72 + 0.28 * Math.sin(t * 7.4)) - fx.caca) * k;
     } else hud('pulso', 'o', (perigo * (0.6 + 0.4 * Math.sin(t * 8))).toFixed(2));
     // susto
@@ -17183,7 +17302,7 @@ J.partida = (() => {
     for (const r of S.remotos.values()) S.cena.remove(r.g);
     for (const l of S.luzesLivres) S.cena.remove(l);
     if (S.relogio) S.relogio.parar();
-    $('pulso').style.opacity = 0; $('susto').style.opacity = 0; $('frestas').className = '';
+    $('pulso').style.opacity = 0; $('susto').style.opacity = 0; $('frestas').className = ''; if (J.esconde) J.esconde.limpar();
     document.body.classList.remove('apagado'); S.camera.fov = J.cfg.d.fov; S.camera.updateProjectionMatrix();
     S = null;
   }
@@ -20107,7 +20226,10 @@ J.criarProvador = function (cena) {
   // SOMBRAS FIXAS: as lampadas da casa so recalculam a sombra quando pedem (luz.userData.sombraFixa > 0);
   // a lanterna e o resto continuam ao vivo. Assim da para ter muitas sombras sem pesar.
   const renderSombra = renderer.shadowMap.render.bind(renderer.shadowMap);
-  renderer.shadowMap.render = (luzes, cenaS, cam) => renderSombra(luzes.filter(l => l.userData.sombraFixa === undefined || l.userData.sombraFixa-- > 0), cenaS, cam);
+  renderer.shadowMap.render = (luzes, cenaS, cam) => {
+    const q = luzes.filter(l => l.userData.sombraFixa === undefined || l.userData.sombraFixa-- > 0), soz = q.filter(l => l.userData.antesSombra); renderSombra(soz.length ? q.filter(l => !l.userData.antesSombra) : q, cenaS, cam);
+    for (const l of soz) { const volta = l.userData.antesSombra(); try { renderSombra([l], cenaS, cam); } finally { volta(); } }
+  };
   J.aniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4;
   J._renderer = renderer; // usado nos testes de desempenho
   $('jogo').appendChild(renderer.domElement);
@@ -21820,7 +21942,7 @@ J.criarShopping = function (cena, seed, opts) {
       pool.forEach((p, i) => {
         const dono = ord[i] ? ord[i].l : null; if (p.dono === dono) return; p.dono = dono; if (!dono) return;
         p.luz.position.copy(dono.luz.position); p.luz.distance = dono.luz.distance; p.luz.decay = dono.luz.decay; p.halo.position.copy(dono.luz.position); p.halo.material.color.copy(dono.luz.color);
-        if (p.luz.castShadow) { p.luz.shadow.camera.far = dono.luz.distance || 12; p.luz.shadow.camera.updateProjectionMatrix(); p.luz.userData.sombraFixa = 2; }
+        if (p.luz.castShadow) { p.luz.shadow.camera.far = dono.luz.distance || 12; p.luz.shadow.camera.updateProjectionMatrix(); p.luz.userData.sombraFixa = p.luz.userData.antesSombra ? 1 : 2; }
       });
     }
     for (const p of pool) { const d = p.dono; if (!d) { p.luz.intensity = 0; p.halo.visible = false; continue; } p.luz.intensity = d.luz.intensity; p.luz.color.copy(d.luz.color).convertSRGBToLinear(); p.halo.visible = d.luz.intensity > 0.15; p.halo.material.opacity = Math.min(0.8, d.luz.intensity * 0.5); }

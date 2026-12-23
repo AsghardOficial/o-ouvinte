@@ -23,10 +23,10 @@ J.moveis3D = (() => {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(cor, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return st.geo[ch] = g;
   }
   async function carregar(baixar, man) {
-    const fig = o => { const f = qual(o); return f ? baixar('moveis/' + f[0], f[1]).then(q => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(new Blob([q], { type: 'image/webp' })); })) : null; }, [b, im, iq] = await Promise.all([baixar('moveis/' + man.arquivo, man.bytes), fig(man.folha), fig(man.quadros)]);
-    const tex = (t, i) => { t = t || new THREE.Texture(); t.image = i; t.encoding = THREE.sRGBEncoding; t.anisotropy = J.aniso || 4; t.needsUpdate = true; return t; }; ler(b); if (im) st.folha = tex(st.folha, im); if (iq) st.quadros = tex(st.quadros, iq); st.pronto = true;
+    const fig = o => { const f = qual(o); return f ? baixar('moveis/' + f[0], f[1]).then(q => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(new Blob([q], { type: 'image/webp' })); })) : null; }, [b, im, iq, i2] = await Promise.all([baixar('moveis/' + man.arquivo, man.bytes), fig(man.folha), fig(man.quadros), fig(man.folha2)]);
+    const tex = (t, i) => { t = t || new THREE.Texture(); t.image = i; t.encoding = THREE.sRGBEncoding; t.anisotropy = J.aniso || 4; t.needsUpdate = true; return t; }; ler(b); if (im) st.folha = tex(st.folha, im); if (iq) st.quadros = tex(st.quadros, iq); if (i2) st.folha2 = tex(st.folha2, i2); st.pronto = true;
   }
-  const qual = o => o && (o[J.mobile && !J.celForte ? '1k' : '2k'] || Object.values(o)[0]), bytes = man => man && !leve() ? man.bytes + [man.folha, man.quadros].reduce((s, o) => s + ((qual(o) || [0, 0])[1] || 0), 0) : 0;
+  const qual = o => o && (o[J.mobile && !J.celForte ? '1k' : '2k'] || Object.values(o)[0]), bytes = man => man && !leve() ? man.bytes + [man.folha, man.quadros, man.folha2].reduce((s, o) => s + ((qual(o) || [0, 0])[1] || 0), 0) : 0;
 
   // ---------- materiais: os da casa com a sombra de contato guardada nos vertices, mais alguns proprios ----------
   const proprios = {
@@ -39,7 +39,8 @@ J.moveis3D = (() => {
   Object.assign(proprios, {
     laca: () => new THREE.MeshStandardMaterial({ map: st.folha, roughness: 0.27 }), olhos: () => new THREE.MeshStandardMaterial({ map: st.folha, roughness: 0.05 }), papel: () => new THREE.MeshStandardMaterial({ map: st.folha, roughness: 0.93 }),
     verniz: () => new THREE.MeshStandardMaterial({ roughness: 0.36 }), cabelo: () => new THREE.MeshStandardMaterial({ roughness: 0.55, side: THREE.DoubleSide }), cromado: () => new THREE.MeshStandardMaterial({ color: 0x9a9894, metalness: 0.88, roughness: 0.28 }),
-    brasa: () => new THREE.MeshBasicMaterial({ color: 0xff7a2a }),
+    brasa: () => new THREE.MeshBasicMaterial({ color: 0xff7a2a }), atlas2: () => new THREE.MeshStandardMaterial({ map: st.folha2, roughness: 0.62 }), papel2: () => new THREE.MeshStandardMaterial({ map: st.folha2, roughness: 0.93 }), laca2: () => new THREE.MeshStandardMaterial({ map: st.folha2, roughness: 0.27 }),
+    espelhado: () => new THREE.MeshStandardMaterial({ map: st.folha2, color: 0x8d9aa0, metalness: 1, roughness: 0.09 }),
   });
   // materiais do pacote HD com a cor vinda dos vertices: [textura, metros por repeticao, brilho, metal, dois lados]
   const PANO = { lencol: ['malha', 1.1, 1, 0, 1], linho: ['malha', 0.8, 1, 0, 1], vestido: ['malha', 0.45, 1, 0, 1], casaco: ['tecido', 0.8, 1, 0, 1], feltro: ['tecido', 0.5, 1, 0, 1], estofo: ['veludo', 0.7, 0.95], couro: ['couro', 0.6, 0.62], fundido: ['metal', 1.1, 0.66, 0.42], velha: ['madeira', 1.1, 0.85], tijolos: ['tijolo', 1, 0.95], papelaoV: ['papelao', 0.7, 1] };
@@ -61,7 +62,7 @@ J.moveis3D = (() => {
 
   // ---------- as pecas da casa ----------
   function trocar(api, h) {
-    if (!st.pronto || leve()) return; const { base, colide, ponto, ctx } = h;
+    if (!st.pronto || leve()) return; const { base, colide, ponto, ctx, K } = h;
     if (tem('relogio')) api.relogio = (x, y, z, rot) => {
       const g = base(x, y, z, rot), q = por(g, 'relogio', h), t0 = (3 * 60 + 7) * 60; colide(x, y, z, rot, 0.26, 0.18, 0, 2.1);
       ctx.dinamico({ atualizar(t) { q.pendulo.rotation.z = Math.sin(t * Math.PI) * 0.095; const s = t0 + t; q.minuto.rotation.z = -s / 3600 * Math.PI * 2; q.hora.rotation.z = -s / 43200 * Math.PI * 2; } }); return ponto(x, y, z, rot, 0, 1.6, 0.2);
@@ -88,6 +89,45 @@ J.moveis3D = (() => {
     if (tem('boneca')) api.boneca = (x, y, z, rot) => { // a cabeca de porcelana vira devagar para quem esta olhando
       const g = base(x, y, z, rot), q = por(g, 'boneca', h).cabeca, al = new THREE.Vector3(); q.traverse(o => { o.userData.dinamico = true; });
       ctx.dinamico({ atualizar(t, dt, cam) { if (!cam) return; q.getWorldPosition(al); let d = Math.atan2(cam.position.x - al.x, cam.position.z - al.z) - g.rotation.y - q.rotation.y; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; q.rotation.y += d * Math.min(1, dt * 0.6); const l = Math.hypot(cam.position.x - al.x, cam.position.z - al.z); q.rotation.x += (Math.max(-0.35, Math.min(0.25, -Math.atan2(cam.position.y - al.y, l) * 0.6)) - q.rotation.x) * Math.min(1, dt * 0.6); } });
+    };
+    // ---------- 2o lote: moveis de madeira, estofados, estantes, prateleiras, caixas e espelhos (tools/moveis/pecas_d.py e pecas_e.py) ----------
+    const velho = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.substr(i, 2), 16) * 0.70).toString(16).padStart(2, '0')).join(''); // estofado escurecido pelo tempo
+    const G = pai => { const q = new THREE.Group(); pai.add(q); return q; }, acaso = (x, y, z) => { const v = Math.sin(x * 12.9898 + y * 4.1414 + z * 78.233) * 43758.5453; return v - Math.floor(v); };
+    if (tem('cadeira')) {
+      api.cadeira = (x, y, z, rot) => { por(base(x, y, z, rot), 'cadeira', h); colide(x, y, z, rot, 0.23, 0.23, 0, 1.0); };
+      api.cadeiraCaida = (x, y, z, rot) => { // deitada de costas ou de lado, apoiada no assento e nos pes
+        const lado = rot % 2, g = base(x, y, z, 0), q = G(g), r = G(q); q.rotation.x = -Math.PI / 2 + (lado ? 0.049 : 0.028); q.position.y = lado ? 0.208 : 0.284; r.rotation.y = lado ? Math.PI / 2 : 0; por(r, 'cadeira', h); ctx.colisor(x - 0.3 * K, z - 0.95 * K, x + 0.3 * K, z + 0.25 * K, y, y + 0.5 * K);
+      };
+    }
+    if (tem('poltrona')) api.poltrona = (x, y, z, rot, cor) => { const g = base(x, y, z, rot); por(g, 'poltrona', h, { tecido: 'tecido:' + velho(cor || '#2f4a3a') }); if (tem('croche') && acaso(x, y, z) > 0.45) por(g, 'croche', h); colide(x, y, z, rot, 0.45, 0.43, 0, 1.0); };
+    if (tem('sofa')) api.sofa = (x, y, z, rot, cor, nome) => { por(base(x, y, z, rot), 'sofa', h, { tecido: 'tecido:' + velho(cor || '#5a2a2a') }); colide(x, y, z, rot, 1.1, 0.45, 0, 0.95); if (nome) h.spot(nome, x, y, z, rot, 0.5, 0.6, 0.1); };
+    if (tem('guardaRoupa')) api.guardaRoupa = (x, y, z, rot) => { // portas de veneziana: quem se esconde enxerga pelas frestas (motor/47_esconde.js abre e fecha)
+      const g = base(x, y, z, rot), q = por(g, 'guardaRoupa', h), a = acaso(x, y, z), portas = [[q.portaE, -1], [q.portaD, 1]].filter(p => p[0]), abre = v => portas.forEach(([p, s]) => { p.rotation.y = s * v; }); colide(x, y, z, rot, 0.7, 0.31, 0, 2.1); abre(0);
+      const cima = (n, px, pz, r) => { const t = G(g); t.position.set(px, 2.078, pz); t.rotation.y = r; por(t, n, h); }; if (a < 0.62 && tem('mala')) cima('mala', a < 0.3 ? -0.3 : 0.26, -0.04, a * 0.5 - 0.1); if (a > 0.45 && a < 0.8 && tem('chapeleira')) cima('chapeleira', a < 0.62 ? -0.36 : 0.3, -0.03, a * 9);
+      const ent = ponto(x, y, z, rot, 0, 0, 0.95); ctx.esconderijo({ tipo: 'armario', vista: 'armario3d', abre, entrada: ent, saida: ent, cam: ponto(x, y, z, rot, -0.31, 1.58 / K, -0.02), meio: ponto(x, y, z, rot, -0.05, 1.60 / K, 0.62), yaw: h.yawPara(rot, 0, 1), rotulo: 'dentro do arm\u00e1rio' });
+    };
+    if (tem('estante12') && tem('cristaleira12')) api.estante = (x, y, z, rot, w, nome) => {
+      w = w || 1.2; const g = base(x, y, z, rot), g2 = w < 1.3, v = nome === 'estanteBrinquedos' && g2 && tem(nome) ? nome : nome && nome.startsWith('cristaleira') ? (g2 ? 'cristaleira12' : 'cristaleira14') : g2 ? 'estante12' : nome || acaso(x, y, z) > 0.5 ? 'estante14A' : 'estante14B'; por(g, v, h); colide(x, y, z, rot, w / 2, 0.18, 0, 2.0);
+      if (nome) h.spot(nome, x, y, z, rot, 0, 1.0, 0.1); else if (tem('miolo')) { const q = G(g); q.position.y = 1.005; por(q, 'miolo', h); }
+    };
+    if (tem('prateleiraRoupa') && tem('prateleiraPorao')) api.prateleira = (x, y, z, rot, nome) => { // o que tem em cima depende do lugar: porao, despensa ou andar de cima
+      const a = acaso(x, y, z), v = y < -1 ? (nome === 'prateleiraPorao2' || (nome !== 'prateleiraPorao' && nome !== 'ferramentas' && a > 0.4) ? 'prateleiraRadio' : 'prateleiraPorao') : y < 1 ? (nome === 'despensa' ? 'prateleiraDespensa' : 'prateleiraDespensa2') : nome === 'tecidos' || (!nome && a > 0.5) ? 'prateleiraTecido' : 'prateleiraRoupa';
+      por(base(x, y, z, rot), v, h); colide(x, y, z, rot, 0.6, 0.23, 0, 1.8); if (nome) h.spot(nome, x, y, z, rot, 0.15, 1.22, 0.05);
+    };
+    if (tem('caixaA')) api.caixa = (x, y, z, rot, s) => { // as que seguram outra por cima ficam fechadas
+      s = s || 1; const a = acaso(x, y, z), cheia = (z < 1 && x > 25.5 && x < 27) || (Math.abs(x - 24.6) < 0.1 && z < 5) || a < 0.42, q = G(base(x, y, z, rot)); q.scale.setScalar(s); por(q, cheia ? (a * 50 % 1 < 0.5 ? 'caixaA' : 'caixaB') : a < 0.74 ? 'caixaC' : 'caixaD', h); colide(x, y, z, rot, 0.28 * s, 0.26 * s, 0, 0.42 * s);
+    };
+    if (tem('espelhoA')) {
+      const quadroE = (pai, w, a) => { const v = w > a ? ['espelhoA', 0.9, 0.62] : a / w > 1.2 || w > 0.7 ? ['espelhoB', 0.7, 0.9] : ['espelhoC', 0.6, 0.7]; pai.scale.set(w / v[1], a / v[2], 1); return por(pai, v[0], h); }, comoda = api.comoda;
+      api.espelho = (x, y, z, rot, w, a) => { quadroE(G(base(x, y, z, rot)), w, a); };
+      api.comoda = (x, y, z, rot, nome, sem) => { comoda(x, y, z, rot, nome, true); if (!sem) { const q = G(base(x, y, z, rot)); q.position.set(0, 1.36, -0.215); quadroE(q, 0.76, 0.86); } };
+    }
+    if (tem('banco')) api.banco = (x, y, z, rot, w) => { w = w || 1.4; const q = G(base(x, y, z, rot)); q.scale.x = w / 1.4; por(q, 'banco', h); colide(x, y, z, rot, w / 2, 0.21, 0, 0.98); };
+    if (tem('pernaMesa')) api.mesa = (x, y, z, rot, w, d, a, nome, mt) => { // tampo com quina boleada, saia com friso e pernas torneadas
+      const g = base(x, y, z, rot), mm = mt || h.m.madeira(), e = a > 0.6 ? 1 : 0.86; h.box(g, w, 0.030, d, mm, 0, a - 0.015, 0, 0.011); h.box(g, w - 0.036, 0.014, d - 0.036, mm, 0, a - 0.037, 0, 0.005);
+      const px = w / 2 - 0.062, pz = d / 2 - 0.062, ys = a - 0.044, hs = a > 0.6 ? 0.088 : 0.062; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([i, j]) => { const q = G(g); q.position.set(i * px, 0, j * pz); q.scale.set(e, ys / 0.701, e); por(q, 'pernaMesa', h); });
+      [-1, 1].forEach(s => { h.box(g, 2 * px - 0.06, hs, 0.018, mm, 0, ys - hs / 2, s * (pz + 0.018), 0.003); h.box(g, 0.018, hs, 2 * pz - 0.06, mm, s * (px + 0.018), ys - hs / 2, 0, 0.003); h.box(g, 2 * px - 0.06, 0.010, 0.025, mm, 0, ys - hs + 0.004, s * (pz + 0.019), 0.003); h.box(g, 0.025, 0.010, 2 * pz - 0.06, mm, s * (px + 0.019), ys - hs + 0.004, 0, 0.003); });
+      colide(x, y, z, rot, w / 2, d / 2, 0, a); if (nome) h.spot(nome, x, y, z, rot, 0, a + 0.02, 0);
     };
     // quadros: 20 pinturas (5 x 4 na folha) feitas em tools/moveis/oleo.py — a familia, os antepassados, a casa, a torre e o desenho da Clara
     const CEL = (g, i, w, h, z) => { const p = new THREE.PlaneGeometry(w, h), u = p.attributes.uv, c = i % 5, l = (i / 5) | 0; for (let q = 0; q < 4; q++) u.setXY(q, (c + 0.008 + u.getX(q) * 0.984) / 5, 1 - (l + 0.006 + (1 - u.getY(q)) * 0.988) / 4); p.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(16).fill(255), 4, true)); const me = new THREE.Mesh(p, mat(h2, 'quadro')); me.position.z = z; me.receiveShadow = true; me.userData.estatico = true; g.add(me); return me; }, h2 = h;

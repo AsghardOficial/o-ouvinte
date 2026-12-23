@@ -2116,8 +2116,8 @@
   }
  },
  "moveis": {
-  "arquivo": "moveis1.bin",
-  "bytes": 1193817,
+  "arquivo": "moveis2.bin",
+  "bytes": 2297305,
   "folha": {
    "1k": [
     "folha1_1k.webp",
@@ -2136,6 +2136,16 @@
    "2k": [
     "quadros1_2k.webp",
     541258
+   ]
+  },
+  "folha2": {
+   "1k": [
+    "folha2_1k.webp",
+    134550
+   ],
+   "2k": [
+    "folha2_2k.webp",
+    405230
    ]
   }
  }

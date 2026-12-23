@@ -334,7 +334,7 @@ window.J = window.J || {};
       if (o.mao) { copia = 1; renderer.setRenderTarget(R.cena); renderer.clearDepth(); renderer.render(o.mao, o.camMao || cam); }
       copia = 3;
       // 4. brilho das luzes: desce de tamanho e volta somando
-      const niv = R.niv, exp = (o.exposicao === undefined ? 1 : o.exposicao), n = niv.length;
+      const niv = R.niv, exp = (o.exposicao === undefined ? 1 : o.exposicao) * (olho ? 1 : 1 + 0.9 * V.fx.breu), n = niv.length;
       mDesce1.uniforms.tex.value = R.cena.texture; mDesce1.uniforms.px.value.set(1 / w, 1 / h); mDesce1.uniforms.exposicao.value = HDR ? exp : 1; mDesce1.uniforms.corte.value = HDR ? 0.95 : 0.72; passe(mDesce1, niv[0]);
       for (let i = 1; i < n; i++) { mDesce.uniforms.tex.value = niv[i - 1].texture; mDesce.uniforms.px.value.set(1 / niv[i - 1].width, 1 / niv[i - 1].height); passe(mDesce, niv[i]); }
       if (olho) { const de = olho[iOlho], para = olho[1 - iOlho]; mOlho.uniforms.tex.value = niv[n - 1].texture; mOlho.uniforms.antes.value = de.texture; mOlho.uniforms.dt.value = olhoNovo ? 99 : dt; olhoNovo = false; passe(mOlho, para); iOlho = 1 - iOlho; }
@@ -344,7 +344,7 @@ window.J = window.J || {};
       u.tCor.value = R.cena.texture; u.tBrilho.value = niv[0].texture; u.tOlho.value = olho ? olho[iOlho].texture : null; u.px.value.set(1 / w, 1 / h); u.exposicao.value = exp; u.brilho.value = V.brilho * (o.brilho === undefined ? 1 : o.brilho); u.tempo.value = o.t % 100;
       u.grao.value = cf.granulado ? 0.055 * (o.grao === undefined ? 1 : o.grao) : 0; u.tamGrao.value = Math.max(1, pr * 0.75); u.vinheta.value = clima.vinheta; u.aberra.value = V.simples ? 0 : 0.010; u.nitidez.value = 0.42 + (1 - V.escala) * 0.6; u.satur.value = clima.satur; u.contraste.value = clima.contraste;
       u.gama.value = 1 / Math.max(0.5, V.gama); u.sombra.value.fromArray(clima.sombra); u.luzAlta.value.fromArray(clima.luzAlta); u.asp.value = rc.w / rc.h;
-      u.olhoK.value = olho ? (o.olho === undefined ? 0.34 : o.olho) : 0; u.olhoAlvo.value = o.olhoAlvo || 0.012;
+      u.olhoK.value = olho ? (o.olho === undefined ? 0.34 : o.olho) + 0.24 * fx.breu : 0; u.olhoMax.value = 2.2 + 3.0 * fx.breu; u.olhoAlvo.value = o.olhoAlvo || 0.012;
       u.medo.value = fx.medo; u.caca.value = fx.caca; u.dano.value = fx.dano; u.escuro.value = fx.escuro;
       quad.material = mFinal; renderer.setRenderTarget(null);
       if (o.rect) { renderer.setViewport(rc.x, rc.y, rc.w, rc.h); renderer.setScissor(rc.x, rc.y, rc.w, rc.h); renderer.setScissorTest(true); }
@@ -356,7 +356,7 @@ window.J = window.J || {};
     const V = {
       modo: cfg.nome, cfg, provas, quadro, soltar, HDR,
       escala: 1, msaa: true, contato: true, feixe: true, simples: false, brilho: 0.5, gama: 1,
-      fx: { medo: 0, caca: 0, dano: 0, escuro: 0 },
+      fx: { medo: 0, caca: 0, dano: 0, escuro: 0, breu: 0 }, // (breu: escondido, parado no escuro, o olho acaba enxergando)
       novaCena() { olhoNovo = true; climaNome = ''; }, // troca de lugar: o olho e a cor nao vem "arrastando" do lugar antigo
       // claridade media (so para os testes)
       medirOlho() { if (!olho) return null; const b = alvo(1, 1, { tipo: THREE.UnsignedByteType }), p = new Uint8Array(4); mDesce.uniforms.tex.value = olho[iOlho].texture; mDesce.uniforms.px.value.set(0, 0); passe(mDesce, b); renderer.readRenderTargetPixels(b, 0, 0, 1, 1, p); renderer.setRenderTarget(null); b.dispose(); return Math.pow(2, (p[0] / 255 - 0.6) * 20); },
