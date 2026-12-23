@@ -7,7 +7,8 @@ J.T2.criarFalso = function (cena, o) {
   // o: { b (visual do boneco), escala, nome, id, luz (true = lanterna acesa), luzExterna (SpotLight que ja esta na cena), mic (false = sem icone) }
   // (com luzExterna o numero de luzes da cena nao muda: o jogo nao engasga recompilando os materiais quando ele aparece)
   const bn = J.criarBoneco(o.b || {}, { monstro: true }), g = bn.grupo, esc = o.escala || 1;
-  g.scale.setScalar(esc); cena.add(g);
+  g.scale.setScalar(esc); cena.add(g); if (bn.comRosto) bn.comRosto(); // (o rosto copiado sorri o tempo todo: quem repara, percebe)
+  const sorriso = v => { if (bn.alivio) bn.alivio(v); }; sorriso(0.5);
   if (J.corrigirCores) J.corrigirCores(g);
   // lanterna: o cone e uma luz de verdade (sem sombra), como os amigos
   const alvo = new THREE.Object3D(), LP = bn.luzPos || [-0.205, -0.38, 0.6]; alvo.position.set(0, -0.1, 8); bn.cab.add(alvo);
@@ -43,7 +44,7 @@ J.T2.criarFalso = function (cena, o) {
   F.falar = seg => { F.falandoT = seg || 2.5; };
   // morph: 0..1 (a cabeca estica e racha, a boca abre); treme junto
   F.morph = v => {
-    k = Math.max(0, Math.min(1, v)); const c = bn.cab; if (bn.monstro) { bn.porCabeca(); c.rotation.set(k > 0.03 ? -F.rx * (1 - k) : -F.rx, 0, 0); bn.monstro(k); return; }
+    k = Math.max(0, Math.min(1, v)); const c = bn.cab; if (bn.monstro) { sorriso(0.5 * Math.max(0, 1 - k * 2.5)); bn.porCabeca(); c.rotation.set(k > 0.03 ? -F.rx * (1 - k) : -F.rx, 0, 0); bn.monstro(k); return; }
     c.scale.set(1 - 0.18 * k, 1 + 0.6 * k, 1 + 0.3 * k);
     boca.scale.setScalar(0.001 + k * 1.15); cima.position.y = 0.02 + k * 0.03; baixo.position.y = -0.02 - k * 0.05;
     orbitas.forEach(m => { m.visible = k > 0.25; });

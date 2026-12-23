@@ -32,6 +32,7 @@ J.encena = (() => {
     op = op || {}; const P = J.pessoa, bn = op.bn || J.criarBoneco(b, { relaxado: true }), novo = !!(bn.novo && bn.pele && bn.pele.maos), sk = !novo && b && b.skin && b.skin !== 'skin0' && J.criarSkin ? J.CATALOGO.skin.find(s => s.id === b.skin) || null : null, raiz = new THREE.Group(), g = bn.grupo, esc = op.escala || 1;
     raiz.add(g); g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.scale.setScalar(esc); g.visible = true; const semLant = v => { if (bn.semLanterna) bn.semLanterna(v); else if (bn.lanterna && bn.lanterna.parent) bn.lanterna.parent.visible = !v; }; semLant(true);
     g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+    if (novo && bn.comRosto) bn.comRosto(); // (nas cenas o rosto tem expressao)
     let fp = null; if (sk && P.pronto && P.bracosFP) try { fp = P.bracosFP.criar(b, [0, 1], sk); raiz.add(fp.grupo); } catch (e) { console.error(e); fp = null; }
     const esq = novo ? null : bn.esq || (bn.corpo && bn.pernas ? { corpo: bn.corpo, pernas: bn.pernas.map(p => ({ q: p.quadril, joelho: p.joelho, pe: p.tornoz })), cb: bn.cab } : null), QY = esq ? esq.pernas[0].q.position.y : 0.93; let topo = 1.80; if (!novo) { g.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(g); topo = bx.max.y - bx.min.y; }
     const Es = [0, 1].map(i => novo ? { i, B: bn.bracos[i], M: bn.pele.maos[i] } : fp ? fp.lado(i) : { i, B: (bn.bracos || [])[i], M: null }), pose0 = {}; let ultima = pose0, perto = false, cabida = 1;
@@ -80,9 +81,9 @@ J.encena = (() => {
     return {
       raiz, bn, g, sk, novo, fp, Es, esc, esq, topo, pose, mao, olhar, ombro, dePerto, semLant, cabeca, get cabida() { return cabida; }, corte() { ol.ok = false; }, get perto() { return perto; },
       rosto: novo || !!(sk && sk.tipo === 'ogato'), // (tem rosto de gente: vale um close)
-      medo(v) { if (bn.medo) bn.medo(v); }, boca(v) { if (bn.boca) bn.boca(v); else if (bn.ossos && bn.ossos.abrirBoca) bn.ossos.abrirBoca(v); },
+      medo(v) { if (bn.medo) bn.medo(v); }, choro(v) { if (bn.choro) bn.choro(v); }, alivio(v) { if (bn.alivio) bn.alivio(v); }, esforco(v) { if (bn.esforco) bn.esforco(v); }, lagrimas(s, v, l) { if (bn.rosto) bn.rosto(s, v, l); }, boca(v) { if (bn.boca) bn.boca(v); else if (bn.ossos && bn.ossos.abrirBoca) bn.ossos.abrirBoca(v); },
       soltar() { // devolve o boneco como veio (ele e usado de novo nas outras cenas)
-        dePerto(false); g.visible = true; if (cabeca) cabeca.visible = true; g.scale.setScalar(1); if (esq && !novo) { esq.corpo.rotation.set(0, 0, 0); esq.corpo.position.x = esq.corpo.position.z = 0; } if (bn.medo) bn.medo(0); if (bn.boca) bn.boca(0); if (bn.bracos) bn.bracos.forEach(q => { if (q.fixo) q.ombro.position.copy(q.fixo); }); raiz.remove(g); if (raiz.parent) raiz.parent.remove(raiz);
+        dePerto(false); g.visible = true; if (cabeca) cabeca.visible = true; g.scale.setScalar(1); if (esq && !novo) { esq.corpo.rotation.set(0, 0, 0); esq.corpo.position.x = esq.corpo.position.z = 0; } if (bn.medo) bn.medo(0); if (bn.choro) { bn.choro(0); bn.alivio(0); bn.esforco(0); } if (bn.boca) bn.boca(0); if (bn.bracos) bn.bracos.forEach(q => { if (q.fixo) q.ombro.position.copy(q.fixo); }); raiz.remove(g); if (raiz.parent) raiz.parent.remove(raiz);
       }
     };
   }

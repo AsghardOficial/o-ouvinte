@@ -19,9 +19,9 @@ suave = m.suave
 def por_uv(p, f):  # centro de cada face no uv
     return p['UV'][p['FU']].mean(1)
 
-def montar():
-    """todas as pecas (sem subdividir) ja no espaco do jogo, com a regiao de cada face"""
-    s = m.Pessoa(); P = {}; fora = {}
+def montar(s=None):
+    """todas as pecas (sem subdividir) ja no espaco do jogo, com a regiao de cada face (s: outro corpo, com a mesma malha)"""
+    s = s or m.Pessoa(); P = {}; fora = {}
     sap = s.peca('clothes', 'shoes01'); some_sap = set(sap['apaga'])
     for nome, arq in ROUPAS.items():
         p = s.peca('clothes', arq); comp = m.componentes(p['F'], len(p['V'])); y = p['V'][:, 1]; reg = np.zeros(len(p['F']), int)  # 0 roupa, 1 camisa de baixo, 2 calca, 3 cinto, 4 gravata

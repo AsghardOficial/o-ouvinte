@@ -54,7 +54,7 @@ J.cenaPorta = (() => {
     X.mostraM = v => { if (!M || M.morto) return; M.ativo = !!v; M.destinoRede = null; M.vel = 0; M.pausa = 9; if (v) { M.estado = 'ouvindo'; const p = w(0, 0, 0.8); M.pos.set(p.x, 0, p.z); M.ry = PI; if (!X.B) X.B = K.bicho(M, palco); J.poseCriatura = (M2, dt, t) => { if (X.poseM && X.B) X.poseM(X.B, t); }; } else J.poseCriatura = null; };
     // mao do irmao protegendo o Davi, mao do Davi na jaqueta dele: feitas em cada tomada
     X.estado = o => {
-      A.raiz.visible = o.a !== false; D.raiz.visible = o.d !== false; A.dePerto(!!o.perto, !!o.sumir); lg.visible = o.lant !== false && A.raiz.visible; A.corte(); D.corte(); A.medo(o.medo === undefined ? 0.8 : o.medo); D.medo(o.medoD === undefined ? 1 : o.medoD); A.boca(0.1); D.boca(0.1);
+      A.raiz.visible = o.a !== false; D.raiz.visible = o.d !== false; A.dePerto(!!o.perto, !!o.sumir); lg.visible = o.lant !== false && A.raiz.visible; A.corte(); D.corte(); A.medo(o.medo === undefined ? 0.8 : o.medo); D.medo(o.medoD === undefined ? 1 : o.medoD); A.boca(0.1); D.boca(0.1); A.esforco(0); A.alivio(0); A.choro(0); D.esforco(0); D.alivio(0); D.choro(o.choroD === undefined ? 0.45 : o.choroD); D.lagrimas(0.85, 0.9, 1);
       L.foco.cor.copy(LANTERNA); L.foco.ang = o.ang || 0.62; L.foco.pen = 0.95; L.foco.i = 0; L.ponto.cor.copy(o.vela ? VELA : FRIO); L.ponto.i = 0; J.feixeCena = !!o.feixe; J.poeiraCena = o.poeira || 0; X.mostraM(!!o.m); X.poseM = null; if (A.novo && A.bn.mostrar) A.bn.mostrar('acessorio', true);
     };
     X.irmaos = (t, p, d, op) => { // os dois correndo (ou parados) pelo caminho p/d (saida de K.percurso)
@@ -64,7 +64,7 @@ J.cenaPorta = (() => {
     X.poQuadro = (t, camera, luz) => { if (!X.po) return; cl.setFromMatrixPosition(camera.matrixWorld); palco.worldToLocal(cl); X.po.quadro(t, () => luz, cl); };
     X.solta = () => { J.poseCriatura = null; X.poseM = null; J.feixeCena = false; J.poeiraCena = 0; if (X.B) { X.B.volta(); X.B = null; } casa.soTerreo = false; if (X.fora && X.fora.luzPadrao) X.fora.luzPadrao(); };
     X.limpa = () => { X.solta(); if (A.novo && A.bn.mostrar) A.bn.mostrar('acessorio', true); A.soltar(); if (X.po) X.po.descartar(); h.cena.remove(palco); lente.map.dispose(); lente.dispose(); };
-    X.devolveDavi = (x, z, ry) => { const bn = h.davi, p = w(x, 0, z); D.soltar(); h.cena.add(bn.grupo); bn.grupo.scale.setScalar(0.72); bn.grupo.position.set(p.x, 0, p.z); bn.grupo.rotation.set(0, ry, 0); bn.grupo.visible = true; if (bn.semLanterna) bn.semLanterna(false); if (bn.medo) bn.medo(0.45); if (bn.boca) bn.boca(0); bn.trilhaNova = true; };
+    X.devolveDavi = (x, z, ry) => { const bn = h.davi, p = w(x, 0, z); D.soltar(); h.cena.add(bn.grupo); bn.grupo.scale.setScalar(0.72); bn.grupo.position.set(p.x, 0, p.z); bn.grupo.rotation.set(0, ry, 0); bn.grupo.visible = true; if (bn.semLanterna) bn.semLanterna(false); if (bn.medo) bn.medo(0.45); if (bn.choro) { bn.choro(0.1); bn.rosto(0.85, 0.8, 0.6); } if (bn.boca) bn.boca(0); bn.trilhaNova = true; };
     X.devolveM = () => { if (!M || !gM) return; M.pos.copy(gM.pos); M.ry = gM.ry; M.estado = gM.estado; M.ativo = gM.ativo; M.vel = 0; };
     return X;
   }

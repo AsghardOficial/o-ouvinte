@@ -33,7 +33,7 @@ J.pessoa.criar = function (b, opts) {
   // cabelo: o estilo escolhido na loja (ou o do proprio boneco), amassado por baixo do chapeu quando precisa
   const cc = W.cabeloDe(chapeu), nomeCab = P.nomeCabelo(b);
   const corCab = cc.cor !== undefined ? cc.cor : b.corCabelo !== undefined && b.corCabelo !== null ? b.corCabelo : tinta.cor;
-  const hd = P.vestir({ grupo: g, corpo: bacia, tronco, cab, pernas, bracos, pele, roupa, chapeu, cabelo: nomeCab, corCabelo: corCab, dentro: cc.dentro || null, escondeCabelo: null, semCabeca: !!b.semCabeca, monstro: opts && opts.monstro ? { value: 0 } : null });
+  const hd = P.vestir({ grupo: g, corpo: bacia, tronco, cab, pernas, bracos, pele, roupa, chapeu, cabelo: nomeCab, corCabelo: corCab, dentro: cc.dentro || null, escondeCabelo: null, semCabeca: !!b.semCabeca, crianca: !!b.crianca, monstro: opts && opts.monstro ? { value: 0 } : null });
   hd.grupo = g; hd.soltos = []; hd.extras = [];
 
   // lanterna na mao direita
@@ -120,7 +120,7 @@ J.pessoa.criar = function (b, opts) {
     if (fecha !== undefined) hd.fechar(i, fecha, fecha * 0.7, 0.8 * (1 - 0.6 * w));
   }
   function fecharMao(i, v) { hd.fechar(i, v, 0.15 + v * 0.55); }
-  saida = { alcancar, perna, luzGrupo: lg, grupo: g, cab, lanterna, lente: Lz.lente, animar, fecharMao, corLuz: lant.luz, hd: true, novo: true, pernas, bracos, tronco, corpo, bacia, olhos: hd.olhos, pele: hd, porCabeca, luzPos: [-0.20, -0.52, 0.56], boca: v => hd.boca(v), medo: v => { hd.medo(v); tremor = v > 0.35 ? (v - 0.35) * 0.8 : 0; }, tremer: v => { tremor = v; }, aoVestir: null };
+  saida = { alcancar, perna, luzGrupo: lg, grupo: g, cab, lanterna, lente: Lz.lente, animar, fecharMao, corLuz: lant.luz, hd: true, novo: true, pernas, bracos, tronco, corpo, bacia, olhos: hd.olhos, pele: hd, porCabeca, luzPos: [-0.20, -0.52, 0.56], boca: v => hd.boca(v), medo: (v, soOlhos) => { hd.medo(v, soOlhos); tremor = v > 0.35 ? (v - 0.35) * 0.8 : 0; }, tremer: v => { tremor = v; }, choro: v => hd.choro(v), alivio: v => hd.alivio(v), esforco: v => hd.esforco(v), rosto: (s, v, l) => hd.rosto(s, v, l), comRosto: () => hd.comRosto(), aoVestir: null };
   if (opts && opts.monstro && !b.semCabeca) saida.monstro = J.pessoa.monstruar(saida);
   saida.semLanterna = v => { lg.visible = !v; };
   saida.mostrar = (qual, v) => { g.traverse(c => { if (c.userData.parteDe === qual) c.visible = v; }); }; // qual: 'acessorio' (mochila, capa...) ou 'chapeu'
@@ -131,7 +131,7 @@ J.pessoa.criar = function (b, opts) {
 // O queixo da propria cabeca cai e estica, os cantos da boca rasgam, dentes de agulha crescem da gengiva, fios de baba ligam
 // os dois lados, os olhos ficam pretos e brilhantes e os dedos esticam. (a pele escurece no shader: ver 20_pessoa.js)
 J.pessoa.monstruar = function (bn) {
-  const P = J.pessoa, hd = bn.pele, cab = bn.cab, max = hd.por.maxilar, V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = J.rng ? J.rng(913) : Math.random, cz = hd.cz, lim = (x, a, c) => Math.max(a, Math.min(c, x)), sv = (a, b, x) => { x = lim((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+  const P = J.pessoa, E = P.estado.esq, hd = bn.pele, cab = bn.cab, max = hd.por.maxilar, V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = J.rng ? J.rng(913) : Math.random, cz = hd.cz, lim = (x, a, c) => Math.max(a, Math.min(c, x)), sv = (a, b, x) => { x = lim((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
   const pronto = m => { m.userData.lin = m.userData.corLin = m.userData.hdFeito = m.userData.semRelevo = true; return m; };
   const mD = pronto(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.16, metalness: 0 })), mF = pronto(new THREE.MeshStandardMaterial({ color: 0x3a0a0c, roughness: 0.08, transparent: true, opacity: 0.72 })), mG = pronto(new THREE.MeshBasicMaterial({ color: 0x010001, side: THREE.BackSide }));
   // agulhas: cones tortos numa malha so por queixada (raiz escura, ponta clara)
@@ -147,16 +147,17 @@ J.pessoa.monstruar = function (bn) {
   const dC = poe(cab, agulhas(true), mD, 0, 1.5415 - 1.6, -cz), dB = poe(max, agulhas(false), mD, 0, 1.5215 - 1.56807, -0.04451), fundo = poe(cab, new THREE.SphereGeometry(1, 18, 12), mG, 0, -0.072, 0.012); fundo.scale.set(0.030, 0.040, 0.050);
   // fios de baba que esticam entre as queixadas
   const fios = [-1.15, -0.8, 0.62, 0.98, 1.22].map(a => { const g = new THREE.CylinderGeometry(1, 1, 1, 6, 8, true), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 0.28 + 0.72 * Math.pow(Math.abs(y) * 2, 2.2); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals(); const m = poe(cab, g, mF, 0, 0, 0); return { m, a: V(Math.sin(a) * 0.0235, 1.538 - 1.6, 0.094 + Math.cos(a) * 0.030 - cz), b: V(Math.sin(a) * 0.0225, 1.5235 - 1.56807, 0.094 + Math.cos(a) * 0.029 - 0.04451), some: 0.72 + rnd() * 0.5 }; });
-  const corOlho = hd.olhos.map(o => o.globo.material.color.clone()), corBoca = hd.mBoca.color.clone(), preto = new THREE.Color(0x020202), escuro = new THREE.Color(0x3a1210), v1 = V(), v2 = V(), EY = V(0, 1, 0), uM = hd.mPele.userData.uMon, base = max.position.clone(), dedo0 = [0, 1].map(i => hd.maos[i].dedos.map(l => l[0])); let kA = 0;
+  const corOlho = hd.olhos.map(o => o.globo.material.color.clone()), corBoca = hd.mBoca.color.clone(), preto = new THREE.Color(0x020202), escuro = new THREE.Color(0x3a1210), v1 = V(), v2 = V(), EY = V(0, 1, 0), uM = hd.mPele.userData.uMon, base = max.position.clone(), dedo0 = [0, 1].map(i => hd.maos[i].dedos.map(l => l[0])); let kA = 0, virou = false, LB = 1, dyB = 0, dzB = 0;
   return function (k, t) {
-    k = lim(k, 0, 1); if (k < 0.001 && kA < 0.001) return; kA = k; t = t === undefined ? performance.now() / 1000 : t; if (uM) uM.value = sv(0, 0.8, k);
+    k = lim(k, 0, 1); if (k < 0.001 && kA < 0.001) return; kA = k;
+    if (!virou && hd.ehCrianca()) { const C = P.estado.esqC, G = C.pontos; virou = true; LB = G[0][0] / 0.0215; base.fromArray(C.maxilar); dyB = G[4][1] - 1.5310; dzB = G[4][2] - 0.130; dC.position.set(0, G[5][1] - 1.6, dzB - cz); dB.position.set(0, G[6][1] - 1.6 - C.maxilar[1], dzB - C.maxilar[2] - cz); fios.forEach(f => { f.a.x *= LB; f.b.x *= LB; f.a.y += dyB; f.b.y += dyB - C.maxilar[1] + E.zero.maxilar[1]; f.a.z += dzB; f.b.z += dzB - C.maxilar[2] + E.zero.maxilar[2]; }); } t = t === undefined ? performance.now() / 1000 : t; if (uM) uM.value = sv(0, 0.8, k);
     // a cabeca da trancos (fica parada, vira de uma vez, fica parada) em vez de so tremer
     const n = Math.floor(t * 11), al = s => { const x = Math.sin((n + s) * 78.233) * 43758.5453; return x - Math.floor(x) - 0.5; }, tr = k * (1 - 0.45 * sv(0.75, 1, k)), abre = sv(0.10, 1, k), r = 0.05 * Math.sin(t * 31) * k;
     cab.scale.set(1 - 0.10 * k, 1 + 0.30 * k, 1 + 0.10 * k); cab.position.y += 0.045 * k; cab.position.z += 0.012 * k; cab.rotation.x -= 0.20 * k; cab.rotation.z += al(1) * 0.55 * tr; cab.rotation.y += al(5) * 0.45 * tr;
     max.quaternion.copy(max.userData.q0); max.rotateX(1.12 * abre + r); max.rotateZ(al(9) * 0.20 * k); max.position.set(base.x, base.y - 0.026 * abre, base.z - 0.004 * abre);
-    const d = sv(0.18, 0.85, k); [dC, dB].forEach((m, i) => { m.visible = d > 0.01; m.scale.set(1, Math.max(0.01, d * (i ? 1.05 : 1.2)), 1); }); fundo.visible = abre > 0.05; fundo.scale.set(0.027, 0.022 + 0.024 * abre, 0.026); fundo.position.set(0, -0.066 - 0.020 * abre, 0.004);
+    const d = sv(0.18, 0.85, k); [dC, dB].forEach((m, i) => { m.visible = d > 0.01; m.scale.set(LB, Math.max(0.01, d * (i ? 1.05 : 1.2)), 1); }); fundo.visible = abre > 0.05; fundo.scale.set(0.027, 0.022 + 0.024 * abre, 0.026); fundo.position.set(0, -0.066 - 0.020 * abre + dyB, 0.004 + dzB);
     max.updateMatrix(); fios.forEach(f => { const on = abre > 0.08 && abre < f.some; f.m.visible = on; if (!on) return; v2.copy(f.b).applyMatrix4(max.matrix); v1.copy(v2).sub(f.a); const L = v1.length() || 1e-4; f.m.position.copy(f.a).addScaledVector(v1, 0.5); f.m.quaternion.setFromUnitVectors(EY, v1.multiplyScalar(1 / L)); const e = 0.0016 * Math.min(1, 0.018 / L) + 0.0002; f.m.scale.set(e, L, e); });
-    const ko = sv(0.08, 0.5, k); hd.olhos.forEach((o, i) => { o.globo.material.color.copy(corOlho[i]).lerp(preto, ko); o.piscar(0); }); hd.mBoca.color.copy(corBoca).lerp(escuro, sv(0, 0.5, k)); hd.medo(k * 1.6);
+    const ko = sv(0.08, 0.5, k); hd.olhos.forEach((o, i) => { o.globo.material.color.copy(corOlho[i]).lerp(preto, ko); o.piscar(0); }); hd.mBoca.color.copy(corBoca).lerp(escuro, sv(0, 0.5, k)); hd.medo(k * 1.6, true);
     dedo0.forEach((l, i) => l.forEach(b => { b.scale.set(1 - 0.12 * k, 1 + 0.55 * k, 1 - 0.12 * k); })); if (k > 0.03) { hd.fechar(1, 0.42 - 0.20 * k, 0.1, 0.8 - 1.2 * k); }
   };
 };

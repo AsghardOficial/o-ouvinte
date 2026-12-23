@@ -224,7 +224,7 @@ J.T2.criarRoteiro = function (n, ctx) {
       PORTA_SEG.trancada = true; NPC.trancar = false; J.audio.som('chave', V(PORTA_SEG.x, 1.1, PORTA_SEG.z), 0.8);
     }
     NPC.corrida = NPC.vel > 3.4 ? Math.min(1, (NPC.vel - 3.4) / 1.4) : 0;
-    if (NPC.visivel && !emCena()) NPC.A.em(NPC.pos, NPC.ry, dt, mov, NPC.corrida, t); else NPC.A.sumir();
+    if (NPC.visivel && !emCena()) { NPC.A.em(NPC.pos, NPC.ry, dt, mov, NPC.corrida, t); const bn = NPC.A.bn; if (bn.medo && bn.choro) { bn.medo(0.35 + 0.65 * NPC.corrida); bn.choro(0.12 + 0.25 * NPC.corrida); } } else NPC.A.sumir();
   }
   function npcFugir() { // da porta da frente ate a sala de seguranca, e tranca
     npcIr(V(14.5, 0, 16.0), 5.0, () => { npcIr(V(17.4, 0, 21.2), 3.2, () => { NPC.trancar = true; NPC.olhar = V(17.75, 1, 23); }); });

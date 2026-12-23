@@ -149,7 +149,7 @@ J.pessoa.tarefa = (() => {
   const GOLPE_CORPO = bates => { const K = [[0, 0.03, 0, 0, 0.01, -0.14, 0.12, 0]]; bates.forEach(b => K.push([b - 0.38, -0.10, -0.34, -0.03, 0.0, -0.14, 0.12, -0.05], [b, 0.24, 0.20, 0.02, 0.065, -0.14, 0.12, 0.09], [b + 0.18, 0.17, 0.12, 0.01, 0.045, -0.14, 0.12, 0.06])); K.push([bates[bates.length - 1] + 1.0, 0.03, 0, 0, 0.01, -0.12, 0.10, 0]); return K; };
 
   function criar(tipo, A, bn, alvoMundo, aoSom, externo) {
-    const C = CENAS[tipo]; if (!C || !bn.novo || bn.hd !== true || !bn.pele.maos) return null; const g = bn.grupo, Es = [0, 1].map(i => ({ i, B: bn.bracos[i], M: bn.pele.maos[i] })), fx = efeitos(g); if (bn.semLanterna) bn.semLanterna(true); else if (bn.luzGrupo) bn.luzGrupo.visible = false;
+    const C = CENAS[tipo]; if (!C || !bn.novo || bn.hd !== true || !bn.pele.maos) return null; if (bn.comRosto) bn.comRosto(); const g = bn.grupo, Es = [0, 1].map(i => ({ i, B: bn.bracos[i], M: bn.pele.maos[i] })), fx = efeitos(g); if (bn.semLanterna) bn.semLanterna(true); else if (bn.luzGrupo) bn.luzGrupo.visible = false;
     const cCorpo = curva(C.objs && C.objs[0] && C.objs[0].golpe ? GOLPE_CORPO(C.bate) : C.corpo || QUIETO), cCab = C.cabeca ? curva(C.cabeca) : null, cOlha = curva(C.olha || [[0, 1]]), cMedo = C.medo ? curva(C.medo) : null, cAlav = C.alavanca && externo ? curva(C.alavanca) : null, alvoL = V(0, 1.1, C.alvo || 0.5);
     const mh = [0, 1].map(() => ({ H: V(), Q: Qt(), w: 0, d: DEDOS.mole.d.map(x => x.slice()), p: DEDOS.mole.p.slice() })), acha = () => { if (alvoMundo) { g.updateWorldMatrix(true, false); g.worldToLocal(alvoL.copy(alvoMundo)); } };
 
@@ -217,7 +217,7 @@ J.pessoa.tarefa = (() => {
       let ax = 0, ay = 0; if (tem) { ca.copy(bn.cab.position).add(bn.corpo.position).add(v2.set(0, 0.0, 0.08)); fo.sub(ca); ay = lim(Math.atan2(fo.x, Math.max(0.05, fo.z)), -1.0, 1.0); ax = lim(-Math.atan2(fo.y, Math.hypot(fo.x, fo.z)), -0.7, 0.95); } if (C.recuo !== undefined && t > C.recuo && t < C.recuo + 0.8) { const k = Math.exp(-(t - C.recuo) * 3.2); ay += 0.55 * k; ax -= 0.10 * k; }
       ax *= lo; ay *= lo; const kv = corte ? 1 : 1 - Math.exp(-dt * 6.5), ke = corte ? 1 : 1 - Math.exp(-dt * 16); olX += (ax * 0.72 - olX) * kv; olY += (ay * 0.72 - olY) * kv; exX += (ax - exX) * ke; exY += (ay - exY) * ke; const cx = cCab ? cCab(t) : [0, 0];
       bn.cab.rotation.set(olX + cx[0] + 0.012 * Math.sin(t * 0.9), olY + cx[1] + 0.02 * Math.sin(t * 0.6 + 1), bn.cab.rotation.z - 0.25 * olY * 0.3); let ex = exY - olY, ey = exX - olX; if (C.le !== undefined && t > C.le) { const u = (t - C.le) % 0.95; ex += mix(-0.13, 0.13, sv(u / 0.75)) - (u > 0.80 ? 0.26 * sv((u - 0.80) / 0.15) : 0); ey += 0.02 * Math.floor((t - C.le) / 0.95) - 0.02; } bn.olhos.forEach(e => { if (e.olhar) e.olhar(lim(ex, -0.42, 0.42), lim(ey, -0.3, 0.3)); });
-      if (C.objs && C.objs[0] && C.objs[0].golpe && bn.boca) { let b = 0; for (const z of C.bate) b = Math.max(b, Math.exp(-Math.pow((t - z) * 6, 2)) * 0.30); bn.boca(b); }
+      if (C.objs && C.objs[0] && C.objs[0].golpe && bn.boca) { let b = 0; for (const z of C.bate) b = Math.max(b, Math.exp(-Math.pow((t - z) * 6, 2)) * 0.30); bn.boca(b); if (bn.esforco) bn.esforco(Math.min(1, 0.30 + b * 2.4)); } else if (bn.esforco) bn.esforco(0.22); // (concentrado no que as maos fazem)
       bn.cab.updateMatrixWorld(true);
       // sons e efeitos na hora certa
       for (const [te, som] of C.ev || []) if (t >= te && !feitos.has(te + som)) { feitos.add(te + som); bn.bracos[0].mao.getWorldPosition(pMao); if (aoSom) aoSom(som, pMao.clone()); }
@@ -225,7 +225,7 @@ J.pessoa.tarefa = (() => {
       if (C.bate) C.bate.forEach(b => { if (t >= b && !feitos.has('b' + b)) { feitos.add('b' + b); const pb = alvoL.clone(); pb.z -= 0.02; fx.lascas(pb, 16, 0x9c8e78, V(0, 0.2, -0.9)); fx.po(pb, 4, 0xa89a84, V(0, 0, -0.35)); } });
       fx.anda(dt);
     }
-    function limpar() { objs.forEach(o => g.remove(o.piv)); fx.limpar(); if (bn.medo) bn.medo(0); if (bn.boca) bn.boca(0); }
+    function limpar() { objs.forEach(o => g.remove(o.piv)); fx.limpar(); if (bn.medo) bn.medo(0); if (bn.boca) bn.boca(0); if (bn.esforco) bn.esforco(0); }
     return { quadro, C, dur: C.dur, ev: C.ev, tremor: C.tremor, objs, alvoL, Es, fx, limpar };
   }
   return { criar, CENAS, DEDOS, braco, cabo, pinca, pega, efeitos, curva, memo };

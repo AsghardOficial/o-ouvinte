@@ -6592,7 +6592,7 @@ window.J = window.J || {};
 // Usa os mesmos "ossos" do J.criarBoneco, entao chapeus, mochilas e animacoes continuam servindo.
 // Se a pasta nao existir no site, J.pessoa.pronto fica falso e o jogo usa o personagem antigo.
 J.pessoa = (() => {
-  const st = { pronto: false, man: null, esq: null, partes: {}, tex: {}, pedidos: {}, idx: {}, ouvintes: [], erro: null };
+  const st = { pronto: false, man: null, esq: null, esqC: null, partes: {}, tex: {}, pedidos: {}, idx: {}, ouvintes: [], erro: null };
   const leve = () => J.cfg.d.qualidade === 'baixa' || (J.mobile && !J.celForte);
   const nivel = () => leve() ? 'baixa' : 'alta';
   // tamanho das texturas: no celular so a cor da pele vai em 2k (e o que aparece de perto)
@@ -6627,7 +6627,31 @@ J.pessoa = (() => {
     const k = nome + '|' + chave; if (st.idx[k]) return st.idx[k];
     const p = st.partes[nome], I = p.geo.index.array, gs = p.grupos.filter(g => aceita(g[0])); let n = 0; gs.forEach(g => { n += g[2]; });
     const J2 = new I.constructor(n); let o = 0; gs.forEach(g => { J2.set(I.subarray(g[1], g[1] + g[2]), o); o += g[2]; });
-    const g = new THREE.BufferGeometry(); for (const a in p.geo.attributes) g.setAttribute(a, p.geo.attributes[a]); g.setIndex(new THREE.BufferAttribute(J2, 1)); g.boundingSphere = p.geo.boundingSphere; g.boundingBox = p.geo.boundingBox; return st.idx[k] = g;
+    const g = new THREE.BufferGeometry(); for (const a in p.geo.attributes) g.setAttribute(a, p.geo.attributes[a]); if (p.geo.morphTargetsRelative) { g.morphTargetsRelative = true; g.morphAttributes = p.geo.morphAttributes; } g.setIndex(new THREE.BufferAttribute(J2, 1)); g.boundingSphere = p.geo.boundingSphere; g.boundingBox = p.geo.boundingBox; return st.idx[k] = g;
+  }
+
+  // ---------- a crianca (o Davi) ----------
+  // a mesma malha, com a forma de um menino de 11 anos e quatro expressoes do rosto (0 choro, 1 alivio, 2 medo, 3 esforco). Feito por tools/pessoa/crianca.py:
+  // o arquivo so traz posicao e normal; uv, pesos, sombra e triangulos sao os do corpo adulto. Cada peca vira 'nome@c'.
+  // As expressoes do adulto vem em outro arquivo, so com o que mexe no rosto: 'nome@e' (so as cenas usam: custa mais por vertice)
+  const CRI = 'crianca1', EXPR = 'expressoes1'; // (nome novo a cada versao do arquivo: o navegador pode ter guardado o antigo)
+  function lerForma(buf, suf) {
+    const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x31495243) throw new Error('crianca: formato desconhecido');
+    const n = dv.getUint32(4, true), cab = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), base = 8 + n, novas = {};
+    for (const m of cab.malhas) {
+      const p = st.partes[m.nome], v = m.vertices; if (!p || p.geo.attributes.position.count !== v) throw new Error('crianca: ' + m.nome + ' nao bate com o corpo');
+      const g = new THREE.BufferGeometry(); for (const a in p.geo.attributes) if (a !== 'posT' && a !== 'norT') g.setAttribute(a, p.geo.attributes[a]);
+      if (m.secoes.posicao) { const q = new Uint16Array(buf, base + m.secoes.posicao[0], v * 3), P = new Float32Array(v * 3); for (let i = 0; i < v; i++) for (let k = 0; k < 3; k++) P[i * 3 + k] = m.min[k] + q[i * 3 + k] / 65535 * m.ext[k]; g.setAttribute('position', new THREE.BufferAttribute(P, 3)); }
+      if (m.secoes.normal) g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf, base + m.secoes.normal[0], v * 4), 4, true)); g.setIndex(p.geo.index); g.boundingSphere = p.geo.boundingSphere; g.boundingBox = p.geo.boundingBox;
+      if (m.morfos.length) {
+        g.morphTargetsRelative = true; const mp = [], mn = []; for (const f of m.morfos) {
+          const I = new Uint32Array(buf, base + f.i[0], f.n), D = new Int16Array(buf, base + f.d[0], f.n * 3), N = new Int8Array(buf, base + f.nd[0], f.n * 3), A = new Float32Array(v * 3), B = new Float32Array(v * 3);
+          for (let i = 0; i < f.n; i++) for (let k = 0; k < 3; k++) { A[I[i] * 3 + k] = D[i * 3 + k] / 32767 * f.k; B[I[i] * 3 + k] = N[i * 3 + k] / 127 * 2; } mp.push(new THREE.BufferAttribute(A, 3)); mn.push(new THREE.BufferAttribute(B, 3)); }
+        g.morphAttributes.position = mp; g.morphAttributes.normal = mn;
+      }
+      novas[m.nome + suf] = { geo: g, grupos: p.grupos, info: p.info };
+    }
+    Object.assign(st.partes, novas); return cab.esqueleto;
   }
 
   // a pele sem a cabeca: o pescoco vira uma coluna fechada que sobe para dentro da cabeca que entra no lugar (skin do Gato).
@@ -6651,9 +6675,11 @@ J.pessoa = (() => {
 
   // ---------- texturas ----------
   let baixar = async u => (await (await fetch('assets/' + u)).arrayBuffer());
+  // enquanto a imagem nao chega fica um pixel neutro no lugar dela (sem ele a roupa aparecia preta por um instante)
+  const PROVISORIA = n => n === 'davi_rosto' ? [255, 0, 0] : /_cor$/.test(n) ? [172, 172, 172] : /_nor$/.test(n) ? [128, 128, 255] : null;
   function tex(nome, srgb) {
     const niv = nTex(nome), k = nome + '|' + niv; if (st.tex[k]) return st.tex[k];
-    const t = new THREE.Texture(); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = J.aniso || 8; t.encoding = srgb ? THREE.sRGBEncoding : THREE.LinearEncoding; t.minFilter = THREE.LinearMipmapLinearFilter; st.tex[k] = t;
+    const t = new THREE.Texture(); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = J.aniso || 8; t.encoding = srgb ? THREE.sRGBEncoding : THREE.LinearEncoding; t.minFilter = THREE.LinearMipmapLinearFilter; st.tex[k] = t; const pv = PROVISORIA(nome); if (pv) { t.image = new ImageData(new Uint8ClampedArray([...pv, 255]), 1, 1); t.needsUpdate = true; }
     t.userData = { nome }; t.pronta = baixar('pessoa/tex/' + niv + '/' + nome + '.webp', st.man.tex[nome][niv]).then(async b => {
       const u = URL.createObjectURL(new Blob([b], { type: 'image/webp' })), im = new Image(); im.src = u;
       try { await im.decode(); } catch (e) { await new Promise((ok, no) => { if (im.complete && im.naturalWidth) ok(); else { im.onload = ok; im.onerror = no; } }); }
@@ -6665,7 +6691,7 @@ J.pessoa = (() => {
   // ---------- materiais ----------
   // sombra de contato pintada nos vertices: pesa inteira na luz do ambiente e so um pouco na luz direta
   const REL = THREE.ShaderChunk.lights_physical_pars_fragment.replace(/reflectedLight\.directDiffuse \+= \( 1\.0 - clearcoatDHR \) \* irradiance \* BRDF_Diffuse_Lambert\( material\.diffuseColor \);|reflectedLight\.directDiffuse \+= irradiance \* BRDF_Diffuse_Lambert\( material\.diffuseColor \);/,
-    `{ vec3 lg = vec3( 0.34, 0.13, 0.07 ); float n1 = dot( geometry.normal, directLight.direction ), n2 = dot( nLisa, directLight.direction );
+    `{ vec3 lg = vec3( 0.25, 0.125, 0.085 ); float n1 = dot( geometry.normal, directLight.direction ), n2 = dot( nLisa, directLight.direction );
       vec3 nd = vec3( mix( n1, n2, 0.75 ), mix( n1, n2, 0.4 ), mix( n1, n2, 0.2 ) ), ss = saturate( ( nd + lg ) / ( ( 1.0 + lg ) * ( 1.0 + lg ) ) );
       float atras = pow( saturate( dot( geometry.viewDir, -directLight.direction ) ), 3.0 ) * pow( 1.0 - saturate( dot( nLisa, geometry.viewDir ) ), 2.0 );
       vec3 irP = ( ss + atras * vec3( 0.55, 0.10, 0.05 ) ) * directLight.color;
@@ -6693,15 +6719,23 @@ J.pessoa = (() => {
         v = v.replace('#include <common>', '#include <common>\nattribute vec3 posT; attribute vec3 norT; varying vec3 vPosT; varying vec3 vNorT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPosT = posT; vNorT = norT;');
       }
       if (o.pele) f = f.replace('#include <common>', '#include <common>\nvec3 nLisa;').replace('#include <lights_physical_pars_fragment>', REL).replace('#include <normal_fragment_maps>', 'nLisa = normal;\n#include <normal_fragment_maps>');
+      // o rosto do Davi: sujeira (r), vermelhidao de choro e bochechas (g) e o caminho molhado das lagrimas (b); rosK = quanto de cada um
+      if (o.rosto) f = f.replace('#include <common>', '#include <common>\nuniform sampler2D tRosto; uniform vec4 rosR; uniform vec3 rosK; float molhado = 0.0;')
+        .replace('float aoV = vColor.r;', `{ vec3 ro = texture2D( tRosto, clamp( ( vUv - rosR.xy ) / rosR.zw, 0.0, 1.0 ) ).rgb; molhado = ro.b * rosK.z; diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.74, 0.40, 0.36 ), ro.g * rosK.y );
+          diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 0.40, 0.33, 0.27 ), ( 1.0 - ro.r ) * rosK.x ); diffuseColor.rgb *= 1.0 - 0.14 * molhado; }
+          float aoV = vColor.r;`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( min( 1.0, roughnessFactor * 1.06 ), 0.07, smoothstep( 0.05, 0.75, molhado ) );')
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          if ( rosK.z > 0.01 ) { vec3 sX = dFdx( - vViewPosition ), sY = dFdy( - vViewPosition ), tA = cross( sY, normal ), tB = cross( normal, sX ); float dt = dot( sX, tA ) * ( float( gl_FrontFacing ) * 2.0 - 1.0 ), hL = smoothstep( 0.15, 0.95, molhado ) * 0.0007; normal = normalize( mix( normal, nLisa, molhado * 0.7 ) * abs( dt ) - sign( dt ) * ( dFdx( hL ) * tA + dFdy( hL ) * tB ) ); }`);
       if (o.monstro) { // (nada de chamar variavel de r0, r1, r4, v1, m1...: o three define esses nomes quando ha reflexo do ambiente) a pele do disfarce se desfazendo: orbitas fundas, bochechas chupadas, cantos da boca rasgados e veias pretas que crescem dos olhos e da boca
-        v = v.replace('#include <common>', '#include <common>\nuniform float uMon; varying vec3 vPm;').replace('#include <begin_vertex>', `#include <begin_vertex>
-          vPm = position; if ( position.y > 1.44 ) { vec3 ax = vec3( abs( position.x ), position.yz ), dc = ax - vec3( 0.0215, 1.5315, 0.126 ), dh = ax - vec3( 0.047, 1.546, 0.092 ), de = ax - vec3( 0.030, 1.604, 0.122 ); float s = position.x < 0.0 ? -1.0 : 1.0;
+        v = v.replace('#include <common>', '#include <common>\nuniform float uMon; uniform vec3 pmA, pmB, pmC; varying vec3 vPm;').replace('#include <begin_vertex>', `#include <begin_vertex>
+          vPm = position; if ( position.y > 1.44 ) { vec3 ax = vec3( abs( position.x ), position.yz ), dc = ax - pmA, dh = ax - pmB, de = ax - pmC; float s = position.x < 0.0 ? -1.0 : 1.0;
             transformed += vec3( s * 0.017, 0.005, -0.017 ) * exp( - dot( dc, dc ) / 0.00022 ) * uMon; transformed -= objectNormal * uMon * ( 0.0105 * exp( - dot( dh, dh ) / 0.00050 ) + 0.0050 * exp( - dot( de, de ) / 0.00030 ) ); }`);
         f = f.replace('#include <common>', `#include <common>
-          uniform float uMon; varying vec3 vPm;
+          uniform float uMon; uniform vec3 pmD, pmE; varying vec3 vPm;
           float hM( vec3 p ) { return fract( sin( dot( p, vec3( 127.1, 311.7, 74.7 ) ) ) * 43758.5453 ); }
           float nM( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mix( hM( i ), hM( i + vec3( 1, 0, 0 ) ), f.x ), mix( hM( i + vec3( 0, 1, 0 ) ), hM( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( hM( i + vec3( 0, 0, 1 ) ), hM( i + vec3( 1, 0, 1 ) ), f.x ), mix( hM( i + vec3( 0, 1, 1 ) ), hM( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }`)
-          .replace('#include <aomap_fragment>', '#include <aomap_fragment>'); f = f.replace('float aoV = vColor.r;', `if ( uMon > 0.001 ) { vec3 ax = vec3( abs( vPm.x ), vPm.yz ); float dO = length( ( ax - vec3( 0.0293, 1.6007, 0.112 ) ) * vec3( 1.0, 1.12, 0.8 ) ), dB = length( ( ax - vec3( 0.0, 1.5310, 0.130 ) ) * vec3( 0.58, 1.1, 0.8 ) );
+          .replace('#include <aomap_fragment>', '#include <aomap_fragment>'); f = f.replace('float aoV = vColor.r;', `if ( uMon > 0.001 ) { vec3 ax = vec3( abs( vPm.x ), vPm.yz ); float dO = length( ( ax - pmD ) * vec3( 1.0, 1.12, 0.8 ) ), dB = length( ( ax - pmE ) * vec3( 0.58, 1.1, 0.8 ) );
             vec3 q = vPm * vec3( 58.0, 40.0, 58.0 ); q += ( vec3( nM( q * 1.7 ), nM( q * 1.7 + 9.1 ), nM( q * 1.7 + 4.3 ) ) - 0.5 ) * 1.1; float fa = 1.0 - abs( 2.0 * nM( q ) - 1.0 ), fb = 1.0 - abs( 2.0 * nM( q * 2.3 + 3.7 ) - 1.0 ), alc = uMon * 0.17, ve = max( smoothstep( 0.88, 0.985, fa ), 0.6 * smoothstep( 0.90, 0.985, fb ) ) * smoothstep( alc, alc * 0.35, min( dO, dB ) );
             float soq = smoothstep( 0.037, 0.013, dO ), bor = smoothstep( 0.036, 0.016, dB ), l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, l * vec3( 0.66, 0.62, 0.69 ), 0.78 * uMon ); diffuseColor.rgb *= 1.0 - uMon * ( 0.95 * soq + ( 1.0 - soq ) * 0.86 * ve ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.050, 0.004, 0.006 ), bor * uMon * 0.88 ); }
             float aoV = vColor.r;`);
@@ -6710,7 +6744,7 @@ J.pessoa = (() => {
       if (o.chapeu) { f = f.replace('#include <clipping_planes_fragment>', 'if ( vYr > corteY + max( 0.0, vZr ) * corteZ ) discard;\n#include <clipping_planes_fragment>').replace('#include <common>', '#include <common>\nvarying float vYr; varying float vZr; uniform float corteY, corteZ;'); v = v.replace('#include <common>', '#include <common>\nvarying float vYr; varying float vZr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYr = position.y; vZr = position.z;'); }
       sh.fragmentShader = f; sh.vertexShader = v;
     };
-    const chave = 'pessoa' + ['pele', 'fio', 'det', 'estampa', 'chapeu', 'arte', 'monstro'].map(k => o[k] ? k[0] : '-').join('') + (o.volta ? 'V' : ''); m.customProgramCacheKey = () => chave; return m;
+    const chave = 'pessoa' + ['pele', 'fio', 'det', 'estampa', 'chapeu', 'arte', 'monstro', 'rosto'].map(k => o[k] ? k[0] : '-').join('') + (o.volta ? 'V' : ''); m.customProgramCacheKey = () => chave; return m;
   }
   const lin = h => new THREE.Color(h).convertSRGBToLinear();
   let texVazia = null; const vazia = () => texVazia || (texVazia = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1), texVazia.needsUpdate = true, texVazia);
@@ -6718,9 +6752,11 @@ J.pessoa = (() => {
   const tecidoCor = h => { const c = lin(h), l = c.r * 0.25 + c.g * 0.6 + c.b * 0.15; c.lerp(new THREE.Color(l, l, l), 0.14); const mx = Math.max(c.r, c.g, c.b); if (mx > 0.50) c.multiplyScalar((0.50 + (mx - 0.50) * 0.35) / mx); return c; };
   const NOR = (x) => new THREE.Vector2(x, x);
   function padrao(o) { const m = new THREE.MeshStandardMaterial(Object.assign({ skinning: true, vertexColors: true, metalness: 0 }, o)); m.defines.GENTE = '0.35'; return m; } // (GENTE: veja a luz da lanterna em 10_video)
-  function matPele(pele, semOssos, monstro) {
+  const PONTOS = [[0.0215, 1.5315, 0.126], [0.047, 1.546, 0.092], [0.030, 1.604, 0.122], [0.0293, 1.6007, 0.112], [0, 1.5310, 0.130]]; // canto da boca, bochecha, orbita, olho, meio da boca
+  function matPele(pele, semOssos, monstro, rosto) {
     const c = lin(pele.cor); c.multiplyScalar(0.72 / 0.42); // (a textura da pele e neutra: media 0,42)
-    const mp = remendo(padrao({ map: tex('pele_cor', true), normalMap: tex('pele_nor'), roughnessMap: tex('pele_rug'), normalScale: NOR(0.85), color: c, roughness: 1, skinning: !semOssos }), { pele: true, monstro: !!monstro, uni: monstro ? { uMon: monstro } : {} }); if (monstro) mp.userData.uMon = monstro; return mp;
+    const uni = {}; if (monstro) { uni.uMon = monstro; ['pmA', 'pmB', 'pmC', 'pmD', 'pmE'].forEach((n, i) => { uni[n] = { value: new THREE.Vector3().fromArray(PONTOS[i]) }; }); } if (rosto) { uni.tRosto = { value: st.man.tex.davi_rosto ? tex('davi_rosto', false) : vazia() }; uni.rosR = { value: new THREE.Vector4(0, 0, 1, 1) }; uni.rosK = { value: new THREE.Vector3() }; }
+    const mp = remendo(padrao({ map: tex('pele_cor', true), normalMap: tex('pele_nor'), roughnessMap: tex('pele_rug'), normalScale: NOR(0.85), color: c, roughness: 1, skinning: !semOssos }), { pele: true, monstro: !!monstro, rosto: !!rosto, uni }); if (monstro) mp.userData.uMon = monstro; mp.userData.uni = uni; return mp;
   }
   // detalhe fino do tecido (trama, couro, malha): usa as texturas neutras que o jogo ja tem
   function detalhe(nome, esc, forca) {
@@ -6871,6 +6907,19 @@ J.pessoa = (() => {
     return st.pedidos[nome];
   }
 
+  function pedirCrianca() {
+    const arq = CRI + '_' + nivel(); if (st.esqC) return Promise.resolve(true); if (!st.man || !st.man.bytes[arq]) return Promise.resolve(false);
+    if (!st.pedidos[CRI]) st.pedidos[CRI] = Promise.all([baixar('pessoa/' + arq + '.bin', st.man.bytes[arq]), pedir('moletom'), pedir('cabelo_curto')]).then(([b]) => { st.esqC = lerForma(b, '@c'); return true; }).catch(e => { console.warn('pessoa: crianca', e && e.message); delete st.pedidos[CRI]; return false; });
+    return st.pedidos[CRI];
+  }
+  function pedirRosto() { // as expressoes do adulto
+    const arq = EXPR + '_' + nivel(); if (st.partes['pele@e']) return Promise.resolve(true); if (!st.man || !st.man.bytes[arq]) return Promise.resolve(false);
+    if (!st.pedidos[EXPR]) st.pedidos[EXPR] = baixar('pessoa/' + arq + '.bin', st.man.bytes[arq]).then(b => { lerForma(b, '@e'); return true; }).catch(e => { console.warn('pessoa: expressoes', e && e.message); delete st.pedidos[EXPR]; return false; });
+    return st.pedidos[EXPR];
+  }
+  // o Davi e as expressoes das cenas: baixados por ultimo, com calma, para ja estarem prontos quando a historia precisar
+  async function adiantar() { if (!st.pronto) return; await pedirRosto(); if (await pedirCrianca()) await Promise.all([['moletom_cor', true], ['moletom_nor', false], ['davi_rosto', false]].map(([n, c]) => st.man.tex[n] ? tex(n, c).pronta : null)); }
+
   // (quem recebe o boneco liga castShadow em tudo: cilios, sobrancelha e raiz do cabelo nunca fazem sombra)
   const semSombra = m => { Object.defineProperty(m, 'castShadow', { get: () => false, set() {}, configurable: true }); return m; };
 
@@ -6878,31 +6927,32 @@ J.pessoa = (() => {
   // o: { grupo, corpo, tronco, cab, pernas, bracos, pele, roupa, chapeu, cabelo (nome), corCabelo, escondeCabelo ([y, z] corte por baixo do chapeu) }
   function vestir(o) {
     const { por, esq } = ossos(o), E = st.esq, malhas = [], id = new THREE.Matrix4(); o.cab.userData.cz = E.cz; o.cab.position.z = E.cz;
-    const por1 = (geo, mat) => { const m = new THREE.SkinnedMesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.userData.hdPersonagem = true; m.frustumCulled = true; o.grupo.add(m); m.bind(esq, id); malhas.push(m); return m; };
-    const mPele = matPele(o.pele, false, o.monstro), bit = p => 1 << E.roupas.indexOf(p); let daRoupa = [], api = {};
+    let cri = false, exprOn = false; const mf = [0, 0, 0, 0], qual = n => cri && st.partes[n + '@c'] ? n + '@c' : exprOn && st.partes[n + '@e'] ? n + '@e' : n; // (crianca: a peca com a forma dela, quando existe; mf: quanto de cada expressao)
+    const por1 = (geo, mat) => { const m = new THREE.SkinnedMesh(geo, mat); if (geo.morphTargetsRelative) { m.morphTargetInfluences = mf; if (!mat.morphTargets) { mat.morphTargets = mat.morphNormals = true; mat.needsUpdate = true; } } m.castShadow = true; m.receiveShadow = true; m.userData.hdPersonagem = true; m.frustumCulled = true; o.grupo.add(m); m.bind(esq, id); malhas.push(m); return m; };
+    const mPele = matPele(o.pele, false, o.monstro, o.crianca), bit = p => 1 << E.roupas.indexOf(p); let daRoupa = [], api = {};
     function vestirRoupa() {
       const T = tecidosDe(o.roupa), p = st.partes[T.peca] ? T.peca : 'jaqueta', TT = p === T.peca ? T : tecidosDe(Object.assign({}, o.roupa, { peca: 'jaqueta', estampa: null }));
       daRoupa.forEach(m => { o.grupo.remove(m); malhas.splice(malhas.indexOf(m), 1); }); daRoupa = [];
-      { const gp = fatia('pele', b => b & bit(p), p); daRoupa.push(por1(o.semCabeca ? semCabeca(gp, p) : gp, mPele)); }
-      for (const [r] of st.partes[p].grupos) { let g = fatia(p, x => x === r, r); const mt = TT.regioes[r] ? TT.regioes[r]() : TT.regioes[0](); if ((r === 0 || r === 2) && p === T.peca) g = comEstampa(g, p); daRoupa.push(por1(g, mt)); }
+      { const gp = fatia(qual('pele'), b => b & bit(p), p); daRoupa.push(por1(o.semCabeca ? semCabeca(gp, p) : gp, mPele)); }
+      for (const [r] of st.partes[p].grupos) { let g = fatia(qual(p), x => x === r, r); const mt = TT.regioes[r] ? TT.regioes[r]() : TT.regioes[0](); if ((r === 0 || r === 2) && p === T.peca) g = comEstampa(g, qual(p)); daRoupa.push(por1(g, mt)); }
       api.peca = p;
-      if (TT.calcaSeparada) daRoupa.push(por1(comEstampa(st.partes.calca.geo, 'calca'), TT.calca()));
+      if (TT.calcaSeparada) daRoupa.push(por1(comEstampa(st.partes[qual('calca')].geo, qual('calca')), TT.calca()));
     }
     vestirRoupa(); const alvo = pecaDe(o.roupa); if (!st.partes[alvo]) pedir(alvo).then(ok => { if (ok) { vestirRoupa(); api.mudou(); } });
-    /* couro marrom escuro: a foto do couro puxa para o vermelho */ const botaCor = new THREE.Color(0.225, 0.265, 0.275); if (!(J.vestuario && (J.vestuario.ROUPAS[o.roupa.id] || {}).sapato)) por1(st.partes.bota.geo, remendo(padrao({ map: tex('bota_cor', true), normalMap: tex('bota_nor'), color: botaCor, roughness: 0.62 }), {}));
+    /* couro marrom escuro: a foto do couro puxa para o vermelho */ const botaCor = new THREE.Color(0.225, 0.265, 0.275); let botas = null; if (!(J.vestuario && (J.vestuario.ROUPAS[o.roupa.id] || {}).sapato)) botas = por1(st.partes.bota.geo, remendo(padrao({ map: tex('bota_cor', true), normalMap: tex('bota_nor'), color: botaCor, roughness: 0.62 }), {}));
     // cabelo preso na cabeca; sobrancelha, cilios, dentes e lingua
     const corCab = o.corCabelo === undefined ? o.pele.cabelo : o.corCabelo, bal = { value: new THREE.Vector3() }; let mCab = [];
     function porCabelo(nome) {
       mCab.forEach(m => { m.parent.remove(m); m.material.dispose(); const i = malhas.indexOf(m); if (i >= 0) malhas.splice(i, 1); }); mCab = []; if (nome === 'nada') return;
-      for (const r of [0, 1]) { const q = st.partes[(r ? 'touca_' : 'cabelo_') + nome]; if (!q) continue; const mt = matFio(corCab, { touca: r === 1, raspado: nome === 'raspado' || nome === 'moicano' || nome === 'topete', corte: o.escondeCabelo, dentro: o.dentro, balanco: bal });
+      for (const r of [0, 1]) { const q = st.partes[qual((r ? 'touca_' : 'cabelo_') + nome)]; if (!q) continue; const mt = matFio(corCab, { touca: r === 1, raspado: nome === 'raspado' || nome === 'moicano' || nome === 'topete', corte: o.escondeCabelo, dentro: cri && o.dentro ? { c: o.dentro.c, r: o.dentro.r.map(x => x * 0.985), borda: [o.dentro.borda[0] - 0.016, o.dentro.borda[1]] } : o.dentro, balanco: bal });
         if (r) { mt.skinning = true; const m = por1(q.geo, mt); semSombra(m); m.renderOrder = 1; mCab.push(m); continue; } // (a touca dobra com a pele: nao abre falha na nuca quando a cabeca vira)
         const m = new THREE.Mesh(q.geo, mt); m.position.set(0, -1.6, -E.cz); m.castShadow = true; m.receiveShadow = true; m.userData.hdPersonagem = true; m.frustumCulled = false; o.cab.add(m); mCab.push(m); }
     }
     const cab = o.semCabeca ? 'nada' : o.cabelo || 'curto'; if (cab === 'nada' || st.partes['touca_' + cab]) porCabelo(cab); else { porCabelo('curto'); pedir('cabelo_' + cab).then(ok => { if (ok) { porCabelo(cab); api.mudou(); } }); }
-    let mB = null; if (!o.semCabeca) { const mFio = remendo(padrao({ map: tex('pelos', false), color: lin(corCab).lerp(new THREE.Color(0.02, 0.013, 0.01), 0.35), roughness: 0.8, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -2 }), {});
+    let mB = null; const miudos = {}; if (!o.semCabeca) { const mFio = remendo(padrao({ map: tex('pelos', false), color: lin(corCab).lerp(new THREE.Color(0.02, 0.013, 0.01), 0.35), roughness: 0.8, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -2 }), {});
     const mCil = remendo(padrao({ map: tex('pelos', false), color: 0x060403, roughness: 0.6, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }), {});
-    const sob = por1(st.partes.sobr.geo, mFio), cil = por1(st.partes.cilios.geo, mCil); semSombra(sob); semSombra(cil); sob.renderOrder = 1; cil.renderOrder = 2;
-    mB = remendo(padrao({ map: tex('boca', true), color: 0xb0a8a0, roughness: 0.28 }), {}); [por1(st.partes.dentes.geo, mB), por1(st.partes.lingua.geo, mB)].forEach(semSombra); }
+    const sob = por1(st.partes.sobr.geo, mFio), cil = por1(st.partes.cilios.geo, mCil); semSombra(sob); semSombra(cil); sob.renderOrder = 1; cil.renderOrder = 2; miudos.sobr = sob; miudos.cilios = cil;
+    mB = remendo(padrao({ map: tex('boca', true), color: 0xb0a8a0, roughness: 0.28 }), {}); miudos.dentes = por1(st.partes.dentes.geo, mB); miudos.lingua = por1(st.partes.lingua.geo, mB); semSombra(miudos.dentes); semSombra(miudos.lingua); }
     // olhos: globo do jogo dentro das palpebras; piscar gira as palpebras de verdade
     const maos = [controleMao(por, 0), controleMao(por, 1)], exp = { medo: 0, boca: 0 };
     const olhos = o.semCabeca ? [] : E.olhos.map((p, i) => {
@@ -6915,8 +6965,25 @@ J.pessoa = (() => {
       malhas, por, esq, maos, olhos, mPele, mBoca: mB, cz: E.cz, novo: true, aoMudar: null, mudou() { if (api.aoMudar) api.aoMudar(); },
       fechar(i, v, pol) { maos[i].fechar(v, pol); },
       ponta(i, a) { dobrar(por['ponta' + i], a); },
-      boca(v) { exp.boca = v; dobrar(por.maxilar, v * 0.32); }, medo(v) { exp.medo = v; }, balanco: bal.value
+      boca(v) { exp.boca = v; dobrar(por.maxilar, v * 0.32); }, balanco: bal.value,
+      medo(v, soOlhos) { exp.medo = v * (exprOn || cri ? 0.6 : 1); mf[2] = soOlhos ? 0 : Math.min(1, Math.max(0, v)) * 0.85; }, choro(v) { mf[0] = v; }, alivio(v) { mf[1] = v; }, esforco(v) { mf[3] = v; }, expr: mf, ehCrianca: () => cri, comRosto,
+      // o rosto do Davi: sujeira, vermelhidao e lagrimas (0 a 1 cada)
+      rosto(suj, verm, lag) { const u = mPele.userData.uni.rosK; if (!u || !cri) return; if (suj !== undefined) u.value.x = suj; if (verm !== undefined) u.value.y = verm; if (lag !== undefined) u.value.z = lag; }
     });
+    // liga as expressoes do rosto do adulto (para as cenas)
+    function comRosto() {
+      if (cri || exprOn || o.semCabeca) return; if (!st.partes['pele@e']) { pedirRosto().then(ok => { if (ok) comRosto(); }); return; } exprOn = true;
+      const p = api.peca, liga = (m, g) => { if (!m) return; m.geometry = g; m.morphTargetInfluences = mf; m.material.morphTargets = m.material.morphNormals = true; m.material.needsUpdate = true; }; liga(malhas.find(m => m.material === mPele), fatia('pele@e', b => b & bit(p), p)); liga(miudos.sobr, st.partes['sobr@e'].geo); liga(miudos.cilios, st.partes['cilios@e'].geo);
+    }
+    // o adulto vira a crianca: troca a forma de cada peca, o lugar dos olhos, das palpebras e do queixo, e o cabelo
+    function virarCrianca() {
+      const C = st.esqC, move = (n, p) => { por[n].position.fromArray(p); esq.boneInverses[E.ossos.indexOf(n)].makeTranslation(-p[0], -p[1] - 1.6, -p[2] - E.cz); }; cri = true;
+      C.olhos.forEach((p, i) => { move('palpS' + i, p); move('palpI' + i, p); olhos[i].grupo.position.set(p[0], p[1], p[2] - 0.0008); olhos[i].grupo.scale.setScalar(C.raioOlho / E.raioOlho); }); move('maxilar', C.maxilar);
+      const U = mPele.userData.uni; if (U.rosR && C.rosto) { U.rosR.value.fromArray(C.rosto); U.rosK.value.set(0.80, 0.85, 0.30); } mPele.normalScale.set(0.42, 0.42); if (U.pmA && C.pontos) ['pmA', 'pmB', 'pmC', 'pmD', 'pmE'].forEach((n, i) => U[n].value.fromArray(C.pontos[i]));
+      vestirRoupa(); const poe = (m, n) => { if (!m) return; m.geometry = st.partes[n + '@c'].geo; if (m.geometry.morphTargetsRelative) { m.morphTargetInfluences = mf; m.material.morphTargets = m.material.morphNormals = true; m.material.needsUpdate = true; } };
+      poe(botas, 'bota'); for (const n in miudos) poe(miudos[n], n); if (cab === 'curto') porCabelo(cab); api.mudou();
+    }
+    if (o.crianca && !o.semCabeca) { if (st.esqC) virarCrianca(); else pedirCrianca().then(ok => { if (ok) virarCrianca(); }); }
     return api;
   }
 
@@ -6932,8 +6999,8 @@ J.pessoa = (() => {
   // o corte que aparece: o chapeu pode trazer o seu (trancas, espetado); depois vale o da loja ('cab3') ou o nome direto ('cacheado')
   const nomeCabelo = b => { const cc = J.vestuario.cabeloDe(J.peca('chapeu', b.chapeu)), it = J.CATALOGO.cabelo.find(c => c.id === b.cabelo); return cc.forma || (it ? it.forma : CABELOS.includes(b.cabelo) ? b.cabelo : 'curto'); };
   // espera a roupa e o cabelo de um boneco chegarem (a loja usa antes de mostrar)
-  const preparar = b => { if (!st.pronto) return Promise.resolve(false); const p = [], r = pecaDe(J.peca('roupa', b.roupa)); p.push(pedir(r)); const nc = nomeCabelo(b); if (nc !== 'nada') p.push(pedir('cabelo_' + nc)); return Promise.all(p).then(() => Promise.all(['_cor', '_nor'].map(k => st.man.tex[r + k] ? tex(r + k, k === '_cor').pronta : null))); };
-  return { carregar, baixarCorpo, bytesCorpo, vestir, preparar, nomeCabelo, pedir, pecaDe, CABELOS, ossos, controleMao, matPele, matFio, matTecido, criarOlho, tecidoCor, lin, tecidosDe, corEstampa, fatia, comEstampa, tex, remendo, get pronto() { return st.pronto && !(J.cfg.d.bonecoSimples || J.cfg.d.semPessoa); }, estado: st, quando(f) { if (st.pronto) f(); else st.ouvintes.push(f); } };
+  const preparar = b => { if (!st.pronto) return Promise.resolve(false); const p = [], r = pecaDe(J.peca('roupa', b.roupa)); p.push(pedir(r)); const nc = nomeCabelo(b); if (nc !== 'nada') p.push(pedir('cabelo_' + nc)); if (b.crianca) p.push(pedirCrianca()); return Promise.all(p).then(() => Promise.all(['_cor', '_nor'].map(k => st.man.tex[r + k] ? tex(r + k, k === '_cor').pronta : null))); };
+  return { carregar, baixarCorpo, bytesCorpo, vestir, preparar, nomeCabelo, pedir, pedirCrianca, pedirRosto, adiantar, pecaDe, CABELOS, ossos, controleMao, matPele, matFio, matTecido, criarOlho, tecidoCor, lin, tecidosDe, corEstampa, fatia, comEstampa, tex, remendo, get pronto() { return st.pronto && !(J.cfg.d.bonecoSimples || J.cfg.d.semPessoa); }, estado: st, quando(f) { if (st.pronto) f(); else st.ouvintes.push(f); } };
 })();
 
 // roupas.js — colecao da loja feita sob medida para o corpo novo (motor/20_pessoa.js):
@@ -7454,7 +7521,7 @@ J.pessoa.criar = function (b, opts) {
   // cabelo: o estilo escolhido na loja (ou o do proprio boneco), amassado por baixo do chapeu quando precisa
   const cc = W.cabeloDe(chapeu), nomeCab = P.nomeCabelo(b);
   const corCab = cc.cor !== undefined ? cc.cor : b.corCabelo !== undefined && b.corCabelo !== null ? b.corCabelo : tinta.cor;
-  const hd = P.vestir({ grupo: g, corpo: bacia, tronco, cab, pernas, bracos, pele, roupa, chapeu, cabelo: nomeCab, corCabelo: corCab, dentro: cc.dentro || null, escondeCabelo: null, semCabeca: !!b.semCabeca, monstro: opts && opts.monstro ? { value: 0 } : null });
+  const hd = P.vestir({ grupo: g, corpo: bacia, tronco, cab, pernas, bracos, pele, roupa, chapeu, cabelo: nomeCab, corCabelo: corCab, dentro: cc.dentro || null, escondeCabelo: null, semCabeca: !!b.semCabeca, crianca: !!b.crianca, monstro: opts && opts.monstro ? { value: 0 } : null });
   hd.grupo = g; hd.soltos = []; hd.extras = [];
 
   // lanterna na mao direita
@@ -7541,7 +7608,7 @@ J.pessoa.criar = function (b, opts) {
     if (fecha !== undefined) hd.fechar(i, fecha, fecha * 0.7, 0.8 * (1 - 0.6 * w));
   }
   function fecharMao(i, v) { hd.fechar(i, v, 0.15 + v * 0.55); }
-  saida = { alcancar, perna, luzGrupo: lg, grupo: g, cab, lanterna, lente: Lz.lente, animar, fecharMao, corLuz: lant.luz, hd: true, novo: true, pernas, bracos, tronco, corpo, bacia, olhos: hd.olhos, pele: hd, porCabeca, luzPos: [-0.20, -0.52, 0.56], boca: v => hd.boca(v), medo: v => { hd.medo(v); tremor = v > 0.35 ? (v - 0.35) * 0.8 : 0; }, tremer: v => { tremor = v; }, aoVestir: null };
+  saida = { alcancar, perna, luzGrupo: lg, grupo: g, cab, lanterna, lente: Lz.lente, animar, fecharMao, corLuz: lant.luz, hd: true, novo: true, pernas, bracos, tronco, corpo, bacia, olhos: hd.olhos, pele: hd, porCabeca, luzPos: [-0.20, -0.52, 0.56], boca: v => hd.boca(v), medo: (v, soOlhos) => { hd.medo(v, soOlhos); tremor = v > 0.35 ? (v - 0.35) * 0.8 : 0; }, tremer: v => { tremor = v; }, choro: v => hd.choro(v), alivio: v => hd.alivio(v), esforco: v => hd.esforco(v), rosto: (s, v, l) => hd.rosto(s, v, l), comRosto: () => hd.comRosto(), aoVestir: null };
   if (opts && opts.monstro && !b.semCabeca) saida.monstro = J.pessoa.monstruar(saida);
   saida.semLanterna = v => { lg.visible = !v; };
   saida.mostrar = (qual, v) => { g.traverse(c => { if (c.userData.parteDe === qual) c.visible = v; }); }; // qual: 'acessorio' (mochila, capa...) ou 'chapeu'
@@ -7552,7 +7619,7 @@ J.pessoa.criar = function (b, opts) {
 // O queixo da propria cabeca cai e estica, os cantos da boca rasgam, dentes de agulha crescem da gengiva, fios de baba ligam
 // os dois lados, os olhos ficam pretos e brilhantes e os dedos esticam. (a pele escurece no shader: ver 20_pessoa.js)
 J.pessoa.monstruar = function (bn) {
-  const P = J.pessoa, hd = bn.pele, cab = bn.cab, max = hd.por.maxilar, V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = J.rng ? J.rng(913) : Math.random, cz = hd.cz, lim = (x, a, c) => Math.max(a, Math.min(c, x)), sv = (a, b, x) => { x = lim((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+  const P = J.pessoa, E = P.estado.esq, hd = bn.pele, cab = bn.cab, max = hd.por.maxilar, V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = J.rng ? J.rng(913) : Math.random, cz = hd.cz, lim = (x, a, c) => Math.max(a, Math.min(c, x)), sv = (a, b, x) => { x = lim((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
   const pronto = m => { m.userData.lin = m.userData.corLin = m.userData.hdFeito = m.userData.semRelevo = true; return m; };
   const mD = pronto(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.16, metalness: 0 })), mF = pronto(new THREE.MeshStandardMaterial({ color: 0x3a0a0c, roughness: 0.08, transparent: true, opacity: 0.72 })), mG = pronto(new THREE.MeshBasicMaterial({ color: 0x010001, side: THREE.BackSide }));
   // agulhas: cones tortos numa malha so por queixada (raiz escura, ponta clara)
@@ -7568,16 +7635,17 @@ J.pessoa.monstruar = function (bn) {
   const dC = poe(cab, agulhas(true), mD, 0, 1.5415 - 1.6, -cz), dB = poe(max, agulhas(false), mD, 0, 1.5215 - 1.56807, -0.04451), fundo = poe(cab, new THREE.SphereGeometry(1, 18, 12), mG, 0, -0.072, 0.012); fundo.scale.set(0.030, 0.040, 0.050);
   // fios de baba que esticam entre as queixadas
   const fios = [-1.15, -0.8, 0.62, 0.98, 1.22].map(a => { const g = new THREE.CylinderGeometry(1, 1, 1, 6, 8, true), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 0.28 + 0.72 * Math.pow(Math.abs(y) * 2, 2.2); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals(); const m = poe(cab, g, mF, 0, 0, 0); return { m, a: V(Math.sin(a) * 0.0235, 1.538 - 1.6, 0.094 + Math.cos(a) * 0.030 - cz), b: V(Math.sin(a) * 0.0225, 1.5235 - 1.56807, 0.094 + Math.cos(a) * 0.029 - 0.04451), some: 0.72 + rnd() * 0.5 }; });
-  const corOlho = hd.olhos.map(o => o.globo.material.color.clone()), corBoca = hd.mBoca.color.clone(), preto = new THREE.Color(0x020202), escuro = new THREE.Color(0x3a1210), v1 = V(), v2 = V(), EY = V(0, 1, 0), uM = hd.mPele.userData.uMon, base = max.position.clone(), dedo0 = [0, 1].map(i => hd.maos[i].dedos.map(l => l[0])); let kA = 0;
+  const corOlho = hd.olhos.map(o => o.globo.material.color.clone()), corBoca = hd.mBoca.color.clone(), preto = new THREE.Color(0x020202), escuro = new THREE.Color(0x3a1210), v1 = V(), v2 = V(), EY = V(0, 1, 0), uM = hd.mPele.userData.uMon, base = max.position.clone(), dedo0 = [0, 1].map(i => hd.maos[i].dedos.map(l => l[0])); let kA = 0, virou = false, LB = 1, dyB = 0, dzB = 0;
   return function (k, t) {
-    k = lim(k, 0, 1); if (k < 0.001 && kA < 0.001) return; kA = k; t = t === undefined ? performance.now() / 1000 : t; if (uM) uM.value = sv(0, 0.8, k);
+    k = lim(k, 0, 1); if (k < 0.001 && kA < 0.001) return; kA = k;
+    if (!virou && hd.ehCrianca()) { const C = P.estado.esqC, G = C.pontos; virou = true; LB = G[0][0] / 0.0215; base.fromArray(C.maxilar); dyB = G[4][1] - 1.5310; dzB = G[4][2] - 0.130; dC.position.set(0, G[5][1] - 1.6, dzB - cz); dB.position.set(0, G[6][1] - 1.6 - C.maxilar[1], dzB - C.maxilar[2] - cz); fios.forEach(f => { f.a.x *= LB; f.b.x *= LB; f.a.y += dyB; f.b.y += dyB - C.maxilar[1] + E.zero.maxilar[1]; f.a.z += dzB; f.b.z += dzB - C.maxilar[2] + E.zero.maxilar[2]; }); } t = t === undefined ? performance.now() / 1000 : t; if (uM) uM.value = sv(0, 0.8, k);
     // a cabeca da trancos (fica parada, vira de uma vez, fica parada) em vez de so tremer
     const n = Math.floor(t * 11), al = s => { const x = Math.sin((n + s) * 78.233) * 43758.5453; return x - Math.floor(x) - 0.5; }, tr = k * (1 - 0.45 * sv(0.75, 1, k)), abre = sv(0.10, 1, k), r = 0.05 * Math.sin(t * 31) * k;
     cab.scale.set(1 - 0.10 * k, 1 + 0.30 * k, 1 + 0.10 * k); cab.position.y += 0.045 * k; cab.position.z += 0.012 * k; cab.rotation.x -= 0.20 * k; cab.rotation.z += al(1) * 0.55 * tr; cab.rotation.y += al(5) * 0.45 * tr;
     max.quaternion.copy(max.userData.q0); max.rotateX(1.12 * abre + r); max.rotateZ(al(9) * 0.20 * k); max.position.set(base.x, base.y - 0.026 * abre, base.z - 0.004 * abre);
-    const d = sv(0.18, 0.85, k); [dC, dB].forEach((m, i) => { m.visible = d > 0.01; m.scale.set(1, Math.max(0.01, d * (i ? 1.05 : 1.2)), 1); }); fundo.visible = abre > 0.05; fundo.scale.set(0.027, 0.022 + 0.024 * abre, 0.026); fundo.position.set(0, -0.066 - 0.020 * abre, 0.004);
+    const d = sv(0.18, 0.85, k); [dC, dB].forEach((m, i) => { m.visible = d > 0.01; m.scale.set(LB, Math.max(0.01, d * (i ? 1.05 : 1.2)), 1); }); fundo.visible = abre > 0.05; fundo.scale.set(0.027, 0.022 + 0.024 * abre, 0.026); fundo.position.set(0, -0.066 - 0.020 * abre + dyB, 0.004 + dzB);
     max.updateMatrix(); fios.forEach(f => { const on = abre > 0.08 && abre < f.some; f.m.visible = on; if (!on) return; v2.copy(f.b).applyMatrix4(max.matrix); v1.copy(v2).sub(f.a); const L = v1.length() || 1e-4; f.m.position.copy(f.a).addScaledVector(v1, 0.5); f.m.quaternion.setFromUnitVectors(EY, v1.multiplyScalar(1 / L)); const e = 0.0016 * Math.min(1, 0.018 / L) + 0.0002; f.m.scale.set(e, L, e); });
-    const ko = sv(0.08, 0.5, k); hd.olhos.forEach((o, i) => { o.globo.material.color.copy(corOlho[i]).lerp(preto, ko); o.piscar(0); }); hd.mBoca.color.copy(corBoca).lerp(escuro, sv(0, 0.5, k)); hd.medo(k * 1.6);
+    const ko = sv(0.08, 0.5, k); hd.olhos.forEach((o, i) => { o.globo.material.color.copy(corOlho[i]).lerp(preto, ko); o.piscar(0); }); hd.mBoca.color.copy(corBoca).lerp(escuro, sv(0, 0.5, k)); hd.medo(k * 1.6, true);
     dedo0.forEach((l, i) => l.forEach(b => { b.scale.set(1 - 0.12 * k, 1 + 0.55 * k, 1 - 0.12 * k); })); if (k > 0.03) { hd.fechar(1, 0.42 - 0.20 * k, 0.1, 0.8 - 1.2 * k); }
   };
 };
@@ -7950,7 +8018,7 @@ J.pessoa.tarefa = (() => {
   const GOLPE_CORPO = bates => { const K = [[0, 0.03, 0, 0, 0.01, -0.14, 0.12, 0]]; bates.forEach(b => K.push([b - 0.38, -0.10, -0.34, -0.03, 0.0, -0.14, 0.12, -0.05], [b, 0.24, 0.20, 0.02, 0.065, -0.14, 0.12, 0.09], [b + 0.18, 0.17, 0.12, 0.01, 0.045, -0.14, 0.12, 0.06])); K.push([bates[bates.length - 1] + 1.0, 0.03, 0, 0, 0.01, -0.12, 0.10, 0]); return K; };
 
   function criar(tipo, A, bn, alvoMundo, aoSom, externo) {
-    const C = CENAS[tipo]; if (!C || !bn.novo || bn.hd !== true || !bn.pele.maos) return null; const g = bn.grupo, Es = [0, 1].map(i => ({ i, B: bn.bracos[i], M: bn.pele.maos[i] })), fx = efeitos(g); if (bn.semLanterna) bn.semLanterna(true); else if (bn.luzGrupo) bn.luzGrupo.visible = false;
+    const C = CENAS[tipo]; if (!C || !bn.novo || bn.hd !== true || !bn.pele.maos) return null; if (bn.comRosto) bn.comRosto(); const g = bn.grupo, Es = [0, 1].map(i => ({ i, B: bn.bracos[i], M: bn.pele.maos[i] })), fx = efeitos(g); if (bn.semLanterna) bn.semLanterna(true); else if (bn.luzGrupo) bn.luzGrupo.visible = false;
     const cCorpo = curva(C.objs && C.objs[0] && C.objs[0].golpe ? GOLPE_CORPO(C.bate) : C.corpo || QUIETO), cCab = C.cabeca ? curva(C.cabeca) : null, cOlha = curva(C.olha || [[0, 1]]), cMedo = C.medo ? curva(C.medo) : null, cAlav = C.alavanca && externo ? curva(C.alavanca) : null, alvoL = V(0, 1.1, C.alvo || 0.5);
     const mh = [0, 1].map(() => ({ H: V(), Q: Qt(), w: 0, d: DEDOS.mole.d.map(x => x.slice()), p: DEDOS.mole.p.slice() })), acha = () => { if (alvoMundo) { g.updateWorldMatrix(true, false); g.worldToLocal(alvoL.copy(alvoMundo)); } };
 
@@ -8018,7 +8086,7 @@ J.pessoa.tarefa = (() => {
       let ax = 0, ay = 0; if (tem) { ca.copy(bn.cab.position).add(bn.corpo.position).add(v2.set(0, 0.0, 0.08)); fo.sub(ca); ay = lim(Math.atan2(fo.x, Math.max(0.05, fo.z)), -1.0, 1.0); ax = lim(-Math.atan2(fo.y, Math.hypot(fo.x, fo.z)), -0.7, 0.95); } if (C.recuo !== undefined && t > C.recuo && t < C.recuo + 0.8) { const k = Math.exp(-(t - C.recuo) * 3.2); ay += 0.55 * k; ax -= 0.10 * k; }
       ax *= lo; ay *= lo; const kv = corte ? 1 : 1 - Math.exp(-dt * 6.5), ke = corte ? 1 : 1 - Math.exp(-dt * 16); olX += (ax * 0.72 - olX) * kv; olY += (ay * 0.72 - olY) * kv; exX += (ax - exX) * ke; exY += (ay - exY) * ke; const cx = cCab ? cCab(t) : [0, 0];
       bn.cab.rotation.set(olX + cx[0] + 0.012 * Math.sin(t * 0.9), olY + cx[1] + 0.02 * Math.sin(t * 0.6 + 1), bn.cab.rotation.z - 0.25 * olY * 0.3); let ex = exY - olY, ey = exX - olX; if (C.le !== undefined && t > C.le) { const u = (t - C.le) % 0.95; ex += mix(-0.13, 0.13, sv(u / 0.75)) - (u > 0.80 ? 0.26 * sv((u - 0.80) / 0.15) : 0); ey += 0.02 * Math.floor((t - C.le) / 0.95) - 0.02; } bn.olhos.forEach(e => { if (e.olhar) e.olhar(lim(ex, -0.42, 0.42), lim(ey, -0.3, 0.3)); });
-      if (C.objs && C.objs[0] && C.objs[0].golpe && bn.boca) { let b = 0; for (const z of C.bate) b = Math.max(b, Math.exp(-Math.pow((t - z) * 6, 2)) * 0.30); bn.boca(b); }
+      if (C.objs && C.objs[0] && C.objs[0].golpe && bn.boca) { let b = 0; for (const z of C.bate) b = Math.max(b, Math.exp(-Math.pow((t - z) * 6, 2)) * 0.30); bn.boca(b); if (bn.esforco) bn.esforco(Math.min(1, 0.30 + b * 2.4)); } else if (bn.esforco) bn.esforco(0.22); // (concentrado no que as maos fazem)
       bn.cab.updateMatrixWorld(true);
       // sons e efeitos na hora certa
       for (const [te, som] of C.ev || []) if (t >= te && !feitos.has(te + som)) { feitos.add(te + som); bn.bracos[0].mao.getWorldPosition(pMao); if (aoSom) aoSom(som, pMao.clone()); }
@@ -8026,7 +8094,7 @@ J.pessoa.tarefa = (() => {
       if (C.bate) C.bate.forEach(b => { if (t >= b && !feitos.has('b' + b)) { feitos.add('b' + b); const pb = alvoL.clone(); pb.z -= 0.02; fx.lascas(pb, 16, 0x9c8e78, V(0, 0.2, -0.9)); fx.po(pb, 4, 0xa89a84, V(0, 0, -0.35)); } });
       fx.anda(dt);
     }
-    function limpar() { objs.forEach(o => g.remove(o.piv)); fx.limpar(); if (bn.medo) bn.medo(0); if (bn.boca) bn.boca(0); }
+    function limpar() { objs.forEach(o => g.remove(o.piv)); fx.limpar(); if (bn.medo) bn.medo(0); if (bn.boca) bn.boca(0); if (bn.esforco) bn.esforco(0); }
     return { quadro, C, dur: C.dur, ev: C.ev, tremor: C.tremor, objs, alvoL, Es, fx, limpar };
   }
   return { criar, CENAS, DEDOS, braco, cabo, pinca, pega, efeitos, curva, memo };
@@ -8301,6 +8369,7 @@ J.encena = (() => {
     op = op || {}; const P = J.pessoa, bn = op.bn || J.criarBoneco(b, { relaxado: true }), novo = !!(bn.novo && bn.pele && bn.pele.maos), sk = !novo && b && b.skin && b.skin !== 'skin0' && J.criarSkin ? J.CATALOGO.skin.find(s => s.id === b.skin) || null : null, raiz = new THREE.Group(), g = bn.grupo, esc = op.escala || 1;
     raiz.add(g); g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.scale.setScalar(esc); g.visible = true; const semLant = v => { if (bn.semLanterna) bn.semLanterna(v); else if (bn.lanterna && bn.lanterna.parent) bn.lanterna.parent.visible = !v; }; semLant(true);
     g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+    if (novo && bn.comRosto) bn.comRosto(); // (nas cenas o rosto tem expressao)
     let fp = null; if (sk && P.pronto && P.bracosFP) try { fp = P.bracosFP.criar(b, [0, 1], sk); raiz.add(fp.grupo); } catch (e) { console.error(e); fp = null; }
     const esq = novo ? null : bn.esq || (bn.corpo && bn.pernas ? { corpo: bn.corpo, pernas: bn.pernas.map(p => ({ q: p.quadril, joelho: p.joelho, pe: p.tornoz })), cb: bn.cab } : null), QY = esq ? esq.pernas[0].q.position.y : 0.93; let topo = 1.80; if (!novo) { g.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(g); topo = bx.max.y - bx.min.y; }
     const Es = [0, 1].map(i => novo ? { i, B: bn.bracos[i], M: bn.pele.maos[i] } : fp ? fp.lado(i) : { i, B: (bn.bracos || [])[i], M: null }), pose0 = {}; let ultima = pose0, perto = false, cabida = 1;
@@ -8349,9 +8418,9 @@ J.encena = (() => {
     return {
       raiz, bn, g, sk, novo, fp, Es, esc, esq, topo, pose, mao, olhar, ombro, dePerto, semLant, cabeca, get cabida() { return cabida; }, corte() { ol.ok = false; }, get perto() { return perto; },
       rosto: novo || !!(sk && sk.tipo === 'ogato'), // (tem rosto de gente: vale um close)
-      medo(v) { if (bn.medo) bn.medo(v); }, boca(v) { if (bn.boca) bn.boca(v); else if (bn.ossos && bn.ossos.abrirBoca) bn.ossos.abrirBoca(v); },
+      medo(v) { if (bn.medo) bn.medo(v); }, choro(v) { if (bn.choro) bn.choro(v); }, alivio(v) { if (bn.alivio) bn.alivio(v); }, esforco(v) { if (bn.esforco) bn.esforco(v); }, lagrimas(s, v, l) { if (bn.rosto) bn.rosto(s, v, l); }, boca(v) { if (bn.boca) bn.boca(v); else if (bn.ossos && bn.ossos.abrirBoca) bn.ossos.abrirBoca(v); },
       soltar() { // devolve o boneco como veio (ele e usado de novo nas outras cenas)
-        dePerto(false); g.visible = true; if (cabeca) cabeca.visible = true; g.scale.setScalar(1); if (esq && !novo) { esq.corpo.rotation.set(0, 0, 0); esq.corpo.position.x = esq.corpo.position.z = 0; } if (bn.medo) bn.medo(0); if (bn.boca) bn.boca(0); if (bn.bracos) bn.bracos.forEach(q => { if (q.fixo) q.ombro.position.copy(q.fixo); }); raiz.remove(g); if (raiz.parent) raiz.parent.remove(raiz);
+        dePerto(false); g.visible = true; if (cabeca) cabeca.visible = true; g.scale.setScalar(1); if (esq && !novo) { esq.corpo.rotation.set(0, 0, 0); esq.corpo.position.x = esq.corpo.position.z = 0; } if (bn.medo) bn.medo(0); if (bn.choro) { bn.choro(0); bn.alivio(0); bn.esforco(0); } if (bn.boca) bn.boca(0); if (bn.bracos) bn.bracos.forEach(q => { if (q.fixo) q.ombro.position.copy(q.fixo); }); raiz.remove(g); if (raiz.parent) raiz.parent.remove(raiz);
       }
     };
   }
@@ -8569,7 +8638,7 @@ J.cenaCarro = (() => {
     const estado = e => {
       MIU.forEach(volta); C.pino(e.pino || 0); C.porta(e.porta || 0); C.luvas(e.luvas || 0); C.direcao(0); C.volume(e.vol || 0); C.sintonia(e.sint === undefined ? 0.22 : e.sint); C.ponteiros(0, e.painel ? 0.12 : 0); C.luz({ painel: e.painel || 0, dial: e.dial || 0, farol: e.farol || 0, lanterna: e.farol || 0 });
       if (e.quebrado) { if (!C.cacos) { C.trincar(IMP, 1); C.quebrar(IMP, 1); } C.cacos.assentar(); } else C.inteiro(); if (e.capa) poe.capa(); if (e.frente) poe.frenteColo(); if (e.velha) poe.velha(); if (e.mexida) { poe.mapa(); poe.manual(); poe.recibos(); }
-      fiosPara(e.fios ? 1 : 0, 9); lg.visible = e.lant !== false; pedra.visible = !!e.pedra; if (D) D.raiz.visible = !!e.davi; A.raiz.visible = e.ator !== false; A.corte(); if (D) D.corte(); C.sempre = true; C.sombraDentro(!!e.dentro); J.feixeCena = !e.dentro; L.ponto.i = 0; L.foco.i = 0; L.foco.cor.copy(LANTERNA); L.foco.pen = 1; L.foco.ang = 0.62;
+      fiosPara(e.fios ? 1 : 0, 9); lg.visible = e.lant !== false; pedra.visible = !!e.pedra; if (D) { D.raiz.visible = !!e.davi; D.choro(0.15); D.lagrimas(0.85, 0.75, 0.45); } A.raiz.visible = e.ator !== false; A.medo(0.3); A.esforco(e.sentado ? 0.25 : 0); A.alivio(0); A.corte(); if (D) D.corte(); C.sempre = true; C.sombraDentro(!!e.dentro); J.feixeCena = !e.dentro; L.ponto.i = 0; L.foco.i = 0; L.foco.cor.copy(LANTERNA); L.foco.pen = 1; L.foco.ang = 0.62;
       if (A.novo && A.bn.mostrar) A.bn.mostrar('acessorio', !e.sentado);
       if (monstro) { monstro.ativo = !!e.monstro; }
       if (vivo.teto) vivo.teto.vol(e.dentro ? 0.16 : 0.0);
@@ -8603,7 +8672,7 @@ J.cenaCarro = (() => {
     nova((() => {
       const cm = cam([[0, 1.12, 0.67, 0.33, 0.83, 0.805, -0.225, 40], [2.7, 1.05, 0.70, 0.27, 0.84, 0.81, -0.22, 37]], { mao: 0.0035, treme: t => 0.004 * (golpe(t, 1.02, 14) + golpe(t, 1.66, 14) + golpe(t, 2.0, 14)) }), mD = trilha(0, [[0, { em: [0.93, 0.90, -0.24], d: [-0.8, -0.5, 0.2], n: [0.1, -0.6, 0.5], f: 'mole', c: [0.9, -0.55, -0.6] }], [0.60, macaneta]]), mE = trilha(1, [[0, seg1]]);
       return { dur: 2.7, cam: cm, ini() { estado({ davi: 0 }); A.dePerto(true); }, ev: [[1.03, () => som.puxao(w(0.84, 0.8, -0.2), 0.8)], [1.66, () => som.puxao(w(0.84, 0.8, -0.2), 1)], [2.0, () => som.puxao(w(0.84, 0.8, -0.2), 1.15)]],
-        quadro(t, dt) { junto(t); const tre = golpe(t, 1.02, 11) + golpe(t, 1.66, 11) + 1.2 * golpe(t, 2.0, 10); C.porta(0.0065 * puxa(t) + 0.0045 * tre * Math.abs(Math.sin(t * 74))); pt.portaE.updateMatrixWorld(true); aponta(V(1.05, 1.12, 0.27).add(V(0.004 * Math.sin(t * 3), 0.004 * Math.sin(t * 2.3), 0)), V(0.81, 0.80, -0.16), 2.3); A.mao(0, mD(t)); A.mao(1, mE(t)); A.olhar(w(0.84, 0.82, -0.2), dt); L.ponto.p.set(0.98, 0.62, 0.05); L.ponto.d = 1.6; L.ponto.i = 0.35; L.ponto.cor.copy(LANTERNA); } };
+        quadro(t, dt) { junto(t); A.esforco(0.2 + 0.6 * Math.min(1, puxa(t))); const tre = golpe(t, 1.02, 11) + golpe(t, 1.66, 11) + 1.2 * golpe(t, 2.0, 10); C.porta(0.0065 * puxa(t) + 0.0045 * tre * Math.abs(Math.sin(t * 74))); pt.portaE.updateMatrixWorld(true); aponta(V(1.05, 1.12, 0.27).add(V(0.004 * Math.sin(t * 3), 0.004 * Math.sin(t * 2.3), 0)), V(0.81, 0.80, -0.16), 2.3); A.mao(0, mD(t)); A.mao(1, mE(t)); A.olhar(w(0.84, 0.82, -0.2), dt); L.ponto.p.set(0.98, 0.62, 0.05); L.ponto.d = 1.6; L.ponto.i = 0.35; L.ponto.cor.copy(LANTERNA); } };
     })());
     nova((() => { // o rosto dele, por cima do capo: trancada... e a pedra no chao
       const cm = cam([[0, 0.36, 1.48, 0.86, 1.02, 1.47, -0.02, 34], [2.4, 0.41, 1.50, 0.80, 1.05, 1.47, -0.02, 31]], { mao: 0.004 }), mD = trilha(0, [[0, macaneta], [0.35, macaneta], [1.0, { em: [0.80, 0.955, -0.12], d: [-0.8, 0.05, 0.5], n: [0, -1, 0], f: 'apoio', c: [0.9, -0.6, -0.6] }]]), mE = trilha(1, [[0, seg1]]);
@@ -8630,7 +8699,7 @@ J.cenaCarro = (() => {
       return { dur: 4.8, cam: cm, ini() { estado({ pedra: 1, dentro: 1 }); A.dePerto(false); q1 = q2 = 0; J.feixeCena = true; }, ev: [[0.75, () => { if (h.casa.relampago) h.casa.relampago(1.15); }]],
         quadro(t, dt) {
           const g1 = pulso(t, 1.72, 0.75), g2 = pulso(t, 2.72, 0.85), arma = entre(t, 1.0, 1.7) * (1 - entre(t, 3.4, 4.3)), gg = Math.max(g1, g2), prot = entre(t, 1.5, 1.9) * (1 - entre(t, 3.6, 4.3)); A.pose({ t: tG + t, x: 1.33 - 0.09 * gg, z: 0.10, ry: -PI / 2, postura: { baixa: 0.10 + 0.05 * gg, frente: 0.05 * gg, gira: -0.10 * arma + 0.22 * gg, z: [-0.14, 0.18] }, tronco: [0.36 + 0.20 * gg - 0.06 * arma, 0.10 - 0.45 * arma + 0.75 * gg, 0.03], inclina: 0.38 });
-          bate(pedra, t); pedra.updateMatrixWorld(true); if (t >= 2.02 && !q1) { q1 = 1; C.trincar(IMP, 0.06); som.trinca(w(0.7, 1.1, 0.05)); } if (q1 && !q2) C.trincar(IMP, 0.62 * (1 - Math.exp(-(t - 2.02) * 16)) + 0.10 * lim((t - 2.1) / 0.9, 0, 1)); if (t >= 3.02 && !q2) { q2 = 1; C.trincar(IMP, 1); C.quebrar(IMP, 1.25); som.nome('vidroGrande', w(0.7, 1.1, 0.05), 1); som.cacos(w(0.4, 0.5, 0.05), 20); if (D) D.medo(1); } if (q2) C.cacos.anda(dt);
+          bate(pedra, t); A.esforco(0.25 + 0.75 * gg); A.medo(0.6 * entre(t, 3.2, 3.8)); pedra.updateMatrixWorld(true); if (t >= 2.02 && !q1) { q1 = 1; C.trincar(IMP, 0.06); som.trinca(w(0.7, 1.1, 0.05)); } if (q1 && !q2) C.trincar(IMP, 0.62 * (1 - Math.exp(-(t - 2.02) * 16)) + 0.10 * lim((t - 2.1) / 0.9, 0, 1)); if (t >= 3.02 && !q2) { q2 = 1; C.trincar(IMP, 1); C.quebrar(IMP, 1.25); som.nome('vidroGrande', w(0.7, 1.1, 0.05), 1); som.cacos(w(0.4, 0.5, 0.05), 20); if (D) D.medo(1); } if (q2) C.cacos.anda(dt);
           aponta(mV(V(1.05, 1.20, 0.34), V(1.12, 1.30, 0.42), prot), mV(V(0.45, 0.80, 0.0), V(0.50, 1.0, -0.05), prot), 4.6); A.mao(0, mD(t)); A.mao(1, mE(t)); A.olhar(gg > 0.45 && t < 3.6 ? w(1.0, 0.7, 0.5) : w(0.62, 1.06, 0.05), dt, 1, { vel: 12 }); L.ponto.p.set(0.52, 1.18, 0.42); L.ponto.d = 2.2; L.ponto.i = 0.85; L.ponto.cor.copy(LUA);
         } };
     })());
@@ -8684,7 +8753,7 @@ J.cenaCarro = (() => {
       const Q = [0.35, 0.85, 1.30, 2.05], cm = cam([[0, -0.06, 0.84, 0.44, 0.36, 1.10, -0.10, 41], [3.0, -0.03, 0.86, 0.42, 0.36, 1.11, -0.10, 37]], { mao: 0.003, treme: t => 0.0025 * (t > 0.4 ? 1 : 0) });
       const mD = trilha(0, [[0, { em: [0.332, 0.668, 0.505], d: [0.3, -0.1, 0.9], n: [0.9, 0, -0.3], f: 'aponta', c: [-1, -0.35, 0] }]]), mE = trilha(1, [[0, { em: [0.392, 0.668, 0.505], d: [-0.3, -0.1, 0.9], n: [-0.9, 0, -0.3], f: 'aponta', c: [1, -0.35, 0] }]]);
       return { dur: 3.0, texto: '[Você, baixinho] "Vai… pega, pega…"', cam: cm, ini() { estado({ quebrado: 1, porta: 1.02, dentro: 1, sentado: 1, capa: 1, fios: 1 }); A.dePerto(false); }, ev: [...Q.map(q => [q, () => faisca(V(0.362, 0.668, 0.505), 0.7)]), [0.45, () => som.arranque(w(0.2, 0.7, 1.4), 2.3, 0.9)]],
-        quadro(t, dt) { sentado(t, { rx: 0.50, dz: 0.02, ry: 0.03 * Math.sin(t * 1.2) }); let c = 0; Q.forEach(q => { c = Math.max(c, golpe(t, q, 7)); }); c = Math.max(c, t > 0.4 && t < 2.8 ? 0.30 * (0.4 + 0.6 * Math.abs(Math.sin(t * 23) * Math.sin(t * 7.3))) : 0); fiosPara(1, 9, [{ p: V(0.350, 0.668, 0.505), k: 1 }, { p: V(0.374, 0.668, 0.505), k: 1 }]); lantBanco(2.4, V(0.40, 0.92, 0.30)); A.mao(0, mD(t)); A.mao(1, mE(t)); A.olhar(t < 1.7 || t > 2.4 ? w(0.36, 0.70, 0.50) : w(0.36, 0.95, 1.2), dt, 1, { gira: 0.85 }); if (A.boca) A.boca(0.12 + 0.10 * Math.max(0, Math.sin(t * 9)) * (t < 1.6 ? 1 : 0)); L.ponto.p.set(0.36, 0.70, 0.44); L.ponto.d = 2.0; L.ponto.i = 0.35 + 3.4 * c; L.ponto.cor.copy(LANTERNA).lerp(FAISCA, lim(c * 1.8, 0, 0.9)); C.luz({ painel: 0.35 * c }); fx.anda(dt); } };
+        quadro(t, dt) { sentado(t, { rx: 0.50, dz: 0.02, ry: 0.03 * Math.sin(t * 1.2) }); let c = 0; Q.forEach(q => { c = Math.max(c, golpe(t, q, 7)); }); c = Math.max(c, t > 0.4 && t < 2.8 ? 0.30 * (0.4 + 0.6 * Math.abs(Math.sin(t * 23) * Math.sin(t * 7.3))) : 0); fiosPara(1, 9, [{ p: V(0.350, 0.668, 0.505), k: 1 }, { p: V(0.374, 0.668, 0.505), k: 1 }]); lantBanco(2.4, V(0.40, 0.92, 0.30)); A.mao(0, mD(t)); A.mao(1, mE(t)); A.olhar(t < 1.7 || t > 2.4 ? w(0.36, 0.70, 0.50) : w(0.36, 0.95, 1.2), dt, 1, { gira: 0.85 }); if (A.boca) A.boca(0.12 + 0.10 * Math.max(0, Math.sin(t * 9)) * (t < 1.6 ? 1 : 0)); A.medo(0.65); A.esforco(0.35); L.ponto.p.set(0.36, 0.70, 0.44); L.ponto.d = 2.0; L.ponto.i = 0.35 + 3.4 * c; L.ponto.cor.copy(LANTERNA).lerp(FAISCA, lim(c * 1.8, 0, 0.9)); C.luz({ painel: 0.35 * c }); fx.anda(dt); } };
     })());
 
     // ===== 9. por fora: os farois acendem fraquinhos =====
@@ -8763,7 +8832,7 @@ J.cenaCarro = (() => {
       return { dur: 4.4, texto: '[Davi] "Ele tá vindo! Corre!"', cam: cm, ini() { estado({ quebrado: 1, porta: 1.02, dentro: 1, sentado: 1, capa: 1, fios: 1, painel: 0.3, dial: 0.85, velha: 1, mexida: 1, luvas: 1.35, vol: 0.9, sint: 0.735, monstro: 1 }); nbPronta(); A.dePerto(false); if (esconde) A.raiz.visible = false; poeM(-0.7, 9.8, 'ouvindo'); J.feixeCena = true; if (vivo.motor) vivo.motor.forca(0.4); if (vivo.radio) { vivo.radio.sint(0.735); vivo.radio.vol(0.9); } }, ev: [[0.5, () => som.nome('estalo', w(-0.7, 1.8, 9.5), 1)], [2.15, () => som.rele(w(0, 0.7, 1), 1)], [2.75, () => { if (monstro && monstro.emissor && monstro.emissor.urro) monstro.emissor.urro(); }]],
         quadro(t, dt) {
           const apaga = t > 2.12 && t < 2.62 ? 0 : 1, f = fraco(t + 17) * (t > 2.62 ? 1.35 : 1) * apaga; treme(t, 1.4); sentado(t, { rx: 0.30 - 0.36 * entre(t, 1.2, 1.7), rz: 0.05, dx: -0.02 }); if (t < 2.12) poeM(-0.7, 9.8, 'ouvindo'); else poeM(-0.55 + 0.1 * Math.max(0, t - 2.62), 6.1 - 0.75 * Math.max(0, t - 2.8), t > 2.75 ? 'cacando' : 'ouvindo');
-          aponta(V(-0.20, 0.497, 0.06), V(0.36, 0.76, 0.5), 0); brilhoL.visible = false; C.luz({ painel: 0.4 * f, dial: 0.85 * (0.4 + 0.6 * apaga), farol: 0.7 * f }); L.foco.p.set(0, 0.74, 2.06); L.foco.a.set(-0.15, 0.95, 8.5); L.foco.ang = 0.46; L.foco.pen = 0.95; L.foco.cor.copy(FAROL); L.foco.i = 7.5 * f; L.ponto.p.set(-0.01, 0.80, 0.50); L.ponto.d = 1.6; L.ponto.i = 0.5; L.ponto.cor.copy(DIAL); A.mao(0, mD(t)); A.mao(1, mE(t)); A.olhar(t < 0.8 ? w(-0.01, 0.75, 0.65) : w(-0.6, 1.6, 7), dt, 1, { vel: 9 });
+          aponta(V(-0.20, 0.497, 0.06), V(0.36, 0.76, 0.5), 0); brilhoL.visible = false; C.luz({ painel: 0.4 * f, dial: 0.85 * (0.4 + 0.6 * apaga), farol: 0.7 * f }); L.foco.p.set(0, 0.74, 2.06); L.foco.a.set(-0.15, 0.95, 8.5); L.foco.ang = 0.46; L.foco.pen = 0.95; L.foco.cor.copy(FAROL); L.foco.i = 7.5 * f; L.ponto.p.set(-0.01, 0.80, 0.50); L.ponto.d = 1.6; L.ponto.i = 0.5; L.ponto.cor.copy(DIAL); A.mao(0, mD(t)); A.mao(1, mE(t)); A.medo(0.3 + 0.7 * entre(t, 0.8, 1.6)); A.esforco(0.25 * (1 - entre(t, 0.8, 1.6))); A.olhar(t < 0.8 ? w(-0.01, 0.75, 0.65) : w(-0.6, 1.6, 7), dt, 1, { vel: 9 });
         } };
     })());
 
@@ -8775,7 +8844,7 @@ J.cenaCarro = (() => {
       return { dur: 3.9, cam: cm, fadeFim: true, ini() { estado({ quebrado: 1, porta: 1.02, sentado: 0, capa: 1, fios: 1, painel: 0.3, dial: 0.85, velha: 1, mexida: 1, luvas: 1.35, vol: 0.9, sint: 0.735, davi: 1, monstro: 1 }); nbPronta(); A.dePerto(false); poeM(2.6, 8.0, 'cacando'); if (vivo.radio) vivo.radio.vol(0.9); }, ev: [[0.85, () => { if (h.casa.relampago) h.casa.relampago(0.9); }], [0.05, () => som.senta(w(0.5, 0.6, 0))], [0.5, () => som.nome('passo', w(1.4, 0, -0.4), 1)], [1.0, () => som.nome('passo', w(1.7, 0, -1.4), 1)], [2.75, () => som.nome('passoMonstro', w(2.5, 0, 1.3), 1)]],
         quadro(t, dt) {
           const p = per(t), f = fraco(t + 21), sai = 1 - entre(t, 0, 0.45); A.pose({ t: tG + t, x: p.x, z: p.z, y: 0, ry: p.ry, fase: p.fase, mov: p.mov, corrida: p.corrida, postura: { baixa: 0.22 * sai, frente: 0, gira: 0, z: [0, 0] }, tronco: sai > 0.02 ? [0.10 + 0.55 * sai, 0, 0] : null, inclina: 0.4 * sai });
-          aponta(daRaiz(A, 0.24, 1.12 + 0.03 * Math.sin(p.fase * 2), 0.34), daRaiz(A, 0.0 + 0.5 * Math.sin(p.fase), 0.55, 5), 6.0); A.mao(1, mE(t)); A.olhar(t < 0.9 ? w(1.9, 1, -1.6) : wv(daRaiz(A, 0, 1.3, 6)), dt);
+          aponta(daRaiz(A, 0.24, 1.12 + 0.03 * Math.sin(p.fase * 2), 0.34), daRaiz(A, 0.0 + 0.5 * Math.sin(p.fase), 0.55, 5), 6.0); A.mao(1, mE(t)); A.medo(0.9); A.esforco(0.3); if (D) D.choro(0.35); A.olhar(t < 0.9 ? w(1.9, 1, -1.6) : wv(daRaiz(A, 0, 1.3, 6)), dt);
           if (D) { const d = perD(t); D.pose({ t: tG + t, x: d.x, z: d.z, ry: d.ry, fase: d.fase * 1.39, mov: d.mov, corrida: d.corrida }); D.medo(1); D.olhar(t < 0.6 ? w(-0.5, 1.6, 5) : wv(daRaiz(D, 0, 1.2, 6)), dt); if (A.novo && D.novo && J.pessoa.maosDadas) J.pessoa.maosDadas(A.bn, 0, D.bn, 1, entre(t, 0.75, 1.1)); }
           poeM(mix(2.6, 2.42, entre(t, 1.6, 3.6)), 8.0 - 6.9 * entre(t, 1.1, 3.8), 'cacando'); C.luz({ painel: 0.4 * f, dial: 0.85, farol: 0.6 * f }); { const km = entre(t, 2.5, 3.0); L.ponto.p.copy(mV(A.raiz.position.clone().add(V(1.3, 1.9, 1.5)), V(3.15, 1.25, 0.9), km)); L.ponto.d = mix(8, 3.4, km); L.ponto.i = 1.25; L.ponto.cor.copy(LUA); }
         } };
@@ -8788,7 +8857,7 @@ J.cenaCarro = (() => {
       C.depois = dt => { if (morto) return; tt += dt; const q = lim(1 - (tt - ATE * 0.72) / (ATE * 0.28), 0, 1), f = fraco(tt) * q; C.luz({ painel: 0.4 * f, dial: 0.85 * q, farol: 0.5 * f, lanterna: 0.4 * f }); motor.forca(0.35 * q); mundoC.position.y = palco.position.y + Math.sin(tt * 57) * 0.0006 * q; if (tt > ATE) { morto = true; C.luz({ painel: 0, dial: 0, farol: 0, lanterna: 0 }); radio.parar(0.8); motor.parar(0.8); C.depois = null; } }; C.calar = () => { morto = true; radio.parar(0.2); motor.parar(0.2); C.depois = null; C.calar = null; };
       if (monstro) { if (h.autoridade !== false) { const p = w(-0.6, 0, 9.2); monstro.teleportar(p); monstro.ativo = guardaM.ativo || true; monstro.estado = 'ouvindo'; monstro.vel = 0; } else { monstro.pos.copy(guardaM.pos); monstro.ry = guardaM.ry; monstro.ativo = guardaM.ativo; monstro.estado = guardaM.estado; } }
       const P = h.jog && h.jog.P; if (P && P.pos && P.vivo !== false) { const c0 = w(0.5, 0, 0); if (Math.hypot(P.pos.x - c0.x, P.pos.z - c0.z) < 5) { const f = wv(FIMJ), a = w(0.0, 0, -9); P.pos.set(f.x, h.casa.alturaChao ? h.casa.alturaChao(f.x, f.z, 0) : 0, f.z); P.yaw = Math.atan2(-(a.x - f.x), -(a.z - f.z)); P.pitch = 0; if (P.vel && P.vel.set) P.vel.set(0, 0, 0); } }
-      if (D) { const bn = h.davi, d = wv(FIMJ).add(V(0.5, 0, 0.6)); D.soltar(); h.cena.add(bn.grupo); bn.grupo.scale.setScalar(0.72); bn.grupo.position.set(d.x, 0, d.z); bn.grupo.rotation.set(0, palco.rotation.y + PI, 0); bn.grupo.visible = true; if (bn.semLanterna) bn.semLanterna(false); if (bn.medo) bn.medo(0.35); bn.emCena = false; bn.trilhaNova = true; }
+      if (D) { const bn = h.davi, d = wv(FIMJ).add(V(0.5, 0, 0.6)); D.soltar(); h.cena.add(bn.grupo); bn.grupo.scale.setScalar(0.72); bn.grupo.position.set(d.x, 0, d.z); bn.grupo.rotation.set(0, palco.rotation.y + PI, 0); bn.grupo.visible = true; if (bn.semLanterna) bn.semLanterna(false); if (bn.medo) bn.medo(0.35); if (bn.choro) { bn.choro(0); bn.rosto(0.85, 0.7, 0.35); } bn.emCena = false; bn.trilhaNova = true; }
     };
     const S = { tomadas: T, luz: lz, palco, fim, antes(k) { tG = relogio[k]; }, limpar() { if (vivo.teto) vivo.teto.parar(); if (vivo.motor) vivo.motor.parar(); if (vivo.radio) vivo.radio.parar(); if (A.novo && A.bn.mostrar) A.bn.mostrar('acessorio', true); A.soltar(); fx.limpar && fx.limpar(); h.cena.remove(palco); if (h.pausar) h.pausar(false); } };
     const c = K.cena(S); c.A = A; c.D = D; c.C = C; c.palco = palco; c.L = L; c.lg = lg; c.pedra = pedra; c.vivo = vivo; c.estado = estado; lz.ligar(); if (J.audio && J.audio.ctx) vivo.teto = som.chuvaNoTeto(); return c;
@@ -9353,7 +9422,7 @@ J.cenaDavi = (() => {
     const bate = (tp, dt) => { // corpo, ferro e maos no instante tp (relogio da parede)
       const c = cC(tp).slice(), k = cB(tp).slice(); let treme = 0; for (let n = 0; n < 4; n++) { const e = tp - HITS[n][1]; if (e > 0 && e < 0.4) treme = Math.sin(e * 90) * Math.exp(-e * 14) * 0.012; }
       A.pose({ t: tG + tp, x: AX, z: AZ - c[6], ry: PI, corpo: [c[2], -c[3], 0], tronco: [c[0], c[1], 0], pes: [[-0.135, HA, c[4] - c[6], 0, -0.25], [0.135, HA, c[5] - c[6], 0, 0.15]], inclina: Math.max(0, c[0]), postura: { baixa: c[3], frente: 0, gira: 0, z: [0, 0] } });
-      const d = V(k[3], k[4] + treme * 3, k[5]).normalize(), mid = mBa.set(k[0], k[1] + treme, k[2]).addScaledVector(d, 0.145); barra(daRaiz(A, mid.x, mid.y, mid.z), d.clone().applyQuaternion(A.raiz.quaternion), V(0, -0.35, 1).applyQuaternion(A.raiz.quaternion)); bar.updateMatrixWorld(true); A.mao(0, mD1(0)); A.mao(1, mE1(0)); let alvo = HITS[0]; for (let n = 0; n < 4; n++) if (tp > HITS[n][1] - 0.9) alvo = HITS[n]; A.olhar(w(alvo[2], alvo[3], 0.1), dt);
+      const d = V(k[3], k[4] + treme * 3, k[5]).normalize(), mid = mBa.set(k[0], k[1] + treme, k[2]).addScaledVector(d, 0.145); barra(daRaiz(A, mid.x, mid.y, mid.z), d.clone().applyQuaternion(A.raiz.quaternion), V(0, -0.35, 1).applyQuaternion(A.raiz.quaternion)); bar.updateMatrixWorld(true); A.mao(0, mD1(0)); A.mao(1, mE1(0)); let forca = 0.30; for (let n = 0; n < 4; n++) forca = Math.max(forca, pulso(tp, HITS[n][1] - 0.42, 0.85)); A.esforco(forca); let alvo = HITS[0]; for (let n = 0; n < 4; n++) if (tp > HITS[n][1] - 0.9) alvo = HITS[n]; A.olhar(w(alvo[2], alvo[3], 0.1), dt);
     };
 
     // ---------- a criatura: na toca e no buraco da parede ----------
@@ -9375,7 +9444,7 @@ J.cenaDavi = (() => {
     J.poseCriatura = (M2, dt, t) => { if (poseM && B) poseM(B, t); };
 
     // ---------- estado: cada tomada comeca com tudo o que ja aconteceu ----------
-    let tb = -9, semBrilho = false; const estado = e => { tb = e.tb; lg.visible = e.lant !== false; semBrilho = e.glow === false || e.lant === false; bar.visible = !!e.bar; A.raiz.visible = e.ator !== false; D.raiz.visible = !!e.davi; A.dePerto(!!e.perto, !!e.some && !A.novo); A.corte(); D.corte(); D.dePerto(true); A.medo(e.medoA || 0); D.medo(e.medoD === undefined ? 0.8 : e.medoD); A.boca(0); D.boca(0); L.ponto.i = 0; L.foco.i = 0; if (D.bn.mostrar) D.bn.mostrar('acessorio', false); L.foco.cor.copy(LANTERNA); L.ponto.cor.copy(REBOTE); L.foco.pen = 1; L.foco.ang = e.ang || 0.62; J.feixeCena = e.feixe !== false; J.poeiraCena = e.po || 1; if (A.novo && A.bn.mostrar) A.bn.mostrar('acessorio', !e.semAc); poseM = null; mostraM(false); PW.mostrarPassagem(!!e.dentro); PW.tempo(tb); };
+    let tb = -9, semBrilho = false; const estado = e => { tb = e.tb; lg.visible = e.lant !== false; semBrilho = e.glow === false || e.lant === false; bar.visible = !!e.bar; A.raiz.visible = e.ator !== false; D.raiz.visible = !!e.davi; A.dePerto(!!e.perto, !!e.some && !A.novo); A.corte(); D.corte(); D.dePerto(true); A.medo(e.medoA || 0); D.medo(e.medoD === undefined ? 0.8 : e.medoD); A.boca(0); D.boca(0); A.esforco(0); A.alivio(0); D.esforco(0); D.choro(e.choroD || 0); D.alivio(0); D.lagrimas(0.85, 0.95, e.lag === undefined ? 1 : e.lag); L.ponto.i = 0; L.foco.i = 0; if (D.bn.mostrar) D.bn.mostrar('acessorio', false); L.foco.cor.copy(LANTERNA); L.ponto.cor.copy(REBOTE); L.foco.pen = 1; L.foco.ang = e.ang || 0.62; J.feixeCena = e.feixe !== false; J.poeiraCena = e.po || 1; if (A.novo && A.bn.mostrar) A.bn.mostrar('acessorio', !e.semAc); poseM = null; mostraM(false); PW.mostrarPassagem(!!e.dentro); PW.tempo(tb); };
     const bum = n => () => { sd.pancada(w(HITS[n][2], HITS[n][3], 0.1), 1); sd.massa(w(HITS[n][2], 0.3, 0), 0.8); }, quedas = (de, ate, tomada) => PW.D.pancadas.filter(q => q[0] >= de && q[0] < ate).map(q => [q[0] - tomada, () => sd.tijolo(w(q[1], q[2], q[3]), 0.35 + 0.65 * q[4])]);
     const choro = (o, z) => () => sd.choro(w(DP.x + 0.1, 0.5, z === undefined ? -1.4 : z), o);
 
@@ -9425,7 +9494,7 @@ J.cenaDavi = (() => {
       const cm = cam([[0, 0.30, 0.70, -2.32, -0.26, 0.74, -0.3, 58], [3.0, 0.24, 0.72, -2.24, -0.24, 0.76, -0.3, 56]], { mao: 0.006, treme: t => 0.030 * (golpe(t, HITS[2][1] - 5.05, 11) + golpe(t, HITS[3][1] - 5.05, 11)) });
       const cobre = (i, x) => ({ em: noD((i ? 1 : -1) * 0.055 + x, 0.62, 0.115), d: dD((i ? -1 : 1) * 0.55, 0.65, -0.5), n: dD(0, -0.6, -0.8), f: 'concha', c: dD((i ? 1 : -1) * 0.8, -0.2, 0.9) }), mD = trilha(D, 0, [[0, joelho(0)], [0.98, joelho(0)], [1.25, cobre(0, 0)], [3.0, cobre(0, 0)]]), mE = trilha(D, 1, [[0, joelho(1)], [0.98, joelho(1)], [1.30, cobre(1, 0)], [3.0, cobre(1, 0)]]);
       return { dur: 3.0, cam: cm, ini() { estado({ tb: 5.05, bar: 1, davi: 1, dentro: 1, po: 5, glow: false }); }, ev: [[0.05, choro({ n: 1, f: 0.8 })], [HITS[2][1] - 5.05, bum(2)], [HITS[3][1] - 5.05, bum(3)], ...quedas(5.05, 8.05, 5.05)],
-        quadro(t, dt) { noCaixote(9.0); lg.visible = false; bate(5.05 + t, dt); const e = golpe(t, 0.97, 5) + golpe(t, 2.17, 5), ab = 0.30 + 0.35 * entre(t, 0.95, 1.05) + 0.35 * entre(t, 2.15, 2.25); sentado(t, { frente: 0.12 * entre(t, 0.97, 1.15) + 0.05 * e, choro: 0.7, sobe: -0.004 * e }); D.mao(0, mD(t)); D.mao(1, mE(t)); D.olhar(wv(daRaiz(D, 0, 0.12, 0.30)), dt, 1, { vel: 9 }); L.ponto.p.set(-0.78, 1.15, -1.05); L.ponto.d = 2.4; L.ponto.i = 2.6 * ab; } };
+        quadro(t, dt) { noCaixote(9.0); lg.visible = false; bate(5.05 + t, dt); const e = golpe(t, 0.97, 5) + golpe(t, 2.17, 5), ab = 0.30 + 0.35 * entre(t, 0.95, 1.05) + 0.35 * entre(t, 2.15, 2.25); sentado(t, { frente: 0.12 * entre(t, 0.97, 1.15) + 0.05 * e, choro: 0.7, sobe: -0.004 * e }); D.choro(0.8); D.medo(0.7); D.mao(0, mD(t)); D.mao(1, mE(t)); D.olhar(wv(daRaiz(D, 0, 0.12, 0.30)), dt, 1, { vel: 9 }); L.ponto.p.set(-0.78, 1.15, -1.05); L.ponto.d = 2.4; L.ponto.i = 2.6 * ab; } };
     })());
 
     // ===== 6. o chute =====
@@ -9435,7 +9504,7 @@ J.cenaDavi = (() => {
       const cm = cam([[0, 1.66, 1.10, 1.82, 0.02, 0.96, 0.42, 51], [0.9, 1.60, 1.06, 1.78, 0.02, 0.93, 0.36, 50], [2.6, 1.44, 1.04, 1.76, -0.02, 0.95, 0.24, 50]], { mao: 0.008, treme: t => 0.055 * golpe(t, 0.90, 7) }), mD = trilha(A, 0, [[0, 0], [0.3, 0], [0.75, { em: [0.44, 1.16, 0.98], d: [0.3, -0.3, -0.9], n: [-1, 0, 0], f: 'punho', c: [0.9, -0.6, 0.6] }], [1.25, { em: [0.40, 1.18, 0.96], d: [0.1, 0.2, -0.9], n: [-1, 0, 0], f: 'mole', c: [0.9, -0.5, 0.4] }], [1.62, { em: [0.10, 1.50, 0.66], d: [-0.95, 0.25, 0], n: [0, 0.1, 1], f: 'mole', c: [0.9, -0.5, -0.4] }], [2.6, { em: [0.10, 1.51, 0.70], d: [-0.95, 0.25, 0], n: [0, 0.1, 1], f: 'mole', c: [0.9, -0.5, -0.4] }]]), mE = trilha(A, 1, [[0, 0], [0.3, 0], [0.75, { em: [-0.42, 1.20, 0.92], d: [-0.3, 0.3, -0.9], n: [1, 0, 0], f: 'punho', c: [-0.9, -0.6, 0.6] }], [1.35, { em: [-0.40, 1.06, 0.98], d: [-0.2, -0.3, -0.9], n: [1, 0, 0], f: 'mole', c: [-0.9, -0.6, 0.5] }], [1.9, 0]]);
       const ferroChao = () => { bar.position.set(0.55, 0.012, 1.25); bar.rotation.set(0, 0.5, 0); };
       return { dur: 2.6, cam: cm, ini() { estado({ tb: 8.05, bar: 1, po: 4 }); }, ev: [[0.55, () => som.pano(w(0, 1, 0.7), 1.3)], [0.90, () => { sd.pancada(w(0, 0.6, 0.1), 1.2); sd.desaba(w(0, 0.5, 0), 1.2); }], ...quedas(8.95, 10.65, 8.05)],
-        quadro(t, dt) { const c = cP(t), av = pulso(t, 0.62, 0.8) * 0.10, zz = 0.80 - av + 0.22 * entre(t, 1.2, 1.9); ferroChao(); noCaixote(6.4); A.pose({ t: tG + t, x: AX - 0.02, z: zz, ry: PI, corpo: [0, -c[5], 0], tronco: [c[4], 0.10 * pulso(t, 0.5, 0.9), 0], inclina: 0, pes: [[c[0], c[1], c[2] - (0.80 - zz), c[3], -0.10], [0.13, HA, 0.10 - (0.80 - zz), 0, 0.2]] }); A.mao(0, mD(t)); A.mao(1, mE(t)); A.olhar(w(0, mix(0.6, 1.0, entre(t, 1.2, 1.7)), -0.1), dt); A.boca(0.7 * pulso(t, 0.72, 0.4)); L.ponto.p.set(0.95, 1.30, 1.25); L.ponto.d = 2.6; L.ponto.i = 0.75; } };
+        quadro(t, dt) { const c = cP(t), av = pulso(t, 0.62, 0.8) * 0.10, zz = 0.80 - av + 0.22 * entre(t, 1.2, 1.9); ferroChao(); noCaixote(6.4); A.pose({ t: tG + t, x: AX - 0.02, z: zz, ry: PI, corpo: [0, -c[5], 0], tronco: [c[4], 0.10 * pulso(t, 0.5, 0.9), 0], inclina: 0, pes: [[c[0], c[1], c[2] - (0.80 - zz), c[3], -0.10], [0.13, HA, 0.10 - (0.80 - zz), 0, 0.2]] }); A.mao(0, mD(t)); A.mao(1, mE(t)); A.olhar(w(0, mix(0.6, 1.0, entre(t, 1.2, 1.7)), -0.1), dt); A.boca(0.7 * pulso(t, 0.72, 0.4)); A.esforco(0.35 + 0.65 * pulso(t, 0.35, 1.1) - 0.35 * entre(t, 1.5, 2.2)); A.medo(0.4 * entre(t, 1.5, 2.2)); L.ponto.p.set(0.95, 1.30, 1.25); L.ponto.d = 2.6; L.ponto.i = 0.75; } };
     })());
 
     // ===== 7. o irmao aparece no buraco =====
@@ -9445,7 +9514,7 @@ J.cenaDavi = (() => {
       return { dur: 3.0, texto: '[Você] "DAVI!"', cam: cm, ini() { estado({ tb: 10.65, bar: 0, davi: 1, dentro: 1, po: 7 }); }, ev: [[0.35, () => sd.tosse(w(0.1, 1.5, 0.7), 0.9)], [0.1, () => sd.fungada(w(-0.6, 0.5, -1.5), 1)], ...quedas(10.65, 13.6, 10.65)],
         quadro(t, dt) {
           const p = per(t), k = entre(t, 0.7, 1.5), k2 = entre(t, 1.15, 1.9); A.pose({ t: tG + t, x: p[0], z: p[1], ry: PI + 0.05, corpo: [0, -0.06 * k, 0], tronco: [0.16 + 0.36 * k, 0, 0], inclina: 0.4 * k, pes: [[-0.13, HA, 0.10, 0, -0.1], [0.13, HA, -0.12, 0, 0.1]] }); aponta(daRaiz(A, 0.20, 1.18, 0.40 + 0.05 * k), mV(V(0.95, 0.9, -1.5), V(-0.46, 0.62, -1.80), k2), 7.5); A.mao(1, mE(t)); A.mao(0, mD(t)); A.olhar(w(mix(0.4, DP.x, k2), 0.4, DP.z), dt); A.boca(falaB(t, 1.35, 2.0, 1)); A.medo(0.5);
-          sentado(t, { choro: 0.4 * (1 - k2), frente: -0.22 * k2 }); D.mao(0, mD7(t)); D.mao(1, mE7(t)); D.olhar(k2 > 0.3 ? w(0.05, 1.45, 0.3) : wv(daRaiz(D, 0, 0.15, 0.3)), dt, 1, { vel: 5 }); L.ponto.p.set(-0.22, 1.18, -0.78); L.ponto.d = 2.4; L.ponto.i = 0.5 + 1.0 * k2;
+          sentado(t, { choro: 0.4 * (1 - k2), frente: -0.22 * k2 }); D.choro(0.9 - 0.5 * k2); D.medo(0.3 + 0.5 * k2); D.mao(0, mD7(t)); D.mao(1, mE7(t)); D.olhar(k2 > 0.3 ? w(0.05, 1.45, 0.3) : wv(daRaiz(D, 0, 0.15, 0.3)), dt, 1, { vel: 5 }); L.ponto.p.set(-0.22, 1.18, -0.78); L.ponto.d = 2.4; L.ponto.i = 0.5 + 1.0 * k2;
         } };
     })());
 
@@ -9456,7 +9525,7 @@ J.cenaDavi = (() => {
       const tapa = { em: noD(-0.05, 0.575, 0.255), d: dD(0.72, 0.68, 0.05), n: dD(0.1, 0.1, 1), f: 'aberta', c: dD(-0.9, -0.5, 0.3) }, mD = trilha(D, 0, [[0, joelho(0)], [1.05, joelho(0)], [1.55, tapa], [2.95, tapa], [3.7, joelho(0, 0.02)]]), mE = trilha(D, 1, [[0, joelho(1)]]);
       return { dur: 5.2, texto: '[Davi, chorando] "...mano?"', cam: cm, ini() { estado({ tb: 30, davi: 1, dentro: 1, ator: false, lant: false, po: 2, medoD: 1, ang: 0.62 }); }, ev: [[0.05, choro({ n: 1, f: 0.75 })], [2.0, () => sd.fungada(w(DP.x, 0.5, DP.z), 1)], [4.1, choro({ n: 1, f: 0.5 })]],
         quadro(t, dt) {
-          const k = entre(t, 0.55, 1.25), ergue = entre(t, 0.95, 1.7), baixa = entre(t, 2.7, 3.4); aponta(V(0.20, 1.36, 0.18), mV(V(0.7, 0.4, -1.9), V(f.x + 0.10 * baixa, 0.40 - 0.10 * baixa, f.z), k), mix(1.9, 1.35, baixa)); sentado(t, { choro: 1 - 0.55 * ergue, frente: 0.10 - 0.40 * ergue }); D.mao(0, mD(t)); D.mao(1, mE(t)); const abre = entre(t, 2.9, 3.5); D.olhar(t < 0.95 ? wv(daRaiz(D, 0, 0.14, 0.32)) : w(0.14, mix(0.75, 1.30, abre), 0.2), dt, 1, { vel: 5 }); D.boca(Math.max(0.10 + 0.22 * soluco(t), falaB(t, 3.35, 4.1, 0.7))); D.medo(1 - 0.35 * abre); L.ponto.p.set(f.x + 0.5, 0.10, f.z + 0.35); L.ponto.d = 1.6; L.ponto.i = 0.40;
+          const k = entre(t, 0.55, 1.25), ergue = entre(t, 0.95, 1.7), baixa = entre(t, 2.7, 3.4); aponta(V(0.20, 1.36, 0.18), mV(V(0.7, 0.4, -1.9), V(f.x + 0.10 * baixa, 0.40 - 0.10 * baixa, f.z), k), mix(1.9, 1.35, baixa)); sentado(t, { choro: 1 - 0.55 * ergue, frente: 0.10 - 0.40 * ergue }); D.mao(0, mD(t)); D.mao(1, mE(t)); const abre = entre(t, 2.9, 3.5); D.olhar(t < 0.95 ? wv(daRaiz(D, 0, 0.14, 0.32)) : w(0.14, mix(0.75, 1.30, abre), 0.2), dt, 1, { vel: 5 }); D.boca(Math.max(0.10 + 0.22 * soluco(t), falaB(t, 3.35, 4.1, 0.7))); { const s8 = soluco(t); D.choro(0.95 - 0.45 * ergue + 0.30 * abre + 0.12 * s8); D.medo(0.55 * ergue * (1 - 0.75 * abre)); D.alivio(0.35 * entre(t, 3.6, 4.6)); } L.ponto.p.set(f.x + 0.5, 0.10, f.z + 0.35); L.ponto.d = 1.6; L.ponto.i = 0.40;
         } };
     })());
 
@@ -9471,7 +9540,7 @@ J.cenaDavi = (() => {
       return { dur: 4.4, texto: '[Você] "Me dá a mão. Vem."', cam: cm, ini() { estado({ tb: 30, davi: 1, dentro: 1, po: 2, medoD: 0.7, perto: 1, ang: 0.75 }); }, ev: [[0.2, () => sd.tijolo(w(0.1, 0.1, -0.5), 0.5)], [0.9, () => sd.fungada(w(DP.x, 0.5, DP.z), 0.8)], [2.45, () => som.pano(w(-0.3, 0.6, -1.1), 1.3)]],
         quadro(t, dt) {
           const f = entre(t, 0.9, 2.0), aperta = entre(t, 2.3, 2.7), pux = entre(t, 3.5, 4.4); aperto(CL.clone().addScaledVector(dirCL, 0.04 * pux + 0.004 * Math.sin(t * 9) * aperta), dirCL, V(-0.55, 0.80, -0.10)); agacha(t, { r: 0.03 * Math.sin(t * 1.2) - 0.05 * pux, z: 0.02 * pux });
-          aponta(daRaiz(A, 0.30, 0.98, 0.34), V(-0.52, 0.50, -1.42), 2.0); lg.visible = t < 1.75; sentado(t, { frente: -0.12 - 0.10 * f - 0.04 * pux, choro: 0.45 * (1 - f), gira: 0.34 * f, lado: 0, dz: 0.04 * f, sobe: 0.03 * f + 0.03 * pux }); A.mao(1, mE(t)); A.mao(0, mA(t)); D.mao(1, mDv(t)); D.mao(0, mDo(t)); A.olhar(wv(rostoD()), dt); A.boca(falaB(t, 0.3, 1.9, 0.5)); D.olhar(t < 1.5 ? w(-0.05, 0.75, -0.95) : w(0.05, 1.20, -0.7), dt, 1, { vel: 6 }); D.boca(0.12); L.ponto.p.set(0.30, 0.62, -1.20); L.ponto.d = 2.0; L.ponto.i = 0.95;
+          aponta(daRaiz(A, 0.30, 0.98, 0.34), V(-0.52, 0.50, -1.42), 2.0); lg.visible = t < 1.75; sentado(t, { frente: -0.12 - 0.10 * f - 0.04 * pux, choro: 0.45 * (1 - f), gira: 0.34 * f, lado: 0, dz: 0.04 * f, sobe: 0.03 * f + 0.03 * pux }); A.mao(1, mE(t)); A.mao(0, mA(t)); D.mao(1, mDv(t)); D.mao(0, mDo(t)); A.olhar(wv(rostoD()), dt); A.boca(falaB(t, 0.3, 1.9, 0.5)); D.olhar(t < 1.5 ? w(-0.05, 0.75, -0.95) : w(0.05, 1.20, -0.7), dt, 1, { vel: 6 }); D.boca(0.12); D.choro(0.60 - 0.30 * f); D.alivio(0.30 * aperta); D.medo(0.35 * (1 - aperta)); A.alivio(0.45 * f); A.medo(0.25 * (1 - f)); L.ponto.p.set(0.30, 0.62, -1.20); L.ponto.d = 2.0; L.ponto.i = 0.95;
         } };
     })());
 
@@ -9484,7 +9553,7 @@ J.cenaDavi = (() => {
         quadro(t, dt) {
           const a = cA(t), ax = a[0], az = a[1], d = cD(t), dx = d[0], dz = d[1], sob = entre(t, 0, 0.9), pA = distA(t), pD = distD(t), cur = 1 - entre(t, 1.0, 2.4), rD = Math.atan2(ax - dx, az - dz) * mix(1, 0.6, entre(t, 3, 3.6)); A.pose({ t: tG + t, x: ax, y: chaoZ(az) * 0.9, z: az, ry: PI + Math.atan2(ax - dx, az - dz) * 0.8, fase: -pA.fase, mov: pA.mov * 0.85, tronco: [0.04 + 0.46 * cur + 0.16 * entre(t, 3.5, 4.1), -0.18 * cur, 0], inclina: 0.45 * cur, postura: { baixa: 0.13 * cur + 0.03, frente: -0.05 * cur, gira: 0, z: [0, 0] } });
           const ag = 1 - sob, abaixa = 0.10 * (entre(t, 0.8, 1.3) - entre(t, 2.6, 3.1)); D.pose({ t: tG + t, x: dx, y: chaoZ(dz) * 0.95 - 0.40 * ag * ag, z: dz, ry: rD, fase: pD.fase * 1.39, mov: Math.max(pD.mov * 0.9, 0.2), corrida: 0, tronco: [0.10 + 0.40 * ag + 0.20 * (1 - entre(t, 2.4, 3.2)), 0, 0], inclina: 0.3 * ag, postura: { baixa: abaixa + 0.12 * ag, frente: 0, gira: 0, z: [0, 0] } });
-          const oD = daRaiz(D, -0.14, 0.94, 0.02), oA = daRaiz(A, -0.17, 1.30 - 0.20 * cur, 0.02), dir = oA.clone().sub(oD), m = oD.clone().addScaledVector(dir, 0.40 / 0.95 * 0.92); m.y -= 0.10 * (1 - cur); aperto(m, dir.lengthSq() < 0.01 ? V(0, 0.3, 1) : dir, V(0, 1, 0)); aponta(daRaiz(A, 0.31, 1.12 - 0.10 * cur - 0.22 * entre(t, 1.9, 3.0), 0.28 - 0.06 * entre(t, 1.9, 3.0)), V(dx - 0.02, 0.88 + 0.12 * entre(t, 1.9, 3.0), dz), 2.6); A.mao(1, mE(t)); A.mao(0, mA(t)); D.mao(1, mDv(t)); D.mao(0, mDo(t)); A.olhar(wv(daRaiz(D, 0, 1.08, 0.05)), dt); D.olhar(t < 1.4 ? w(ax, 0.4, 0.1) : wv(daRaiz(A, 0, 1.52, 0.05)), dt); D.boca(0.15); L.ponto.p.set(-0.60, 1.40, 1.05); L.ponto.d = 3.0; L.ponto.i = 1.7;
+          const oD = daRaiz(D, -0.14, 0.94, 0.02), oA = daRaiz(A, -0.17, 1.30 - 0.20 * cur, 0.02), dir = oA.clone().sub(oD), m = oD.clone().addScaledVector(dir, 0.40 / 0.95 * 0.92); m.y -= 0.10 * (1 - cur); aperto(m, dir.lengthSq() < 0.01 ? V(0, 0.3, 1) : dir, V(0, 1, 0)); aponta(daRaiz(A, 0.31, 1.12 - 0.10 * cur - 0.22 * entre(t, 1.9, 3.0), 0.28 - 0.06 * entre(t, 1.9, 3.0)), V(dx - 0.02, 0.88 + 0.12 * entre(t, 1.9, 3.0), dz), 2.6); A.mao(1, mE(t)); A.mao(0, mA(t)); D.mao(1, mDv(t)); D.mao(0, mDo(t)); A.olhar(wv(daRaiz(D, 0, 1.08, 0.05)), dt); D.olhar(t < 1.4 ? w(ax, 0.4, 0.1) : wv(daRaiz(A, 0, 1.52, 0.05)), dt); D.boca(0.15); D.esforco(0.45 * (1 - entre(t, 1.6, 2.6))); D.choro(0.25 + 0.45 * entre(t, 3.2, 4.0)); D.alivio(0.55 * entre(t, 3.0, 3.8)); D.medo(0.3 * (1 - entre(t, 1.0, 2.0))); A.esforco(0.35 * cur); A.alivio(0.7 * entre(t, 2.8, 3.8)); L.ponto.p.set(-0.60, 1.40, 1.05); L.ponto.d = 3.0; L.ponto.i = 1.7;
         } };
     })());
 
@@ -9498,7 +9567,7 @@ J.cenaDavi = (() => {
           const s = soluco(t) * (1 - entre(t, 1.5, 3.2)) * 0.7, bal = Math.sin(t * 1.1) * 0.010, vira = entre(t, 4.45, 4.85);
           A.pose({ t: tG + t, x: X - 0.165, z: Z - 0.085, ry: PI / 2, corpo: [0, -0.475, 0], bacia: [0.10, 0, 0], tronco: [0.30 - 0.10 * vira, bal, 0.06], inclina: 0.1, pes: [[-0.10, 0.098, -0.43, 1.05, -0.05, 0.9], [0.17, HA, 0.33, 0, 0.35]] });
           D.pose({ t: tG + t, x: X + 0.115, z: Z + 0.055, ry: -PI / 2, corpo: [0, 0.012 * s, 0], tronco: [0.12 + 0.03 * s, -bal, 0.10], pes: [[-0.075, HA * 0.72, 0.0], [0.075, HA * 0.72, -0.05]], inclina: 0.1 });
-          aponta(lantC, V(TC.x - 0.03, 0.42, TC.z), 3.0 * (1 - 0.6 * golpe(t, 4.35, 9))); A.mao(1, mAc(t)); A.mao(0, mAl(t)); D.mao(1, mDe(t)); D.mao(0, mDd(t)); A.olhar(vira > 0.02 ? w(TC.x, 0.5, TC.z) : w(X + 0.5, 0.92, Z - 0.35), dt, 1, { vel: 8 }); D.olhar(w(X - 0.40, 1.02, Z + 0.62), dt, 1, { vel: 4 }); D.boca(falaB(t, 0.9, 2.5, 0.35)); poseM = (B, t2) => saiToca(B, 0.30 * entre(t, 2.7, 4.7), 0, t2);
+          aponta(lantC, V(TC.x - 0.03, 0.42, TC.z), 3.0 * (1 - 0.6 * golpe(t, 4.35, 9))); A.mao(1, mAc(t)); A.mao(0, mAl(t)); D.mao(1, mDe(t)); D.mao(0, mDd(t)); A.olhar(vira > 0.02 ? w(TC.x, 0.5, TC.z) : w(X + 0.5, 0.92, Z - 0.35), dt, 1, { vel: 8 }); D.olhar(w(X - 0.40, 1.02, Z + 0.62), dt, 1, { vel: 4 }); D.boca(falaB(t, 0.9, 2.5, 0.35)); D.choro(0.55 - 0.25 * entre(t, 1.5, 3.5) + 0.2 * s); D.alivio(0.75); D.medo(0); A.alivio(0.8 * (1 - vira)); A.medo(vira); poseM = (B, t2) => saiToca(B, 0.30 * entre(t, 2.7, 4.7), 0, t2);
           L.ponto.p.set(0.50, 1.50, 1.90); L.ponto.d = 3.0; L.ponto.i = 1.7;
         } };
     })());
@@ -9515,7 +9584,7 @@ J.cenaDavi = (() => {
       const pA = K.percurso([[0, 0.05, 1.00, 0.35], [0.45, -0.02, 1.35, 0.1], [1.2, -0.10, 3.00, -0.04], [3.2, -0.25, 10.2, -0.02]]), pD = K.percurso([[0, -0.42, 1.05, 0.5], [0.5, -0.48, 1.45, 0.05], [1.25, -0.52, 2.95, -0.02], [3.2, -0.66, 9.9, -0.02]]), cm = cam([[0, 0.70, 0.92, 4.2, -0.14, 0.98, 1.0, 45], [1.1, 0.80, 0.90, 4.5, -0.10, 0.98, 1.6, 44], [1.7, 0.75, 0.92, 4.2, 0.0, 1.00, 0.4, 38], [3.2, 0.45, 0.96, 3.3, 0.04, 1.04, 0.0, 33]], { mao: 0.014, treme: t => 0.010 * golpe(t, 0.2, 4) + 0.018 * golpe(t, 2.05, 3) }), mE = trilha(A, 1, [[0, seg1]]);
       return { dur: 3.4, cam: cm, fadeFim: true, ini() { estado({ tb: 30, davi: 1, dentro: 1, po: 2, medoD: 1, ang: 0.7 }); mostraM(true); poseM = (B, t2) => noBuraco(B, 0, 0, t2); }, ev: [[0.1, () => som.nome('passo', w(0, 0, 1.2), 1)], [0.42, () => som.nome('passo', w(0, 0, 1.6), 1)], [0.72, () => som.nome('passo', w(0, 0, 2.4), 1)], [1.0, () => som.nome('passo', w(0, 0, 3.3), 1)], [1.25, () => sd.tijolo(w(0, 0.3, 0), 1)], [1.5, () => { sd.garra(w(0.3, 0.4, 0), 1.2); sd.rosna(w(0, 0.9, -0.4), 1.4, 1.1); }], [2.05, () => { if (M && M.emissor && M.emissor.urro) M.emissor.urro(); }]],
         quadro(t, dt) {
-          const p = pA(t), d = pD(t); A.pose({ t: tG + t, x: p.x, z: p.z, ry: p.ry, fase: p.fase, mov: p.mov, corrida: p.corrida }); D.pose({ t: tG + t, x: d.x, z: d.z, ry: d.ry, fase: d.fase * 1.39, mov: d.mov, corrida: d.corrida }); if (t < 1.35) aponta(daRaiz(A, 0.24, 1.12 + 0.03 * Math.sin(p.fase * 2), 0.34), daRaiz(A, 0.2 + 0.3 * Math.sin(p.fase), 0.5, 5), 5.0); else aponta(V(0.9, 1.7, 4.6), V(0.0, 1.0, 0.0), 1.5 * entre(t, 1.35, 1.9)); if (t > 1.35) { lg.visible = false; brilhoL.visible = false; } A.mao(1, mE(t)); if (A.novo && D.novo && J.pessoa.maosDadas) J.pessoa.maosDadas(A.bn, 0, D.bn, 1, 1); A.olhar(wv(daRaiz(A, 0, 1.3, 6)), dt); D.olhar(t < 0.7 ? w(0.2, 0.7, -2) : wv(daRaiz(D, 0, 1.2, 6)), dt); A.boca(0.35); D.boca(0.4);
+          const p = pA(t), d = pD(t); A.pose({ t: tG + t, x: p.x, z: p.z, ry: p.ry, fase: p.fase, mov: p.mov, corrida: p.corrida }); D.pose({ t: tG + t, x: d.x, z: d.z, ry: d.ry, fase: d.fase * 1.39, mov: d.mov, corrida: d.corrida }); if (t < 1.35) aponta(daRaiz(A, 0.24, 1.12 + 0.03 * Math.sin(p.fase * 2), 0.34), daRaiz(A, 0.2 + 0.3 * Math.sin(p.fase), 0.5, 5), 5.0); else aponta(V(0.9, 1.7, 4.6), V(0.0, 1.0, 0.0), 1.5 * entre(t, 1.35, 1.9)); if (t > 1.35) { lg.visible = false; brilhoL.visible = false; } A.mao(1, mE(t)); if (A.novo && D.novo && J.pessoa.maosDadas) J.pessoa.maosDadas(A.bn, 0, D.bn, 1, 1); A.olhar(wv(daRaiz(A, 0, 1.3, 6)), dt); D.olhar(t < 0.7 ? w(0.2, 0.7, -2) : wv(daRaiz(D, 0, 1.2, 6)), dt); A.boca(0.35); D.boca(0.4); A.medo(0.8); A.esforco(0.3); D.medo(1); D.choro(0.35);
           const k = entre(t, 0.7, 1.9), ab = entre(t, 1.95, 2.2) * (1 - 0.35 * entre(t, 2.9, 3.3)); poseM = (B, t2) => noBuraco(B, k, ab, t2); L.ponto.p.copy(mV(V(0.7, 1.5, 2.4), V(0.60, 1.55, 1.1), entre(t, 1.1, 1.8))); L.ponto.d = 3.4; L.ponto.i = 2.4 - 0.9 * entre(t, 1.1, 1.8); L.ponto.cor.copy(FRIO);
         } };
     })());
@@ -9526,7 +9595,7 @@ J.cenaDavi = (() => {
       const P = h.jog && h.jog.P, chao = (x, z) => h.casa.alturaChao ? h.casa.alturaChao(x, z, palco.position.y) : palco.position.y; let ry = PI;
       if (P && P.pos && P.vivo !== false && !P.escapou) { const q = w(0.35, 0, 0), perto = Math.hypot(P.pos.x - q.x, P.pos.z - q.z) < 6; if (perto) { const f = w(-0.28, 0, 7.5); P.pos.set(f.x, chao(f.x, f.z), f.z); if (h.casa.colidir) h.casa.colidir(P.pos, P.raio || 0.3); P.yaw = 0; P.pitch = 0.06; P.folego = 1; P.agToggle = false; if (P.vel && P.vel.set) P.vel.set(0, 0, 0); ry = P.yaw + PI; } }
       if (M) { if (h.autoridade !== false) { M.teleportar(w(0.1, 0, 0.75)); M.ativo = true; M.estado = 'ouvindo'; M.pausa = 1.4; M.vel = 0; } else { M.pos.copy(gM.pos); M.ry = gM.ry; M.ativo = gM.ativo; M.estado = gM.estado; } }
-      const bn = h.davi, d = w(-0.62, 0, 6.75); D.soltar(); h.cena.add(bn.grupo); bn.grupo.scale.setScalar(0.72); bn.grupo.position.set(d.x, chao(d.x, d.z), d.z); bn.grupo.rotation.set(0, ry, 0); bn.grupo.visible = true; if (bn.semLanterna) bn.semLanterna(false); if (bn.medo) bn.medo(0.45); if (bn.boca) bn.boca(0); bn.emCena = false; bn.trilhaNova = true;
+      const bn = h.davi, d = w(-0.62, 0, 6.75); D.soltar(); h.cena.add(bn.grupo); bn.grupo.scale.setScalar(0.72); bn.grupo.position.set(d.x, chao(d.x, d.z), d.z); bn.grupo.rotation.set(0, ry, 0); bn.grupo.visible = true; if (bn.semLanterna) bn.semLanterna(false); if (bn.medo) bn.medo(0.45); if (bn.choro) { bn.choro(0.25); bn.rosto(0.85, 0.8, 0.55); } if (bn.boca) bn.boca(0); bn.emCena = false; bn.trilhaNova = true;
     };
     const mil = [0.0035, 0.0038, 0.0045], S = { tomadas: T, luz: lz, palco, fim, antes(k) { tG = relogio[k]; }, depois(k, t, dt, cam2) { const tp = tb < 0 && tb < -5 ? -9 : tb > 20 ? tb : tb + t; if (tb <= 20) PW.tempo(tb < -5 ? -1 : tp); else PW.tempo(PW.FIM); const a = L.ponto.i * 0.012; mil[0] = 0.004 + a; mil[1] = 0.0042 + a * 0.8; mil[2] = 0.005 + a * 0.6; if (tb > -5) PW.quadroPo(tb > 20 ? 13.0 + Math.min(1, t * 0.2) : tp, L.foco, mil, cam2); }, limpar() { J.poseCriatura = null; if (B) B.volta(); if (A.novo && A.bn.mostrar) A.bn.mostrar('acessorio', true); A.soltar(); palco.remove(AP); h.cena.remove(palco); if (h.pausar) h.pausar(false); } };
     const c = K.cena(S); Object.assign(c, { A, D, PW, palco, L, lg, bar, vivo, estado, w, AP }); lz.ligar(); return c;
@@ -9624,7 +9693,7 @@ body.emFuga #objetivo,body.emFuga #aviso{display:none}
       davi.fase += DV.v * dt * (davi.novo ? 6.25 : 5); davi.animar(davi.fase, lim(DV.v / 1.2, 0, 1), false, { t, corrida: lim((DV.v - 2.6) / 1.6, 0, 1) });
       // parado: chama com a mao; correndo: olha para tras de vez em quando
       DV.mao += ((quieto ? 1 : 0) - DV.mao) * Math.min(1, dt * 8); if (DV.mao > 0.02 && davi.bracos && davi.bracos[1] && davi.bracos[1].ombro) { const b = davi.bracos[1], m = DV.mao, a = Math.sin(t * 10); b.ombro.rotation.x = mix(b.ombro.rotation.x, -1.55 - 0.15 * a, m); b.ombro.rotation.z = mix(b.ombro.rotation.z, 0.35, m); if (b.cot) b.cot.rotation.x = mix(b.cot.rotation.x, -1.0 - 0.75 * a, m); }
-      tChama += dt; const vira = quieto ? 0 : golpe(tChama % 2.1, 1.2, 3.2) * (tChama % 2.1 > 1.2 ? 1 : 0); DV.olha += (vira - DV.olha) * Math.min(1, dt * 9); if (davi.cab) davi.cab.rotation.y = 1.05 * DV.olha; if (davi.medo) davi.medo(0.75); if (davi.boca) davi.boca(quieto && t % 0.6 < 0.3 ? 0.5 : 0.18);
+      tChama += dt; const vira = quieto ? 0 : golpe(tChama % 2.1, 1.2, 3.2) * (tChama % 2.1 > 1.2 ? 1 : 0); DV.olha += (vira - DV.olha) * Math.min(1, dt * 9); if (davi.cab) davi.cab.rotation.y = 1.05 * DV.olha; if (davi.medo) davi.medo(0.75); if (davi.choro) davi.choro(0.4); if (davi.boca) davi.boca(quieto && t % 0.6 < 0.3 ? 0.5 : 0.18);
     }
 
     // ---------- a criatura segue os passos de quem foge (nunca corta parede) ----------
@@ -9821,7 +9890,7 @@ J.cenaPorta = (() => {
     X.mostraM = v => { if (!M || M.morto) return; M.ativo = !!v; M.destinoRede = null; M.vel = 0; M.pausa = 9; if (v) { M.estado = 'ouvindo'; const p = w(0, 0, 0.8); M.pos.set(p.x, 0, p.z); M.ry = PI; if (!X.B) X.B = K.bicho(M, palco); J.poseCriatura = (M2, dt, t) => { if (X.poseM && X.B) X.poseM(X.B, t); }; } else J.poseCriatura = null; };
     // mao do irmao protegendo o Davi, mao do Davi na jaqueta dele: feitas em cada tomada
     X.estado = o => {
-      A.raiz.visible = o.a !== false; D.raiz.visible = o.d !== false; A.dePerto(!!o.perto, !!o.sumir); lg.visible = o.lant !== false && A.raiz.visible; A.corte(); D.corte(); A.medo(o.medo === undefined ? 0.8 : o.medo); D.medo(o.medoD === undefined ? 1 : o.medoD); A.boca(0.1); D.boca(0.1);
+      A.raiz.visible = o.a !== false; D.raiz.visible = o.d !== false; A.dePerto(!!o.perto, !!o.sumir); lg.visible = o.lant !== false && A.raiz.visible; A.corte(); D.corte(); A.medo(o.medo === undefined ? 0.8 : o.medo); D.medo(o.medoD === undefined ? 1 : o.medoD); A.boca(0.1); D.boca(0.1); A.esforco(0); A.alivio(0); A.choro(0); D.esforco(0); D.alivio(0); D.choro(o.choroD === undefined ? 0.45 : o.choroD); D.lagrimas(0.85, 0.9, 1);
       L.foco.cor.copy(LANTERNA); L.foco.ang = o.ang || 0.62; L.foco.pen = 0.95; L.foco.i = 0; L.ponto.cor.copy(o.vela ? VELA : FRIO); L.ponto.i = 0; J.feixeCena = !!o.feixe; J.poeiraCena = o.poeira || 0; X.mostraM(!!o.m); X.poseM = null; if (A.novo && A.bn.mostrar) A.bn.mostrar('acessorio', true);
     };
     X.irmaos = (t, p, d, op) => { // os dois correndo (ou parados) pelo caminho p/d (saida de K.percurso)
@@ -9831,7 +9900,7 @@ J.cenaPorta = (() => {
     X.poQuadro = (t, camera, luz) => { if (!X.po) return; cl.setFromMatrixPosition(camera.matrixWorld); palco.worldToLocal(cl); X.po.quadro(t, () => luz, cl); };
     X.solta = () => { J.poseCriatura = null; X.poseM = null; J.feixeCena = false; J.poeiraCena = 0; if (X.B) { X.B.volta(); X.B = null; } casa.soTerreo = false; if (X.fora && X.fora.luzPadrao) X.fora.luzPadrao(); };
     X.limpa = () => { X.solta(); if (A.novo && A.bn.mostrar) A.bn.mostrar('acessorio', true); A.soltar(); if (X.po) X.po.descartar(); h.cena.remove(palco); lente.map.dispose(); lente.dispose(); };
-    X.devolveDavi = (x, z, ry) => { const bn = h.davi, p = w(x, 0, z); D.soltar(); h.cena.add(bn.grupo); bn.grupo.scale.setScalar(0.72); bn.grupo.position.set(p.x, 0, p.z); bn.grupo.rotation.set(0, ry, 0); bn.grupo.visible = true; if (bn.semLanterna) bn.semLanterna(false); if (bn.medo) bn.medo(0.45); if (bn.boca) bn.boca(0); bn.trilhaNova = true; };
+    X.devolveDavi = (x, z, ry) => { const bn = h.davi, p = w(x, 0, z); D.soltar(); h.cena.add(bn.grupo); bn.grupo.scale.setScalar(0.72); bn.grupo.position.set(p.x, 0, p.z); bn.grupo.rotation.set(0, ry, 0); bn.grupo.visible = true; if (bn.semLanterna) bn.semLanterna(false); if (bn.medo) bn.medo(0.45); if (bn.choro) { bn.choro(0.1); bn.rosto(0.85, 0.8, 0.6); } if (bn.boca) bn.boca(0); bn.trilhaNova = true; };
     X.devolveM = () => { if (!M || !gM) return; M.pos.copy(gM.pos); M.ry = gM.ry; M.estado = gM.estado; M.ativo = gM.ativo; M.vel = 0; };
     return X;
   }
@@ -12230,7 +12299,7 @@ J.hd = (() => {
     const fila = texs.filter(t => t !== 'pele_monstro'); let i = 0;
     await Promise.all([0, 1, 2].map(async () => { while (i < fila.length) { const t = fila[i++]; try { await conjunto(t); } catch (e) { console.warn('HD: textura', t, e.message); } } }));
     st.texPronto = Object.keys(st.tex).length > 0; avisar('tex');
-    await sonsP;
+    await sonsP; if (pes) J.pessoa.adiantar().catch(e => console.warn('HD: davi', e));
   }
   // marca as texturas desenhadas na hora com o nome da versao HD equivalente
   const PAPEL = { '#4a1c22': 'papel_vinho', '#28301f': 'papel_vinho2', '#26322a': 'papel_verde', '#5c503e': 'papel_bege', '#5a4a3a': 'papel_flor', '#3c4650': 'papel_listras', '#4a3a4a': 'papel_losango', '#34445e': 'papel_estrelas', '#3a2224': 'papel_loja' };
@@ -21942,7 +22011,7 @@ J.criarShopping = function (cena, seed, opts) {
       pool.forEach((p, i) => {
         const dono = ord[i] ? ord[i].l : null; if (p.dono === dono) return; p.dono = dono; if (!dono) return;
         p.luz.position.copy(dono.luz.position); p.luz.distance = dono.luz.distance; p.luz.decay = dono.luz.decay; p.halo.position.copy(dono.luz.position); p.halo.material.color.copy(dono.luz.color);
-        if (p.luz.castShadow) { p.luz.shadow.camera.far = dono.luz.distance || 12; p.luz.shadow.camera.updateProjectionMatrix(); p.luz.userData.sombraFixa = p.luz.userData.antesSombra ? 1 : 2; }
+        if (p.luz.castShadow) { p.luz.shadow.camera.far = dono.luz.distance || 12; p.luz.shadow.camera.updateProjectionMatrix(); p.luz.userData.sombraFixa = 2; }
       });
     }
     for (const p of pool) { const d = p.dono; if (!d) { p.luz.intensity = 0; p.halo.visible = false; continue; } p.luz.intensity = d.luz.intensity; p.luz.color.copy(d.luz.color).convertSRGBToLinear(); p.halo.visible = d.luz.intensity > 0.15; p.halo.material.opacity = Math.min(0.8, d.luz.intensity * 0.5); }
@@ -22958,7 +23027,8 @@ J.T2.criarFalso = function (cena, o) {
   // o: { b (visual do boneco), escala, nome, id, luz (true = lanterna acesa), luzExterna (SpotLight que ja esta na cena), mic (false = sem icone) }
   // (com luzExterna o numero de luzes da cena nao muda: o jogo nao engasga recompilando os materiais quando ele aparece)
   const bn = J.criarBoneco(o.b || {}, { monstro: true }), g = bn.grupo, esc = o.escala || 1;
-  g.scale.setScalar(esc); cena.add(g);
+  g.scale.setScalar(esc); cena.add(g); if (bn.comRosto) bn.comRosto(); // (o rosto copiado sorri o tempo todo: quem repara, percebe)
+  const sorriso = v => { if (bn.alivio) bn.alivio(v); }; sorriso(0.5);
   if (J.corrigirCores) J.corrigirCores(g);
   // lanterna: o cone e uma luz de verdade (sem sombra), como os amigos
   const alvo = new THREE.Object3D(), LP = bn.luzPos || [-0.205, -0.38, 0.6]; alvo.position.set(0, -0.1, 8); bn.cab.add(alvo);
@@ -22994,7 +23064,7 @@ J.T2.criarFalso = function (cena, o) {
   F.falar = seg => { F.falandoT = seg || 2.5; };
   // morph: 0..1 (a cabeca estica e racha, a boca abre); treme junto
   F.morph = v => {
-    k = Math.max(0, Math.min(1, v)); const c = bn.cab; if (bn.monstro) { bn.porCabeca(); c.rotation.set(k > 0.03 ? -F.rx * (1 - k) : -F.rx, 0, 0); bn.monstro(k); return; }
+    k = Math.max(0, Math.min(1, v)); const c = bn.cab; if (bn.monstro) { sorriso(0.5 * Math.max(0, 1 - k * 2.5)); bn.porCabeca(); c.rotation.set(k > 0.03 ? -F.rx * (1 - k) : -F.rx, 0, 0); bn.monstro(k); return; }
     c.scale.set(1 - 0.18 * k, 1 + 0.6 * k, 1 + 0.3 * k);
     boca.scale.setScalar(0.001 + k * 1.15); cima.position.y = 0.02 + k * 0.03; baixo.position.y = -0.02 - k * 0.05;
     orbitas.forEach(m => { m.visible = k > 0.25; });
@@ -23258,7 +23328,7 @@ J.T2.criarRoteiro = function (n, ctx) {
       PORTA_SEG.trancada = true; NPC.trancar = false; J.audio.som('chave', V(PORTA_SEG.x, 1.1, PORTA_SEG.z), 0.8);
     }
     NPC.corrida = NPC.vel > 3.4 ? Math.min(1, (NPC.vel - 3.4) / 1.4) : 0;
-    if (NPC.visivel && !emCena()) NPC.A.em(NPC.pos, NPC.ry, dt, mov, NPC.corrida, t); else NPC.A.sumir();
+    if (NPC.visivel && !emCena()) { NPC.A.em(NPC.pos, NPC.ry, dt, mov, NPC.corrida, t); const bn = NPC.A.bn; if (bn.medo && bn.choro) { bn.medo(0.35 + 0.65 * NPC.corrida); bn.choro(0.12 + 0.25 * NPC.corrida); } } else NPC.A.sumir();
   }
   function npcFugir() { // da porta da frente ate a sala de seguranca, e tranca
     npcIr(V(14.5, 0, 16.0), 5.0, () => { npcIr(V(17.4, 0, 21.2), 3.2, () => { NPC.trancar = true; NPC.olhar = V(17.75, 1, 23); }); });
@@ -23996,7 +24066,7 @@ J.T2.cenas = (() => {
   const suave = k => k * k * (3 - 2 * k);
   // ator: um boneco que corre por uma linha de pontos em um intervalo de tempo da cena
   function ator(cena, b, esc, livre) { // livre: sem lanterna, com os dois bracos soltos
-    const bn = J.criarBoneco(b || {}, livre ? { relaxado: true } : undefined); if (livre && bn.semLanterna) bn.semLanterna(true); bn.grupo.scale.setScalar(esc || 1); cena.add(bn.grupo); if (J.corrigirCores) J.corrigirCores(bn.grupo);
+    const bn = J.criarBoneco(b || {}, livre ? { relaxado: true } : undefined); if (livre && bn.semLanterna) bn.semLanterna(true); if (bn.comRosto) bn.comRosto(); bn.grupo.scale.setScalar(esc || 1); cena.add(bn.grupo); if (J.corrigirCores) J.corrigirCores(bn.grupo);
     const A = { bn, fase: 0, ultimo: null, visivel: false };
     A.em = (p, ry, dt, mov, corrida, t) => {
       const g = bn.grupo; if (A.ultimo) A.fase += Math.hypot(p.x - A.ultimo.x, p.z - A.ultimo.z) * 4.5 / (esc || 1); A.ultimo = p.clone();
@@ -24058,7 +24128,7 @@ J.T2.cenas = (() => {
         else {
           const a = posIrmaos(tt, -1), b = posIrmaos(tt, 1), corre = tt < TI[1] ? 1 : 0;
           prot.em(a.p, a.ry, dt, corre, corre, t); davi.em(b.p, b.ry, dt, corre, corre * 0.8, t);
-          if (J.pessoa && J.pessoa.maosDadas && davi.bn.alcancar) { const m = tt < TI[1] ? 1 : Math.max(0, 1 - (tt - TI[1]) * 1.5); if (m > 0) J.pessoa.maosDadas(prot.bn, 1, davi.bn, 0, m); if (davi.bn.medo) { davi.bn.medo(0.9); prot.bn.medo(0.5); if (prot.bn.boca) { prot.bn.boca(0.10 + 0.08 * Math.sin(t * 6)); davi.bn.boca(0.14 + 0.10 * Math.sin(t * 7 + 1)); } } }
+          if (J.pessoa && J.pessoa.maosDadas && davi.bn.alcancar) { const m = tt < TI[1] ? 1 : Math.max(0, 1 - (tt - TI[1]) * 1.5); if (m > 0) J.pessoa.maosDadas(prot.bn, 1, davi.bn, 0, m); if (davi.bn.medo) { davi.bn.medo(0.9); davi.bn.choro(0.35); davi.bn.rosto(0.85, 0.8, 0.7); prot.bn.medo(0.6); prot.bn.esforco(0.35); if (prot.bn.boca) { prot.bn.boca(0.10 + 0.08 * Math.sin(t * 6)); davi.bn.boca(0.14 + 0.10 * Math.sin(t * 7 + 1)); } } }
         }
         // criatura: corre pela estrada um pouco atras (some de novo antes da porta)
         const tm = tt - 5.5;
@@ -24113,7 +24183,7 @@ J.T2.cenas = (() => {
         // os irmaos parados lado a lado, um pouco antes da grade, virados para ela
         const pa = V(-0.55, AND, zg - 2.5), pd = V(0.25, AND, zg - 2.45);
         prot.em(pa, Math.PI, dt, 0, 0, t); davi.em(pd, Math.PI + 0.15, dt, 0, 0, t);
-        if (J.pessoa && J.pessoa.maosDadas && davi.bn.alcancar) { J.pessoa.maosDadas(prot.bn, 1, davi.bn, 0, 1); davi.bn.medo(1); davi.bn.boca(0.12); prot.bn.medo(0.7); }
+        if (J.pessoa && J.pessoa.maosDadas && davi.bn.alcancar) { J.pessoa.maosDadas(prot.bn, 1, davi.bn, 0, 1); davi.bn.medo(1); davi.bn.choro(0.4); davi.bn.rosto(0.85, 0.85, 0.8); davi.bn.boca(0.12); prot.bn.medo(0.9); }
         // a criatura: de 2,8 s a 5 s vira o Davi (o monstro some e o falso aparece fazendo o morph ao contrario)
         if (t > 2.8 && falso) {
           tm += dt; const k = Math.max(0, 1 - (tm - 0.9) / 1.6);

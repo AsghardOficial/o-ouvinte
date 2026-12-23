@@ -83,7 +83,7 @@ body.emFuga #objetivo,body.emFuga #aviso{display:none}
       davi.fase += DV.v * dt * (davi.novo ? 6.25 : 5); davi.animar(davi.fase, lim(DV.v / 1.2, 0, 1), false, { t, corrida: lim((DV.v - 2.6) / 1.6, 0, 1) });
       // parado: chama com a mao; correndo: olha para tras de vez em quando
       DV.mao += ((quieto ? 1 : 0) - DV.mao) * Math.min(1, dt * 8); if (DV.mao > 0.02 && davi.bracos && davi.bracos[1] && davi.bracos[1].ombro) { const b = davi.bracos[1], m = DV.mao, a = Math.sin(t * 10); b.ombro.rotation.x = mix(b.ombro.rotation.x, -1.55 - 0.15 * a, m); b.ombro.rotation.z = mix(b.ombro.rotation.z, 0.35, m); if (b.cot) b.cot.rotation.x = mix(b.cot.rotation.x, -1.0 - 0.75 * a, m); }
-      tChama += dt; const vira = quieto ? 0 : golpe(tChama % 2.1, 1.2, 3.2) * (tChama % 2.1 > 1.2 ? 1 : 0); DV.olha += (vira - DV.olha) * Math.min(1, dt * 9); if (davi.cab) davi.cab.rotation.y = 1.05 * DV.olha; if (davi.medo) davi.medo(0.75); if (davi.boca) davi.boca(quieto && t % 0.6 < 0.3 ? 0.5 : 0.18);
+      tChama += dt; const vira = quieto ? 0 : golpe(tChama % 2.1, 1.2, 3.2) * (tChama % 2.1 > 1.2 ? 1 : 0); DV.olha += (vira - DV.olha) * Math.min(1, dt * 9); if (davi.cab) davi.cab.rotation.y = 1.05 * DV.olha; if (davi.medo) davi.medo(0.75); if (davi.choro) davi.choro(0.4); if (davi.boca) davi.boca(quieto && t % 0.6 < 0.3 ? 0.5 : 0.18);
     }
 
     // ---------- a criatura segue os passos de quem foge (nunca corta parede) ----------
