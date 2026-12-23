@@ -55,6 +55,7 @@ body.emFuga #objetivo,body.emFuga #aviso{display:none}
       return { nivel(k) { if (!vivo) return; const q = som.ag(); g.gain.setTargetAtTime(0.07 + 0.20 * k * k, q, 0.12); lp.frequency.setTargetAtTime(240 + 1700 * k * k, q, 0.12); nb.frequency.setTargetAtTime(240 + 2500 * k * k, q, 0.12); os.forEach((s, i) => s.frequency.setTargetAtTime(FR[i] * (1 + 0.5 * k), q, 0.2)); }, parar(d) { if (!vivo) return; vivo = false; const D = d || 0.3; g.gain.setTargetAtTime(0, som.ag(), D / 3); setTimeout(() => { os.forEach(s => { try { s.stop(); } catch (e) {} }); try { n.stop(); g.disconnect(); } catch (e) {} }, D * 1000 + 400); } };
     }
   };
+  J.audio.rotear(sd, { telas: 'tic', clima: 'zumbe' });
 
   // ---------- o caminho ate a porta: pontos alisados e a conta por distancia andada ----------
   function criarTrilha(casa, ini) {

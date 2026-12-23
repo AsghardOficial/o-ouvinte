@@ -277,37 +277,40 @@ J.p2 = J.p2 || {};
 
   // ---------------- audio (usa o mesmo AudioContext do jogo, ja destravado pelo clique) ----------------
   P.audio = (() => {
-    let ctx = null, saida = null, comp = null, sala = null, salaMolhado = null, filtroAmb = null, abafado = null;
+    let calado = false, ctx = null, saida = null, comp = null, sala = null, salaMolhado = null, filtroAmb = null, abafado = null;
     const canais = {}, buffers = {}, pedidos = {}, loops = new Set();
+    // os mesmos canais do resto do jogo (J.CANAIS): cada som vai para o controle de volume do seu tipo
+    const TIPOS = [[/^(passo|tabua)/, 'passos'], [/^(susto|sussurro|batidas|arrasto|respiracao|estalo|galho)/, 'sustos'], [/^(radio_|fita|estatica|pc_|tv_|celular|sms|tecla|relogio|despertador|geladeira_z)/, 'radio'], [/^tensao/, 'clima'], [/^(chuva|vento|trovao|floresta)/, 'chuva'], [/^pegar/, 'telas']], DE = { amb: 'chuva', voz: 'narrador', mus: 'musica' };
+    const canalDe = (nome, c) => DE[c] && c !== 'amb' ? DE[c] : (TIPOS.find(t => t[0].test(nome)) || [0, DE[c] || (canais[c] ? c : 'objetos')])[1];
     const DO_JOGO = /^(chuva|vento|trovao\d|passo\d|tabua\d|porta_range|porta_bate|batidas|estatica|fita|pagina|gaveta|chaves|estalo|respiracao|susto\d|tensao|arrasto|tombo|sussurro\d)$/;
     function iniciar() {
       if (saida) { if (ctx.state !== 'running') ctx.resume().catch(() => {}); return ctx; }
       ctx = J.audio.iniciar(); if (!ctx) return null;
       comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 10; comp.attack.value = 0.003; comp.release.value = 0.25; comp.connect(ctx.destination);
       saida = ctx.createGain(); saida.gain.value = 0; saida.connect(comp);
-      ['amb', 'sfx', 'voz', 'mus'].forEach(k => { const g = ctx.createGain(); g.connect(saida); canais[k] = g; });
+      const jogo = ctx.createGain(), fundo = ctx.createGain(); jogo.connect(saida);
+      for (const k in J.CANAIS) { const g = canais[k] = ctx.createGain(); g.connect(k === 'chuva' || k === 'clima' ? fundo : /^(musica|trilha|narrador|amigos)$/.test(k) ? saida : jogo); }
+      canais.voz = canais.narrador; // (as falas dos personagens usam o controle do narrador)
       // ambiente abafado dentro da torre (vento, chuva e passaros pelas paredes)
       filtroAmb = ctx.createBiquadFilter(); filtroAmb.type = 'lowpass'; filtroAmb.frequency.value = 20000; filtroAmb.Q.value = 0.5;
-      canais.amb.disconnect(); canais.amb.connect(filtroAmb); filtroAmb.connect(saida);
+      fundo.connect(filtroAmb); filtroAmb.connect(saida);
       // eco curto de comodo de madeira para os efeitos (passos, portas, objetos)
       try {
         const n = Math.floor(ctx.sampleRate * 0.9), ir = ctx.createBuffer(2, n, ctx.sampleRate);
         for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2) * (i < 120 ? i / 120 : 1); }
         sala = ctx.createConvolver(); sala.buffer = ir; salaMolhado = ctx.createGain(); salaMolhado.gain.value = 0.18;
-        canais.sfx.connect(sala); sala.connect(salaMolhado).connect(saida);
+        jogo.connect(sala); sala.connect(salaMolhado).connect(saida);
       } catch (e) {}
       volumes();
       return ctx;
     }
     function volumes() {
-      if (!saida) return; const d = J.cfg.d, t = ctx.currentTime;
-      saida.gain.setTargetAtTime(d.volume, t, 0.05);
-      canais.sfx.gain.setTargetAtTime(d.volEfeitos, t, 0.05); canais.amb.gain.setTargetAtTime(d.volAmbiente, t, 0.05);
-      canais.mus.gain.setTargetAtTime(d.volMusica, t, 0.05); canais.voz.gain.setTargetAtTime(d.volNarrador === undefined ? 1 : d.volNarrador, t, 0.05);
+      if (!saida) return; const t = ctx.currentTime;
+      saida.gain.setTargetAtTime(calado ? 0 : J.volumeDe('geral'), t, 0.05); for (const k in J.CANAIS) canais[k].gain.setTargetAtTime(J.volumeDe(k), t, 0.05);
     }
     function abafar(v) { if (!filtroAmb || abafado === v) return; abafado = v; filtroAmb.frequency.setTargetAtTime(v ? 1100 : 20000, ctx.currentTime, 0.25); interior(v); }
     function interior(v) { if (salaMolhado) salaMolhado.gain.setTargetAtTime(v ? 0.2 : 0.05, ctx.currentTime, 0.3); }
-    function silenciar(v, seg) { if (saida) saida.gain.setTargetAtTime(v ? 0 : J.cfg.d.volume, ctx.currentTime, (seg || 0.4) / 3); }
+    function silenciar(v, seg) { calado = !!v; if (saida) saida.gain.setTargetAtTime(v ? 0 : J.volumeDe('geral'), ctx.currentTime, (seg || 0.4) / 3); }
     async function carregar(nome) {
       if (buffers[nome]) return buffers[nome];
       if (pedidos[nome]) return pedidos[nome];
@@ -349,8 +352,8 @@ J.p2 = J.p2 || {};
       if (o.lp) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp; no.connect(fl); no = fl; }
       if (o.hp) { const fl = ctx.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = o.hp; no.connect(fl); no = fl; }
       no.connect(g);
-      let p = null;
-      if (o.pos) { p = painel(o.pos, o.ref, o.roll); g.connect(p); p.connect(canais[o.canal || 'sfx']); } else g.connect(canais[o.canal || 'sfx']);
+      let p = null; const destino = canais[canalDe(nome, o.canal)];
+      if (o.pos) { p = painel(o.pos, o.ref, o.roll); g.connect(p); p.connect(destino); } else g.connect(destino);
       const t0 = ctx.currentTime + (o.atraso || 0);
       f.start(t0, li ? li[0] + (o.offset || 0) % Math.max(0.01, li[1] - li[0]) : (o.offset || 0) % Math.max(0.01, b.duration - 0.05));
       if (o.ate) f.stop(t0 + o.ate);
@@ -387,7 +390,7 @@ J.p2 = J.p2 || {};
     function bip(freq, dur, vol, tipo, canal) {
       if (!iniciar()) return; const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
       o.type = tipo || 'square'; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.1, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g).connect(canais[canal || 'sfx']); o.start(t); o.stop(t + dur + 0.05);
+      o.connect(g).connect(canais[canal || 'radio']); o.start(t); // (bipe do computador, do celular e do radio) o.stop(t + dur + 0.05);
     }
     return { iniciar, carregar, tocar, laco, pararTudo, ouvinte, volumes, interior, abafar, silenciar, bip, get ctx() { return ctx; }, canais, buffers };
   })();

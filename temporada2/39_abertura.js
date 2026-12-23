@@ -17,6 +17,7 @@ J.T2.abertura = (() => {
     lata(p, f) { const o = som.sai(p, 4, 0.7), t = som.ag(), F = f || 1; som.tom(o, t, 'sine', 96, 34, 1.4 * F, 0.002, 0.42); som.tom(o, t, 'triangle', 212, 120, 0.55 * F, 0.002, 0.22); som.ruido(o, t, 0.14, 520, 0.8, 1.4 * F, 'bandpass'); som.ruido(o, t, 0.05, 2300, 1.2, 0.9 * F, 'bandpass'); [[417, .16], [683, .10], [1130, .07]].forEach(([h, g]) => som.tom(o, t + 0.01, 'sine', h, h * 0.97, g * F, 0.002, 0.42)); [0.20, 0.44, 0.72].forEach((d, i) => som.range(p, 0.18 + i * 0.05, 0.22 * F)); },
     grave(f) { const a = som.A(); if (!a) return; const t = som.ag(), F = f || 1; som.tom(a.sfx, t, 'sine', 58, 27, 0.95 * F, 0.006, 1.5); som.tom(a.sfx, t, 'triangle', 87, 41, 0.22 * F, 0.006, 0.9); }
   };
+  J.audio.rotear(sd, { passos: 'poca', sustos: 'grave' });
 
   // ---------- poses dela no espaco dela: x = lado, y = altura, z = frente (a bacia fica em cima da origem) ----------
   const vira = a => { const m = v => [-v[0], v[1], v[2]], r = {}; for (const k in a) r[k] = k === 'f' ? a[k] : m(a[k]); return r; }, par = a => [a, vira(a)];

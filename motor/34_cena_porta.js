@@ -16,6 +16,7 @@ J.cenaPorta = (() => {
     freada(p, f) { const o = som.sai(p, 1.8), t = som.ag(), F = f || 1; som.ruido(o, t, 0.26, 1250, 1.3, 0.55 * F, 'bandpass'); som.tom(o, t, 'sawtooth', 640, 520, 0.05 * F, 0.02, 0.20, som.A() && som.A().filtro('bandpass', 1300, 5)); },
     portao(p, f) { const o = som.sai(p, 5, 0.6), t = som.ag(), F = f || 1; som.tom(o, t, 'sine', 84, 30, 1.6 * F, 0.002, 0.7); som.tom(o, t, 'sine', 210, 80, 0.8 * F, 0.002, 0.18); som.ruido(o, t, 0.22, 330, 0.7, 1.7 * F, 'lowpass'); som.ruido(o, t, 0.05, 1900, 0.9, 1.0 * F, 'bandpass'); som.ruido(o, t + 0.06, 1.1, 300, 0.6, 0.35 * F, 'lowpass'); [0.10, 0.17, 0.27].forEach((d, i) => som.ruido(o, t + d, 0.03, 900 + i * 500, 2, (0.5 - i * 0.12) * F, 'bandpass')); }
   };
+  J.audio.rotear(sd, { monstro: 'unha baque osso', sustos: 'susto', pessoas: 'arfa', passos: 'freada' });
 
   // ---------- as poses dela (cada numero vira o do quadro; duas poses se misturam) ----------
   // q: bacia; r: giro do corpo; t, p, c: tronco, pescoco, cabeca; b: boca; m: maos [lado +x, lado -x] { em, d, n, c, f }; l: pes { em, c }

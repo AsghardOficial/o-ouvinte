@@ -340,7 +340,7 @@ J.T2.criarRoteiro = function (n, ctx) {
   }
   function falarFalso(txt) {
     if (!DISF.F) return; const vit = DISF.vitima, pos = DISF.F.pos;
-    if (vit === S.meuId) { UI.fala(DISF.nome, txt, ''); J.audio.som('sussurro', V(pos.x, pos.y + 1.4, pos.z), 0.9); DISF.F.falar(2.8); }
+    if (vit === S.meuId) { UI.fala(DISF.nome, txt, ''); J.audio.som('sussurro', V(pos.x, pos.y + 1.4, pos.z), 0.9, 'monstro'); DISF.F.falar(2.8); }
     else enviarPara(vit, { k: 'fala', q: DISF.nome, txt });
   }
   function desfazerFalso() { if (DISF.F) { DISF.F.destruir(); DISF.F = null; } DISF.ativo = false; DISF.estado = ''; DISF.k = 0; }
@@ -921,7 +921,7 @@ J.T2.criarRoteiro = function (n, ctx) {
       case 'qp': { const h = m.h | 0; if (h > Q.hits) { if (SOM) SOM.trinca(PORTA); if (m.q && m.q !== S.meuId) { X.portaFrente.bate(0.9); if (SOM) SOM.chute(PORTA, 0.9); } } Q.hits = h; Q.prog = Math.max(0, Math.min(1, +m.p || 0)); atualizarTrinca(); break; }
       case 'fx': aplicarFx(String(m.e || ''), m.a, m.b); break;
       case 'aviso': ctx.aviso(String(m.txt || '').slice(0, 200), Math.min(8, +m.s || 3.5)); break;
-      case 'fala': if (DISF.F) { UI.fala(String(m.q || '').slice(0, 20), String(m.txt || '').slice(0, 160), ''); J.audio.som('sussurro', V(DISF.F.pos.x, DISF.F.pos.y + 1.4, DISF.F.pos.z), 0.9); DISF.F.falar(2.8); } break;
+      case 'fala': if (DISF.F) { UI.fala(String(m.q || '').slice(0, 20), String(m.txt || '').slice(0, 160), ''); J.audio.som('sussurro', V(DISF.F.pos.x, DISF.F.pos.y + 1.4, DISF.F.pos.z), 0.9, 'monstro'); DISF.F.falar(2.8); } break;
       case 'fk': { const p = V(+m.x || 0, +m.y || 0, +m.z || 0); criarFalsoLocal(String(m.c), String(m.v), p, +m.ry || 0); break; }
       case 'fp': if (DISF.F) { DISF.alvo.set(+m.x || 0, +m.y || 0, +m.z || 0); DISF.F.ry = +m.ry || 0; DISF.F.rx = +m.rx || 0; DISF.k = Math.max(0, Math.min(1, +m.m || 0)); } break;
       case 'fz': desfazerFalso(); break;

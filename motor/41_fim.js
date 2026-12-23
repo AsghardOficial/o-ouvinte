@@ -157,7 +157,7 @@ J.telaFim = (() => {
     for (const t of G.itens) { const x = Math.min(W - 4, Math.max(4, t / fim * W)); if (x / W > k) continue; c.fillStyle = '#f0c264'; c.save(); c.translate(x, base + 6); c.rotate(Math.PI / 4); c.fillRect(-2.6, -2.6, 5.2, 5.2); c.restore(); }
     c.font = '500 14px "Barlow Condensed",sans-serif'; c.textBaseline = 'alphabetic'; c.fillStyle = '#978d7e'; c.textAlign = 'left'; c.fillText('0:00', 0, H - 3); c.textAlign = 'right'; if (k > 0.96) { c.fillStyle = G.pego ? '#ff6a78' : '#978d7e'; c.fillText(relogio(G.t) + (G.pego ? ' pego' : ''), W, H - 3); }
   }
-  const tecla = f => { const s = J.encena && J.encena.som; if (!s || !s.A() || !s.A().tem) return; const o = s.sai(null, 1), t = s.ag(); s.ruido(o, t, 0.012, 2300 + Math.random() * 1200, 2.4, 0.30 * f, 'bandpass'); s.tom(o, t, 'triangle', 230, 130, 0.12 * f, 0.001, 0.03); };
+  const tecla = f => { const s = J.encena && J.encena.som; if (!s || !s.A() || !s.A().tem) return; const o = s.A().saidaEm(null, 1, 1, 'telas'), t = s.ag(); s.ruido(o, t, 0.012, 2300 + Math.random() * 1200, 2.4, 0.30 * f, 'bandpass'); s.tom(o, t, 'triangle', 230, 130, 0.12 * f, 0.001, 0.03); };
 
   // o: { tipo: 'morte' | outro, titulo, texto, cap, moedas, lugar, extra: [valor, rotulo] | null, gente: [{ nome, pego }], acoes: [{ t, forte, fn }], foto, S }
   function mostrar(o) {

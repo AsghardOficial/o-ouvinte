@@ -226,7 +226,7 @@ J.encena = (() => {
           parar(d) { vivo = false; g.gain.setTargetAtTime(0, ag(), (d || 0.4) / 3); if (toca && toca.parar) try { toca.parar(d || 0.4); } catch (e) {} setTimeout(() => { [n, est, w, vo, vl, tr].forEach(x => { try { x.stop(); } catch (e) {} }); }, (d || 0.4) * 1000 + 600); }
         };
       }
-    }; void J1; return S;
+    }; void J1; return J.audio.rotear(S, { radio: 'radio' });
   })();
 
   // ---------- a criatura nas cenas: o corpo onde a cena manda; maos e pes em lugares marcados (dois ossos, no mundo) ----------

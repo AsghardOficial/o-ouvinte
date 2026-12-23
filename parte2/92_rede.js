@@ -45,7 +45,7 @@
     const sair = el('button', '', 'Sair da sala'); sair.onclick = () => R.sair(); nav.appendChild(sair);
     col.appendChild(nav); m.appendChild(col); P.ui.ui.modais.appendChild(m);
     b.onclick = () => {
-      if (euPronto) return; euPronto = true; b.disabled = true; P.audio.bip(700, 0.03, 0.03, 'sine');
+      if (euPronto) return; euPronto = true; b.disabled = true; P.audio.bip(700, 0.03, 0.03, 'sine', 'telas');
       P.jogo.prenderMouse();
       if (R.host) { prontos.add(R.meuId); R.statusOverlay(); if (R.lista.every(p => prontos.has(p.id))) comecar(); } else { J.rede.enviar({ t: 'p2pronto' }); R.statusOverlay(); }
     };

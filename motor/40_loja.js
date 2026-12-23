@@ -140,7 +140,7 @@ J.criarLojaUI = function (o) {
     const t0 = performance.now(), dur = Math.min(1100, 380 + Math.abs(ate - de) * 2), cart = alvo.closest('.carteira'); cart.classList.remove('pulsa'); void cart.offsetWidth; cart.classList.add('pulsa');
     const passo = () => { const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 3); alvo.textContent = Math.round(de + (ate - de) * e); conta = k < 1 ? requestAnimationFrame(passo) : null; }; passo();
   }
-  function batida() { const S = J.audio && J.audio.sint; if (!S || !J.audio.ctx || !S.sfx) return; const t = S.agora() + 0.05; S.rajada(S.sfx, t, 0.07, 210, 0.8, 0.5, 'lowpass'); S.rajada(S.sfx, t, 0.02, 2400, 1, 0.09); } // carimbo batendo no balcao
+  function batida() { const S = J.audio && J.audio.sint; if (!S || !J.audio.ctx) return; const t = S.agora() + 0.05, o = S.saidaEm(null, 0, 0, 'telas'); S.rajada(o, t, 0.07, 210, 0.8, 0.5, 'lowpass'); S.rajada(o, t, 0.02, 2400, 1, 0.09); } // carimbo batendo no balcao
   function montarAbas(c) {
     const box = $('lojaAbas'); box.innerHTML = ''; const vistas = c.lojaVista || [];
     for (const a of ABAS) {

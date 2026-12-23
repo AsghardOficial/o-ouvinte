@@ -126,5 +126,5 @@ J.T2.som = (() => {
     for (let i = 0; i < 8; i++) ruido(o, t + i * 0.016 + Math.random() * 0.025, 0.025, 4200 + Math.random() * 3800, 5, 0.42 * F * (1 - i / 10), 'bandpass');
     ruido(o, t + 0.05, 0.16, 2400, 1.5, 0.12 * F, 'bandpass');
   }
-  return { chute, trinca, alavanca, energia, escadaPartida, escadaLaco, grade, grita, alarme, chaveGiro, radio, macaco, morph, mordida, passoLeve, cacos };
+  return J.audio.rotear({ chute, trinca, alavanca, energia, escadaPartida, escadaLaco, grade, grita, alarme, chaveGiro, radio, macaco, morph, mordida, passoLeve, cacos }, { monstro: 'grita morph mordida', radio: 'radio alarme', passos: 'passoLeve cacos' }); // (o resto sai em 'objetos')
 })();

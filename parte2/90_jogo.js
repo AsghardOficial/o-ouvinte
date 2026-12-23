@@ -200,7 +200,7 @@
   // ---------------------------------------------------------------- entrar, sair, pausar
   G.entrar = async function (emGrupo) {
     P.ui.criar(); P.ui.mostrar(true);
-    P.audio.iniciar(); P.audio.volumes();
+    P.audio.iniciar(); P.audio.silenciar(false, 0.1); P.audio.volumes(); if (J.audio.fundo) J.audio.fundo(false); // (a chuva da casa nao entra na torre)
     if (!construido) { const c = P.ui.el('div', 'carregando', 'Montando a torre…'); P.ui.raiz.appendChild(c); await new Promise(r => setTimeout(r, 60)); construir(); c.remove(); }
     else if (J.criarAmbiente && J.ambiente3D && renderer) J.criarAmbiente(renderer); // (voltando para a torre: usa os reflexos deste renderizador)
     G.emSala = !!emGrupo; G.ativo = true; ultimo = performance.now(); cancelAnimationFrame(rafId); rafId = requestAnimationFrame(quadro);
@@ -220,7 +220,7 @@
   G.sair = function () {
     if (P.rede && P.rede.ativa) P.rede.parar();
     G.ativo = false; G.emSala = false; G.modo = 'fora'; cancelAnimationFrame(rafId);
-    if (P.cinema) P.cinema.parar(); P.audio.pararTudo(); pararAmbiente(); P.audio.silenciar(true, 0.3);
+    if (P.cinema) P.cinema.parar(); P.audio.pararTudo(); pararAmbiente(); P.audio.silenciar(true, 0.3); if (J.audio.fundo) J.audio.fundo(true);
     G.soltarMouse(); P.ui.mostrar(false); if (P.ui.modalAberto()) P.ui.fecharModal(true);
     if (P.historia && P.historia.parar) P.historia.parar();
     if (J.criarAmbiente && J.ambiente3D && J._renderJogo) J.criarAmbiente(J._renderJogo); // (o menu e a loja voltam a usar os reflexos deles)

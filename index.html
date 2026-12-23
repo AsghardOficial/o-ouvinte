@@ -87,17 +87,22 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
 input[type=range]{width:100%;accent-color:var(--sangue)}
 input[type=checkbox]{accent-color:var(--sangue);width:20px;height:20px;flex:none}
 /* configuracoes */
-#config .painel{width:min(640px,100%);padding-bottom:0}
-#config h2{margin:0 0 12px}
-#configAbas{position:sticky;top:-26px;z-index:3;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding:5px;margin:0 0 14px;background:#090909;border:1px solid #201f1f;border-radius:10px;scrollbar-width:none;box-shadow:0 8px 16px -8px #000000}
+#config{padding:14px}
+#config .painel{width:min(1120px,100%);height:min(664px,100%);padding:0;display:flex;flex-direction:column;overflow:hidden;background:#0b0e13;border-color:rgba(210,214,226,.14);outline:0;border-radius:14px;box-shadow:0 30px 80px #000}
+.cfTopo{flex:none;display:flex;align-items:center;gap:22px;height:66px;padding:0 14px 0 26px;border-bottom:1px solid rgba(210,214,226,.1)}
+#config h2{flex:none;margin:0;font-size:25px;line-height:1;color:#f1ece6}
+#configAbas{flex:1;min-width:0;align-self:stretch;display:flex;flex-wrap:nowrap;gap:0;margin:0;padding:0;border:0;overflow-x:auto;scrollbar-width:none}
 #configAbas::-webkit-scrollbar{display:none}
-#configAbas .aba{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border:0;border-radius:7px;background:transparent;color:#9b958a;font-size:13px;padding:6px 4px;white-space:nowrap}
-#configAbas .aba span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-#configAbas .aba i{font-style:normal;font-size:18px;filter:grayscale(1);opacity:.75}
-#configAbas .aba:hover{background:rgba(255,255,255,.05);color:var(--osso)}
-#configAbas .aba.ativa{background:linear-gradient(180deg,#ca001a,#7b0010);color:#f3ece0;box-shadow:0 2px 12px rgba(232,0,30,.35)}
-#configAbas .aba.ativa i{filter:none;opacity:1}
-#configCorpo{display:grid;gap:12px}
+#configAbas .aba{position:relative;flex:none;display:flex;align-items:center;gap:8px;min-height:0;margin:0;padding:0 14px;border:0;border-radius:0;background:none;box-shadow:none;color:#a29b94;font:500 18px/1 "Barlow Condensed","Arial Narrow",sans-serif;white-space:nowrap;transition:color .2s}
+#configAbas .aba::after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:3px;background:var(--sangue);transform:scaleX(0);transition:transform .22s cubic-bezier(.2,.8,.25,1)}
+#configAbas .aba:hover,#configAbas .aba.ativa{color:#fff}#configAbas .aba.ativa::after{transform:none}#configAbas .aba:focus-visible{outline-offset:-4px}
+#bConfigFechar{flex:none;min-width:118px;min-height:46px;padding-top:11px;padding-bottom:7px;line-height:1.1;box-shadow:none}#bConfigFechar .svgIc{margin-top:-4px}
+#configCorpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 26px 14px}
+#configCorpo.lista{columns:2 350px;column-gap:44px}
+.telaPC #config{padding:0}.telaPC #config .painel{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}
+.telaPC .cfTopo{height:54px;padding:0 calc(14px + env(safe-area-inset-right)) 0 calc(6px + env(safe-area-inset-left))}.telaPC #config h2{display:none}.telaPC #bConfigFechar{min-height:42px}
+.telaPC #configCorpo{padding:10px calc(16px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+@media(max-width:760px){#config{padding:0}#config .painel{height:100%;border:0;border-radius:0}.cfTopo{flex-wrap:wrap;justify-content:space-between;gap:0 12px;height:auto;padding:calc(10px + env(safe-area-inset-top)) 14px 0}#configAbas{order:3;flex:1 0 100%;height:58px;margin-top:4px}#configAbas .aba{flex:1 1 auto;flex-direction:column;justify-content:center;gap:5px;padding:2px 4px 6px;font-size:14.5px}#configAbas .aba::after{left:4px;right:4px}#configCorpo{padding:14px 14px calc(18px + env(safe-area-inset-bottom))}}
 .secao{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015));border:1px solid #1c1b1b;border-radius:10px;padding:12px 16px 10px;display:grid;gap:4px;animation:surgir .25s ease-out}
 .secao h3{margin:0 0 4px;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#d4444c;font-weight:normal}
 .secao .dica{margin:2px 0 6px}.secao>button{margin-top:6px}
@@ -125,12 +130,11 @@ input[type=checkbox]{accent-color:var(--sangue);width:20px;height:20px;flex:none
 .testar{width:100%}
 .estadoMic{margin:0 0 8px;padding:9px 12px;border-left:3px solid #595757;background:rgba(0,0,0,.3);border-radius:0 6px 6px 0;color:#bdb6a8}
 .estadoMic.ligado{border-left-color:#5d9d4d;color:#cfe3c4}
-.teclas{line-height:1.7}
-#bConfigFechar{position:sticky;bottom:0;width:100%;margin:14px 0 0;z-index:3;box-shadow:0 -14px 18px -6px #0a0908}
-#config .painel::after{content:'';display:block;height:22px}
-.celular #configAbas{top:-18px}
-#configAbas .curto{display:none}.configAberta #amigosCanto{display:none}
-@media (max-width:520px){#configAbas .aba{font-size:12px;padding:6px 2px}#configAbas .longo{display:none}#configAbas .curto{display:inline}.presets{gap:6px}.preset{min-height:60px}}
+.listaTeclas{display:grid;grid-template-columns:repeat(2,auto minmax(0,1fr));gap:9px 10px;align-items:center;margin:8px 0 0;color:#c7c2c2}.listaTeclas dt{justify-self:start;padding:4px 9px 5px;border:1px solid rgba(210,214,226,.28);border-bottom-width:3px;border-radius:6px;font-size:15px;line-height:1.1;color:#f1ece6;white-space:nowrap}.listaTeclas dd{margin:0}
+#config .secao{break-inside:avoid;margin-bottom:8px;padding:14px 0 12px;border:0;border-top:1px solid rgba(210,214,226,.13);border-radius:0;background:none;animation:none}
+#config .secao h3{margin:0 0 6px;font-size:20px;line-height:1.15;letter-spacing:0;text-transform:none;color:#f1ece6}
+#config .dica{color:#a29b94}.configAberta #amigosCanto,.configAberta #versaoJogo{display:none}
+@media (max-width:520px){.presets{gap:6px}.preset{min-height:60px}}
 button{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;background:linear-gradient(180deg,#151414,#0d0d0d);color:var(--osso);border:1px solid #312c2c;border-radius:4px;cursor:pointer;transition:background .15s,transform .15s,box-shadow .15s,border-color .15s}
 button:hover:not(:disabled){background:linear-gradient(180deg,#1d1b1b,#121111);border-color:#b02e35;transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.5)}
 button:active:not(:disabled){transform:translateY(0)}
@@ -351,8 +355,6 @@ kbd{display:inline-grid;place-items:center;min-width:36px;height:30px;padding:0 
 .ondaTitulo i:nth-child(3n){animation-duration:1.1s}.ondaTitulo i:nth-child(4n+1){animation-duration:2.1s}.ondaTitulo i:nth-child(5n+2){animation-delay:-.6s}.ondaTitulo i:nth-child(7n){animation-delay:-1.1s}.ondaTitulo i:nth-child(2n){animation-delay:-.3s}
 @keyframes onda{0%,100%{height:3px}40%{height:20px}60%{height:8px}}
 .versao{margin:-4px 0 0;text-align:center;color:#4f4a43;font-size:13px;letter-spacing:.5px}
-.cliqueObjetivo{margin:-6px 0 12px;padding:8px 12px;border-left:3px solid var(--sangue);background:rgba(21,20,20,.55);color:#c7c2c2;border-radius:0 6px 6px 0}.cliqueObjetivo:empty{display:none}
-.atalhos{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0 0 14px;color:#726f6f;font-size:14px}.atalhos span{display:flex;align-items:center;gap:5px}.atalhos kbd{height:24px;min-width:28px;font-size:11px}
 .celular .atalhos{display:none}
 #fim h1{color:#e8e2d4}
 .opcao{position:relative;overflow:hidden}.opcao::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s}.opcao:hover::after{transform:translateX(120%)}
@@ -566,16 +568,13 @@ button.forte:hover:not(:disabled){box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 34px r
 .preset{transition:background .18s,border-color .18s,color .18s,box-shadow .18s}
 .preset:not(.ativa) .svgIc{color:#b9b2a5}
 .preset.ativa{background:linear-gradient(180deg,#efe9dc,#c6c1c1);box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 6px 18px rgba(0,0,0,.45)}
-#configAbas .aba .svgIc{filter:none;opacity:.8}
-#configAbas .aba .svgIc svg{width:22px;height:22px}
-#configAbas .aba.ativa .svgIc{opacity:1}
-#configAbas .aba{transition:background .2s,color .2s}
+#configAbas .aba .svgIc svg{width:21px;height:21px}
 button.comIc{display:inline-flex;align-items:center;justify-content:center;gap:9px}
 button.comIc .svgIc svg{width:18px;height:18px}
 /* paineis: entrada suave, fundo com desfoque, titulo com fio vermelho */
 .tela:not(.oculto){animation:telaFundo .28s ease-out}
 @keyframes telaFundo{from{background-color:rgba(0,0,0,0)}}
-.tela:not(#menu):not(#loja):not(#lobby):not(#historia):not(#fim){-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.tela:not(#menu):not(#loja):not(#lobby):not(#historia):not(#clique):not(#fim){-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .tela:not(.oculto)>.painel{animation:painelEntra .34s cubic-bezier(.2,.8,.25,1)}
 @keyframes painelEntra{from{opacity:0;transform:translateY(14px) scale(.975)}to{opacity:1;transform:none}}
 .painel{border-radius:12px;border-color:#2c2a2a;box-shadow:0 30px 80px #000000,0 0 0 1px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 60px rgba(153,0,19,.05)}
@@ -618,17 +617,6 @@ input[type=text]{border-radius:8px;border-color:#2c2a2a}
 .apLista li.vazio b{font-family:"Special Elite",monospace;font-weight:normal;font-size:19px;color:var(--osso)}
 .apLista li.vazio .vazioIc{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;border:1px dashed #403c3c;background:radial-gradient(circle,rgba(232,0,30,.15),transparent 70%);color:#bbb6b6;margin-bottom:4px;animation:vagaPulsa 2.6s ease-in-out infinite}
 .apLista li.vazio .vazioIc svg{width:30px;height:30px}
-/* pausa */
-#clique .painel{width:min(460px,100%);text-align:center}
-#clique .painel>h2::after{left:50%;transform:translateX(-50%);width:90px;background:linear-gradient(90deg,rgba(232,0,30,0),var(--sangue),rgba(232,0,30,0))}
-#clique .cliqueObjetivo{text-align:left;margin:0 0 14px;padding:10px 14px 10px 40px;border:1px solid #312c2c;border-left:3px solid var(--sangue);border-radius:8px;position:relative;background:linear-gradient(90deg,rgba(144,2,21,.28),rgba(14,13,13,.5))}
-#clique .cliqueObjetivo::before{content:'';position:absolute;left:13px;top:13px;width:16px;height:16px;border-radius:50%;border:2px solid var(--sangue);box-shadow:0 0 0 3px rgba(232,0,30,.2),inset 0 0 0 3px #070707,inset 0 0 0 8px var(--sangue)}
-#clique .atalhos{justify-content:center}
-#clique .botoes{display:grid;grid-template-columns:1fr;gap:8px}
-#clique #bVoltar{min-height:54px;font-size:20px}
-#bSairJogo{width:100%;margin-top:8px;background:transparent;border-color:#2a2828;color:#b9a9a0}
-#bSairJogo:hover:not(:disabled){border-color:#b12332;color:#ffebeb}
-@media (min-width:520px){#clique .botoes{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.tela:not(.oculto)>.painel,.tela:not(.oculto),#lobbyLista li,.vagaBola,.vazioIc{animation:none!important}}
 </style>
 </head>
@@ -774,22 +762,21 @@ input[type=text]{border-radius:8px;border-color:#2c2a2a}
   <button class="btoque" data-acao="poder" aria-label="Poder do Gato"><i>GATO<b id="bPoderNum">60 s</b></i></button>
 </div>
 
-<div id="config" class="tela oculto" style="z-index:7"><div class="painel">
-  <h2>Configurações</h2><div id="configAbas" class="abas"></div><div id="configCorpo"></div>
-  <button id="bConfigFechar" class="forte" style="margin-top:14px">Pronto</button>
+<div id="config" class="tela oculto" style="z-index:70"><div class="painel">
+  <div class="cfTopo"><h2>Configurações</h2><div id="configAbas" class="abas"></div><button id="bConfigFechar" class="forte">Pronto</button></div>
+  <div id="configCorpo"></div>
 </div></div>
 
-<div id="tutorial" class="tela oculto" style="z-index:8"><div class="painel">
+<div id="tutorial" class="tela oculto" style="z-index:71"><div class="painel">
   <p id="tutorialPasso" class="dica"></p><div id="tutorialCorpo"></div>
 </div></div>
 
-<div id="clique" class="tela oculto"><div class="painel">
-  <h2 id="cliqueTitulo">Pronto?</h2><p class="sub" id="cliqueTexto">Clique para entrar.</p>
-  <p id="cliqueObjetivo" class="cliqueObjetivo"></p>
-  <div class="atalhos"><span><kbd>WASD</kbd>andar</span><span><kbd>Shift</kbd>correr</span><span><kbd>C</kbd>agachar</span><span><kbd>F</kbd>lanterna</span><span><kbd>E</kbd>usar / gaveta</span><span><kbd>G</kbd>garrafa</span></div>
-  <div class="botoes"><button id="bVoltar" class="forte">Jogar</button><button id="bPausaConfig">Configurações</button></div>
-  <button id="bSairJogo">Sair para o menu</button>
-</div></div>
+<div id="clique" class="tela oculto"><div class="mnSombra"></div><div class="mnCol psCol">
+  <p id="cliqueCap" class="psCap"></p><h2 id="cliqueTitulo">Pronto?</h2>
+  <div class="psAgora"><p id="cliqueObjetivo"></p><div id="cliquePassos" class="psPassos"></div></div>
+  <div class="mnLista"><button id="bVoltar" class="mnForte"><b>Jogar</b><small id="cliqueTexto"></small></button><button id="bPausaConfig" class="mnOp">Configurações</button><button id="bSairJogo" class="mnOp">Sair para o menu</button></div>
+  </div><div class="atalhos"><span><kbd>W A S D</kbd>andar</span><span><kbd>Shift</kbd>correr</span><span><kbd>C</kbd>agachar</span><span><kbd>F</kbd>lanterna</span><span><kbd>E</kbd>usar</span><span><kbd>G</kbd>garrafa</span></div>
+</div>
 
 <div id="fim" class="tela oculto"><div id="fimFoto" class="ffFoto" aria-hidden="true"></div><div class="ffPreto" aria-hidden="true"></div><div class="ffCaixa">
   <p id="fimCap" class="ffCap"></p><h1 id="fimTitulo">Fim</h1><p class="sub" id="fimTexto"></p>
@@ -1883,6 +1870,12 @@ addEventListener('orientationchange', () => setTimeout(() => J.ajustarTela(), 25
 // Ultra e Maximo ligam os mesmos efeitos; o Maximo ainda usa texturas 4K, sombras 4096, monstro ultra e supersampling
 J.ehUltra = () => !!J.cfg && (J.cfg.d.qualidade === 'ultra' || J.cfg.d.qualidade === 'maximo');
 J.ehMaximo = () => !!J.cfg && J.cfg.d.qualidade === 'maximo';
+// MESA DE SOM: um canal para cada tipo de som (Ajustes > Som). canal: [chave do ajuste, de qual ajuste antigo ele herda o volume]
+J.CANAIS = {
+  monstro: ['volMonstro', 'volEfeitos'], passos: ['volPassos', 'volEfeitos'], coracao: ['volCoracao', 'volEfeitos'], sustos: ['volSustos', 'volEfeitos'], objetos: ['volEfeitos'], radio: ['volRadio', 'volEfeitos'], pessoas: ['volPessoas', 'volEfeitos'], telas: ['volTelas', 'volEfeitos'],
+  chuva: ['volAmbiente'], clima: ['volClima', 'volAmbiente'], musica: ['volMusica'], trilha: ['volTrilha', 'volMusica'], narrador: ['volNarrador'], amigos: ['volVoz']
+};
+J.volumeDe = canal => { const v = +J.cfg.d[canal === 'geral' ? 'volume' : J.CANAIS[canal][0]]; return v >= 0 ? v : 1; };
 J.cfg = (() => {
   const CHAVE = 'o-ouvinte-v2';
   const PADRAO = {
@@ -1904,6 +1897,7 @@ J.cfg = (() => {
     // amigos (chamada de voz fora da partida)
     amigoCodigo: '', amigos: [], amigosLigado: false
   };
+  for (const c in J.CANAIS) if (PADRAO[J.CANAIS[c][0]] === undefined) PADRAO[J.CANAIS[c][0]] = 1;
   let d = null;
   function carregar() {
     let salvo = null;
@@ -1915,6 +1909,7 @@ J.cfg = (() => {
     if (!Array.isArray(d.colecao)) d.colecao = [];
     if (!Array.isArray(d.amigos)) d.amigos = [];
     for (const i of PADRAO.itens) if (!d.itens.includes(i)) d.itens.push(i);
+    for (const c in J.CANAIS) { const [k, de] = J.CANAIS[c]; if (de && salvo && salvo[k] === undefined && salvo[de] !== undefined) d[k] = salvo[de]; } // quem ja tinha ajustado: o controle novo comeca igual ao antigo
     // celular: o som vinha alto demais, entao baixa uma vez quem ja tinha salvo o volume antigo
     if (J.mobile && !d.volCelular) { d.volume = Math.min(d.volume, PADRAO.volume); d.volCelular = true; }
     // celular forte: quem estava no 'Baixa' que o jogo escolhia sozinho passa uma vez para 'Alta' (da para voltar em Ajustes > Graficos)
@@ -1962,7 +1957,9 @@ J.entrada = (() => {
 // audio.js — microfone (com calibracao), sons procedurais da casa e voz posicional
 window.J = window.J || {};
 J.audio = (() => {
-  let ctx = null, master, sfx, voz, amb, mus, narr, ruido = null; // canais: geral > efeitos / vozes / clima / musica / narrador
+  // geral > um canal para cada tipo de som (J.CANAIS). 'jogo' junta os que levam o eco da casa; 'alvo' = o canal do som que esta sendo montado agora
+  let ctx = null, master, jogo, alvo = null, ruido = null, narrando = false, semFundo = false, focado = null, espia = null;
+  const bus = {}, SEM_ECO = 'chuva clima musica trilha narrador amigos', ABAIXA = { musica: 0.42, trilha: 0.42, chuva: 0.6, clima: 0.6 };
   let micStream = null, analisador = null, micBuf = null, micSrc = null;
   let nivel = 0, dbAgora = -100, proxBatida = 0;
 
@@ -1971,18 +1968,16 @@ J.audio = (() => {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     // limitador no fim de tudo: tiro, grito e vidro quebrando nao estouram o fone (nem o alto-falante do celular)
     const limitador = ctx.createDynamicsCompressor(); limitador.threshold.value = -8; limitador.knee.value = 6; limitador.ratio.value = 12; limitador.attack.value = 0.002; limitador.release.value = 0.2; limitador.connect(ctx.destination);
-    master = ctx.createGain(); master.gain.value = J.cfg.d.volume; master.connect(limitador);
-    sfx = ctx.createGain(); sfx.gain.value = J.cfg.d.volEfeitos; sfx.connect(master);
-    amb = ctx.createGain(); amb.gain.value = J.cfg.d.volAmbiente; amb.connect(master); // chuva, zumbido e clima de fundo
-    mus = ctx.createGain(); mus.gain.value = J.cfg.d.volMusica; mus.connect(master);  // musica do menu
+    master = ctx.createGain(); master.gain.value = J.volumeDe('geral'); master.connect(limitador);
+    jogo = ctx.createGain(); jogo.connect(master);
+    for (const k in J.CANAIS) { const g = bus[k] = ctx.createGain(); g.gain.value = volCanal(k); g.connect(SEM_ECO.includes(k) ? master : jogo); }
+    alvo = bus.objetos;
     // eco de casa vazia: todo som do jogo ganha uma cauda de reverberacao (gerada aqui mesmo)
     try {
       const seg = J.mobile ? 1.6 : 2.6, n = Math.floor(ctx.sampleRate * seg), ir = ctx.createBuffer(2, n, ctx.sampleRate);
       for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6) * (i < 200 ? i / 200 : 1); }
-      const rev = ctx.createConvolver(), molhado = ctx.createGain(); rev.buffer = ir; molhado.gain.value = 0.3; sfx.connect(rev).connect(molhado).connect(master);
+      const rev = ctx.createConvolver(), molhado = ctx.createGain(); rev.buffer = ir; molhado.gain.value = 0.3; jogo.connect(rev).connect(molhado).connect(master);
     } catch (e) {}
-    voz = ctx.createGain(); voz.gain.value = J.cfg.d.volVoz; voz.connect(master);
-    narr = ctx.createGain(); narr.gain.value = J.cfg.d.volNarrador === undefined ? 1 : J.cfg.d.volNarrador; narr.connect(master); // narrador e fitas (voz gravada)
     const len = ctx.sampleRate * 2;
     ruido = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = ruido.getChannelData(0); let u = 0;
@@ -1994,7 +1989,14 @@ J.audio = (() => {
   function fonteRuido(loop) { const s = ctx.createBufferSource(); s.buffer = ruido; s.loop = !!loop; s.playbackRate.value = 0.8 + Math.random() * 0.4; return s; }
   function painel(ref, roll) { const p = ctx.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'exponential'; p.refDistance = ref || 2; p.rolloffFactor = roll || 1.3; p.maxDistance = 80; return p; }
   function posicionar(p, x, y, z) { if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } else p.setPosition(x, y, z); }
-  function saidaEm(pos, ref, roll) { if (!pos) return sfx; const p = painel(ref, roll); posicionar(p, pos.x, pos.y === undefined ? 1 : pos.y, pos.z); p.connect(sfx); return p; }
+  function saidaEm(pos, ref, roll, canal) { const s = bus[canal] || alvo; if (!pos) return s; const p = painel(ref, roll); posicionar(p, pos.x, pos.y === undefined ? 1 : pos.y, pos.z); p.connect(s); return p; }
+  // o ajuste da pessoa, mais baixo enquanto o narrador fala e enquanto a amostra de outro som toca (tela de Som)
+  const volCanal = k => J.volumeDe(k) * (narrando && ABAIXA[k] || 1) * (focado && k !== focado && k !== 'telas' ? 0.35 : 1);
+  function foco(k) { focado = k || null; volumes(k ? 0.08 : 0.4); }
+  function volumes(seg) { if (!ctx) return; const t = ctx.currentTime, d = seg || 0.03; master.gain.setTargetAtTime(J.volumeDe('geral'), t, d); for (const k in bus) bus[k].gain.setTargetAtTime(volCanal(k), t, d); vozes.forEach(h => h.aplica()); }
+  // tudo o que 'f' tocar sai pelo canal pedido; rotear() faz isso com as funcoes de um modulo: { canal: 'nome nome ...' }
+  function no(canal, f) { const antes = alvo; alvo = bus[canal] || alvo; try { return f(); } finally { alvo = antes; } }
+  function rotear(S, mapa) { for (const canal in mapa) mapa[canal].split(' ').forEach(n => { const f = S[n]; S[n] = (...a) => no(canal, () => f(...a)); }); return S; }
   function env(g, t, pico, ataque, queda) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, pico), t + ataque); g.gain.exponentialRampToValueAtTime(0.0001, t + ataque + queda); }
   function filtro(tipo, f, q) { const b = ctx.createBiquadFilter(); b.type = tipo; b.frequency.value = f; if (q) b.Q.value = q; return b; }
   function osc(tipo, f) { const o = ctx.createOscillator(); o.type = tipo; o.frequency.value = f; return o; }
@@ -2025,7 +2027,8 @@ J.audio = (() => {
     if (o.lp) g.connect(filtro('lowpass', o.lp)).connect(saida); else g.connect(saida);
     const ini = (o.loop && inf.loop ? inf.loop[0] : 0) + (o.offset || 0) % Math.max(0.01, b.duration - 0.6);
     f.start(agora(), ini);
-    return { fonte: f, ganho: g, t0: agora(), parar(seg) { const t2 = agora(), d = seg || 0.3; g.gain.setTargetAtTime(0.0001, t2, d / 3); try { f.stop(t2 + d + 0.2); } catch (e) {} } };
+    const h = { fonte: f, ganho: g, t0: agora(), parar(seg) { const t2 = agora(), d = seg || 0.3; g.gain.setTargetAtTime(0.0001, t2, d / 3); try { f.stop(t2 + d + 0.2); } catch (e) {} } };
+    if (espia) espia.push(h); return h; // (a tela de Som guarda o que tocou para poder calar)
   }
   // tipo do jogo -> [som gravado, volume, distancia de referencia, queda com a distancia]
   const GRAVADOS = {
@@ -2034,7 +2037,7 @@ J.audio = (() => {
     tombo: ['tombo', 1.0, 4, 1], gemido: ['gemido', 0.8, 3, 1.2], trovao: ['trovao', 0.85], pagina: ['pagina', 0.5], martelo: ['martelo', 0.9, 3, 1],
     sussurro: ['sussurro', 0.6, 1.5, 1.4], estatica: ['estatica', 0.4, 1, 1.5], susto: ['susto', 0.75], batidas: ['batidas', 0.9, 2, 1],
     arrasto: ['arrasto', 0.8, 2.5, 1], risada: ['risada', 0.55, 1.5, 1.2], gaveta: ['gaveta', 0.7, 1.5, 1.4], chave: ['chaves', 0.45], fita: ['fita', 0.7],
-    portao: ['portao', 1.0, 4, 1],
+    portao: ['portao', 1.0, 4, 1], estalo: ['estalo', 0.9, 2.5, 1.1],
     // poder do Gato: carga, grito (sem mudar o tom: a boca acompanha), explosao e a morte do Ouvinte
     gatoCarga: ['gato_carga', 0.9, 0, 0, 1], gatoGrito: ['gato_grito', 1.25, 0, 0, 1], explosao: ['explosao', 1.3, 0, 0, 1], morteMonstro: ['ouvinte_morte', 1.1, 4, 0.9]
   };
@@ -2047,7 +2050,7 @@ J.audio = (() => {
     let vol = g[1], lp = 0;
     if (tipo === 'passo' || tipo === 'tabua' || tipo === 'gaveta' || tipo === 'rangido') { vol *= 0.3 + F * 0.7; if (F < 0.6) lp = 900 + F * 3000; } // pisando leve: mais baixo e abafado
     else if (tipo === 'susto' || tipo === 'gemido' || tipo === 'garrafa' || tipo === 'sussurro' || tipo === 'batidas' || tipo === 'arrasto' || tipo === 'risada') vol *= Math.max(0.4, Math.min(1.2, F));
-    const saida = tipo === 'trovao' ? amb : g[2] ? saidaEm(pos, g[2], g[3]) : sfx;
+    const saida = g[2] ? saidaEm(pos, g[2], g[3]) : alvo;
     tocar(nome, saida, vol, { taxa: g[4] ? 1 : 0.95 + Math.random() * 0.1, lp });
     return true;
   }
@@ -2055,16 +2058,16 @@ J.audio = (() => {
   let chuvaProc = null, chuvaRec = null;
   function chuvaGravada() {
     if (chuvaRec || !amostra.chuva) return;
-    chuvaRec = tocar('chuva', amb, 0.0001, { loop: true }); const t = agora();
-    chuvaRec.ganho.gain.setTargetAtTime(0.2, t, 1.2);
+    chuvaRec = tocar('chuva', bus.chuva, 0.0001, { loop: true }); const t = agora();
+    chuvaRec.ganho.gain.setTargetAtTime(semFundo ? 0.0001 : 0.2, t, 1.2);
     if (chuvaProc) chuvaProc.gain.setTargetAtTime(0.0001, t, 1.2);
   }
-  // trilha das cenas da historia (prologo, epilogo, creditos): toca uma vez no canal da musica
+  // trilha das cenas da historia (prologo, epilogo, creditos): toca uma vez
   let trilhaAtual = null;
   function trilha(nome, vol) {
     if (trilhaAtual) { trilhaAtual.parar(1.2); trilhaAtual = null; }
     if (!nome || !ctx || !amostra[nome]) return false;
-    const alvo = vol || 0.55; trilhaAtual = tocar(nome, mus, 0.0001); if (trilhaAtual) trilhaAtual.ganho.gain.setTargetAtTime(alvo, agora(), 0.7); return true; // entra devagar: sem susto de volume
+    const alvo = vol || 0.55; trilhaAtual = tocar(nome, bus.trilha, 0.0001); if (trilhaAtual) trilhaAtual.ganho.gain.setTargetAtTime(alvo, agora(), 0.7); return true; // entra devagar: sem susto de volume
   }
   // ---------- narrador e fitas cassete (voz neural gravada em assets/voz, baixada sob demanda) ----------
   // falar('p01') toca a fala na voz escolhida (alex = masculina, dora = feminina); a musica e o clima abaixam enquanto ele fala
@@ -2077,9 +2080,8 @@ J.audio = (() => {
     const f = (inf.falas || {})[id] || {}; return f[c.split('/')[0]] || 0;
   }
   function abaixar() {
-    if (!ctx) return; const t = agora(), on = falando.size > 0, d = J.cfg.d;
-    mus.gain.setTargetAtTime(d.volMusica * (on ? 0.42 : 1), t, on ? 0.12 : 0.6);
-    amb.gain.setTargetAtTime(d.volAmbiente * (on ? 0.6 : 1), t, on ? 0.12 : 0.8);
+    if (!ctx) return; const t = agora(); narrando = falando.size > 0;
+    for (const k in ABAIXA) bus[k].gain.setTargetAtTime(volCanal(k), t, narrando ? 0.12 : 0.7);
   }
   function prepararFalas(ids) { iniciar(); return Promise.all(ids.map(id => { const c = caminhoFala(id); return c && J.hd && J.hd.voz ? J.hd.voz(ctx, c) : null; })); }
   function falar(id, o) {
@@ -2088,7 +2090,7 @@ J.audio = (() => {
     const h = { id, parado: false, fonte: null, ganho: null, parar(seg) { this.parado = true; falando.delete(this); abaixar(); if (this.fonte) { const t = agora(); this.ganho.gain.setTargetAtTime(0.0001, t, (seg || 0.25) / 3); try { this.fonte.stop(t + (seg || 0.25) + 0.1); } catch (e) {} } } };
     J.hd.voz(ctx, c).then(b => {
       if (!b || h.parado) return;
-      const f = ctx.createBufferSource(), g = ctx.createGain(); f.buffer = b; g.gain.value = o.volume || 1; f.connect(g).connect(narr);
+      const f = ctx.createBufferSource(), g = ctx.createGain(); f.buffer = b; g.gain.value = o.volume || 1; f.connect(g).connect(bus[o.canal] || bus.narrador);
       h.fonte = f; h.ganho = g; falando.add(h); abaixar();
       f.onended = () => { falando.delete(h); abaixar(); if (o.aoFim && !h.parado) o.aoFim(); };
       f.start(agora() + (o.atraso || 0));
@@ -2101,7 +2103,7 @@ J.audio = (() => {
   function perseguicao(alvo, dt) {
     if (!ctx || !amostra.perseguicao) return;
     cacaV += (alvo - cacaV) * Math.min(1, dt * (alvo > cacaV ? 1.6 : 0.3));
-    if (cacaV > 0.02 && !caca) caca = tocar('perseguicao', mus, 0.0001, { loop: true });
+    if (cacaV > 0.02 && !caca) caca = tocar('perseguicao', bus.trilha, 0.0001, { loop: true });
     if (!caca) return;
     const t = agora(); caca.ganho.gain.setTargetAtTime(cacaV * 0.6, t, 0.1);
     if (clima && clima.tensao) clima.tensao.ganho.gain.setTargetAtTime(0.3 * (1 - cacaV), t, 0.3);
@@ -2109,12 +2111,18 @@ J.audio = (() => {
   }
   function rajada(saida, t, dur, f, q, pico, tipo) { const n = fonteRuido(), b = filtro(tipo || 'bandpass', f, q), g = ctx.createGain(); env(g, t, pico, 0.004, dur); n.connect(b).connect(g).connect(saida); n.start(t, Math.random()); n.stop(t + dur + 0.1); }
 
+  // a chuva e o zumbido da casa calam enquanto a Temporada 3 (que tem o proprio clima) esta aberta
+  let zumbido = null;
+  function fundo(on) {
+    semFundo = !on; if (!ctx) return; const t = agora(); zumbido.gain.setTargetAtTime(on ? 0.1 : 0.0001, t, 0.3);
+    if (chuvaRec) chuvaRec.ganho.gain.setTargetAtTime(on ? 0.2 : 0.0001, t, 0.3); else chuvaProc.gain.setTargetAtTime(on ? 0.055 : 0.0001, t, 0.3);
+  }
   // chuva la fora + zumbido grave da casa
   function ambiente() {
-    const g = ctx.createGain(); g.gain.value = 0.1; g.connect(amb);
+    const g = zumbido = ctx.createGain(); g.gain.value = 0.1; g.connect(bus.clima);
     [41, 55.4].forEach((f, i) => { const o = osc('sine', f), og = ctx.createGain(); og.gain.value = 0.3 / (i + 1); o.connect(og).connect(g); o.start(); });
     const chuva = fonteRuido(true), lp = filtro('lowpass', 1400), hp = filtro('highpass', 300), cg = ctx.createGain();
-    cg.gain.value = 0.55; chuva.connect(hp).connect(lp).connect(cg).connect(g); chuva.start(); chuvaProc = cg;
+    cg.gain.value = 0.055; chuva.connect(hp).connect(lp).connect(cg).connect(bus.chuva); chuva.start(); chuvaProc = cg;
   }
 
   // ---------- microfone ----------
@@ -2189,8 +2197,10 @@ J.audio = (() => {
   }
 
   // ---------- efeitos ----------
-  function som(tipo, pos, forca) {
-    if (!ctx) return;
+  // de que canal e cada som (o que nao esta aqui vai em 'objetos': portas, gavetas, garrafas, ferramentas...)
+  const DO_TIPO = {}; [['passos', 'passo tabua'], ['monstro', 'passoMonstro tombo gemido estalo morteMonstro'], ['sustos', 'susto sussurro risada batidas arrasto'], ['radio', 'estatica fita botaoRadio'], ['pessoas', 'gatoGrito'], ['chuva', 'trovao'], ['telas', 'tique clique chamada']].forEach(([c, l]) => l.split(' ').forEach(n => { DO_TIPO[n] = c; }));
+  function som(tipo, pos, forca, canal) { if (ctx) no(canal || DO_TIPO[tipo] || 'objetos', () => montarSom(tipo, pos, forca)); }
+  function montarSom(tipo, pos, forca) {
     if (somGravado(tipo, pos, forca === undefined ? 1 : forca)) return;
     if (tipo === 'passoMonstro') tipo = 'passo'; else if (tipo === 'fita') tipo = 'estatica';
     const t = agora(), F = forca === undefined ? 1 : forca;
@@ -2221,7 +2231,7 @@ J.audio = (() => {
     } else if (tipo === 'arremesso') { // garrafa saindo da mao: "vush"
       const n = fonteRuido(), b = filtro('bandpass', 600, 1.2), g = ctx.createGain();
       b.frequency.setValueAtTime(500, t); b.frequency.exponentialRampToValueAtTime(1800, t + 0.12); b.frequency.exponentialRampToValueAtTime(700, t + 0.3);
-      env(g, t, 0.35, 0.06, 0.25); n.connect(b).connect(g).connect(sfx); n.start(t); n.stop(t + 0.4);
+      env(g, t, 0.35, 0.06, 0.25); n.connect(b).connect(g).connect(alvo); n.start(t); n.stop(t + 0.4);
     } else if (tipo === 'tiro') { // espingarda: estalo, estrondo grave e o eco voltando pelas paredes
       const s = saidaEm(pos, 8, 0.6);
       rajada(s, t, 0.03, 3000, 0.4, 1.6, 'highpass');
@@ -2230,11 +2240,11 @@ J.audio = (() => {
       const o = osc('sine', 75), go = ctx.createGain(); o.frequency.exponentialRampToValueAtTime(32, t + 0.5); env(go, t, 1.2, 0.003, 0.55); o.connect(go).connect(s); o.start(t); o.stop(t + 0.7);
       [0.16, 0.34, 0.6].forEach((d, i) => rajada(s, t + d, 0.4, 500 - i * 100, 0.7, 0.35 / (i + 1), 'lowpass'));
     } else if (tipo === 'gatilhoVazio') { // sem bala: so o clique seco do gatilho
-      rajada(sfx, t, 0.02, 3500, 4, 0.5, 'bandpass');
-      const o = osc('square', 1800), g = ctx.createGain(); env(g, t, 0.12, 0.001, 0.03); o.connect(filtro('bandpass', 2500, 3)).connect(g).connect(sfx); o.start(t); o.stop(t + 0.05);
+      rajada(alvo, t, 0.02, 3500, 4, 0.5, 'bandpass');
+      const o = osc('square', 1800), g = ctx.createGain(); env(g, t, 0.12, 0.001, 0.03); o.connect(filtro('bandpass', 2500, 3)).connect(g).connect(alvo); o.start(t); o.stop(t + 0.05);
     } else if (tipo === 'armaPegar') { // abre e fecha a espingarda (clac-clac) e os cartuchos tilintando
-      [0, 0.28].forEach((d, i) => { rajada(sfx, t + d, 0.05, i ? 1500 : 2200, 2, 0.7, 'bandpass'); const o = osc('triangle', i ? 900 : 1300), g = ctx.createGain(); env(g, t + d, 0.25, 0.001, 0.06); o.connect(g).connect(sfx); o.start(t + d); o.stop(t + d + 0.1); });
-      for (let i = 0; i < 2; i++) { const tt = t + 0.6 + i * 0.12, o = osc('sine', 3200 + i * 400), g = ctx.createGain(); env(g, tt, 0.12, 0.001, 0.08); o.connect(g).connect(sfx); o.start(tt); o.stop(tt + 0.12); }
+      [0, 0.28].forEach((d, i) => { rajada(alvo, t + d, 0.05, i ? 1500 : 2200, 2, 0.7, 'bandpass'); const o = osc('triangle', i ? 900 : 1300), g = ctx.createGain(); env(g, t + d, 0.25, 0.001, 0.06); o.connect(g).connect(alvo); o.start(t + d); o.stop(t + d + 0.1); });
+      for (let i = 0; i < 2; i++) { const tt = t + 0.6 + i * 0.12, o = osc('sine', 3200 + i * 400), g = ctx.createGain(); env(g, tt, 0.12, 0.001, 0.08); o.connect(g).connect(alvo); o.start(tt); o.stop(tt + 0.12); }
     } else if (tipo === 'vidroGrande') { // vidro da vitrine quebrando: pancada, estouro e chuva de cacos
       const s = saidaEm(pos, 6, 0.8);
       rajada(s, t, 0.12, 400, 0.8, 0.9, 'lowpass');
@@ -2246,23 +2256,24 @@ J.audio = (() => {
       rajada(s, t, 0.5, 220, 0.7, 1.3, 'lowpass');
       const o = osc('sine', 60), g = ctx.createGain(); o.frequency.exponentialRampToValueAtTime(30, t + 0.4); env(g, t, 1.0, 0.004, 0.5); o.connect(g).connect(s); o.start(t); o.stop(t + 0.6);
       rajada(s, t + 0.18, 0.3, 160, 0.7, 0.6, 'lowpass');
+    } else if (tipo === 'estalo') { const s = saidaEm(pos, 2.5, 1.1); for (let i = 0; i < 5; i++) rajada(s, t + i * 0.07, 0.04, 2600 + Math.random() * 1500, 8, 1.4 * F);
     } else if (tipo === 'gemido') { // atordoado no chao: gemido grave e arrastado
       const s = saidaEm(pos, 3, 1.2), dur = 1.4 + Math.random() * 0.8, f0 = 70 + Math.random() * 25;
       const o = osc('sawtooth', f0), b = filtro('bandpass', 420, 4), g = ctx.createGain(), lfo = osc('sine', 5 + Math.random() * 3), lg = ctx.createGain(); lg.gain.value = 6; lfo.connect(lg).connect(o.frequency);
       o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * 0.75, t + dur);
       env(g, t, 0.35, 0.25, dur); o.connect(b).connect(g).connect(s); o.start(t); lfo.start(t); o.stop(t + dur + 0.4); lfo.stop(t + dur + 0.4);
     } else if (tipo === 'trovao') {
-      const n = fonteRuido(), lp = filtro('lowpass', 120), g = ctx.createGain(); env(g, t, 0.9, 0.08, 3.5); n.connect(lp).connect(g).connect(amb); n.start(t); n.stop(t + 4);
-      rajada(amb, t, 0.6, 400, 0.5, 0.4, 'lowpass');
+      const n = fonteRuido(), lp = filtro('lowpass', 120), g = ctx.createGain(); env(g, t, 0.9, 0.08, 3.5); n.connect(lp).connect(g).connect(alvo); n.start(t); n.stop(t + 4);
+      rajada(alvo, t, 0.6, 400, 0.5, 0.4, 'lowpass');
     } else if (tipo === 'moeda' || tipo === 'pegar' || tipo === 'chave') {
       const notas = tipo === 'moeda' ? [988, 1319] : tipo === 'chave' ? [523, 784, 1047] : [660, 990];
-      notas.forEach((f, i) => { const o = osc(tipo === 'chave' ? 'triangle' : 'sine', f), g = ctx.createGain(); env(g, t + i * 0.1, 0.22, 0.01, 0.45); o.connect(g).connect(sfx); o.start(t + i * 0.1); o.stop(t + i * 0.1 + 0.6); });
-    } else if (tipo === 'pagina') { rajada(sfx, t, 0.25, 3000, 0.6, 0.25, 'highpass'); rajada(sfx, t + 0.12, 0.2, 2500, 0.6, 0.2, 'highpass'); }
+      notas.forEach((f, i) => { const o = osc(tipo === 'chave' ? 'triangle' : 'sine', f), g = ctx.createGain(); env(g, t + i * 0.1, 0.22, 0.01, 0.45); o.connect(g).connect(alvo); o.start(t + i * 0.1); o.stop(t + i * 0.1 + 0.6); });
+    } else if (tipo === 'pagina') { rajada(alvo, t, 0.25, 3000, 0.6, 0.25, 'highpass'); rajada(alvo, t + 0.12, 0.2, 2500, 0.6, 0.2, 'highpass'); }
     else if (tipo === 'portao') { // porta da frente destrancando
-      rajada(sfx, t, 2.4, 140, 0.7, 1.2, 'lowpass');
-      [0, 0.35, 0.7].forEach(o2 => { const o = osc('square', 900), g = ctx.createGain(); env(g, t + o2, 0.12, 0.002, 0.08); o.connect(g).connect(sfx); o.start(t + o2); o.stop(t + o2 + 0.1); });
-    } else if (tipo === 'tique') { const o = osc('sine', 2300), g = ctx.createGain(); env(g, t, 0.02, 0.001, 0.03); o.connect(g).connect(sfx); o.start(t); o.stop(t + 0.05); }
-    else if (tipo === 'clique') { const o = osc('square', 1800), g = ctx.createGain(); env(g, t, 0.06, 0.001, 0.03); o.connect(g).connect(sfx); o.start(t); o.stop(t + 0.05); }
+      rajada(alvo, t, 2.4, 140, 0.7, 1.2, 'lowpass');
+      [0, 0.35, 0.7].forEach(o2 => { const o = osc('square', 900), g = ctx.createGain(); env(g, t + o2, 0.12, 0.002, 0.08); o.connect(g).connect(alvo); o.start(t + o2); o.stop(t + o2 + 0.1); });
+    } else if (tipo === 'tique') { const o = osc('sine', 2300), g = ctx.createGain(); env(g, t, 0.02, 0.001, 0.03); o.connect(g).connect(alvo); o.start(t); o.stop(t + 0.05); }
+    else if (tipo === 'clique') { const o = osc('square', 1800), g = ctx.createGain(); env(g, t, 0.06, 0.001, 0.03); o.connect(g).connect(alvo); o.start(t); o.stop(t + 0.05); }
     else if (tipo === 'plastico') { // trava de plastico (tampa das pilhas, pilha encaixando): estalo seco e curto
       const s = saidaEm(pos, 1, 1.5); rajada(s, t, 0.016, 3400, 1.6, 0.55 * F, 'bandpass'); rajada(s, t + 0.003, 0.03, 1300, 2, 0.22 * F, 'bandpass');
       const o = osc('sine', 230), g = ctx.createGain(); env(g, t, 0.1 * F, 0.001, 0.03); o.connect(g).connect(s); o.start(t); o.stop(t + 0.06);
@@ -2273,7 +2284,7 @@ J.audio = (() => {
       const s = saidaEm(pos, 1, 1.5); [3150, 4720, 6240].forEach((f, i) => { const o = osc('sine', f * (0.97 + Math.random() * 0.06)), g = ctx.createGain(); env(g, t, (0.045 - i * 0.011) * F, 0.001, 0.08 + i * 0.03); o.connect(g).connect(s); o.start(t); o.stop(t + 0.2); });
       rajada(s, t, 0.02, 5200, 1.5, 0.15 * F, 'bandpass');
     } else if (tipo === 'botaoRadio') { // botao de liga/volume girando: dois estalinhos de mola
-      [0, 0.07].forEach((d, i) => rajada(sfx, t + d, 0.012, i ? 2600 : 3800, 3, (i ? 0.25 : 0.4) * F, 'bandpass'));
+      [0, 0.07].forEach((d, i) => rajada(alvo, t + d, 0.012, i ? 2600 : 3800, 3, (i ? 0.25 : 0.4) * F, 'bandpass'));
     }
     else if (tipo === 'martelo') { const s = saidaEm(pos, 3, 1); rajada(s, t, 0.35, 220, 0.9, 1.5, 'lowpass'); rajada(s, t, 0.12, 1800, 2, 0.6); }
     else if (tipo === 'sussurro') {
@@ -2281,10 +2292,10 @@ J.audio = (() => {
       for (let i = 0; i < 6; i++) rajada(s, t + i * 0.18 + Math.random() * 0.1, 0.16, 1800 + Math.random() * 2500, 3, 0.35, 'bandpass');
     } else if (tipo === 'estatica') { rajada(saidaEm(pos, 1, 1.5), t, 1.6, 2000, 0.4, 0.35, 'bandpass'); }
     else if (tipo === 'susto') { // quando ele comeca a cacar voce: acorde dissonante, pancada grave e chiado
-      const g = ctx.createGain(), lp = filtro('lowpass', 2200); env(g, t, 0.5 * F, 0.015, 2.4); lp.connect(g).connect(sfx);
+      const g = ctx.createGain(), lp = filtro('lowpass', 2200); env(g, t, 0.5 * F, 0.015, 2.4); lp.connect(g).connect(alvo);
       [98, 103.8, 146.8, 155.6, 207.7, 311].forEach(f => { const o = osc('sawtooth', f); o.detune.value = (Math.random() - 0.5) * 40; o.frequency.exponentialRampToValueAtTime(f * 0.94, t + 2.4); o.connect(lp); o.start(t); o.stop(t + 2.6); });
-      const b = osc('sine', 58), bg = ctx.createGain(); b.frequency.exponentialRampToValueAtTime(28, t + 0.9); env(bg, t, 1.0 * F, 0.004, 1.1); b.connect(bg).connect(sfx); b.start(t); b.stop(t + 1.3);
-      rajada(sfx, t, 0.7, 260, 0.6, 0.7 * F, 'lowpass'); rajada(sfx, t + 0.05, 1.6, 5200, 0.8, 0.12 * F, 'highpass');
+      const b = osc('sine', 58), bg = ctx.createGain(); b.frequency.exponentialRampToValueAtTime(28, t + 0.9); env(bg, t, 1.0 * F, 0.004, 1.1); b.connect(bg).connect(alvo); b.start(t); b.stop(t + 1.3);
+      rajada(alvo, t, 0.7, 260, 0.6, 0.7 * F, 'lowpass'); rajada(alvo, t + 0.05, 1.6, 5200, 0.8, 0.12 * F, 'highpass');
     }
     else if (tipo === 'batidas') { const s = saidaEm(pos, 2, 1); [0, 0.38, 0.76].forEach(o2 => { rajada(s, t + o2, 0.18, 150, 1, 0.9 * F, 'lowpass'); const o = osc('sine', 70), g = ctx.createGain(); env(g, t + o2, 0.4 * F, 0.003, 0.12); o.connect(g).connect(s); o.start(t + o2); o.stop(t + o2 + 0.2); }); }
     else if (tipo === 'arrasto') { // alguma coisa pesada sendo arrastada no andar de cima
@@ -2298,7 +2309,7 @@ J.audio = (() => {
       for (let i = 0; i < 5; i++) { const t0 = t + i * 0.16, o = osc('sawtooth', 520 - i * 22), bp = filtro('bandpass', 1300, 5), g = ctx.createGain(), vib = osc('sine', 28), vg = ctx.createGain(); vg.gain.value = 25; vib.connect(vg).connect(o.frequency); env(g, t0, 0.22 * F, 0.01, 0.11); o.connect(bp).connect(g).connect(s); o.start(t0); vib.start(t0); o.stop(t0 + 0.15); vib.stop(t0 + 0.15); }
     }
     else if (tipo === 'chamada') { // um amigo esta chamando: dois toques suaves de caixinha de musica
-      [0, 0.16, 0.6, 0.76].forEach((o2, i) => { const o = osc('sine', [880, 1175, 880, 1175][i]), g = ctx.createGain(); env(g, t + o2, 0.16, 0.005, 0.5); o.connect(g).connect(sfx); o.start(t + o2); o.stop(t + o2 + 0.6); });
+      [0, 0.16, 0.6, 0.76].forEach((o2, i) => { const o = osc('sine', [880, 1175, 880, 1175][i]), g = ctx.createGain(); env(g, t + o2, 0.16, 0.005, 0.5); o.connect(g).connect(alvo); o.start(t + o2); o.stop(t + o2 + 0.6); });
     }
     else if (tipo === 'gaveta') { // madeira arrastando e uma batidinha no fim
       const s = saidaEm(pos, 1.5, 1.4); rajada(s, t, 0.26, 650, 1.4, 0.32 * F, 'bandpass'); rajada(s, t + 0.04, 0.2, 1600, 3, 0.12 * F, 'bandpass');
@@ -2315,7 +2326,7 @@ J.audio = (() => {
     musicaLigada = !!on;
     if (!ctx) return;
     if (amostra.menu) { // tema gravado (piano, cordas e a caixinha)
-      if (!musRec && on) musRec = tocar('menu', mus, 0.0001, { loop: true });
+      if (!musRec && on) musRec = tocar('menu', bus.musica, 0.0001, { loop: true });
       if (musRec) musRec.ganho.gain.setTargetAtTime(on ? 0.5 : 0.0001, agora(), on ? 1.2 : 0.35);
       if (musGain) musGain.gain.setTargetAtTime(0, agora(), 0.3);
       return;
@@ -2323,7 +2334,7 @@ J.audio = (() => {
     if (!musGain) {
       musGain = ctx.createGain(); musGain.gain.value = 0;
       const eco = ctx.createDelay(1); eco.delayTime.value = 0.43; const fb = ctx.createGain(); fb.gain.value = 0.4; const lp = filtro('lowpass', 1800);
-      musGain.connect(mus); musGain.connect(eco); eco.connect(lp); lp.connect(fb); fb.connect(eco); lp.connect(mus);
+      musGain.connect(bus.musica); musGain.connect(eco); eco.connect(lp); lp.connect(fb); fb.connect(eco); lp.connect(bus.musica);
     }
     musGain.gain.setTargetAtTime(on ? 0.14 : 0, agora(), on ? 1.5 : 0.35);
     if (on && !musicaRodando) { musicaRodando = true; passoMusica(); }
@@ -2338,20 +2349,20 @@ J.audio = (() => {
 
   function caixaMusica(pos) {
     iniciar();
-    if (amostra.caixinha) { const h = tocar('caixinha', saidaEm(pos, 2, 1.1), 0.55, { loop: true }); return { parar() { h.parar(0.6); } }; }
-    const s = saidaEm(pos, 2, 1.1), notas = [784, 659, 698, 587, 659, 523, 587, 494]; let i = 0, vivo = true;
+    if (amostra.caixinha) { const h = tocar('caixinha', saidaEm(pos, 2, 1.1, 'radio'), 0.55, { loop: true }); return { parar() { h.parar(0.6); } }; }
+    const s = saidaEm(pos, 2, 1.1, 'radio'), notas = [784, 659, 698, 587, 659, 523, 587, 494]; let i = 0, vivo = true;
     const nota = () => { if (!vivo) return; const t = agora(), o = osc('sine', notas[i++ % notas.length]), g = ctx.createGain(); env(g, t, 0.35, 0.005, 0.7); o.connect(g).connect(s); o.start(t); o.stop(t + 0.8); setTimeout(nota, 380); };
     nota(); return { parar() { vivo = false; } };
   }
   function relogio(pos) {
-    iniciar(); const s = saidaEm(pos, 1.5, 1.3); let lado = 0, vivo = true;
+    iniciar(); const s = saidaEm(pos, 1.5, 1.3, 'radio'); let lado = 0, vivo = true;
     const tic = () => { if (!vivo) return; const t = agora(), o = osc('square', lado++ % 2 ? 1500 : 1200), g = ctx.createGain(); env(g, t, 0.05, 0.001, 0.04); o.connect(filtro('bandpass', 1400, 4)).connect(g).connect(s); o.start(t); o.stop(t + 0.06); setTimeout(tic, 1000); };
     tic(); return { parar() { vivo = false; } };
   }
 
   function emissorMonstro() {
     iniciar();
-    const p = painel(2.5, 1.15), g = ctx.createGain(), proc = ctx.createGain(); g.gain.value = 0; g.connect(proc).connect(p).connect(sfx);
+    const p = painel(2.5, 1.15), g = ctx.createGain(), proc = ctx.createGain(); g.gain.value = 0; g.connect(proc).connect(p).connect(bus.monstro);
     let respG = null, rosG = null, proxFarejo = 0; // camadas gravadas (respiracao molhada e rosnado)
     const lp = filtro('lowpass', 260, 6); lp.connect(g); const fontes = [];
     [46, 49.5, 92.3].forEach(f => { const o = osc('sawtooth', f), og = ctx.createGain(); og.gain.value = 0.22; o.connect(og).connect(lp); o.start(); fontes.push(o); });
@@ -2387,33 +2398,33 @@ J.audio = (() => {
   function climaJogo(on) {
     if (!ctx) return;
     if (on && !clima) {
-      const g = ctx.createGain(); g.gain.value = 0.0001; g.connect(amb); g.gain.setTargetAtTime(1, agora(), 3);
+      const sobe = k => { const q = ctx.createGain(); q.gain.value = 0.0001; q.connect(bus[k]); q.gain.setTargetAtTime(1, agora(), 3); return q; }, g = sobe('clima'), gc = sobe('chuva'); // gc: vento e chuva
       const fontes = [], drone = ctx.createGain(); drone.gain.value = 0.5; drone.connect(g);
       [[36.7, 0.16], [38.9, 0.13], [73.4, 0.05], [116.5, 0.025]].forEach(([f, v]) => { const o = osc('sawtooth', f), lp = filtro('lowpass', 170), og = ctx.createGain(); og.gain.value = v; o.connect(lp).connect(og).connect(drone); o.start(); fontes.push(o); });
       const resp = osc('sine', 0.06), rg = ctx.createGain(); rg.gain.value = 0.45; resp.connect(rg).connect(drone.gain); resp.start(); fontes.push(resp);
-      clima = { g, fontes, timer: 0, drone };
+      clima = { g, gc, fontes, timer: 0, drone };
       const vento = fonteRuido(true), bp = filtro('bandpass', 420, 9), vg = ctx.createGain(), vl = osc('sine', 0.045), vlg = ctx.createGain(); vg.gain.value = 0.09; vlg.gain.value = 260;
-      vl.connect(vlg).connect(bp.frequency); vento.connect(bp).connect(vg).connect(g); vento.start(); vl.start(); fontes.push(vento, vl); clima.ventoProc = vg;
+      vl.connect(vlg).connect(bp.frequency); vento.connect(bp).connect(vg).connect(gc); vento.start(); vl.start(); fontes.push(vento, vl); clima.ventoProc = vg;
       if (amostrasProntas) climaGravado(clima);
       const proximo = () => {
         if (!clima) return;
         const lista = lugar === 'dentro' ? SUSTOS : SUSTOS.filter(x => x[0] !== 'tabua'), [tipo, txt] = lista[Math.floor(Math.random() * lista.length)], l = ctx.listener, a = Math.random() * Math.PI * 2, d = 8 + Math.random() * 9;
         const lx = l.positionX ? l.positionX.value : 0, ly = l.positionY ? l.positionY.value : 1, lz = l.positionZ ? l.positionZ.value : 0;
         const pos = { x: lx + Math.cos(a) * d, y: ly + (Math.random() < 0.4 ? 3 : 0), z: lz + Math.sin(a) * d };
-        som(tipo, pos, 0.55 + Math.random() * 0.3); if (J.audio.aoSusto) J.audio.aoSusto(txt, pos);
+        som(tipo, pos, 0.55 + Math.random() * 0.3, 'sustos'); if (J.audio.aoSusto) J.audio.aoSusto(txt, pos);
         clima.timer = setTimeout(proximo, 16000 + Math.random() * 28000);
       };
       clima.timer = setTimeout(proximo, 10000 + Math.random() * 8000);
     } else if (!on && clima) {
-      const c = clima; clima = null; lugar = 'dentro'; clearTimeout(c.timer); const t = agora(); c.g.gain.setTargetAtTime(0.0001, t, 0.4);
+      const c = clima; clima = null; lugar = 'dentro'; clearTimeout(c.timer); const t = agora(); [c.g, c.gc].forEach(q => q.gain.setTargetAtTime(0.0001, t, 0.4));
       if (c.gravados) c.gravados.forEach(x => x.parar(1)); if (caca) { caca.parar(0.6); caca = null; cacaV = 0; }
-      setTimeout(() => { c.fontes.forEach(s => { try { s.stop(); } catch (e) {} }); try { c.g.disconnect(); } catch (e) {} }, 1600);
+      setTimeout(() => { c.fontes.forEach(s => { try { s.stop(); } catch (e) {} }); try { c.g.disconnect(); c.gc.disconnect(); } catch (e) {} }, 1600);
     }
   }
 
   function climaGravado(c) {
     if (c.gravados) return; const t = agora();
-    const vento = tocar('vento', c.g, 0.0001, { loop: true, offset: Math.random() * 30 }), casa = tocar('casa', c.g, 0.0001, { loop: true, offset: Math.random() * 40 }), ten = tocar('tensao', c.g, 0.0001, { loop: true, offset: Math.random() * 40 });
+    const vento = tocar('vento', c.gc, 0.0001, { loop: true, offset: Math.random() * 30 }), casa = tocar('casa', c.g, 0.0001, { loop: true, offset: Math.random() * 40 }), ten = tocar('tensao', c.g, 0.0001, { loop: true, offset: Math.random() * 40 });
     if (vento) vento.ganho.gain.setTargetAtTime(0.28, t, 2); if (casa) casa.ganho.gain.setTargetAtTime(0.8, t, 2); if (ten) ten.ganho.gain.setTargetAtTime(0.3, t, 3);
     c.drone.gain.setTargetAtTime(0.18, t, 2); if (vento && c.ventoProc) c.ventoProc.gain.setTargetAtTime(0.0001, t, 2); c.tensao = ten; c.gravados = [vento, casa, ten].filter(Boolean);
     c.casaRec = casa; c.ventoRec = vento; if (lugar !== 'dentro') { const l2 = lugar; lugar = 'dentro'; mudarLugar(l2); }
@@ -2424,7 +2435,7 @@ J.audio = (() => {
     if (novo === lugar) return; lugar = novo;
     const c = clima; if (!ctx || !c || !c.gravados) return;
     const t = agora();
-    if (!c.fora && novo !== 'dentro') { c.fora = tocar('quintal', c.g, 0.0001, { loop: true, offset: Math.random() * 30 }); c.zinco = tocar('chuva_zinco', c.g, 0.0001, { loop: true, offset: Math.random() * 20 }); [c.fora, c.zinco].forEach(x => x && c.gravados.push(x)); }
+    if (!c.fora && novo !== 'dentro') { c.fora = tocar('quintal', c.gc, 0.0001, { loop: true, offset: Math.random() * 30 }); c.zinco = tocar('chuva_zinco', c.gc, 0.0001, { loop: true, offset: Math.random() * 20 }); [c.fora, c.zinco].forEach(x => x && c.gravados.push(x)); }
     if (c.fora) c.fora.ganho.gain.setTargetAtTime(novo === 'fora' ? 0.9 : novo === 'galpao' ? 0.3 : 0.0001, t, 1.0);
     if (c.zinco) c.zinco.ganho.gain.setTargetAtTime(novo === 'galpao' ? 0.75 : 0.0001, t, 0.7);
     if (c.casaRec) c.casaRec.ganho.gain.setTargetAtTime(novo === 'dentro' ? 0.8 : 0.0001, t, 1.5);
@@ -2441,53 +2452,64 @@ J.audio = (() => {
     if (!ctx || perigo < 0.05) { proxBatida = 0; return; }
     proxBatida -= dt; if (proxBatida > 0) return;
     proxBatida = 60 / (60 + perigo * 110); const t = agora();
-    [0, 0.17].forEach((o2, i) => { const s = osc('sine', i ? 48 : 58), g = ctx.createGain(); s.frequency.exponentialRampToValueAtTime(30, t + o2 + 0.15); env(g, t + o2, (i ? 0.4 : 0.6) * perigo + 0.05, 0.01, 0.16); s.connect(g).connect(sfx); s.start(t + o2); s.stop(t + o2 + 0.25); });
+    [0, 0.17].forEach((o2, i) => { const s = osc('sine', i ? 48 : 58), g = ctx.createGain(); s.frequency.exponentialRampToValueAtTime(30, t + o2 + 0.15); env(g, t + o2, (i ? 0.4 : 0.6) * perigo + 0.05, 0.01, 0.16); s.connect(g).connect(bus.coracao); s.start(t + o2); s.stop(t + o2 + 0.25); });
   }
 
   function grito() {
     if (!ctx) return;
-    if (tocar('grito', sfx, J.cfg.d.sustoSuave ? 0.3 : 1.15)) return;
+    if (tocar('grito', bus.sustos, J.cfg.d.sustoSuave ? 0.3 : 1.15)) return;
     const t = agora(), g = ctx.createGain(), ws = ctx.createWaveShaper(), suave = J.cfg.d.sustoSuave;
     const curva = new Float32Array(256); for (let i = 0; i < 256; i++) curva[i] = Math.tanh((i / 128 - 1) * 6);
-    ws.curve = curva; env(g, t, suave ? 0.25 : 0.9, 0.01, 1.4); ws.connect(g).connect(sfx);
+    ws.curve = curva; env(g, t, suave ? 0.25 : 0.9, 0.01, 1.4); ws.connect(g).connect(bus.sustos);
     [310, 433, 587, 731, 1210].forEach(f => { const o = osc('sawtooth', f); o.frequency.exponentialRampToValueAtTime(f * 0.45, t + 1.4); o.connect(ws); o.start(t); o.stop(t + 1.5); });
     const n = fonteRuido(); n.connect(ws); n.start(t); n.stop(t + 1.5);
   }
 
+  // cada amigo tem o proprio volume (Ajustes > Som), guardado pelo nome dele. quem() devolve o nome
+  const vozes = new Set(), chaveNome = n => String(n || '').trim().toLowerCase().slice(0, 20);
+  function volAmigo(n, v) {
+    const d = J.cfg.d, k = chaveNome(n); if (!d.volAmigos || typeof d.volAmigos !== 'object') d.volAmigos = {};
+    if (v !== undefined && k) { if (Math.abs(v - 1) < 0.01) delete d.volAmigos[k]; else d.volAmigos[k] = v; vozes.forEach(h => h.aplica()); }
+    const q = +d.volAmigos[k]; return q >= 0 ? q : 1;
+  }
+  function vozDeAlguem(g, quem) {
+    let v = 1; const h = { get nome() { return (quem && quem()) || ''; }, aplica() { g.gain.setTargetAtTime(v * volAmigo(h.nome), agora(), 0.1); }, vol(x) { v = x; h.aplica(); }, saiu() { vozes.delete(h); } };
+    vozes.add(h); return h;
+  }
   // voz da chamada com amigos (fora da partida): sem posicao no espaco, com medidor de quem esta falando
   function medidor(src) { const an = ctx.createAnalyser(); an.fftSize = 512; const buf = new Float32Array(an.fftSize); src.connect(an); return () => { an.getFloatTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i += 2) s += buf[i] * buf[i]; return Math.sqrt(s / (buf.length / 2)); }; }
-  function vozFesta(stream) {
+  function vozFesta(stream, quem) {
     iniciar();
     const el = new Audio(); el.srcObject = stream; el.muted = true; el.play().catch(() => {}); // o Chrome so libera o audio remoto com um <audio> tocando
-    const src = ctx.createMediaStreamSource(stream), g = ctx.createGain(); src.connect(g).connect(voz);
-    const nivel = medidor(src);
-    return { vol(v) { g.gain.setTargetAtTime(v, agora(), 0.1); }, nivel, parar() { try { src.disconnect(); g.disconnect(); } catch (e) {} el.srcObject = null; } };
+    const src = ctx.createMediaStreamSource(stream), g = ctx.createGain(); src.connect(g).connect(bus.amigos);
+    const nivel = medidor(src), dono = vozDeAlguem(g, quem);
+    return { vol: dono.vol, nivel, parar() { dono.saiu(); try { src.disconnect(); g.disconnect(); } catch (e) {} el.srcObject = null; } };
   }
   function medidorStream(stream) { iniciar(); const src = ctx.createMediaStreamSource(stream); return { nivel: medidor(src) }; }
 
-  function vozRemota(stream) {
+  function vozRemota(stream, quem) {
     iniciar();
     const el = new Audio(); el.srcObject = stream; el.muted = true; el.play().catch(() => {});
     const src = ctx.createMediaStreamSource(stream), g = ctx.createGain(), p = painel(2, 1.1);
-    src.connect(g).connect(p).connect(voz);
-    return { pos(x, y, z) { posicionar(p, x, y, z); }, vol(v) { g.gain.setTargetAtTime(v, agora(), 0.1); }, parar() { try { src.disconnect(); g.disconnect(); } catch (e) {} el.srcObject = null; } };
+    src.connect(g).connect(p).connect(bus.amigos); const dono = vozDeAlguem(g, quem);
+    return { pos(x, y, z) { posicionar(p, x, y, z); }, vol: dono.vol, parar() { dono.saiu(); try { src.disconnect(); g.disconnect(); } catch (e) {} el.srcObject = null; } };
   }
 
   // ---------- sons da interface (botoes, abas, telas, loja): feitos na hora, curtinhos e baixos ----------
   const uiUlt = {};
   function ui(tipo) {
     try { iniciar(); } catch (e) {}
-    if (!ctx || !ruido || !sfx) return;
+    if (!ctx || !ruido) return; const s = bus.telas;
     const t = agora() + 0.005;
     if (t - (uiUlt[tipo] || 0) < (tipo === 'passar' ? 0.06 : tipo === 'deslizar' ? 0.05 : 0.04)) return; uiUlt[tipo] = t;
-    const tom = (tp, f, pico, dur, at, f2, quando) => { const o = osc(tp, f), g = ctx.createGain(), t0 = t + (quando || 0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur); env(g, t0, pico, at || 0.003, dur); o.connect(g).connect(sfx); o.start(t0); o.stop(t0 + dur + 0.05); };
-    if (tipo === 'toque') { tom('sine', 1500, 0.09, 0.06, 0.002, 900); rajada(sfx, t, 0.03, 3800, 1.2, 0.05); tom('sine', 140, 0.08, 0.07, 0.002, 70); }
+    const tom = (tp, f, pico, dur, at, f2, quando) => { const o = osc(tp, f), g = ctx.createGain(), t0 = t + (quando || 0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur); env(g, t0, pico, at || 0.003, dur); o.connect(g).connect(s); o.start(t0); o.stop(t0 + dur + 0.05); };
+    if (tipo === 'toque') { tom('sine', 1500, 0.09, 0.06, 0.002, 900); rajada(s, t, 0.03, 3800, 1.2, 0.05); tom('sine', 140, 0.08, 0.07, 0.002, 70); }
     else if (tipo === 'passar') tom('sine', 2400, 0.018, 0.025, 0.001);
-    else if (tipo === 'aba') { tom('triangle', 880, 0.06, 0.05); tom('triangle', 1320, 0.05, 0.06, 0.003, 0, 0.045); rajada(sfx, t, 0.025, 4200, 1, 0.035); }
+    else if (tipo === 'aba') { tom('triangle', 880, 0.06, 0.05); tom('triangle', 1320, 0.05, 0.06, 0.003, 0, 0.045); rajada(s, t, 0.025, 4200, 1, 0.035); }
     else if (tipo === 'confirmar') { tom('sine', 660, 0.08, 0.09); tom('sine', 990, 0.08, 0.16, 0.004, 0, 0.07); tom('sine', 110, 0.1, 0.12, 0.003, 60); }
     else if (tipo === 'voltar') { tom('sine', 990, 0.07, 0.07); tom('sine', 620, 0.07, 0.12, 0.004, 0, 0.06); }
-    else if (tipo === 'abrir') { const n = fonteRuido(), b = filtro('bandpass', 400, 1.4), g = ctx.createGain(); b.frequency.exponentialRampToValueAtTime(2600, t + 0.28); env(g, t, 0.06, 0.08, 0.26); n.connect(b).connect(g).connect(sfx); n.start(t, Math.random()); n.stop(t + 0.45); tom('sine', 70, 0.09, 0.3, 0.02, 45); }
-    else if (tipo === 'fechar') { const n = fonteRuido(), b = filtro('bandpass', 2400, 1.4), g = ctx.createGain(); b.frequency.exponentialRampToValueAtTime(350, t + 0.25); env(g, t, 0.05, 0.05, 0.22); n.connect(b).connect(g).connect(sfx); n.start(t, Math.random()); n.stop(t + 0.4); }
+    else if (tipo === 'abrir') { const n = fonteRuido(), b = filtro('bandpass', 400, 1.4), g = ctx.createGain(); b.frequency.exponentialRampToValueAtTime(2600, t + 0.28); env(g, t, 0.06, 0.08, 0.26); n.connect(b).connect(g).connect(s); n.start(t, Math.random()); n.stop(t + 0.45); tom('sine', 70, 0.09, 0.3, 0.02, 45); }
+    else if (tipo === 'fechar') { const n = fonteRuido(), b = filtro('bandpass', 2400, 1.4), g = ctx.createGain(); b.frequency.exponentialRampToValueAtTime(350, t + 0.25); env(g, t, 0.05, 0.05, 0.22); n.connect(b).connect(g).connect(s); n.start(t, Math.random()); n.stop(t + 0.4); }
     else if (tipo === 'ligar') { tom('square', 700, 0.035, 0.04); tom('square', 1050, 0.035, 0.05, 0.002, 0, 0.05); }
     else if (tipo === 'desligar') { tom('square', 1050, 0.035, 0.04); tom('square', 700, 0.035, 0.05, 0.002, 0, 0.05); }
     else if (tipo === 'deslizar') { tom('sine', 1800 + Math.random() * 400, 0.02, 0.02, 0.001); }
@@ -2497,7 +2519,7 @@ J.audio = (() => {
       for (let i = 0; i < 5; i++) { const q = 0.18 + i * 0.05 + Math.random() * 0.03; tom('triangle', 3200 + Math.random() * 1800, 0.05, 0.08, 0.001, 0, q); }
       tom('sine', 220, 0.12, 0.2, 0.003, 110);
     }
-    else if (tipo === 'vestir') { const n = fonteRuido(), b = filtro('bandpass', 1800, 0.9), g = ctx.createGain(); env(g, t, 0.07, 0.04, 0.3); n.connect(b).connect(g).connect(sfx); n.start(t, Math.random()); n.stop(t + 0.45); rajada(sfx, t + 0.18, 0.15, 2600, 0.8, 0.05); tom('sine', 523, 0.05, 0.2, 0.01, 0, 0.12); tom('sine', 784, 0.05, 0.25, 0.01, 0, 0.2); }
+    else if (tipo === 'vestir') { const n = fonteRuido(), b = filtro('bandpass', 1800, 0.9), g = ctx.createGain(); env(g, t, 0.07, 0.04, 0.3); n.connect(b).connect(g).connect(s); n.start(t, Math.random()); n.stop(t + 0.45); rajada(s, t + 0.18, 0.15, 2600, 0.8, 0.05); tom('sine', 523, 0.05, 0.2, 0.01, 0, 0.12); tom('sine', 784, 0.05, 0.25, 0.01, 0, 0.2); }
     else if (tipo === 'codigo') { [523, 659, 784, 1047].forEach((f, i) => tom('triangle', f, 0.09, 0.3, 0.004, 0, i * 0.08)); }
   }
 
@@ -2505,13 +2527,12 @@ J.audio = (() => {
     ui,
     iniciar, ativarMic, desativarMic, listarMics, lerMic, medir, ouvinte, som, caixaMusica, relogio, emissorMonstro, batimento, grito, vozRemota, vozFesta, medidorStream, musica, climaJogo, aoSusto: null,
     prepararAmostras, trilha, perseguicao, lugar: mudarLugar, laco, superficie: null, get emPartida() { return !!clima; }, get gravados() { return amostrasProntas; }, get tempoTrilha() { return trilhaAtual ? agora() - trilhaAtual.t0 : 0; },
-    passo(f, pos) { som('passo', pos, f); }, clique() { som('clique'); },
+    passo(f, pos) { som('passo', pos, f); }, clique() { som('clique', null, 1, 'objetos'); }, // (clique: o botao da lanterna)
     get micAtivo() { return !!analisador; }, get stream() { return micStream; }, get nivel() { return nivel; }, get db() { return dbAgora; },
-    set volume(v) { if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.03); }, set volumeVoz(v) { if (voz) voz.gain.setTargetAtTime(v, ctx.currentTime, 0.03); }, set volumeNarrador(v) { if (narr) narr.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
+    volumes, foco, espiar(l) { espia = l; }, no, rotear, volAmigo, canais: bus, get amigosFalando() { return [...new Set([...vozes].map(h => h.nome).filter(Boolean))]; }, fundo,
     falar, durFala, prepararFalas, calarNarrador, get narrando() { return falando.size > 0; },
-    set volumeEfeitos(v) { if (sfx) sfx.gain.setTargetAtTime(v, ctx.currentTime, 0.03); }, set volumeAmbiente(v) { if (amb) amb.gain.setTargetAtTime(v, ctx.currentTime, 0.03); }, set volumeMusica(v) { if (mus) mus.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
     get ctx() { return ctx; },
-    sint: { saidaEm, rajada, osc, filtro, env, fonteRuido, tocar, agora: () => ctx ? ctx.currentTime : 0, get sfx() { return sfx; }, get amb() { return amb; }, tem: n => !!amostra[n] }
+    sint: { saidaEm, rajada, osc, filtro, env, fonteRuido, tocar, agora: () => ctx ? ctx.currentTime : 0, get sfx() { return alvo; }, get amb() { return bus.chuva; }, tem: n => !!amostra[n] }
   };
 })();
 
@@ -8602,7 +8623,7 @@ J.encena = (() => {
           parar(d) { vivo = false; g.gain.setTargetAtTime(0, ag(), (d || 0.4) / 3); if (toca && toca.parar) try { toca.parar(d || 0.4); } catch (e) {} setTimeout(() => { [n, est, w, vo, vl, tr].forEach(x => { try { x.stop(); } catch (e) {} }); }, (d || 0.4) * 1000 + 600); }
         };
       }
-    }; void J1; return S;
+    }; void J1; return J.audio.rotear(S, { radio: 'radio' });
   })();
 
   // ---------- a criatura nas cenas: o corpo onde a cena manda; maos e pes em lugares marcados (dois ossos, no mundo) ----------
@@ -9424,6 +9445,7 @@ J.cenaDavi = (() => {
     rosna(p, d, f) { const a = som.A(); if (!a) return; const c = J.audio.ctx, o = som.sai(p, 3, 0.8), t = som.ag(), D = d || 1.8, F = f || 1, g = c.createGain(), lp = a.filtro('lowpass', 420, 2.5), b2 = a.filtro('bandpass', 980, 3), am = c.createGain(), l = a.osc('sine', 21), lg = c.createGain(); am.gain.value = 0.55; lg.gain.value = 0.45; l.connect(lg).connect(am.gain); l.frequency.linearRampToValueAtTime(29, t + D); a.env(g, t, 0.8 * F, D * 0.35, D * 0.65); [[52, 1], [78.5, 0.6], [105, 0.35]].forEach(([fr, v]) => { const s = a.osc('sawtooth', fr), q = c.createGain(); q.gain.value = v; s.frequency.linearRampToValueAtTime(fr * 1.25, t + D * 0.7); s.connect(q).connect(am); s.start(t); s.stop(t + D + 0.1); }); am.connect(lp).connect(g); am.connect(b2).connect(g); g.connect(o); l.start(t); l.stop(t + D + 0.1); som.ruido(o, t, D, 300, 0.7, 0.20 * F, 'bandpass'); },
     garra(p, f) { const o = som.sai(p, 2), t = som.ag(), F = f || 1; som.tom(o, t, 'sine', 120, 55, 0.6 * F, 0.002, 0.12); for (let i = 0; i < 12; i++) som.ruido(o, t + 0.03 + i * 0.028, 0.03, 700 + Math.random() * 1300, 1.8, 0.30 * F * (1 - i / 13), 'bandpass'); }
   };
+  J.audio.rotear(sd, { pessoas: 'choro fungada tosse', monstro: 'rosna garra' }); // (cada um no seu controle de volume)
 
   function montar(h) {
     const PW = h.casa.extras.parede.modelo, b = h.boneco || J.cfg.d.boneco, G = PW.grupo; G.updateWorldMatrix(true, false); PW.passar(); PW.quadroPo(-9, { p: V(0, 1, 2), a: V(), i: 0 }, [0, 0, 0], null);
@@ -9704,6 +9726,7 @@ body.emFuga #objetivo,body.emFuga #aviso{display:none}
       return { nivel(k) { if (!vivo) return; const q = som.ag(); g.gain.setTargetAtTime(0.07 + 0.20 * k * k, q, 0.12); lp.frequency.setTargetAtTime(240 + 1700 * k * k, q, 0.12); nb.frequency.setTargetAtTime(240 + 2500 * k * k, q, 0.12); os.forEach((s, i) => s.frequency.setTargetAtTime(FR[i] * (1 + 0.5 * k), q, 0.2)); }, parar(d) { if (!vivo) return; vivo = false; const D = d || 0.3; g.gain.setTargetAtTime(0, som.ag(), D / 3); setTimeout(() => { os.forEach(s => { try { s.stop(); } catch (e) {} }); try { n.stop(); g.disconnect(); } catch (e) {} }, D * 1000 + 400); } };
     }
   };
+  J.audio.rotear(sd, { telas: 'tic', clima: 'zumbe' });
 
   // ---------- o caminho ate a porta: pontos alisados e a conta por distancia andada ----------
   function criarTrilha(casa, ini) {
@@ -9891,6 +9914,7 @@ J.cenaPorta = (() => {
     freada(p, f) { const o = som.sai(p, 1.8), t = som.ag(), F = f || 1; som.ruido(o, t, 0.26, 1250, 1.3, 0.55 * F, 'bandpass'); som.tom(o, t, 'sawtooth', 640, 520, 0.05 * F, 0.02, 0.20, som.A() && som.A().filtro('bandpass', 1300, 5)); },
     portao(p, f) { const o = som.sai(p, 5, 0.6), t = som.ag(), F = f || 1; som.tom(o, t, 'sine', 84, 30, 1.6 * F, 0.002, 0.7); som.tom(o, t, 'sine', 210, 80, 0.8 * F, 0.002, 0.18); som.ruido(o, t, 0.22, 330, 0.7, 1.7 * F, 'lowpass'); som.ruido(o, t, 0.05, 1900, 0.9, 1.0 * F, 'bandpass'); som.ruido(o, t + 0.06, 1.1, 300, 0.6, 0.35 * F, 'lowpass'); [0.10, 0.17, 0.27].forEach((d, i) => som.ruido(o, t + d, 0.03, 900 + i * 500, 2, (0.5 - i * 0.12) * F, 'bandpass')); }
   };
+  J.audio.rotear(sd, { monstro: 'unha baque osso', sustos: 'susto', pessoas: 'arfa', passos: 'freada' });
 
   // ---------- as poses dela (cada numero vira o do quadro; duas poses se misturam) ----------
   // q: bacia; r: giro do corpo; t, p, c: tronco, pescoco, cabeca; b: boca; m: maos [lado +x, lado -x] { em, d, n, c, f }; l: pes { em, c }
@@ -10400,7 +10424,7 @@ J.captura = (() => {
     const maoEm = curva([[0, 0.62, 1.30, 0.95, 0.15, 0.25], [0.24, 0.300, 1.50, 0.33, 0.30, 0.45], [0.40, 0.268, 1.51, 0.30, 0.42, 0.62], [1.26, 0.262, 1.55, 0.29, 0.46, 0.68], [1.45, 0.21, 1.60, 0.20, 0.55, 0.75], [DUR, 0.21, 1.60, 0.20, 0.55, 0.75]]);
     const ap = [[0.10, 0.15], [0.29, 0.33], [0.90, 0.97], [1.09, 1.12]], a = V(), alvo = V(), bo = V(), f = V(), olho = V(), mundo = V(), feito = new Set(), tir = J.esconde && J.esconde.tirada, de = tir ? tir.clone() : null; let t = 0; // (de: voce estava escondido e ela te puxa la de dentro)
     const ev = [[0, () => sd.susto(0.7)], [0.22, () => { sd.baque(palco.localToWorld(V(0, 1.4, 0.4)), 0.8); sd.unha(palco.localToWorld(V(0, 1.4, 0.3)), 1); }], [0.40, () => J.cenaDavi.sons.rosna(palco.localToWorld(V(0, 1.6, 0.7)), 0.6, 1.2)], [0.88, () => sd.osso(palco.localToWorld(V(0, 1.6, 0.6)), 1.4)], [0.98, () => M.urrar()],
-      [1.42, () => { const o = som.sai(palco.localToWorld(V(0, 1.6, 0.2)), 3, 0.4), q = som.ag(); som.tom(o, q, 'sine', 120, 34, 1.4, 0.002, 0.35); som.ruido(o, q, 0.10, 900, 0.8, 1.2, 'bandpass'); for (let i = 0; i < 9; i++) som.ruido(o, q + 0.03 + i * 0.035 + Math.random() * 0.02, 0.018, 1300 + Math.random() * 1700, 2.2, 0.9 - i * 0.07, 'bandpass'); som.ruido(o, q + 0.12, 0.5, 420, 0.7, 0.6, 'lowpass'); }]];
+      [1.42, () => J.audio.no('monstro', () => { const o = som.sai(palco.localToWorld(V(0, 1.6, 0.2)), 3, 0.4), q = som.ag(); som.tom(o, q, 'sine', 120, 34, 1.4, 0.002, 0.35); som.ruido(o, q, 0.10, 900, 0.8, 1.2, 'bandpass'); for (let i = 0; i < 9; i++) som.ruido(o, q + 0.03 + i * 0.035 + Math.random() * 0.02, 0.018, 1300 + Math.random() * 1700, 2.2, 0.9 - i * 0.07, 'bandpass'); som.ruido(o, q + 0.12, 0.5, 420, 0.7, 0.6, 'lowpass'); })]];
     function quadro(dt) {
       t += dt; ev.forEach((e, i) => { if (t >= e[0] && !feito.has(i)) { feito.add(i); try { e[1](); } catch (x) {} } });
       // a camera: um tranco que te vira para ela; depois a cabeca presa, tremendo, sendo erguida
@@ -11046,7 +11070,7 @@ J.criarLojaUI = function (o) {
     const t0 = performance.now(), dur = Math.min(1100, 380 + Math.abs(ate - de) * 2), cart = alvo.closest('.carteira'); cart.classList.remove('pulsa'); void cart.offsetWidth; cart.classList.add('pulsa');
     const passo = () => { const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 3); alvo.textContent = Math.round(de + (ate - de) * e); conta = k < 1 ? requestAnimationFrame(passo) : null; }; passo();
   }
-  function batida() { const S = J.audio && J.audio.sint; if (!S || !J.audio.ctx || !S.sfx) return; const t = S.agora() + 0.05; S.rajada(S.sfx, t, 0.07, 210, 0.8, 0.5, 'lowpass'); S.rajada(S.sfx, t, 0.02, 2400, 1, 0.09); } // carimbo batendo no balcao
+  function batida() { const S = J.audio && J.audio.sint; if (!S || !J.audio.ctx) return; const t = S.agora() + 0.05, o = S.saidaEm(null, 0, 0, 'telas'); S.rajada(o, t, 0.07, 210, 0.8, 0.5, 'lowpass'); S.rajada(o, t, 0.02, 2400, 1, 0.09); } // carimbo batendo no balcao
   function montarAbas(c) {
     const box = $('lojaAbas'); box.innerHTML = ''; const vistas = c.lojaVista || [];
     for (const a of ABAS) {
@@ -11396,7 +11420,7 @@ J.telaFim = (() => {
     for (const t of G.itens) { const x = Math.min(W - 4, Math.max(4, t / fim * W)); if (x / W > k) continue; c.fillStyle = '#f0c264'; c.save(); c.translate(x, base + 6); c.rotate(Math.PI / 4); c.fillRect(-2.6, -2.6, 5.2, 5.2); c.restore(); }
     c.font = '500 14px "Barlow Condensed",sans-serif'; c.textBaseline = 'alphabetic'; c.fillStyle = '#978d7e'; c.textAlign = 'left'; c.fillText('0:00', 0, H - 3); c.textAlign = 'right'; if (k > 0.96) { c.fillStyle = G.pego ? '#ff6a78' : '#978d7e'; c.fillText(relogio(G.t) + (G.pego ? ' pego' : ''), W, H - 3); }
   }
-  const tecla = f => { const s = J.encena && J.encena.som; if (!s || !s.A() || !s.A().tem) return; const o = s.sai(null, 1), t = s.ag(); s.ruido(o, t, 0.012, 2300 + Math.random() * 1200, 2.4, 0.30 * f, 'bandpass'); s.tom(o, t, 'triangle', 230, 130, 0.12 * f, 0.001, 0.03); };
+  const tecla = f => { const s = J.encena && J.encena.som; if (!s || !s.A() || !s.A().tem) return; const o = s.A().saidaEm(null, 1, 1, 'telas'), t = s.ag(); s.ruido(o, t, 0.012, 2300 + Math.random() * 1200, 2.4, 0.30 * f, 'bandpass'); s.tom(o, t, 'triangle', 230, 130, 0.12 * f, 0.001, 0.03); };
 
   // o: { tipo: 'morte' | outro, titulo, texto, cap, moedas, lugar, extra: [valor, rotulo] | null, gente: [{ nome, pego }], acoes: [{ t, forte, fn }], foto, S }
   function mostrar(o) {
@@ -11658,20 +11682,20 @@ J.fotosTela = (() => {
   st.textContent = `
   :root{--mnX:calc(clamp(26px,5.2vw,92px) + env(safe-area-inset-left));--mnL:clamp(35px,8.7vh,50px);--mnT:clamp(21px,2.5vw,29px)}
   .mnSombra{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(2,4,8,.90) 0,rgba(2,4,8,.74) 22%,rgba(2,4,8,.34) 42%,rgba(2,4,8,0) 60%),linear-gradient(0deg,rgba(2,4,8,.62),rgba(2,4,8,0) 24%)}
-  #menu.tela,#historia.tela,#lobby.tela{display:block;padding:0;overflow:hidden;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}#menu.tela.oculto,#historia.tela.oculto,#lobby.tela.oculto{display:none}
+  #menu.tela,#historia.tela,#lobby.tela,#clique.tela{display:block;padding:0;overflow:hidden;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}#menu.tela.oculto,#historia.tela.oculto,#lobby.tela.oculto,#clique.tela.oculto{display:none}
   .mnCol{position:absolute;left:var(--mnX);top:0;bottom:0;width:min(420px,45vw);display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.7vh,16px);padding-bottom:clamp(18px,5vh,40px)}
   #menu .mnLogo{margin:0 0 0 -.03em;font:400 clamp(46px,min(7.4vw,17vh),104px)/.92 'Special Elite','Courier New',monospace;letter-spacing:-.03em;color:#f1ece6;text-shadow:.018em .012em 0 rgba(232,0,30,.72),0 0 34px rgba(0,0,0,.8);white-space:nowrap;text-transform:none;animation:none;background:none;-webkit-text-fill-color:currentColor}
   .mnOnda{display:block;width:100%;max-width:400px;height:clamp(26px,7vh,44px);pointer-events:none}
   .mnLista{display:flex;flex-direction:column;align-items:flex-start;animation:mnEntra .34s cubic-bezier(.2,.8,.25,1) both}
   @keyframes mnEntra{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
-  #menu .mnLista .mnOp,#historia .cpOp,#lobby .mnCol .mnOp{position:relative;display:flex;align-items:center;gap:10px;width:auto;min-width:0;min-height:var(--mnL);margin:0;padding:0 18px 0 0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left;font:500 var(--mnT)/1 'Barlow Condensed',Arial,sans-serif;letter-spacing:.005em;text-transform:none;color:#cdc7c0;text-shadow:0 1px 10px rgba(0,0,0,.9);cursor:pointer;transition:color .14s,transform .2s cubic-bezier(.2,.8,.25,1);transform:none}
-  #menu .mnLista .mnOp::before,#historia .cpOp::before,#lobby .mnCol .mnOp::before{content:"";position:absolute;left:-17px;top:50%;width:3px;height:0;background:var(--sangue);transform:translateY(-50%);transition:height .2s cubic-bezier(.2,.8,.25,1);box-shadow:0 0 12px rgba(232,0,30,.8)}#menu .mnLista .mnOp::after,#lobby .mnCol .mnOp::after{content:none}
-  #menu .mnLista .mnOp:hover,#menu .mnLista .mnOp:focus-visible,#menu .mnLista .mnOp:active,#lobby .mnCol .mnOp:hover,#lobby .mnCol .mnOp:focus-visible,#lobby .mnCol .mnOp:active{color:#fff;transform:translateX(5px)}#menu .mnLista .mnOp:hover::before,#menu .mnLista .mnOp:focus-visible::before,#menu .mnLista .mnOp:active::before,#lobby .mnCol .mnOp:hover::before,#lobby .mnCol .mnOp:focus-visible::before,#lobby .mnCol .mnOp:active::before{height:62%}
-  #menu .mnLista .mnOp:focus-visible,#historia .cpOp:focus-visible,#lobby .mnCol .mnOp:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  #menu .mnLista .mnOp,#historia .cpOp,:is(#lobby,#clique) .mnCol .mnOp{position:relative;display:flex;align-items:center;gap:10px;width:auto;min-width:0;min-height:var(--mnL);margin:0;padding:0 18px 0 0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left;font:500 var(--mnT)/1 'Barlow Condensed',Arial,sans-serif;letter-spacing:.005em;text-transform:none;color:#cdc7c0;text-shadow:0 1px 10px rgba(0,0,0,.9);cursor:pointer;transition:color .14s,transform .2s cubic-bezier(.2,.8,.25,1);transform:none}
+  #menu .mnLista .mnOp::before,#historia .cpOp::before,:is(#lobby,#clique) .mnCol .mnOp::before{content:"";position:absolute;left:-17px;top:50%;width:3px;height:0;background:var(--sangue);transform:translateY(-50%);transition:height .2s cubic-bezier(.2,.8,.25,1);box-shadow:0 0 12px rgba(232,0,30,.8)}#menu .mnLista .mnOp::after,:is(#lobby,#clique) .mnCol .mnOp::after{content:none}
+  #menu .mnLista .mnOp:hover,#menu .mnLista .mnOp:focus-visible,#menu .mnLista .mnOp:active,:is(#lobby,#clique) .mnCol .mnOp:hover,:is(#lobby,#clique) .mnCol .mnOp:focus-visible,:is(#lobby,#clique) .mnCol .mnOp:active{color:#fff;transform:translateX(5px)}#menu .mnLista .mnOp:hover::before,#menu .mnLista .mnOp:focus-visible::before,#menu .mnLista .mnOp:active::before,:is(#lobby,#clique) .mnCol .mnOp:hover::before,:is(#lobby,#clique) .mnCol .mnOp:focus-visible::before,:is(#lobby,#clique) .mnCol .mnOp:active::before{height:62%}
+  #menu .mnLista .mnOp:focus-visible,#historia .cpOp:focus-visible,:is(#lobby,#clique) .mnCol .mnOp:focus-visible{outline:2px solid #fff;outline-offset:3px}
   #menu .mnOp small{font:400 clamp(15px,1.55vw,17px)/1 'Barlow Condensed',Arial,sans-serif;color:#9b948d}#menu .mnOp .moeda{width:18px;height:18px;margin-right:4px}
-  #menu .mnLista .mnForte,#historia .cpJogar,#lobby .mnCol .mnForte{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;width:min(330px,100%);min-height:clamp(52px,12.4vh,68px);margin:2px 0 clamp(4px,1.4vh,12px);padding:9px 20px 8px;border:0;border-radius:7px;background:linear-gradient(180deg,#f0203a,#bd0019);box-shadow:0 8px 28px rgba(200,0,26,.34),inset 0 1px 0 rgba(255,255,255,.22);text-align:left;color:#fff;cursor:pointer;transition:filter .15s,transform .15s;text-shadow:none}
-  #menu .mnLista .mnForte b,#historia .cpJogar b,#lobby .mnCol .mnForte b{font:400 clamp(20px,2.1vw,25px)/1 'Special Elite','Courier New',monospace;color:#fff;letter-spacing:0;text-transform:none}#menu .mnLista .mnForte small,#lobby .mnCol .mnForte small{font:500 clamp(15px,1.55vw,17px)/1.05 'Barlow Condensed',Arial,sans-serif;color:#ffd9dc;white-space:normal}
-  #menu .mnLista .mnForte:hover,#historia .cpJogar:hover,#lobby .mnCol .mnForte:hover{filter:brightness(1.12)}#menu .mnLista .mnForte:active,#historia .cpJogar:active,#lobby .mnCol .mnForte:active{transform:scale(.98)}#menu .mnForte::before,#menu .mnForte::after,#lobby .mnForte::before,#lobby .mnForte::after{content:none}
+  #menu .mnLista .mnForte,#historia .cpJogar,:is(#lobby,#clique) .mnCol .mnForte{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;width:min(330px,100%);min-height:clamp(52px,12.4vh,68px);margin:2px 0 clamp(4px,1.4vh,12px);padding:9px 20px 8px;border:0;border-radius:7px;background:linear-gradient(180deg,#f0203a,#bd0019);box-shadow:0 8px 28px rgba(200,0,26,.34),inset 0 1px 0 rgba(255,255,255,.22);text-align:left;color:#fff;cursor:pointer;transition:filter .15s,transform .15s;text-shadow:none}
+  #menu .mnLista .mnForte b,#historia .cpJogar b,:is(#lobby,#clique) .mnCol .mnForte b{font:400 clamp(20px,2.1vw,25px)/1 'Special Elite','Courier New',monospace;color:#fff;letter-spacing:0;text-transform:none}#menu .mnLista .mnForte small,:is(#lobby,#clique) .mnCol .mnForte small{font:500 clamp(15px,1.55vw,17px)/1.05 'Barlow Condensed',Arial,sans-serif;color:#ffd9dc;white-space:normal}
+  #menu .mnLista .mnForte:hover,#historia .cpJogar:hover,:is(#lobby,#clique) .mnCol .mnForte:hover{filter:brightness(1.12)}#menu .mnLista .mnForte:active,#historia .cpJogar:active,:is(#lobby,#clique) .mnCol .mnForte:active{transform:scale(.98)}#menu .mnForte::before,#menu .mnForte::after,#lobby .mnForte::before,#lobby .mnForte::after{content:none}
   .mnTopo{position:absolute;right:calc(18px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center}
   #menu .mnTopo .mnPerfil,#menu .mnTopo .mnMoedas{display:flex;align-items:center;gap:9px;min-height:46px;margin:0;padding:4px 14px 4px 5px;border:1px solid rgba(210,214,226,.16);border-radius:25px;background:rgba(6,9,15,.62);color:#e9e4de;cursor:pointer;box-shadow:none;transition:border-color .15s,background .15s}
   #menu .mnTopo .mnPerfil:hover,#menu .mnTopo .mnMoedas:hover{border-color:rgba(232,0,30,.75);background:rgba(20,8,12,.7)}#menu .mnTopo .mnMoedas{padding:4px 15px 4px 11px;font:600 18px/1 'Barlow Condensed',Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -11693,6 +11717,12 @@ J.fotosTela = (() => {
   #lobby .mnForte.oculto{display:none}#lobby .msg{margin:0;font:500 16px/1.25 'Barlow Condensed',Arial,sans-serif;color:#e9e4de;text-shadow:0 1px 8px #000;max-width:36ch}#lobby .msg:empty{display:none}
   .lbPlacas{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}#lobby .lbPlacas li{animation:none!important;position:absolute;left:0;top:0;display:block;width:150px;margin:0 0 0 -75px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:center;opacity:0;transition:opacity .4s;will-change:transform;text-shadow:0 1px 3px #000,0 0 14px #000}#lobby .lbPlacas li.ve{opacity:1}
   .lbPlacas b{display:block;font:600 clamp(18px,1.9vw,22px)/1.1 'Barlow Condensed',Arial,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbPlacas small{display:block;font:400 15px/1.15 'Barlow Condensed',Arial,sans-serif;color:#c2bcb5}.lbPlacas li.eu b{color:#ffd9dc}
+  /* pausa: a cena parada aparece na direita */
+  body[data-tela=clique] #hud{visibility:hidden}#clique .mnSombra{background:linear-gradient(90deg,rgba(2,4,8,.95) 0,rgba(2,4,8,.84) 27%,rgba(2,4,8,.44) 52%,rgba(2,4,8,.16) 78%),linear-gradient(0deg,rgba(2,4,8,.7),rgba(2,4,8,0) 26%)}
+  .psCol{gap:0;width:min(450px,48vw)}.psCap{margin:0 0 9px;font:500 clamp(17px,1.8vw,20px)/1.1 'Barlow Condensed',Arial,sans-serif;color:#a29b94}#clique #cliqueTitulo{margin:0 0 0 -.03em;font:400 clamp(40px,min(5.6vw,13.5vh),74px)/.98 'Special Elite','Courier New',monospace;letter-spacing:-.02em;color:#f1ece6;text-shadow:.018em .012em 0 rgba(232,0,30,.72),0 0 34px rgba(0,0,0,.8);text-wrap:balance}
+  .psAgora{position:relative;margin:clamp(12px,3.4vh,26px) 0 0;padding:2px 0 2px 16px}.psAgora.oculto{display:none}.psAgora::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sangue)}.psAgora p{margin:0;font:500 clamp(19px,2.05vw,24px)/1.2 'Barlow Condensed',Arial,sans-serif;color:#f1ece6;text-wrap:pretty}.psAgora p:empty{display:none}
+  .psPassos{display:flex;align-items:center;gap:6px;margin-top:10px}.psAgora p:empty+.psPassos{margin-top:0}.psPassos i{width:22px;height:5px;border-radius:2px;background:rgba(210,214,226,.2)}.psPassos i.feito{background:#cfc5b2}.psPassos i.agora{background:var(--sangue)}.psPassos span{margin-left:8px;font:400 17px/1 'Barlow Condensed',Arial,sans-serif;color:#a29b94}.psPassos:empty{display:none}
+  #clique .mnLista{margin-top:clamp(16px,4.6vh,36px)}#clique .atalhos{position:absolute;right:24px;bottom:18px;display:flex;flex-wrap:wrap;margin:0;gap:8px 18px;font:400 17px/1 'Barlow Condensed',Arial,sans-serif;color:#b9b3ac;text-shadow:0 1px 8px #000}#clique .atalhos span{display:flex;align-items:center;gap:7px}#clique .atalhos kbd{height:27px;min-width:30px;font:500 15px/1 'Barlow Condensed',Arial,sans-serif;background:rgba(6,9,15,.7);border-color:rgba(210,214,226,.3)}.celular #clique .atalhos{display:none}
   /* capitulos */
   body[data-tela=historia] #amigosCanto{display:none}
   .cpFoto{position:absolute;inset:0;background:#05070b 70% 50%/cover no-repeat;opacity:0;transition:opacity .55s;will-change:opacity,transform}.cpFoto.ve{opacity:1;animation:cpAnda 26s linear both}@keyframes cpAnda{from{transform:scale(1.02)}to{transform:scale(1.10) translateX(-1.2%)}}
@@ -11718,6 +11748,7 @@ J.fotosTela = (() => {
     :root{--mnX:calc(24px + env(safe-area-inset-left));--mnL:46px;--mnT:24px}
     .mnSombra,#historia .mnSombra{background:linear-gradient(0deg,rgba(2,4,8,.96) 0,rgba(2,4,8,.86) 34%,rgba(2,4,8,.34) 54%,rgba(2,4,8,0) 70%),linear-gradient(180deg,rgba(2,4,8,.66),rgba(2,4,8,0) 30%)}
     .mnCol{right:24px;width:auto;top:calc(76px + env(safe-area-inset-top));justify-content:flex-start;padding-bottom:calc(58px + env(safe-area-inset-bottom))}#menu .mnLogo{font-size:min(19vw,96px)}.mnCol .mnLista{margin-top:auto}#menu .mnLista .mnForte{width:100%}.mnCodigo{width:100%}
+    #clique .mnSombra{background:linear-gradient(0deg,rgba(2,4,8,.97) 0,rgba(2,4,8,.88) 46%,rgba(2,4,8,.30) 74%,rgba(2,4,8,.1))}.psCol{top:auto;bottom:0;justify-content:flex-end;padding-bottom:calc(96px + env(safe-area-inset-bottom))}#clique .mnCol .mnLista{margin-top:22px;width:100%}
     .lbCol{top:auto;bottom:0;justify-content:flex-end;padding-bottom:calc(66px + env(safe-area-inset-bottom))}#lobby .mnForte{width:100%}.lbCampo{width:100%}
     .mnTopo{left:18px;justify-content:space-between}.cpCol{right:24px;width:auto}.cpTopo{overflow-x:auto;scrollbar-width:none}.cpFoto{bottom:34%;background-position:var(--fx,80%) 50%}#historia .cpAba{font-size:17px}#cpAbas{flex:1;gap:9px;justify-content:space-between}.cpTopo{gap:8px}.lbPlacas.cheia small{display:none}#lobby .lbPlacas.cheia li{width:86px;margin-left:-43px}#menu .mnPe{gap:16px}#menu .mnPe .mnEst{gap:12px}#menu #hdChip{display:none}.cpCorpo>.cpLista{margin:auto 0 0}
   }
@@ -12073,6 +12104,218 @@ J.esconde = (() => {
     },
     limpar() { A = null; andando.length = 0; tTirada = 9; fresta(''); }, get ativo() { return !!A; }, _: { mexe, ENTRA, SAI, ARROMBA }
   };
+})();
+
+// volume.js — a mesa de som (Configuracoes > Som): um botao deslizante para cada tipo de som (J.CANAIS), uma luz em cada
+// trilho que sobe com o que esta tocando agora, amostra para ouvir so aquele som e misturas prontas. Vale nas tres temporadas.
+J.mesa = (() => {
+  const C = () => J.cfg.d, A = () => J.audio, PASSA = 2 / 3; // PASSA: a altura do 100%, igual em todos os trilhos
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+  // [grupo, [[canal, nome na fita, nome inteiro, o que e]]]
+  const GRUPOS = [
+    ['Tudo', [['geral', 'Geral', 'Volume geral', 'Todos os sons juntos. Arraste os botões; toque num nome para ouvir só aquele som.']]],
+    ['Durante o jogo', [
+      ['monstro', 'Criatura', 'Criatura', 'Passos, respiração, rosnados e urros dela.'],
+      ['passos', 'Passos', 'Passos', 'Os seus passos e os dos seus amigos.'],
+      ['coracao', 'Coração', 'Coração', 'O seu coração batendo quando ela está perto.'],
+      ['sustos', 'Sustos', 'Sustos', 'O grito quando ela te pega, sussurros e batidas do nada.'],
+      ['objetos', 'Objetos', 'Objetos', 'Portas, gavetas, vidro, ferramentas e a lanterna.'],
+      ['radio', 'Rádio', 'Rádio e aparelhos', 'Rádio, fitas, relógio, caixinha de música, TV e computador.'],
+      ['pessoas', 'Pessoas', 'Davi e as pessoas', 'Choro, tosse, respiração e gritos.']]],
+    ['Ao fundo', [
+      ['chuva', 'Chuva', 'Chuva e vento', 'Chuva, trovão, vento e a floresta da torre.'],
+      ['clima', 'Tensão', 'Tensão', 'O zumbido grave que deixa o lugar pesado.']]],
+    ['Músicas', [
+      ['musica', 'Menu', 'Música do menu', 'A música que toca fora da partida.'],
+      ['trilha', 'Caçada', 'Música da caçada', 'Toca quando ela corre atrás de você e nos filmes.']]],
+    ['Vozes', [
+      ['narrador', 'Narrador', 'Narrador', 'A história, as fitas e as falas da Temporada 3.'],
+      ['amigos', 'Amigos', 'Voz dos amigos', 'Quem está com você na sala ou na chamada.']]],
+    ['Telas', [['telas', 'Botões', 'Botões e avisos', 'Os toques nos botões, os avisos e a loja.']]]
+  ];
+  const INFO = {}; GRUPOS.forEach(g => g[1].forEach(t => { INFO[t[0]] = t; })); const ORDEM = Object.keys(INFO);
+  // misturas: o que nao aparece fica em 100%. Fora a Normal, nenhuma mexe na voz dos amigos
+  const MISTURAS = [
+    ['Normal', 'Tudo em 100%.', {}, true],
+    ['Noite', 'Sustos, trovões e músicas mais baixos, para jogar tarde sem acordar ninguém.', { monstro: 0.8, passos: 0.9, coracao: 0.7, sustos: 0.35, objetos: 0.7, radio: 0.8, pessoas: 0.8, chuva: 0.55, clima: 0.7, musica: 0.6, trilha: 0.5, telas: 0.5 }],
+    ['Ouvir a criatura', 'Ela fica na frente de tudo; a chuva e a música abaixam.', { monstro: 1.5, passos: 0.8, coracao: 0.8, objetos: 0.85, radio: 0.8, chuva: 0.45, clima: 0.5, musica: 0.7, trilha: 0.5, telas: 0.8 }],
+    ['Celular sem fone', 'Reforça o que some no alto-falante pequeno: passos, coração e vozes.', { monstro: 1.35, passos: 1.25, coracao: 1.3, sustos: 0.9, objetos: 1.05, radio: 1.1, pessoas: 1.15, chuva: 0.7, clima: 0.6, musica: 0.8, trilha: 0.75, narrador: 1.25, telas: 0.9 }]
+  ];
+  const IC = {
+    geral: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15 10.2a2.6 2.6 0 0 1 0 3.6M17.4 8a5.8 5.8 0 0 1 0 8M19.8 5.8a9 9 0 0 1 0 12.4"/>',
+    monstro: '<g fill="currentColor" stroke="none"><path d="M8.4 2.8C9.4 9 7.6 16 2.6 21.4 5.2 15 6.6 9 8.4 2.8z"/><path d="M15 2.2C16.2 9 14.2 16.2 8.8 22 11.6 15.6 13.2 9 15 2.2z"/><path d="M21.4 2.8C22.4 9 20.600 15.800 15.600 21.200 18.200 15 19.600 9 21.400 2.800z"/></g>',
+    passos: '<path d="M7.8 4c2 0 3 1.8 3 4.2 0 1.7-.6 2.6-.7 4.1H6.2C6 10.6 4.8 9.5 4.8 7.4 4.8 5.2 6 4 7.8 4zM6.4 14.5h3.6c.1 2-.4 3-1.8 3s-1.9-1.1-1.8-3zM16.4 7.2c1.7 0 2.8 1.3 2.8 3.3 0 2-1 3.1-1.2 4.8h-3.8c-.1-1.5-.7-2.4-.7-4 0-2.3 1-4.1 2.9-4.1zM14.3 17.5h3.6c.1 1.9-.5 3-1.8 3-1.4 0-1.9-1-1.8-3z"/>',
+    coracao: '<path d="M12 20C6.5 16 3.5 13 3.5 9.2A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8.5 1.6C20.5 13 17.5 16 12 20z"/><path d="M4.2 12h4.3l1.6-2.8 2.5 5.2L14.2 12h5.6" />',
+    sustos: '<path d="M12 2.8l2.1 4.9 4.9-2.3-1.7 5 4 3-4.9 1.3.8 5.2-4.3-2.9-3.9 3.5-.4-5.3-5.2-.6 3.7-3.7-2.9-4.3 5.3.9z"/><path d="M12 9v4M12 15.6v.1"/>',
+    objetos: '<path d="M6 21V3.5h12V21M3.5 21h17"/><circle cx="14.7" cy="12.5" r="1"/><path d="M9 7h6" opacity=".7"/>',
+    radio: '<rect x="3" y="8.5" width="18" height="11.5" rx="2"/><path d="M7 8.5L17.5 3.5"/><circle cx="8.5" cy="14.3" r="2.8"/><path d="M14.5 12h3.5M14.5 15.5h3.5"/>',
+    pessoas: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.6-3.9 3.4-6.1 7-6.1s6.4 2.2 7 6.1"/>',
+    chuva: '<path d="M7.2 14.5A4 4 0 0 1 7 6.6a5.2 5.2 0 0 1 9.9 1.1 3.5 3.5 0 0 1 .4 6.8"/><path d="M12.8 11.5l-2.3 4h3l-2.3 4.3M7.3 17.5l-1 2.3M17 17.5l-1 2.3"/>',
+    clima: '<path d="M2.5 12c1.6-6 3.2-6 4.8 0s3.2 6 4.7 0 3.2-6 4.8 0 3.1 6 4.7 0"/><path d="M2.5 19.5h19" opacity=".45"/>',
+    musica: '<path d="M9.5 17.5V5l9-1.8v11.8"/><circle cx="7" cy="17.5" r="2.5"/><circle cx="16" cy="15" r="2.5"/>',
+    trilha: '<circle cx="14.5" cy="4.6" r="1.8"/><path d="M6.5 10.5l3.8-2.7 3.7 1.4-2.3 4.6 3.8 2.7-1.5 4.7M11.7 13.8l-2.3 3.5-4.7.4M14 9.2l1.8 2.7 3.2.3"/>',
+    narrador: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><circle cx="8.5" cy="11.2" r="1.9"/><circle cx="15.5" cy="11.2" r="1.9"/><path d="M10.4 11.2h3.2M7 18.5l1.2-2.7h7.6L17 18.5"/>',
+    amigos: '<circle cx="8.8" cy="8.5" r="3.2"/><path d="M2.8 19.5c.5-3.4 2.9-5.3 6-5.3s5.5 1.9 6 5.3"/><path d="M15.3 5.6a3.2 3.2 0 0 1 0 5.9M17.3 14.7c2.3.6 3.6 2.3 3.9 4.8"/>',
+    telas: '<rect x="3" y="4.5" width="18" height="9.5" rx="2.5"/><path d="M12 9.5v8.7l2.3-2 1.7 3.6M12 18.2" /><path d="M7 9.3h1.5" opacity=".7"/>',
+    ouvir: '<path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none"/>', parar: '<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" stroke="none"/>',
+    mudo: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>', som: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'
+  };
+  const ico = n => { const i = el('i', 'svgIc'); i.setAttribute('aria-hidden', 'true'); i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + IC[n] + '</svg>'; return i; };
+
+  // ---------- os valores ----------
+  const chave = c => c === 'geral' ? 'volume' : J.CANAIS[c][0], vol = c => J.volumeDe(c), MAX = c => c === 'amigos' ? 2 : 1.5, lim = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lugar = (c, v) => v <= 1 ? v * PASSA : PASSA + (v - 1) / (MAX(c) - 1) * (1 - PASSA), valor = (c, p) => p <= PASSA ? p / PASSA : 1 + (p - PASSA) / (1 - PASSA) * (MAX(c) - 1);
+  let tiras = {}, sel = 'geral', raiz = null, fichaEl = null, misturasEl = null, tocando = null, medo = null, passo = 0, ouvindoFim = null;
+  const aplicar = () => { A().volumes(); if (J.aoMudarCfg) J.aoMudarCfg(); };
+  function pintar(c) {
+    const t = tiras[c]; if (!t) return; const v = vol(c), n = Math.round(v * 100);
+    t.e.style.setProperty('--v', lugar(c, Math.min(v, MAX(c))).toFixed(4)); t.num.textContent = n; t.e.classList.toggle('mudo', n === 0);
+    t.tr.setAttribute('aria-valuenow', n); t.tr.setAttribute('aria-valuetext', n ? n + '%' : 'mudo');
+  }
+  function por(c, v) { C()[chave(c)] = Math.round(lim(v, 0, MAX(c)) * 100) / 100; pintar(c); aplicar(); }
+  function guardar() { J.cfg.salvar(); marcarMistura(); if (sel) botaoMudo(); }
+  function mudo(c) { // guarda o volume de antes para o som voltar igual
+    const d = C(); if (!d.volAntes || typeof d.volAntes !== 'object') d.volAntes = {}; const v = vol(c);
+    if (v > 0) { d.volAntes[c] = v; por(c, 0); calar(); } else por(c, d.volAntes[c] || 1); guardar();
+  }
+  const alvoMistura = (m, c) => c === 'geral' || (c === 'amigos' && !m[3]) ? null : m[2][c] === undefined ? 1 : m[2][c];
+  function misturar(m) { if (raiz) raiz.classList.add('anda'); ORDEM.forEach(c => { const v = alvoMistura(m, c); if (v !== null) { C()[chave(c)] = v; pintar(c); } }); aplicar(); guardar(); setTimeout(() => raiz && raiz.classList.remove('anda'), 480); }
+  function marcarMistura() { if (misturasEl) [...misturasEl.children].forEach((b, i) => { const m = MISTURAS[i], sim = ORDEM.every(c => { const v = alvoMistura(m, c); return v === null || Math.abs(v - vol(c)) < 0.011; }); b.classList.toggle('ativa', sim); b.setAttribute('aria-pressed', sim); }); }
+
+  // ---------- ouvir so um som (os outros abaixam enquanto a amostra toca) ----------
+  let agendados = [], soltos = [];
+  function calar() { agendados.forEach(clearTimeout); agendados = []; soltos.forEach(h => { try { h.parar(0.25); } catch (e) {} }); soltos = []; if (tocando) { tocando = null; A().foco(null); botaoOuvir(); } }
+  function ouvir(c, curto) {
+    calar(); const a = A(); a.iniciar(); a.volumes(); if (vol(c) <= 0 || vol('geral') <= 0) return; if (!curto && c !== 'geral') a.foco(c); tocando = c; botaoOuvir();
+    const em = (t, f) => agendados.push(setTimeout(() => { a.espiar(soltos); try { f(); } catch (e) {} a.espiar(null); }, t * 1000)), som = (t, tipo, f) => em(t, () => a.som(tipo, null, f || 1, c === 'geral' ? undefined : c)), dv = (J.cenaDavi && J.cenaDavi.sons) || null;
+    const laco = (t, nome, v, dur, tipo) => em(t, () => { const h = a.sint.tocar(nome, a.canais[c], v, { loop: dur > 2 }); if (h) em(dur, () => h.parar(0.7)); else if (tipo) a.som(tipo, null, 0.8, c); });
+    const fala = (id, o) => { const h = a.falar(id, o); if (h) soltos.push(h); else aviso(c === 'narrador' && C().narrador === 'off' ? 'O narrador está desligado.' : 'As vozes gravadas ainda estão baixando.'); };
+    let dur = 1.6; switch (c) {
+      case 'geral': som(0, 'batida'); som(0.55, 'passo'); som(0.95, 'passo'); if (!curto) { som(1.5, 'garrafa'); dur = 3; } break;
+      case 'monstro': som(0, 'passoMonstro'); som(0.62, 'passoMonstro'); if (!curto) { som(1.24, 'passoMonstro'); laco(1.8, 'rosnado', 0.9, 2, 'gemido'); laco(3.4, 'urro1', 0.7, 2); dur = 6; } break;
+      case 'passos': for (let i = 0; i < (curto ? 3 : 6); i++) som(i * 0.42, 'passo', i % 2 ? 0.85 : 1); if (!curto) { som(2.7, 'tabua'); dur = 3.8; } break;
+      case 'coracao': for (let i = 0; i < (curto ? 2 : 5); i++) em(i * 0.72, () => { a.batimento(0, 0); a.batimento(0.9, 1); }); if (!curto) dur = 3.9; break;
+      case 'sustos': if (curto) som(0, 'batidas'); else { som(0, 'sussurro'); em(1.9, () => a.grito()); dur = 4.6; } break;
+      case 'objetos': som(0, 'gaveta'); if (!curto) { som(0.9, 'batida'); som(1.8, 'garrafa'); dur = 3.4; } break;
+      case 'radio': som(0, 'botaoRadio'); som(0.25, 'estatica'); if (!curto) { laco(1.5, 'caixinha', 0.6, 3.4, 'fita'); dur = 5.4; } break;
+      case 'pessoas': if (dv) { dv.tosse(null, 1); if (!curto) { em(1.1, () => dv.choro(null, {})); em(3.0, () => dv.fungada(null, 1)); dur = 4; } } break;
+      case 'chuva': som(0, 'trovao'); if (!curto) { laco(0, 'chuva', 0.5, 4); laco(0.6, 'vento', 0.4, 3.4); dur = 5; } break;
+      case 'clima': laco(0, 'tensao', 0.6, curto ? 2.4 : 5); dur = curto ? 2.6 : 5.4; break;
+      case 'musica': laco(0, 'menu', 0.6, curto ? 2.4 : 5); dur = curto ? 2.6 : 5.4; break;
+      case 'trilha': laco(0, 'perseguicao', 0.6, curto ? 2.4 : 5); dur = curto ? 2.6 : 5.4; break;
+      case 'narrador': fala('p01'); dur = curto ? 3 : 7; break;
+      case 'amigos': fala('f1', { canal: 'amigos' }); dur = curto ? 3 : 7; break;
+      default: ['aba', 'toque', 'confirmar', 'voltar'].slice(0, curto ? 2 : 4).forEach((t, i) => em(i * 0.42, () => a.ui(t))); if (!curto) dur = 2.2;
+    }
+    em(dur, calar);
+  }
+
+  // ---------- a ficha de baixo: o som escolhido, com o que ele e e as opcoes dele ----------
+  function aviso(t) { const p = fichaEl && fichaEl.querySelector('p'); if (p) p.textContent = t; }
+  const liga = (b, nome, icone) => { b.textContent = ''; b.append(ico(icone), el('span', '', nome)); };
+  function botaoOuvir() { const b = fichaEl && fichaEl.querySelector('.msOuvir'); if (!b) return; const on = tocando === sel; liga(b, on ? 'Parar' : 'Ouvir', on ? 'parar' : 'ouvir'); b.classList.toggle('on', on); }
+  function botaoMudo() { const b = fichaEl && fichaEl.querySelector('.msMudo'); if (b) { const m = vol(sel) <= 0; liga(b, m ? 'Ligar som' : 'Silenciar', m ? 'som' : 'mudo'); b.classList.toggle('on', m); } }
+  function opcoes(c) {
+    const o = el('div', 'msOp');
+    if (c === 'sustos') { const l = el('label', 'msChave'), i = el('input'); i.type = 'checkbox'; i.checked = !!C().sustoSuave; i.onchange = () => { C().sustoSuave = i.checked; J.cfg.salvar(); }; l.append(el('span', '', 'Susto suave'), i); l.title = 'Grito mais baixo e sem clarão vermelho'; o.append(l); }
+    if (c === 'narrador') { const s = el('div', 'msSeg'), at = C().narrador || 'alex'; s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Voz do narrador'); [['alex', 'Masculina'], ['dora', 'Feminina'], ['off', 'Sem narrador']].forEach(([v, t]) => { const b = el('button', v === at ? 'ativa' : '', t); b.type = 'button'; b.onclick = () => { C().narrador = v; J.cfg.salvar(); ficha(); if (v === 'off') calar(); else ouvir('narrador'); }; s.append(b); }); o.append(s); }
+    if (c === 'amigos') {
+      const nomes = A().amigosFalando || []; if (!nomes.length) aviso('Quem está com você na sala ou na chamada. Quando alguém entrar, cada amigo ganha um botão próprio aqui.'); else aviso('Um botão para cada amigo.');
+      nomes.slice(0, 3).forEach(n => { const l = el('label', 'msAmigo'), i = el('input'), b = el('b'); i.type = 'range'; i.min = 0; i.max = 2; i.step = 0.05; i.value = A().volAmigo(n); const m = () => { b.textContent = Math.round(i.value * 100) + '%'; i.style.setProperty('--p', i.value / 2 * 100 + '%'); }; m(); i.oninput = () => { A().volAmigo(n, +i.value); m(); }; i.onchange = () => J.cfg.salvar(); l.append(el('span', '', n), b, i); o.append(l); });
+    }
+    return o;
+  }
+  function ficha() {
+    const [c, , nome, txt] = INFO[sel]; fichaEl.textContent = ''; const t = el('div', 'msTexto'), acoes = el('div', 'msAcoes'), bm = el('button', 'msMudo'), bo = el('button', 'msOuvir'); bm.type = bo.type = 'button';
+    t.append(el('h3', '', nome), el('p', '', txt)); fichaEl.append(ico(c), t); const o = opcoes(c); if (o.children.length) fichaEl.append(o); acoes.append(bm, bo); fichaEl.append(acoes);
+    bm.onclick = () => mudo(sel); bo.onclick = () => { if (tocando === sel) calar(); else if (vol(sel) <= 0 || vol('geral') <= 0) aviso(vol(sel) <= 0 ? 'Este som está silenciado. Suba o botão dele para ouvir.' : 'O volume geral está no zero.'); else ouvir(sel); }; botaoMudo(); botaoOuvir();
+  }
+  function escolher(c) { if (sel === c && tiras[c].e.classList.contains('sel')) return; sel = c; for (const k in tiras) { const s = k === c; tiras[k].e.classList.toggle('sel', s); tiras[k].nm.classList.toggle('sel', s); tiras[k].tr.tabIndex = s ? 0 : -1; } ficha(); }
+
+  // ---------- um trilho ----------
+  function trilho(c) {
+    const [, curto, nome] = INFO[c], e = el('div', 'msTira' + (c === 'geral' ? ' geral' : '')), ic = ico(c), tr = el('div', 'msTrilho'), luz = el('i', 'msLuz'), cap = el('b', 'msBotao'), num = el('span'); e.dataset.c = c;
+    cap.append(num); tr.append(el('i', 'msFenda'), luz, cap); tr.setAttribute('role', 'slider'); tr.setAttribute('aria-orientation', 'vertical'); tr.setAttribute('aria-label', nome); tr.setAttribute('aria-valuemin', 0); tr.setAttribute('aria-valuemax', MAX(c) * 100); tr.tabIndex = -1;
+    const nm = el('span', 'msNome', curto); e.append(ic, tr); if (c === 'geral') [[1, '150'], [PASSA, '100'], [PASSA / 2, '50'], [0, '0']].forEach(([p, t]) => { const q = el('small', 'msMarca', t); q.style.setProperty('--v', p); tr.append(q); });
+    const toque = () => { escolher(c); ouvir(c); }; ic.onclick = nm.onclick = toque;
+    // mouse: o botao pula para onde clicou. dedo: arrasta de qualquer lugar do trilho sem pular (o dedo nao precisa cobrir o botao)
+    tr.addEventListener('pointerdown', ev => {
+      if (ev.button) return; ev.preventDefault(); tr.focus({ preventScroll: true }); escolher(c); calar(); try { tr.setPointerCapture(ev.pointerId); } catch (x) {}
+      const r = tr.getBoundingClientRect(), bt = cap.getBoundingClientRect(), H = r.height - bt.height, rato = ev.pointerType === 'mouse', noBotao = ev.clientY > bt.top - 8 && ev.clientY < bt.bottom + 8, em = y => lim((r.bottom - bt.height / 2 - y) / H, 0, 1), y0 = ev.clientY;
+      const ima = p => Math.abs(p - PASSA) < 0.02 ? PASSA : p < 0.012 ? 0 : p; let p0 = lugar(c, vol(c)), mexeu = false; const muda = p => { const antes = vol(c), v = valor(c, ima(lim(p, 0, 1))); if (Math.abs(v - antes) < 0.004) return; por(c, v); if (vol(c) === 1 && A().ctx) A().ui('deslizar'); };
+      if (rato && !noBotao) { p0 = em(y0); muda(p0); mexeu = true; } e.classList.add('arrasta'); if (!rato) e.classList.add('dedo');
+      const anda = m => { if (m.pointerId !== ev.pointerId) return; const dy = y0 - m.clientY; if (!mexeu && Math.abs(dy) < 4) return; mexeu = true; muda(p0 + dy / H); };
+      const solta = m => { if (m.pointerId !== ev.pointerId) return; tr.removeEventListener('pointermove', anda); tr.removeEventListener('pointerup', solta); tr.removeEventListener('pointercancel', solta); e.classList.remove('arrasta', 'dedo');
+        if (m.type === 'pointercancel') { guardar(); return; } if (!mexeu && !noBotao) { muda(em(y0)); mexeu = true; } guardar(); if (!mexeu) ouvir(c); else if (nivel(c) < 0.18) ouvir(c, true); }; // (se o som ja esta tocando, voce ja ouviu a diferenca)
+      tr.addEventListener('pointermove', anda); tr.addEventListener('pointerup', solta); tr.addEventListener('pointercancel', solta);
+    });
+    tr.addEventListener('keydown', ev => {
+      const k = ev.key, n = ORDEM.indexOf(c), v = vol(c); let nv = null;
+      if (k === 'ArrowLeft' || k === 'ArrowRight') { const q = ORDEM[(n + (k === 'ArrowRight' ? 1 : ORDEM.length - 1)) % ORDEM.length]; escolher(q); tiras[q].tr.focus({ preventScroll: true }); }
+      else if (k === 'ArrowUp') nv = v + 0.05; else if (k === 'ArrowDown') nv = v - 0.05; else if (k === 'PageUp') nv = v + 0.2; else if (k === 'PageDown') nv = v - 0.2; else if (k === 'Home') nv = 0; else if (k === 'End') nv = 1;
+      else if (k === 'Enter' || k === ' ') ouvir(c); else if (k === 'm' || k === 'M') mudo(c); else return;
+      ev.preventDefault(); ev.stopPropagation(); if (nv !== null) { por(c, nv); guardar(); clearTimeout(ouvindoFim); ouvindoFim = setTimeout(() => { if (raiz && nivel(c) < 0.18) ouvir(c, true); }, 350); }
+    });
+    tiras[c] = { e, tr, num, luz, n: 0, nm }; pintar(c); return tiras[c];
+  }
+
+  // ---------- as luzes: o som que esta saindo agora em cada canal ----------
+  function ligarLuzes() {
+    const a = A(); if (medo || !a.ctx || !a.canais.objetos) return; try { medo = { an: {}, buf: new Float32Array(1024), t: 0 }; if (!a.ctx.createAnalyser().getFloatTimeDomainData) { medo = null; return; } for (const k in a.canais) { const n = a.ctx.createAnalyser(); n.fftSize = 1024; a.canais[k].connect(n); medo.an[k] = n; } } catch (e) { medo = null; }
+  }
+  function apagarLuzes() { if (medo) for (const k in medo.an) try { A().canais[k].disconnect(medo.an[k]); } catch (e) {} medo = null; }
+  const nivel = c => tiras[c] ? tiras[c].n : 0;
+  function quadro(agora) {
+    if (!raiz) return; if (!raiz.isConnected || !raiz.offsetParent) { parar(); return; } passo = requestAnimationFrame(quadro); if (!medo) { ligarLuzes(); return; }
+    const dt = agora - medo.t; if (dt < 30) return; medo.t = agora; const cai = Math.min(0.2, dt / 1000) * 1.7, g = Math.min(1, vol('geral')); let soma = 0;
+    for (const k in medo.an) { medo.an[k].getFloatTimeDomainData(medo.buf); let s = 0; for (let i = 0; i < 1024; i += 2) s += medo.buf[i] * medo.buf[i]; s = Math.sqrt(s / 512) * g; soma += s * s; acende(k, s, cai); } acende('geral', Math.sqrt(soma), cai);
+  }
+  function acende(c, rms, cai) { const t = tiras[c]; if (!t) return; const n = rms > 1e-5 ? lim((20 * Math.log10(rms) + 56) / 50, 0, 1) : 0, v = Math.max(n, t.n - cai); if (v === t.n) return; t.n = v; t.luz.style.clipPath = t.luz.style.webkitClipPath = 'inset(' + ((1 - v) * 100).toFixed(1) + '% 0 0 0)'; }
+
+  function parar() { calar(); cancelAnimationFrame(passo); clearTimeout(ouvindoFim); apagarLuzes(); if (raiz) { raiz = null; tiras = {}; fichaEl = misturasEl = null; } }
+  function montar(corpo) {
+    parar(); raiz = el('div', 'mesa'); misturasEl = el('div', 'msMisturas'); misturasEl.setAttribute('role', 'group'); misturasEl.setAttribute('aria-label', 'Misturas prontas');
+    MISTURAS.forEach(m => { const b = el('button', '', m[0]); b.type = 'button'; b.onclick = () => { misturar(m); escolher('geral'); aviso(m[1]); }; misturasEl.append(b); });
+    const topo = el('div', 'msTopo'); topo.append(el('span', '', 'Misturas prontas'), misturasEl); const mesa = el('div', 'msMesa');
+    GRUPOS.forEach(([nome, lista]) => { const g = el('div', 'msGrupo'), l = el('div', 'msTiras'), f = el('div', 'msFita'); g.style.setProperty('--n', lista[0][0] === 'geral' ? 1.7 : lista.length); lista.forEach(t => { const q = trilho(t[0]); l.append(q.e); f.append(q.nm); }); g.append(el('h4', '', nome), l, f); mesa.append(g); });
+    fichaEl = el('div', 'msFicha'); raiz.append(topo, mesa, fichaEl); corpo.append(raiz); escolher(INFO[sel] ? sel : 'geral'); marcarMistura(); A().iniciar(); passo = requestAnimationFrame(quadro);
+  }
+
+  const st = document.createElement('style'); st.id = 'cssMesa'; st.textContent = `
+.mesa{--cap:28px;display:flex;flex-direction:column;gap:12px;height:100%;min-height:372px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none}
+.msTopo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.msTopo>span{font-size:17px;color:#a29b94}
+.msMisturas{display:flex;gap:8px;flex-wrap:wrap}.mesa button{font:500 17px/1 "Barlow Condensed","Arial Narrow",sans-serif;min-height:42px;padding:0 16px;border:1px solid rgba(210,214,226,.22);border-radius:21px;background:none;box-shadow:none;color:#d9d3cb;text-shadow:none;white-space:nowrap}
+.mesa button:hover{border-color:rgba(241,236,230,.55);color:#fff}.mesa button:focus-visible,.msTrilho:focus-visible{outline:2px solid #fff;outline-offset:2px}.msMisturas .ativa,.msSeg .ativa{background:#ece5d8;border-color:#ece5d8;color:#17140f}.mesa .msMisturas .ativa:hover,.mesa .msSeg .ativa:hover{color:#17140f}
+.msMesa{flex:1;min-height:0;display:flex;background:linear-gradient(180deg,#181c22,#12151a);border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.35)}
+.msGrupo{flex:var(--n) 1 0;min-width:0;display:flex;flex-direction:column;padding:10px 5px 12px;position:relative}.msGrupo+.msGrupo{box-shadow:-1px 0 0 #07090c,-2px 0 0 rgba(255,255,255,.035)}
+.msGrupo h4{margin:0 0 6px;padding-left:7px;font:500 15px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:#8f8982;letter-spacing:0;text-transform:none;white-space:nowrap}
+.msTiras{flex:1;min-height:0;display:flex}.msTira{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;border-radius:8px 8px 0 0;transition:background .16s}.msTira.sel{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03))}
+.msTira>.svgIc{width:100%;height:36px;color:#a8a199;cursor:pointer;transition:color .16s}.msTira>.svgIc svg{width:23px;height:23px}.msTira.sel>.svgIc,.msTira>.svgIc:hover{color:#fff}.msTira.mudo>.svgIc{color:#565b63}
+.msTrilho{position:relative;flex:1;min-height:104px;width:100%;margin:4px 0 8px;cursor:pointer;touch-action:none;border-radius:8px;outline:none}
+.msTrilho::before{content:"";position:absolute;left:0;right:0;bottom:calc(${(PASSA * 100).toFixed(3)}% - ${PASSA.toFixed(4)}*var(--cap) + var(--cap)/2);height:1px;background:rgba(241,236,230,.24)}
+.geral .msTrilho::before{right:33px}
+.msFenda,.msLuz{position:absolute;left:50%;top:calc(var(--cap)/2);bottom:calc(var(--cap)/2);width:7px;margin-left:-3.5px;border-radius:4px}.msFenda{background:#040507;box-shadow:inset 0 1px 3px #000,0 1px 0 rgba(255,255,255,.07)}
+.msLuz{width:3px;margin-left:-1.5px;background:linear-gradient(0deg,#8d8472 0,#cfc09b 58%,#ff2b41 84%);clip-path:inset(100% 0 0 0);-webkit-clip-path:inset(100% 0 0 0)}
+.msBotao{position:absolute;left:50%;bottom:calc(var(--v)*(100% - var(--cap)));width:min(46px,calc(100% - 8px));height:var(--cap);transform:translateX(-50%);display:grid;place-items:center;border-radius:5px;background:linear-gradient(180deg,#f6f0e5,#d3cab9);color:#17140f;font:600 17px/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(60,45,20,.28),0 7px 12px rgba(0,0,0,.6)}
+.msBotao::before,.msBotao::after{content:"";position:absolute;top:50%;width:4px;height:2px;margin-top:-2px;background:rgba(200,0,26,.9)}.msBotao::before{left:0}.msBotao::after{right:0}
+.anda .msBotao{transition:bottom .42s cubic-bezier(.3,.9,.3,1)}.msTrilho:hover .msBotao{background:linear-gradient(180deg,#fffaf0,#ddd5c5)}.arrasta .msTrilho{cursor:grabbing;outline:0}.arrasta .msBotao{box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(60,45,20,.28),0 3px 6px rgba(0,0,0,.7)}
+.msTira.mudo .msBotao{background:linear-gradient(180deg,#353b44,#262b32);color:#a29b94;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 10px rgba(0,0,0,.6)}.msTira.mudo .msBotao::before,.msTira.mudo .msBotao::after{background:#565b63}
+.geral .msBotao{width:min(58px,calc(100% - 26px));background:linear-gradient(180deg,#f0273d,#b10019);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(60,0,8,.45),0 7px 12px rgba(0,0,0,.6)}.geral .msTrilho:hover .msBotao{background:linear-gradient(180deg,#ff3a50,#c0001c)}.geral .msBotao::before,.geral .msBotao::after{background:rgba(255,255,255,.75)}
+.dedo .msBotao span{position:absolute;bottom:calc(100% + 34px);min-width:58px;padding:8px 6px;border-radius:8px;background:#ece5d8;color:#17140f;font-size:27px;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.6);z-index:5}.dedo{z-index:4}
+.msMarca{position:absolute;right:3px;bottom:calc(var(--v)*(100% - var(--cap)) + var(--cap)/2);transform:translateY(50%);font:500 14px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#7d7871;pointer-events:none;font-variant-numeric:tabular-nums}
+.msFita{position:relative;display:flex;height:29px;margin:0 -2px;transform:rotate(-.35deg)}.msGrupo:nth-child(2n) .msFita{transform:rotate(.28deg)}
+.msFita::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 30% 74%,rgba(70,50,10,.16)),repeating-linear-gradient(93deg,rgba(110,86,40,.07) 0 1px,rgba(255,255,255,0) 1px 5px),#d9cda9;clip-path:polygon(0 0,100% 0,calc(100% - 3px) 14%,100% 27%,calc(100% - 4px) 41%,calc(100% - 1px) 56%,calc(100% - 4px) 70%,100% 84%,calc(100% - 2px) 100%,2px 100%,0 88%,4px 73%,1px 60%,3px 45%,0 31%,4px 16%);box-shadow:0 2px 4px #000}
+.msNome{position:relative;flex:1 1 0;min-width:0;display:grid;place-items:center;font:600 17px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#1d1912;cursor:pointer;white-space:nowrap;letter-spacing:-.005em}.msNome::after{content:"";position:absolute;left:14%;right:12%;bottom:3px;height:2px;border-radius:2px;background:#c4001b;transform:scaleX(0) rotate(-.6deg);transform-origin:0 50%;transition:transform .2s}
+.msNome.sel::after{transform:scaleX(1) rotate(-.6deg)}
+.msFicha{display:flex;align-items:center;gap:14px;min-height:62px;flex-wrap:wrap}.msFicha>.svgIc{color:#ece5d8}.msFicha>.svgIc svg{width:34px;height:34px}.msTexto{flex:1 1 230px;min-width:0}.msTexto h3{margin:0 0 3px;font:400 21px/1.1 "Special Elite","Courier New",monospace;color:#f1ece6;letter-spacing:0;text-transform:none}.msTexto p{margin:0;font-size:17px;line-height:1.22;color:#b9b3ac;text-wrap:pretty}
+.msAcoes,.msOp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.msAcoes button,.msTopo button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.msAcoes button{min-width:112px;border-radius:8px}.msAcoes .svgIc svg{width:20px;height:20px}.mesa .msOuvir{background:#ece5d8;border-color:#ece5d8;color:#17140f}.mesa .msOuvir:hover{background:#fff;color:#17140f}.mesa .msMudo.on{border-color:#e8001e;color:#ff9aa4}
+.msSeg{display:flex}.mesa .msSeg button{border-radius:0;margin-left:-1px;padding:0 13px}.mesa .msSeg button:first-child{border-radius:8px 0 0 8px}.mesa .msSeg button:last-child{border-radius:0 8px 8px 0}
+#config .msChave{display:flex;align-items:center;gap:12px;min-height:42px;font-size:17px;color:#d9d3cb;cursor:pointer}.msChave input{-webkit-appearance:none;appearance:none;width:46px;height:26px;margin:0;border-radius:13px;background:#0c0e12;border:1px solid rgba(210,214,226,.3);position:relative;cursor:pointer;transition:background .2s}.msChave input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#8f8982;transition:transform .2s,background .2s}.msChave input:checked{background:#c4001b;border-color:#c4001b}.msChave input:checked::after{transform:translateX(20px);background:#fff}
+#config .msAmigo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;width:150px;font-size:16px;color:#d9d3cb}.msAmigo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.msAmigo b{font-weight:600}.msAmigo input{grid-column:1/-1}
+.telaPC .mesa{--cap:27px;gap:9px;min-height:0}.telaPC .msGrupo{padding:7px 3px 9px}.telaPC .msGrupo h4{margin-bottom:0}.telaPC .msTira>.svgIc{height:31px}.telaPC .msTrilho{margin:2px 0 6px;min-height:80px}.telaPC .msFicha{min-height:54px;flex-wrap:nowrap}.telaPC .msTexto{flex-basis:0}.telaPC .msTexto p{font-size:16px;line-height:1.15}.telaPC .msNome{font-size:16px}
+@media(max-width:760px){.mesa{height:auto;gap:14px}.msMesa{flex-wrap:wrap;padding-bottom:4px}.msGrupo{flex:var(--n) 1 calc(var(--n)*54px);height:236px}.msGrupo:nth-child(2){order:-1;flex-basis:100%}.msTopo>span{display:none}.msNome{font-size:15px}.msFicha{position:sticky;bottom:0;padding:10px 0;background:#0b0e13}}
+@media(prefers-reduced-motion:reduce){.anda .msBotao{transition:none}}`; document.head.appendChild(st);
+  return { montar, parar, ouvir, calar, MISTURAS, misturar, get sel() { return sel; }, get aberta() { return !!raiz; }, _t: () => tiras };
 })();
 </script>
 <!-- MOTOR: fim -->
@@ -16713,7 +16956,7 @@ J.rede = (() => {
     const outro = call.peer;
     const antigo = chamadas.get(outro); if (antigo && antigo.call !== call) { try { antigo.call.close(); } catch (e) {} if (antigo.voz) antigo.voz.parar(); }
     chamadas.set(outro, { call, voz: null });
-    call.on('stream', s => { const c = chamadas.get(outro); if (!c || c.voz) return; c.voz = J.audio.vozRemota(s); if (h.voz) h.voz(outro, c.voz); });
+    call.on('stream', s => { const c = chamadas.get(outro); if (!c || c.voz) return; c.voz = J.audio.vozRemota(s, () => J.nomeNaSala ? J.nomeNaSala(outro) : ''); if (h.voz) h.voz(outro, c.voz); });
     call.on('close', () => { const c = chamadas.get(outro); if (c && c.call === call) { if (c.voz) c.voz.parar(); chamadas.delete(outro); } });
     call.on('error', () => {});
   }
@@ -19147,7 +19390,7 @@ J.ui = (() => {
     document.body.classList.toggle('contraste', !!c.altoContraste);
     document.body.classList.toggle('legendaGrande', !!c.legendaGrande);
     J.aplicarTamToque();
-    J.audio.volume = c.volume; J.audio.volumeVoz = c.volVoz; J.audio.volumeNarrador = c.volNarrador === undefined ? 1 : c.volNarrador; J.audio.volumeEfeitos = c.volEfeitos; J.audio.volumeAmbiente = c.volAmbiente; J.audio.volumeMusica = c.volMusica;
+    J.audio.volumes();
   }
 
   // medidor do microfone (vale para a configuracao e para o tutorial)
@@ -19182,20 +19425,24 @@ J.ui = (() => {
   const pct = v => Math.round(v * 100) + '%', vezes = v => (+v).toFixed(1) + 'x';
   function campo(rotulo, input) { const l = el('label', { class: 'campo' }); l.appendChild(el('span', {}, rotulo)); l.appendChild(input); return l; }
   function pintar(i) { i.style.setProperty('--p', ((i.value - i.min) / (i.max - i.min) * 100) + '%'); }
-  function slider(chave, min, max, passo, aoMudar) { const i = el('input', { type: 'range', min, max, step: passo }); i.value = C()[chave]; pintar(i); i.oninput = () => { C()[chave] = +i.value; pintar(i); J.cfg.salvar(); if (aoMudar) aoMudar(+i.value); }; return i; }
+  function slider(chave, min, max, passo, aoMudar) { const i = el('input', { type: 'range', min, max, step: passo }); i.value = C()[chave]; pintar(i); i.oninput = () => { C()[chave] = +i.value; pintar(i); J.cfg.salvar(); if (aoMudar) aoMudar(+i.value); if (J.aoMudarCfg) J.aoMudarCfg(); }; return i; }
   // linha com nome, valor ao lado e barra de arrastar
   function regulagem(rotulo, chave, min, max, passo, fmt, aoMudar) {
     const d = el('label', { class: 'regula' }), cab = el('div', { class: 'regulaCab' }), val = el('b', {}, fmt(C()[chave]));
     cab.append(el('span', {}, rotulo), val);
     d.append(cab, slider(chave, min, max, passo, v => { val.textContent = fmt(v); if (aoMudar) aoMudar(v); })); return d;
   }
-  function marca(chave, rotulo, aoMudar) { const l = el('label', { class: 'marca' }), i = el('input', { type: 'checkbox' }); i.checked = !!C()[chave]; i.onchange = () => { C()[chave] = i.checked; J.cfg.salvar(); aplicarAcessibilidade(); if (aoMudar) aoMudar(i.checked); }; l.appendChild(el('span', {}, rotulo)); l.appendChild(i); return l; }
+  function marca(chave, rotulo, aoMudar) { const l = el('label', { class: 'marca' }), i = el('input', { type: 'checkbox' }); i.checked = !!C()[chave]; i.onchange = () => { C()[chave] = i.checked; J.cfg.salvar(); aplicarAcessibilidade(); if (aoMudar) aoMudar(i.checked); if (J.aoMudarCfg) J.aoMudarCfg(); }; l.appendChild(el('span', {}, rotulo)); l.appendChild(i); return l; }
   // amostra dos botoes de toque no tamanho escolhido (muda junto com a regulagem)
   function previaBotoes(aoFechar) {
     const d = el('div', { class: 'previaToque' });
     ['USAR', 'LUZ', 'CORRER'].forEach(t => d.appendChild(el('span', { class: 'btoque' + (t === 'USAR' ? ' grande' : '') }, t)));
     const pad = el('button', { type: 'button' }, 'Tamanho padrão'); pad.onclick = () => { C().tamToque = 1; J.cfg.salvar(); J.aplicarTamToque(); abrirConfig(aoFechar, 'controles'); };
     const w = el('div', {}); w.append(d, el('p', { class: 'dica' }, 'Os botões crescem a partir do canto da tela. Vale na Temporada 1, na Temporada 3 e no multiplayer.'), pad); return w;
+  }
+  function listaTeclas() {
+    const d = el('dl', { class: 'listaTeclas' }); [['W A S D', 'andar'], ['Shift', 'correr'], ['C', 'agachar'], ['F', 'lanterna'], ['E', 'usar, pegar, esconder'], ['G', 'jogar garrafa'], ['Q ou clique', 'atirar'], ['V', 'gritar'], ['Esc', 'pausar']]
+      .forEach(([t, o]) => d.append(el('dt', {}, t), el('dd', {}, o))); return d;
   }
   function taxaFps() {
     const sel = el('select', {}); [[0, 'Automática (segue a tela)'], [30, '30 (economiza bateria)'], [60, '60'], [120, '120 (telas de 120 Hz)']].forEach(([v, t]) => { const o = el('option', { value: String(v) }, t); if ((+C().fpsAlvo || 0) === v) o.selected = true; sel.appendChild(o); });
@@ -19234,7 +19481,7 @@ J.ui = (() => {
   function ico(nome) { const i = el('i', { class: 'svgIc', 'aria-hidden': 'true' }); i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (ICO[nome] || '') + '</svg>'; return i; }
   J.icone = nome => ico(nome).outerHTML;
   // icones fixos nos botoes das telas (pausa, sala, historia, ajustes)
-  [['bVoltar', 'play'], ['bPausaConfig', 'engrenagem'], ['bSairJogo', 'sair'], ['bConfigFechar', 'check'], ['bIntro', 'play']].forEach(([id, n]) => { const b = document.getElementById(id); if (b && !b.querySelector('.svgIc')) { b.classList.add('comIc'); b.prepend(ico(n)); } });
+  [['bConfigFechar', 'check'], ['bIntro', 'play']].forEach(([id, n]) => { const b = document.getElementById(id); if (b && !b.querySelector('.svgIc')) { b.classList.add('comIc'); b.prepend(ico(n)); } });
   // AUDICAO DO MONSTRO: normal, ou dificil (quase surdo; mas a voz acima da linha faz ele vir correndo)
   function secaoAudicao(aoFechar) {
     const atual = C().audicao === 'dificil' ? 'dificil' : 'normal', pre = el('div', { class: 'presets duas' });
@@ -19249,34 +19496,15 @@ J.ui = (() => {
   }
   function abrirConfig(aoFechar, aba) {
     const corpo = $('configCorpo'), abas = $('configAbas'), a = aba || 'som';
-    const ABAS = { som: ['som', 'Som', 'Som'], mic: ['mic', 'Microfone', 'Micro'], controles: ['controle', 'Controles', 'Botões'], acess: ['olho', 'Acessibilidade', 'Acesso'], graf: ['tela', 'Gráficos', 'Imagem'] };
+    const ABAS = { som: ['som', 'Som'], mic: ['mic', 'Microfone'], controles: ['controle', 'Controles'], acess: ['olho', 'Acessibilidade'], graf: ['tela', 'Gráficos'] };
     abas.innerHTML = '';
     for (const k in ABAS) {
-      const b = el('button', { class: 'aba' + (k === a ? ' ativa' : ''), type: 'button' }); b.append(ico(ABAS[k][0]), el('span', { class: 'longo' }, ABAS[k][1]), el('span', { class: 'curto' }, ABAS[k][2]));
+      const b = el('button', { class: 'aba' + (k === a ? ' ativa' : ''), type: 'button' }); b.append(ico(ABAS[k][0]), el('span', {}, ABAS[k][1]));
       b.onclick = () => abrirConfig(aoFechar, k); abas.appendChild(b);
     }
-    corpo.innerHTML = ''; medidorLigado = false;
-    if (a === 'som') {
-      const NIVEIS = [['mudo', 'Mudo', 0], ['baixo', 'Baixo', 0.35], ['medio', 'Médio', 0.65], ['alto', 'Alto', 1]];
-      const pre = el('div', { class: 'presets' });
-      NIVEIS.forEach(([ic, nome, v]) => {
-        const b = el('button', { type: 'button', class: 'preset' + (Math.abs(C().volume - v) < 0.01 ? ' ativa' : '') }); b.append(ico(ic), el('span', {}, nome));
-        b.onclick = () => { J.audio.iniciar(); C().volume = v; J.cfg.salvar(); J.audio.volume = v; if (v) J.audio.som('batida'); abrirConfig(aoFechar, 'som'); };
-        pre.appendChild(b);
-      });
-      const teste = el('button', { type: 'button', class: 'testar' }, '▶  Testar o som');
-      teste.onclick = () => { J.audio.iniciar(); aplicarAcessibilidade(); J.audio.som('batida'); setTimeout(() => J.audio.som('garrafa'), 450); };
-      corpo.append(
-        secao('Volume rápido', el('p', { class: 'dica' }, J.mobile ? 'No celular o som pode sair alto demais. Comece pelo Baixo e ajuste embaixo.' : 'Toque num nível e, se quiser, ajuste cada parte embaixo.'), pre),
-        secao('Ajuste fino',
-          regulagem('Volume geral', 'volume', 0, 1.5, 0.05, pct, v => J.audio.volume = v),
-          regulagem('Efeitos, passos e monstro', 'volEfeitos', 0, 1.5, 0.05, pct, v => J.audio.volumeEfeitos = v),
-          regulagem('Chuva, trovão e clima', 'volAmbiente', 0, 1.5, 0.05, pct, v => J.audio.volumeAmbiente = v),
-          regulagem('Música do menu', 'volMusica', 0, 1.5, 0.05, pct, v => J.audio.volumeMusica = v),
-          regulagem('Voz dos amigos', 'volVoz', 0, 2, 0.05, pct, v => J.audio.volumeVoz = v), teste),
-        secaoNarrador(),
-        secao('Sustos', marca('sustoSuave', 'Susto suave (grito mais baixo e sem clarão vermelho)')));
-    } else if (a === 'mic') {
+    J.mesa.parar(); corpo.innerHTML = ''; corpo.className = a === 'som' ? '' : 'lista'; corpo.scrollTop = 0; medidorLigado = false;
+    if (a === 'som') J.mesa.montar(corpo); // (motor/48_volume.js)
+    else if (a === 'mic') {
       const estado = el('p', { class: 'estadoMic' + (J.audio.micAtivo ? ' ligado' : '') }, J.audio.micAtivo ? 'Microfone ligado: o monstro escuta a sua voz.' : 'Microfone desligado. Sem ele, use a tecla V (ou GRITAR) para fazer barulho.');
       const bt = el('button', { class: 'forte', type: 'button' }, J.audio.micAtivo ? 'Desligar microfone' : 'Ligar microfone');
       const sel = el('select', {}); preencherMics(sel);
@@ -19300,7 +19528,7 @@ J.ui = (() => {
         secao('Celular', campo('Controles de toque', tq), regulagem('Sensibilidade do toque para olhar', 'sensToque', 0.3, 3, 0.05, vezes), regulagem('Tamanho dos botões na tela', 'tamToque', 0.6, 1.4, 0.05, pct, () => J.aplicarTamToque()), previaBotoes(aoFechar)),
         secao('Computador', regulagem('Sensibilidade do mouse', 'mouseSens', 0.3, 3, 0.05, vezes), marca('inverterY', 'Inverter o mouse para cima/baixo'), marca('agacharAlternar', 'Agachar com um toque no C (em vez de segurar)')),
         secao('Câmera', regulagem('Campo de visão', 'fov', 60, 95, 1, v => Math.round(v) + '°')),
-        secao('Teclas', el('p', { class: 'dica teclas' }, 'WASD andar · Shift correr · C agachar · F lanterna · E usar/pegar/esconder · G jogar garrafa · Clique (ou Q) atirar com a espingarda · V gritar · Esc pausar')));
+        secao('Teclas', listaTeclas()));
     } else if (a === 'acess') {
       corpo.append(
         secao('Legendas', marca('legendas', 'Legendas dos sons (passos, portas, monstro)'), marca('legendaGrande', 'Legendas grandes')),
@@ -19331,7 +19559,7 @@ J.ui = (() => {
     else p.textContent = 'Baixando: ' + Math.round(J.hd.progresso * 100) + '% de ' + MB(st.total || 0) + '. Texturas em ' + nivel + ' (a qualidade gráfica escolhe o tamanho; vale ao abrir o jogo de novo).';
     return p;
   }
-  function fecharConfig() { medidorLigado = false; $('config').classList.add('oculto'); document.body.classList.remove('configAberta'); }
+  function fecharConfig() { medidorLigado = false; J.mesa.parar(); $('config').classList.add('oculto'); document.body.classList.remove('configAberta'); }
 
   // ---------- tutorial ----------
   function tutorial(aoTerminar, passoInicial) {
@@ -19566,25 +19794,6 @@ J.ui = (() => {
     $('bIntro').onclick = aoComecar;
   }
 
-  // ---------- narrador do modo historia: voz masculina, feminina ou desligado ----------
-  let amostraNarr = null;
-  function secaoNarrador() {
-    if (C().volNarrador === undefined) C().volNarrador = 1;
-    const OPC = [['vozM', 'Voz masculina', 'alex'], ['vozF', 'Voz feminina', 'dora'], ['semVoz', 'Sem narrador', 'off']];
-    const pre = el('div', { class: 'presets tres' }), atual = C().narrador || 'alex';
-    const ouvir = el('button', { type: 'button', class: 'testar' }, '▶  Ouvir o narrador');
-    const ok = J.hd && J.hd.vozDisponivel;
-    const tocarAmostra = () => { if (amostraNarr) amostraNarr.parar(0.2); J.audio.iniciar(); amostraNarr = J.audio.falar('p01'); if (!amostraNarr) ouvir.textContent = ok ? 'Narrador desligado' : 'O narrador vem com o pacote HD'; else ouvir.textContent = '▶  Ouvir o narrador'; };
-    OPC.forEach(([ic, nome, v]) => {
-      const b = el('button', { type: 'button', class: 'preset' + (atual === v ? ' ativa' : '') }); b.append(ico(ic), el('span', {}, nome));
-      b.onclick = () => { C().narrador = v; J.cfg.salvar(); pre.querySelectorAll('.preset').forEach(x => x.classList.toggle('ativa', x === b)); if (v !== 'off') tocarAmostra(); else if (amostraNarr) amostraNarr.parar(0.2); };
-      pre.appendChild(b);
-    });
-    ouvir.onclick = tocarAmostra;
-    return secao('Narrador da história', el('p', { class: 'dica' }, ok ? 'Uma voz conta o prólogo, a abertura e o final de cada capítulo. As fitas cassete tocam as gravações dos personagens.' : 'A narração e as fitas gravadas chegam com o pacote HD (abra o jogo pelo site).'),
-      pre, regulagem('Volume do narrador e das fitas', 'volNarrador', 0, 1.5, 0.05, pct, v => J.audio.volumeNarrador = v), ouvir);
-  }
-
   // ---------- bilhete ----------
   function bilhete(titulo, texto, aoFechar, img) {
     $('bilheteTitulo').textContent = titulo; $('bilheteTexto').textContent = texto; $('bilhete').classList.remove('oculto');
@@ -19727,7 +19936,7 @@ J.amigos = (() => {
     const f = membros.get(id); if (!f) { try { call.close(); } catch (e) {} return; }
     if (f.call && f.call !== call) { try { f.call.close(); } catch (e) {} if (f.voz) { f.voz.parar(); f.voz = null; } }
     f.call = call;
-    call.on('stream', s => { const ff = membros.get(id); if (!ff || ff.voz) return; ff.voz = J.audio.vozFesta(s); ff.voz.vol(pausada ? 0 : 1); desenhar(); });
+    call.on('stream', s => { const ff = membros.get(id); if (!ff || ff.voz) return; ff.voz = J.audio.vozFesta(s, () => ff.nome); ff.voz.vol(pausada ? 0 : 1); desenhar(); });
     call.on('close', () => { const ff = membros.get(id); if (ff && ff.call === call) { if (ff.voz) ff.voz.parar(); ff.voz = null; ff.call = null; desenhar(); } });
     call.on('error', () => {});
   }
@@ -20471,6 +20680,7 @@ J.criarProvador = function (cena) {
   function granular() { const d = img.data; for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } gg.putImageData(img, 0, 0); }
 
   // ---------- telas ----------
+  J.nomeNaSala = id => { const p = lobby.find(x => x.id === id); return p ? p.nome : ''; }; // (o volume da voz de cada amigo e guardado pelo nome)
   let trocouTela = 0, tela = 'menu', lobby = [], emSala = false, travado = false, semTrava = false, arrastando = false, ux = 0, uy = 0;
   const TELAS = ['menu', 'lobby', 'clique', 'fim', 'historia', 'intro', 'loja', 'ajuda'];
   function atualizarMenu() {
@@ -20502,11 +20712,18 @@ J.criarProvador = function (cena) {
     if (!J.mobile) document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const el = e.target.closest && e.target.closest('button,.cap,.item,.aba,#p2 nav button'); if (el && !el.disabled && el !== e.relatedTarget && !(e.relatedTarget && el.contains(e.relatedTarget)) && J.audio.ctx) J.audio.ui('passar'); }, true);
     document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input[type=range]') && J.audio.ctx) J.audio.ui('deslizar'); }, true);
   })();
+  // pausa (e a espera antes de comecar): o capitulo, o que fazer agora e quantas missoes ja foram
+  function telaPausa() {
+    const S = J.partida.ativo && J.partida._S, n = S ? S.capitulo | 0 : 0, cap = n ? J.capDados(n) : null, tot = cap ? (cap.passos ? cap.passos.length : 5) : 0, ja = Math.min(tot, J._passoHist | 0), obj = S ? $('objetivo').textContent.replace(/^Missão \d+\/\d+: */, '') : '';
+    $('cliqueCap').textContent = cap ? (n > 20 ? 'Temporada 2 · Capítulo ' + (n - 20) : 'Temporada 1 · Capítulo ' + n) : online() ? 'Sobreviver com amigos' : 'Sobreviver sozinho';
+    $('cliqueObjetivo').textContent = obj; const p = $('cliquePassos'); p.textContent = ''; p.parentNode.classList.toggle('oculto', !obj && !tot);
+    if (tot) { for (let i = 0; i < tot; i++) { const q = document.createElement('i'); q.className = i < ja ? 'feito' : i === ja ? 'agora' : ''; p.append(q); } const t = document.createElement('span'); t.textContent = ja >= tot ? 'Todas as missões feitas' : 'Missão ' + (ja + 1) + ' de ' + tot; p.append(t); }
+  }
   function mostrar(id) {
     if (id !== tela && J.audio.ui && J.audio.ctx) J.audio.ui(id === 'menu' || id === null ? 'fechar' : 'abrir');
     TELAS.forEach(t => $(t).classList.toggle('oculto', t !== id));
     if (J.amigos) J.amigos.mostrarBola(id !== null); // bolinha dos amigos so nos menus
-    if (id === 'clique') $('cliqueObjetivo').textContent = J.partida.ativo ? $('objetivo').textContent : ''; // lembra o objetivo na pausa
+    if (id === 'clique') telaPausa();
     $('hud').classList.toggle('oculto', !J.partida.ativo || !(id === 'clique' || id === null));
     tela = id; J.entrada.ativo = id === null; document.body.classList.toggle('naLoja', id === 'loja'); document.body.dataset.tela = id || 'jogo';
     J.toque.mostrar(id === null && J.partida.ativo);
@@ -20528,7 +20745,7 @@ const GOOGLE_CLIENT_ID = '893687747998-0hc67b8fgchko88pq51287cs6oda3f70.apps.goo
 // Para ligar: no Firebase, Configurações do projeto > Seus apps > app da Web; copie o apiKey e o projectId para cá.
 const FIREBASE = window.__FB_TESTE || { apiKey: 'AIzaSyDlz0lLeHwWzviuAGTeq5JjHxC8rkxlYyE', projectId: 'o-ouvinte' };
 // configuracoes deste aparelho: nao vao para a nuvem e nao mudam quando troca de conta
-J.CFG_APARELHO = ['qualidade', 'volume', 'volEfeitos', 'volAmbiente', 'volMusica', 'narrador', 'volNarrador', 'toque', 'sensToque', 'tamToque', 'fpsAlvo', 'autoDesempenho', 'mostrarFps', 'semHD', 'semVideo', 'cortesAuto', 'qualCel5', 'mouseSens', 'inverterY', 'fov', 'agacharAlternar', 'legendas', 'legendaGrande', 'telaGrande', 'brilho', 'sustoSuave', 'granulado', 'tremor', 'altoContraste', 'micAtivo', 'micId', 'micPiso', 'micFala', 'micSens', 'vozProx', 'volVoz', 'volCelular'];
+J.CFG_APARELHO = ['qualidade', 'volume', 'volEfeitos', 'volAmbiente', 'volMusica', 'narrador', 'volNarrador', 'toque', 'sensToque', 'tamToque', 'fpsAlvo', 'autoDesempenho', 'mostrarFps', 'semHD', 'semVideo', 'cortesAuto', 'qualCel5', 'mouseSens', 'inverterY', 'fov', 'agacharAlternar', 'legendas', 'legendaGrande', 'telaGrande', 'brilho', 'sustoSuave', 'granulado', 'tremor', 'altoContraste', 'micAtivo', 'micId', 'micPiso', 'micFala', 'micSens', 'vozProx', 'volVoz', 'volCelular', 'volAmigos', 'volAntes'].concat(Object.values(J.CANAIS).filter(c => c[1]).map(c => c[0]));
 function avisoNuvem(txt) {
     let b = document.getElementById('avisoNuvem');
     if (!b) { b = document.createElement('div'); b.id = 'avisoNuvem'; b.setAttribute('role', 'status'); b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99990;padding:12px 14px;border:1px solid #8a2a2a;border-radius:10px;background:rgba(20,8,8,.96);color:#ffd2c8;font:15px/1.35 "Barlow Condensed",sans-serif;box-shadow:0 10px 30px #000'; document.body.appendChild(b); }
@@ -20838,10 +21055,11 @@ J.nuvem = (() => {
     pos = !video && J.ehUltra() && nivelAuto < 3 ? J.criarPosProcesso(renderer, cena, camera) : null; // (o video novo ja faz tudo isso)
     if (video) video.novaCena();
     fpsAmostras = []; fpsT0 = performance.now();
-    $('cliqueTitulo').textContent = o.modo === 'historia' && J.capDados(o.capitulo || 1) ? J.capDados(o.capitulo || 1).titulo : 'Pronto?';
-    $('cliqueTexto').textContent = J.toque.ativo ? 'Toque em Jogar. Use fone de ouvido. Joystick à esquerda, arraste à direita para olhar.' : 'Clique em Jogar. Use fone de ouvido. Fale baixo.';
+    $('cliqueTitulo').textContent = o.modo === 'historia' && J.capDados(o.capitulo || 1) ? J.capDados(o.capitulo || 1).titulo.split(': ').pop() : 'Pronto?';
+    textoVoltar('Jogar', J.toque.ativo ? 'Esquerda anda, direita olha' : 'Use fone de ouvido e fale baixo');
     mostrar('clique');
   }
+  function textoVoltar(t, sub) { $('bVoltar').firstElementChild.textContent = t; $('cliqueTexto').textContent = sub; }
   function sairParaMenu(texto) { if (document.pointerLockElement) document.exitPointerLock(); if (J.p2 && J.p2.jogo && J.p2.jogo.emSala) { J.p2.jogo.aoSair = null; J.p2.jogo.sair(); } J.partida.parar(); J.rede.sair(); pos = null; emSala = false; lobby = []; if (J.amigos) J.amigos.pausar(false); mostrar('menu'); msgMenu(texto || ''); }
   // ---------- fim da partida: o que mostrar e os botoes (a tela em si: motor/41_fim.js) ----------
   const semente = () => Math.floor(Math.random() * 1e9), soEu = () => [{ id: 'eu', nome: nome(), b: meuBoneco() }];
@@ -20992,8 +21210,8 @@ J.nuvem = (() => {
   // ---------- controles ----------
   const canvas = renderer.domElement;
   const online = () => J.partida.modo === 'host' || J.partida.modo === 'cliente';
-  function pausar(txt) { travado = false; $('cliqueTitulo').textContent = 'Pausado'; $('cliqueTexto').textContent = txt; mostrar('clique'); }
-  J.toque.aoPausar = () => pausar(online() ? 'Cuidado: na sala o jogo continua para todos!' : 'O jogo está parado. Toque em Jogar para voltar.');
+  function pausar() { travado = false; $('cliqueTitulo').textContent = 'Pausado'; textoVoltar('Continuar', online() ? 'Cuidado: na sala o jogo não para' : 'O jogo está parado'); mostrar('clique'); }
+  J.toque.aoPausar = () => pausar();
   $('bVoltar').onclick = () => {
     J.audio.iniciar();
     if (J.toque.ativo) { J.toque.telaCheia(); travado = true; mostrar(null); return; } // celular: sem trava de mouse
@@ -21006,7 +21224,7 @@ J.nuvem = (() => {
     if (J.toque.ativo) return;
     travado = document.pointerLockElement === canvas;
     if (travado) mostrar(null);
-    else if (J.partida.ativo && tela !== 'fim' && $('bilhete').classList.contains('oculto')) pausar(online() ? 'Cuidado: na sala o jogo continua para todos!' : 'O jogo está parado. Clique em Jogar para voltar.');
+    else if (J.partida.ativo && tela !== 'fim' && $('bilhete').classList.contains('oculto')) pausar();
   });
   document.addEventListener('pointerlockerror', () => {
     if (!J.partida.ativo || J.toque.ativo) return;
@@ -21026,7 +21244,7 @@ J.nuvem = (() => {
   canvas.addEventListener('mousedown', e => { arrastando = true; ux = e.clientX; uy = e.clientY; if (travado && e.button === 0) { if (semTrava) J.partida.trocarEspiar(); else J.partida.clique(); } });
   addEventListener('mouseup', () => { arrastando = false; });
   addEventListener('keydown', e => {
-    if (semTrava && travado && e.code === 'Escape') { pausar('Clique em Jogar para voltar.'); return; }
+    if (semTrava && travado && e.code === 'Escape') { pausar(); return; }
     if (!travado || e.repeat) return;
     if (J.cinema && J.cinema.ativa) { if (['Space', 'Enter', 'KeyE'].includes(e.code)) { e.preventDefault(); J.cinema.pular(); } return; } // pular a cena
     if (e.code === 'KeyF') J.partida.lanterna();
@@ -23176,7 +23394,7 @@ J.T2.som = (() => {
     for (let i = 0; i < 8; i++) ruido(o, t + i * 0.016 + Math.random() * 0.025, 0.025, 4200 + Math.random() * 3800, 5, 0.42 * F * (1 - i / 10), 'bandpass');
     ruido(o, t + 0.05, 0.16, 2400, 1.5, 0.12 * F, 'bandpass');
   }
-  return { chute, trinca, alavanca, energia, escadaPartida, escadaLaco, grade, grita, alarme, chaveGiro, radio, macaco, morph, mordida, passoLeve, cacos };
+  return J.audio.rotear({ chute, trinca, alavanca, energia, escadaPartida, escadaLaco, grade, grita, alarme, chaveGiro, radio, macaco, morph, mordida, passoLeve, cacos }, { monstro: 'grita morph mordida', radio: 'radio alarme', passos: 'passoLeve cacos' }); // (o resto sai em 'objetos')
 })();
 
 // Temporada 2 — interface: QTE (apertar na hora certa), falas (radio do Davi, a voz da criatura), contagem e cartao do papel
@@ -23787,7 +24005,7 @@ J.T2.criarRoteiro = function (n, ctx) {
   }
   function falarFalso(txt) {
     if (!DISF.F) return; const vit = DISF.vitima, pos = DISF.F.pos;
-    if (vit === S.meuId) { UI.fala(DISF.nome, txt, ''); J.audio.som('sussurro', V(pos.x, pos.y + 1.4, pos.z), 0.9); DISF.F.falar(2.8); }
+    if (vit === S.meuId) { UI.fala(DISF.nome, txt, ''); J.audio.som('sussurro', V(pos.x, pos.y + 1.4, pos.z), 0.9, 'monstro'); DISF.F.falar(2.8); }
     else enviarPara(vit, { k: 'fala', q: DISF.nome, txt });
   }
   function desfazerFalso() { if (DISF.F) { DISF.F.destruir(); DISF.F = null; } DISF.ativo = false; DISF.estado = ''; DISF.k = 0; }
@@ -24368,7 +24586,7 @@ J.T2.criarRoteiro = function (n, ctx) {
       case 'qp': { const h = m.h | 0; if (h > Q.hits) { if (SOM) SOM.trinca(PORTA); if (m.q && m.q !== S.meuId) { X.portaFrente.bate(0.9); if (SOM) SOM.chute(PORTA, 0.9); } } Q.hits = h; Q.prog = Math.max(0, Math.min(1, +m.p || 0)); atualizarTrinca(); break; }
       case 'fx': aplicarFx(String(m.e || ''), m.a, m.b); break;
       case 'aviso': ctx.aviso(String(m.txt || '').slice(0, 200), Math.min(8, +m.s || 3.5)); break;
-      case 'fala': if (DISF.F) { UI.fala(String(m.q || '').slice(0, 20), String(m.txt || '').slice(0, 160), ''); J.audio.som('sussurro', V(DISF.F.pos.x, DISF.F.pos.y + 1.4, DISF.F.pos.z), 0.9); DISF.F.falar(2.8); } break;
+      case 'fala': if (DISF.F) { UI.fala(String(m.q || '').slice(0, 20), String(m.txt || '').slice(0, 160), ''); J.audio.som('sussurro', V(DISF.F.pos.x, DISF.F.pos.y + 1.4, DISF.F.pos.z), 0.9, 'monstro'); DISF.F.falar(2.8); } break;
       case 'fk': { const p = V(+m.x || 0, +m.y || 0, +m.z || 0); criarFalsoLocal(String(m.c), String(m.v), p, +m.ry || 0); break; }
       case 'fp': if (DISF.F) { DISF.alvo.set(+m.x || 0, +m.y || 0, +m.z || 0); DISF.F.ry = +m.ry || 0; DISF.F.rx = +m.rx || 0; DISF.k = Math.max(0, Math.min(1, +m.m || 0)); } break;
       case 'fz': desfazerFalso(); break;
@@ -24418,6 +24636,7 @@ J.T2.abertura = (() => {
     lata(p, f) { const o = som.sai(p, 4, 0.7), t = som.ag(), F = f || 1; som.tom(o, t, 'sine', 96, 34, 1.4 * F, 0.002, 0.42); som.tom(o, t, 'triangle', 212, 120, 0.55 * F, 0.002, 0.22); som.ruido(o, t, 0.14, 520, 0.8, 1.4 * F, 'bandpass'); som.ruido(o, t, 0.05, 2300, 1.2, 0.9 * F, 'bandpass'); [[417, .16], [683, .10], [1130, .07]].forEach(([h, g]) => som.tom(o, t + 0.01, 'sine', h, h * 0.97, g * F, 0.002, 0.42)); [0.20, 0.44, 0.72].forEach((d, i) => som.range(p, 0.18 + i * 0.05, 0.22 * F)); },
     grave(f) { const a = som.A(); if (!a) return; const t = som.ag(), F = f || 1; som.tom(a.sfx, t, 'sine', 58, 27, 0.95 * F, 0.006, 1.5); som.tom(a.sfx, t, 'triangle', 87, 41, 0.22 * F, 0.006, 0.9); }
   };
+  J.audio.rotear(sd, { passos: 'poca', sustos: 'grave' });
 
   // ---------- poses dela no espaco dela: x = lado, y = altura, z = frente (a bacia fica em cima da origem) ----------
   const vira = a => { const m = v => [-v[0], v[1], v[2]], r = {}; for (const k in a) r[k] = k === 'f' ? a[k] : m(a[k]); return r; }, par = a => [a, vira(a)];
@@ -25089,37 +25308,40 @@ J.p2 = J.p2 || {};
 
   // ---------------- audio (usa o mesmo AudioContext do jogo, ja destravado pelo clique) ----------------
   P.audio = (() => {
-    let ctx = null, saida = null, comp = null, sala = null, salaMolhado = null, filtroAmb = null, abafado = null;
+    let calado = false, ctx = null, saida = null, comp = null, sala = null, salaMolhado = null, filtroAmb = null, abafado = null;
     const canais = {}, buffers = {}, pedidos = {}, loops = new Set();
+    // os mesmos canais do resto do jogo (J.CANAIS): cada som vai para o controle de volume do seu tipo
+    const TIPOS = [[/^(passo|tabua)/, 'passos'], [/^(susto|sussurro|batidas|arrasto|respiracao|estalo|galho)/, 'sustos'], [/^(radio_|fita|estatica|pc_|tv_|celular|sms|tecla|relogio|despertador|geladeira_z)/, 'radio'], [/^tensao/, 'clima'], [/^(chuva|vento|trovao|floresta)/, 'chuva'], [/^pegar/, 'telas']], DE = { amb: 'chuva', voz: 'narrador', mus: 'musica' };
+    const canalDe = (nome, c) => DE[c] && c !== 'amb' ? DE[c] : (TIPOS.find(t => t[0].test(nome)) || [0, DE[c] || (canais[c] ? c : 'objetos')])[1];
     const DO_JOGO = /^(chuva|vento|trovao\d|passo\d|tabua\d|porta_range|porta_bate|batidas|estatica|fita|pagina|gaveta|chaves|estalo|respiracao|susto\d|tensao|arrasto|tombo|sussurro\d)$/;
     function iniciar() {
       if (saida) { if (ctx.state !== 'running') ctx.resume().catch(() => {}); return ctx; }
       ctx = J.audio.iniciar(); if (!ctx) return null;
       comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 10; comp.attack.value = 0.003; comp.release.value = 0.25; comp.connect(ctx.destination);
       saida = ctx.createGain(); saida.gain.value = 0; saida.connect(comp);
-      ['amb', 'sfx', 'voz', 'mus'].forEach(k => { const g = ctx.createGain(); g.connect(saida); canais[k] = g; });
+      const jogo = ctx.createGain(), fundo = ctx.createGain(); jogo.connect(saida);
+      for (const k in J.CANAIS) { const g = canais[k] = ctx.createGain(); g.connect(k === 'chuva' || k === 'clima' ? fundo : /^(musica|trilha|narrador|amigos)$/.test(k) ? saida : jogo); }
+      canais.voz = canais.narrador; // (as falas dos personagens usam o controle do narrador)
       // ambiente abafado dentro da torre (vento, chuva e passaros pelas paredes)
       filtroAmb = ctx.createBiquadFilter(); filtroAmb.type = 'lowpass'; filtroAmb.frequency.value = 20000; filtroAmb.Q.value = 0.5;
-      canais.amb.disconnect(); canais.amb.connect(filtroAmb); filtroAmb.connect(saida);
+      fundo.connect(filtroAmb); filtroAmb.connect(saida);
       // eco curto de comodo de madeira para os efeitos (passos, portas, objetos)
       try {
         const n = Math.floor(ctx.sampleRate * 0.9), ir = ctx.createBuffer(2, n, ctx.sampleRate);
         for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2) * (i < 120 ? i / 120 : 1); }
         sala = ctx.createConvolver(); sala.buffer = ir; salaMolhado = ctx.createGain(); salaMolhado.gain.value = 0.18;
-        canais.sfx.connect(sala); sala.connect(salaMolhado).connect(saida);
+        jogo.connect(sala); sala.connect(salaMolhado).connect(saida);
       } catch (e) {}
       volumes();
       return ctx;
     }
     function volumes() {
-      if (!saida) return; const d = J.cfg.d, t = ctx.currentTime;
-      saida.gain.setTargetAtTime(d.volume, t, 0.05);
-      canais.sfx.gain.setTargetAtTime(d.volEfeitos, t, 0.05); canais.amb.gain.setTargetAtTime(d.volAmbiente, t, 0.05);
-      canais.mus.gain.setTargetAtTime(d.volMusica, t, 0.05); canais.voz.gain.setTargetAtTime(d.volNarrador === undefined ? 1 : d.volNarrador, t, 0.05);
+      if (!saida) return; const t = ctx.currentTime;
+      saida.gain.setTargetAtTime(calado ? 0 : J.volumeDe('geral'), t, 0.05); for (const k in J.CANAIS) canais[k].gain.setTargetAtTime(J.volumeDe(k), t, 0.05);
     }
     function abafar(v) { if (!filtroAmb || abafado === v) return; abafado = v; filtroAmb.frequency.setTargetAtTime(v ? 1100 : 20000, ctx.currentTime, 0.25); interior(v); }
     function interior(v) { if (salaMolhado) salaMolhado.gain.setTargetAtTime(v ? 0.2 : 0.05, ctx.currentTime, 0.3); }
-    function silenciar(v, seg) { if (saida) saida.gain.setTargetAtTime(v ? 0 : J.cfg.d.volume, ctx.currentTime, (seg || 0.4) / 3); }
+    function silenciar(v, seg) { calado = !!v; if (saida) saida.gain.setTargetAtTime(v ? 0 : J.volumeDe('geral'), ctx.currentTime, (seg || 0.4) / 3); }
     async function carregar(nome) {
       if (buffers[nome]) return buffers[nome];
       if (pedidos[nome]) return pedidos[nome];
@@ -25161,8 +25383,8 @@ J.p2 = J.p2 || {};
       if (o.lp) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp; no.connect(fl); no = fl; }
       if (o.hp) { const fl = ctx.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = o.hp; no.connect(fl); no = fl; }
       no.connect(g);
-      let p = null;
-      if (o.pos) { p = painel(o.pos, o.ref, o.roll); g.connect(p); p.connect(canais[o.canal || 'sfx']); } else g.connect(canais[o.canal || 'sfx']);
+      let p = null; const destino = canais[canalDe(nome, o.canal)];
+      if (o.pos) { p = painel(o.pos, o.ref, o.roll); g.connect(p); p.connect(destino); } else g.connect(destino);
       const t0 = ctx.currentTime + (o.atraso || 0);
       f.start(t0, li ? li[0] + (o.offset || 0) % Math.max(0.01, li[1] - li[0]) : (o.offset || 0) % Math.max(0.01, b.duration - 0.05));
       if (o.ate) f.stop(t0 + o.ate);
@@ -25199,7 +25421,7 @@ J.p2 = J.p2 || {};
     function bip(freq, dur, vol, tipo, canal) {
       if (!iniciar()) return; const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
       o.type = tipo || 'square'; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.1, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g).connect(canais[canal || 'sfx']); o.start(t); o.stop(t + dur + 0.05);
+      o.connect(g).connect(canais[canal || 'radio']); o.start(t); // (bipe do computador, do celular e do radio) o.stop(t + dur + 0.05);
     }
     return { iniciar, carregar, tocar, laco, pararTudo, ouvinte, volumes, interior, abafar, silenciar, bip, get ctx() { return ctx; }, canais, buffers };
   })();
@@ -31548,7 +31770,7 @@ J.p2 = J.p2 || {};
   // ---------------------------------------------------------------- entrar, sair, pausar
   G.entrar = async function (emGrupo) {
     P.ui.criar(); P.ui.mostrar(true);
-    P.audio.iniciar(); P.audio.volumes();
+    P.audio.iniciar(); P.audio.silenciar(false, 0.1); P.audio.volumes(); if (J.audio.fundo) J.audio.fundo(false); // (a chuva da casa nao entra na torre)
     if (!construido) { const c = P.ui.el('div', 'carregando', 'Montando a torre…'); P.ui.raiz.appendChild(c); await new Promise(r => setTimeout(r, 60)); construir(); c.remove(); }
     else if (J.criarAmbiente && J.ambiente3D && renderer) J.criarAmbiente(renderer); // (voltando para a torre: usa os reflexos deste renderizador)
     G.emSala = !!emGrupo; G.ativo = true; ultimo = performance.now(); cancelAnimationFrame(rafId); rafId = requestAnimationFrame(quadro);
@@ -31568,7 +31790,7 @@ J.p2 = J.p2 || {};
   G.sair = function () {
     if (P.rede && P.rede.ativa) P.rede.parar();
     G.ativo = false; G.emSala = false; G.modo = 'fora'; cancelAnimationFrame(rafId);
-    if (P.cinema) P.cinema.parar(); P.audio.pararTudo(); pararAmbiente(); P.audio.silenciar(true, 0.3);
+    if (P.cinema) P.cinema.parar(); P.audio.pararTudo(); pararAmbiente(); P.audio.silenciar(true, 0.3); if (J.audio.fundo) J.audio.fundo(true);
     G.soltarMouse(); P.ui.mostrar(false); if (P.ui.modalAberto()) P.ui.fecharModal(true);
     if (P.historia && P.historia.parar) P.historia.parar();
     if (J.criarAmbiente && J.ambiente3D && J._renderJogo) J.criarAmbiente(J._renderJogo); // (o menu e a loja voltam a usar os reflexos deles)
@@ -31620,7 +31842,7 @@ J.p2 = J.p2 || {};
     col.append(el('div', 'sup', 'Modo história · Temporada 3'), el('h1', '', 'A Torre de Kestrel Ridge'),
       el('p', 'nota', 'Um capítulo extra, criado a partir de uma história original do autor do jogo. Acontece depois que a Temporada 1 terminou: outro lugar, outra pessoa, o mesmo silêncio.'));
     const nav = el('nav');
-    const bt = (txt, f, des) => { const b = el('button', '', txt); b.disabled = !!des; b.onclick = () => { P.audio.bip(700, 0.03, 0.03, 'sine'); f(); }; nav.appendChild(b); return b; };
+    const bt = (txt, f, des) => { const b = el('button', '', txt); b.disabled = !!des; b.onclick = () => { P.audio.bip(700, 0.03, 0.03, 'sine', 'telas'); f(); }; nav.appendChild(b); return b; };
     bt(salvo ? 'Continuar  ·  Dia ' + Math.min(salvo.dia, 5) + (salvo.dia > 5 ? ' (epílogo)' : '') : 'Continuar', () => comecar(salvo), !salvo);
     bt('Novo jogo', () => { if (salvo && !confirm('Começar de novo? O progresso salvo da Temporada 3 será apagado.')) return; G.apagar(); comecar(null); });
     const maxDia = Math.max((salvo && salvo.dia) || 1, P.jogo.carregarMaxDia ? P.jogo.carregarMaxDia() : 1);
@@ -31660,32 +31882,11 @@ J.p2 = J.p2 || {};
     col.appendChild(nav); m.appendChild(col); montar(m);
   };
   Mn.fechar = limpar;
-  // ---------------------------------------------------------------- configuracoes
+  // ---------------------------------------------------------------- configuracoes (a mesma tela do resto do jogo, com a mesa de som)
   Mn.config = function (voltar) {
-    const d = J.cfg.d, box = el('div', 'cfg'), wrap = el('div', 'modal on'); wrap.style.background = 'rgba(0,0,0,.4)'; wrap.appendChild(box);
-    box.appendChild(el('h3', '', 'Configurações'));
-    const faixa = (rot, chave, min, max, passo, fmt, aplicar) => {
-      const l = el('label'), r = document.createElement('input'), v = el('span', '', ''); r.type = 'range'; r.min = min; r.max = max; r.step = passo; r.value = d[chave];
-      const mostra = () => { v.textContent = fmt(Number(r.value)); }; mostra();
-      r.oninput = () => { d[chave] = Number(r.value); mostra(); if (aplicar) aplicar(); J.cfg.salvar(); };
-      l.append(el('span', '', rot), r, v); box.appendChild(l);
-    };
-    const pct = x => Math.round(x * 100) + '%';
-    faixa('Sensibilidade', 'mouseSens', 0.2, 3, 0.05, x => x.toFixed(2));
-    faixa('Volume geral', 'volume', 0, 1, 0.01, pct, () => P.audio.volumes());
-    faixa('Efeitos', 'volEfeitos', 0, 1, 0.01, pct, () => P.audio.volumes());
-    faixa('Ambiente', 'volAmbiente', 0, 1, 0.01, pct, () => P.audio.volumes());
-    faixa('Vozes', 'volNarrador', 0, 1, 0.01, pct, () => P.audio.volumes());
-    faixa('Campo de visão', 'fov', 55, 95, 1, x => x + '°');
-    faixa('Brilho', 'brilho', 0.6, 1.6, 0.02, x => x.toFixed(2), () => { P.cfgBrilho = d.brilho; });
-    const lq = el('label'), sel = document.createElement('select');
-    [['baixa', 'Baixa (PC fraco)'], ['alta', 'Alta'], ['ultra', 'Ultra']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; if ((d.qualidade === 'maximo' ? 'ultra' : d.qualidade) === v) o.selected = true; sel.appendChild(o); });
-    sel.onchange = () => { d.qualidade = sel.value; J.cfg.salvar(); P.jogo.aplicarQualidade(); };
-    lq.append(el('span', '', 'Qualidade'), sel, el('span', '', '')); box.appendChild(lq);
-    const ll = el('label'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = d.legendas !== false; cb.onchange = () => { d.legendas = cb.checked; J.cfg.salvar(); };
-    ll.append(el('span', '', 'Legendas'), cb, el('span', '', '')); box.appendChild(ll);
-    const linha = el('div', 'linha'), ok = el('button', 'p2b', 'Voltar'); ok.onclick = () => { wrap.remove(); voltar(); }; linha.appendChild(ok); box.appendChild(linha);
-    montar(wrap);
+    const d = J.cfg.d, q = d.qualidade, usar = () => { P.audio.volumes(); P.cfgBrilho = d.brilho; };
+    J.aoMudarCfg = usar;
+    J.ui.abrirConfig(() => { J.aoMudarCfg = null; usar(); if (d.qualidade !== q) P.jogo.aplicarQualidade(); voltar(); }, 'som');
   };
   Mn.controles = function (voltar) {
     const box = el('div', 'cfg'), wrap = el('div', 'modal on'); wrap.appendChild(box);
@@ -31756,7 +31957,7 @@ J.p2 = J.p2 || {};
     const sair = el('button', '', 'Sair da sala'); sair.onclick = () => R.sair(); nav.appendChild(sair);
     col.appendChild(nav); m.appendChild(col); P.ui.ui.modais.appendChild(m);
     b.onclick = () => {
-      if (euPronto) return; euPronto = true; b.disabled = true; P.audio.bip(700, 0.03, 0.03, 'sine');
+      if (euPronto) return; euPronto = true; b.disabled = true; P.audio.bip(700, 0.03, 0.03, 'sine', 'telas');
       P.jogo.prenderMouse();
       if (R.host) { prontos.add(R.meuId); R.statusOverlay(); if (R.lista.every(p => prontos.has(p.id))) comecar(); } else { J.rede.enviar({ t: 'p2pronto' }); R.statusOverlay(); }
     };

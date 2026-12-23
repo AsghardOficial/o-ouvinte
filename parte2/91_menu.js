@@ -21,7 +21,7 @@
     col.append(el('div', 'sup', 'Modo história · Temporada 3'), el('h1', '', 'A Torre de Kestrel Ridge'),
       el('p', 'nota', 'Um capítulo extra, criado a partir de uma história original do autor do jogo. Acontece depois que a Temporada 1 terminou: outro lugar, outra pessoa, o mesmo silêncio.'));
     const nav = el('nav');
-    const bt = (txt, f, des) => { const b = el('button', '', txt); b.disabled = !!des; b.onclick = () => { P.audio.bip(700, 0.03, 0.03, 'sine'); f(); }; nav.appendChild(b); return b; };
+    const bt = (txt, f, des) => { const b = el('button', '', txt); b.disabled = !!des; b.onclick = () => { P.audio.bip(700, 0.03, 0.03, 'sine', 'telas'); f(); }; nav.appendChild(b); return b; };
     bt(salvo ? 'Continuar  ·  Dia ' + Math.min(salvo.dia, 5) + (salvo.dia > 5 ? ' (epílogo)' : '') : 'Continuar', () => comecar(salvo), !salvo);
     bt('Novo jogo', () => { if (salvo && !confirm('Começar de novo? O progresso salvo da Temporada 3 será apagado.')) return; G.apagar(); comecar(null); });
     const maxDia = Math.max((salvo && salvo.dia) || 1, P.jogo.carregarMaxDia ? P.jogo.carregarMaxDia() : 1);
@@ -61,32 +61,11 @@
     col.appendChild(nav); m.appendChild(col); montar(m);
   };
   Mn.fechar = limpar;
-  // ---------------------------------------------------------------- configuracoes
+  // ---------------------------------------------------------------- configuracoes (a mesma tela do resto do jogo, com a mesa de som)
   Mn.config = function (voltar) {
-    const d = J.cfg.d, box = el('div', 'cfg'), wrap = el('div', 'modal on'); wrap.style.background = 'rgba(0,0,0,.4)'; wrap.appendChild(box);
-    box.appendChild(el('h3', '', 'Configurações'));
-    const faixa = (rot, chave, min, max, passo, fmt, aplicar) => {
-      const l = el('label'), r = document.createElement('input'), v = el('span', '', ''); r.type = 'range'; r.min = min; r.max = max; r.step = passo; r.value = d[chave];
-      const mostra = () => { v.textContent = fmt(Number(r.value)); }; mostra();
-      r.oninput = () => { d[chave] = Number(r.value); mostra(); if (aplicar) aplicar(); J.cfg.salvar(); };
-      l.append(el('span', '', rot), r, v); box.appendChild(l);
-    };
-    const pct = x => Math.round(x * 100) + '%';
-    faixa('Sensibilidade', 'mouseSens', 0.2, 3, 0.05, x => x.toFixed(2));
-    faixa('Volume geral', 'volume', 0, 1, 0.01, pct, () => P.audio.volumes());
-    faixa('Efeitos', 'volEfeitos', 0, 1, 0.01, pct, () => P.audio.volumes());
-    faixa('Ambiente', 'volAmbiente', 0, 1, 0.01, pct, () => P.audio.volumes());
-    faixa('Vozes', 'volNarrador', 0, 1, 0.01, pct, () => P.audio.volumes());
-    faixa('Campo de visão', 'fov', 55, 95, 1, x => x + '°');
-    faixa('Brilho', 'brilho', 0.6, 1.6, 0.02, x => x.toFixed(2), () => { P.cfgBrilho = d.brilho; });
-    const lq = el('label'), sel = document.createElement('select');
-    [['baixa', 'Baixa (PC fraco)'], ['alta', 'Alta'], ['ultra', 'Ultra']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; if ((d.qualidade === 'maximo' ? 'ultra' : d.qualidade) === v) o.selected = true; sel.appendChild(o); });
-    sel.onchange = () => { d.qualidade = sel.value; J.cfg.salvar(); P.jogo.aplicarQualidade(); };
-    lq.append(el('span', '', 'Qualidade'), sel, el('span', '', '')); box.appendChild(lq);
-    const ll = el('label'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = d.legendas !== false; cb.onchange = () => { d.legendas = cb.checked; J.cfg.salvar(); };
-    ll.append(el('span', '', 'Legendas'), cb, el('span', '', '')); box.appendChild(ll);
-    const linha = el('div', 'linha'), ok = el('button', 'p2b', 'Voltar'); ok.onclick = () => { wrap.remove(); voltar(); }; linha.appendChild(ok); box.appendChild(linha);
-    montar(wrap);
+    const d = J.cfg.d, q = d.qualidade, usar = () => { P.audio.volumes(); P.cfgBrilho = d.brilho; };
+    J.aoMudarCfg = usar;
+    J.ui.abrirConfig(() => { J.aoMudarCfg = null; usar(); if (d.qualidade !== q) P.jogo.aplicarQualidade(); voltar(); }, 'som');
   };
   Mn.controles = function (voltar) {
     const box = el('div', 'cfg'), wrap = el('div', 'modal on'); wrap.appendChild(box);

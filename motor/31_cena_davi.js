@@ -30,6 +30,7 @@ J.cenaDavi = (() => {
     rosna(p, d, f) { const a = som.A(); if (!a) return; const c = J.audio.ctx, o = som.sai(p, 3, 0.8), t = som.ag(), D = d || 1.8, F = f || 1, g = c.createGain(), lp = a.filtro('lowpass', 420, 2.5), b2 = a.filtro('bandpass', 980, 3), am = c.createGain(), l = a.osc('sine', 21), lg = c.createGain(); am.gain.value = 0.55; lg.gain.value = 0.45; l.connect(lg).connect(am.gain); l.frequency.linearRampToValueAtTime(29, t + D); a.env(g, t, 0.8 * F, D * 0.35, D * 0.65); [[52, 1], [78.5, 0.6], [105, 0.35]].forEach(([fr, v]) => { const s = a.osc('sawtooth', fr), q = c.createGain(); q.gain.value = v; s.frequency.linearRampToValueAtTime(fr * 1.25, t + D * 0.7); s.connect(q).connect(am); s.start(t); s.stop(t + D + 0.1); }); am.connect(lp).connect(g); am.connect(b2).connect(g); g.connect(o); l.start(t); l.stop(t + D + 0.1); som.ruido(o, t, D, 300, 0.7, 0.20 * F, 'bandpass'); },
     garra(p, f) { const o = som.sai(p, 2), t = som.ag(), F = f || 1; som.tom(o, t, 'sine', 120, 55, 0.6 * F, 0.002, 0.12); for (let i = 0; i < 12; i++) som.ruido(o, t + 0.03 + i * 0.028, 0.03, 700 + Math.random() * 1300, 1.8, 0.30 * F * (1 - i / 13), 'bandpass'); }
   };
+  J.audio.rotear(sd, { pessoas: 'choro fungada tosse', monstro: 'rosna garra' }); // (cada um no seu controle de volume)
 
   function montar(h) {
     const PW = h.casa.extras.parede.modelo, b = h.boneco || J.cfg.d.boneco, G = PW.grupo; G.updateWorldMatrix(true, false); PW.passar(); PW.quadroPo(-9, { p: V(0, 1, 2), a: V(), i: 0 }, [0, 0, 0], null);
