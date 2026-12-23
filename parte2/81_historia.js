@@ -68,9 +68,9 @@
   H.construir = function (cena) {
     curva = P.terreno.curvaEstrada(); L = curva.getLength(); H.L = L;
     ['ethan', 'daniel', 'thomas', 'vulto'].forEach(id => { A[id] = P.atores.criar(id, cena); A[id].mostrar(false); });
-    C.ethan = P.atores.caminhonete({ cor: 0x2e3a48, dupla: true }); // cabine dupla: no multiplayer cabem os 4
-    C.daniel = P.atores.caminhonete({ cor: 0x4a5236 });
-    C.thomas = P.atores.caminhonete({ cor: 0xd8d4c8 });
+    C.ethan = P.atores.caminhonete({ cor: 0x2e3a48, dupla: true, placa: 'KRN 4172' }); // cabine dupla: no multiplayer cabem os 4
+    C.daniel = P.atores.caminhonete({ cor: 0x4a5236, placa: 'NFC 0382' });
+    C.thomas = P.atores.caminhonete({ cor: 0xd8d4c8, placa: 'NFC 0519' });
     C.escura = P.atores.caminhonete({ cor: 0x0c0e10 });
     for (const k in C) { brilhoFarol(C[k]); C[k].g.visible = false; }
     // colisao da caminhonete do Ethan estacionada
@@ -95,7 +95,7 @@
   };
   function brilhoFarol(v) {
     const tex = texBrilho(), mat = new THREE.SpriteMaterial({ map: tex, color: 0xfff2d0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 });
-    v.brilhos = [-0.72, 0.72].map(x => { const s = new THREE.Sprite(mat); s.position.set(x, 0.98, 2.75); s.scale.set(2.2, 2.2, 1); v.g.add(s); return s; });
+    const lf = v.lugarFarol || [0.72, 0.98, 2.75]; v.brilhos = [-1, 1].map(l => { const s = new THREE.Sprite(mat); s.position.set(l * lf[0], lf[1], lf[2]); s.scale.set(2.2, 2.2, 1); v.corpo.add(s); return s; });
     const orig = v.farol; v.farol = (on, k) => { orig(on, k); mat.opacity = on ? Math.min(1, (k || 1)) * 0.9 : 0; };
     v._matBrilho = mat;
   }
@@ -125,14 +125,26 @@
       [-1.6, 0, 1.6].forEach(z => { const p = V(0, 0, z).applyMatrix4(v.g.matrixWorld); H.colCarro.push(P.fis.parede(p.x - 0.95, 0, p.z - 0.95, p.x + 0.95, 1.9, p.z + 0.95)); });
     }
   }
-  function esconderPessoas() { for (const k in A) { const a = A[k]; if (a.dirigindo) { P.cena.add(a.g); a.dirigindo = false; } a.caminho = null; a.modo = 'parado'; a.olhar = null; a.falando = false; a.mostrar(false); } }
-  function esconderCarros() { for (const k in C) { if (k === 'ethan') continue; const v = C[k]; v.g.visible = false; v.farol(false); v.motorLigado(false); v.alvoS = undefined; v.re = undefined; v.giro = 0; } }
+  function esconderPessoas() { for (const k in A) { const a = A[k]; if (a.dirigindo || a.At) P.atores.sairDoCarro(a); a.caminho = null; a.modo = 'parado'; a.olhar = null; a.falando = false; a.mostrar(false); } }
+  function esconderCarros() { for (const k in C) { if (k === 'ethan') continue; const v = C[k]; v.g.visible = false; v.farol(false); v.motorLigado(false); v.alvoS = undefined; v.re = undefined; v.giro = 0; v.fila = null; } }
   // carro sai de re, manobra e desce a estrada; some quando estiver longe
   function irEmbora(v, a) {
-    if (a) { A[a].mostrar(true); P.atores.embarcar(A[a], v); }
-    v.motorLigado(true); v.re = true; v.farol(P.clima.ehNoite);
-    v.dirigir(Math.max(0, v.s - 230), 9).then(() => { v.motorLigado(false); v.g.visible = false; v.re = undefined; v.giro = 0; if (a) { P.cena.add(A[a].g); A[a].dirigindo = false; A[a].mostrar(false); } });
+    const sai = () => {
+      v.motorLigado(true); v.re = true; v.farol(P.clima.ehNoite);
+      v.dirigir(Math.max(0, v.s - 230), 9).then(() => { v.motorLigado(false); v.g.visible = false; v.re = undefined; v.giro = 0; if (a) { P.atores.sairDoCarro(A[a]); A[a].mostrar(false); } });
+    };
+    if (a) A[a].mostrar(true);
+    if (a && P.pk && P.pk.abrirPorta(v)) { // abre a porta, entra, bate a porta, liga o motor e so entao sai
+      const p = A[a];
+      v.depois(0.45, () => { p.andar([local(v, -1.24, 0.12)], 1.0); });
+      v.depois(1.35, () => { p.caminho = null; p.modo = 'parado'; P.atores.embarcar(p, v); P.pk.fecharPorta(v); });
+      v.depois(3.3, () => { v.motorLigado(true); }); v.depois(4.5, sai);
+    } else { if (a) P.atores.embarcar(A[a], v); sai(); }
   }
+  // ate a porta do motorista, vindo da frente do carro (com a porta que abre ele para um passo atras dela)
+  const ateAPorta = v => [local(v, -1.55, 3.4), local(v, v.novo ? -1.55 : -1.6, v.novo ? -0.72 : 0.6)];
+  // um ponto no espaco do proprio carro (x para a esquerda do motorista, z para a frente) em coordenadas do mundo
+  const noCarro = (v, x, y, z) => { v.g.updateMatrixWorld(); return V(x, y, z).applyMatrix4(v.g.matrixWorld).toArray(); };
 
   // ================================================================ estado do mundo a partir das flags (ao continuar)
   function sincronizar() {
@@ -404,7 +416,7 @@
   // camera dentro da caminhonete, de carona, olhando o motorista
   const tmpV = V(0, 0, 0);
   // ponto (x, z) do mundo a partir de um ponto local do carro (x para a esquerda do motorista e negativo, z para frente)
-  function local(v, lx, lz) { v.g.updateMatrixWorld(); const p = V(lx, 0, lz).applyMatrix4(v.g.matrixWorld); return [p.x, p.z]; }
+  function local(v, lx, lz) { v.g.updateMatrixWorld(); const p = V(-lx, 0, lz).applyMatrix4(v.g.matrixWorld); return [p.x, p.z]; }
   function naCarro(v, off, alvo) { return () => { v.g.updateMatrixWorld(); return [V(...off).applyMatrix4(v.g.matrixWorld), V(...alvo).applyMatrix4(v.g.matrixWorld)]; }; }
   function seguirAtor(a, off, alvo) { return () => [V(a.pos.x + off[0], a.pos.y + off[1], a.pos.z + off[2]), V(a.pos.x + alvo[0], a.pos.y + alvo[1], a.pos.z + alvo[2])]; }
   // termina a cena com a camera nos olhos do Ethan e devolve o controle
@@ -437,11 +449,11 @@
       // 1-3. tudo em primeira pessoa: a camera fica nos olhos do Ethan, no banco do motorista, olhando a estrada
       // (a cabeca dele some para nao tampar a visao; as maos continuam no volante)
       // no multiplayer cada um senta num lugar: 1o motorista, 2o no carona, 3o e 4o no banco de tras; os amigos aparecem sentados
-      const mp = P.rede && P.rede.ativa, meu = mp ? P.rede.meuAssento() : 0, ass = v.assentos[Math.min(meu, v.assentos.length - 1)], ox = ass.olhos[0], oy = ass.olhos[1] - 1.82, oz = ass.olhos[2] - 0.02;
+      const mp = P.rede && P.rede.ativa, meu = mp ? P.rede.meuAssento() : 0, ass = v.assentos[Math.min(meu, v.assentos.length - 1)], ox = ass.olhos[0], oy = ass.olhos[1] - 1.82, oz = ass.olhos[2];
       if (mp) P.rede.sentarNoCarro(v);
       e.g.visible = false; v.maosVolante(meu === 0);
-      const olhos = () => { v.g.updateMatrixWorld(); const tt = P.cinema.tempo || 0, bal = Math.sin(tt * 1.7) * 0.006 + Math.sin(tt * 3.1) * 0.003, olha = Math.sin(tt * 0.23) * 0.18 + (meu === 1 ? -0.05 : 0);
-        return [V(ox, 1.82 + oy + bal, oz).applyMatrix4(v.g.matrixWorld), V(ox * 0.6 + olha * 6, 1.5 + bal * 4, 9).applyMatrix4(v.g.matrixWorld)]; };
+      const olhos = () => { v.g.updateMatrixWorld(); const M = v.corpo.matrixWorld, cv = (v.est || 0) * 7; const tt = P.cinema.tempo || 0, bal = Math.sin(tt * 1.7) * 0.006 + Math.sin(tt * 3.1) * 0.003, olha = Math.sin(tt * 0.23) * 0.18 + (meu === 1 ? 0.05 : 0);
+        return [V(ox, 1.82 + oy + bal * 0.6, oz).applyMatrix4(M), V(ox * 0.8 + olha * 6 + cv, 1.42 + bal * 4, 9).applyMatrix4(M)]; };
       const [po, ao] = olhos();
       await c.cam(po.toArray(), ao.toArray(), 0, { fov: 70 });
       c.acompanhar(olhos);
@@ -465,9 +477,11 @@
       c.dirigir(v, L - 3.2, 6.5).then(() => { H._estacionou = true; });
       if (!H._estacionou) await ate(() => H._estacionou || c.pulando);
       P.cinema.olharLivre = false; // no fim ele olha para a torre (a cabeca volta sozinha para frente)
-      const torreAlvo = V(0, 11.5, 0); v.g.updateMatrixWorld();
-      await c.cam(olhos()[0].toArray(), torreAlvo.toArray(), 2.5, { curva: 'suave' });
-      await c.esperar(1.2);
+      // (quem esta na frente se debruca sobre o volante para ver a torre inteira pelo para-brisa; atras, olha entre os bancos)
+      const torreAlvo = meu < 2 ? V(0, 10.2, 0) : V(0, 5.6, 0); v.g.updateMatrixWorld(); if (v.novo) A.ethan.debrucar = 1;
+      const frente = v.novo && meu < 2 ? V(ox * 0.9, 1.605, 0.47) : V(ox, 1.82 + oy - 0.05, oz + (v.novo ? 0.25 : 0.1));
+      await c.cam(frente.applyMatrix4(v.corpo.matrixWorld).toArray(), torreAlvo.toArray(), 2.6, { curva: 'suave' });
+      await c.esperar(1.6); A.ethan.debrucar = 0;
       v.naCurva(curva, L - 3.2); v.alvoS = undefined; H._estacionou = false;
       v.motorLigado(false); c.som('motor_desliga', { pos: v.g.position, vol: 0.7 });
       await c.esperar(1.2);
@@ -475,13 +489,15 @@
       e.g.visible = true; v.maosVolante(false); if (mp) P.rede.descerDoCarro();
       const pd = P.atores.desembarcar(e, v);
       e.mostrar(true);
-      c.acompanhar(seguirAtor(e, [2.2, 1.5, 2.6], [-0.4, 1.4, -0.8]));
+      c.acompanhar(seguirAtor(e, [-2.5, 1.35, 1.7], [0.15, 1.12, -0.35]));
       const fimE = local(v, 0.2, 4.4);
-      const ida = c.andar(e, [local(v, -1.6, 1.8), local(v, -1.3, 3.6), fimE], 1.1);
-      await c.esperar(2.5);
-      c.acompanhar(seguirAtor(e, [0.9, 1.75, 1.6], [-4, 5.5, -4.4]));
+      await c.esperar(v.novo ? 0.6 : 0.05);
+      const ida = c.andar(e, [local(v, -1.62, 1.8), local(v, -1.3, 3.6), fimE], 1.1);
       await ida;
-      e.olharPara(V(0, 9, 0));
+      e.olharPara(V(0, 9, 0)); e.virar(0, 0);
+      // de baixo, por tras dele: o tamanho da torre
+      await c.cam([fimE[0] + 2.40, 0.80, fimE[1] + 0.72], [0.6, 7.6, 0.2], 0, { fov: 64 });
+      c.cam([fimE[0] + 2.05, 0.92, fimE[1] + 0.62], [0.4, 8.6, 0.1], 7, { fov: 60, curva: 'suave' });
       await c.fala('e_d1_05', { ator: e });
       await c.esperar(0.6);
       estacionarEthan();
@@ -676,6 +692,7 @@
       const hc = P.terreno.altura(6.4, 14.2);
       c.acompanhar(() => [V(6.4, hc + 1.45, 14.2), d.pos.clone().add(V(0, 1.55, 0))]);
       d.olharPara(V(4.2, Y1 + 1.6, 5.6));
+      await c.esperar(v.novo ? 0.6 : 0.05);
       await c.andar(d, [local(v, -1.6, 1.6), local(v, -1.5, 3.4), [10.2, 11.9], DANIEL_PT], 1.0);
       d.virar(4.2, 5.6);
       await c.esperar(1.2);
@@ -698,7 +715,7 @@
     ], { meio: 'perto', atores: { daniel: d } }));
     P.jog.livre = true;
     d.olharPara(null);
-    d.andar([[10.2, 11.9], local(C.daniel, -1.5, 3.4), local(C.daniel, -1.6, 0.6)], 1.15).then(() => { irEmbora(C.daniel, 'daniel'); });
+    d.andar([[10.2, 11.9]].concat(ateAPorta(C.daniel)), 1.15).then(() => { irEmbora(C.daniel, 'daniel'); });
     await seg(5);
     pensar('“Melhor que a dele.” O que isso quer dizer?', 4);
     await seg(5);
@@ -794,6 +811,6 @@
   } });
 
   const DIAS = H.DIAS = { 1: D1, 2: D2 };
-  H._int = { local, w, ate, seg, fl, jp, yawPara, perto, pensar, obj, fala, vigiar, fecharTudo, cine, luzes, todasLuzes, pularPara, naCarro, seguirAtor, devolver, cartaoDia, fimDia, estacionarEthan, irEmbora, sEm, dadosPC, novoEmail, esconderPessoas, V, Y1, Y2, get curva() { return curva; }, get L() { return L; } };
+  H._int = { local, w, ate, seg, fl, jp, yawPara, perto, pensar, obj, fala, vigiar, fecharTudo, cine, luzes, todasLuzes, pularPara, naCarro, seguirAtor, devolver, cartaoDia, fimDia, estacionarEthan, irEmbora, ateAPorta, noCarro, sEm, dadosPC, novoEmail, esconderPessoas, V, Y1, Y2, get curva() { return curva; }, get L() { return L; } };
   async function fimDoJogo() { if (H.fimDoJogo) await H.fimDoJogo(); }
 })(J.p2);

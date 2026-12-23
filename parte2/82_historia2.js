@@ -214,10 +214,11 @@
       v.motorLigado(false); c.som('motor_desliga', { pos: v.g.position, vol: 0.7 });
       await c.esperar(1);
       t.mostrar(true); P.atores.desembarcar(t, v);
-      const sobe = c.andar(t, [local(v, -1.6, 1.6), local(v, -1.5, 3.4), [10.2, 11.9]].concat(SUBIDA), 1.15);
       // do lado oeste do estacionamento: ele atravessa o cascalho ate a escada (a caminhonete do Ethan fica fora do caminho)
       const ho = P.terreno.altura(6.0, 12.8) + 1.45;
       c.acompanhar(() => [V(6.0, ho, 12.8), t.pos.clone().add(V(0, 1.5, 0))]);
+      await c.esperar(v.novo ? 0.6 : 0.05); // fecha a porta e vem
+      const sobe = c.andar(t, [local(v, -1.6, 1.6), local(v, -1.5, 3.4), [10.2, 11.9]].concat(SUBIDA), 1.15);
       // espera ele chegar ao pe da escada (ou 12 s) antes de cortar para a subida
       await Promise.race([c.esperar(12), ate(() => Math.hypot(t.pos.x - 8.4, t.pos.z - 7.4) < 1.3)]);
       await c.cam([9.6, 1.4, 2.6], [7.7, 2.2, 0.5], 0, { fov: 50 });
@@ -266,7 +267,7 @@
     P.jog.livre = true; t.olharPara(null);
     // Thomas vai embora (desce pela escada oeste, atravessa a varanda e desce a escada leste)
     const volta = ATE_CABINE.slice().reverse().concat([[3.4, 4.4]]).concat(SUBIDA.slice().reverse());
-    t.andar(volta, 1.2).then(() => { const v = C.thomas; return t.andar([[10.2, 11.9], local(v, -1.5, 3.4), local(v, -1.6, 0.6)], 1.2).then(() => irEmbora(v, 'thomas')); });
+    t.andar(volta, 1.2).then(() => { const v = C.thomas; return t.andar([[10.2, 11.9]].concat(I.ateAPorta(v)), 1.2).then(() => irEmbora(v, 'thomas')); });
     await seg(3);
     obj('Examine a caixa de junção do sistema antigo, na passarela (lado nordeste).');
     H.podeJuncao = true;
@@ -435,10 +436,10 @@
       e.mostrar(true); e.colocar(pe[0], pe[1], Math.atan2(ESC[0] - pe[0], ESC[1] - pe[1]), Y2);
       e.olharPara(ve.g.position.clone().setY(1));
       // 1. de baixo, ao lado da caminhonete: os farois altos batendo na cabine, ele na janela
-      const hc = P.terreno.altura(8.4, 15.4);
-      await c.cam([8.4, hc + 1.25, 15.4], [1.2, Y2 + 1.3, 2.2], 0, { fov: 40 });
+      // (do lado da porta do motorista, rente a lataria: o para-lama e o facho apontam para a janela acesa)
+      await c.cam(I.noCarro(ve, 2.05, 1.45, -1.3), [1.4, Y2 + 0.6, 2.2], 0, { fov: 44 });
       await c.esperar(0.5); c.preto(0, 1.5);
-      await c.cam([8.6, hc + 1.15, 15.0], [1.4, Y2 + 1.5, 2.0], 4.5, { curva: 'suave' });
+      await c.cam(I.noCarro(ve, 1.72, 1.36, 0.1), [1.4, Y2 + 1.2, 2.0], 4.5, { curva: 'suave' });
       // 2. dentro: o rosto dele na luz dos farois
       const fz = V(ESC[0] - pe[0], 0, ESC[1] - pe[1]).normalize(); // para onde ele olha; a camera fica de lado, um pouco a frente
       await c.cam([pe[0] + fz.z * 0.95 + fz.x * 0.35, Y2 + 1.6, pe[1] - fz.x * 0.95 + fz.z * 0.35], [pe[0], Y2 + 1.56, pe[1]], 0, { fov: 42 });

@@ -127,13 +127,13 @@
   R.sentarNoCarro = function (v) {
     R.lista.forEach((p, i) => {
       if (p.id === R.meuId || i >= v.assentos.length) return;
-      const r = avatar(p), a = v.assentos[i]; r.carro = { v, i };
+      const r = avatar(p), a = v.assentos[i]; r.carro = { v, i }; if (P.pk && v.novo && P.pk.sentar(r, v, i)) return; r.carro = { v, i };
       v.g.add(r.g); r.g.position.set(a.x, 0.64, a.z); r.g.rotation.set(0, 0, 0); r.ry = 0;
     });
   };
   R.descerDoCarro = function () {
     R.remotos.forEach(r => {
-      if (!r.carro) return; r.carro = null; P.cena.add(r.g); r.bn.corpo.position.y = 0; r.pos.copy(r.alvo); r.ry = r.alvoRy;
+      if (!r.carro) return; if (r.At) P.pk.levantar(r); r.carro = null; P.cena.add(r.g); r.bn.corpo.position.y = 0; r.pos.copy(r.alvo); r.ry = r.alvoRy;
     });
   };
   const wp = V3(0, 0, 0);
@@ -167,7 +167,7 @@
       if (r.carro) {
         r.g.visible = true; r.tag.visible = false; if (r.cone) r.cone.visible = false;
         if (r.bn.lanterna && r.bn.lanterna.parent) r.bn.lanterna.parent.visible = false;
-        r.t += dt; r.bn.animar(0, 0, false, { t: r.t }); poseSentado(r);
+        r.t += dt; if (r.At) P.pk.posar(r, dt); else { r.bn.animar(0, 0, false, { t: r.t }); poseSentado(r); }
         const voz = J.rede.vozDe(r.id); if (voz) { r.g.getWorldPosition(wp); voz.pos(wp.x, wp.y + 1.2, wp.z); voz.vol(1); }
         return;
       }

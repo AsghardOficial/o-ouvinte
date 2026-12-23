@@ -84,6 +84,15 @@ J.pessoa = (() => {
     const h = new THREE.BufferGeometry(); for (const a in g.attributes) h.setAttribute(a, g.attributes[a]); h.setAttribute('position', st.coluna[0]); h.setAttribute('normal', st.coluna[1]); h.setIndex(new THREE.BufferAttribute(new I.constructor(u), 1)); h.boundingSphere = g.boundingSphere; h.boundingBox = g.boundingBox; return st.idx[k] = h;
   }
 
+  // primeira pessoa com o corpo inteiro: sai a cabeca e o pescoco termina num toco fechado dentro da gola
+  function toco(g) {
+    const k = 'toco|' + g.uuid; if (st.idx[k]) return st.idx[k]; const p = g.attributes.position, nv = p.count, I = g.index.array, X = new Float32Array(nv * 3), u = [], fora = new Uint8Array(nv);
+    for (let i = 0; i < nv; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); fora[i] = y > 1.468 && Math.abs(x) < 0.15 ? 1 : 0; X[i * 3] = fora[i] ? 0 : x; X[i * 3 + 1] = fora[i] ? 1.375 : y; X[i * 3 + 2] = fora[i] ? -0.01 : z; }
+    for (let i = 0; i < I.length; i += 3) if (!(fora[I[i]] && fora[I[i + 1]] && fora[I[i + 2]])) u.push(I[i], I[i + 1], I[i + 2]);
+    const h = new THREE.BufferGeometry(); for (const a in g.attributes) h.setAttribute(a, g.attributes[a]); h.setAttribute('position', new THREE.BufferAttribute(X, 3)); { const c = g.attributes.color; if (c) { const C = c.array.slice(); for (let i = 0; i < nv; i++) if (fora[i]) for (let j = 0; j < c.itemSize; j++) C[i * c.itemSize + j] = 0; h.setAttribute('color', new THREE.BufferAttribute(C, c.itemSize, c.normalized)); } } // (o fundo da gola fica escuro)
+    h.setIndex(new THREE.BufferAttribute(new I.constructor(u), 1)); h.boundingSphere = g.boundingSphere; h.boundingBox = g.boundingBox; h.morphAttributes = g.morphAttributes; h.morphTargetsRelative = g.morphTargetsRelative; h.userData.toco = g; return st.idx[k] = h;
+  }
+
   // ---------- texturas ----------
   let baixar = async u => (await (await fetch('assets/' + u)).arrayBuffer());
   // enquanto a imagem nao chega fica um pixel neutro no lugar dela (sem ele a roupa aparecia preta por um instante)
@@ -378,6 +387,11 @@ J.pessoa = (() => {
       ponta(i, a) { dobrar(por['ponta' + i], a); },
       boca(v) { exp.boca = v; dobrar(por.maxilar, v * 0.32); }, balanco: bal.value,
       medo(v, soOlhos) { exp.medo = v * (exprOn || cri ? 0.6 : 1); mf[2] = soOlhos ? 0 : Math.min(1, Math.max(0, v)) * 0.85; }, choro(v) { mf[0] = v; }, alivio(v) { mf[1] = v; }, esforco(v) { mf[3] = v; }, expr: mf, ehCrianca: () => cri, comRosto,
+      // primeira pessoa com o corpo inteiro (dirigindo): a cabeca some, o resto fica
+      soCorpo(on) {
+        const m = malhas.find(x => x.material === mPele), t = m && m.geometry.userData.toco; if (m && on && !t) m.geometry = toco(m.geometry); else if (m && !on && t) m.geometry = t;
+        if (!!api._soCorpo === !!on) return; api._soCorpo = !!on; o.cab.visible = !on; mCab.forEach(q => { q.visible = !on; }); for (const n in miudos) miudos[n].visible = !on;
+      },
       // o rosto do Davi: sujeira, vermelhidao e lagrimas (0 a 1 cada)
       rosto(suj, verm, lag) { const u = mPele.userData.uni.rosK; if (!u || !cri) return; if (suj !== undefined) u.value.x = suj; if (verm !== undefined) u.value.y = verm; if (lag !== undefined) u.value.z = lag; }
     });

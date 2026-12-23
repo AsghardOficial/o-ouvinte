@@ -7,12 +7,12 @@
     [0, '#0b1228', '#1d2a44', '#18233a', '#8ea6dc', 0.3, '#3a4e7c', '#0a0c10', 0.26, 1, 1.3],
     [4.6, '#0c1329', '#202c46', '#1a253c', '#8ea6dc', 0.26, '#3a4e7c', '#0a0c10', 0.24, 1, 1.3],
     [5.6, '#2c3864', '#d88a62', '#6c5c66', '#ff9a60', 0.6, '#6a7898', '#2a2418', 0.32, 0.3, 1.1],
-    [6.6, '#4a72a8', '#e8b890', '#a8a4a0', '#ffd0a0', 1.6, '#9ab0d0', '#3a3424', 0.5, 0, 1.0],
-    [8.5, '#4f7fba', '#bccbd6', '#a9b6be', '#fff2dc', 2.5, '#a8c0e0', '#4a4230', 0.62, 0, 0.95],
-    [12.5, '#467ab8', '#c4d2dc', '#b6c2cc', '#fffaf0', 2.9, '#b0c8e8', '#4e4634', 0.68, 0, 0.92],
-    [16, '#527cb0', '#e0c8a0', '#bcb4a8', '#ffe0b0', 2.3, '#b0bcd0', '#4e4430', 0.6, 0, 0.95],
-    [17.5, '#46588c', '#f0a060', '#a88070', '#ff9a50', 1.6, '#9a90a8', '#3a2c20', 0.5, 0, 1.0],
-    [18.3, '#2c3460', '#f47a3a', '#8a5040', '#ff7234', 0.75, '#6a6888', '#2a1810', 0.38, 0.05, 1.08],
+    [6.6, '#4a72a8', '#e8b890', '#a8a4a0', '#ffd0a0', 1.6, '#9ab0d0', '#5e5440', 0.5, 0, 1.0],
+    [8.5, '#4f7fba', '#bccbd6', '#a9b6be', '#fff2dc', 2.5, '#a8c0e0', '#8a7d66', 0.62, 0, 0.95],
+    [12.5, '#467ab8', '#c4d2dc', '#b6c2cc', '#fffaf0', 2.9, '#b0c8e8', '#968a72', 0.68, 0, 0.92],
+    [16, '#527cb0', '#e0c8a0', '#bcb4a8', '#ffe0b0', 2.3, '#b0bcd0', '#8a7a5e', 0.6, 0, 0.95],
+    [17.5, '#46588c', '#f0a060', '#a88070', '#ff9a50', 1.6, '#9a90a8', '#6a5240', 0.5, 0, 1.0],
+    [18.3, '#2c3460', '#f47a3a', '#8a5040', '#ff7234', 0.75, '#6a6888', '#3c261a', 0.38, 0.05, 1.08],
     [18.9, '#141c42', '#5a4048', '#2c2a3c', '#ff6430', 0.3, '#46486c', '#141014', 0.26, 0.12, 1.15],
     [19.6, '#0e1838', '#2e3a60', '#1e2842', '#8ea6dc', 0.22, '#34466e', '#0c0e12', 0.24, 0.6, 1.25],
     [21, '#0b1228', '#1d2a44', '#18233a', '#8ea6dc', 0.3, '#3a4e7c', '#0a0c10', 0.26, 1, 1.3],
@@ -147,7 +147,7 @@
     tmp.hemiC.copy(a.hemiC).lerp(b.hemiC, k); tmp.hemiT.copy(a.hemiT).lerp(b.hemiT, k);
     return { iSol: P.lerp(a.iSol, b.iSol, k), iHemi: P.lerp(a.iHemi, b.iHemi, k), estrelas: P.lerp(a.estrelas, b.estrelas, k), exp: P.lerp(a.exp, b.exp, k) };
   }
-  const cinzaC = new THREE.Color(), nebW = new THREE.Color(); const quente = new THREE.Color(0xffc488).convertSRGBToLinear();
+  const cinzaC = new THREE.Color(), nebW = new THREE.Color(), chaoC = new THREE.Color(); const quente = new THREE.Color(0xffc488).convertSRGBToLinear();
   const solDir = new THREE.Vector3(), luaDir = new THREE.Vector3();
   C.atualizar = function (dt, t, cam, renderer) {
     // transicao suave de hora/tempo
@@ -185,9 +185,13 @@
     const dirL = noite ? luaDir : solDir;
     sol.position.set(1 + dirL.x * 60, 5 + dirL.y * 60, 1 + dirL.z * 60);
     sol.color.copy(tmp.sol); sol.intensity = q.iSol * W.sol * (noite ? 0.9 : 1) + fl * 2.5;
-    hemi.color.copy(tmp.hemiC); hemi.groundColor.copy(tmp.hemiT); hemi.intensity = q.iHemi * W.hemi + fl * 1.8;
+    hemi.color.copy(tmp.hemiC); hemi.groundColor.copy(tmp.hemiT); if (!noite) hemi.groundColor.multiplyScalar(P.lerp(0.6, 1, Math.min(1, W.sol))); hemi.intensity = q.iHemi * W.hemi + fl * 1.8;
     cena.fog.color.copy(tmp.neb); cena.fog.density = W.neb * (noite ? 2.3 : 1);
-    if (renderer) renderer.toneMappingExposure = q.exp * (P.cfgBrilho || 1);
+    // a vista acostuma: de dia, dentro da torre ou da caminhonete, clareia um pouco (e volta devagar ao sair)
+    const cp = cam.position, dentro = (cp.y > 6 && cp.y < 8.7 && Math.abs(cp.x) < 4 && Math.abs(cp.z) < 3) || (cp.y > 9.2 && cp.y < 11.9 && Math.abs(cp.x) < 3 && Math.abs(cp.z) < 3) || (P.atores ? P.atores.veiculos.some(v => v.g.visible && cp.distanceToSquared(v.g.position) < 6.5 && cp.y - v.g.position.y < 2.04) : false);
+    const luzDia = noite ? 0 : P.clamp(q.iSol * (0.35 + 0.65 * W.sol) / 2, 0, 1), alvoO = 1 + (dentro ? 0.30 : 0) * luzDia; C.olho = (C.olho || 1) + (alvoO - (C.olho || 1)) * (1 - Math.exp(-dt * 0.9));
+    if (renderer) renderer.toneMappingExposure = q.exp * (P.cfgBrilho || 1) * C.olho;
+    if (P.pk) { const kc = q.iSol * W.sol * (noite ? 0.10 : 0.30) + q.iHemi * W.hemi * 0.45 + fl * 0.6; chaoC.setRGB(0.105 * kc, 0.078 * kc, 0.042 * kc); P.pk.clima(tmp.topo, tmp.horiz, chaoC, 1 + fl * 2); }
     // chuva
     const fc = W.chuva; chuva.visible = fc > 0.02;
     uChuva.tempo.value = t; uChuva.cam.value.copy(cam.position); uChuva.forca.value = fc; uChuva.vento.value.set(0.12 + W.vento * 0.18, 0.04 + W.vento * 0.08);

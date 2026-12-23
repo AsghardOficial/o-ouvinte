@@ -113,7 +113,6 @@
     aplicarCam(dt);
   };
   Cn.segurarPular = v => { if (P.rede && P.rede.ativa) return; segurando = v; if (v) P.ui.botaoPular(true); };
-  Cn.olhar = () => {};
   Cn.pular = function () {
     if (!Cn.ativa || Cn.pulando || !Cn.podePular || (P.rede && P.rede.ativa)) return; // em grupo as cenas passam para todos juntos
     Cn.pulando = true; P.ui.botaoPular(false);
