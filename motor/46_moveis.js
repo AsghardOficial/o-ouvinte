@@ -1,17 +1,17 @@
 // moveis.js — os objetos da casa modelados peca por peca (tools/moveis): baixa assets/moveis, monta e troca os antigos
 // (que continuam servindo sem internet, em aparelho fraco e na qualidade Baixa). Colisao, lugar de item e esconderijo sao os mesmos.
 J.moveis3D = (() => {
-  const st = { cab: null, D: null, folha: null, geo: {}, pronto: false }, leve = () => J.cfg.d.qualidade === 'baixa' || (J.mobile && !J.celForte);
+  const st = { cab: {}, folha: null, geo: {}, pronto: false }, leve = () => J.cfg.d.qualidade === 'baixa' || (J.mobile && !J.celForte);
   const pronto = m => { Object.assign(m.userData, { lin: true, corLin: true, hdFeito: true, semRelevo: true, relevoAuto: false }); return m; };
 
   // ---------- arquivo ----------
   function ler(buf) {
-    const S = new Uint8Array(buf), tam = S[0] | S[1] << 8 | S[2] << 16 | S[3] << 24, D = J.inflar(S.subarray(4), tam), nh = D[0] | D[1] << 8 | D[2] << 16; st.cab = JSON.parse(new TextDecoder().decode(D.subarray(4, 4 + nh))); st.D = D;
-    let o = 4 + nh; for (const k in st.cab) for (const p of st.cab[k].p) { p.o = o; o += p[3] * (6 + 2 + 4 + p[9]) + p[4] * 6; }
+    const S = new Uint8Array(buf), tam = S[0] | S[1] << 8 | S[2] << 16 | S[3] << 24, D = J.inflar(S.subarray(4), tam), nh = D[0] | D[1] << 8 | D[2] << 16, cab = JSON.parse(new TextDecoder().decode(D.subarray(4, 4 + nh)));
+    let o = 4 + nh; for (const k in cab) for (const p of cab[k].p) { p.o = o; p.D = D; o += p[3] * (6 + 2 + 4 + p[9]) + p[4] * 6; } Object.assign(st.cab, cab);
   }
   // uma parte do arquivo vira geometria; tile = metros por repeticao da textura
   function geo(nome, i, tile) {
-    const ch = nome + '|' + i + '|' + tile.toFixed(3); if (st.geo[ch]) return st.geo[ch]; const p = st.cab[nome].p[i], D = st.D, n = p[3], nf = p[4] * 3; let o = p.o;
+    const ch = nome + '|' + i + '|' + tile.toFixed(3); if (st.geo[ch]) return st.geo[ch]; const p = st.cab[nome].p[i], D = p.D, n = p[3], nf = p[4] * 3; let o = p.o;
     const dois = () => { const r = new Int32Array(n); let a = 0; for (let k = 0; k < n; k++) { const z = D[o + k] | D[o + n + k] << 8; a = (a + (z & 1 ? -((z + 1) >> 1) : z >> 1)) << 16 >> 16; r[k] = a + 32768; } o += n * 2; return r; }, um = () => { const r = new Uint8Array(n); let a = 0; for (let k = 0; k < n; k++) r[k] = a = (a + D[o + k]) & 255; o += n; return r; };
     const X = [dois(), dois(), dois()], O = [um(), um()], T = [dois(), dois()], C = p[9] === 1 ? [um()] : [um(), um(), um()], pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), uv = new Float32Array(n * 2), cor = new Uint8Array(n * 4), I = n > 65535 ? new Uint32Array(nf) : new Uint16Array(nf);
     for (let k = 0; k < n; k++) {
@@ -23,10 +23,10 @@ J.moveis3D = (() => {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(cor, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return st.geo[ch] = g;
   }
   async function carregar(baixar, man) {
-    const fig = o => { const f = qual(o); return f ? baixar('moveis/' + f[0], f[1]).then(q => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(new Blob([q], { type: 'image/webp' })); })) : null; }, [b, im, iq, i2] = await Promise.all([baixar('moveis/' + man.arquivo, man.bytes), fig(man.folha), fig(man.quadros), fig(man.folha2)]);
-    const tex = (t, i) => { t = t || new THREE.Texture(); t.image = i; t.encoding = THREE.sRGBEncoding; t.anisotropy = J.aniso || 4; t.needsUpdate = true; return t; }; ler(b); if (im) st.folha = tex(st.folha, im); if (iq) st.quadros = tex(st.quadros, iq); if (i2) st.folha2 = tex(st.folha2, i2); st.pronto = true;
+    const fig = o => { const f = qual(o); return f ? baixar('moveis/' + f[0], f[1]).then(q => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(new Blob([q], { type: 'image/webp' })); })) : null; }, [b, ...F] = await Promise.all([baixar('moveis/' + man.arquivo, man.bytes), ...FOLHAS.map(k => fig(man[k]))]);
+    const tex = (t, i) => { t = t || new THREE.Texture(); t.image = i; t.encoding = THREE.sRGBEncoding; t.anisotropy = J.aniso || 4; t.needsUpdate = true; return t; }; ler(b); FOLHAS.forEach((k, i) => { if (F[i]) st[k] = tex(st[k], F[i]); }); st.pronto = true;
   }
-  const qual = o => o && (o[J.mobile && !J.celForte ? '1k' : '2k'] || Object.values(o)[0]), bytes = man => man && !leve() ? man.bytes + [man.folha, man.quadros, man.folha2].reduce((s, o) => s + ((qual(o) || [0, 0])[1] || 0), 0) : 0;
+  const FOLHAS = ['folha', 'quadros', 'folha2', 'folha3'], qual = o => o && (o[J.mobile && !J.celForte ? '1k' : '2k'] || Object.values(o)[0]), bytes = man => man && !leve() ? man.bytes + FOLHAS.reduce((s, k) => s + ((qual(man[k]) || [0, 0])[1] || 0), 0) : 0;
 
   // ---------- materiais: os da casa com a sombra de contato guardada nos vertices, mais alguns proprios ----------
   const proprios = {
@@ -40,6 +40,7 @@ J.moveis3D = (() => {
     laca: () => new THREE.MeshStandardMaterial({ map: st.folha, roughness: 0.27 }), olhos: () => new THREE.MeshStandardMaterial({ map: st.folha, roughness: 0.05 }), papel: () => new THREE.MeshStandardMaterial({ map: st.folha, roughness: 0.93 }),
     verniz: () => new THREE.MeshStandardMaterial({ roughness: 0.36 }), cabelo: () => new THREE.MeshStandardMaterial({ roughness: 0.55, side: THREE.DoubleSide }), cromado: () => new THREE.MeshStandardMaterial({ color: 0x9a9894, metalness: 0.88, roughness: 0.28 }),
     brasa: () => new THREE.MeshBasicMaterial({ color: 0xff7a2a }), atlas2: () => new THREE.MeshStandardMaterial({ map: st.folha2, roughness: 0.62 }), papel2: () => new THREE.MeshStandardMaterial({ map: st.folha2, roughness: 0.93 }), laca2: () => new THREE.MeshStandardMaterial({ map: st.folha2, roughness: 0.27 }),
+    atlas3: () => new THREE.MeshStandardMaterial({ map: st.folha3, roughness: 0.62 }), papel3: () => new THREE.MeshStandardMaterial({ map: st.folha3, roughness: 0.93 }), laca3: () => new THREE.MeshStandardMaterial({ map: st.folha3, roughness: 0.27 }),
     espelhado: () => new THREE.MeshStandardMaterial({ map: st.folha2, color: 0x8d9aa0, metalness: 1, roughness: 0.09 }),
   });
   // materiais do pacote HD com a cor vinda dos vertices: [textura, metros por repeticao, brilho, metal, dois lados]
@@ -139,5 +140,7 @@ J.moveis3D = (() => {
       const T = h.T; if (!T._ret0) { T._ret0 = T.retrato; T.retrato = k => { const im = st.quadros && st.quadros.image; if (!im || leve()) return T._ret0(k); const i = [15, 18, 11, 10, 0][Math.abs(k | 0) % 5]; return J.textura(128, 160, (c, w, a) => { const W = im.width / 5, H = im.height / 4; c.drawImage(im, (i % 5) * W + 3, ((i / 5) | 0) * H + 3, W - 6, H - 6, 0, 0, w, a); c.globalCompositeOperation = 'color'; c.fillStyle = 'rgba(150,116,70,.62)'; c.fillRect(0, 0, w, a); c.globalCompositeOperation = 'source-over'; }); }; }
     }
   }
-  return { carregar, bytes, ler, tem, por, trocar, geo, mat, estado: st, get pronto() { return st.pronto && !leve(); } };
+  // solta as geometrias ja juntadas nas malhas do mapa (o arquivo continua guardado; a proxima partida monta de novo)
+  const soltar = nomes => { for (const k in st.geo) if (nomes.has(k.slice(0, k.indexOf('|')))) { st.geo[k].dispose(); delete st.geo[k]; } };
+  return { carregar, bytes, ler, tem, por, trocar, geo, mat, soltar, estado: st, get pronto() { return st.pronto && !leve(); } };
 })();

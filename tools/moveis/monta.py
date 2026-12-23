@@ -1,8 +1,9 @@
 # monta.py — junta os objetos modelados (npz) em assets/moveis/<arquivo>.bin e atualiza o manifesto:
-# python3 tools/moveis/monta.py <pasta dos npz> [arquivo sem .bin]
+# python3 tools/moveis/monta.py <pasta dos npz> [arquivo sem .bin] [chave do manifesto: moveis (casa) ou shopping]
 # posicao em 16 bits, normal em 2 bytes, textura em 16 bits, sombra/tinta em 1 ou 3 bytes, indices em delta; tudo comprimido (deflate)
 import sys, os, json, zlib, numpy as np
-RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); pasta = sys.argv[1]; nome = sys.argv[2] if len(sys.argv) > 2 else 'moveis2'
+RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); pasta = sys.argv[1]; nome = sys.argv[2] if len(sys.argv) > 2 else 'moveis2'; chave = sys.argv[3] if len(sys.argv) > 3 else 'moveis'
+FOLHAS = {'moveis': (('folha', 'folha1'), ('quadros', 'quadros1'), ('folha2', 'folha2')), 'shopping': (('folha3', 'folha3'),)}[chave]
 def oct8(N):
     n = N / np.abs(N).sum(1, keepdims=True); u = n[:, :2].copy(); b = n[:, 2] < 0; u[b] = (1 - np.abs(n[b][:, 1::-1])) * np.where(n[b, :2] >= 0, 1, -1); return np.round(np.clip(u, -1, 1) * 127).astype(int)
 def plano(a, by): # diferenca do anterior, em zigue-zague, um plano por byte
@@ -38,6 +39,6 @@ for arq in sorted(f for f in os.listdir(pasta) if f.endswith('.npz')):
         P.append([g, m, int(at), len(V), len(F), [round(float(x), 5) for x in lo], [round(float(x), 5) for x in e], [round(float(x), 5) for x in u0], [round(float(x), 5) for x in us], 1 if cinza else 3]); nt += len(F); nv += len(V)
     piv = {k: [float(x) for x in v.split(',')] for k, v in (s.split('=') for s in d['pontos'].tolist() if s)}; cab[arq[:-4]] = {'p': P, 'e': piv}; res.append((arq[:-4], nt, nv, len(P)))
 h = json.dumps(cab, separators=(',', ':')).encode(); bruto = len(h).to_bytes(4, 'little') + h + b''.join(dad); z = zlib.compressobj(9, zlib.DEFLATED, -15, 9); comp = z.compress(bruto) + z.flush(); os.makedirs(os.path.join(RAIZ, 'assets/moveis'), exist_ok=True); sai = os.path.join(RAIZ, 'assets/moveis', nome + '.bin'); open(sai, 'wb').write(len(bruto).to_bytes(4, 'little') + comp)
-mp = os.path.join(RAIZ, 'assets/manifesto.json'); man = json.load(open(mp)); mv = man.setdefault('moveis', {}); mv['arquivo'] = nome + '.bin'; mv['bytes'] = len(comp) + 4; mv.update({n: {k: [f'{a}_{k}.webp', os.path.getsize(os.path.join(RAIZ, 'assets/moveis', f'{a}_{k}.webp'))] for k in ('1k', '2k') if os.path.exists(os.path.join(RAIZ, 'assets/moveis', f'{a}_{k}.webp'))} for n, a in (('folha', 'folha1'), ('quadros', 'quadros1'), ('folha2', 'folha2'))}); json.dump(man, open(mp, 'w'), ensure_ascii=False, indent=1)
+mp = os.path.join(RAIZ, 'assets/manifesto.json'); man = json.load(open(mp)); mv = man.setdefault(chave, {}); mv['arquivo'] = nome + '.bin'; mv['bytes'] = len(comp) + 4; mv.update({n: {k: [f'{a}_{k}.webp', os.path.getsize(os.path.join(RAIZ, 'assets/moveis', f'{a}_{k}.webp'))] for k in ('1k', '2k') if os.path.exists(os.path.join(RAIZ, 'assets/moveis', f'{a}_{k}.webp'))} for n, a in FOLHAS}); json.dump(man, open(mp, 'w'), ensure_ascii=False, indent=1)
 for r in res: print('%-18s %6d tri %6d vert %2d partes' % r)
 print(nome + '.bin', len(comp) // 1024, 'KB de', len(bruto) // 1024, 'KB')

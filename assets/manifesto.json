@@ -2148,5 +2148,19 @@
     405230
    ]
   }
+ },
+ "shopping": {
+  "arquivo": "shopping1.bin",
+  "bytes": 1354826,
+  "folha3": {
+   "1k": [
+    "folha3_1k.webp",
+    193466
+   ],
+   "2k": [
+    "folha3_2k.webp",
+    502448
+   ]
+  }
  }
 }

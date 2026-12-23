@@ -24,3 +24,16 @@ REG2 = {
     **{f'bloco{k}': (1536 + 128 * (k % 4), 512 + 128 * (k // 4), 1664 + 128 * (k % 4), 640 + 128 * (k // 4)) for k in range(16)},
 }
 LETRAS = 'ELOUVABCDMNRSTIH' # a letra de cada bloco de montar
+
+# terceira folha (2048 x 2048): o shopping da Temporada 2 — embalagens, livros, cartazes, cardapio, placas. Quem pinta: tools/moveis/pinta3.py
+_T3 = [('moda0', 256, 384), ('moda1', 256, 384), ('tec', 256, 384), ('desap', 256, 384), ('esporte0', 256, 384), ('esporte1', 256, 384), ('refri', 192, 384), ('sapatoP', 256, 256), ('livroP', 256, 256), ('doceP', 256, 256), ('perfP', 256, 256), ('avisos', 256, 256), ('menu', 512, 256), ('mural', 512, 256),
+    *[(f'papelao{k}', 224, 160) for k in range(4)], ('aluga', 256, 192), ('piso', 96, 192), *[(f'esp{k}', 24, 192) for k in range(48)], *[(f'eletro{k}', 160, 160) for k in range(10)], *[(f'brinq{k}', 128, 160) for k in range(12)],
+    ('liquida', 512, 128), ('bolaF', 256, 128), ('bolaB', 256, 128), ('bolaV', 256, 128), ('perigo', 128, 128), ('promo', 128, 128), ('cruz', 128, 128), *[(f'capa{k}', 96, 128) for k in range(16)], *[(f'rot{k}', 64, 96) for k in range(12)], *[(f'rev{k}', 64, 88) for k in range(8)],
+    *[(f'med{k}', 96, 64) for k in range(16)], *[(f'sap{k}', 128, 64) for k in range(4)], ('remfaixa', 512, 64), ('provador', 256, 64), ('caixa', 256, 64), ('teclas', 128, 64), ('ficha', 128, 64), ('fone', 96, 96), ('visor', 64, 32), ('precos', 512, 32)]
+def _arruma(itens, L=2048): # prateleiras: do mais alto para o mais baixo
+    R_, y, x, h = {}, 0, 0, 0
+    for n, w, a in sorted(itens, key=lambda q: -q[2]):
+        if x + w > L: y += h; x = 0; h = 0
+        R_[n] = (x, y, x + w, y + a); x += w; h = max(h, a)
+    return R_
+REG3 = _arruma(_T3); ALTO3 = max(r[3] for r in REG3.values())
