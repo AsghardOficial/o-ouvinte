@@ -793,24 +793,35 @@
   };
 
   // material do chao: floresta (duas escalas, para nao repetir) + clareira, com relevo nas duas
+  // a estrada inteira numa mascara (140 x 620 m). Longe da torre a malha do chao tem 20 m entre um ponto e outro e a cor
+  // dos vertices nao da conta: a caminhonete comecava a viagem andando no meio do mato, sem estrada nenhuma
+  function mascaraEstrada() {
+    const W = 256, H = 1024, c = tela(W, H), g = c.getContext('2d'), cv = T().curvaEstrada();
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.scale(W / 140, H / 620); g.translate(10, 0); g.lineCap = g.lineJoin = 'round';
+    for (const [larg, cor] of [[9, 'rgba(255,255,255,.22)'], [7.6, 'rgba(255,255,255,.4)'], [6, '#fff'], [1, 'rgba(0,0,0,.4)']]) { g.lineWidth = larg; g.strokeStyle = cor; g.beginPath(); for (let i = 0; i <= 420; i++) { const p = cv.getPoint(i / 420); if (i) g.lineTo(p.x, p.z); else g.moveTo(p.x, p.z); } g.stroke(); }
+    const t = texDe(c, false, false); t.flipY = false; return t;
+  }
   F.matChao = function () {
     if (F._matChao) return F._matChao;
-    const S = CFG.chao[F.N], tf = texChaoFloresta(S), tc = texChaoClareira(S), tg = texChaoGrama(S);
+    const S = CFG.chao[F.N], tf = texChaoFloresta(S), tc = texChaoClareira(S), tg = texChaoGrama(S), mE = mascaraEstrada();
     const m = new THREE.MeshStandardMaterial({ map: tf.map, normalMap: tf.normal, normalScale: new THREE.Vector2(1, 1), vertexColors: true, roughness: 0.97, metalness: 0 });
     m.onBeforeCompile = sh => {
-      sh.uniforms.mapa2 = { value: tc.map }; sh.uniforms.normal2 = { value: tc.normal }; sh.uniforms.mapa3 = { value: tg.map }; sh.uniforms.normal3 = { value: tg.normal };
+      sh.uniforms.mapa2 = { value: tc.map }; sh.uniforms.normal2 = { value: tc.normal }; sh.uniforms.mapa3 = { value: tg.map }; sh.uniforms.normal3 = { value: tg.normal }; sh.uniforms.estrada = { value: mE };
       sh.vertexShader = 'attribute vec3 mist; varying vec3 vMist; varying vec2 vMundo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMist = mist; vMundo = (modelMatrix * vec4(position, 1.0)).xz;');
-      sh.fragmentShader = 'uniform sampler2D mapa2; uniform sampler2D normal2; uniform sampler2D mapa3; uniform sampler2D normal3; varying vec3 vMist; varying vec2 vMundo;\n' + sh.fragmentShader
+      sh.fragmentShader = 'uniform sampler2D estrada; uniform sampler2D mapa2; uniform sampler2D normal2; uniform sampler2D mapa3; uniform sampler2D normal3; varying vec3 vMist; varying vec2 vMundo;\n' + sh.fragmentShader
         .replace('#include <map_fragment>', `
           vec2 uvB = vMundo / 23.0 + vec2(0.37, 0.71);
           vec4 tF = mix(texture2D(map, vUv), texture2D(map, uvB), vMist.y);
           vec4 tC = texture2D(mapa2, vMundo / 4.1);
           vec4 tG = mix(texture2D(mapa3, vMundo / 4.6), texture2D(mapa3, vMundo / 29.0 + 0.3), 0.35);
-          vec4 texelColor = mapTexelToLinear(mix(mix(tF, tC, vMist.x), tG, vMist.z));
+          float est = texture2D(estrada, (vMundo + vec2(10., 0.)) / vec2(140., 620.)).r; est = smoothstep(.12, .62, est + (tC.g - .45) * .7 * est);
+          float cl = max(vMist.x, est * .92), gr3 = vMist.z * (1. - est);
+          vec4 texelColor = mapTexelToLinear(mix(mix(tF, tC, cl), tG, gr3));
+          texelColor.rgb *= 1. + .55 * est * smoothstep(150., 172., vMundo.y);
           diffuseColor *= texelColor;`)
-        .replace('#include <normal_fragment_maps>', relevoDe('mix(mix(mix(texture2D( normalMap, vUv ).xyz, texture2D( normalMap, uvB ).xyz, vMist.y), texture2D( normal2, vMundo / 4.1 ).xyz, vMist.x), texture2D( normal3, vMundo / 4.6 ).xyz, vMist.z)'));
+        .replace('#include <normal_fragment_maps>', relevoDe('mix(mix(mix(texture2D( normalMap, vUv ).xyz, texture2D( normalMap, uvB ).xyz, vMist.y), texture2D( normal2, vMundo / 4.1 ).xyz, cl), texture2D( normal3, vMundo / 4.6 ).xyz, gr3)'));
     };
-    m.customProgramCacheKey = () => 'chaoFloresta4';
+    m.customProgramCacheKey = () => 'chaoFloresta5';
     return (F._matChao = m);
   };
 
