@@ -702,11 +702,11 @@
 
   // ======================= chao: caminhonete do Ethan e caixa de correio =======================
   function chao() {
-    const cx = grupo(14.2, 0, 13.5, -0.6, raiz.parent);
+    const cx = grupo(15.7, 0, 13.4, -0.95, raiz.parent); // na beira do cascalho (antes ficava dentro da estrada: os carros passavam raspando)
     P.cil(cx, 0.04, 0.04, 1.1, P.mat(0x5a4a3a), 0, 0.55, 0, 8);
     P.caixa(cx, 0.22, 0.2, 0.45, P.mat(0x2a3a5a, { metalness: 0.5, roughness: 0.5 }), 0, 1.2, 0);
     P.mundo.reg('correio', cx, () => 'Caixa de correio', () => P.ui.pensar(P.historia && P.historia.frasesCorreio ? P.historia.frasesCorreio() : 'Vazia. Ninguém manda carta para cá.'));
-    P.fis.parede(14, 0, 13.2, 14.4, 1.3, 13.8);
+    P.fis.parede(15.5, 0, 13.1, 15.9, 1.3, 13.7);
   }
 
   // anima o que mexe (portas de armario, tv, relogio, carretel)

@@ -9,7 +9,11 @@
   // a caminhonete escura da ultima noite: na beira sul do estacionamento, de frente para a torre (dali a cabine enxerga os farois)
   const ESC = [10.2, 16.2], ESC_RY = Math.atan2(-10.2, -16.2);
   // farois baixos (estrada) ou altos, mirando a cabine
-  const miraFarois = (v, alto) => v.farois.forEach((f, i) => f.target.position.set((i ? 1 : -1) * (alto ? 0.5 : 1.0), alto ? 8.5 : 0, alto ? 16 : 14));
+  // (altos: um facho so, com sombra. A luz entra pelas janelas e desenha a moldura delas no teto, em vez de atravessar o piso)
+  const miraFarois = (v, alto) => { const so1 = alto && J.cfg.d.qualidade !== 'baixa'; P.torre.rebate = alto ? v : null; v.farois.forEach((f, i) => {
+    f.position.x = so1 ? 0 : (i ? 0.72 : -0.72); f.target.position.set(so1 ? 0 : (i ? 1 : -1) * (alto ? 0.5 : 1.0), alto ? 8.5 : 0, alto ? 16 : 14); f.userData.peso = so1 ? (i ? 0 : 2) : alto ? 0.5 : 1; f.castShadow = so1 && !i;
+    if (f.castShadow) { const s = f.shadow; s.mapSize.set(1024, 1024); s.camera.near = 1.4; s.camera.far = 60; s.bias = -0.0008; s.normalBias = 0.03; s.radius = 2; s.autoUpdate = false; s.needsUpdate = true; }
+  }); };
   const ATE_CABINE = [[2.65, 4.1], [-2.6, 4.3], [-5.0, 4.8], [-5.0, -2.2], [-4.95, -3.1], [-3.8, -3.0], [-3.6, -2.0], [-2.3, -2.0], [1.9, 0.5]];
   // ================================================================ DIA 3 — O funcionario anterior
   const D3 = [];
@@ -204,7 +208,7 @@
     H.limiteHora('11:30');
     await cine(async c => {
       const v = C.thomas, t = A.thomas;
-      v.g.visible = true; v.re = undefined; v.giro = 0; v.naCurva(I.curva, I.L - 160); v.motorLigado(true);
+      v.g.visible = true; v.re = undefined; v.giro = 0; v.naCurva(I.curva, I.L - 160); v.motorLigado(true); t.mostrar(true); P.atores.embarcar(t, v);
       const ch = c.dirigir(v, I.L - 14, 8.5);
       // do estacionamento, olhando a estrada: a caminhonete sobe e para na frente
       const hp = P.terreno.altura(12.2, 13.8) + 1.6;
@@ -215,8 +219,8 @@
       await c.esperar(1);
       t.mostrar(true); P.atores.desembarcar(t, v);
       // do lado oeste do estacionamento: ele atravessa o cascalho ate a escada (a caminhonete do Ethan fica fora do caminho)
-      const ho = P.terreno.altura(6.0, 12.8) + 1.45;
-      c.acompanhar(() => [V(6.0, ho, 12.8), t.pos.clone().add(V(0, 1.5, 0))]);
+      const ho = P.terreno.altura(7.4, 13.6) + 1.45;
+      c.acompanhar(() => [V(7.4, ho, 13.6), t.pos.clone().add(V(0, 1.5, 0))]);
       await c.esperar(v.novo ? 0.6 : 0.05); // fecha a porta e vem
       const sobe = c.andar(t, [local(v, -1.6, 1.6), local(v, -1.5, 3.4), [10.2, 11.9]].concat(SUBIDA), 1.15);
       // espera ele chegar ao pe da escada (ou 12 s) antes de cortar para a subida
@@ -446,6 +450,7 @@
       await c.esperar(2.5);
       // os farois apagam; o motor para
       ve.farol(false); ve.motorLigado(false); c.som('motor_desliga', { pos: ve.g.position, vol: 0.6 });
+      P.torre.luar = 0.3; // (sobra so um fio de luar: da para ver que ele se vira)
       await c.esperar(3);
       // uma voz atras dele, dentro da cabine (a porta fica a oeste)
       const voz = P.voz.tocar('x_d5_01', { pos: V(-2.6, Y2 + 1.6, -2.0) });
@@ -454,14 +459,14 @@
       await w(voz.fim);
       await c.preto(1, 0.03);
       await c.esperar(2);
-      e.mostrar(false); ve.g.visible = false;
+      e.mostrar(false); ve.g.visible = false; P.torre.luar = 0;
       // a camera se afasta da torre, no escuro
       await c.cam([6, 13, 8], [0, 9.5, 0], 0, { fov: 50 });
       c.preto(0, 2);
       await c.cam([70, 70, 95], [0, 8, 0], 14, { curva: 'entra' });
       await fimDia(c, 5);
     }, { faixas: true, podePular: true });
-    fl().d5 = true; P.estado.semSinal = false;
+    P.torre.luar = 0; fl().d5 = true; P.estado.semSinal = false;
   } });
 
   // ================================================================ EPILOGO

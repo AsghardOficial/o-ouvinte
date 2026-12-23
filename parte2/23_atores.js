@@ -365,8 +365,8 @@
       }
       if (v._maos) v._maos.visible = !!on;
     };
-    v.farol = (on, k) => { v.ligados = on; const i = on ? (k || 1) : 0; farois.forEach(f => { f.intensity = i * 6; }); v.mFarol.emissiveIntensity = i * 3; v.mLant.emissiveIntensity = on ? 1.2 : 0; };
-    v.colocar = (x, z, ry) => { g.position.set(x, P.terreno.altura(x, z), z); g.rotation.y = ry || 0; v.curva = null; v.incl = corpo.rotation.x = eixos.rotation.x = 0; return v; };
+    v.farol = (on, k) => { v.ligados = on; const i = on ? (k || 1) : 0; farois.forEach(f => { f.intensity = i * 6 * (f.userData.peso === undefined ? 1 : f.userData.peso); if (f.castShadow) f.shadow.needsUpdate = true; }); v.mFarol.emissiveIntensity = i * 3; v.mLant.emissiveIntensity = on ? 1.2 : 0; };
+    v.colocar = (x, z, ry) => { g.position.set(x, chaoCarro(x, z), z); g.rotation.y = ry || 0; v.curva = null; v.incl = corpo.rotation.x = eixos.rotation.x = 0; return v; };
     // segue a curva da estrada: s em metros
     v.naCurva = (curva, s) => { v.curva = curva; v.compr = curva.getLength(); v.s = s; posCurva(v); return v; };
     v.dirigir = (s1, vel) => new Promise(res => { v.alvoS = s1; v.velMax = vel || 9; v.resolver = res; });
@@ -380,7 +380,8 @@
     return v;
   };
   const tg = new THREE.Vector3();
-  const chaoCarro = (x, z) => { const F = P.floresta; return F && F.gPerto ? Math.max(F.alturaChao(x, z) + 0.05, P.terreno.altura(x, z)) : P.terreno.altura(x, z); };
+  // o chao que aparece na tela embaixo dos pneus: a malha do terreno, ou o cascalho do estacionamento
+  const chaoCarro = (x, z) => { const F = P.floresta, T = P.terreno, h = F && F.gPerto ? F.alturaChao(x, z) : T.altura(x, z); return Math.hypot(x - T.EST[0], z - T.EST[1]) < 7.5 ? Math.max(h, T.EST_H + 0.05) : h; };
   A.chaoCarro = chaoCarro;
   function posCurva(v) {
     const u = P.clamp(v.s / v.compr, 0, 1), p = v.curva.getPointAt(u); v.curva.getTangentAt(u, tg);
@@ -406,6 +407,8 @@
       if (Math.abs(falta) < 0.05 || (dir > 0 && v.s >= v.alvoS) || (dir < 0 && v.s <= v.alvoS)) { v.s = v.alvoS; v.vel = 0; v.alvoS = undefined; const r = v.resolver; v.resolver = null; if (r) r(); }
       posCurva(v);
     }
+    // farol alto na torre: a sombra das janelas so precisa ser refeita de vez em quando (uma porta que abriu)
+    { const f = v.farois[0]; if (f.castShadow && v.ligados && (v.sombraT = (v.sombraT || 0) - dt) <= 0) { v.sombraT = J.mobile ? 5 : 0.6; f.shadow.needsUpdate = true; } }
     // manobra para ir embora: vira de frente para a descida devagar
     if (v.re !== undefined) { const alvo = v.re ? Math.PI : 0; v.giro = (v.giro || 0) + (alvo - (v.giro || 0)) * Math.min(1, dt * 0.9); if (v.curva && v.alvoS === undefined) posCurva(v); }
     v.rodas.forEach(r => { r.rotation.x += (v.re ? -1 : 1) * v.vel * dt / 0.42; });

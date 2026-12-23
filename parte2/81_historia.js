@@ -348,7 +348,7 @@
   H.frasesCorreio = () => 'Vazia. Ninguém manda carta para cá.';
   function aoCorreio() {
     if (H.correioTemFita && !P.inv.tem('fita_proximo')) {
-      P.audio.tocar('correio', { pos: V(14.2, 1.2, 13.5), vol: 0.8 }) || P.audio.tocar('gaveta', { pos: V(14.2, 1.2, 13.5), vol: 0.6 });
+      P.audio.tocar('correio', { pos: V(15.7, 1.2, 13.4), vol: 0.8 }) || P.audio.tocar('gaveta', { pos: V(15.7, 1.2, 13.4), vol: 0.6 });
       P.inv.adicionar('fita_proximo'); pensar('Um saco plástico enrolado no fundo da caixa. Dentro, uma fita: “Para o próximo funcionário”.', 5);
       fl().fitaCorreio = true; return;
     }
@@ -680,7 +680,7 @@
     await seg(1.5);
     await cine(async c => {
       const v = C.daniel, d = A.daniel;
-      v.g.visible = true; v.re = undefined; v.giro = 0; v.naCurva(curva, L - 150); v.motorLigado(true);
+      v.g.visible = true; v.re = undefined; v.giro = 0; v.naCurva(curva, L - 150); v.motorLigado(true); d.mostrar(true); P.atores.embarcar(d, v); // (da para ver quem dirige pelo vidro)
       const ch = c.dirigir(v, L - 14, 8);
       // 1. da beira sul do deque, por cima da grade: a caminhonete subindo a estrada
       await c.cam([2.6, Y1 + 1.7, 5.45], [14, 0, 19], 0, { fov: 44 });
@@ -689,8 +689,8 @@
       v.motorLigado(false); c.som('motor_desliga', { pos: v.g.position, vol: 0.6 }); await c.esperar(1);
       d.mostrar(true); const pd = P.atores.desembarcar(d, v);
       // 2. no chao: ele desce, olha para cima e vem andando ate o estacionamento
-      const hc = P.terreno.altura(6.4, 14.2);
-      c.acompanhar(() => [V(6.4, hc + 1.45, 14.2), d.pos.clone().add(V(0, 1.55, 0))]);
+      const hc = P.terreno.altura(8.7, 14.6);
+      c.acompanhar(() => [V(8.7, hc + 1.40, 14.6), d.pos.clone().add(V(0, 1.45, 0))]);
       d.olharPara(V(4.2, Y1 + 1.6, 5.6));
       await c.esperar(v.novo ? 0.6 : 0.05);
       await c.andar(d, [local(v, -1.6, 1.6), local(v, -1.5, 3.4), [10.2, 11.9], DANIEL_PT], 1.0);

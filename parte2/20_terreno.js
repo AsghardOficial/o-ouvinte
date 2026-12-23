@@ -17,32 +17,45 @@
     return h;
   }
   // alturas da estrada (suavizadas)
-  let alturasEstrada = null;
+  let alturasEstrada = null, somaE = null, RAMPA = null;
   function prepararEstrada() {
     const pts = T.ESTRADA.map(p => alturaBase(p[0], p[1]));
     for (let it = 0; it < 6; it++) for (let i = 1; i < pts.length - 1; i++) pts[i] = (pts[i - 1] + pts[i] * 2 + pts[i + 1]) / 4;
     pts[0] = 0; alturasEstrada = pts;
+    // chegada na torre: a estrada sobe numa inclinacao so e deita numa curva de 11 m ate o nivel do cascalho
+    // (antes havia um degrau de mais de 40 graus na beira do estacionamento, e o carro parava empinado nele)
+    somaE = [0]; for (let i = 1; i < T.ESTRADA.length; i++) somaE.push(somaE[i - 1] + Math.hypot(T.ESTRADA[i][0] - T.ESTRADA[i - 1][0], T.ESTRADA[i][1] - T.ESTRADA[i - 1][1]));
+    const k = 5, s0 = 7.4, lc = 11; RAMPA = { k, s0, lc, g: -pts[k] / (somaE[k] - s0 - lc / 2) };
   }
+  const alturaRua = (i, t) => {
+    if (i >= RAMPA.k) return alturasEstrada[i] + (alturasEstrada[i + 1] - alturasEstrada[i]) * t;
+    const s = somaE[i] + (somaE[i + 1] - somaE[i]) * t - RAMPA.s0, lc = RAMPA.lc;
+    return s <= 0 ? 0 : s < lc ? -RAMPA.g * s * s / (2 * lc) : -RAMPA.g * (s - lc / 2);
+  };
   // ponto mais perto da estrada: { d, h, i, t, x, z }
   T.pertoEstrada = (x, z) => {
     let best = { d: 1e9 };
     for (let i = 0; i < T.ESTRADA.length - 1; i++) {
       const a = T.ESTRADA[i], b = T.ESTRADA[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz;
       const t = P.clamp(((x - a[0]) * dx + (z - a[1]) * dz) / l2, 0, 1), px = a[0] + dx * t, pz = a[1] + dz * t, d = Math.hypot(x - px, z - pz);
-      if (d < best.d) best = { d, i, t, x: px, z: pz, h: alturasEstrada[i] + (alturasEstrada[i + 1] - alturasEstrada[i]) * t };
+      if (d < best.d) best = { d, i, t, x: px, z: pz };
     }
+    best.h = alturaRua(best.i, best.t);
     return best;
   };
-  T.altura = (x, z) => {
+  // (semRampa: o chao como era antes da rampa. So o sorteio da mata usa, para as arvores continuarem nos mesmos lugares)
+  T.altura = (x, z, semRampa) => {
     if (!alturasEstrada) prepararEstrada();
     let h = alturaBase(x, z);
     const r = Math.hypot(x, z);
-    if (r > 8) { const e = T.pertoEstrada(x, z); if (e.d < 14) h = P.lerp(e.h - 0.05, h, P.suave((e.d - 4.5) / 9.5)); }
+    if (r > 8) { const e = T.pertoEstrada(x, z); if (e.d < 14) h = P.lerp((semRampa === true ? alturasEstrada[e.i] + (alturasEstrada[e.i + 1] - alturasEstrada[e.i]) * e.t : e.h) - 0.05, h, P.suave((e.d - 4.5) / 9.5)); }
     // estacionamento aterrado: plano em volta do cascalho e um barranco suave ate o terreno de verdade
     const dp = Math.hypot(x - T.EST[0], z - T.EST[1]);
     if (dp < 12.2) h = P.lerp(T.EST_H, h, P.suave((dp - 7.6) / 4.6));
     return h;
   };
+  // onde se pisa: o chao, e o cascalho do estacionamento que fica 5 cm acima dele
+  T.piso = (x, z) => { const h = T.altura(x, z); return Math.hypot(x - T.EST[0], z - T.EST[1]) < 7.5 ? Math.max(h, T.EST_H + 0.05) : h; };
   // caminho da estrada como curva 3D (para os carros): devolve posicao e direcao no parametro s (metros)
   T.curvaEstrada = () => {
     const pts = T.ESTRADA.slice().reverse().map(p => new THREE.Vector3(p[0], T.altura(p[0], p[1]) + 0.02, p[1]));
@@ -52,7 +65,7 @@
 
   T.criar = function (cena, qualidade) {
     prepararEstrada();
-    P.fis.terreno = T.altura;
+    P.fis.terreno = T.piso;
     const baixa = qualidade === 'baixa', Fl = P.floresta;
     const grupo = new THREE.Group(); cena.add(grupo);
     // a floresta e planejada antes do chao: o chao escurece embaixo das copas
@@ -72,24 +85,18 @@
     }
     grupo.add(malhaTerreno(Fl.gPerto, true));
     grupo.add(malhaTerreno(Fl.gLonge, false));
-    const texCasc = P.texCascalho();
 
-    // ---------------- estrada de terra e cascalho ----------------
-    const curva = new THREE.CatmullRomCurve3(T.ESTRADA.map(p => new THREE.Vector3(p[0], 0, p[1])), false, 'centripetal');
-    const N = 520, larg = 2.9, posE = [], uvE = [], idx = [];
-    let acum = 0, ant = null;
-    for (let i = 0; i <= N; i++) {
-      const p = curva.getPoint(i / N), tg = curva.getTangent(i / N), nx = -tg.z, nz = tg.x;
-      if (ant) acum += p.distanceTo(ant); ant = p.clone();
-      for (const s of [-1, 0, 1]) { const x = p.x + nx * larg * s, z = p.z + nz * larg * s; posE.push(x, Math.max(Fl.alturaChao(x, z), s ? -1e9 : Fl.alturaChao(x + nx * 0.8, z + nz * 0.8), s ? -1e9 : Fl.alturaChao(x - nx * 0.8, z - nz * 0.8)) + 0.06, z); uvE.push((s + 1) / 2, acum / 6); }
-      if (i < N) { const a = i * 3; idx.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a + 1, a + 4, a + 2, a + 2, a + 4, a + 5); }
-    }
-    const gE = new THREE.BufferGeometry(); gE.setAttribute('position', new THREE.Float32BufferAttribute(posE, 3)); gE.setAttribute('uv', new THREE.Float32BufferAttribute(uvE, 2)); gE.setIndex(idx); gE.computeVertexNormals();
-    const texE = P.texAsfalto(); const estrada = new THREE.Mesh(gE, P.matTex(texE, 0x9c9382, { roughness: 0.96, polygonOffset: true, polygonOffsetFactor: -2 }));
-    estrada.receiveShadow = true; grupo.add(estrada);
-    // estacionamento de cascalho na clareira
-    const est = new THREE.Mesh(new THREE.CircleGeometry(7.5, 40), P.matTex(texCasc, 0xb0a998, { roughness: 1, polygonOffset: true, polygonOffsetFactor: -3 }));
-    est.rotation.x = -Math.PI / 2; est.position.set(10.5, T.EST_H + 0.05, 9.5); texCasc.repeat.set(4, 4); est.receiveShadow = true; grupo.add(est);
+    // (a estrada de terra e pintada no proprio chao, com as marcas dos pneus e o capim no meio: ver Fl.chaoEm.
+    //  A fita que havia por cima ficava virada para baixo: nao aparecia de cima e virava um risco preto nas lombadas.)
+    // estacionamento de cascalho na clareira: a malha acompanha o barranco; a beirada irregular e as marcas vem da mascara do material
+    { const [cx, cz] = T.EST, voltas = [0, 3.5, 6.6, 7.4, 8.2, 8.95], nA = 72, ps = [], uvs = [], nn = [], ix = [];
+      voltas.forEach((r, j) => { for (let i = 0; i <= nA; i++) {
+        const a = i / nA * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r;
+        ps.push(cx + x, r < 7 ? T.EST_H + 0.05 : Math.min(T.EST_H + 0.05, Fl.alturaChao(cx + x, cz + z) + 0.05), cz + z); uvs.push(x / 2.1, z / 2.1); nn.push(0, 1, 0);
+        if (j && i < nA) { const p = (j - 1) * (nA + 1) + i, q = p + nA + 1; ix.push(p, p + 1, q, p + 1, q + 1, q); }
+      } });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(ix);
+      const est = new THREE.Mesh(g, Fl.matCascalho(cx, cz)); est.receiveShadow = true; est.renderOrder = -1; grupo.add(est); }
 
     // ---------------- morros e montanhas com relevo, floresta e sub-bosque ----------------
     Fl.montanhas(grupo, Fl.N);
@@ -104,7 +111,7 @@
   function criarClareira(grupo) {
     const mMad = P.matTex(P.tex('madeira_velha', 256, 256, (g, w, h) => { g.fillStyle = '#6b5640'; g.fillRect(0, 0, w, h); for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(30,20,10,${0.1 + Math.random() * 0.2})`; g.beginPath(); const y = Math.random() * h; g.moveTo(0, y); g.lineTo(w, y + Math.random() * 6 - 3); g.stroke(); } P.grao(g, w, h, 20); }, 'madeira'), 0xa08a70);
     // placa na entrada
-    const placa = new THREE.Group(); placa.position.set(17.8, T.altura(17.8, 25), 25); placa.rotation.y = -0.9; grupo.add(placa);
+    const placa = new THREE.Group(); placa.position.set(20.7, T.altura(20.7, 23.9) - 0.12, 23.9); placa.rotation.y = -0.1; grupo.add(placa); // na beira da estrada, de frente para quem sobe (antes ficava no caminho: os carros passavam por dentro dela)
     P.caixa(placa, 0.16, 2.4, 0.16, mMad, -1.3, 1.2, 0); P.caixa(placa, 0.16, 2.4, 0.16, mMad, 1.3, 1.2, 0);
     const pl = P.placaTexto(3.0, 1.25, 768, (g, w, h) => {
       g.fillStyle = '#4b3a22'; g.fillRect(0, 0, w, h); g.strokeStyle = '#e8d8a8'; g.lineWidth = 10; g.strokeRect(18, 18, w - 36, h - 36);

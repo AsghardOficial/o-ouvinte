@@ -71,7 +71,7 @@
     if (o.peitoril !== false) { pc(w + 0.2, 0.035, 0.2, 0, y0 - 0.0175, din * 0.1); if (o.alizar !== false) pc(w + 0.12, 0.08, 0.024, 0, y0 - 0.075, din * (E / 2 + 0.012)); }
     const vidro = new THREE.Mesh(new THREE.PlaneGeometry(w - F, h - F), M.vidro);
     const pv = pos(0, (y0 + y1) / 2, 0); vidro.position.set(pv[0], pv[1], pv[2]); if (eixo === 'z') vidro.rotation.y = Math.PI / 2;
-    vidro.renderOrder = 2; g.add(vidro); Tr.vidros.push(vidro);
+    vidro.renderOrder = 2; vidro.receiveShadow = true; g.add(vidro); Tr.vidros.push(vidro);
     Tr.janelas.push({ eixo, fixo, a, b, y0, y1, grupo: g, vidro });
     g.traverse(m => { if (m.isMesh) m.userData.estatico = true; });
     return g;
