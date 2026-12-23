@@ -3,7 +3,7 @@
 // Se o pacote ainda nao chegou (ou o aparelho e fraco), a sala fica com os moveis simples e e trocada assim que ele chega.
 (() => {
   const T2 = J.T2, MV = T2.moveis, PI = Math.PI, M3 = () => J.moveis3D, tem = n => !!(J.moveis3D && J.moveis3D.tem(n));
-  const pronto3D = () => tem('balcaoR') && tem('camaD'), MIUDO = ['papel', 'papel2', 'papel3', 'laca', 'laca2', 'laca3', 'atlas', 'atlas2', 'atlas3', 'quadro', 'olhos', 'tinta', 'preto'];
+  const pronto3D = () => tem('balcaoR') && tem('escRol'), MIUDO = ['papel', 'papel2', 'papel3', 'laca', 'laca2', 'laca3', 'atlas', 'atlas2', 'atlas3', 'quadro', 'olhos', 'tinta', 'preto'];
   // materiais que o pacote pede emprestado (madeira clara de carvalho: os moveis foram pintados em cima dela)
   const mats = () => T2._h3 || (T2._h3 = (() => {
     let md = null; const S = o => new THREE.MeshStandardMaterial(o);

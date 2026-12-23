@@ -31,6 +31,7 @@ J.moveis3D = (() => {
   // ---------- materiais: os da casa com a sombra de contato guardada nos vertices, mais alguns proprios ----------
   const proprios = {
     vidro: () => new THREE.MeshStandardMaterial({ color: 0xbfd0d0, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.10, depthWrite: false }),
+    vidroG: () => new THREE.MeshStandardMaterial({ color: 0x6c7c84, roughness: 0.07, metalness: 0.82, transparent: true, opacity: 0.15, depthWrite: false }), // vidro grande (guarda-corpo): quase nao clareia com a lanterna
     atlas: () => new THREE.MeshStandardMaterial({ map: st.folha, roughness: 0.62 }), tinta: () => new THREE.MeshStandardMaterial({ roughness: 0.82 }), brilho: () => new THREE.MeshStandardMaterial({ roughness: 0.30 }),
     folha: () => new THREE.MeshStandardMaterial({ roughness: 0.92, side: THREE.DoubleSide }), preto: () => new THREE.MeshStandardMaterial({ color: 0x0a0908, roughness: 0.42 }), barro: () => new THREE.MeshStandardMaterial({ color: 0x5a2612, roughness: 0.93 }),
     dourado: () => new THREE.MeshStandardMaterial({ color: 0x7a5522, metalness: 0.75, roughness: 0.46 }), quadro: () => new THREE.MeshStandardMaterial({ map: st.quadros, roughness: 0.55 }),
@@ -49,7 +50,7 @@ J.moveis3D = (() => {
     const g = h.mats3D || (h.mats3D = {}); if (g[nome]) return g[nome]; const [n, c] = nome.split(':'); let m;
     if (PANO[n]) { const [k, r, br, me, dois] = PANO[n], x = J.textura(32, 32, (q, w, a) => { q.fillStyle = '#ffffff'; q.fillRect(0, 0, w, a); }); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.userData = { hd: k }; m = new THREE.MeshStandardMaterial({ map: x, roughness: br, metalness: me || 0, side: dois ? THREE.DoubleSide : THREE.FrontSide }); m.userData.tile = r; }
     else if (proprios[n]) m = pronto(proprios[n]()); else { const b = n === 'latao' ? h.latao() : n === 'ferrugem' ? h.m.lata() : h.m[n] ? h.m[n](c) : h.m.madeira(); m = b.clone(); m.userData = Object.assign({}, b.userData); }
-    m.vertexColors = nome !== 'vidro'; return g[nome] = m;
+    m.vertexColors = !/^vidro/.test(nome); return g[nome] = m;
   }
   const tem = n => !!(st.pronto && st.cab[n] && !leve() && !J.cfg.d.moveisSimples);
   // poe o objeto no grupo; troca = { material do modelo: material usado }. devolve os grupos que se mexem

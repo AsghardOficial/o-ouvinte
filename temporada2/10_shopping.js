@@ -321,7 +321,7 @@ J.criarShopping = function (cena, seed, opts) {
   add(GE.caixa(0.5, 0.03, 0.34, GX, 0.97, PZ - 0.26), MT.aco); // bandeja de aco para fora (onde se deixa a chave)
   // chave de comando B (dentro da sala, na parede do lado da mesa)
   const posChaveB = new THREE.Vector3(12.45, 1.1, 19.2);
-  add(GE.caixa(0.1, 0.34, 0.24, 12.15, 0.93, 19.2), MT.aco); const luzChaveB = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.02, 10), MV.luzVerm); luzChaveB.rotation.z = Math.PI / 2; luzChaveB.position.set(12.21, 1.2, 19.2); grupo.add(luzChaveB);
+  { const K = kit(quadro(0, 0, 0), 'seg'); obra.antigo(K, GE.caixa(0.1, 0.34, 0.24, 12.15, 0.93, 19.2), MT.aco); obra.pedir(K, P => P('comandoW', 12.2, 1.2, 19.2, Math.PI / 2)); } const luzChaveB = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.02, 10), MV.luzVerm); luzChaveB.rotation.z = Math.PI / 2; luzChaveB.position.set(12.21, 1.2, 19.2); grupo.add(luzChaveB);
   { const g = new THREE.PlaneGeometry(0.4, 0.5); g.rotateY(Math.PI / 2); g.translate(12.115, 1.62, 19.2); add(g, S({ map: TX.cartaz('B', 'ESCADA ROLANTE', '#d8b418', '#1a1a1a'), roughness: 0.7 })); }
   { const g = new THREE.PlaneGeometry(0.4, 0.5); g.rotateY(-Math.PI / 2); g.translate(-1.9, 1.55, ESC.zBaixo + 1.0); add(g, S({ map: TX.cartaz('A', 'ESCADA ROLANTE', '#d8b418', '#1a1a1a'), roughness: 0.7 })); }
 
@@ -459,23 +459,25 @@ J.criarShopping = function (cena, seed, opts) {
   // um par (sobe + desce) entre o andar c0 e c0+1; z0: onde a rampa encosta no chao de baixo; dir: -1 sobe para o norte, +1 para o sul
   function parEscadas(c0, z0, dir, animar) {
     const y0 = yDe(c0), zTopo = z0 + dir * L_RAMPA, pistas = [];
-    const pathY = lz => lz <= 0 ? 0 : lz >= L_RAMPA ? AND : AND * lz / L_RAMPA, zDe = lz => z0 + dir * lz;
+    const pathY = lz => 0.014 + (lz <= 0 ? 0 : lz >= L_RAMPA ? AND : AND * lz / L_RAMPA), zDe = lz => z0 + dir * lz;
     const ang = Math.atan2(AND, L_RAMPA), compInc = Math.hypot(AND, L_RAMPA);
+    // os dois pares de baixo tem modelo (13_moveis3d.js); os de cima, longe, ficam simples
+    const KE = c0 < 2 ? kit(quadro(0, 0, 0), 'praca') : null, por = KE ? (g, m, o) => obra.antigo(KE, g, m, o) : add; if (KE) obra.pedir(KE, P => P('escRol', 0, y0, z0, dir < 0 ? 0 : Math.PI, { troca: { vidro: 'vidroG' } }));
     // estrutura: barriga inclinada (aco escovado), saias laterais, vidro da balaustrada e o corrimao de borracha preta
     const inc = g => { g.rotateX(dir < 0 ? ang : -ang); g.translate(0, y0 + AND / 2, (z0 + zTopo) / 2); return g; }; // y local = altura acima da rampa
-    const barriga = new THREE.BoxGeometry(3.4, 0.9, compInc); barriga.translate(0, -0.6, 0); add(inc(barriga), MT.aco, { sombra: true });
+    const barriga = new THREE.BoxGeometry(3.4, 0.9, compInc); barriga.translate(0, -0.6, 0); por(inc(barriga), MT.aco, { sombra: true });
     // (x de cada balaustrada, lado da pista)
     [[-1.56, 1], [1.56, -1]].forEach(([x, s]) => {
-      const saia = new THREE.BoxGeometry(0.12, 0.75, compInc + 0.2); saia.translate(x, -0.3, 0); add(inc(saia), MT.aco);
-      const v = new THREE.PlaneGeometry(compInc + 1.6, 0.86); v.rotateY(Math.PI / 2); v.translate(x, 0.52, 0); add(inc(v), MT.vidro);
-      const cr = new THREE.BoxGeometry(0.09, 0.07, compInc + 1.7); cr.translate(x, 0.98, 0); add(inc(cr), MT.corrimao);
+      const saia = new THREE.BoxGeometry(0.12, 0.75, compInc + 0.2); saia.translate(x, -0.3, 0); por(inc(saia), MT.aco);
+      const v = new THREE.PlaneGeometry(compInc + 1.6, 0.86); v.rotateY(Math.PI / 2); v.translate(x, 0.52, 0); por(inc(v), MT.vidro);
+      const cr = new THREE.BoxGeometry(0.09, 0.07, compInc + 1.7); cr.translate(x, 0.98, 0); por(inc(cr), MT.corrimao);
     });
     // divisoria larga entre as duas pistas (com o corrimao de cada uma)
-    { const m = new THREE.BoxGeometry(0.96, 1.55, compInc + 0.2); m.translate(0, 0.17, 0); add(inc(m), MT.aco); [-0.5, 0.5].forEach(x => { const cr = new THREE.BoxGeometry(0.09, 0.07, compInc + 1.7); cr.translate(x, 0.98, 0); add(inc(cr), MT.corrimao); }); }
+    { const m = new THREE.BoxGeometry(0.96, 1.55, compInc + 0.2); m.translate(0, 0.17, 0); por(inc(m), MT.aco); [-0.5, 0.5].forEach(x => { const cr = new THREE.BoxGeometry(0.09, 0.07, compInc + 1.7); cr.translate(x, 0.98, 0); por(inc(cr), MT.corrimao); }); }
     // as pontas do corrimao fazem a curva para baixo nos patamares
-    [[z0 - dir * 0.85, y0], [zTopo + dir * 0.85, y0 + AND]].forEach(([z, y]) => [-1.56, -0.5, 0.5, 1.56].forEach(x => add(GE.caixa(0.1, 1.0, 0.5, x, y, z), MT.aco)));
+    [[z0 - dir * 0.85, y0], [zTopo + dir * 0.85, y0 + AND]].forEach(([z, y]) => [-1.56, -0.5, 0.5, 1.56].forEach(x => por(GE.caixa(0.1, 1.0, 0.5, x, y, z), MT.aco)));
     // patamares (pente de aluminio) em baixo e em cima
-    [[z0 - dir * 0.6, y0], [zTopo + dir * 0.6, y0 + AND]].forEach(([z, y]) => add(GE.caixa(3.6, 0.03, 1.2, 0, y, z), MT.aluminio));
+    [[z0 - dir * 0.6, y0], [zTopo + dir * 0.6, y0 + AND]].forEach(([z, y]) => por(GE.caixa(3.6, 0.03, 1.2, 0, y, z), MT.aluminio));
     // degraus: 2 pistas; os da 0->1 andam (InstancedMesh)
     const nD = Math.ceil((L_RAMPA + 2.4) / 0.4) + 1, geoD = new THREE.BoxGeometry(0.98, 0.24, 0.4);
     [-1.0, 1.0].forEach((xc, pi) => {
@@ -504,10 +506,10 @@ J.criarShopping = function (cena, seed, opts) {
   [[2, -1], [3, 1], [4, -1]].forEach(([c, s]) => { const a = s * (VZ - 0.6 - (VZ - PT - L_RAMPA)), b = s * VZ; laje(-1.85, Math.min(a, b), 1.85, Math.max(a, b), yDe(c)); });
   // na ponte do 1o andar: a escada que continua subindo esta interditada (corrente + placa)
   colisor(-1.8, -PT - 0.1, 1.8, -PT + 0.3, AND, AND + 1.2);
-  { const g = new THREE.TorusGeometry(1.7, 0.012, 4, 20, Math.PI); g.rotateX(Math.PI); g.scale(1, 0.15, 1); g.translate(0, AND + 1.0, -PT + 0.1); add(g, MV.amarelo); const mc = S({ map: TX.cartaz('INTERDITADA', 'NÃO SUBA', '#d8b418', '#1a1a1a'), roughness: 0.7 }); const p = new THREE.PlaneGeometry(0.5, 0.62); p.translate(0, AND + 0.7, -PT + 0.18); add(p, mc); }
+  { const K = kit(quadro(0, 0, 0), 'praca'), g = new THREE.TorusGeometry(1.7, 0.012, 4, 20, Math.PI); g.rotateX(Math.PI); g.scale(1, 0.15, 1); g.translate(0, AND + 1.0, -PT + 0.1); obra.antigo(K, g, MV.amarelo); obra.pedir(K, P => P('correnteP', 0, AND, -PT + 0.1, 0)); const mc = S({ map: TX.cartaz('INTERDITADA', 'NÃO SUBA', '#d8b418', '#1a1a1a'), roughness: 0.7 }); const p = new THREE.PlaneGeometry(0.5, 0.62); p.translate(0, AND + 0.7, -PT + 0.18); add(p, mc); }
   // chave de comando da escada rolante (interruptor A): no pe da pista que sobe
   const posChaveA = new THREE.Vector3(-1.95, 1.0, ESC.zBaixo + 1.0);
-  add(GE.caixa(0.08, 0.3, 0.2, -1.84, 0.85, ESC.zBaixo + 1.0), MT.aco); { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.02, 10), MV.luzVerm); k.rotation.z = Math.PI / 2; k.position.set(-1.89, 1.0, ESC.zBaixo + 1.0); grupo.add(k); escA.luzChave = k; }
+  { const K = kit(quadro(0, 0, 0), 'praca'); obra.antigo(K, GE.caixa(0.08, 0.3, 0.2, -1.84, 0.85, ESC.zBaixo + 1.0), MT.aco); obra.pedir(K, P => P('comandoP', -1.885, 0, ESC.zBaixo + 1.0, -Math.PI / 2)); } { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.02, 10), MV.luzVerm); k.rotation.z = Math.PI / 2; k.position.set(-1.89, 1.0, ESC.zBaixo + 1.0); grupo.add(k); escA.luzChave = k; }
 
   // GRADE DE ENROLAR no topo da escada (1o andar): a saida do capitulo 1 (desce na ultima cena)
   const gradeTopo = (() => {
@@ -838,14 +840,14 @@ J.criarShopping = function (cena, seed, opts) {
     foraVisivel = foraVis; const k = (cimaV ? 1 : 0) + '' + (foraVis ? 1 : 0); if (k === visKey) return; visKey = k;
     porRegiao.cima.forEach(m => m.visible = cimaV); porRegiao.fora.forEach(m => m.visible = foraVis);
     escadas.forEach((e, i) => { if (i) e.pistas.forEach(q => q.m.visible = cimaV); });
-    luzesFixas.forEach(l => { if (l !== lua) l.userData.sombraFixa = Math.max(l.userData.sombraFixa, 1); }); // refaz as sombras com o que apareceu
+    filaSombra = sombrasPool.slice(); // refaz as sombras com o que apareceu, uma lampada por quadro (todas juntas davam um soluco)
   }
 
   // ---------- atualizacao ----------
-  let somEscada = null, proxSombra = 4, idxSombra = 0;
+  let somEscada = null, proxSombra = 4, idxSombra = 0, filaSombra = [];
   const sombrasPool = luzesFixas.filter(l => l !== lua);
   function atualizar(t, dt, cam) {
-    if (cam) visibilidade(cam);
+    if (cam) visibilidade(cam); if (filaSombra.length) { const l = filaSombra.pop(); l.userData.sombraFixa = Math.max(l.userData.sombraFixa || 0, 1); }
     // de tempos em tempos refaz a sombra de uma lampada (portas que abriram, a grade, a criatura passando...)
     proxSombra -= dt; if (proxSombra <= 0 && sombrasPool.length) { proxSombra = 2.5; const l = sombrasPool[idxSombra++ % sombrasPool.length]; l.userData.sombraFixa = Math.max(l.userData.sombraFixa, 1); }
     for (const l of lampadas) {

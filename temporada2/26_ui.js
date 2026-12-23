@@ -138,7 +138,9 @@ J.T2.ui = (() => {
       if (ra.width > 0) pos = Math.max(0, (Math.min(ra.left + ra.width * pos / 100, Math.min(ra.right, lim) - raio) - ra.left) / ra.width * 100);
     }
     b.style.left = pos + '%';
-    const tocar = e => { e.preventDefault(); e.stopPropagation(); if (Q && Q.ativo && Q.alvo) acertar(); };
+    const tocar = e => { // (o mesmo dedo avisa duas vezes, pointerdown e touchstart: conta uma so)
+      e.preventDefault(); e.stopPropagation(); if (!Q || !Q.ativo || !Q.alvo) return; const ag = performance.now(); if (e.type === 'touchstart' && ag - (Q.dedo || -999) < 500) return; if (e.type === 'pointerdown') Q.dedo = ag; acertar();
+    };
     b.addEventListener('pointerdown', tocar); b.addEventListener('touchstart', tocar, { passive: false });
     Q.area.appendChild(b); Q.botao = b; Q.anel = anel;
     if (!primeira && o.modo !== 'martelar') { b.style.opacity = 0; requestAnimationFrame(() => { if (b) b.style.opacity = 1; }); }
