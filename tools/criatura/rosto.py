@@ -107,9 +107,13 @@ def desdobra(M, ref, uv, livres, lam=.35, voltas=9):
     X[f] = x.reshape(-1, 2); return X
 def virados(M, uv, area):  # quantas faces ficaram do avesso na carta
     f = np.zeros(len(uv), bool); f[list(area)] = True; F = M.F[f[M.F].all(1)]; a, b = uv[F[:, 2]] - uv[F[:, 0]], uv[F[:, 3]] - uv[F[:, 1]]; x = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]; av = x < 0 if (x > 0).sum() > (x < 0).sum() else x > 0; return int(av.sum()), len(F), [np.round(uv[F[k]].mean(0), 2).tolist() for k in np.where(av)[0][:40]]
-FI_BOCA, Y_BOCA = .96, -.050
-linha = lambda s: Y_BOCA + .017 * np.abs(s) ** 2.2 - .003 * (1 - s * s)           # os cantos sobem
-vao = lambda s: .0145 * (1 - np.abs(s) ** 3.2) + .0022                               # metade da abertura entre as gengivas
+FI_E, FI_D, Y_BOCA = .94, .58, -.054          # ate onde a boca vai de cada lado (rad): o lado E (-x) esta rasgado ate a bochecha
+fi = lambda s: np.asarray(s, float) * np.where(np.asarray(s) < 0, FI_E, FI_D)
+def linha(s):  # meio da fenda: do lado inteiro o canto cai, do lado rasgado o corte segue para tras e sobe so um pouco. Um grito torto, nunca um sorriso
+    s = np.asarray(s, float); a = np.abs(s); return Y_BOCA + .0030 * (1 - s * s) + .0010 * np.sin(5.3 * s + .8) + np.where(s < 0, -.0075 * suave(.10, .62, a) + .0060 * suave(.62, 1.0, a), -.0125 * a ** 2.2)
+def vao(s, lado=0):  # metade da abertura entre os labios. lado: 1 = labio de cima, -1 = o de baixo (cada um rasgado do seu jeito), 0 = a media
+    s = np.asarray(s, float); g = lambda c, r: np.exp(-((s - c) / r) ** 2); a = np.abs(s); b = np.where(s < 0, .0178 * (1 - .52 * suave(.42, .70, a)) * (1 - a ** 5), .0178 * (1 - a ** 2.2)) + .0022
+    c = b + .0050 * g(-.30, .13) - .0026 * g(.18, .14) + .0030 * g(-.80, .07) - .0030 * g(-.66, .05) + .0011 * np.sin(s * 31 + .6) * (1 - a ** 3); d = b + .0044 * g(-.52, .10) - .0022 * g(.35, .20) - .0030 * g(-.74, .05) + .0010 * np.sin(s * 27 - 1.1) * (1 - a ** 3); return c if lado > 0 else d if lado < 0 else (c + d) / 2
 def esculpir0(m, V, M, P):
     """L0. P: espaco da cabeca. Devolve a posicao nova e as informacoes da boca (aneis em ordem, casca)."""
     r = regioes(m, M, P); P = P.copy(); tudo = set(); A0 = P.copy()
@@ -117,16 +121,18 @@ def esculpir0(m, V, M, P):
     tudo |= r['nariz']; boca = set().union(*r['boca'][:29]); P = M.membrana(P, tudo | boca)
     # ---- caveira por baixo da pele
     or_ = np.maximum(mascara(m, 'ears/r-ear-trans-up', .30, .92), mascara(m, 'ears/l-ear-trans-up', .30, .92)); t = (1 - or_) * suave(-.17, -.11, P[:, 1]); y, z = P[:, 1].copy(), P[:, 2].copy()
-    P[:, 2] -= t * suave(.06, .21, y) * suave(.02, .15, z) * .024; P[:, 2] -= t * suave(-.02, -.12, z) * suave(-.03, .10, y) * .034; P[:, 1] += t * suave(.10, .21, y) * suave(.08, -.06, z) * .012; P[:, 0] *= 1 - t * (.10 * suave(.02, .14, y) + .05)
+    P[:, 2] -= t * suave(.055, .21, y) * suave(.02, .15, z) * .036; P[:, 2] -= t * suave(-.02, -.12, z) * suave(-.03, .10, y) * .040; P[:, 1] -= t * suave(.07, .22, y) * (.044 - .020 * suave(.06, -.08, z)); P[:, 0] *= 1 - t * (.075 * suave(.02, .14, y) + .06)
+    P[:, 2] += t * np.exp(-(x_ := P[:, 0] / .034) ** 2 - ((y - .150) / .050) ** 2) * suave(.05, .12, z) * .004 - t * np.exp(-((np.abs(P[:, 0]) - .050) / .020) ** 2 - ((y - .128) / .030) ** 2) * suave(.05, .12, z) * .006   # testa: osso no meio, covas dos lados
     for s in (1, -1):
-        P[:, 0] -= s * t * G(P, (s * .082, .080, .060), (.03, .036, .036)) * .015                                                                             # tempora funda
-        P[:, 2] += t * G(P, (s * .036, .083, .148), (.036, .012, .03)) * .006                                                                                 # osso da sobrancelha
-        q = (P - [s * .041, .047, .146]) / [.0265, .0215, .05]; k = np.exp(-(np.abs(q) ** 2.4).sum(1)); P[:, 2] -= t * k * .0235; P[:, 0] -= s * t * k * .002    # orbita: pele afundada num buraco sem olho
-        P += (t * G(P, (s * .072, .020, .106), (.022, .0125, .03)) * .010)[:, None] * [s * .75, .1, .65]                                                       # maca do rosto
-        P -= (t * G(P, (s * .070, -.016, .098), (.022, .020, .036)) * .015)[:, None] * [s * .92, 0, .40]                                                      # bochecha funda
-        P += (t * G(P, (s * .066, -.070, .040), (.026, .020, .034)) * .012)[:, None] * [s, -.25, 0]                                                           # angulo da mandibula
+        P[:, 0] -= s * t * G(P, (s * .082, .080, .060), (.03, .036, .036)) * .017                                                                             # tempora funda
+        P[:, 2] += t * G(P, (s * .040, .080 - .004 * (s > 0), .148), (.034, .012, .03)) * .0150                                                                                 # osso da sobrancelha
+        q = (P - [s * .0425, .045 - .004 * (s > 0), .140]) / [.0290, .0245 + .0030 * (s > 0), .06]; k = np.exp(-(np.abs(q) ** 3.0).sum(1)); P[:, 2] -= t * k * (.047 + .004 * (s > 0)); P[:, 0] -= s * t * k * .004    # orbita: um buraco fundo, com a pele colada no fundo dele
+        P += (t * G(P, (s * .072, .014, .106), (.022, .0110, .03)) * .0145)[:, None] * [s * .75, .1, .65]                                                       # maca do rosto
+        P -= (t * G(P, (s * .070, -.024, .096), (.024, .024, .038)) * .0225)[:, None] * [s * .92, 0, .40]                                                      # bochecha funda
+        P += (t * G(P, (s * .066, -.076, .036), (.026, .018, .034)) * .014)[:, None] * [s, -.25, 0]                                                           # angulo da mandibula
+    P -= (t * G(P, (-.052, .150, .080), (.030, .026, .034)) * .0105)[:, None] * [-.62, .45, .64]      # o cranio afundado de um lado
     P[:, 2] += t * G(P, (0, .045, .150), (.011, .030, .03)) * .0065; P[:, 2] -= t * G(P, (0, .004, .150), (.017, .019, .03)) * .0085                            # osso do nariz e a abertura da caveira
-    P[:, 1] -= t * suave(-.060, -.105, P[:, 1]) * suave(.05, .13, P[:, 2]) * .016; P[:, 0] *= 1 - t * suave(-.05, -.105, P[:, 1]) * suave(.06, .13, P[:, 2]) * .24   # queixo fino
+    P[:, 1] -= t * suave(-.060, -.105, P[:, 1]) * suave(.03, .12, P[:, 2]) * .025; P[:, 0] *= 1 - t * suave(-.05, -.115, P[:, 1]) * suave(.05, .13, P[:, 2]) * .30   # queixo comprido e fino
     # ---- boca nova: os aneis da boca antiga viram uma fenda larga colada na casca do rosto
     R = casca(P, m.F0); rr = r['lacos']; info = dict(casca=R, lacos=rr); S = lambda f, yy: R(np.stack([np.clip(yy, -.128, .118), np.clip(f, -1.88, 1.88)], 1)); novo = P.copy(); MARG = 10; info['cima'], info['baixo'] = [], []
     FORA = np.array([0, 1.5, 3.2, 5.2, 7.4, 9.8, 12.4, 15.2, 18.2]) * .001                       # distancia de cada laco ate a beirada, por fora
@@ -136,33 +142,41 @@ def esculpir0(m, V, M, P):
         info['cima'].append(l[ca]); info['baixo'].append(l[cb])
         for c, sg in ((ca, 1), (cb, -1)):
             x = np.linspace(-1, 1, len(c)); s = np.sign(x) * np.abs(x) ** .94
-            if k >= 0: f = s * (FI_BOCA + FORA[k] * 5.5); yy = linha(s) + sg * (vao(s) + FORA[k] * (1. if sg > 0 else .86) * (1 - .55 * np.abs(s) ** 4)) * (np.abs(s) < .999); rad = S(f, yy) + .0020 * np.exp(-((k - 1.4) / 1.2) ** 2)
-            else: a, h = DENTRO[-k - 1]; f = s * FI_BOCA * (1 - .012 * -k); yy = linha(s) + sg * (vao(s) + h * .001 * (1 - .45 * s * s)) * (np.abs(s) < .999); rad = np.maximum(np.minimum(S(s * FI_BOCA, linha(s)) - a * .001, S(f, yy) - min(a, 7.) * .001), .012)
+            if k >= 0: f = fi(s) + s * FORA[k] * 5.5; yy = linha(s) + sg * (vao(s, sg) + FORA[k] * (1. if sg > 0 else .86) * (1 - .55 * np.abs(s) ** 4)) * (np.abs(s) < .999); rad = S(f, yy) + .0020 * np.exp(-((k - 1.4) / 1.2) ** 2)
+            else: a, h = DENTRO[-k - 1]; f = fi(s) * (1 - .012 * -k); yy = linha(s) + sg * (vao(s, sg) + h * .001 * (1 - .45 * s * s)) * (np.abs(s) < .999); rad = np.maximum(np.minimum(S(fi(s), linha(s)) - a * .001, S(f, yy) - min(a, 7.) * .001), .012)
             novo[l[c]] = np.stack([np.sin(f) * rad, yy, .02 + np.cos(f) * rad], 1)
     # a pele em volta escorrega ate o lugar novo sem dobrar: carta azimutal em volta do queixo/boca, com passos pequenos de um campo harmonico
     fix = set().union(*[set(a) for a in rr]); fundo = set(r['boca'][0]); f = fundo
     while f: f = set().union(*[M.viz[v] for v in f]) - fix - fundo; fundo |= f
-    uv = carta(P); R2 = casca2(P, m.F0, uv); zona = (np.abs(R2(np.clip(uv[:, ::-1], -1.95, 1.95)) - np.linalg.norm(P - C0, axis=1)) < .0035) & (np.hypot(uv[:, 0], uv[:, 1]) < 1.62) & (or_ < .85) & (P[:, 1] < .034) & (np.linalg.norm(P - C0, axis=1) < .150) & (P[:, 1] > -.135); per = set(); f = set(rr[-1])
+    uv = carta(P); perto_ = (np.linalg.norm(P - C0, axis=1) < .152) & (or_ < .85) & (P[:, 1] > -.150); R3 = casca2(P, m.F0[perto_[m.F0].all(1)], uv); R2 = casca2(P, m.F0, uv); zona = (np.abs(R2(np.clip(uv[:, ::-1], -1.95, 1.95)) - np.linalg.norm(P - C0, axis=1)) < .0035) & (np.hypot(uv[:, 0], uv[:, 1]) < 1.62) & (or_ < .85) & (P[:, 1] < .034) & (np.linalg.norm(P - C0, axis=1) < .150) & (P[:, 1] > -.135); per = set(); f = set(rr[-1])
     while f: f = {v for v in set().union(*[M.viz[v] for v in f]) - fix - per - fundo if zona[v]}; per |= f
-    l = np.array(rr[-1]); uv2 = desdobra(M, uv, escorrega(M, uv, sorted(per), l, carta(novo[l]), 40), sorted(per)); v = np.array(sorted(per)); P2 = novo; P2[v] = descarta(uv2[v], R2(np.clip(uv2[v][:, ::-1], -1.95, 1.95)))
+    l = np.array(rr[-1]); uv2 = desdobra(M, uv, escorrega(M, uv, sorted(per), l, carta(novo[l]), 40), sorted(per)); v = np.array(sorted(per)); P2 = novo; P2[v] = descarta(uv2[v], np.minimum(R3(np.clip(uv2[v][:, ::-1], -1.95, 1.95)), .150))
     info['virados'] = virados(M, uv2, per | set(rr[-1])); info['antes'] = virados(M, uv, per | set(rr[-1]))[:2]; info['carta'] = R2
     P2 = M.membrana(P2, fundo, 1)
     info['regioes'] = r; info['orelha'] = or_; return P2, info
 def orelha(m, M, P, L, op=None):
     """aumenta so a orelha (a pele em volta fica no lugar): concha virada para a frente, ponta alta e larga, base estreita"""
-    s = LADOS[L][1]; o = dict(alto=1., largo=1., abre=.86, inclina=.26, tras=.16, rasgos=()); o.update(op or {}); w0 = np.zeros(len(P)); al_ = mh.alvo('ears/%s-ear-trans-up' % LADOS[L][0]); k_ = np.linalg.norm(al_[1], axis=1); w0[al_[0]] = k_ / k_.max(); w = (w0 > .985) * 1.; volta = np.where((w0 > .02) & (w0 <= .985))[0]
-    A = np.array([s * .0790, .020, .010]); q = (P - A) * [s, 1, 1]; a, b, c = q[:, 1], -q[:, 2], q[:, 0]; h = np.clip((a + .050) / .100, 0, 1.1)
-    a2 = a * (2.0 + 1.35 * suave(.30, 1.0, h)) * o['alto']; b2 = b * (2.25 + .62 * np.sin(np.clip(h, 0, 1) * np.pi)) * o['largo']; c2 = c * 1.55; b2 = b2 - .20 * suave(.75, 1.05, h) * b2; g = o['abre']; sg, cg = np.sin(g), np.cos(g)
-    n = np.array([cg, 0, sg]); lar = np.array([sg, 0, -cg]); up = np.array([o['inclina'], 1, -o['tras']]); up /= np.linalg.norm(up); q2 = up * a2[:, None] + lar * b2[:, None] + n * c2[:, None]; al = np.clip(a2, 0, None); q2 -= n * (al[:, None] ** 2 * 1.3) * .5; q2 += n * (b2[:, None] ** 2 * 2.6)   # a ponta cai para tras; a borda de fora vira para a frente (concha)
-    cen = up * .035 * o['alto'] + lar * .055; v = q2 - cen; ru, rl = v @ up, v @ lar; rad = np.hypot(ru, rl); th = np.arctan2(rl, ru); mx = np.array([rad[(w > .5) & (np.abs((th - t + np.pi) % (2 * np.pi) - np.pi) < .22)].max(initial=1e-3) for t in np.linspace(-np.pi, np.pi, 65)]); lim = np.interp(th, np.linspace(-np.pi, np.pi, 65), mx); k = np.zeros(len(P))
+    s = LADOS[L][1]; o = dict(alto=1., largo=1., ponta=.28, abre=.62, inclina=.20, tras=.30, lobo=.30, concha=2.6, saia=1.05, rasgos=()); o.update(op or {}); w0 = np.zeros(len(P)); al_ = mh.alvo('ears/%s-ear-trans-up' % LADOS[L][0]); k_ = np.linalg.norm(al_[1], axis=1); w0[al_[0]] = k_ / k_.max(); w = (w0 > .985) * 1.; volta = np.where((w0 > .02) & (w0 <= .985))[0]
+    A = np.array([s * .0790, .020, .010]); A1 = np.array([s * .0725, .018, .004]); q = (P - A) * [s, 1, 1]; a, b, c = q[:, 1], -q[:, 2], q[:, 0]; h = np.clip((a + .050) / .100, 0, 1.1)
+    a2 = a * (1.75 + o['ponta'] * suave(.45, 1.0, h) + o['lobo'] * suave(.32, .0, h)) * o['alto']; b2 = b * (1.62 + .22 * np.sin(np.clip(h, 0, 1) * np.pi)) * o['largo']; c2 = c * o['saia']; b2 = b2 - .22 * suave(.30, .02, h) * b2; g = o['abre']; sg, cg = np.sin(g), np.cos(g)
+    n = np.array([cg, 0, sg]); lar = np.array([sg, 0, -cg]); up = np.array([o['inclina'], 1, -o['tras']]); up /= np.linalg.norm(up); q2 = up * a2[:, None] + lar * b2[:, None] + n * c2[:, None]; al = np.clip(a2, 0, None); q2 -= n * (al[:, None] ** 2 * 1.3) * .5; q2 += n * (b2[:, None] ** 2 * o['concha'])   # a ponta cai para tras; a borda de fora vira para a frente (concha)
+    cen = up * .012 * o['alto'] + lar * .030; v = q2 - cen; ru, rl = v @ up, v @ lar; rad = np.hypot(ru, rl); th = np.arctan2(rl, ru); mx = np.array([rad[(w > .5) & (np.abs((th - t + np.pi) % (2 * np.pi) - np.pi) < .22)].max(initial=1e-3) for t in np.linspace(-np.pi, np.pi, 65)]); lim = np.interp(th, np.linspace(-np.pi, np.pi, 65), mx); k = np.zeros(len(P))
     for t, larg, prof in o['rasgos']: d = np.abs((th - t + np.pi) % (2 * np.pi) - np.pi) / larg; k = np.maximum(k, prof * np.clip(1 - d, 0, 1) ** .8)
     k = k * suave(.45, .80, rad / lim); q2 = q2 - (up * ru[:, None] + lar * rl[:, None]) * k[:, None]
-    P = P + w[:, None] * (A + q2 * [s, 1, 1] - P); return M.membrana(P, volta.tolist(), 1), w
+    P = P + w[:, None] * (A1 + q2 * [s, 1, 1] - P); return M.membrana(P, volta.tolist(), 1), w
 LADOS = {'E': ('r', -1), 'D': ('l', 1)}
+def cristas(u, v, sem, vezes=5):  # pregas compridas (0..1, 1 no fundo do vinco) correndo ao longo de v
+    r = np.random.default_rng(sem); o = np.zeros(len(u))
+    for _ in range(vezes): f, a, b, c = r.uniform(.7, 1.6), r.uniform(0, 6.3), r.uniform(1.2, 3.2), r.uniform(.2, .6); o += np.sin(u * f + a + c * np.sin(v * b + a * 2.1)) / vezes * 1.6
+    return (1 - np.abs(np.clip(o, -1, 1))) ** 5
 def relevo(P, N, W):
-    """detalhes medios do rosto (L2): narinas de caveira, rugas presas nas orbitas, labio repuxado"""
-    w = (W['cabeca'] + W['mandibula']).clip(0, 1); x, y, z = P.T; ax = np.abs(x); fr = suave(.2, .6, N[:, 2]) * (z > .08); h = np.zeros(len(P))
+    """detalhes medios do rosto (L2): narinas de caveira, pregas da pele puxada para dentro das orbitas, bochecha murcha, labio rachado, tendoes"""
+    w = (W['cabeca'] + W['mandibula']).clip(0, 1); x, y, z = P.T; ax = np.abs(x); fr = suave(.2, .6, N[:, 2]) * (z > .08); h = np.zeros(len(P)); ang = np.arctan2(x, z - .02)
     f = ((ax - (.0088 - .16 * (y + .006))) / .0040) ** 2 + ((y + .006) / .0135) ** 2; h -= w * fr * np.exp(-f ** 1.5) * .0125; h += w * fr * np.exp(-((np.sqrt(f) - 1.75) / .5) ** 2) * .0011
-    q = (P - [0, .047, 0]); e = np.hypot((ax - .041) / .0265, q[:, 1] / .0215); t = np.arctan2(q[:, 1] / .0215, (ax - .041) / .0265); an = np.exp(-((e - .62) / .34) ** 2); h -= w * (z > .07) * an * (np.sin(t * 13 + np.sin(t * 5 + np.sign(x)) * 1.7) * .5 + .5) ** 2 * .0016      # pregas da pele puxada para dentro da orbita
-    h -= w * (z > .07) * np.exp(-((y - .046 - .10 * (ax - .041) ** 2 * 10) / .0016) ** 2) * suave(.020, .012, np.abs(ax - .041)) * .0022                                              # cicatriz onde seria o olho
+    q1 = y - (.045 - .004 * (x > 0)); e = np.hypot((ax - .0425) / .0290, q1 / .0260); t = np.arctan2(q1 / .0260, (ax - .0425) / .0290); an = np.exp(-((e - .92) / .30) ** 2); h -= w * (z > .05) * an * cristas(t * 5.2, e * 2.5, 4) * .0021 * (1 - .55 * suave(.2, .9, q1 / .026)); h -= w * (z > .05) * np.exp(-((e - .45) / .20) ** 2) * cristas(t * 7, e * 3, 9) * .0009      # pregas presas na beirada da orbita, sumindo para dentro
+    bo = np.array([np.sin(ang), y - linha(np.where(x < 0, ang / FI_E, ang / FI_D))]).T; s_ = np.where(x < 0, ang / FI_E, ang / FI_D); dy = np.abs(bo[:, 1]) - vao(np.clip(s_, -1, 1), 0) * (np.abs(s_) < 1); dl = np.hypot(np.maximum(np.abs(s_) - 1, 0) * np.where(x < 0, FI_E, FI_D) * .10, np.maximum(dy, 0)); perto = np.exp(-(dl / .017) ** 2) * suave(.0005, .004, dl)
+    h -= w * (z > .02) * perto * cristas(ang * 62, y * 30, 21, 4) * .0022                                                                                # labio seco: vincos para cima e para baixo da boca
+    ch = np.exp(-((y + .030) / .036) ** 2) * suave(.55, .80, np.abs(ang)) * suave(1.62, 1.30, np.abs(ang)); h -= w * ch * cristas(np.abs(ang) * 21 + y * 55, y * 26, 33, 4) * .0034; h += w * ch * cristas(np.abs(ang) * 17 - y * 46 + 2, y * 20, 35, 4) * .0016      # bochecha murcha: pregas da maca ate o queixo
+    qx = suave(-.070, -.088, y) * suave(.02, .07, z); h -= w * qx * cristas(x * 210, y * 40, 41, 4) * .0016
+    te = suave(.055, .075, y) * suave(.0, .5, N[:, 2]) * (z > .04); h -= w * te * cristas(y * 150 + 3 * np.sin(x * 40), x * 30, 51, 3) * .0008                    # testa
     return h

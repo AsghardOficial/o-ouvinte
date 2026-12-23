@@ -62,13 +62,14 @@ class Relevo:
         return h
     def braco(s, P, N, W, L):
         T, h = s.m.T, np.zeros(len(P)); g = 1 if L == 'D' else -1; B, A = .82, .86; dif = s.dif
-        t, a, r, _ = s.cil(P, 'ombro' + L, B); w = W['ombro' + L]; k = w * suave(.10, .28, t) * (1 - suave(.86, .97, t)); h += k * g2(r * dif(a, 0), .017) * np.sin(np.clip((t - .15) / .75, 0, 1) * np.pi) * .0075; h += k * g2(r * dif(a, np.pi), .018) * np.sin(np.clip((t - .12) / .8, 0, 1) * np.pi) * .0045
-        for c in (1.45, -1.45): h -= k * g2(r * dif(a, c), .011) * .0060
+        t, a, r, _ = s.cil(P, 'ombro' + L, B); w = W['ombro' + L]; k = w * suave(.10, .28, t) * (1 - suave(.86, .97, t)); h -= w * np.sin(np.clip((t - .06) / .86, 0, 1) * np.pi) * .0045; tz = .10 * np.sin(t * 9 + g); h += k * g2(r * dif(a, tz), .0125) * np.sin(np.clip((t - .15) / .75, 0, 1) * np.pi) * .0125; h += k * g2(r * dif(a, np.pi + tz), .0130) * np.sin(np.clip((t - .12) / .8, 0, 1) * np.pi) * .0095; h += k * g2(r * dif(a, .62 * g), .0050) * suave(.45, .62, t) * .0050
+        for c in (1.35, -1.35, 2.25, -2.25): h -= k * g2(r * dif(a, c + .8 * tz), .0088) * (.0078 if abs(c) < 2 else .0045)
         h -= w * suave(.02, .15, t) * (1 - suave(.25, .45, t)) * np.exp(-(dif(a, g * np.pi / 2) / .8) ** 2) * .008                         # deltoide seco
         u, b, q, Q = s.cil(P, 'ante' + L, A); wa = W['ante' + L]; ju = (w + wa).clip(0, 1); y = Q[:, 1]
         h += ju * np.exp(-((y - .004) / .026) ** 2) * g2(q * dif(b, np.pi), .017) * .0190; h -= ju * np.exp(-((y - .012) / .034) ** 2) * (g2(q * (np.abs(dif(b, np.pi)) - 1.05), .010) * .0075)
         for c in (np.pi / 2, -np.pi / 2): h += ju * np.exp(-((y - .010) / .022) ** 2) * g2(q * dif(b, c), .016) * .0105
-        k = wa * suave(.03, .12, u) * (1 - suave(.90, .985, u)); mg = 1 if L == 'E' else -1; h += k * g2(q * dif(b, np.pi - .25 * mg), .0075) * .0068; h -= k * g2(q * dif(b, np.pi - .25 * mg + .62), .0075) * .0062; h -= k * g2(q * dif(b, np.pi - .25 * mg - .66), .0085) * .0062
+        k = wa * suave(.03, .12, u) * (1 - suave(.90, .985, u)); mg = 1 if L == 'E' else -1; h -= k * np.sin(np.clip((u - .05) / .9, 0, 1) * np.pi) * .0030; h += k * g2(q * dif(b, np.pi - .25 * mg), .0066) * .0098; h -= k * g2(q * dif(b, np.pi - .25 * mg + .62), .0078) * .0098; h -= k * g2(q * dif(b, np.pi - .25 * mg - .66), .0085) * .0098; h += k * suave(.42, .16, u) * g2(q * dif(b, 1.25 * mg), .013) * .0080; h += k * g2(q * dif(b, .95 * mg + .15 * np.sin(u * 8)), .0050) * .0050
+        for c in (-.42, -.05, .34): h += k * suave(.30, .55, u) * g2(q * dif(b, c + .10 * np.sin(u * 11 + c * 7)), .0036) * .0046          # tendoes do lado de dentro
         h -= k * suave(.40, .62, u) * g2(q * np.abs(dif(b, 0)), .030) * .0025
         return h
     def mao(s, P, N, W, L):
@@ -87,19 +88,25 @@ class Relevo:
         return h
     def perna(s, P, N, W, L):
         T, h, dif = s.m.T, np.zeros(len(P)), s.dif; C, K = .68, .66; t, a, r, _ = s.cil(P, 'coxa' + L, C); w = W['coxa' + L]; k = w * suave(.12, .3, t) * (1 - suave(.84, .97, t))
-        h += k * g2(r * dif(a, 0), .020) * .0045
-        for c in (.85, -.85): h -= k * g2(r * dif(a, c), .013) * .0070
+        h -= w * np.sin(np.clip((t - .10) / .82, 0, 1) * np.pi) * .0060; h += k * g2(r * dif(a, .08 * np.sin(t * 8)), .0160) * .0095; h += k * suave(.35, .60, t) * (g2(r * dif(a, .52), .0085) + g2(r * dif(a, -.52), .0085)) * .0060
+        for c in (.95, -.95, 1.9, -1.9): h -= k * g2(r * dif(a, c), .0120) * (.0100 if abs(c) < 1 else .0070)
         for c in (np.pi - .75, np.pi + .75): h += w * suave(.45, .8, t) * g2(r * dif(a, c), .0085) * .0080 * (1 - suave(1.02, 1.08, t))
         u, b, q, Q = s.cil(P, 'canela' + L, K); wc = W['canela' + L]; ju = (w + wc).clip(0, 1); y = Q[:, 1]; rp = np.sqrt((q * dif(b, 0)) ** 2 + (y - .018) ** 2); h += ju * suave(-.1, .5, np.cos(b)) * np.exp(-(rp / .034) ** 2.4) * .0095; h -= ju * suave(-.1, .5, np.cos(b)) * g2(rp - .054, .016) * .0048
         for c in (np.pi / 2, -np.pi / 2): h += ju * np.exp(-((y - .012) / .032) ** 2) * g2(q * dif(b, c), .022) * .0095
         h -= ju * np.exp(-((y - .005) / .040) ** 2) * g2(q * dif(b, np.pi), .018) * .0120
-        k = wc * suave(.06, .14, u) * (1 - suave(.86, .97, u)); h += k * g2(q * dif(b, .06), .0080) * .0072; h -= k * g2(q * dif(b, .75), .012) * .0065; h -= k * g2(q * dif(b, -.70), .012) * .0065; h -= k * np.exp(-((u - .32) / .20) ** 2) * g2(q * dif(b, np.pi), .035) * .0130
+        k = wc * suave(.06, .14, u) * (1 - suave(.86, .97, u)); h += k * g2(q * dif(b, .06), .0060) * .0105; h += k * suave(.55, .20, u) * (g2(q * dif(b, 2.35), .010) + g2(q * dif(b, -2.35), .010)) * .0085; h -= k * (g2(q * dif(b, 1.55), .010) + g2(q * dif(b, -1.55), .010)) * .0060; h -= k * g2(q * dif(b, .75), .012) * .0065; h -= k * g2(q * dif(b, -.70), .012) * .0065; h -= k * np.exp(-((u - .32) / .20) ** 2) * g2(q * dif(b, np.pi), .035) * .0130
         k = wc * suave(.55, .78, u); f = (k + W['pe' + L] * (y > -K - .02)).clip(0, 1); h += f * g2(q * dif(b, np.pi), .0070) * .0065; h -= f * suave(.6, .8, u) * (g2(q * dif(b, np.pi - .95), .0085) + g2(q * dif(b, np.pi + .95), .0085)) * .0075
         wp = (W['pe' + L] + W['canela' + L]).clip(0, 1); To, Rp = T['pe' + L], s.m.R['pe' + L]; o = (P - To) @ Rp
         for sg in (1, -1): h += wp * np.exp(-(((o[:, 0] - sg * .034) / .017) ** 2 + ((o[:, 1] - .002) / .019) ** 2 + ((o[:, 2] - .004) / .021) ** 2)) * .0105
         cima = suave(.0, .5, N[:, 1]); wd = (W['pe' + L] + W['dpe' + L]).clip(0, 1)
         for j in range(5): xj = (j - 2) * .0165 * (1 if L == 'D' else 1); al_ = np.clip((o[:, 2] - .035) / .17, 0, 1.4); h += wd * cima * g2(o[:, 0] - xj * (.35 + .85 * al_), .0040) * suave(.02, .2, al_) * (1 - suave(1.0, 1.35, al_)) * .0048
         for j in range(4): xj = (j - 1.5) * .0165; al_ = np.clip((o[:, 2] - .035) / .17, 0, 1.4); h -= wd * cima * g2(o[:, 0] - xj * (.35 + .85 * al_), .0055) * suave(.35, .6, al_) * (1 - suave(.95, 1.15, al_)) * .0050
+        return h
+    def murcha(s, P, N, W, ruido):  # dobrinhas de pele que sobrou: atravessadas, caindo para o lado de baixo
+        h = np.zeros(len(P)); T, R = s.m.T, s.m.R
+        for L in 'ED':
+            for nm, C, fo in (('ombro', .82, 1.), ('ante', .86, .8), ('coxa', .68, .9), ('canela', .66, .9)):
+                w = W[nm + L]; q = (P - T[nm + L]) @ R[nm + L]; t = -q[:, 1]; a = np.arctan2(q[:, 0], q[:, 2]); k = w * suave(.02, .10, t) * (1 - suave(C - .10, C - .02, t)); e = np.stack([np.cos(a) * 1.7 + 9 * ord(L), t * 62 + 2.2 * np.cos(a + 1) , np.sin(a) * 1.7], 1); n = ruido(e, 211); g = ruido(np.stack([np.cos(a) * 1.1, t * 9, np.sin(a) * 1.1 + ord(L)], 1), 213); h -= k * fo * (1 - np.abs(n)) ** 4 * suave(-.35, .45, g) * .0030; h += k * ruido(np.stack([np.cos(a) * 2.6, t * 7, np.sin(a) * 2.6 + 3 * ord(L)], 1), 217) * .0026
         return h
     def tudo(s, P, N, W):
         h = s.tronco(P, N, W) + s.pescoco(P, N, W)

@@ -4,6 +4,7 @@ import sys, os, time, pickle, subprocess, numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); sys.path.insert(0, os.path.join(AQUI, '..', 'pessoa'))
 import molde, rosto, corpo, dentes, cc
 import scipy.sparse as sp
+from scipy.spatial import cKDTree
 from scipy.sparse.csgraph import dijkstra
 from molde import suave, N as uni, quat, quadro
 OSSOS = ['quadril', 'tronco', 'peito', 'pescoco', 'cabeca', 'mandibula'] + ['or%d%s' % (k, L) for k in (1, 2, 3) for L in 'ED'] + [n + L for L in 'ED' for n in ('coxa', 'canela', 'pe', 'dpe')] + [n + L for L in 'ED' for n in ('ombro', 'ante', 't1', 't2', 'mao')] + ['f%d%s%d' % (f, L, k) for L in 'ED' for k in range(4) for f in (1, 2, 3)] + ['p%d%s' % (f, L) for L in 'ED' for f in (1, 2, 3)] + ['lin1', 'lin2', 'lin3']
@@ -39,7 +40,7 @@ LEQUE = {'E': [('or2E', .74, (.066, -.020, -.040), .62, .62, 1.12), ('or3E', .50
 def cria(): return molde.Molde(rosto=False, extra=[('head/head-fat-decr', .8)])
 def etapa_malha(D):
     m = cria(); c = m.b['g'] == 0; m.F0 = m.b['f'][c]; FU = m.b['fuv'][c]; V = m.deforma(); M = rosto.Malha(m.F0, len(V)); V = corpo.alisa(m, M, V); P, info = rosto.esculpir0(m, V, M, V - m.T['cabeca']); print('avesso', info['virados'][:2])
-    P, wE = rosto.orelha(m, M, P, 'E', dict(alto=1.36, inclina=.36, tras=.26, rasgos=[(.55, .13, .42), (1.35, .09, .24), (2.0, .16, .30)])); P, wD = rosto.orelha(m, M, P, 'D', dict(alto=1.30, abre=.80, inclina=.30, tras=.30, rasgos=[(.15, .10, .22), (.95, .20, .46), (1.75, .10, .26)]))
+    P, wE = rosto.orelha(m, M, P, 'E', dict(alto=1.04, largo=1.02, abre=.26, inclina=.06, tras=.42, rasgos=[(.70, .12, .34), (1.50, .08, .20), (2.15, .15, .26)])); P, wD = rosto.orelha(m, M, P, 'D', dict(alto=.92, largo=.96, abre=.16, inclina=.0, tras=.54, lobo=.62, rasgos=[(.10, .22, .42), (1.05, .10, .28), (1.80, .12, .30)]))
     V = P + m.T['cabeca']; A = pesos(m, M, V, info, wE + wD); B = quadros(m); cab = m.T['cabeca']
     for L, w in (('E', wE), ('D', wD)):
         s = -1 if L == 'E' else 1; base = cab + [s * .079, .010, .005]; i = IO['or1' + L]
@@ -69,11 +70,12 @@ def etapa_malha(D):
         for osso, tam, lugar, tras, cai, alto in LEQUE[L]:
             q = q0 * [1, alto, 1]; q = q @ rot([0, 0, 1], -cai).T @ rot([0, 1, 0], tras).T * tam; fundo = 1 - suave(.0, .03, np.linalg.norm(q0, axis=1)); X = (np.asarray(lugar) + q) * [s, 1, 1] + cab; a = np.zeros((len(X), len(OSSOS))); k = suave(.010, .05, np.linalg.norm(q, axis=1)); a[:, IO[osso]] = k; a[:, IO['cabeca']] = 1 - k; pc[osso] = dict(V=X, F=F2, A=a, lab=np.full(len(F2), ri[osso]), cost=np.zeros((0, 2), int), fonte=np.where(ff)[0]); B[osso] = (cab + np.asarray(lugar) * [s, 1, 1], np.eye(3))
     # ---- calca rasgada: copia da pele da bacia e das coxas
-    h = f(W['pelve'] + W['spine05'] + W['spine04'] + W['coxaE'] + W['coxaD'] + W['canelaE'] + W['canelaD']); g = corpo_ & (h > .5) & (cen[:, 1] < 1.56) & (cen[:, 1] > .44); iv, F2 = np.unique(F[g], return_inverse=True); F2 = F2.reshape(-1, 4); X = V[iv]; zf = np.where(cen[g][:, 1] > 1.08, zc[g], np.interp(cen[g][:, 1], [.4, .62, .8, 1.08], [.045, .055, .035, .02])); atras = cen[g][:, 2] < zf
+    h = f(W['pelve'] + W['spine05'] + W['spine04'] + W['coxaE'] + W['coxaD'] + W['canelaE'] + W['canelaD']); g = corpo_ & (h > .5) & (cen[:, 1] < 1.56) & (cen[:, 1] > .26); iv, F2 = np.unique(F[g], return_inverse=True); F2 = F2.reshape(-1, 4); X = V[iv]; zf = np.where(cen[g][:, 1] > 1.08, zc[g], np.interp(cen[g][:, 1], [.26, .4, .62, .8, 1.08], [.030, .045, .055, .035, .02])); atras = cen[g][:, 2] < zf
     ee = np.sort(np.stack([F2, np.roll(F2, -1, 1)], 2).reshape(-1, 2), 1); ff = np.repeat(np.arange(len(F2)), 4); o = np.lexsort((ee[:, 1], ee[:, 0])); ee, ff = ee[o], ff[o]; ig = (ee[:-1] == ee[1:]).all(1); i1 = np.where(ig)[0]; cost = ee[i1][atras[ff[i1]] != atras[ff[i1 + 1]]]; pc['pano'] = dict(V=X, F=F2, A=A[iv], lab=np.full(len(F2), ri['pano']), cost=cost)
     # ---- dentes, gengiva e garras (nao mudam com o nivel)
     duros = []
-    for v, fc, tp, cima, tom in dentes.arcada(info, rosto.linha, rosto.vao, rosto.FI_BOCA): duros.append((v + cab, fc, tp, 'cabeca' if cima else 'mandibula', tom))
+    for v, fc, tp, cima, tom in dentes.arcada(info, rosto.linha, rosto.vao, rosto.fi): duros.append((v + cab, fc, tp, 'cabeca' if cima else 'mandibula', tom))
+    for v, fc, tp in dentes.fios(info, rosto.linha, rosto.vao, rosto.fi): duros.append((v + cab, fc, tp, None, 1.))
     v, fc, _, _ = dentes.lingua(); duros.append((v + cab, fc, 'lingua', None, 1.))
     for i, p in enumerate(dentes.LINGUA): B['lin%d' % (i + 1)] = (cab + np.asarray(p), np.eye(3))
     rr = np.random.default_rng(8)
@@ -83,7 +85,7 @@ def etapa_malha(D):
         for j in range(1, 6):
             K = [q for q in (4, 3) if l + 'toe-%d-%d' % (j, q) in m.J0][0]; q = (m.J0[l + 'toe-%d-%d' % (j, K)] - m.T0['dpe' + L]) @ Rt * [1.36, 1.3, 1.]; q[2] = q[2] * 1.95 if q[2] > 0 else q[2] * molde.GPE; tip = q @ Rt.T + m.T['dpe' + L]; v, fc = dentes.garra(tip + Rt @ [0, .004, -.010], Rt @ [0, -.16, 1.], [0, 1., 0], (.046, .036, .034, .031, .028)[j - 1], (.0088, .0066, .0062, .0058, .0056)[j - 1], .42, 8); duros.append((v, fc, 'garra', 'dpe' + L, rr.uniform(.8, 1.1)))
     pickle.dump(dict(pc=pc, duros=duros, B=B, r=r, T=m.T, info=dict(lacos=info['lacos'])), open(D + '/malha.pkl', 'wb')); print('malha', {k: len(p['F']) for k, p in pc.items()}, 'duros', len(duros))
-PESO_UV = dict(frente=1., costas=.95, bracoE=.95, bracoD=.95, pernaE=.85, pernaD=.85, maoE=1.35, maoD=1.35, peE=.95, peD=.95, cabeca=3.1, cranio=1.15, pescoco=1.25, orelhaE=1.2, orelhaD=1.2, boca=.55, or2E=0, or3E=0, or2D=0, or3D=0, pano=.62)
+PESO_UV = dict(frente=1., costas=.95, bracoE=.95, bracoD=.95, pernaE=.85, pernaD=.85, maoE=1.35, maoD=1.35, peE=.95, peD=.95, cabeca=3.1, cranio=1.15, pescoco=1.25, orelhaE=1.2, orelhaD=1.2, boca=.55, or2E=0, or3E=0, or2D=0, or3D=0, pano=.56)
 FAIXA = .93   # as ilhas ocupam este quadrado; o que sobra (embaixo e a direita) fica para dentes, garras e gengiva
 def etapa_uv(D):
     o = pickle.load(open(D + '/malha.pkl', 'rb')); pc, r = o['pc'], o['r']; V, F, C, G, b = [], [], [], [], 0
@@ -108,11 +110,45 @@ def alisa_h(F, h, w, voltas=3):
     for _ in range(voltas): h = h + w * .6 * (A @ h / g - h)
     return h
 def pano_forma(P, N, h, T):
-    """calca rasgada: quanto o pano fica para fora da pele, e o corte (positivo = tem pano)"""
-    x, y, z = P.T; s = np.sign(x); a = np.arctan2(np.abs(x) - .13 * suave(1.25, 1.1, y), z); dob = np.abs(ruido(np.stack([x * 16, y * 7 + z * 9, z * 16], 1), 3)) ** .8; d = np.maximum(h, -.004) + .0062 + dob * .0075 * suave(1.44, 1.30, y) + .006 * suave(1.12, .80, y) + .004 * np.exp(-((y - 1.425) / .012) ** 2)
-    n1 = fbm(np.stack([x * 22, y * 7, z * 22], 1), 4, 11); cima = 1.440 + .010 * ruido(np.stack([x * 9, y * 0, z * 9], 1), 5) - .012 * suave(.05, .12, z) - y; barra = np.where(x < 0, .815, .965) + .11 * ruido(np.stack([x * 11, y * 0, z * 11], 1), 21) + .055 * n1; f = np.minimum(cima, (y - barra) * .8)
-    for c, r in (((.215, 1.09, .03), .034), ((-.17, 1.02, .11), .026), ((.12, 1.22, -.06), .022), ((-.235, .93, .02), .038), ((.165, 1.06, .115), .030)): q = (P - np.asarray(c)) * [1, .62, 1]; f = np.minimum(f, np.linalg.norm(q, axis=1) - r * (1 + .45 * n1))
-    f = np.minimum(f, np.where((x > 0) & (y < 1.13), np.abs((np.arctan2(x - .165, z - .02) - 1.25)) * .09 - .004 - .05 * suave(1.12, .96, y) * (.6 + .4 * n1), 1.)); return d, f
+    """calca rasgada: quanto o pano comeca longe da pele, e o corte (positivo = tem pano)"""
+    x, y, z = P.T; lado = np.where(x < 0, -1., 1.); d = np.maximum(h, -.003) + .0085 + .0050 * suave(1.40, 1.30, y) + .0060 * suave(1.05, .70, y); ruiv = lambda fx, fy, k: ruido(np.stack([x * fx, y * fy, z * fx], 1), k)
+    n1 = fbm(np.stack([x * 34, y * 6, z * 34], 1), 4, 11); n0 = ruiv(9, 0, 5); a = np.arctan2(x - lado * .135, z - .025); cima = 1.446 + .007 * n0 - y; barra = np.where(x < 0, .345, .845) + .075 * ruiv(13, 0, 21) + .050 * n1; f = np.minimum(cima, (y - barra) * .8)
+    # tiras: rasgos de baixo para cima, que abrem a perna do pano em franjas (mais na esquerda)
+    des = np.where(x < 0, suave(.80, .40, y), suave(1.06, .82, y)); f = np.minimum(f, (np.cos(a * np.where(x < 0, 6, 5) + 1.4 * ruiv(3, 5, 23) + lado) + .45 * n1 + 1.12 - 1.42 * des) * .022)
+    for c, r in (((.215, 1.09, .03), .030), ((-.17, 1.00, .11), .028), ((.12, 1.22, -.06), .018), ((-.235, .90, .02), .034), ((-.115, .700, .095), .046), ((-.17, .60, -.02), .026)): q = (P - np.asarray(c)) * [1, .55, 1]; f = np.minimum(f, np.linalg.norm(q, axis=1) - r * (1 + .60 * n1))
+    return d, f
+def solta_pano(D, C, corpo, k_):
+    """C: pano cortado no nivel mais fino. Deixa cair em cima do corpo; o resultado fica guardado enquanto nada mudar"""
+    import hashlib
+    y = C['V'][:, 1]; q = dict(V=C['V'], T=C['T'], preso=suave(1.392, 1.424, y), CV=corpo[0], CF=corpo[1], folga=-.115, quadros=60); chave = hashlib.md5(b''.join(np.asarray(v).tobytes() for v in q.values()) + open(AQUI + '/pano_blender.py', 'rb').read()).hexdigest(); g = D + '/pano_%s.npz' % chave[:10]
+    if not os.path.exists(g): np.savez(D + '/pano_ent.npz', **q); s = subprocess.run(['blender', '-b', '-P', AQUI + '/pano_blender.py', '--', D + '/pano_ent.npz', g], capture_output=True, text=True); print([l for l in (s.stdout + s.stderr).split('\n') if 'PANO' in l or 'rror' in l][:6], flush=True)
+    return np.load(g)['V'].astype(float)
+def presas(T, segura, n):  # triangulos ligados a cintura (retalho solto cairia para sempre)
+    from scipy.sparse.csgraph import connected_components
+    a, b = np.concatenate([T[:, 0], T[:, 1]]), np.concatenate([T[:, 1], T[:, 2]]); _, c = connected_components(sp.coo_matrix((np.ones(len(a)), (a, b)), (n, n)), directed=False); usa = np.zeros(n, bool); usa[T.ravel()] = True; bons = np.unique(c[segura & usa]); return np.isin(c[T[:, 0]], bons)
+def acha_beira(T): e = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1); u, c = np.unique(e, axis=0, return_counts=True); return u[c == 1]
+def tubo(P, r, n, tor=None):  # tubo por um caminho de pontos (com torcao de corda, se quiser); devolve V, F, a (volta), l (comprimento)
+    P = np.asarray(P, float); m = len(P); t = np.gradient(P, axis=0); t /= np.maximum(np.linalg.norm(t, axis=1), 1e-9)[:, None]; u = np.cross(t[0], [.3, .2, .9]); U = []
+    for k in range(m): u = u - t[k] * (u @ t[k]); u = u / max(np.linalg.norm(u), 1e-9); U.append(u)
+    U = np.array(U); W = np.cross(t, U); l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; a = np.arange(n) / n * 2 * np.pi; r = np.broadcast_to(r, m); R = r[:, None] * (np.ones((m, n)) if tor is None else 1 + .20 * np.abs(np.cos(1.5 * (a[None] + l[:, None] * tor))) - .10); V = (P[:, None] + U[:, None] * (np.cos(a)[None] * R)[..., None] + W[:, None] * (np.sin(a)[None] * R)[..., None]).reshape(-1, 3); F = []
+    for k in range(m - 1):
+        for j in range(n): b = (j + 1) % n; F += [[k * n + j, (k + 1) * n + b, k * n + b], [k * n + j, (k + 1) * n + j, (k + 1) * n + b]]
+    F = np.array(F); q = np.cross(V[F[0, 1]] - V[F[0, 0]], V[F[0, 2]] - V[F[0, 0]]) @ (V[F[0]].mean(0) - P[0]); return V, F if q > 0 else F[:, ::-1], np.tile(np.abs(np.arange(n) * 2 / n - 1), m), np.repeat(l, n)
+def enfeites_pano(c, y0):
+    """fiapos nas beiradas rasgadas e a corda que segura a calca. c: pano fino ja caido; y0: altura de repouso de cada vertice"""
+    rr = np.random.default_rng(12); V, N, A = c['V'], normais_tri(c['V'], c['T']), c['A']; arv = cKDTree(V); pes = lambda X: (lambda d, i: (A[i] * (1 / (d + 1e-4))[..., None]).sum(1) / (1 / (d + 1e-4)).sum(1)[:, None])(*arv.query(X, 4)); e = acha_beira(c['T']); e = e[(y0[e[:, 0]] < 1.40)]; e = e[rr.permutation(len(e))]; usados, o = [], []; Vf, Ff, Uf, n = [], [], [], 0
+    for a, b in e.tolist():   # fiapos: nascem na beirada e caem
+        p = (V[a] + V[b]) / 2 + (N[a] + N[b]) * .0006
+        if len(usados) >= 150: break
+        if usados and min(np.linalg.norm(p - q) for q in usados) < .011: continue
+        usados.append(p); L = rr.uniform(.018, .075) * (1.5 if rr.random() < .15 else 1); t = np.linspace(0, 1, 5); g = rr.normal(0, .30, 3) + N[a] * .35; w = rr.normal(0, .006, 3); q = p + np.outer(t * L * .55, g) + np.outer(t ** 1.35 * L, [0, -1, 0]) + np.outer(np.sin(t * 5 + rr.uniform(0, 6)) * t, w); v, f, u, l = tubo(q, .00078 * (1 - .55 * t) * rr.uniform(.75, 1.35), 3); Vf.append(v); Ff.append(f + n); Uf.append(np.stack([.05 + .9 * u, np.clip(l / .09, .02, .98)], 1)); n += len(v)
+    X = np.concatenate(Vf); o.append((X, np.concatenate(Ff), 'fiapo', (pes(X), np.concatenate(Uf)), 1.))
+    k = np.abs(y0 - 1.424) < .010; C = V[k]; ce = np.array([0, 0, (C[:, 2].max() + C[:, 2].min()) / 2]); th = np.arctan2(C[:, 0], C[:, 2] - ce[2]); R = np.hypot(C[:, 0], C[:, 2] - ce[2]); g = np.linspace(-np.pi, np.pi, 73)[:-1]; Rg = np.array([np.max(np.r_[R[np.abs((th - x + np.pi) % (2 * np.pi) - np.pi) < .09], .02]) for x in g]); Rg = (np.roll(Rg, 1) + 2 * Rg + np.roll(Rg, -1)) / 4 + .0050; z0 = -.42; g2 = z0 + np.linspace(0, 2 * np.pi, 97); r2 = np.interp((g2 + np.pi) % (2 * np.pi) - np.pi, np.r_[g, np.pi], np.r_[Rg, Rg[0]])
+    V_, F_, U_, n = [], [], [], 0; anel = np.stack([np.sin(g2) * r2, 1.421 + .005 * np.sin(2 * g2 + 1) - .010 * np.exp(-((g2 - z0) / .35) ** 2) - .010 * np.exp(-((g2 - z0 - 2 * np.pi) / .35) ** 2), ce[2] + np.cos(g2) * r2], 1); no = anel[0]; fo = np.array([np.sin(z0), 0, np.cos(z0)]); tg = np.array([np.cos(z0), 0, -np.sin(z0)]); B = np.array([0, 1., 0]); ca = [(anel, .0060)]
+    ca.append((np.array([no + fo * a_ + tg * b_ + B * c_ for a_, b_, c_ in ((.002, -.016, .004), (.009, -.008, .010), (.013, .003, .006), (.011, .010, -.006), (.004, .010, -.012), (.001, .0, -.010), (.006, -.008, -.004), (.011, -.010, .004), (.008, -.002, .012))]), .0056))      # o no
+    for lado_, L in ((-1, .165), (1, .115)): t = np.linspace(0, 1, 15); ca.append((no + np.outer(.010 + .010 * np.sin(t * 2.6), fo) + np.outer(lado_ * (.006 + .016 * t ** .7 + .004 * np.sin(t * 7)), tg) + np.outer(-.006 - L * t ** 1.1, B), .0052 * np.where(t > .93, 1.25, 1)))
+    for q, r in ca: v, f, u, l = tubo(q, r, 8, 210.); V_.append(v); F_.append(f + n); U_.append(np.stack([.04 + .92 * u, .03 + .94 * np.abs(2 * ((l / .20) % 1) - 1)], 1)); n += len(v)
+    X = np.concatenate(V_); o.append((X, np.concatenate(F_), 'corda', (pes(X), np.concatenate(U_)), 1.)); return o
 def corta(V, F, UV, FU, A, f):  # triangula e corta a malha em f = 0
     T = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); TU = np.concatenate([FU[:, [0, 1, 2]], FU[:, [0, 2, 3]]]); f = np.where(np.abs(f) < 1e-7, 1e-7, f); s = f[T] > 0; k = s.sum(1); X = [np.concatenate([V, A], 1)]; U = [UV]; o, ou = [T[k == 3]], [TU[k == 3]]; nv, nu = len(V), len(UV)
     for c, m_ in ((1, 1), (2, 0)):
@@ -128,23 +164,25 @@ def etapa_nivel(D):
         V, F, UV, FU, A = p['V'], p['F'], p['UV'], p['FU'], p['A']; n0 = A.shape[1]
         if nome == 'corpo': A = np.concatenate([A, WL], 1)
         elif nome == 'pano':  # os pesos originais (para o relevo dos ossos) vem da pele de baixo
-            from scipy.spatial import cKDTree
             _, j = cKDTree(o['pc']['corpo']['V']).query(V); A = np.concatenate([A, WL[j]], 1)
         niv = [dict(F=F, FU=FU, nv=len(V), nu=len(UV))]; lab = p['lab']
-        for _ in range(1 if nome == 'pano' else 2): V, F, UV, FU, A = cc.subdividir(V, F, UV, FU, A); lab = np.tile(lab, 4); niv.append(dict(F=F, FU=FU, nv=len(V), nu=len(UV)))
+        for _ in range(2): V, F, UV, FU, A = cc.subdividir(V, F, UV, FU, A); lab = np.tile(lab, 4); niv.append(dict(F=F, FU=FU, nv=len(V), nu=len(UV)))
         N = cc.normais(V, F); h = np.zeros(len(V)); W = {k: A[:, n0 + i] for i, k in enumerate(ks)} if A.shape[1] > n0 else None
-        if W: tr_ = sum(W[k] for k in ('pelve', 'spine05', 'spine04', 'spine03', 'spine02', 'spine01')).clip(0, 1); h = R.tudo(V, N, W); h = h + rosto.relevo(V - cab, N, W) if nome == 'corpo' else h; h = alisa_h(F, h, tr_, 3)
+        if W: tr_ = sum(W[k] for k in ('pelve', 'spine05', 'spine04', 'spine03', 'spine02', 'spine01')).clip(0, 1); h = R.tudo(V, N, W) + R.murcha(V, N, W, ruido); h = h + rosto.relevo(V - cab, N, W) if nome == 'corpo' else h; h = alisa_h(F, h, np.maximum(tr_, .55 * (W['cabeca'] + W['mandibula']).clip(0, 1)), 3)
         q = dict(P0=V, N0=N, h=h, niv=niv, UV=UV, A=A[:, :n0], lab=lab, W=A[:, n0:].astype(np.float32) if W else None)
         if nome == 'pano':
-            q['cortes'] = []
-            for k in range(2): nv = niv[k]['nv']; d, f = pano_forma(V[:nv], N[:nv], h[:nv], m.T); X, T, U, TU, Ap = corta(V[:nv] + N[:nv] * d[:, None], niv[k]['F'], UV[:niv[k]['nu']], niv[k]['FU'], A[:nv, :n0], f); q['cortes'].append(dict(V=X, T=T, UV=U, TU=TU, A=Ap))
+            q['cortes'] = []; d, f = pano_forma(V, N, h, m.T); cp = sai['corpo']; nc = cp['niv'][1]; fc = np.isin(np.tile(o['pc']['corpo']['lab'], 4), [o['r'].index(z) for z in ('frente', 'costas', 'pernaE', 'pernaD', 'peE', 'peD')]); Fc = nc['F'][fc]; iv, Fc = np.unique(Fc, return_inverse=True); Fc = Fc.reshape(-1, 4)
+            for k in range(3): nv = niv[k]['nv']; X, T, U, TU, Ap = corta(V[:nv] + N[:nv] * d[:nv, None], niv[k]['F'], UV[:niv[k]['nu']], niv[k]['FU'], np.concatenate([A[:nv, :n0], f[:nv, None]], 1), f[:nv]); ps = presas(T, X[:, 1] > 1.385, len(X)); T, TU = T[ps], TU[ps]; us = np.unique(T); no_ = np.zeros(len(X), int); no_[us] = np.arange(len(us)); q['cortes'].append(dict(V=X[us], T=no_[T], UV=U, TU=TU, A=Ap[us, :-1], bo=Ap[us, -1]))
+            fi = q['cortes'][2]; r0 = fi['V'].copy(); caiu = solta_pano(D, fi, (cp['V'][iv], Fc), m); arv = cKDTree(r0)
+            for c in q['cortes']: di, i = arv.query(c['V'], 5); w = 1 / (di + 2e-4); c['V'] = c['V'] + ((caiu - r0)[i] * w[..., None]).sum(1) / w.sum(1)[:, None]
+            o['duros'] += enfeites_pano(fi, r0[:, 1])
         q['V'] = V + N * h[:, None]; q['N'] = cc.normais(q['V'], F); sai[nome] = q
     o['ks'] = ks; o['niveis'] = sai; pickle.dump(o, open(D + '/nivel.pkl', 'wb')); print({k: len(q['V']) for k, q in sai.items()}, 'pano', [len(c['T']) for c in sai['pano']['cortes']])
     z = {}
     for k, q in sai.items():
-        if k == 'pano': c = q['cortes'][1]; z['pano_V'], z['pano_F'], z['pano_cor'], z['pano_rug'] = c['V'], c['T'], np.array([.05, .04, .035]), .9
+        if k == 'pano': c = q['cortes'][2]; z['pano_V'], z['pano_F'], z['pano_cor'], z['pano_rug'] = c['V'], c['T'], np.array([.05, .04, .035]), .9
         else: z[k + '_V'], z[k + '_F'] = q['V'], q['niv'][-1]['F']
-    for tp, cor in (('dente', (.62, .52, .33)), ('gengiva', (.28, .07, .07)), ('garra', (.05, .035, .03)), ('lingua', (.40, .12, .12))):
+    for tp, cor in (('dente', (.62, .52, .33)), ('gengiva', (.28, .07, .07)), ('garra', (.05, .035, .03)), ('lingua', (.40, .12, .12)), ('fio', (.35, .16, .13)), ('baba', (.75, .72, .66)), ('fiapo', (.10, .08, .07)), ('corda', (.30, .24, .16))):
         V, F, n = [], [], 0
         for v, f, t, _, _ in o['duros']:
             if t == tp: V.append(v); F.append(f + n); n += len(v)
@@ -153,7 +191,7 @@ def etapa_nivel(D):
 def etapa_ao(D):  # sombra de contato por vertice (Cycles)
     o = pickle.load(open(D + '/nivel.pkl', 'rb')); e = {}
     for k, q in o['niveis'].items():
-        if k == 'pano': c = q['cortes'][1]; e[k] = (c['V'], np.concatenate([c['T'], c['T'][:, 2:]], 1), True)
+        if k == 'pano': c = q['cortes'][2]; e[k] = (c['V'], np.concatenate([c['T'], c['T'][:, 2:]], 1), True)
         else: e[k] = (q['V'], q['niv'][-1]['F'], True)
     V, F, n = [], [], 0
     for v, f, t, _, _ in o['duros']: V.append(v); F.append(f + n); n += len(v)
@@ -166,13 +204,13 @@ def etapa_exporta(D, sai=None):
     import json, forno
     o = pickle.load(open(D + '/nivel.pkl', 'rb')); nb = len(OSSOS); rr = np.random.default_rng(3); tab = []; aos = pickle.load(open(D + '/ao.pkl', 'rb')); ri = {n: i for i, n in enumerate(o['r'])}
     # 'esp' (1 byte por vertice): 3 bits do tipo (0 pele, 1 pano, 2 dentro da boca, 3 dente, 4 garra, 5 gengiva, 6 lingua, 7 orelha) + 5 bits da sombra das dobras (os monstros da loja usam)
-    TIPO = dict(pano=1, dente=3, garra=4, gengiva=5, lingua=6); esp = lambda n, t, a=1.: (np.broadcast_to(t, n).astype(int) | (np.clip(np.round(np.broadcast_to(a, n) * 31), 0, 31).astype(int) << 3)).astype('u1')
+    TIPO = dict(pano=1, dente=3, garra=4, gengiva=5, lingua=6, fio=0, baba=0, fiapo=1, corda=1); esp = lambda n, t, a=1.: (np.broadcast_to(t, n).astype(int) | (np.clip(np.round(np.broadcast_to(a, n) * 31), 0, 31).astype(int) << 3)).astype('u1')
     def junta(V, N, T, UV, TU, A):  # vertice = (posicao, uv) unicos, na ordem de uso
         par = np.stack([T.ravel(), TU.ravel()], 1); u, pri, inv = np.unique(par, axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); og = np.argsort(pri); novo = np.empty(len(u), int); novo[og] = np.arange(len(u)); u = u[og]; return V[u[:, 0]], N[u[:, 0]], UV[u[:, 1]], A[u[:, 0]], novo[inv].reshape(-1, 3)
     for nivel in (0, 1, 2):
         pcs = []; E = []
         for nome, q in o['niveis'].items():
-            if nome == 'pano': c = q['cortes'][min(nivel, 1)]; pcs.append(junta(c['V'], normais_tri(c['V'], c['T']), c['T'], c['UV'], c['TU'], c['A'])); E.append(esp(len(pcs[-1][0]), 1)); continue
+            if nome == 'pano': c = q['cortes'][nivel]; pcs.append(junta(c['V'], normais_tri(c['V'], c['T']), c['T'], c['UV'], c['TU'], c['A'])); E.append(esp(len(pcs[-1][0]), 1)); continue
             k = nivel if nome == 'corpo' else min(nivel, 1); nv = q['niv'][k]; od = ordem(len(q['niv'][0]['F']), k); F, FU = nv['F'][od], nv['FU'][od]; tri = lambda f: np.stack([f[:, [0, 1, 2]], f[:, [0, 2, 3]]], 1).reshape(-1, 3)
             ao = np.asarray(aos[nome], float).ravel()[:nv['nv'], None] if nome in aos else np.ones((nv['nv'], 1)); j = junta(q['V'][:nv['nv']], q['N'][:nv['nv']], tri(F), q['UV'], tri(FU), np.concatenate([q['A'][:nv['nv']], ao], 1))
             lb = np.repeat(np.asarray(q['lab'])[:len(nv['F'])][od], 2); t = np.zeros(len(j[0]), int)
@@ -182,9 +220,14 @@ def etapa_exporta(D, sai=None):
             u0, v0, w, h = forno.CAIXAS[tp]; N = normais_tri(v, f); A = np.zeros((len(v), nb))
             if tp == 'lingua':   # raiz presa na mandibula, o resto nos tres ossos
                 _, _, t, a = dentes.lingua(); w3 = suave(.56, .84, t); w2 = suave(.22, .50, t) * (1 - w3); w0 = 1 - suave(.0, .14, t); A[:, IO['lin3']] = w3; A[:, IO['lin2']] = w2; A[:, IO['mandibula']] = w0; A[:, IO['lin1']] = 1 - w0 - w2 - w3; pcs.append((v, N, np.stack([u0 + w * (.02 + .96 * t), v0 + h * (.04 + .92 * a)], 1), A, f)); E.append(esp(len(v), 6)); continue
+            if tp in ('fio', 'baba'):   # preso no labio de cima e no de baixo: estica com a boca
+                n = 6 if tp == 'fio' else 5; t = np.repeat(np.linspace(0, 1, dentes.MF), n); A[:, IO['mandibula']] = suave(.02, .98, t); A[:, IO['cabeca']] = 1 - A[:, IO['mandibula']]; a = np.tile(np.abs(np.arange(n) * 2 / n - 1), dentes.MF); pcs.append((v, N, np.stack([u0 + w * (.08 + .84 * a), v0 + h * (.04 + .92 * t)], 1), A, f)); E.append(esp(len(v), 0)); continue
+            if tp in ('fiapo', 'corda'):
+                if tp == 'fiapo' and nivel == 0: continue
+                pcs.append((v, N, np.stack([u0 + w * osso[1][:, 0], v0 + h * osso[1][:, 1]], 1), osso[0], f)); E.append(esp(len(v), 1)); continue
             A[:, IO[osso]] = 1
             if tp == 'gengiva': g = np.stack(np.meshgrid(np.linspace(0, 1, 97), np.linspace(0, 1, 9), indexing='ij'), 2).reshape(-1, 2); uv = np.stack([u0 + w * (.04 + .92 * g[:, 1]), v0 + h * (.01 + .98 * g[:, 0])], 1)
-            else: n, mm = 8, 7; nk = 8 if tp == 'dente' else 3; k = rr.integers(nk); a = np.abs((np.arange(n) * 2 / n + rr.uniform(0, .3)) % 2 - 1); r_ = np.array([0, .10, .28, .48, .70, .88, .97]); uv = np.stack([u0 + w / nk * (k + .06 + .88 * np.tile(a, mm)), v0 + h * (.03 + .94 * np.repeat(r_, n))], 1); uv = np.concatenate([uv, [[u0 + w / nk * (k + .5), v0 + h * .97]]])
+            else: n, mm = (dentes.ND, dentes.MD) if tp == 'dente' else (8, 7); nk = 8 if tp == 'dente' else 3; k = rr.integers(nk); a = np.abs((np.arange(n) * 2 / n + rr.uniform(0, .3)) % 2 - 1); r_ = np.array([0, .10, .30, .50, .68, .84, .95, .985] if tp == 'dente' else [0, .10, .28, .48, .70, .88, .97]); uv = np.stack([u0 + w / nk * (k + .06 + .88 * np.tile(a, mm)), v0 + h * (.03 + .94 * np.repeat(r_, n))], 1); uv = np.concatenate([uv, [[u0 + w / nk * (k + .5), v0 + h * .97]]])
             pcs.append((v, N, uv, A, f)); E.append(esp(len(v), TIPO[tp]))
         E = np.concatenate(E); b = 0; X = [[], [], [], [], []]
         for V, N, UV, A, T in pcs: X[0].append(V); X[1].append(N); X[2].append(UV); X[3].append(A); X[4].append(T + b); b += len(V)
@@ -197,10 +240,10 @@ TAM = [(0, 1024), (1, 2048), (2, 4096)]    # nivel da malha -> lado da textura
 def etapa_forno(D, quais=None):
     import forno
     from PIL import Image
-    o = pickle.load(open(D + '/nivel.pkl', 'rb')); aos = pickle.load(open(D + '/ao.pkl', 'rb')); m = cria(); q = o['niveis']['corpo']; F = q['niv'][-1]['F']; lv = np.zeros(len(q['V']), int); lv[F.ravel()] = np.repeat(q['lab'], 4); vP, vR = forno.veias(m, q['P0'], q['W'], o['ks'], lv, o['r'])
+    o = pickle.load(open(D + '/nivel.pkl', 'rb')); aos = pickle.load(open(D + '/ao.pkl', 'rb')); m = cria(); q = o['niveis']['corpo']; q['lacos'] = o['info']['lacos']; F = q['niv'][-1]['F']; lv = np.zeros(len(q['V']), int); lv[F.ravel()] = np.repeat(q['lab'], 4); vP = forno.veias(m, q['P0'], q['W'], o['ks'], lv, o['r'])
     for nivel, S in TAM:
         if (quais or os.environ.get('NIVEIS')) and str(nivel) not in (quais or os.environ['NIVEIS']): continue
-        t = time.time(); c, n, r = forno.assar(m, o['niveis'], aos, o['ks'], o['r'], m.T['cabeca'], nivel, S, ruido, fbm, vP, vR, print)
+        t = time.time(); c, n, r = forno.assar(m, o['niveis'], aos, o['ks'], o['r'], m.T['cabeca'], nivel, S, ruido, fbm, vP, None, print)
         for k, a, ql in (('cor', c, 88), ('nor', n * .5 + .5, 90), ('rug', r, 86)): Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(D + '/%s_%d.jpg' % (k, S), quality=ql, subsampling=0 if k != 'cor' else 1, optimize=True)
         print('texturas', S, '%.1fs' % (time.time() - t), {k: os.path.getsize(D + '/%s_%d.jpg' % (k, S)) // 1024 for k in ('cor', 'nor', 'rug')}, flush=True)
 def etapa_instala(D):  # copia para assets/monstro2, atualiza o manifesto e gera a versao compacta que vai dentro do index.html
