@@ -15,7 +15,7 @@
       lambri: P.matTex(P.texPintada('verde', '#5c7656', 1), 0xffffff, { roughness: 0.74, bumpMap: P.texPintadaB('verde'), bumpScale: 0.014 }),
       lambriEsc: P.matTex(lamb, 0xa88a68, { roughness: 0.65 }),
       fach: P.matTex(fach, 0xb8beb0, { roughness: 0.85 }),
-      piso: P.matTex(tab, 0xb48c66, { roughness: 0.58 }),
+      piso: P.matTex(tab, 0xa39078, { roughness: 0.62 }),
       deque: P.matTex(tab, 0x9a9088, { roughness: 0.9 }),
       forro: P.matTex(lamb, 0xd4b088, { roughness: 0.68 }),
       viga: P.matTex(P.texGrao('viga', '#8c6038'), 0xffffff, { roughness: 0.72 }),
@@ -43,7 +43,7 @@
     const mats = eixo === 'x' ? [mIn, mIn, mIn, mIn, fora > 0 ? mOut : mIn, fora < 0 ? mOut : mIn] : [fora > 0 ? mOut : mIn, fora < 0 ? mOut : mIn, mIn, mIn, mIn, mIn];
     const peca = (a, b, ya, yb) => {
       if (b - a < 0.005 || yb - ya < 0.005) return;
-      const m = eixo === 'x' ? P.bloco(raiz, a, ya, fixo - E / 2, b, yb, fixo + E / 2, mats, esc || 1.2) : P.bloco(raiz, fixo - E / 2, ya, a, fixo + E / 2, yb, b, mats, esc || 1.2);
+      const m = eixo === 'x' ? P.bloco(raiz, a - 0.0015, ya, fixo - E / 2, b + 0.0015, yb, fixo + E / 2, mats, esc || 1.2) : P.bloco(raiz, fixo - E / 2, ya, a - 0.0015, fixo + E / 2, yb, b + 0.0015, mats, esc || 1.2); // (1,5 mm a mais: sem isso a luz vaza na emenda)
       m.userData.estatico = true;
       if (eixo === 'x') P.fis.parede(a, ya, fixo - E / 2 - 0.02, b, yb, fixo + E / 2 + 0.02); else P.fis.parede(fixo - E / 2 - 0.02, ya, a, fixo + E / 2 + 0.02, yb, b);
     };

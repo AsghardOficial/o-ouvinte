@@ -5,7 +5,7 @@
   const A = P.atores = { lista: [], veiculos: [] };
   const ROUPAS = {
     ethan: { pele: 'pele0', roupa: 'roupa1', chapeu: 'chapeu0', extra: 'extra1', lanterna: 'lant0', cabelo: 'topete', corCabelo: 0x3a2416 },
-    robert: { pele: 'pele3', roupa: 'roupa5', chapeu: 'chapeu0', extra: 'extra1', lanterna: 'lant0', cabelo: 'curto', corCabelo: 0x8a8782 },
+    robert: { pele: 'pele0', roupa: 'roupa5', chapeu: 'chapeu0', extra: 'extra1', lanterna: 'lant0', cabelo: 'curto', corCabelo: 0x8a8782 },
     daniel: { pele: 'pele1', roupa: 'roupa4', chapeu: 'chapeu2', extra: 'extra1', lanterna: 'lant0', cabelo: 'cacheado' },
     thomas: { pele: 'pele2', roupa: 'roupa0', chapeu: 'chapeu1', extra: 'extra1', lanterna: 'lant0', cabelo: 'raspado' },
     vulto: { pele: 'pele0', roupa: 'roupa4', chapeu: 'chapeu3', extra: 'extra1', lanterna: 'lant0', cabelo: 'raspado' }

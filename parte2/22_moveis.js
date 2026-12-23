@@ -5,6 +5,8 @@
   let raiz, M;
   const Y1 = 6, Y2 = 9.2;
   const grupo = (x, y, z, ry, pai) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry || 0; (pai || raiz).add(g); return g; };
+  // guarda o movel pelo nome: 23_moveis3d.js troca a aparencia dele pelo modelo detalhado
+  Mv.g = {}; const vai = (n, o) => ((Mv.g[n] = Mv.g[n] || []).push(o), o);
   const col = (x0, y0, z0, x1, y1, z1, tag) => P.fis.parede(x0, y0, z0, x1, y1, z1, tag || 'movel');
   const matsCache = {};
   const mc = (k, f) => matsCache[k] || (matsCache[k] = f());
@@ -25,7 +27,7 @@
       sofa: P.matTex(P.texTecido('#5a4a3a', 'sofa'), 0xffffff, { roughness: 0.95 }),
       cobertor: P.matTex(P.texCobertor(), 0xffffff, { roughness: 0.95 }),
       lencol: P.matTex(P.texTecido('#d8d4c8', 'lencol'), 0xffffff, { roughness: 0.95 }),
-      cortina: P.matTex(P.texTecido('#6a6248', 'cortina'), 0xffffff, { roughness: 0.95, side: THREE.DoubleSide }),
+      cortina: P.matTex(P.texTecido('#a8936c', 'cortina'), 0xffffff, { roughness: 0.95, side: THREE.DoubleSide }),
       tapete: P.matTex(P.tex('tapete', 256, 256, (g, w, h) => { g.fillStyle = '#6a2e24'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c8a060'; g.lineWidth = 8; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 3; g.strokeRect(34, 34, w - 68, h - 68); for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(30,40,70,.6)'; g.beginPath(); g.ellipse(w / 2, h / 2, 90 - i * 14, 60 - i * 9, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(200,160,96,.25)'; } P.grao(g, w, h, 20); }, null), 0xffffff, { roughness: 1 }),
       porcelana: P.mat(0xf2f0ea, { roughness: 0.15 }),
       espelho: new THREE.MeshStandardMaterial({ color: 0xbfc8cc, roughness: 0.02, metalness: 1 }),
@@ -52,7 +54,7 @@
     const zf = -2.93;
     // armarios de baixo com portas e puxadores, bancada por cima
     const baixo = (x0, x1) => {
-      const g = grupo(0, Y1, 0);
+      const g = vai('baixo', grupo(0, Y1, 0));
       P.bloco(g, x0, 0.1, zf, x1, 0.86, zf + 0.58, M.madeira, 0.8);
       P.bloco(g, x0 + 0.02, 0, zf + 0.04, x1 - 0.02, 0.1, zf + 0.52, M.preto, 1);
       P.bloco(g, x0 - 0.01, 0.86, zf, x1 + 0.01, 0.9, zf + 0.62, M.bancada, 0.6);
@@ -98,12 +100,12 @@
       gAberta = !gAberta; P.audio.tocar(gAberta ? 'geladeira_abre' : 'geladeira_fecha', { pos: P.V3(3.37, Y1 + 1, -2.4), vol: 0.7 });
       if (gAberta && !Mv._viuGeladeira) { Mv._viuGeladeira = true; P.ui.pensar('Leite vencido de setembro. Alguém saiu daqui com pressa.'); }
     });
-    Mv.animGeladeira = dt => { const alvo = gAberta ? -1.9 : 0; pivG.rotation.y += (alvo - pivG.rotation.y) * Math.min(1, dt * 7); luzG.intensity = gAberta ? 0.9 : 0; };
+    Mv.animGeladeira = dt => { const alvo = gAberta ? 1.42 : 0; /* (abre para fora) */ pivG.rotation.y += (alvo - pivG.rotation.y) * Math.min(1, dt * 7); luzG.intensity = gAberta ? 0.9 : 0; };
     // armarios de cima
-    const cima = (x0, x1) => { const g = grupo(0, Y1, 0); P.bloco(g, x0, 1.45, zf, x1, 2.2, zf + 0.34, M.madeira, 0.8); const n = Math.round((x1 - x0) / 0.45); for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * i / n, b = x0 + (x1 - x0) * (i + 1) / n; P.bloco(g, a + 0.015, 1.47, zf + 0.34, b - 0.015, 2.18, zf + 0.36, M.madeiraEsc, 0.6); P.caixa(g, 0.02, 0.1, 0.025, M.metal, i % 2 ? a + 0.06 : b - 0.06, 1.55, zf + 0.38); } };
+    const cima = (x0, x1) => { const g = vai('cima', grupo(0, Y1, 0)); P.bloco(g, x0, 1.45, zf, x1, 2.2, zf + 0.34, M.madeira, 0.8); const n = Math.round((x1 - x0) / 0.45); for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * i / n, b = x0 + (x1 - x0) * (i + 1) / n; P.bloco(g, a + 0.015, 1.47, zf + 0.34, b - 0.015, 2.18, zf + 0.36, M.madeiraEsc, 0.6); P.caixa(g, 0.02, 0.1, 0.025, M.metal, i % 2 ? a + 0.06 : b - 0.06, 1.55, zf + 0.38); } };
     cima(-0.45, 0.5); cima(1.9, 2.75);
     // micro-ondas e cafeteira (o cafe da manha do dia 2)
-    const mo = grupo(-0.05, Y1 + 0.9, zf + 0.28);
+    const mo = vai('micro', grupo(-0.05, Y1 + 0.9, zf + 0.28));
     P.caixa(mo, 0.5, 0.3, 0.36, M.branco, 0, 0.15, 0); P.caixa(mo, 0.32, 0.22, 0.01, P.mat(0x1a2224, { roughness: 0.1 }), -0.06, 0.15, 0.181);
     const relMo = tela(0.08, 0.03, 64, 24); relMo.m.position.set(0.17, 0.24, 0.182); mo.add(relMo.m); Mv.relogioMicro = relMo;
     const cf = grupo(0.42, Y1 + 0.9, zf + 0.25);
@@ -114,9 +116,9 @@
     P.mundo.reg('cafeteira', cf, () => 'Cafeteira', () => P.ui.pensar('Ainda tem pó de café no armário. Pelo menos isso.'));
     // canecas
     const caneca = (pai, x, y, z, cor) => { const c = P.cil(pai, 0.04, 0.036, 0.09, P.mat(cor, { roughness: 0.3 }), x, y + 0.045, z, 14); const al = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.007, 6, 12, Math.PI), P.mat(cor)); al.position.set(x + 0.045, y + 0.05, z); al.rotation.z = -Math.PI / 2; pai.add(al); return c; };
-    caneca(raiz, 0.8, Y1 + 0.9, -2.55, 0x2a4a7a); caneca(raiz, 0.68, Y1 + 0.9, -2.5, 0xe8e0d0);
+    const gCan = vai('canecas', grupo(0, 0, 0)); caneca(gCan, 0.8, Y1 + 0.9, -2.55, 0x2a4a7a); caneca(gCan, 0.68, Y1 + 0.9, -2.5, 0xe8e0d0);
     // mesa e cadeiras
-    const mesa = grupo(1.6, Y1, -1.15);
+    const mesa = vai('mesa', grupo(1.6, Y1, -1.15));
     P.caixa(mesa, 1.1, 0.04, 0.78, M.madeira, 0, 0.75, 0); [[-0.5, -0.34], [0.5, -0.34], [-0.5, 0.34], [0.5, 0.34]].forEach(([x, z]) => P.caixa(mesa, 0.05, 0.73, 0.05, M.madeiraEsc, x, 0.365, z));
     col(1.05, Y1, -1.54, 2.15, Y1 + 0.78, -0.76);
     caneca(mesa, -0.2, 0.77, 0.1, 0x7a2a2a);
@@ -124,14 +126,14 @@
     const jornal = P.placaTexto(0.42, 0.3, 256, (g, w, h) => { g.fillStyle = '#e6e0cc'; g.fillRect(0, 0, w, h); g.fillStyle = '#222'; g.font = 'bold 22px Georgia,serif'; g.fillText('O CORREIO DO VALE', 10, 26); g.fillRect(10, 32, w - 20, 2); g.font = '11px Georgia,serif'; for (let i = 0; i < 12; i++) g.fillRect(10 + (i % 2) * 120, 44 + Math.floor(i / 2) * 22, 110, 2); g.font = 'bold 13px Georgia'; g.fillText('Funcionário da torre deixa o cargo', 10, 160); P.grao(g, w, h, 18); });
     jornal.rotation.x = -Math.PI / 2; jornal.rotation.z = 0.3; jornal.position.set(0.2, 0.775, -0.1); mesa.add(jornal);
     P.mundo.reg('jornal', jornal, () => 'Ler o jornal', () => P.ui.documento('jornal'));
-    const cadeira = (x, z, ry) => { const c = grupo(x, Y1, z, ry); P.caixa(c, 0.42, 0.04, 0.42, M.madeira, 0, 0.45, 0); [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]].forEach(([a, b]) => P.caixa(c, 0.035, 0.45, 0.035, M.madeiraEsc, a, 0.225, b)); P.caixa(c, 0.42, 0.5, 0.035, M.madeira, 0, 0.72, -0.19); return c; };
+    const cadeira = (x, z, ry) => { const c = vai('cadeira', grupo(x, Y1, z, ry)); P.caixa(c, 0.42, 0.04, 0.42, M.madeira, 0, 0.45, 0); [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]].forEach(([a, b]) => P.caixa(c, 0.035, 0.45, 0.035, M.madeiraEsc, a, 0.225, b)); P.caixa(c, 0.42, 0.5, 0.035, M.madeira, 0, 0.72, -0.19); return c; };
     cadeira(1.6, -0.45, Math.PI); cadeira(1.6, -1.85, 0);
   }
 
   // ======================= sala (sofa, TV, estante, cabideiro) =======================
   function sala() {
     // tapete
-    const tap = P.bloco(raiz, 0.6, Y1 + 0.012, 0.5, 2.9, Y1 + 0.022, 2.3, M.tapete, 2.3, false); tap.material.map.repeat && tap.material.map.repeat.set(1, 1);
+    const tap = vai('tapete', P.bloco(raiz, 0.6, Y1 + 0.012, 0.5, 2.9, Y1 + 0.022, 2.3, M.tapete, 2.3, false)); tap.material.map.repeat && tap.material.map.repeat.set(1, 1);
     // sofa de tres lugares virado para a TV (leste)
     const sf = grupo(-0.12, Y1, 0.3, Math.PI / 2); // (z 0.3: deixa a porta do banheiro, z 1.3 a 2.15, livre)
     P.caixa(sf, 1.9, 0.42, 0.85, M.sofa, 0, 0.21, 0); P.caixa(sf, 1.9, 0.5, 0.2, M.sofa, 0, 0.62, -0.33);
@@ -141,11 +143,11 @@
     col(-0.55, Y1, -0.65, 0.32, Y1 + 0.9, 1.25);
     P.mundo.reg('sofa', sf, () => 'Sofá', () => P.ui.pensar('Tem um buraco de cigarro no braço do sofá. E o cheiro ainda está aqui.'));
     // mesinha de centro
-    const mc2 = grupo(1.55, Y1, 1.3); P.caixa(mc2, 0.5, 0.04, 0.9, M.madeira, 0, 0.42, 0); [[-0.2, -0.4], [0.2, -0.4], [-0.2, 0.4], [0.2, 0.4]].forEach(([a, b]) => P.caixa(mc2, 0.04, 0.4, 0.04, M.madeiraEsc, a, 0.2, b));
+    const mc2 = vai('centro', grupo(1.55, Y1, 1.3)); P.caixa(mc2, 0.5, 0.04, 0.9, M.madeira, 0, 0.42, 0); [[-0.2, -0.4], [0.2, -0.4], [-0.2, 0.4], [0.2, 0.4]].forEach(([a, b]) => P.caixa(mc2, 0.04, 0.4, 0.04, M.madeiraEsc, a, 0.2, b));
     col(1.3, Y1, 0.85, 1.8, Y1 + 0.45, 1.75);
     const controle = P.caixa(mc2, 0.05, 0.02, 0.17, M.preto, 0.05, 0.45, -0.15);
     // estante da TV + TV de tubo + aparelho de DVD
-    const est = grupo(3.68, Y1, 1.3, -Math.PI / 2);
+    const est = vai('rack', grupo(3.68, Y1, 1.3, -Math.PI / 2));
     P.caixa(est, 1.2, 0.5, 0.45, M.madeiraEsc, 0, 0.25, 0); P.caixa(est, 1.1, 0.02, 0.4, M.madeira, 0, 0.26, 0.01);
     P.caixa(est, 0.42, 0.06, 0.3, M.preto, -0.3, 0.3, 0.02);
     for (let i = 0; i < 4; i++) P.caixa(est, 0.03, 0.18, 0.14, P.mat([0x7a2020, 0x204a7a, 0x2a2a2a, 0x6a5a20][i]), 0.25 + i * 0.04, 0.12, 0.05);
@@ -174,7 +176,7 @@
     const cab = grupo(3.6, Y1, 2.6); P.cil(cab, 0.02, 0.02, 1.7, M.madeiraEsc, 0, 0.85, 0, 8); P.cil(cab, 0.2, 0.22, 0.04, M.madeiraEsc, 0, 0.02, 0, 12);
     const casaco = P.caixa(cab, 0.4, 0.75, 0.16, P.matTex(P.texTecido('#3a4a3a', 'casaco'), 0xffffff), 0, 1.25, 0.1); casaco.rotation.z = 0.06;
     P.mundo.reg('casaco', cab, () => 'Casaco pendurado', () => { P.ui.pensar('Um casaco verde da companhia. No bolso: um recibo de posto de gasolina, 14 de fevereiro de 2009.'); });
-    const ext = grupo(2.0, Y1, 2.82); P.cil(ext, 0.07, 0.07, 0.45, P.mat(0xb01818, { roughness: 0.3 }), 0, 0.25, 0, 14); P.cil(ext, 0.02, 0.03, 0.08, M.preto, 0, 0.52, 0);
+    const ext = vai('extintor', grupo(2.0, Y1, 2.82)); P.cil(ext, 0.07, 0.07, 0.45, P.mat(0xb01818, { roughness: 0.3 }), 0, 0.25, 0, 14); P.cil(ext, 0.02, 0.03, 0.08, M.preto, 0, 0.52, 0);
   }
   // programa da TV: noticiario de cidade pequena, previsao do tempo ou chiado
   let tvRuido = null;
@@ -217,7 +219,7 @@
     Mv.cama = cama;
     P.mundo.reg('cama', cama, () => P.historia && P.historia.dicaCama ? P.historia.dicaCama() : 'Cama', () => { if (P.historia && P.historia.aoCama) P.historia.aoCama(); else P.ui.pensar('Ainda não. Tenho trabalho a fazer.'); });
     // criado-mudo com abajur e despertador
-    const cm = grupo(-3.7, Y1, -1.2);
+    const cm = vai('criado', grupo(-3.7, Y1, -1.2));
     P.caixa(cm, 0.42, 0.55, 0.4, M.madeira, 0, 0.275, 0); P.caixa(cm, 0.38, 0.02, 0.36, M.madeiraEsc, 0, 0.3, 0.005);
     P.cil(cm, 0.05, 0.07, 0.04, M.latao, -0.08, 0.57, -0.05); P.cil(cm, 0.01, 0.01, 0.3, M.latao, -0.08, 0.72, -0.05);
     const cupula = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 0.16, 16, 1, true), P.mat(0xe8d8b0, { side: THREE.DoubleSide, emissive: 0x332211, emissiveIntensity: 0 })); cupula.position.set(-0.08, 0.92, -0.05); cm.add(cupula);
@@ -238,28 +240,35 @@
       grAberto = !grAberto; P.audio.tocar(grAberto ? 'armario_abre' : 'armario_fecha', { pos: P.V3(-1.48, Y1 + 1, -2.4), vol: 0.7 }) || P.audio.tocar('gaveta', { pos: P.V3(-1.48, Y1 + 1, -2.4), vol: 0.6 });
       if (grAberto && P.historia && P.historia.aoGuardaRoupa) P.historia.aoGuardaRoupa();
     });
-    Mv.animGuardaRoupa = dt => portas.forEach((p, i) => { const alvo = grAberto ? (i ? -1.7 : 1.7) : 0; p.rotation.y += (alvo - p.rotation.y) * Math.min(1, dt * 6); });
+    Mv.animGuardaRoupa = dt => portas.forEach((p, i) => { const alvo = grAberto ? (i ? 1.7 : -1.7) : 0; p.rotation.y += (alvo - p.rotation.y) * Math.min(1, dt * 6); });
     Mv.caixaSapato = caixaSapato;
     // tapete e cortina
-    P.bloco(raiz, -3.6, Y1 + 0.012, -2.2, -2.1, Y1 + 0.02, -1.0, M.tapete, 1.5, false);
+    vai('tapete', P.bloco(raiz, -3.6, Y1 + 0.012, -2.2, -2.1, Y1 + 0.02, -1.0, M.tapete, 1.5, false));
     Mv.cortinaQuarto = cortina('cortina_quarto', 'z', -3.87, -2.3, -0.8, Y1 + 0.85, Y1 + 2.3, 1);
   }
   // cortina que corre no varao (abre/fecha)
   function cortina(id, eixo, fixo, a, b, y0, y1, dentro) {
-    const g = new THREE.Group(); raiz.add(g); const w = b - a, n = 9;
-    P.cil(g, 0.012, 0.012, w + 0.2, M.metal, eixo === 'x' ? (a + b) / 2 : fixo, y1 + 0.03, eixo === 'x' ? fixo : (a + b) / 2, 6, eixo === 'z' ? Math.PI / 2 : 0, eixo === 'x' ? Math.PI / 2 : 0);
-    const dobras = [];
-    for (let i = 0; i < n; i++) {
-      const pano = new THREE.Mesh(new THREE.BoxGeometry(eixo === 'x' ? w / n * 1.15 : 0.03, y1 - y0, eixo === 'x' ? 0.03 : w / n * 1.15), M.cortina);
-      pano.castShadow = true; g.add(pano); dobras.push(pano);
-    }
+    const g = new THREE.Group(); raiz.add(g); const w = b - a, X = eixo === 'x', meio = (a + b) / 2, H = y1 - y0;
+    const vz = fixo + dentro * 0.075, no = (t, y, d) => X ? [t, y, d] : [d, y, t];
+    P.cil(g, 0.013, 0.013, w + 0.24, M.metal, ...no(meio, y1 + 0.03, vz), 10, X ? 0 : Math.PI / 2, X ? Math.PI / 2 : 0);
+    [a - 0.13, b + 0.13].forEach(t => { P.esfera(g, 0.024, M.metal, ...no(t, y1 + 0.03, vz)); P.cil(g, 0.007, 0.007, 0.075, M.metal, ...no(t + (t < meio ? 0.05 : -0.05), y1 + 0.03, fixo + dentro * 0.0375), 7, X ? Math.PI / 2 : 0, X ? 0 : Math.PI / 2); });
+    // dois panos com pregas: a mesma quantidade de tecido, espalhada (fechada) ou franzida (aberta, presa a meia altura)
+    const N = 96, A = 13, F = 7, PANO = w / 2 * 1.5, dobras = [0, 1].map(lado => { const q = new THREE.PlaneGeometry(1, 1, N, A - 1), uv = q.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (i % (N + 1)) / N * PANO / 0.6, (1 - Math.floor(i / (N + 1)) / (A - 1)) * H / 0.6); const m = new THREE.Mesh(q, M.cortina); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); return m; });
+    const aneis = [0, 1].map(lado => [...Array(F)].map(() => { const r = new THREE.Mesh(new THREE.TorusGeometry(0.021, 0.003, 5, 12), M.metal); r.rotation.y = X ? Math.PI / 2 : 0; g.add(r); return r; }));
     const C = { aberta: true, k: 1, id };
     C.posicionar = () => {
-      dobras.forEach((p, i) => {
-        const lado = i < n / 2 ? 0 : 1, j = lado ? n - 1 - i : i, larg = C.k * (w * 0.42) + (1 - C.k) * 0.02;
-        const pos = lado ? b - (j / (n / 2)) * (w / 2 - larg * 0.0) * (1 - C.k * 0.85) : a + (j / (n / 2)) * (w / 2) * (1 - C.k * 0.85);
-        const ond = Math.sin(i * 2.1) * 0.03;
-        if (eixo === 'x') { p.position.set(pos + (lado ? -0.05 : 0.05), (y0 + y1) / 2, fixo + dentro * (0.06 + ond)); p.scale.x = 1 - C.k * 0.6; } else { p.position.set(fixo + dentro * (0.06 + ond), (y0 + y1) / 2, pos + (lado ? -0.05 : 0.05)); p.scale.z = 1 - C.k * 0.6; }
+      const k = C.k, larg = (w / 2 + 0.05) * (1 - k) + w * 0.15 * k;
+      dobras.forEach((m, lado) => {
+        const p = m.geometry.attributes.position, s = lado ? -1 : 1, o = lado ? b + 0.03 : a - 0.03, sem = lado * 2.7;
+        for (let j = 0; j < A; j++) {
+          const v = j / (A - 1), aperto = 1 - 0.42 * k * Math.exp(-Math.pow((v - 0.6) / 0.17, 2)), lg = larg * aperto * (1 + 0.05 * v * (1 - k)), am = Math.min(0.055, lg / F / 4 * Math.sqrt(Math.max(0.2, Math.pow(PANO / lg, 2) - 1))) * (0.62 + 0.38 * Math.min(1, v * 5)), y = y1 - v * H;
+          for (let i = 0; i <= N; i++) {
+            const u = i / N, fa = u * F * Math.PI * 2 + sem + Math.sin(v * 2.6 + u * 9 + sem) * 0.55 * v, t = o + s * (u * lg + Math.sin(fa * 2) * lg / F * 0.07), d = vz + dentro * (Math.sin(fa) * am + Math.sin(v * 5 + u * 4 + sem) * 0.006 * v), q = j * (N + 1) + i;
+            if (X) p.setXYZ(q, t, y, d); else p.setXYZ(q, d, y, t);
+          }
+        }
+        p.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere(); m.geometry.boundingBox = null;
+        aneis[lado].forEach((r, i) => { r.position.set(...no(o + s * larg * (i + 0.25) / F, y1 + 0.016, vz)); });
       });
     };
     C.alvo = 1;
@@ -296,8 +305,8 @@
     col(-3.93, Y1, 0.67, -2.92, Y1 + 2.0, 1.68);
     P.mundo.reg('chuveiro', bx, () => 'Chuveiro', () => P.ui.pensar('O aquecedor demora uns cinco minutos. Fica para depois.'));
     // toalha e tapetinho
-    P.caixa(raiz, 0.5, 0.02, 0.35, P.mat(0x6a8aa0, { roughness: 1 }), -3.0, Y1 + 0.025, 1.95);
-    const toalha = P.caixa(raiz, 0.04, 0.6, 0.45, P.matTex(P.texTecido('#c8c0a8', 'toalha'), 0xffffff), -0.72, Y1 + 1.25, 1.05); toalha.castShadow = false;
+    vai('tapetinho', P.caixa(raiz, 0.5, 0.02, 0.35, P.mat(0x6a8aa0, { roughness: 1 }), -3.0, Y1 + 0.025, 1.95));
+    const toalha = vai('toalha', P.caixa(raiz, 0.04, 0.6, 0.45, P.matTex(P.texTecido('#c8c0a8', 'toalha'), 0xffffff), -0.72, Y1 + 1.25, 1.05)); toalha.castShadow = false;
   }
 
   // ======================= cabine de observacao =======================
@@ -326,7 +335,7 @@
     const tampo = mc('tampo', () => P.matTex(P.texGrao('tampo', '#9a6a40'), 0xffffff, { roughness: 0.4 }));
     const ferro = mc('ferro', () => P.mat(0x1d1d1c, { roughness: 0.62, metalness: 0.55 })), latao = M.latao, inox = M.inox;
     // ---------- mesas em L (sul e leste): tampo grosso, saia, pes e gaveteiro ----------
-    const mesaS = grupo(0, Y2, 0);
+    const mesaS = vai('bancada', grupo(0, Y2, 0));
     P.bloco(mesaS, -0.9, 0.72, 2.26, 2.93, 0.765, 2.93, tampo, 0.9); P.bloco(mesaS, 2.26, 0.72, -1.0, 2.93, 0.765, 2.26, tampo, 0.9);
     P.bloco(mesaS, -0.32, 0.63, 2.28, 2.28, 0.72, 2.31, M.madeira, 0.9); P.bloco(mesaS, 2.28, 0.63, -0.96, 2.31, 0.72, 2.26, M.madeira, 0.9);
     P.bloco(mesaS, -0.86, 0.63, 2.88, 2.9, 0.72, 2.91, M.madeira, 0.9); P.bloco(mesaS, 2.88, 0.63, -0.96, 2.91, 0.72, 2.88, M.madeira, 0.9);
@@ -354,23 +363,24 @@
     const telaPC = tela(0.34, 0.27, 512, 400); telaPC.m.position.set(0, 0.29, 0.0515); pc.add(telaPC.m);
     P.cil(pc, 0.009, 0.009, 0.006, begeEsc, 0.15, 0.115, 0.052, 12, Math.PI / 2);
     P.caixa(pc, 0.012, 0.006, 0.004, new THREE.MeshBasicMaterial({ color: 0x40ff60 }), 0.178, 0.115, 0.052);
-    const tecl = grupo(0.45, Y2 + 0.765, 2.32, Math.PI);
+    const tecl = vai('teclado', grupo(0.45, Y2 + 0.765, 2.32, Math.PI));
     P.caixa(tecl, 0.47, 0.024, 0.175, bege, 0, 0.012, 0);
     const teclas = [];
     for (let r = 0; r < 4; r++) for (let c = 0; c < 14; c++) teclas.push([0.026, 0.012, 0.026, -0.2 + c * 0.031, 0.029, -0.058 + r * 0.031]);
     teclas.push([0.17, 0.012, 0.026, -0.01, 0.029, 0.066]); for (let c = 0; c < 12; c++) teclas.push([0.024, 0.01, 0.02, -0.19 + c * 0.034, 0.028, -0.083]);
     caixasJuntas(tecl, teclas, mc('teclas', () => P.mat(0xebe5d4, { roughness: 0.5 })));
     caixasJuntas(tecl, [[0.026, 0.012, 0.026, -0.2 + 13 * 0.031, 0.0291, -0.058 + 2 * 0.031], [0.055, 0.012, 0.026, -0.2 + 12.5 * 0.031, 0.0291, -0.058 + 3 * 0.031]], begeEsc);
-    tubo(raiz, [[0.45, Y2 + 0.78, 2.41], [0.47, Y2 + 0.77, 2.5], [0.3, Y2 + 0.77, 2.82], [0.2, Y2 + 0.6, 2.88]], 0.004, M.preto, 12);
-    P.caixa(raiz, 0.23, 0.004, 0.19, mc('mousepad', () => P.mat(0x223050, { roughness: 0.95 })), 0.9, Y2 + 0.767, 2.42);
+    const gMou = vai('mouse', grupo(0, 0, 0));
+    tubo(gMou, [[0.45, Y2 + 0.78, 2.41], [0.47, Y2 + 0.77, 2.5], [0.3, Y2 + 0.77, 2.82], [0.2, Y2 + 0.6, 2.88]], 0.004, M.preto, 12);
+    P.caixa(gMou, 0.23, 0.004, 0.19, mc('mousepad', () => P.mat(0x223050, { roughness: 0.95 })), 0.9, Y2 + 0.767, 2.42);
     // mouse: casco em meia-cúpula achatada, botões separados por um vinco e rodinha
     const mouse = new THREE.Mesh(new THREE.SphereGeometry(1, 22, 10, 0, Math.PI * 2, 0, Math.PI / 2), bege);
-    mouse.scale.set(0.03, 0.02, 0.05); mouse.position.set(0.9, Y2 + 0.769, 2.42); raiz.add(mouse);
+    mouse.scale.set(0.03, 0.02, 0.05); mouse.position.set(0.9, Y2 + 0.769, 2.42); gMou.add(mouse);
     const msc = mc('mouseVinco', () => P.mat(0x8a8270, { roughness: 0.7 }));
-    P.caixa(raiz, 0.0016, 0.004, 0.03, msc, 0.9, Y2 + 0.785, 2.452);
-    P.cil(raiz, 0.0055, 0.0055, 0.0042, M.preto, 0.9, Y2 + 0.785, 2.448, 12, 0, Math.PI / 2);
-    tubo(raiz, [[0.9, Y2 + 0.78, 2.47], [0.92, Y2 + 0.77, 2.6], [0.75, Y2 + 0.77, 2.8], [0.6, Y2 + 0.6, 2.88]], 0.0035, M.preto, 12);
-    const gab = grupo(1.3, Y2, 2.6, Math.PI); P.caixa(gab, 0.2, 0.44, 0.46, bege, 0, 0.22, 0);
+    P.caixa(gMou, 0.0016, 0.004, 0.03, msc, 0.9, Y2 + 0.785, 2.452);
+    P.cil(gMou, 0.0055, 0.0055, 0.0042, M.preto, 0.9, Y2 + 0.785, 2.448, 12, 0, Math.PI / 2);
+    tubo(gMou, [[0.9, Y2 + 0.78, 2.47], [0.92, Y2 + 0.77, 2.6], [0.75, Y2 + 0.77, 2.8], [0.6, Y2 + 0.6, 2.88]], 0.0035, M.preto, 12);
+    const gab = vai('gabinete', grupo(1.3, Y2, 2.6, Math.PI)); P.caixa(gab, 0.2, 0.44, 0.46, bege, 0, 0.22, 0);
     caixasJuntas(gab, [[0.17, 0.05, 0.006, 0, 0.37, 0.231], [0.17, 0.05, 0.006, 0, 0.313, 0.231], [0.1, 0.03, 0.006, 0, 0.255, 0.231]], begeEsc);
     caixasJuntas(gab, [[0.13, 0.004, 0.004, 0, 0.36, 0.235], [0.08, 0.004, 0.004, 0, 0.25, 0.235]].concat([...Array(6)].map((_, i) => [0.14, 0.006, 0.004, 0, 0.04 + i * 0.014, 0.232])), grafite);
     P.cil(gab, 0.016, 0.016, 0.008, begeEsc, 0, 0.17, 0.233, 14, Math.PI / 2);
@@ -396,15 +406,15 @@
     // ---------- livro de ocorrencias, caneca, porta-lapis, garrafa termica, papeis ----------
     const livro = P.caixa(raiz, 0.3, 0.03, 0.22, P.mat(0x6a2020, { roughness: 0.7 }), -0.12, Y2 + 0.78, 2.5); livro.rotation.y = 0.15;
     P.mundo.reg('livro', livro, () => 'Livro de ocorrências', () => P.ui.documento('livro_ocorrencias'));
-    const can = grupo(1.04, Y2 + 0.765, 2.66, 0.6); P.cil(can, 0.04, 0.036, 0.095, P.mat(0xe8e0d0, { roughness: 0.25 }), 0, 0.0475, 0, 18);
+    const can = vai('miudezas', grupo(1.04, Y2 + 0.765, 2.66, 0.6)); P.cil(can, 0.04, 0.036, 0.095, P.mat(0xe8e0d0, { roughness: 0.25 }), 0, 0.0475, 0, 18);
     const alca = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.007, 6, 14), P.mat(0xe8e0d0, { roughness: 0.25 })); alca.position.set(0.043, 0.05, 0); can.add(alca);
     P.cil(can, 0.035, 0.035, 0.004, P.mat(0x2a1408, { roughness: 0.1 }), 0, 0.085, 0, 16);
-    const lapis = grupo(-0.2, Y2 + 0.765, 2.8); P.cil(lapis, 0.035, 0.032, 0.1, M.verde, 0, 0.05, 0, 14);
+    const lapis = vai('miudezas', grupo(-0.2, Y2 + 0.765, 2.8)); P.cil(lapis, 0.035, 0.032, 0.1, M.verde, 0, 0.05, 0, 14);
     [[0.01, 0.2, 0.1], [-0.012, -0.15, 0.2], [0.005, 0.1, -0.2], [-0.01, -0.05, -0.12]].forEach(([x, rz, rx], i) => { const l = P.cil(lapis, 0.004, 0.004, 0.17, P.mat([0xd8b040, 0x2a3a8a, 0xd8b040, 0xb02020][i]), x, 0.12, 0, 6, rx, rz); l.castShadow = false; });
-    const term = grupo(1.22, Y2 + 0.765, 2.82); P.cil(term, 0.042, 0.042, 0.28, mc('termica', () => P.mat(0x2e5a3a, { roughness: 0.35, metalness: 0.3 })), 0, 0.14, 0, 16); P.cil(term, 0.044, 0.044, 0.07, M.inox, 0, 0.315, 0, 16); P.cil(term, 0.044, 0.044, 0.012, M.inox, 0, 0.012, 0, 16);
-    for (let i = 0; i < 4; i++) { const f = P.caixa(raiz, 0.21, 0.002, 0.29, M.papel, 1.42 + i * 0.03, Y2 + 0.767 + i * 0.002, 2.4 + i * 0.02); f.rotation.y = 0.2 * i - 0.2; f.castShadow = false; }
+    const term = vai('miudezas', grupo(1.22, Y2 + 0.765, 2.82)); P.cil(term, 0.042, 0.042, 0.28, mc('termica', () => P.mat(0x2e5a3a, { roughness: 0.35, metalness: 0.3 })), 0, 0.14, 0, 16); P.cil(term, 0.044, 0.044, 0.07, M.inox, 0, 0.315, 0, 16); P.cil(term, 0.044, 0.044, 0.012, M.inox, 0, 0.012, 0, 16);
+    for (let i = 0; i < 4; i++) { const f = vai('miudezas', P.caixa(raiz, 0.21, 0.002, 0.29, M.papel, 1.42 + i * 0.03, Y2 + 0.767 + i * 0.002, 2.4 + i * 0.02)); f.rotation.y = 0.2 * i - 0.2; f.castShadow = false; }
     // prancheta com a escala de servico perto do radio
-    const pran = grupo(2.55, Y2 + 0.767, 1.55, -1.4); P.caixa(pran, 0.23, 0.006, 0.32, P.mat(0x7a5a3a, { roughness: 0.7 }), 0, 0.003, 0); P.caixa(pran, 0.21, 0.002, 0.28, M.papel, 0, 0.007, 0.01); P.caixa(pran, 0.08, 0.012, 0.025, M.inox, 0, 0.01, -0.14);
+    const pran = vai('miudezas', grupo(2.55, Y2 + 0.767, 1.55, -1.4)); P.caixa(pran, 0.23, 0.006, 0.32, P.mat(0x7a5a3a, { roughness: 0.7 }), 0, 0.003, 0); P.caixa(pran, 0.21, 0.002, 0.28, M.papel, 0, 0.007, 0.01); P.caixa(pran, 0.08, 0.012, 0.025, M.inox, 0, 0.01, -0.14);
     // ---------- toca-fitas portatil ----------
     const tf = grupo(1.75, Y2 + 0.765, 2.62, Math.PI);
     P.caixa(tf, 0.34, 0.14, 0.09, P.mat(0x2b2b2e, { roughness: 0.4 }), 0, 0.07, 0);
@@ -533,7 +543,7 @@
     col(2.3, Y2, -2.93, 2.93, Y2 + 0.9, -2.3);
     P.fundirGrupo(arq);
     P.mundo.reg('arquivo', arq, () => 'Arquivo de aço', () => { P.audio.tocar('gaveta', { pos: P.V3(2.6, Y2 + 0.6, -2.6), vol: 0.8 }); if (P.historia && P.historia.aoArquivo) P.historia.aoArquivo(); else P.ui.documento('pasta_arquivo'); });
-    const lamp = grupo(2.6, Y2 + 0.88, -2.66, 0.4);
+    const lamp = vai('lampiao', grupo(2.6, Y2 + 0.88, -2.66, 0.4));
     P.cil(lamp, 0.07, 0.075, 0.07, mc('lampiao', () => P.mat(0x7a1a14, { roughness: 0.4, metalness: 0.5 })), 0, 0.035, 0, 16);
     P.cil(lamp, 0.045, 0.045, 0.13, mc('vidroLamp', () => new THREE.MeshStandardMaterial({ color: 0xe8e4d4, roughness: 0.1, transparent: true, opacity: 0.45 })), 0, 0.135, 0, 16).userData.fundirVidro = true;
     [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2; P.cil(lamp, 0.004, 0.004, 0.15, M.inox, Math.cos(a) * 0.05, 0.135, Math.sin(a) * 0.05, 4); });
@@ -565,7 +575,7 @@
       armAberto = !armAberto; P.audio.tocar(armAberto ? 'armario_abre' : 'armario_fecha', { pos: P.V3(-1, Y2 + 0.5, -2.5), vol: 0.7 }) || P.audio.tocar('gaveta', { pos: P.V3(-1, Y2 + 0.5, -2.5), vol: 0.6 });
       if (armAberto && P.historia && P.historia.aoArmario) P.historia.aoArmario();
     });
-    Mv.animArmario = dt => armPortas.forEach((p, i) => { const alvo = armAberto ? (i ? -1.8 : 1.8) : 0; p.rotation.y += (alvo - p.rotation.y) * Math.min(1, dt * 6); });
+    Mv.animArmario = dt => armPortas.forEach((p, i) => { const alvo = armAberto ? (i ? 1.8 : -1.8) : 0; p.rotation.y += (alvo - p.rotation.y) * Math.min(1, dt * 6); });
     P.mundo.reg('caixa_fitas', caixaFitas, () => caixaFitas.visible ? 'Pegar a caixa' : null, () => { if (P.historia && P.historia.aoCaixaFitas) P.historia.aoCaixaFitas(); });
     // latas e potes em cima do armario
     const latas = [['feijao', '#7a2a20', '#d8b048', 'FEIJÃO', 'cozido'], ['pessego', '#d88a2a', '#5a2a18', 'PÊSSEGO', 'em calda'], ['sopa', '#e8e2d0', '#a02020', 'SOPA', 'de legumes'], ['cafe', '#2a3a5a', '#c8a050', 'CAFÉ', 'torrado e moído']];
@@ -648,7 +658,7 @@
       g.fillStyle = '#111'; g.beginPath(); g.moveTo(20 + 2.5 * fw, 196); g.lineTo(20 + 2.5 * fw - 14, 220); g.lineTo(20 + 2.5 * fw + 14, 220); g.fill(); P.grao(g, w, h, 10);
     });
     // extintor na parede perto da porta (suporte, valvula, alca e mangueira)
-    const ex = grupo(-2.78, Y2 + 0.06, -2.76);
+    const ex = vai('extintor2', grupo(-2.78, Y2 + 0.06, -2.76));
     const vermelho = mc('extintor', () => P.mat(0xb01818, { roughness: 0.28, metalness: 0.2 }));
     P.cil(ex, 0.075, 0.075, 0.42, vermelho, 0, 0.21, 0, 18); P.esfera(ex, 0.075, vermelho, 0, 0.42, 0, 1, 0.5, 1);
     P.cil(ex, 0.022, 0.022, 0.05, M.inox, 0, 0.47, 0, 10); P.caixa(ex, 0.12, 0.012, 0.025, M.preto, 0.03, 0.51, 0); P.caixa(ex, 0.1, 0.01, 0.022, M.preto, 0.02, 0.49, 0).rotation.z = -0.25;
@@ -659,10 +669,10 @@
   // ======================= varanda e caixa do sistema antigo =======================
   function varanda() {
     // duas cadeiras de varanda na frente (sul)
-    const cadV = (x, z, ry) => { const c = grupo(x, Y1, z, ry); P.caixa(c, 0.55, 0.05, 0.5, M.madeira, 0, 0.42, 0); P.caixa(c, 0.55, 0.6, 0.05, M.madeira, 0, 0.75, -0.25).rotation.x = -0.2; [[-0.24, -0.2], [0.24, -0.2], [-0.24, 0.2], [0.24, 0.2]].forEach(([a, b]) => P.caixa(c, 0.05, 0.42, 0.05, M.madeiraEsc, a, 0.21, b)); col(x - 0.3, Y1, z - 0.3, x + 0.3, Y1 + 0.8, z + 0.3); };
+    const cadV = (x, z, ry) => { const c = vai('cadVaranda', grupo(x, Y1, z, ry)); P.caixa(c, 0.55, 0.05, 0.5, M.madeira, 0, 0.42, 0); P.caixa(c, 0.55, 0.6, 0.05, M.madeira, 0, 0.75, -0.25).rotation.x = -0.2; [[-0.24, -0.2], [0.24, -0.2], [-0.24, 0.2], [0.24, 0.2]].forEach(([a, b]) => P.caixa(c, 0.05, 0.42, 0.05, M.madeiraEsc, a, 0.21, b)); col(x - 0.3, Y1, z - 0.3, x + 0.3, Y1 + 0.8, z + 0.3); };
     cadV(-1.6, 4.9, Math.PI + 0.3); cadV(-0.6, 5.0, Math.PI - 0.2);
     // barril de agua de chuva e vassoura
-    P.cil(raiz, 0.3, 0.3, 0.85, P.mat(0x2a4a6a, { roughness: 0.5 }), -3.6, Y1 + 0.43, 5.2, 16);
+    vai('barril', P.cil(raiz, 0.3, 0.3, 0.85, P.mat(0x2a4a6a, { roughness: 0.5 }), -3.6, Y1 + 0.43, 5.2, 16));
     col(-3.9, Y1, 4.9, -3.3, Y1 + 0.9, 5.5);
     // caixa de juncao do sistema de comunicacao antigo (passarela, canto nordeste)
     const cj = grupo(3.9, Y2 + 0.9, -4.25);
@@ -702,7 +712,7 @@
   // anima o que mexe (portas de armario, tv, relogio, carretel)
   let tTV = 0, acumTV = 0;
   Mv.atualizar = function (dt, t) {
-    Mv.animGeladeira(dt); Mv.animGuardaRoupa(dt); Mv.animGaveta(dt); Mv.animArmario(dt); Mv.animJuncao(dt);
+    if (P.m3) P.m3.atualizar(); Mv.animGeladeira(dt); Mv.animGuardaRoupa(dt); Mv.animGaveta(dt); Mv.animArmario(dt); Mv.animJuncao(dt);
     if (Mv.cortinas) Mv.cortinas.forEach(c => c.atualizar(dt));
     if (Mv.tv.ligada) { tTV += dt; acumTV += dt; if (acumTV > 1 / 12) { acumTV = 0; desenharTV(tTV); } }
     const min = P.estado.minutos || 0;

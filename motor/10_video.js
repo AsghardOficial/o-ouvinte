@@ -208,7 +208,7 @@ window.J = window.J || {};
     quintal: { ao: 1.0, sombra: [0.006, 0.013, 0.026], luzAlta: [0.96, 1.0, 1.05], satur: 0.90, contraste: 0.20, vinheta: 0.36, poeira: 0.0008, nevoa: 0.16, altNevoa: 0.62, corNevoa: [0.0125, 0.0200, 0.0350] },
     shopping: { ao: 1.25, sombra: [0.006, 0.015, 0.018], luzAlta: [0.98, 1.02, 0.99], satur: 0.88, contraste: 0.24, vinheta: 0.38, poeira: 0.00055, nevoa: 0, altNevoa: 0.55, corNevoa: [0.0085, 0.0135, 0.0230] },
     estrada: { ao: 1.0, sombra: [0.006, 0.012, 0.024], luzAlta: [1.0, 1.0, 1.0], satur: 0.90, contraste: 0.20, vinheta: 0.36, poeira: 0.0008, nevoa: 0.17, altNevoa: 0.65, corNevoa: [0.0125, 0.0195, 0.0335] },
-    torre: { ao: 0.62, sombra: [0.006, 0.011, 0.020], luzAlta: [1.02, 1.0, 0.97], satur: 0.98, contraste: 0.14, vinheta: 0.26, poeira: 0.00026, nevoa: 0, altNevoa: 0.55, corNevoa: [0.0085, 0.0135, 0.0230] },
+    torre: { ao: 0.62, sombra: [0.006, 0.011, 0.020], luzAlta: [1.02, 1.0, 0.97], satur: 0.92, contraste: 0.16, vinheta: 0.27, poeira: 0.00026, nevoa: 0, altNevoa: 0.55, corNevoa: [0.0085, 0.0135, 0.0230] },
     loja: { ao: 0.8, sombra: [0.012, 0.009, 0.010], luzAlta: [1.04, 1.0, 0.94], satur: 1.0, contraste: 0.16, vinheta: 0.24, poeira: 0, nevoa: 0, altNevoa: 0.55, corNevoa: [0.0085, 0.0135, 0.0230] },
     menu: { ao: 1.0, sombra: [0.005, 0.012, 0.026], luzAlta: [0.97, 1.0, 1.04], satur: 0.92, contraste: 0.22, vinheta: 0.34, poeira: 0, nevoa: 0.19, altNevoa: 0.70, corNevoa: [0.0140, 0.0225, 0.0395] }
   };

@@ -209,7 +209,7 @@ J.p2 = J.p2 || {};
     const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w);
     desenhar(c.getContext('2d'), c.width, c.height);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial(Object.assign({ map: t, roughness: 0.85 }, o || {})));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial(Object.assign({ map: t, roughness: 0.85, color: 0xc2beb2 /* (papel branco puro estourava na luz) */ }, o || {})));
     m.receiveShadow = true; m.userData.canvas = c; m.userData.tex = t; return m;
   };
 

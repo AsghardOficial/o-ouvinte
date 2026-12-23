@@ -38,9 +38,12 @@
     P.moveis.criar(cena);
     P.jog.criar(camera, cena);
     if (P.historia && P.historia.construir) P.historia.construir(cena);
+    if (P.m3) P.m3.instalar(); // moveis modelados (se o pacote ja chegou; senao, troca quando chegar)
     J.corrigirCores(cena);
     if (J.hd) { J.hd.aplicar(cena); J.hd.quando('tex', () => J.hd.aplicar(cena)); }
+    if (P.m3) P.m3.preparar();
     G.fusao = P.fundir(P.torre.raiz, 5);
+    if (P.m3) { P.m3.fundir(); if (J.hd && !P.m3.pronto) J.hd.quando('torre', () => P.m3.tarde()); }
     // junta a geometria parada da torre (menos chamadas de desenho)
     redimensionar(); addEventListener('resize', redimensionar);
     G.pronto = true;
@@ -199,7 +202,7 @@
 
   // ---------------------------------------------------------------- entrar, sair, pausar
   G.entrar = async function (emGrupo) {
-    P.ui.criar(); P.ui.mostrar(true);
+    P.ui.criar(); P.ui.mostrar(true); if (J.hd) J.hd.estado.quer = 'torre'; // (baixa primeiro os moveis desta temporada)
     P.audio.iniciar(); P.audio.silenciar(false, 0.1); P.audio.volumes(); if (J.audio.fundo) J.audio.fundo(false); // (a chuva da casa nao entra na torre)
     if (!construido) { const c = P.ui.el('div', 'carregando', 'Montando a torre…'); P.ui.raiz.appendChild(c); await new Promise(r => setTimeout(r, 60)); construir(); c.remove(); }
     else if (J.criarAmbiente && J.ambiente3D && renderer) J.criarAmbiente(renderer); // (voltando para a torre: usa os reflexos deste renderizador)
