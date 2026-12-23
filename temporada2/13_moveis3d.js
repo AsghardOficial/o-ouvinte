@@ -3,7 +3,7 @@
 // Se o pacote ainda nao chegou (ou o aparelho e fraco), a sala fica com os moveis simples e e trocada assim que ele chega.
 (() => {
   const T2 = J.T2, MV = T2.moveis, PI = Math.PI, M3 = () => J.moveis3D, tem = n => !!(J.moveis3D && J.moveis3D.tem(n));
-  const pronto3D = () => tem('balcaoR') && tem('portaS'), MIUDO = ['papel', 'papel2', 'papel3', 'laca', 'laca2', 'laca3', 'atlas', 'atlas2', 'atlas3', 'quadro', 'olhos', 'tinta', 'preto'];
+  const pronto3D = () => tem('balcaoR') && tem('camaD'), MIUDO = ['papel', 'papel2', 'papel3', 'laca', 'laca2', 'laca3', 'atlas', 'atlas2', 'atlas3', 'quadro', 'olhos', 'tinta', 'preto'];
   // materiais que o pacote pede emprestado (madeira clara de carvalho: os moveis foram pintados em cima dela)
   const mats = () => T2._h3 || (T2._h3 = (() => {
     let md = null; const S = o => new THREE.MeshStandardMaterial(o);
@@ -20,7 +20,7 @@
       if (!s) { s = { id, raiz: new THREE.Group(), lote: T2.lote(), fixos: T2.lote(), velhas: [], pedidos: [], caixa: null, nova: false }; s.raiz.name = 'sala ' + id; grupo.add(s.raiz); salas.push(s); } return s;
     };
     const O = {
-      salas, vivos, novo: pronto3D(), mistos: new Map(),
+      salas, vivos, novo: pronto3D(), mistos: new Map(), energia: op.energia,
       antigo(K, g, m, o) { if (O.novo) g.dispose(); else salaDe(K.nome).lote.add(g, m, Object.assign({ sombra: true }, o || {})); },
       pedir(K, f) { salaDe(K.nome).pedidos.push([K, f]); },
       fixo(K, g, m, o) { salaDe(K.nome).fixos.add(g, m, o); }, // acabamento da sala (paredes, forro): nao e trocado
@@ -139,7 +139,13 @@
   // ---------- coisas novas do shopping: [peca, x, z, para onde olha, largura, altura, fundo (colisao; 0 = sem), centro da colisao em z] ----------
   const SOLTOS = [
     ['refriP', -3.48, 21.6, PI / 2, 0.92, 1.85, 0.76], ['foneP', 3.79, 21.2, -PI / 2, 0], ['fogueteP', 10.75, -12.9, -PI / 2, 0.66, 1.1, 1.3], ['bebedouroP', 17.8, -16.71, 0, 0.44, 0.95, 0.38], ['baldeP', 13.1, -18.7, 0.6, 0.4, 0.6, 0.5], ['pisoP', 16.6, -15.9, 0.35, 0],
-    ['cadeiraE', 16.2, 21.2, 0.9, 0.5, 0.9, 0.5], ['extintorP', -16.6, -16.79, 0, 0], ['extintorP', 18.6, 16.79, PI, 0], ['extintorP', -2.2, -28.71, PI, 0], ['extintorP', -23.71, 1.2, -PI / 2, 0], ['hidranteP', -17.2, 14.71, 0, 0], ['hidranteP', 18.4, -14.71, PI, 0], ['hidranteP', 23.71, 12.5, PI / 2, 0], ['hidranteP', 6.2, -28.71, PI, 0]
+    ['cadeiraE', 16.2, 21.2, 0.9, 0.5, 0.9, 0.5], ['extintorP', -16.6, -16.79, 0, 0], ['extintorP', 18.6, 16.79, PI, 0], ['extintorP', -2.2, -28.71, PI, 0], ['extintorP', -23.71, 1.2, -PI / 2, 0], ['hidranteP', -17.2, 14.71, 0, 0], ['hidranteP', 18.4, -14.71, PI, 0], ['hidranteP', 23.71, 12.5, PI / 2, 0], ['hidranteP', 6.2, -28.71, PI, 0],
+    // manutencao
+    ['caldeira', -22.7, -23.4, PI / 2, 1.05, 2.2, 1.0], ['arcondP', -21.0, -17.72, PI, 2.3, 1.7, 1.0], ['canosP', -17.4, -17.27, PI, 2.4, 2, 0.3], ['tamborP', -12.62, -17.62, 0.7, 0.58, 0.88, 0.58], ['tamborP', -12.58, -18.36, 2.4, 0.58, 0.88, 0.58], ['tamborP', -15.3, -19.2, 0.5, 0.88, 0.58, 0.58, { y: 0.3, rz: PI / 2 }], ['escadaP', -16.9, -20.2, 0.4, 0.56, 1.9, 0.9],
+    // deposito
+    ['letrasP', -23.08, 19.35, PI / 2, 3.5, 1, 0.5], ['natalP', -22.55, 27.75, 0.3, 0.8, 1.9, 0.8], ['lencolC', -17.2, 27.85, PI, 2.25, 0.85, 1], ['tapetesP', -12.42, 22.3, -PI / 2, 1.6, 2.2, 0.5], ['cavalinho', -15.95, 18.0, 0.6, 0.3, 0.95, 0.9], ['paleteiraP', -17.9, 22.5, 0.5, 0.55, 0.8, 1.5],
+    // seguranca
+    ['sofa', 19.3, 27.92, PI, 2.15, 0.9, 0.85], ['camaD', 22.93, 21.4, 0, 0.8, 0.6, 1.95], ['cofreP', 22.98, 17.55, -PI / 2, 0.7, 1.15, 0.66], ['chaveiroP', 16.2, 17.105, 0, 0, 0, 0, { y: 1.6 }]
   ];
   // cartazes: [peca, x, y, z, para onde olha, torto]
   const CARTAZES = [
@@ -147,7 +153,7 @@
     ['cartDesap', -3.893, 1.62, 20.1, PI / 2, 0.03], ['cartDesap', 3.893, 1.60, 22.6, -PI / 2, -0.04], ['cartDesap', 3.893, 1.66, 23.1, -PI / 2, 0.05],
     ['cartDesap', 16.2, 1.62, -16.893, 0, 0.02], ['cartDesap', 16.68, 1.57, -16.893, 0, -0.06], ['cartDesap', 19.1, 1.64, -16.893, 0, 0.04], ['cartDesap', 22.2, 1.6, -14.607, PI, 0.03], ['cartEsp1', 15.9, 1.75, -14.605, PI, 0], ['cartPerf', 21.0, 1.75, -14.605, PI, 0.01],
     ['cartLivro', -19.8, 1.75, 14.605, 0, 0], ['cartDoce', -14.6, 1.75, 14.605, 0, -0.03], ['cartModa1', -20.8, 1.75, -16.895, 0, 0], ['cartDesap', -18.6, 1.6, -16.893, 0, 0.05], ['cartTec', -18.4, 1.75, -14.605, PI, 0.02],
-    ['cartAvisos', 16.4, 1.62, 16.895, PI, 0], ['cartSapato', 20.3, 1.75, 14.605, 0, 0], ['cartEsp0', 17.0, 1.75, 14.605, 0, 0], ['cartPerigo', -23.607, 1.7, 9.0, -PI / 2, 0.03], ['cartPerigo', 23.607, 1.7, -6.0, PI / 2, 0], ['cartPerigo', 12.0, 1.7, -28.607, PI, -0.02], ['cartDesap', -23.607, 1.6, -4.2, -PI / 2, 0.04], ['cartDesap', 23.607, 1.6, 4.4, PI / 2, -0.05], ['cartDesap', -12.4, 1.6, -28.607, PI, 0.02],
+    ['cartAvisos', 16.4, 1.62, 16.895, PI, 0], ['cartAvisos', 12.112, 1.62, 22.2, PI / 2, 0.02], ['cartSapato', 20.3, 1.75, 14.605, 0, 0], ['cartEsp0', 17.0, 1.75, 14.605, 0, 0], ['cartPerigo', -23.607, 1.7, 9.0, -PI / 2, 0.03], ['cartPerigo', 23.607, 1.7, -6.0, PI / 2, 0], ['cartPerigo', 12.0, 1.7, -28.607, PI, -0.02], ['cartDesap', -23.607, 1.6, -4.2, -PI / 2, 0.04], ['cartDesap', 23.607, 1.6, 4.4, PI / 2, -0.05], ['cartDesap', -12.4, 1.6, -28.607, PI, 0.02],
     ['faixaP', -4.45, 4.34, 2.62, 0, 0], ['faixaP', 4.45, 4.34, 2.62, 0, 0]
   ];
   // dentro das lojas (coordenadas da loja): [peca, x, y, z, para onde olha, torto]; W = largura, D = fundo, zE = parede do estoque
@@ -164,8 +170,14 @@
   T2.enfeitar = function (kit, quadro, LOJAS) {
     const poe = (K, l) => l.forEach(([n, x, y, z, ry, torto]) => K.obra.pedir(K, P => P(n, x, y, z, ry, { rz: torto || 0 })));
     const K0 = kit(quadro(0, 0, 0), 'praca'), KS = kit(quadro(0, 0, 0), 'servico');
-    SOLTOS.forEach(([n, x, z, ry, w, a, d]) => { const serv = Math.abs(x) > 23.5 || z < -28.5, K = serv ? KS : /^(balde|cadeiraE)/.test(n) ? kit(quadro(0, 0, 0), n === 'baldeP' ? 'banhoM' : 'seg') : K0, g = vira(ry); if (w) { K.col(x - (g ? d : w) / 2, z - (g ? w : d) / 2, x + (g ? d : w) / 2, z + (g ? w : d) / 2, 0, a); T2.pecas.cx(Object.assign(Object.create(K), { add: (q, m, o) => K.obra.antigo(K, q, m, o) }), w, a, d, x, 0, z, n === 'refriP' ? K.M.mdfVerm : n === 'baldeP' ? K.M.amarelo : K.M.metalEsc, { ry }); } K.obra.pedir(K, P => P(n, x, 0, z, ry)); });
-    CARTAZES.forEach(c => { const K = Math.abs(c[1]) > 23.5 || c[3] < -28.5 ? KS : K0; poe(K, [c]); });
+    const salaEm = (x, z) => Math.abs(x) > 23.5 || z < -28.5 ? 'servico' : Math.abs(x) < 12 || Math.abs(z) < 17 ? 'praca' : x < 0 ? (z < 0 ? 'manut' : 'dep') : z > 0 ? 'seg' : x < 17.75 ? 'banhoM' : 'banhoF', kits = { praca: K0, servico: KS };
+    SOLTOS.forEach(([n, x, z, ry, w, a, d, o]) => {
+      const sl = salaEm(x, z), K = kits[sl] || (kits[sl] = kit(quadro(0, 0, 0), sl)), g = vira(ry), M = K.M; if (w) { K.col(x - (g ? d : w) / 2, z - (g ? w : d) / 2, x + (g ? d : w) / 2, z + (g ? w : d) / 2, 0, a); T2.pecas.cx(Object.assign(Object.create(K), { add: (q, m, k) => K.obra.antigo(K, q, m, k) }), w, a, d, x, 0, z, n === 'refriP' || n === 'letrasP' ? M.mdfVerm : /^(balde|escada)/.test(n) ? M.amarelo : M.metalEsc, { ry }); }
+      K.obra.pedir(K, P => { const q = P(n, x, o && o.y || 0, z, ry, o); if (q && q.helice) { let v = 0; P.O.vivos.push((t, dt) => { v += ((P.O.energia() ? 8 : 0) - v) * Math.min(1, dt * 0.35); if (v > 0.01) q.helice.rotation.z += v * dt; }); } });
+    });
+    // o deposito guarda os manequins das lojas que fecharam: todos de frente para a porta
+    [[-12.75, 27.7, 3.0], [-13.45, 28.05, 3.1], [-14.2, 27.75, 3.3], [-13.1, 26.85, 3.05], [-13.95, 26.75, 2.2]].forEach(([x, z, ry]) => MV.manequim(kits.dep, x, z, ry));
+    CARTAZES.forEach(c => { const sl = salaEm(c[1], c[3]); poe(kits[sl] || (kits[sl] = kit(quadro(0, 0, 0), sl)), [c]); });
     LOJAS.forEach(L => { const f = NALOJA[L.id]; if (f) { const K = kit(L.fr, L.id); poe(K, f(L.W, L.D, -L.D / 2 + 2.6)); } });
   };
 })();

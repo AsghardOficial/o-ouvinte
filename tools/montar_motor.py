@@ -7,6 +7,10 @@ Uso:  python3 tools/montar_motor.py
 """
 import glob
 import os
+import sys
+
+sys.dont_write_bytecode = True
+from compacta import compacta  # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 INI, FIM = '<!-- MOTOR: inicio (gerado por tools/montar_motor.py) -->', '<!-- MOTOR: fim -->'
@@ -21,7 +25,7 @@ def main():
             txt = f.read()
         if '</script' in txt:
             raise SystemExit(f'{a}: nao pode ter </script>')
-        partes.append(txt.rstrip() + '\n')
+        partes.append(compacta(os.path.basename(a), txt).rstrip() + '\n')
     bloco = INI + '\n<script>\n' + '\n'.join(partes) + '</script>\n' + FIM
     p = os.path.join(RAIZ, 'index.html')
     with open(p, encoding='utf-8') as f:

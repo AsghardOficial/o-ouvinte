@@ -16,7 +16,7 @@ J.criarShopping = function (cena, seed, opts) {
   const grupo = new THREE.Group(); grupo.name = 'shopping'; cena.add(grupo);
   const yDe = c => c * AND, camada = y => Math.max(0, Math.min(1, Math.round(y / AND)));
   const lote = T2.lote(), add = (g, m, o) => lote.add(g, m, o);
-  const obra = T2.obra(grupo, { andar: AND, get lojas() { return LOJAS; }, mudou: () => luzesFixas.forEach(l => { l.userData.sombraFixa = Math.max(l.userData.sombraFixa || 0, 1); }) }); // os moveis modelados (13_moveis3d.js)
+  const obra = T2.obra(grupo, { andar: AND, get lojas() { return LOJAS; }, energia: () => energia, mudou: () => luzesFixas.forEach(l => { l.userData.sombraFixa = Math.max(l.userData.sombraFixa || 0, 1); }) }); // os moveis modelados (13_moveis3d.js)
   const TILE = { ceramica: 1.2, xadrez: 1.2, xadrezV: 1.2, taco: 2.0, madeira: 1.7, madeiraClara: 1.7, carpeteVinho: 0.9, carpeteAzul: 0.9, ardosia: 1.6, marmore: 1.6 }; // metros que cada textura de piso cobre
   const densAntes = cena.fog ? cena.fog.density : 0; if (cena.fog) cena.fog.density = 0.042;
 

@@ -7,6 +7,10 @@ Uso:  python3 tools/montar_parte2.py
 import glob
 import json
 import os
+import sys
+
+sys.dont_write_bytecode = True
+from compacta import compacta  # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 INI, FIM = '<!-- PARTE2: inicio (gerado por tools/montar_parte2.py) -->', '<!-- PARTE2: fim -->'
@@ -20,7 +24,7 @@ def main():
             txt = f.read()
         if '</script' in txt:
             raise SystemExit(f'{a}: nao pode ter </script>')
-        partes.append(txt.rstrip() + '\n')
+        partes.append(compacta(os.path.basename(a), txt).rstrip() + '\n')
     info = os.path.join(RAIZ, 'assets', 'p2', 'info.json')
     if os.path.exists(info):  # duracoes das vozes e tempos das fitas (gerado por tools/gerar_vozes_p2.py)
         with open(info, encoding='utf-8') as f:
