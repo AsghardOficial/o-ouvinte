@@ -21,10 +21,11 @@
     canvas = document.createElement('canvas'); canvas.className = 'p2tela';
     P.ui.raiz.insertBefore(canvas, P.ui.raiz.firstChild);
     const querVideo = !!J._video; // o mesmo video novo das outras temporadas (motor/10_video.js)
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: !querVideo && !(q === 'baixa' && !J.mobile), /* no iPhone o antisserrilhado e barato e tira o 'pixelado' das bordas */ powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: J.desemp ? J.cfg.d.leveAA !== 0 : !querVideo && !(q === 'baixa' && !J.mobile), /* no iPhone o antisserrilhado e barato e tira o 'pixelado' das bordas */ powerPreference: 'high-performance' });
     renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
     if (querVideo) { try { G.video = J.video.criar(renderer, { cel: J.mobile, forcar: J._forcarVideo }); } catch (e) { console.error('video p2', e); G.video = null; } if (G.video && G.video.HDR) renderer.toneMapping = THREE.NoToneMapping; }
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = baixa ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    if (J.leve) J.leve.ligar(renderer);
+    renderer.shadowMap.enabled = !J.desemp; renderer.shadowMap.type = baixa ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     renderer.shadowMap.autoUpdate = !J.mobile; /* no celular a sombra do sol e redesenhada a cada 2 quadros (metade do custo; nao da pra notar) */
     if (J.criarAmbiente && !baixa) J.criarAmbiente(renderer); // (reflexos deste renderizador; ao voltar para o menu o jogo pega o dele de novo)
     G.ajustarResolucao();
@@ -40,19 +41,24 @@
     if (P.historia && P.historia.construir) P.historia.construir(cena);
     if (P.m3) P.m3.instalar(); // moveis modelados (se o pacote ja chegou; senao, troca quando chegar)
     J.corrigirCores(cena);
-    if (J.hd) { J.hd.aplicar(cena); J.hd.quando('tex', () => J.hd.aplicar(cena)); }
+    if (J.hd) { J.hd.aplicar(cena); J.hd.quando('tex', () => { J.hd.aplicar(cena); cozer(); }); }
     if (P.m3) P.m3.preparar();
     G.fusao = P.fundir(P.torre.raiz, 5);
     if (P.m3) { P.m3.fundir(); if (J.hd && !P.m3.pronto) J.hd.quando('torre', () => P.m3.tarde()); }
+    fundiu = true; cozer();
     // junta a geometria parada da torre (menos chamadas de desenho)
     redimensionar(); addEventListener('resize', redimensionar);
     G.pronto = true;
   }
   // resolucao: no celular a imagem era desenhada em 1/3 da tela (ficava pixelado). Agora usa mais pixels
   // e, se o aparelho nao aguentar (menos de ~28 quadros por segundo), baixa sozinho um pouco; se sobrar folga, sobe de novo.
+  // Modo desempenho: o que esta parado em cada andar da torre vira um desenho so (motor/02_leve.js)
+  let fundiu = false, cozeu = false;
+  function cozer() { if (!J.leve || !fundiu || cozeu || !(J.hd && J.hd.estado && J.hd.estado.texPronto)) return; cozeu = true; try { const c = new THREE.Vector3(); J.leve.cozinhar(renderer, P.torre.raiz, { chave: o => { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); c.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld); return Math.floor(c.y / 3) + '|' + (c.y > 5 ? 0 : Math.round(c.x / 9) + '|' + Math.round(c.z / 9)); } }); } catch (e) { console.error('leve', e); } }
   G.escalaDin = 1;
   G.ajustarResolucao = () => {
     if (!renderer) return; const q = J.cfg.d.qualidade || 'alta', dpr = devicePixelRatio || 1;
+    if (J.desemp) { const e = J.escalaCel || 1, r = Math.min(dpr, 1) * e * e * Math.max(0.5, G.escalaDin * 0.8); /* (o mesmo tamanho de imagem da casa) */ if (Math.abs(renderer.getPixelRatio() - r) > 0.01) { renderer.setPixelRatio(r); if (camera) redimensionar(); } return; }
     const alvo = J.mobile ? (q === 'baixa' ? 1.7 : q === 'alta' ? 2.1 : 2.6) : (q === 'baixa' ? 1 : (q === 'ultra' || q === 'maximo' ? 2 : 1.5));
     const r = Math.max(0.6, Math.min(dpr, alvo) * (J.escalaCel || 1) * G.escalaDin);
     if (Math.abs(renderer.getPixelRatio() - r) > 0.01) { renderer.setPixelRatio(r); if (camera) redimensionar(); }
@@ -62,14 +68,15 @@
     if (dtReal <= 0 || dtReal > 0.5) return; dinT += dtReal; dinN++;
     if (dinT < 2.5) return; const fps = dinN / dinT; dinT = 0; dinN = 0;
     const antes = G.escalaDin;
-    if (fps < 27) G.escalaDin = Math.max(0.55, G.escalaDin - 0.1); else if (fps > 50 && !(J.cfg.d.fpsAlvo > 0 && J.cfg.d.fpsAlvo <= 30)) G.escalaDin = Math.min(1, G.escalaDin + 0.05);
+    if (J.desemp) G.escalaDin = fps < 25 ? Math.max(0.62, G.escalaDin - 0.12) : fps > 28.6 ? Math.min(1.25, G.escalaDin + 0.04) : G.escalaDin;
+    else if (fps < 27) G.escalaDin = Math.max(0.55, G.escalaDin - 0.1); else if (fps > 50 && !(J.cfg.d.fpsAlvo > 0 && J.cfg.d.fpsAlvo <= 30)) G.escalaDin = Math.min(1, G.escalaDin + 0.05);
     if (antes !== G.escalaDin) G.ajustarResolucao();
   }
   function redimensionar() { if (!renderer) return; renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
   G.aplicarQualidade = () => {
     if (!renderer) return; const q = J.cfg.d.qualidade, baixa = q === 'baixa';
     G.ajustarResolucao();
-    renderer.shadowMap.enabled = true; P.clima.sol().castShadow = !baixa || !J.mobile; redimensionar();
+    renderer.shadowMap.enabled = !J.desemp; P.clima.sol().castShadow = !baixa || !J.mobile; redimensionar();
   };
 
   // ---------------------------------------------------------------- som ambiente
@@ -113,7 +120,7 @@
     if (P.luzTremor) P.luzTremor(dt, t);
     if (P.terreno.atualizar) P.terreno.atualizar(camera);
     gerirLuzes(t);
-    if (J.mobile) renderer.shadowMap.needsUpdate = (++quadroN & 1) === 0;
+    if (J.mobile && !J.desemp) renderer.shadowMap.needsUpdate = (++quadroN & 1) === 0;
     if (G.video) {
       const V = G.video, simples = J.cfg.d.qualidade === 'baixa'; V.simples = simples; V.contato = !simples && G.escalaDin > 0.75; V.feixe = !simples && P.jog.lanterna && G.escalaDin > 0.65; V.msaa = !(simples && !J.mobile); V.gama = P.cfgBrilho || !J._video ? 1 : J._video.gama;
       V.quadro({ cena, camera, exposicao: renderer.toneMappingExposure, clima: 'torre', luzes: P.jog.lanterna && !cin ? [P.jog.luz] : null, dt, t, olho: 0, grao: 0.8 });

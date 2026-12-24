@@ -91,7 +91,7 @@
           #include <encodings_fragment>
         }`
     });
-    ceu = new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 16), mCeu); ceu.renderOrder = -10; ceu.frustumCulled = false; sc.add(ceu);
+    ceu = new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 16), mCeu); ceu.renderOrder = J.leve ? 9 : -10; ceu.frustumCulled = false; sc.add(ceu);
     // ---------- luz do sol/lua (com sombra sobre a torre) ----------
     sol = new THREE.DirectionalLight(0xffffff, 1); sol.castShadow = true;
     const tam = qualidade === 'baixa' ? 1024 : 2048; sol.shadow.mapSize.set(tam, tam);

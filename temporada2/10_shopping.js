@@ -916,6 +916,8 @@ J.criarShopping = function (cena, seed, opts) {
   return {
     grupo, camada, yDe, alturaChao, colidir, visao, caminho, pontoAleatorio, comodosAlcancaveis, sonda, alturaLivre, naEscada, esteira,
     comodo: p => { const r = comodo(camada(p.y), p.x, p.z) || (p.z > ZS ? [0, 0, 0, 0, 0, 'Estacionamento'] : null); return r ? r[5] : ''; },
+    // (Modo desempenho, motor/02_leve.js: as pecas paradas trocadas por outras; as listas de regiao passam a ter as novas)
+    aoCozinhar: { chave: o => (o.userData.regiao || '') + '|' + o.userData.andar, nova(me) { const q = porRegiao[me.userData.regiao]; if (q && me.parent === grupo) q.push(me); }, velha(o) { for (const k in porRegiao) { const i = porRegiao[k].indexOf(o); if (i >= 0) porRegiao[k].splice(i, 1); } }, fim() { visKey = ''; }, get rigidos() { return portas.map(p => p.pivo); } },
     portas, abrirPorta, esconderijos, spots, interativos, tabuas, janelas: [], dinamicos, luzes, relampago: (a, f) => FORA.relampago(a, f), get clarao() { return FORA.clarao > 0.5 ? 1 : 0; }, get clima() { return FORA.naRua ? 'estrada' : 'shopping'; }, fora: FORA, atualizar, extras,
     // no shopping as "tabuas" sao cacos de vidro; e os sustos de longe falam de lugar de shopping (nao de casa)
     pisarTabua: (tb, v) => { if (J.T2.som && J.T2.som.cacos) J.T2.som.cacos(tb, v); else J.audio.som('tabua', tb, v); },

@@ -359,7 +359,7 @@
   function comVento(m, semVirar, chave, extra) {
     m.onBeforeCompile = sh => {
       if (extra) extra(sh);
-      sh.uniforms.tempo = U.tempo; sh.uniforms.vento = U.vento;
+      sh.uniforms.tempo = U.tempo; sh.uniforms.vento = U.vento; if (J.leve) J.leve.semLampadas(sh);
       sh.vertexShader = 'uniform float tempo; uniform float vento; attribute vec2 peso;\n' + sh.vertexShader.replace('#include <begin_vertex>', VENTO);
       if (semVirar) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;', '').replace('normal = normal * faceDirection;', ''));
     };
@@ -564,6 +564,7 @@
     try { cor = mipsCobertura(renderer, rtC, A); rtC.dispose(); } catch (err) { console.warn('mips', err); }
     return { cor, normal: rtN.texture, itens: res };
   }
+  F.assar = assarImpostores; F.geoImpostor = (im, H) => geoImpostor(im, H); // (o Modo desempenho usa a mesma ideia nas arvores do quintal e do estacionamento)
   // niveis menores da textura dos impostores feitos a mao: a cor nao puxa o fundo e a folhagem nao fica rala de longe
   function mipsCobertura(renderer, rt, A) {
     const n = A * A, d0 = new Uint8Array(n * 4); renderer.readRenderTargetPixels(rt, 0, 0, A, A, d0);
@@ -633,6 +634,8 @@
     raio0: [24, 36, 46, 54], raio1: [75, 120, 150, 180], dens: [0.62, 1, 1, 1.12], qtd: [0.5, 1, 1.12, 1.25], longe: [0.32, 0.8, 1, 1.15],
     sub: [0.4, 1, 1.25, 1.5], tex: [1024, 2048, 2048, 2048], casca: [512, 512, 512, 512], chao: [1024, 1024, 1024, 2048]
   };
+  // Modo desempenho: menos arvores, a de verdade so bem perto e o resto em fotos cruzadas
+  if (J.leve) Object.entries({ raio0: 6, raio1: 30, dens: 0.42, qtd: 0.32, longe: 0.14, sub: 0.2, tex: 512, casca: 256, chao: 512 }).forEach(([k, v]) => { CFG[k][0] = v; });
   // altura maxima perto da torre: o topo nao tampa a vista da cabine (olhos a 10,9 m)
   const tetoCabine = (x, z, r, hChao) => 10.2 - hChao + Math.max(0, r - 28) * 0.22;
   F.preparar = function (qualidade, malhas) {
@@ -808,6 +811,12 @@
     m.onBeforeCompile = sh => {
       sh.uniforms.mapa2 = { value: tc.map }; sh.uniforms.normal2 = { value: tc.normal }; sh.uniforms.mapa3 = { value: tg.map }; sh.uniforms.normal3 = { value: tg.normal }; sh.uniforms.estrada = { value: mE };
       sh.vertexShader = 'attribute vec3 mist; varying vec3 vMist; varying vec2 vMundo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMist = mist; vMundo = (modelMatrix * vec4(position, 1.0)).xz;');
+      if (J.leve) { // Modo desempenho: uma leitura de cada chao (floresta, clareira, capim) e so
+        sh.fragmentShader = 'uniform sampler2D estrada; uniform sampler2D mapa2; uniform sampler2D mapa3; varying vec3 vMist; varying vec2 vMundo;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+          float est = texture2D(estrada, (vMundo + vec2(10., 0.)) / vec2(140., 620.)).r; vec4 tC = texture2D(mapa2, vMundo / 4.1); est = smoothstep(.12, .62, est + (tC.g - .45) * .7 * est);
+          vec4 texelColor = mapTexelToLinear(mix(mix(texture2D(map, vUv), tC, max(vMist.x, est * .92)), texture2D(mapa3, vMundo / 4.6), vMist.z * (1. - est)));
+          texelColor.rgb *= 1. + .55 * est * smoothstep(150., 172., vMundo.y); diffuseColor *= texelColor;`); J.leve.semLampadas(sh); return;
+      }
       sh.fragmentShader = 'uniform sampler2D estrada; uniform sampler2D mapa2; uniform sampler2D normal2; uniform sampler2D mapa3; uniform sampler2D normal3; varying vec3 vMist; varying vec2 vMundo;\n' + sh.fragmentShader
         .replace('#include <map_fragment>', `
           vec2 uvB = vMundo / 23.0 + vec2(0.37, 0.71);
@@ -841,9 +850,22 @@
     // impostores desenhados do proprio modelo
     let imp = null;
     try { if (renderer) imp = assarImpostores(renderer, modelos, mats, N); } catch (err) { console.warn('impostores', err); imp = null; }
+    const impLeve = sh => { // Modo desempenho: a foto da arvore so le a textura; sol, lua e ceu entram pelos vertices
+      sh.vertexShader = 'varying vec3 vLuz;\n' + sh.vertexShader.replace('#include <common>', '#include <common>\n#include <lights_pars_begin>').replace('#include <fog_vertex>', `#include <fog_vertex>
+        { vec3 nL = normalize( transformedNormal ); if ( dot( nL, mvPosition.xyz ) > 0.0 ) nL = - nL; GeometricContext gL; gL.normal = nL; vLuz = ambientLightColor;
+        #if NUM_HEMI_LIGHTS > 0
+          vLuz += getHemisphereLightIrradiance( hemisphereLights[ 0 ], gL );
+        #endif
+        #if NUM_DIR_LIGHTS > 0
+          vLuz += clamp( dot( nL, directionalLights[ 0 ].direction ), 0.0, 1.0 ) * directionalLights[ 0 ].color;
+        #endif
+        }`);
+      const f = sh.fragmentShader, a = f.indexOf('#include <lights_physical_fragment>'), b = f.indexOf('#include <aomap_fragment>'), c = f.indexOf('vec3 outgoingLight'); if (a < 0 || b < 0 || c < 0) return;
+      sh.fragmentShader = 'varying vec3 vLuz;\n' + f.slice(0, a) + '\n vec3 outgoingLight = diffuseColor.rgb * vLuz;' + f.slice(f.indexOf(';', c) + 1);
+    };
     const matImp = imp ? comVento(new THREE.MeshStandardMaterial({ map: imp.cor, normalMap: imp.normal, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.88, metalness: 0 }), false, 'i', sh => {
       sh.vertexShader = 'varying float vTopoI;\n' + sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n vTopoI = objectNormal.y > 0.5 ? abs(dot(normalize(transformedNormal), normalize(-mvPosition.xyz))) : -1.0;');
-      sh.fragmentShader = 'varying float vTopoI;\n' + sh.fragmentShader.replace('#include <alphatest_fragment>', 'if (vTopoI > -0.5) diffuseColor.a *= smoothstep(0.3, 0.62, vTopoI);\n#include <alphatest_fragment>');
+      sh.fragmentShader = 'varying float vTopoI;\n' + sh.fragmentShader.replace('#include <alphatest_fragment>', 'if (vTopoI > -0.5) diffuseColor.a *= smoothstep(0.3, 0.62, vTopoI);\n#include <alphatest_fragment>'); if (J.leve) impLeve(sh);
     }) : null;
     if (matImp && renderer && renderer.capabilities.isWebGL2 && N > 0) matImp.alphaToCoverage = true;
     const geoImp = imp ? modelos.map((md, i) => geoImpostor(imp.itens[i], md.H)) : null;
@@ -859,8 +881,9 @@
       if (geoImp && meus.length) { o.L2 = cria(geoImp[mi], matImp, meus.length, true); meus.forEach((t, k) => { t.i2 = k; o.L2.instanceMatrix.array.set(mats16.subarray(t.i * 16, t.i * 16 + 16), k * 16); o.L2.instanceColor.array.set(cores.subarray(t.i * 3, t.i * 3 + 3), k * 3); }); o.L2.count = meus.length; o.L2.instanceMatrix.needsUpdate = true; o.L2.instanceColor.needsUpdate = true; }
       return o;
     });
+    if (J.leve) conj.forEach(o => { [o.L0m, o.L0f, o.L1m, o.L1f].forEach(m => { if (m) m.renderOrder = 1; }); if (o.L2) { o.L2.renderOrder = 2; o.rec = J.leve.recorte([o.L2], { celula: 18 }); } }); // (ordem: torre, arvores de perto, arvores de longe, chao e por ultimo o ceu: o que fica escondido nao e pintado)
     // sombra das arvores perto da torre: copia leve (nivel do meio) que so aparece na passada de sombra
-    const caixaSombra = lista.filter(t => Math.hypot(t.x - 1, t.z - 1) < 44);
+    const caixaSombra = J.leve ? [] : lista.filter(t => Math.hypot(t.x - 1, t.z - 1) < 44);
     modelos.forEach((md, mi) => {
       const meus = caixaSombra.filter(t => t.mi === mi); if (!meus.length) return;
       [[md.lod1.mad, sombraMad, matMad[md.casca]], [md.lod1.fol, sombraFol, matFol]].forEach(([geo, sd, mat]) => {
@@ -876,7 +899,7 @@
         const meus = todos.filter(t => chaveDe[t.e + '_' + t.va] === mi); if (!meus.length) return;
         const im = new THREE.InstancedMesh(geoImp[mi], matImp, meus.length), cor = new THREE.Color();
         meus.forEach((t, k) => { qq.setFromAxisAngle(UP, t.ry); m4.compose(pos.set(t.x, t.y, t.z), qq, sc.set(t.s, t.s, t.s)); im.setMatrixAt(k, m4); im.setColorAt(k, cor.setRGB(t.cor[0], t.cor[1], t.cor[2])); });
-        im.frustumCulled = false; grupo.add(im);
+        im.frustumCulled = false; grupo.add(im); if (J.leve) { im.renderOrder = 3; J.leve.recorte([im], { celula: 90 }); }
       });
     }
     // grade espacial para achar rapido as arvores perto da camera
@@ -895,10 +918,10 @@
     const E = EST; if (!E) return;
     const p = cam.position, zoom = Math.max(1, Math.min(3.2, 68 / cam.fov));
     cam.getWorldDirection(_f);
-    const andou = !E.ult || p.distanceToSquared(E.ult) > 20, mudouZoom = Math.abs(zoom - E.f) / E.f > 0.12, girou = zoom > 1.3 && _f.dot(E.dirUlt) < 0.995;
+    const L = !!J.leve, andou = !E.ult || p.distanceToSquared(E.ult) > (L ? 2 : 20), mudouZoom = Math.abs(zoom - E.f) / E.f > 0.12, girou = (L || zoom > 1.3) && _f.dot(E.dirUlt) < 0.995;
     if (!andou && !mudouZoom && !girou && !E.forcar) return;
     E.forcar = false; E.ult = (E.ult || V()).copy(p); E.f = zoom; E.dirUlt.copy(_f);
-    const N = F.N, r0 = CFG.raio0[N] * zoom, r1 = CFG.raio1[N] * Math.min(zoom, 2.2), cone = zoom > 1.3 ? Math.cos(Math.min(1.2, (cam.fov * cam.aspect * 0.5 + 6) * Math.PI / 180)) : -2;
+    const N = F.N, r0 = CFG.raio0[N] * zoom, r1 = CFG.raio1[N] * Math.min(zoom, 2.2), cone = L || zoom > 1.3 ? Math.cos(Math.min(1.2, (cam.fov * cam.aspect * 0.5 + 6) * Math.PI / 180)) : -2;
     E.conj.forEach(o => { o.k0 = 0; o.k1 = 0; o.mud = false; });
     const novos = [], CEL = E.CEL, c0 = Math.floor((p.x - r1) / CEL), c1 = Math.floor((p.x + r1) / CEL), d0 = Math.floor((p.z - r1) / CEL), d1 = Math.floor((p.z + r1) / CEL);
     const marca = ++F._marca;
@@ -907,7 +930,8 @@
       for (const t of cel) {
         const md = E.conj[t.mi].md, dx = t.x - p.x, dz = t.z - p.z, dy = t.y + md.H * t.s * 0.5 - p.y, d = Math.sqrt(dx * dx + dz * dz + dy * dy * 0.6);
         let lod = d < r0 + (t.lod === 0 ? 3 : 0) ? 0 : d < r1 + (t.lod <= 1 ? 4 : 0) ? 1 : 2;
-        if (lod < 2 && cone > -1 && d > 18 && (dx * _f.x + dy * _f.y + dz * _f.z) / d < cone) lod = d < CFG.raio0[N] ? 0 : d < CFG.raio1[N] ? 1 : 2;
+        if (L && lod < 2 && d > 5 && (dx * _f.x + dy * _f.y + dz * _f.z) / d < cone) lod = 2; // (fora da visao: nem a arvore nem a foto)
+        else if (lod < 2 && cone > -1 && d > 18 && (dx * _f.x + dy * _f.y + dz * _f.z) / d < cone) lod = d < CFG.raio0[N] ? 0 : d < CFG.raio1[N] ? 1 : 2;
         const o = E.conj[t.mi];
         if (lod === 0 && o.k0 >= o.cap0) lod = 1; if (lod === 1 && o.k1 >= o.cap1) lod = 2;
         if (lod === 0) { if (o.L0m) copiar(o.L0m, o.k0, t); if (o.L0f) copiar(o.L0f, o.k0, t); o.k0++; }
@@ -920,13 +944,13 @@
     for (const t of E.ativos) if (t.marca !== marca && t.lod !== 2) { const o = E.conj[t.mi]; t.lod = 2; if (o.L2) { ponto2(o, t, true); o.mud = true; } }
     E.ativos = novos;
     E.conj.forEach(o => {
-      for (const [im, k] of [[o.L0m, o.k0], [o.L0f, o.k0], [o.L1m, o.k1], [o.L1f, o.k1]]) if (im) { im.count = k; im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; }
-      if (o.mud && o.L2) o.L2.instanceMatrix.needsUpdate = true;
+      for (const [im, k] of [[o.L0m, o.k0], [o.L0f, o.k0], [o.L1m, o.k1], [o.L1f, o.k1]]) if (im) { im.count = k; if (L) im.visible = k > 0; if (L && !k) continue; if (L) { im.instanceMatrix.updateRange.count = k * 16; im.instanceColor.updateRange.count = k * 3; } im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; }
+      if (o.mud && o.L2 && !o.rec) o.L2.instanceMatrix.needsUpdate = true;
     });
   };
   function copiar(im, k, t) { im.instanceMatrix.array.set(EST.mats16.subarray(t.i * 16, t.i * 16 + 16), k * 16); im.instanceColor.array.set(EST.cores.subarray(t.i * 3, t.i * 3 + 3), k * 3); }
   const ZERO16 = new Float32Array(16), BRANCO = new THREE.Color(1, 1, 1);
-  function ponto2(o, t, mostrar) { o.L2.instanceMatrix.array.set(mostrar ? EST.mats16.subarray(t.i * 16, t.i * 16 + 16) : ZERO16, t.i2 * 16); }
+  function ponto2(o, t, mostrar) { if (o.rec) { o.rec.esconde(t.i2, !mostrar); return; } o.L2.instanceMatrix.array.set(mostrar ? EST.mats16.subarray(t.i * 16, t.i * 16 + 16) : ZERO16, t.i2 * 16); }
   F.forcar = () => { if (EST) EST.forcar = true; }; F.CFG = CFG; F._est = () => EST;
 
   // ================================================================ sub-bosque
@@ -945,7 +969,7 @@
     const instancias = (geo, mat, itens, o) => {
       if (!itens.length || !geo) return null; const im = new THREE.InstancedMesh(geo, mat, itens.length);
       itens.forEach((it, k) => { e.set(it.rx || 0, it.ry || 0, it.rz || 0); qq.setFromEuler(e); m4.compose(pos.set(it.x, it.y, it.z), qq, sc.set(it.s, it.s * (it.sy || 1), it.s)); im.setMatrixAt(k, m4); im.setColorAt(k, it.c ? cor.setRGB(it.c[0], it.c[1], it.c[2]) : BRANCO); });
-      im.frustumCulled = false; im.receiveShadow = true; if (o && o.sombra) { im.castShadow = true; if (o.depth) im.customDepthMaterial = o.depth; } grupo.add(im); return im;
+      im.frustumCulled = false; im.receiveShadow = true; if (o && o.sombra) { im.castShadow = true; if (o.depth) im.customDepthMaterial = o.depth; } grupo.add(im); if (J.leve) J.leve.recorte([im], { celula: 7, alcance: 26 }); return im;
     };
     const chao = (x, z) => F.alturaChao(x, z);
     const ondePerto = (rMax, porRoad) => { for (let t = 0; t < 20; t++) { let x, z; if (!porRoad) { const a = R() * 6.283, r = 16 + Math.pow(R(), 0.8) * (rMax - 16); x = Math.cos(a) * r; z = Math.sin(a) * r; } else { const i = R() * (T().ESTRADA.length - 7) | 0, A = T().ESTRADA[i], B = T().ESTRADA[i + 1], u = R(), lado = R() < 0.5 ? -1 : 1, dx = B[0] - A[0], dz = B[1] - A[1], l = Math.hypot(dx, dz), off = 3.4 + Math.pow(R(), 1.5) * 10; x = A[0] + dx * u - dz / l * off * lado; z = A[1] + dz * u + dx / l * off * lado; } if (naoPode(x, z)) continue; return [x, z]; } return null; };

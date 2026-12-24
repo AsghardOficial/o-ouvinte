@@ -48,7 +48,7 @@
     }
     no.connect(g);
     let saida = P.audio.canais.voz;
-    if (o.pos) { const p = ctx.createPanner(); p.panningModel = 'HRTF'; p.refDistance = o.radio ? 1.2 : 1.5; p.rolloffFactor = 1; if (p.positionX) { p.positionX.value = o.pos.x; p.positionY.value = o.pos.y; p.positionZ.value = o.pos.z; } g.connect(p); p.connect(saida); }
+    if (o.pos) { const p = ctx.createPanner(); p.panningModel = J.desemp ? 'equalpower' : 'HRTF'; p.refDistance = o.radio ? 1.2 : 1.5; p.rolloffFactor = 1; if (p.positionX) { p.positionX.value = o.pos.x; p.positionY.value = o.pos.y; p.positionZ.value = o.pos.z; } g.connect(p); p.connect(saida); }
     else g.connect(saida);
     src.start();
     // chiado do radio por baixo da voz

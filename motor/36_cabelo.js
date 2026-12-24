@@ -23,14 +23,14 @@ J.cabelo = (() => {
   const raio = (T, x, y, z, r) => { const a = (Math.atan2(x, z) / (2 * PI) + 0.5) * NA - 0.5, e = (Math.asin(lim(y / r, -1, 1)) / PI + 0.5) * (NE - 1), a0 = Math.floor(a), e0 = Math.min(NE - 2, Math.floor(e)), fa = a - a0, fe = e - e0, i = (a0 + NA) % NA, j = (a0 + 1) % NA, l = e0 * NA; return (T[l + i] * (1 - fa) + T[l + j] * fa) * (1 - fe) + (T[l + NA + i] * (1 - fa) + T[l + NA + j] * fa) * fe; };
 
   // ---------- os fios (uma malha so) ----------
-  let geoFios = null, mat = null;
+  let geoFios = null, mat = null; const LV2 = !!J.leve; // (Modo desempenho: o balanco do cabelo com um terco das contas)
   function geometria() {
-    if (geoFios) return geoFios; const rnd = J.rng ? J.rng(31) : Math.random, pos = [], A = [], B = [], ind = [], NR = 14, NL = 3; let b = 0;
+    if (geoFios) return geoFios; const rnd = J.rng ? J.rng(31) : Math.random, pos = [], A = [], B = [], ind = [], LV = !!J.leve, NR = LV ? 7 : 14, NL = LV ? 2 : 3; let b = 0; // (Modo desempenho: metade dos fios, mais grossos, em fitas)
     MECHAS.forEach(([, , , larg, n], g) => {
       for (let f = 0; f < n; f++) {
-        const lado = ((f + 0.5) / n * 2 - 1 + (rnd() - 0.5) * 0.7) * larg, fase = rnd() * 6.283, cmp = 0.55 + 0.45 * Math.pow(rnd(), 0.6), gr = (0.00055 + 0.00075 * rnd()) * (f % 4 === 1 ? 2.1 : 1), ponta = (rnd() - 0.5) * 0.050;
+        const lado = ((f + 0.5) / n * 2 - 1 + (rnd() - 0.5) * 0.7) * larg, fase = rnd() * 6.283, cmp = 0.55 + 0.45 * Math.pow(rnd(), 0.6), gr = (0.00055 + 0.00075 * rnd()) * (f % 4 === 1 ? 2.1 : 1) * (LV ? 1.7 : 1), ponta = (rnd() - 0.5) * 0.050; if (LV && f % 2) continue;
         for (let r = 0; r < NR; r++) { const t = r / (NR - 1); for (let l = 0; l < NL; l++) { pos.push(0, 1.5, 0); A.push(g, t * cmp, l / NL * 2 * PI + fase, gr * (1 - 0.86 * Math.pow(t, 2.2))); B.push(lado, fase, ponta, t); } }
-        for (let r = 0; r < NR - 1; r++) for (let l = 0; l < NL; l++) { const p = b + r * NL + l, q = b + r * NL + (l + 1) % NL; ind.push(p, q, q + NL, p, q + NL, p + NL); } b += NR * NL;
+        for (let r = 0; r < NR - 1; r++) for (let l = 0; l < (LV ? 1 : NL); l++) { const p = b + r * NL + l, q = b + r * NL + (l + 1) % NL; ind.push(p, q, q + NL, p, q + NL, p + NL); } b += NR * NL;
       }
     });
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('fioA', new THREE.Float32BufferAttribute(A, 4)); G.setAttribute('fioB', new THREE.Float32BufferAttribute(B, 4)); G.setIndex(ind);
@@ -78,7 +78,7 @@ J.cabelo = (() => {
     function passo(h, e, k) {
       const G = -9.8 * h * h, am = Math.pow(k || 0.978, h * 60) * lim(h / hAnt, 0.5, 2); hAnt = h;
       for (let g = 0; g < NG; g++) for (let n = 2; n < NP; n++) { const i = (g * NP + n) * 3; for (let c = 0; c < 3; c++) { const x = p[i + c]; p[i + c] = x + (x - a[i + c]) * am + (c === 1 ? G : 0); a[i + c] = x; } }
-      for (let it = 0; it < 3; it++) for (let g = 0; g < NG; g++) {
+      for (let it = LV2 ? 1 : 0; it < 3; it++) for (let g = 0; g < NG; g++) {
         const s = raiz[g].s * e; for (let n = 2; n < NP; n++) { const i = (g * NP + n) * 3, j = i - 3, dx = p[i] - p[j], dy = p[i + 1] - p[j + 1], dz = p[i + 2] - p[j + 2], d = Math.hypot(dx, dy, dz) || 1e-6, f = (d - s) / d, wa = n === 2 ? 0 : 0.42, wb = 1 - wa; p[j] += dx * f * wa; p[j + 1] += dy * f * wa; p[j + 2] += dz * f * wa; p[i] -= dx * f * wb; p[i + 1] -= dy * f * wb; p[i + 2] -= dz * f * wb; }
         if (it !== 1) for (let n = 2; n < NP; n++) empurra((g * NP + n) * 3, e);
       }
@@ -91,7 +91,7 @@ J.cabelo = (() => {
       malha: m,
       passo(dt0) { // uma vez por quadro, com os ossos ja no lugar
         const agora = performance.now() / 1000; let dt = dt0 !== undefined ? dt0 : soma > 0 ? Math.min(soma, 0.12) : lim(agora - t0, 0, 0.05); if (dt0 === undefined && dt < 0.003 && vivo) return; t0 = agora; soma = 0; const c = o.cabeca.matrixWorld.elements, e = o.grupo.scale.y || 1, lg = Math.hypot(c[12] - raizAnt.x, c[13] - raizAnt.y, c[14] - raizAnt.z); if (!isFinite(c[12])) return; centros(e);
-        if (!vivo || lg > 0.9 * e) { assenta(e); vivo = true; } else { raizes(); const n = Math.max(1, Math.min(7, Math.ceil(dt * 60 - 0.2))), h = Math.min(dt / n, 1 / 50); for (let k = 1; k <= n; k++) { presos(k / n); passo(h, e); } rA.set(rN); }
+        if (!vivo || lg > 0.9 * e) { assenta(e); vivo = true; } else { raizes(); const n = Math.max(1, Math.min(LV2 ? 3 : 7, Math.ceil(dt * (LV2 ? 26 : 60) - 0.2))), h = Math.min(dt / n, LV2 ? 1 / 26 : 1 / 50); for (let k = 1; k <= n; k++) { presos(k / n); passo(h, e); } rA.set(rN); }
         raizAnt.set(c[12], c[13], c[14]); ig.copy(o.grupo.matrixWorld).invert(); const L = U.uMecha.value; for (let i = 0; i < N; i++) L[i].set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]).applyMatrix4(ig); U.uMeio.value.set(C0[0], C0[1], C0[2]).applyMatrix4(o.cabeca.matrixWorld).applyMatrix4(ig);
       },
       soma(dt) { soma += dt; }, // (o tempo do jogo: camera lenta e pausa valem para o cabelo tambem)

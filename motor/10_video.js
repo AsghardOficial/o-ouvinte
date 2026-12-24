@@ -28,8 +28,9 @@ window.J = window.J || {};
   // GENTE: o quanto a luz forte da lanterna e segurada, como uma camera de verdade que fecha a lente. Em pessoa e na
   // criatura (claras e perto) segura bem mais: o miolo do facho nao vira mais uma mancha branca sem detalhe
   J.gente = (g, v) => { g.traverse(o => { if (!o.isMesh || !o.material) return; [].concat(o.material).forEach(m => { if (m.isMeshStandardMaterial && m.defines && !m.defines.GENTE) { m.defines.GENTE = v || '0.35'; m.needsUpdate = true; } }); }); };
-  J.perfilLanterna = false;
+  J.perfilLanterna = !!J.leve; // (no Modo desempenho a luz da lanterna ja vem pronta de motor/02_leve.js)
   (function trocarLuz() {
+    if (J.leve) return;
     const C = THREE.ShaderChunk, k = 'lights_pars_begin', s = C[k];
     const re = /float\s+spotEffect\s*=\s*smoothstep\(\s*spotLight\.coneCos\s*,\s*spotLight\.penumbraCos\s*,\s*angleCos\s*\)\s*;/;
     const re2 = /directLight\.color\s*\*=\s*spotEffect\s*\*\s*punctualLightIntensityToIrradianceFactor\(\s*lightDistance\s*,\s*spotLight\.distance\s*,\s*spotLight\.decay\s*\)\s*;/;

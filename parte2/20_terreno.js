@@ -81,7 +81,7 @@
         const c = Fl.chaoEm(x, z, perto); cor.set(c.c, i * 3); mist.set(c.m, i * 3);
       }
       g.setAttribute('color', new THREE.BufferAttribute(cor, 3)); g.setAttribute('mist', new THREE.BufferAttribute(mist, 3)); g.computeVertexNormals();
-      const m = new THREE.Mesh(g, matChao); m.receiveShadow = true; return m;
+      const m = new THREE.Mesh(g, matChao); m.receiveShadow = true; if (J.leve) m.renderOrder = 4; return m;
     }
     grupo.add(malhaTerreno(Fl.gPerto, true));
     grupo.add(malhaTerreno(Fl.gLonge, false));

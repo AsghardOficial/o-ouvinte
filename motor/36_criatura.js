@@ -52,7 +52,7 @@ J.criatura = (() => {
     o = o || {}; let m;
     if (o.simples) {
       m = new THREE.MeshStandardMaterial({ map: tx.cor, normalMap: tx.nor, roughnessMap: tx.rug, roughness: 1, metalness: 0, skinning: true });
-      m.onBeforeCompile = sh => { Object.assign(sh.uniforms, SECO); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float espiaC;').replace('#include <emissivemap_fragment>', APARECE); }; m.customProgramCacheKey = () => 'ouvinte6s';
+      m.onBeforeCompile = sh => { Object.assign(sh.uniforms, SECO); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float espiaC;').replace('#include <emissivemap_fragment>', APARECE); }; m.customProgramCacheKey = () => 'ouvinte6s'; if (J.leve) m.defines.MOLHADO = '0.10';
     }
     else {
       m = new THREE.MeshPhysicalMaterial({ map: tx.cor, normalMap: tx.nor, roughnessMap: tx.rug, roughness: 1, metalness: 0, clearcoat: 1, clearcoatMap: tx.rug, clearcoatRoughness: 0.30, skinning: true });
@@ -106,7 +106,7 @@ J.criatura = (() => {
       for (let k = 0; k < 4; k++) { const d = o.dedos[i * 4 + (i ? k : 3 - k)]; dedo(d.f1, 'mao' + L, 'f1' + L + k); dedo(d.f2, 'f1' + L + k, 'f2' + L + k); por['f1' + L + k] = d.f1; por['f2' + L + k] = d.f2; const g = novo(d.f2, 'f2' + L + k, 'f3' + L + k); g.rotation.set(0, 0, 0); por['f3' + L + k] = g; f3.push([g, d]); }
       const t1 = novo(mao, 'mao' + L, 'p1' + L), t2 = novo(t1, 'p1' + L, 'p2' + L), t3 = novo(t2, 'p2' + L, 'p3' + L); por['p1' + L] = t1; por['p2' + L] = t2; por['p3' + L] = t3; pol.push([t1, t2, t3].map(g => [g, g.quaternion.clone()]));
     });
-    const lista = H.ossos.map(l => por[l[0]]), inv = H.ossos.map(l => M4().copy(B[l[0]]).invert()), esq = new THREE.Skeleton(lista, inv), malha = new THREE.SkinnedMesh(D.geo, matDe(D));
+    const lista = H.ossos.map(l => por[l[0]]), inv = H.ossos.map(l => M4().copy(B[l[0]]).invert()), esq = new THREE.Skeleton(lista, inv), malha = new THREE.SkinnedMesh(J.leve ? J.leve.podar(D.geo, 0.030, (x, y, z) => (y > 2.40 && z > -0.02 ? 0.42 : y > 2.32 ? 0.7 : Math.abs(x) > 0.62 ? 0.55 : 1)) : D.geo, matDe(D)); // (Modo desempenho: menos triangulos no corpo, o rosto e as maos quase inteiros)
     malha.castShadow = malha.receiveShadow = true; malha.userData.hdMonstro = true; o.grupo.add(malha); malha.bind(esq, M4());
     const hA = pe0.length ? new THREE.Vector3().setFromMatrixPosition(B.peE).y - H.sola : 0.1;
     // os ossinhos que so acompanham (torcao do antebraco, pontas dos dedos, polegar, pes nivelados): na hora de desenhar, depois de qualquer pose de cena

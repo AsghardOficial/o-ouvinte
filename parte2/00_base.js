@@ -317,19 +317,19 @@ J.p2 = J.p2 || {};
       if (!iniciar()) return null;
       pedidos[nome] = (async () => {
         try {
-          if (DO_JOGO.test(nome) && J.hd && J.hd.estado.sons && J.hd.estado.sons[nome]) { const b = await J.hd.buffer(ctx, nome); if (b) return (buffers[nome] = b); }
-          const url = (nome.indexOf('/') >= 0 ? 'assets/p2/' : DO_JOGO.test(nome) ? 'assets/som/' : 'assets/p2/som/') + nome + '.mp3';
+          if (DO_JOGO.test(nome) && J.hd && J.hd.estado.manifesto && (J.hd.estado.manifesto.sons || {})[nome]) { const b = await J.hd.buffer(ctx, nome); if (b) return (buffers[nome] = b); }
+          const url = J.urlSom((nome.indexOf('/') >= 0 ? 'p2/' : DO_JOGO.test(nome) ? 'som/' : 'p2/som/') + nome + '.mp3');
           let r = await fetch(url);
-          if (!r.ok && DO_JOGO.test(nome)) r = await fetch('assets/p2/som/' + nome + '.mp3'); // sem o pacote do jogo principal: tenta a versao da Parte 2
+          if (!r.ok && DO_JOGO.test(nome)) r = await fetch(J.urlSom('p2/som/' + nome + '.mp3')); // sem o pacote do jogo principal: tenta a versao da Parte 2
           if (!r.ok) return null;
-          const b = await ctx.decodeAudioData(await r.arrayBuffer());
+          const b = await J.decodificar(ctx, await r.arrayBuffer(), nome);
           return (buffers[nome] = b);
         } catch (e) { return null; }
       })();
       return pedidos[nome];
     }
     function painel(pos, ref, roll) {
-      const p = ctx.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = ref || 1.5; p.rolloffFactor = roll || 1; p.maxDistance = 400;
+      const p = ctx.createPanner(); p.panningModel = J.desemp ? 'equalpower' : 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = ref || 1.5; p.rolloffFactor = roll || 1; p.maxDistance = 400;
       if (p.positionX) { p.positionX.value = pos.x; p.positionY.value = pos.y; p.positionZ.value = pos.z; } else p.setPosition(pos.x, pos.y, pos.z);
       return p;
     }
