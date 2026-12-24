@@ -33,14 +33,17 @@ J.pessoa.bracosFP = (() => {
         d.copy(a).negate(); e.crossVectors(d, c); q1.setFromRotationMatrix(m1.makeBasis(e, d, c)); if (torce) q1.multiply(q3.setFromAxisAngle(V(0, 1, 0), torce)); // q1: giro do antebraco
         a.copy(u || f).normalize(); q2.setFromUnitVectors(c.set(0, -1, 0).applyQuaternion(q1), a).multiply(q1); // q2: giro do braco de cima
         B.ombro.quaternion.copy(q2); B.cot.quaternion.copy(q2).invert().multiply(q1); q3.copy(q1).slerp(Qm, 0.5); B.pulso.quaternion.copy(q1).invert().multiply(q3); B.mao.quaternion.copy(q3).invert().multiply(Qm);
-        raiz.position.copy(W).add(d.set(0, 0.02, 0).applyQuaternion(q3)).sub(d.set(0, 0.02, 0).applyQuaternion(Qm)).addScaledVector(d.set(0, 1, 0).applyQuaternion(q1), LB).addScaledVector(d.set(0, 1, 0).applyQuaternion(q2), LA);
+        raiz.quaternion.set(0, 0, 0, 1); raiz.position.copy(W).add(d.set(0, 0.02, 0).applyQuaternion(q3)).sub(d.set(0, 0.02, 0).applyQuaternion(Qm)).addScaledVector(d.set(0, 1, 0).applyQuaternion(q1), LB).addScaledVector(d.set(0, 1, 0).applyQuaternion(q2), LA);
       }
-      // braco inteiro a partir do ombro S: o cotovelo dobra para o lado do polo (se a mao vai longe demais, o ombro vai junto)
-      const S1 = V(), C1 = V(), F1 = V(), U1 = V(), D1 = V(); function doOmbro(W, Qm, S, polo) {
-        D1.copy(W).sub(S); let dd = D1.length(); const mx = LA + LB - 0.004; S1.copy(S); if (dd > mx) { S1.addScaledVector(D1, 1 - mx / dd); dd = mx; } D1.normalize(); const x = (LA * LA - LB * LB + dd * dd) / (2 * dd), h = Math.sqrt(Math.max(0, LA * LA - x * x));
-        C1.copy(polo).addScaledVector(D1, -polo.dot(D1)).normalize().multiplyScalar(h).addScaledVector(D1, x).add(S1); F1.copy(W).sub(C1); U1.copy(C1).sub(S1); posar(W, Qm, F1, U1);
+      // braco inteiro a partir do ombro S (a conta de sempre, J.braco): o cotovelo cai para baixo e para fora ou para o lado do polo, o pulso nunca entorta, e se a mao
+      // vai longe demais o ombro vai junto. op: { T: { p, q } (o tronco, se ele estiver inclinado), livre, piv, gira, forcaPolo, obst, solto }
+      const H1 = V(), Q1 = q(), S1 = V(), po1 = V(), qi1 = q(), g1 = { e: V(), c: V(), a: 0, b: 0, m: 0 }, res = { H: V(), Q: q(), t: 0 }, mem = {}; function doOmbro(W, Qm, S, polo, op) {
+        op = op || {}; const T = op.T; H1.copy(W).sub(d.set(0, 0.02, 0).applyQuaternion(Qm)); Q1.copy(Qm); S1.copy(S); if (polo) po1.copy(polo); let gi = null; if (op.gira) { gi = g1; g1.e.copy(op.gira.e); g1.c.copy(op.gira.c); g1.a = op.gira.a; g1.b = op.gira.b; g1.m = op.gira.m || 0; }
+        if (T) { qi1.copy(T.q).invert(); H1.sub(T.p).applyQuaternion(qi1); S1.sub(T.p).applyQuaternion(qi1); Q1.premultiply(qi1); if (polo) po1.applyQuaternion(qi1); if (gi) { g1.e.applyQuaternion(qi1); g1.c.sub(T.p).applyQuaternion(qi1); } }
+        const r = J.braco.resolve(i, S1, H1, Q1, { LA, LB, hm: 0.02, polo: polo ? po1 : null, forcaPolo: op.forcaPolo, livre: op.livre, piv: op.piv || null, gira: gi, obst: op.obst || null, solto: op.solto === undefined ? !T : op.solto, mem }); B.ombro.quaternion.copy(r.qO); B.cot.quaternion.copy(r.qC); B.pulso.quaternion.copy(r.qP); B.mao.quaternion.copy(r.qM);
+        if (op.piv) d.copy(op.piv).applyQuaternion(r.Qg).add(r.Hg).sub(e.copy(op.piv).applyQuaternion(r.Q)).sub(r.H); else d.copy(r.Hg).sub(r.H); raiz.position.copy(r.S).add(d); res.H.copy(r.H).add(d); res.Q.copy(r.Q); res.t = r.t; if (T) { raiz.position.applyQuaternion(T.q).add(T.p); raiz.quaternion.copy(T.q); res.H.applyQuaternion(T.q).add(T.p); res.Q.premultiply(T.q); } else raiz.quaternion.set(0, 0, 0, 1); return res;
       }
-      return { i, raiz, B, M, posar, doOmbro };
+      return { i, raiz, B, M, posar, doOmbro, mem };
     });
     return { grupo: g, bn, lados: L, lado: i => L.find(l => l.i === i) };
   }

@@ -16,11 +16,58 @@ J.pessoa = (() => {
   const pecaDe = r => r.peca || (J.vestuario && J.vestuario.ROUPAS[r.id] || {}).peca || PECA[r.id] || 'jaqueta';
   const CABELOS = ['curto', 'topete', 'franja', 'cacheado', 'black', 'medio', 'longo', 'ondulado', 'rabo', 'trancas', 'moicano', 'raspado', 'espetado'];
 
+  // ---------- ossos de apoio do braco e dos dedos ----------
+  // a malha veio com um osso so por junta: dobrando muito o cotovelo murchava, e girando o antebraco a manga torcia como papel de bala.
+  // cinco ossos a mais por braco (filhos do ombro, sempre calculados a partir do ombro e do cotovelo de verdade) guardam o volume:
+  // ombroH: meio caminho entre o tronco e o braco; ombroS: o braco sem o giro dele; cotH: meia dobra do cotovelo; cotS e cotM: antebraco sem giro e com meio giro.
+  // cada junta de dedo tambem ganha o seu (d010H...): meia dobra, para o dedo fazer quina com osso e nao curva de borracha
+  const AP = ['ombroH', 'ombroS', 'cotH', 'cotS', 'cotM'], QA = (a, i) => new THREE.Quaternion().fromArray(a, i), JD = []; for (const i of [0, 1]) { for (let k = 0; k < 4; k++) for (let f = 0; f < 3; f++) JD.push('d' + i + k + f); JD.push('p' + i + 1, 'p' + i + 2); }
+  function apoios(E) {
+    if (E.ossos.includes('cotH0')) return E; for (const i of [0, 1]) for (const n of AP) {
+      const o = 'ombro' + i, c = 'cot' + i, k = n.startsWith('cot') ? c : o, r = E.repouso[k].slice(), z = n.startsWith('cot') ? E.zero[c].slice() : [0, 0, 0, 0, 0, 0, 1];
+      if (n === 'ombroH') QA(E.repouso.tronco, 3).slerp(QA(E.repouso[o], 3), 0.5).toArray(r, 3); if (n === 'cotH') QA(E.repouso[o], 3).slerp(QA(E.repouso[c], 3), 0.5).toArray(r, 3); E.ossos.push(n + i); E.pais.push(o); E.zero[n + i] = z; E.repouso[n + i] = r;
+    }
+    for (const n of JD) { E.pais.push(E.pais[E.ossos.indexOf(n)]); E.ossos.push(n + 'H'); E.zero[n + 'H'] = E.zero[n].slice(); E.repouso[n + 'H'] = E.repouso[n].slice(); } return E;
+  }
+  // passa os pesos do braco e dos dedos para os ossos de apoio (e a barra da manga para de entortar junto com a mao)
+  function repartir(g, pele) {
+    const E = st.esq, id = {}; E.ossos.forEach((n, i) => { id[n] = i; }); const P = g.attributes.position, SI = g.attributes.skinIndex.array, SW = g.attributes.skinWeight.array, um = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3(), mat = n => new THREE.Matrix4().compose(new THREE.Vector3().fromArray(E.repouso[n], 0), QA(E.repouso[n], 3), um).invert(), lim1 = x => Math.max(0, Math.min(1, x));
+    const L = [0, 1].map(i => ({ t: id.tronco, o: id['ombro' + i], c: id['cot' + i], p: id['pulso' + i], m: id['mao' + i], oH: id['ombroH' + i], oS: id['ombroS' + i], cH: id['cotH' + i], cS: id['cotS' + i], cM: id['cotM' + i], io: mat('ombro' + i), ic: mat('cot' + i) })), JI = pele ? JD.map(n => ({ b: id[n], a: id[E.pais[id[n]]], h: id[n + 'H'] })) : []; let W = {};
+    const poe = (b, w) => { if (w > 0) W[b] = (W[b] || 0) + w; }, tira = b => { const w = W[b] || 0; delete W[b]; return w; }, meio = (a, b, h, wa, wb, t) => { const s = wa + wb; poe(h, s * (1 - Math.abs(2 * t - 1))); return [s * Math.max(0, 1 - 2 * t), s * Math.max(0, 2 * t - 1)]; }, quina = (x, k) => { const t = lim1(0.5 + (x - 0.5) * k); return 0.5 * t + 0.5 * t * t * (3 - 2 * t); };
+    for (let q = 0; q < P.count; q++) {
+      W = {}; let i = -1, mexeu = false; for (let k = 0; k < 4; k++) { const w = SW[q * 4 + k]; if (!w) continue; const b = SI[q * 4 + k]; W[b] = (W[b] || 0) + w; if (i < 0) for (const j of [0, 1]) if (b === L[j].o || b === L[j].c || b === L[j].p || b === L[j].m) i = j; }
+      for (const j of JI) if (W[j.a] && W[j.b]) { const wa = tira(j.a), wb = tira(j.b), [a, b] = meio(j.a, j.b, j.h, wa, wb, quina(wb / (wa + wb), 1.35)); poe(j.a, a); poe(j.b, b); mexeu = true; }
+      if (i >= 0) {
+        const B = L[i]; mexeu = true; if (!pele && W[B.m]) { const w = tira(B.m); poe(B.c, w * 0.45); poe(B.p, w * 0.55); } // (a barra da manga segue o antebraco e so um pouco o pulso)
+        const o = tira(B.o), c = tira(B.c), tr = o > 0 ? tira(B.t) : 0; let oo = o, cc = c; // quanto ainda fica no braco de cima e no antebraco
+        if (o > 0 && c > 0) [oo, cc] = meio(B.o, B.c, B.cH, o, c, quina(c / (o + c), 1.45)); // (a dobra mais curta: o cotovelo faz quina, nao curva de mangueira)
+        if (tr > 0) { const [a, b] = meio(B.t, B.o, B.oH, tr, oo, oo / (oo + tr)); poe(B.t, a); oo = b; }
+        if (oo > 0) { v.fromBufferAttribute(P, q).applyMatrix4(B.io); const s = lim1((-v.y - 0.05) / 0.15); poe(B.oS, oo * (1 - s)); poe(B.o, oo * s); }
+        if (cc > 0) { v.fromBufferAttribute(P, q).applyMatrix4(B.ic); const s = lim1((-v.y - 0.02) / 0.13); poe(B.cS, cc * Math.max(0, 1 - 2 * s)); poe(B.cM, cc * (1 - Math.abs(2 * s - 1))); poe(B.c, cc * Math.max(0, 2 * s - 1)); }
+      }
+      if (!mexeu) continue; const M = Object.keys(W).map(b => [+b, W[b]]).sort((a, b) => b[1] - a[1]).slice(0, 4), t = M.reduce((a, b) => a + b[1], 0); let resto = 255; for (let k = 3; k >= 0; k--) { const x = M[k], w = !x ? 0 : k ? Math.round(x[1] / t * 255) : resto; SI[q * 4 + k] = x ? x[0] : 0; SW[q * 4 + k] = w; resto -= w; }
+    }
+  }
+  // o giro de cada osso de apoio sai sozinho do ombro, do cotovelo e dos dedos, na hora de desenhar
+  const D0 = [0.40, -0.45, 0.80], qa1 = new THREE.Quaternion(), qa2 = new THREE.Quaternion(), qa3 = new THREE.Quaternion(), EYa = new THREE.Vector3(0, 1, 0), giroY = q => { let t = 2 * Math.atan2(q.y, q.w); if (t > Math.PI) t -= 2 * Math.PI; else if (t < -Math.PI) t += 2 * Math.PI; return t; };
+  function ligarApoios(por) {
+    const OB = THREE.Object3D.prototype.updateMatrix, E = st.esq; for (const i of [0, 1]) {
+      const o = por['ombro' + i], c = por['cot' + i], R0 = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(i ? D0[0] : -D0[0], D0[1], D0[2]).normalize()).invert(), liga = (n, f) => { const b = por[n + i]; b.updateMatrix = function () { f(this.quaternion); OB.call(this); }; };
+      const tO = () => giroY(qa1.copy(R0).multiply(o.quaternion)); // (o giro do braco em volta dele mesmo, contado a partir do braco para a frente e para fora)
+      liga('ombroS', q => { q.setFromAxisAngle(EYa, -0.78 * tO()); }); liga('ombroH', q => { qa2.copy(o.quaternion).multiply(qa3.setFromAxisAngle(EYa, -tO())); q.set(0, 0, 0, 1).slerp(qa2, 0.5).premultiply(qa3.copy(o.quaternion).invert()); });
+      const reto = () => qa2.copy(c.quaternion).multiply(qa3.setFromAxisAngle(EYa, -giroY(c.quaternion))); liga('cotH', q => { q.set(0, 0, 0, 1).slerp(reto(), 0.5); }); liga('cotS', q => { q.copy(reto()); }); liga('cotM', q => { const t = giroY(c.quaternion); q.copy(c.quaternion).multiply(qa3.setFromAxisAngle(EYa, -0.5 * t)); });
+      for (const n of JD) if (+n[1] === i) { // meio caminho entre a pose da malha e a de agora; dobrando, o no do dedo sai um pouco para fora
+        const d = por[n], z = E.zero[n], q0 = QA(E.repouso[E.pais[E.ossos.indexOf(n)]], 3).invert().multiply(QA(E.repouso[n], 3)), fora = n[0] === 'p' ? 0.0007 : n[3] === '0' ? 0.0022 : 0.0013, va = new THREE.Vector3();
+        por[n + 'H'].updateMatrix = function () { this.quaternion.copy(q0).slerp(d.quaternion, 0.5); const k = Math.min(1, Math.abs(qa1.copy(d.userData.q0).invert().multiply(d.quaternion).x) * 1.42); va.set(0, 0, -fora * k).applyQuaternion(this.quaternion); this.position.set(z[0] + va.x, z[1] + va.y, z[2] + va.z); this.scale.set(1 + 0.03 * k, 1, 1 + 0.05 * k); OB.call(this); };
+      }
+    }
+  }
+
   // ---------- leitura do arquivo (MLH2) ----------
   function ler(buf) {
     const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x32484c4d) throw new Error('pessoa: formato desconhecido');
     const n = dv.getUint32(4, true), cab = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), base = 8 + n;
-    if (cab.esqueleto) st.esq = cab.esqueleto;
+    if (cab.esqueleto) st.esq = apoios(cab.esqueleto);
     for (const m of cab.malhas) {
       const s = k => m.secoes[k], v = m.vertices, q = new Uint16Array(buf, base + s('posicao')[0], v * 3), t = new Uint16Array(buf, base + s('uv')[0], v * 2), so = new Uint8Array(buf, base + s('sombra')[0], v);
       const P = new Float32Array(v * 3), U = new Float32Array(v * 2), C = new Uint8Array(v * 4);
@@ -28,6 +75,7 @@ J.pessoa = (() => {
       const g = new THREE.BufferGeometry(), I = m.i32 ? new Uint32Array(buf, base + s('indice')[0], m.indices) : new Uint16Array(buf, base + s('indice')[0], m.indices);
       g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf, base + s('normal')[0], v * 4), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setAttribute('color', new THREE.BufferAttribute(C, 4, true));
       if (s('ossoIdx')) { g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(buf, base + s('ossoIdx')[0], v * 4), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(buf, base + s('ossoPeso')[0], v * 4), 4, true)); }
+      if (s('ossoIdx') && !/^(cabelo|touca)_|^(calca|bota|sobr|cilios|dentes|lingua)$/.test(m.nome)) repartir(g, m.nome === 'pele');
       if (s('fio')) g.setAttribute('fio', new THREE.BufferAttribute(new Int8Array(buf, base + s('fio')[0], v * 4), 4, true));
       g.setIndex(new THREE.BufferAttribute(I, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.2); g.boundingBox = new THREE.Box3(new THREE.Vector3(-1.2, -0.4, -1.2), new THREE.Vector3(1.2, 2.2, 1.2));
       st.partes[m.nome] = { geo: g, grupos: m.grupos, info: m };
@@ -279,14 +327,14 @@ J.pessoa = (() => {
       else if (n !== 'corpo' && n !== 'cab' && n !== 'tronco') b.position.fromArray(z, 0);
       lista.push(b); m4.compose(p3.fromArray(r, 0), qt.fromArray(r, 3), um); inv.push(m4.clone().invert());
     });
-    return { por, esq: new THREE.Skeleton(lista, inv) };
+    ligarApoios(por); return { por, esq: new THREE.Skeleton(lista, inv) };
   }
   const DOB = [1.0, 1.35, 0.95], POL = [0.25, 0.55, 0.7];
   function dobrar(b, a) { b.quaternion.copy(b.userData.q0).multiply(qt.setFromAxisAngle(EIXO, a)); }
   function controleMao(por, i) {
     const d = [0, 1, 2, 3].map(k => [0, 1, 2].map(f => por['d' + i + k + f])), p = [0, 1, 2].map(f => por['p' + i + f]);
     // quanto cada dedo esta aberto em relacao ao do meio (a malha nasce com a mao espalmada): da para juntar os dedos
-    const dir = d.map(l => new THREE.Vector3(0, -1, 0).applyQuaternion(l[0].userData.q0)), nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(d[1][0].userData.q0), leque = dir.map(v => Math.atan2(new THREE.Vector3().crossVectors(dir[1], v).dot(nrm), dir[1].dot(v))), EZ = new THREE.Vector3(0, 0, 1), base = (k, a, j) => { const b = d[k][0]; b.quaternion.copy(b.userData.q0).multiply(qt.setFromAxisAngle(EZ, -leque[k] * j)).multiply(qt.setFromAxisAngle(EIXO, a)); };
+    const dir = d.map(l => new THREE.Vector3(0, -1, 0).applyQuaternion(l[0].userData.q0)), nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(d[1][0].userData.q0), leque = dir.map(v => Math.atan2(new THREE.Vector3().crossVectors(dir[1], v).dot(nrm), dir[1].dot(v))), EZ = new THREE.Vector3(0, 0, 1), EYd = new THREE.Vector3(0, 1, 0), base = (k, a, j) => { const b = d[k][0]; b.quaternion.copy(b.userData.q0).multiply(qt.setFromAxisAngle(EZ, -leque[k] * j * Math.max(0, Math.cos(a)))).multiply(qt.setFromAxisAngle(EYd, leque[k] * j * 1.2 * Math.sin(a))).multiply(qt.setFromAxisAngle(EIXO, a)); }; // (esticados, os dedos se juntam de lado; dobrados, um encosta no outro, como num punho de verdade)
     return {
       leque, fechar(v, pol, junta) { const j = junta === undefined ? 0.8 : junta; d.forEach((l, k) => l.forEach((b, f) => { const a = -v * DOB[f] * (0.86 + k * 0.07); if (f) dobrar(b, a); else base(k, a, j); })); const q = pol === undefined ? v : pol; p.forEach((b, f) => dobrar(b, -q * POL[f])); },
       dedo(k, a, b, c, junta) { base(k, -a, junta === undefined ? 0.8 : junta); dobrar(d[k][1], -b); dobrar(d[k][2], -(c === undefined ? b * 0.7 : c)); },

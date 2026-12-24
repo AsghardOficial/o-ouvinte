@@ -88,7 +88,8 @@ J.pessoa.criar = function (b, opts) {
     // tronco: compensa o quadril, inclina na corrida e agachado, respira
     tronco.rotation.set(0.018 + 0.03 * m + 0.17 * cor * m + 0.44 * ag + 0.012 * resp * respF * 0.35, -(0.105 + 0.07 * cor) * c1 * m + 0.02 * Math.sin(t * 0.31) * para, 0.018 * cA * m + 0.020 * peso + 0.01 * treme);
     tronco.scale.set(1 + 0.0045 * resp * respF, 1, 1 + 0.0125 * resp * respF); porCabeca(); cab.rotation.z = -0.6 * tronco.rotation.z;
-    bracos.forEach((q, i) => { q.ombro.position.copy(ombZ[i]); q.ombro.position.y += 0.0035 * resp * respF + 0.006 * cor * m + 0.012 * tremor; });
+    // (cada quadro comeca com o braco limpo: o giro que uma cena deixou no ombro, no cotovelo ou no pulso nao pode sobrar aqui)
+    J.braco.passo(dt); bracos.forEach((q, i) => { q.ombro.rotation.set(0, 0, 0); q.cot.rotation.set(0, 0, 0); q.pulso.rotation.set(0, 0, 0); q.mao.rotation.set(i || relaxado ? 0 : 0.62, 0, 0); q.ombro.position.copy(ombZ[i]); q.ombro.position.y += 0.0035 * resp * respF + 0.006 * cor * m + 0.012 * tremor; });
     // pernas
     for (let i = 0; i < 2; i++) {
       const s = i ? 1 : -1, u = (u0 + i * 0.5) % 1, f = passo(u, A, cor, ag, mix(0.055, 0.10, cor)), zp = ag * (i ? 0.15 : -0.17), incP = ag * (i ? 0 : 0.62), cp = Math.cos(incP), sp = Math.sin(incP), yP = HA * cp + BOLA * sp, zP = zp + BOLA + HA * sp - BOLA * cp;
@@ -109,15 +110,11 @@ J.pessoa.criar = function (b, opts) {
   }
   // braco que alcanca um ponto do mundo (dar a mao, segurar a grade, empurrar). peso 0..1 mistura com a animacao;
   // dedos/palma (opcionais): para onde apontam no mundo. usar depois do animar()
-  const LA = 0.2463, LB = 0.2342, a1 = V3(), a2 = V3(), a3 = V3(), aq = new THREE.Quaternion(), aq2 = new THREE.Quaternion(), am = new THREE.Matrix4();
-  function alcancar(i, alvo, peso, dedos, palma, fecha) {
-    const B = bracos[i], s = i ? 1 : -1, w = peso === undefined ? 1 : lim(peso, 0, 1); if (w <= 0) return; tronco.updateWorldMatrix(true, false); a1.copy(alvo); tronco.worldToLocal(a1).sub(B.ombro.position);
-    const L = a1.length() || 1e-4, d = lim(L, 0.14, LA + LB - 0.004), k = PI - Math.acos(lim((LA * LA + LB * LB - d * d) / (2 * LA * LB), -1, 1)); a1.multiplyScalar(1 / L);
-    a2.set(0, -LA - LB * Math.cos(k), LB * Math.sin(k)).normalize(); aq.setFromUnitVectors(a2, a1); // (leva o punho ate la) e gira em volta da linha ombro-punho para o cotovelo cair para baixo e para fora
-    a2.set(0, -1, 0).applyQuaternion(aq); a2.addScaledVector(a1, -a2.dot(a1)); a3.set(s * 0.45, -1, -0.45); a3.addScaledVector(a1, -a3.dot(a1)); if (a2.lengthSq() > 1e-6 && a3.lengthSq() > 1e-6) { a2.normalize(); a3.normalize(); const an = Math.atan2(v3.crossVectors(a2, a3).dot(a1), a2.dot(a3)); aq.premultiply(aq2.setFromAxisAngle(a1, an)); }
-    B.ombro.quaternion.slerp(aq, w); B.cot.quaternion.slerp(aq2.setFromAxisAngle(EX, -k), w);
-    if (dedos && palma) { B.pulso.updateWorldMatrix(true, false); a2.copy(dedos).normalize().negate(); a1.copy(palma).multiplyScalar(-s); a1.addScaledVector(a2, -a1.dot(a2)).normalize(); a3.crossVectors(a1, a2); am.makeBasis(a1, a2, a3); aq.setFromRotationMatrix(am); B.pulso.getWorldQuaternion(aq2).invert(); B.mao.quaternion.slerp(aq2.multiply(aq), w); }
-    if (fecha !== undefined) hd.fechar(i, fecha, fecha * 0.7, 0.8 * (1 - 0.6 * w));
+  const a1 = V3(), a2 = V3(), a3 = V3(), a4 = V3(), aq = new THREE.Quaternion(), aq2 = new THREE.Quaternion(), am = new THREE.Matrix4();
+  function alcancar(i, alvo, peso, dedos, palma, fecha, op) {
+    const B = bracos[i], s = i ? 1 : -1, w = peso === undefined ? 1 : lim(peso, 0, 1); if (w <= 0.001) { J.braco.esquece(B); return null; } tronco.updateWorldMatrix(true, false); a4.copy(alvo); tronco.worldToLocal(a4); let Q = null;
+    if (dedos && palma) { a2.copy(dedos).normalize().negate(); a1.copy(palma).multiplyScalar(-s); a1.addScaledVector(a2, -a1.dot(a2)).normalize(); a3.crossVectors(a1, a2); am.makeBasis(a1, a2, a3); aq.setFromRotationMatrix(am); Q = aq.premultiply(tronco.getWorldQuaternion(aq2).invert()); a4.sub(a1.set(0, 0.02, 0).applyQuaternion(Q)); } // (alvo e o punho; a conta quer o osso da mao)
+    const r = J.braco.leva(B, i, a4, Q, w, Object.assign({ pernas: agK > 0.2 ? J.braco.pernas(saida, tronco) : null }, op)); if (fecha !== undefined) hd.fechar(i, fecha, fecha * 0.7, 0.8 * (1 - 0.6 * w)); return r;
   }
   function fecharMao(i, v) { hd.fechar(i, v, 0.15 + v * 0.55); }
   saida = { alcancar, perna, luzGrupo: lg, grupo: g, cab, lanterna, lente: Lz.lente, animar, fecharMao, corLuz: lant.luz, hd: true, novo: true, pernas, bracos, tronco, corpo, bacia, olhos: hd.olhos, pele: hd, porCabeca, luzPos: [-0.20, -0.52, 0.56], boca: v => hd.boca(v), medo: (v, soOlhos) => { hd.medo(v, soOlhos); tremor = v > 0.35 ? (v - 0.35) * 0.8 : 0; }, tremer: v => { tremor = v; }, choro: v => hd.choro(v), alivio: v => hd.alivio(v), esforco: v => hd.esforco(v), rosto: (s, v, l) => hd.rosto(s, v, l), comRosto: () => hd.comRosto(), aoVestir: null };

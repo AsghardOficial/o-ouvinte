@@ -23,10 +23,13 @@ J.pessoa.tarefa = (() => {
     mole: { d: [D4(0.22, 0.34, 0.20), D4(0.28, 0.42, 0.25), D4(0.34, 0.50, 0.30), D4(0.38, 0.55, 0.32)], p: [0.10, 0.16, 0.10, 0, 0] },
     aberta: { d: [D4(0.02, 0.06, 0.04, 0.25), D4(0.04, 0.08, 0.05, 0.3), D4(0.06, 0.10, 0.06, 0.25), D4(0.08, 0.12, 0.08, 0.1)], p: [-0.20, 0.02, 0, 0, 0] },
     concha: { d: [D4(0.36, 0.34, 0.18), D4(0.38, 0.38, 0.20), D4(0.40, 0.42, 0.22), D4(0.42, 0.46, 0.24)], p: [-0.10, 0.10, 0.05, 0, 0] },
-    punho: { d: [D4(1.15, 1.55, 0.95), D4(1.20, 1.60, 1.0), D4(1.22, 1.60, 1.0), D4(1.25, 1.55, 1.0)], p: [0.45, 0.55, 0.60, 0, 0] },
-    aponta: { d: [D4(0.10, 0.22, 0.12), D4(1.05, 1.45, 0.85), D4(1.12, 1.50, 0.9), D4(1.18, 1.50, 0.9)], p: [0.35, 0.50, 0.55, 0, 0] },
+    punho: { d: [D4(1.36, 1.72, 1.05), D4(1.38, 1.74, 1.05), D4(1.41, 1.76, 1.08), D4(1.45, 1.76, 1.10)], p: [0.66, 0.08, 0.91, 0.55, 0.24] },
+    aponta: { d: [D4(0.10, 0.22, 0.12), D4(1.30, 1.68, 1.0), D4(1.36, 1.72, 1.02), D4(1.42, 1.74, 1.05)], p: [0.55, 0.78, 0.04, 0.96, -0.64] },
     apoio: { d: [D4(0.30, 0.18, 0.10, 0.6), D4(0.34, 0.20, 0.12, 0.6), D4(0.38, 0.24, 0.14, 0.6), D4(0.42, 0.28, 0.16, 0.5)], p: [0.02, 0.15, 0.10, 0.1, 0] }
   };
+  // (o polegar gira para o lado contrario na mao esquerda)
+  const DEDOSE = {}; for (const f in DEDOS) DEDOSE[f] = { d: DEDOS[f].d, p: [DEDOS[f].p[0], DEDOS[f].p[1], DEDOS[f].p[2], -DEDOS[f].p[3], -DEDOS[f].p[4]] };
+  const dedos = (f, i) => (i ? DEDOSE : DEDOS)[f] || DEDOS.mole;
   const memo = {}, copiaD = o => ({ d: o.d.map(x => x.slice()), p: o.p.slice() });
   // a mao em volta de um cabo de raio r. devolve { pm, dm (o eixo do cabo no espaco da mao), d, p }
   function cabo(E, i, r, ob) {
@@ -48,21 +51,12 @@ J.pessoa.tarefa = (() => {
   }
 
   // ---------- braco: do ombro ate a mao (origem do osso da mao em H, giro Qm; no espaco do grupo) ----------
-  const v1 = V(), v2 = V(), v3 = V(), v4 = V(), Hh = V(), Cc = V(), Ff = V(), q1 = Qt(), q2 = Qt(), q3 = Qt(), q4 = Qt(), qT = Qt(), m1 = new THREE.Matrix4(), mT = new THREE.Matrix4(), mI = new THREE.Matrix4();
-  function braco(bn, i, H, Qm, w, polo) {
-    if (w <= 0.001) return; const B = bn.bracos[i], s = i ? 1 : -1; bn.corpo.updateMatrix(); bn.tronco.updateMatrix(); mT.multiplyMatrices(bn.corpo.matrix, bn.tronco.matrix); mI.copy(mT).invert(); qT.copy(bn.corpo.quaternion).multiply(bn.tronco.quaternion).invert();
+  const v1 = V(), v2 = V(), v3 = V(), v4 = V(), Hh = V(), q1 = Qt(), q2 = Qt(), q3 = Qt(), q4 = Qt(), qT = Qt(), m1 = new THREE.Matrix4(), mT = new THREE.Matrix4(), mI = new THREE.Matrix4();
+  // (a conta e a do J.braco: cotovelo que lembra, limites de gente, sem entrar no corpo nem nas pernas). ex: { piv, forca, pernas, livre }
+  function braco(bn, i, H, Qm, w, polo, ex) {
+    const B = bn.bracos[i]; if (w <= 0.001) { J.braco.esquece(B); return null; } ex = ex || {}; bn.corpo.updateMatrix(); bn.tronco.updateMatrix(); mT.multiplyMatrices(bn.corpo.matrix, bn.tronco.matrix); mI.copy(mT).invert(); qT.copy(bn.corpo.quaternion).multiply(bn.tronco.quaternion).invert();
     Hh.copy(H).applyMatrix4(mI); q4.copy(qT).multiply(Qm); // (a mao vista pelo tronco)
-    const S = B.ombro.position; v1.copy(Hh).sub(S); const longe = v1.length(); S.addScaledVector(v1.multiplyScalar(1 / (longe || 1)), (0.030 * sv((longe - 0.36) / 0.16) + 0.012 * sv((Hh.y - 0.45) / 0.3)) * w); // (o ombro ajuda quando a mao vai longe)
-    if (polo) v3.copy(polo); else v3.set(s * 0.50, -1, -0.42); let k = 0; q3.copy(q4);
-    for (let volta = 0; volta < 3; volta++) {
-      v1.set(0, 0.02, 0).applyQuaternion(q3).add(Hh); v2.copy(v1).sub(S); const d = lim(v2.length(), 0.10, LA + LB - 0.002); v2.normalize(); const x = (LA * LA - LB * LB + d * d) / (2 * d), h = Math.sqrt(Math.max(0, LA * LA - x * x)); // v2: ombro -> punho
-      Cc.copy(v3).addScaledVector(v2, -v3.dot(v2)).normalize().multiplyScalar(h).addScaledVector(v2, x); Ff.copy(v2).multiplyScalar(d).sub(Cc).normalize(); v4.copy(Cc).normalize(); // cotovelo, antebraco, braco
-      k = Math.acos(lim(v4.dot(Ff), -1, 1)); const X = v1.crossVectors(Ff, v4); if (X.lengthSq() < 1e-6) X.set(1, 0, 0); X.normalize(); // (o eixo da dobradica do cotovelo)
-      const Y = v4.negate(), Z = Cc.crossVectors(X, Y); q2.setFromRotationMatrix(m1.makeBasis(X, Y, Z)); // q2: braco de cima
-      q1.copy(q2).multiply(q3.setFromAxisAngle(EX, -k)); // antebraco sem torcer; agora gira junto com a mao (a maior parte no antebraco, o resto no punho)
-      v1.set(0, 0, 1).applyQuaternion(q4).applyQuaternion(q3.copy(q1).invert()); const tor = Math.atan2(v1.x, v1.z); q1.multiply(q3.setFromAxisAngle(EY, lim(tor, -2.0, 2.0) * 0.72)); q3.copy(q1).slerp(q4, 0.5);
-    }
-    v1.set(0, 0, 1); B.ombro.quaternion.slerp(q2, w); q3.copy(q2).invert().multiply(q1); B.cot.quaternion.slerp(q3, w); q2.copy(q1).slerp(q4, 0.5); q3.copy(q1).invert().multiply(q2); B.pulso.quaternion.slerp(q3, w); q3.copy(q2).invert().multiply(q4); B.mao.quaternion.slerp(q3, w);
+    return J.braco.leva(B, i, Hh, q4, w, { polo: polo && ex.forca !== 0 ? v3.copy(polo).applyQuaternion(qT) : null, forcaPolo: ex.forca === undefined ? undefined : 0.75 * ex.forca, piv: ex.piv || null, pernas: ex.pernas || null, livre: ex.livre || 0 });
   }
 
   // ---------- onde a mao fica em relacao ao objeto que ela segura ----------
@@ -170,21 +164,21 @@ J.pessoa.tarefa = (() => {
 
     // ---- pega: onde a mao fica em relacao ao objeto (ou ao contrario) ----
     const pegaDe = (i, G) => pega(Es[i], i, G);
-    function dedosDe(E, i, f) { if (f === 'pinca') { const c = pinca(E, i, 0.003); return c; } return DEDOS[f] || DEDOS.mole; }
+    function dedosDe(E, i, f) { if (f === 'pinca') { const c = pinca(E, i, 0.003); return c; } return dedos(f, i); }
 
     // resolve uma pose de mao no espaco do grupo -> { H, Q, w, d, p }
     const F = P.bracosFP, nD = V(), nN = V();
     function resolve(i, s, t, out) {
-      const sx = i ? 1 : -1, E = Es[i]; out.c = out.c || V(); if (s && s.c) out.c.set(sx * s.c[0], s.c[1], s.c[2]); else out.c.set(sx * 0.50, -1, -0.42); if (!s) { out.w = 0; out.d = DEDOS.mole.d; out.p = DEDOS.mole.p; return out; } out.w = 1;
+      const sx = i ? 1 : -1, E = Es[i]; out.c = out.c || V(); if (s && s.c) out.c.set(sx * s.c[0], s.c[1], s.c[2]); else out.c.set(sx * 0.50, -1, -0.42); out.fc = s && s.c ? 1 : 0; out.piv = (out.piv || V()).set(-sx * 0.030, -0.100, 0); if (!s) { out.w = 0; out.d = DEDOS.mole.d; out.p = DEDOS.mole.p; return out; } out.w = 1;
       if (s.o !== undefined) { // segurando um objeto que tem caminho proprio
         const o = objs[s.o], G = o.p.pegas[s.g];
-        if (G.cabo !== undefined || G.pinca !== undefined) { const r = pegaDe(i, G); out.Q.copy(r.q); out.H.copy(r.h); if (G.torce && o.p.corda && t > o.p.corda[0] && t < o.p.corda[1]) { const u = (t - o.p.corda[0]) / (o.p.corda[1] - o.p.corda[0]), a = 0.62 * Math.sin(u * 5 * PI); q3.setFromAxisAngle(EX, a); v2.set(...G.em); out.H.sub(v2).applyQuaternion(q3).add(v2); out.Q.premultiply(q3); } if (G.metade !== undefined && o.metades) { const q = o.metades.find(k => k.l === G.metade); q.pa.updateMatrix(); q3.copy(q.pa.quaternion); out.H.sub(q.pa.position).applyQuaternion(q3).add(q.pa.position); out.Q.premultiply(q3); } out.H.multiplyScalar(o.esc).applyQuaternion(o.q).add(o.pos); out.Q.premultiply(o.q); out.d = r.d; out.p = r.p; return out; }
+        if (G.cabo !== undefined || G.pinca !== undefined) { const r = pegaDe(i, G); out.Q.copy(r.q); out.H.copy(r.h); if (G.torce && o.p.corda && t > o.p.corda[0] && t < o.p.corda[1]) { const u = (t - o.p.corda[0]) / (o.p.corda[1] - o.p.corda[0]), a = 0.62 * Math.sin(u * 5 * PI); q3.setFromAxisAngle(EX, a); v2.set(...G.em); out.H.sub(v2).applyQuaternion(q3).add(v2); out.Q.premultiply(q3); } if (G.metade !== undefined && o.metades) { const q = o.metades.find(k => k.l === G.metade); q.pa.updateMatrix(); q3.copy(q.pa.quaternion); out.H.sub(q.pa.position).applyQuaternion(q3).add(q.pa.position); out.Q.premultiply(q3); } out.piv.set(...(G.p || G.em)).sub(r.h).applyQuaternion(q3.copy(r.q).invert()).multiplyScalar(o.esc); out.H.multiplyScalar(o.esc).applyQuaternion(o.q).add(o.pos); out.Q.premultiply(o.q); out.d = r.d; out.p = r.p; return out; }
         // pega solta: posicao em relacao ao centro do objeto, nos eixos do corpo (x para fora)
         nD.set(sx * G.d[0], G.d[1], G.d[2]); nN.set(sx * G.n[0], G.n[1], G.n[2]); F.base(i, nD, nN, out.Q); out.H.set(sx * G.p[0], G.p[1], G.p[2]).add(o.pos);
         const f = dedosDe(E, i, G.f); out.d = f.d; out.p = f.p; return out;
       }
       if (s.ext) { // segurando a alavanca do cenario: o cabo e horizontal (eixo x) e a mao chega por tras dele
-        const c = cabo(E, i, s.cabo, 0.12), a = s.ang[0], d = V(-sx, 0, 0), l = V(0, -Math.sin(a), Math.cos(a)), nh = V(i ? -1 : 1, 0, 0).addScaledVector(c.dm, -(i ? -1 : 1) * c.dm.x).normalize(); out.Q.setFromRotationMatrix(base(d, l, mA).multiply(mB.copy(base(c.dm, nh, new THREE.Matrix4())).transpose())); if (externo) { externo.ponto(out.H); g.worldToLocal(out.H); } else out.H.copy(alvoL).add(v3.set(sx * 0.1, 0.12 * a * 2, 0)); out.H.sub(v3.copy(c.pm).applyQuaternion(out.Q)); out.d = c.d; out.p = c.p; return out; }
+        const c = cabo(E, i, s.cabo, 0.12), a = s.ang[0], d = V(-sx, 0, 0), l = V(0, -Math.sin(a), Math.cos(a)), nh = V(i ? -1 : 1, 0, 0).addScaledVector(c.dm, -(i ? -1 : 1) * c.dm.x).normalize(); out.Q.setFromRotationMatrix(base(d, l, mA).multiply(mB.copy(base(c.dm, nh, new THREE.Matrix4())).transpose())); if (externo) { externo.ponto(out.H); g.worldToLocal(out.H); } else out.H.copy(alvoL).add(v3.set(sx * 0.1, 0.12 * a * 2, 0)); out.H.sub(v3.copy(c.pm).applyQuaternion(out.Q)); out.piv.copy(c.pm); out.d = c.d; out.p = c.p; return out; }
       nD.set(sx * s.d[0], s.d[1], s.d[2]); nN.set(sx * s.n[0], s.n[1], s.n[2]); F.base(i, nD, nN, out.Q); if (s.a) out.H.set(sx * s.a[0], s.a[1], s.a[2]).add(alvoL); else out.H.set(sx * s.p[0], s.p[1], s.p[2]);
       if (s.a) { const c = V(0, 0, 0).set(0, s.cabo !== undefined ? 0.083 : 0.115, 0).applyQuaternion(out.Q); out.H.add(c); } // (o alvo e a ponta dos dedos, nao o punho)
       if (s.cabo !== undefined) { const c = cabo(E, i, s.cabo, 0.1); out.d = c.d; out.p = c.p; } else if (s.f) { const f = dedosDe(E, i, s.f); out.d = f.d; out.p = f.p; } else { let r = null; for (const o of objs) if (o.p.mao === i && o.p.pega && t < o.p.ate + 0.05) { r = pegaDe(i, o.p.pega); break; } if (r) { out.d = r.d; out.p = r.p; } else { out.d = DEDOS.mole.d; out.p = DEDOS.mole.p; } }
@@ -193,7 +187,7 @@ J.pessoa.tarefa = (() => {
     const ra = { H: V(), Q: Qt() }, rb = { H: V(), Q: Qt() };
     function mao(i, K, t) {
       const o = mh[i]; let k = 0; while (k < K.length - 1 && K[k + 1][0] <= t) k++; const A = K[k], B = K[Math.min(K.length - 1, k + 1)], u = B[0] > A[0] ? lim((t - A[0]) / (B[0] - A[0]), 0, 1) : 0, ua = sv(u), e = mix(ua, u * u * u * (u * (u * 6 - 15) + 10), 0.35);
-      resolve(i, A[1], t, ra); resolve(i, B[1], t, rb); if (!A[1] && B[1]) { ra.H.copy(rb.H); ra.Q.copy(rb.Q); } if (!B[1] && A[1]) { rb.H.copy(ra.H); rb.Q.copy(ra.Q); } o.c = (o.c || V()).copy(ra.c).lerp(rb.c, e);
+      resolve(i, A[1], t, ra); resolve(i, B[1], t, rb); if (!A[1] && B[1]) { ra.H.copy(rb.H); ra.Q.copy(rb.Q); ra.piv.copy(rb.piv); ra.fc = rb.fc; ra.c.copy(rb.c); } if (!B[1] && A[1]) { rb.H.copy(ra.H); rb.Q.copy(ra.Q); rb.piv.copy(ra.piv); rb.fc = ra.fc; rb.c.copy(ra.c); } o.piv = (o.piv || V()).copy(ra.piv).lerp(rb.piv, e); o.fc = mix(ra.fc, rb.fc, e); o.c = (o.c || V()).copy(ra.c).lerp(rb.c, e);
       o.H.copy(ra.H).lerp(rb.H, e); o.Q.copy(ra.Q).slerp(rb.Q, e); o.w = mix(ra.w, rb.w, e); if (A[1] && B[1] && A[1] !== B[1]) o.H.y += Math.sin(e * PI) * Math.min(0.02, ra.H.distanceTo(rb.H) * 0.06); const ef = lim(e * 1.25, 0, 1); for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) o.d[a][b] = mix(ra.d[a][b], rb.d[a][b], ef); for (let b = 0; b < 5; b++) o.p[b] = mix(ra.p[b], rb.p[b], ef);
     }
 
@@ -202,8 +196,8 @@ J.pessoa.tarefa = (() => {
       const dt = tAnt === null ? 0.016 : lim(t - tAnt, 0, 0.1), corte = tAnt === null || t < tAnt; tAnt = t; acha(); if (cAlav) externo.mover(cAlav(t)[0]); const c = cCorpo(t); postura.z[0] = c[4]; postura.z[1] = c[5]; postura.baixa = c[3]; postura.frente = c[6]; postura.gira = c[1] * 0.45;
       if (cMedo && bn.medo) bn.medo(cMedo(t)[0]); bn.cab.rotation.set(0, 0, 0); bn.animar(0, 0, false, { t: performance.now() / 1000, postura }); const tr = bn.tronco; tr.rotation.x += c[0]; tr.rotation.y += c[1]; tr.rotation.z += c[2]; bn.porCabeca();
       for (const o of objs) { o.piv.visible = t >= o.p.de && t < o.p.ate; if (!o.p.K && !o.p.golpe) continue; objetoLivre(o, t); if (o.cAbre) abrir(o, o.cAbre(t)[0]); if (o.cTampa) { o.tampa.rotation.x = o.cTampa(t)[0]; const da = o.p.danca !== undefined ? Math.max(0, t - o.p.danca) : 0; if (o.boneca) { o.boneca.rotation.y = da * 2.1; o.boneca.scale.y = 0.04 + 0.96 * sv((-o.tampa.rotation.x - 0.75) / 0.7); } /* (com a tampa fechada a bailarina fica deitada) */ if (o.chave) { let gi = 0; if (o.p.corda) { const u = lim((t - o.p.corda[0]) / (o.p.corda[1] - o.p.corda[0]), 0, 1); gi = u * 7; } o.chave.rotation.x = gi - da * 0.5; } } o.piv.position.copy(o.pos); o.piv.quaternion.copy(o.q); }
-      mao(0, C.D, t); mao(1, C.E, t);
-      for (let i = 0; i < 2; i++) { const h = mh[i], M = Es[i].M; braco(bn, i, h.H, h.Q, h.w, h.c); if (h.w > 0.001) { const w = h.w; for (let k = 0; k < 4; k++) M.dedo(k, mix(0.24, h.d[k][0], w), mix(0.34, h.d[k][1], w), mix(0.22, h.d[k][2], w), mix(0.8, h.d[k][3], w)); M.polegar(mix(0.08, h.p[0], w), mix(0.12, h.p[1], w), mix(0.10, h.p[2], w), [h.p[3] * w, h.p[4] * w]); } }
+      mao(0, C.D, t); mao(1, C.E, t); if (corte) J.braco.corte(); J.braco.passo(dt); const per = J.braco.pernas(bn, bn.tronco);
+      for (let i = 0; i < 2; i++) { const h = mh[i], M = Es[i].M; braco(bn, i, h.H, h.Q, h.w, h.c, { piv: h.piv, forca: h.fc, pernas: per }); if (h.w > 0.001) { const w = h.w; for (let k = 0; k < 4; k++) M.dedo(k, mix(0.24, h.d[k][0], w), mix(0.34, h.d[k][1], w), mix(0.22, h.d[k][2], w), mix(0.8, h.d[k][3], w)); M.polegar(mix(0.08, h.p[0], w), mix(0.12, h.p[1], w), mix(0.10, h.p[2], w), [h.p[3] * w, h.p[4] * w]); } }
       g.updateMatrixWorld(true);
       // objetos presos a mao: seguem o osso (depois do braco resolvido, para nao escorregar)
       for (const o of objs) if (o.p.mao !== undefined) {
@@ -228,5 +222,5 @@ J.pessoa.tarefa = (() => {
     function limpar() { objs.forEach(o => g.remove(o.piv)); fx.limpar(); if (bn.medo) bn.medo(0); if (bn.boca) bn.boca(0); if (bn.esforco) bn.esforco(0); }
     return { quadro, C, dur: C.dur, ev: C.ev, tremor: C.tremor, objs, alvoL, Es, fx, limpar };
   }
-  return { criar, CENAS, DEDOS, braco, cabo, pinca, pega, efeitos, curva, memo };
+  return { criar, CENAS, DEDOS, dedos, braco, cabo, pinca, pega, efeitos, curva, memo };
 })();
