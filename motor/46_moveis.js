@@ -23,10 +23,10 @@ J.moveis3D = (() => {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(cor, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return st.geo[ch] = g;
   }
   async function carregar(baixar, man) {
-    const fig = o => { const f = qual(o); return f ? baixar('moveis/' + f[0], f[1]).then(q => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(new Blob([q], { type: 'image/webp' })); })) : null; }, [b, ...F] = await Promise.all([baixar('moveis/' + man.arquivo, man.bytes), ...FOLHAS.map(k => fig(man[k]))]);
-    const tex = (t, i) => { t = t || new THREE.Texture(); t.image = i; t.encoding = THREE.sRGBEncoding; t.anisotropy = J.aniso || 4; t.needsUpdate = true; return t; }; ler(b); FOLHAS.forEach((k, i) => { if (F[i]) st[k] = tex(st[k], F[i]); }); st.pronto = true;
+    const fig = o => { const f = o; return f ? baixar('moveis/' + f[0], f[1]).then(q => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(new Blob([q], { type: 'image/webp' })); })) : null; }, [b, ...F] = await Promise.all([baixar('moveis/' + man.arquivo, man.bytes), ...FOLHAS.map(k => fig(qual(man[k], k)))]);
+    const tex = (t, i, k) => { t = t || new THREE.Texture(); t.image = i; t.encoding = /n$/.test(k) ? THREE.LinearEncoding : THREE.sRGBEncoding; t.anisotropy = J.aniso || 4; t.needsUpdate = true; return t; }; ler(b); FOLHAS.forEach((k, i) => { if (F[i]) st[k] = tex(st[k], F[i], k); }); st.pronto = true;
   }
-  const FOLHAS = ['folha', 'quadros', 'folha2', 'folha3'], qual = o => o && (o[J.mobile && !J.celForte ? '1k' : '2k'] || Object.values(o)[0]), bytes = man => man && !leve() ? man.bytes + FOLHAS.reduce((s, k) => s + ((qual(man[k]) || [0, 0])[1] || 0), 0) : 0;
+  const FOLHAS = ['folha', 'quadros', 'folha2', 'folha3', 'folha4', 'folha4n', 'folha5'], qual = (o, k) => o && (o[J.mobile && (!J.celForte || k === 'folha4n') ? '1k' : '2k'] || Object.values(o)[0]), bytes = man => man && !leve() ? man.bytes + FOLHAS.reduce((s, k) => s + ((qual(man[k], k) || [0, 0])[1] || 0), 0) : 0;
 
   // ---------- materiais: os da casa com a sombra de contato guardada nos vertices, mais alguns proprios ----------
   const proprios = {
@@ -43,6 +43,13 @@ J.moveis3D = (() => {
     brasa: () => new THREE.MeshBasicMaterial({ color: 0xff7a2a }), atlas2: () => new THREE.MeshStandardMaterial({ map: st.folha2, roughness: 0.62 }), papel2: () => new THREE.MeshStandardMaterial({ map: st.folha2, roughness: 0.93 }), laca2: () => new THREE.MeshStandardMaterial({ map: st.folha2, roughness: 0.27 }),
     atlas3: () => new THREE.MeshStandardMaterial({ map: st.folha3, roughness: 0.62 }), papel3: () => new THREE.MeshStandardMaterial({ map: st.folha3, roughness: 0.93 }), laca3: () => new THREE.MeshStandardMaterial({ map: st.folha3, roughness: 0.27 }),
     espelhado: () => new THREE.MeshStandardMaterial({ map: st.folha2, color: 0x98a4a6, metalness: 0.42, roughness: 0.2, envMap: J.ambiente3D || null, envMapIntensity: 1.2 }), // (espelho velho e empoeirado: a lanterna clareia a poeira)
+  });
+  // folha das gavetas: relevo em R e G, brilho em B; o canto do latao vira metal
+  Object.assign(proprios, {
+    gav4: () => { const m = new THREE.MeshStandardMaterial({ map: st.folha4, normalMap: st.folha4n, roughness: 1, metalness: 1 }); m.normalScale.set(0.85, 0.85);
+      m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'vec3 tG4 = texture2D( normalMap, vUv ).xyz; float latG4 = step( 0.8675, vUv.x ) * step( 0.8755, vUv.y ), roughnessFactor = clamp( tG4.z * roughness, 0.10, 1.0 );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * latG4 * 0.80;')
+        .replace('#include <normal_fragment_maps>', 'vec3 mapN = vec3( tG4.xy * 2.0 - 1.0, 0.0 ); mapN.z = sqrt( max( 0.05, 1.0 - dot( mapN.xy, mapN.xy ) ) ); mapN.xy *= normalScale; normal = perturbNormal2Arb( -vViewPosition, normal, mapN, faceDirection );'); }; m.customProgramCacheKey = () => 'gav4a'; return m; },
+    atlas5: () => new THREE.MeshStandardMaterial({ map: st.folha5, roughness: 0.62 }), papel5: () => new THREE.MeshStandardMaterial({ map: st.folha5, roughness: 0.93, side: THREE.DoubleSide }), laca5: () => new THREE.MeshStandardMaterial({ map: st.folha5, roughness: 0.27 }),
   });
   // materiais do pacote HD com a cor vinda dos vertices: [textura, metros por repeticao, brilho, metal, dois lados]
   const PANO = { lencol: ['malha', 1.1, 1, 0, 1], linho: ['malha', 0.8, 1, 0, 1], vestido: ['malha', 0.45, 1, 0, 1], casaco: ['tecido', 0.8, 1, 0, 1], feltro: ['tecido', 0.5, 1, 0, 1], estofo: ['veludo', 0.7, 0.95], couro: ['couro', 0.6, 0.62], fundido: ['metal', 1.1, 0.66, 0.42], velha: ['madeira', 1.1, 0.85], tijolos: ['tijolo', 1, 0.95], papelaoV: ['papelao', 0.7, 1], marmore: ['marmore', 1.4, 0.24], jeans: ['jeans', 0.5, 1, 0, 1], azulejo: ['azulejo', 1.2, 0.3], cimento: ['concreto', 2.2, 0.95], terra: ['terra', 1.1, 1], casca: ['casca', 0.55, 1] };
@@ -120,7 +127,7 @@ J.moveis3D = (() => {
       s = s || 1; const a = acaso(x, y, z), cheia = (z < 1 && x > 25.5 && x < 27) || (Math.abs(x - 24.6) < 0.1 && z < 5) || a < 0.42, q = G(base(x, y, z, rot)); q.scale.setScalar(s); por(q, cheia ? (a * 50 % 1 < 0.5 ? 'caixaA' : 'caixaB') : a < 0.74 ? 'caixaC' : 'caixaD', h); colide(x, y, z, rot, 0.28 * s, 0.26 * s, 0, 0.42 * s);
     };
     if (tem('espelhoA')) {
-      const quadroE = (pai, w, a) => { const v = w > a ? ['espelhoA', 0.9, 0.62] : a / w > 1.2 || w > 0.7 ? ['espelhoB', 0.7, 0.9] : ['espelhoC', 0.6, 0.7]; pai.scale.set(w / v[1], a / v[2], 1); return por(pai, v[0], h); }, comoda = api.comoda;
+      const quadroE = (pai, w, a) => { const v = w > a ? ['espelhoA', 0.9, 0.62] : a / w > 1.2 || w > 0.7 ? ['espelhoB', 0.7, 0.9] : ['espelhoC', 0.6, 0.7]; pai.scale.set(w / v[1], a / v[2], 1); return por(pai, v[0], h); }, comoda = api.comoda; h.quadroE = quadroE;
       api.espelho = (x, y, z, rot, w, a) => { quadroE(G(base(x, y, z, rot)), w, a); };
       api.comoda = (x, y, z, rot, nome, sem) => { comoda(x, y, z, rot, nome, true); if (!sem) { const q = G(base(x, y, z, rot)); q.position.set(0, 1.36, -0.215); quadroE(q, 0.76, 0.86); } };
     }
@@ -140,6 +147,7 @@ J.moveis3D = (() => {
       };
       const T = h.T; if (!T._ret0) { T._ret0 = T.retrato; T.retrato = k => { const im = st.quadros && st.quadros.image; if (!im || leve()) return T._ret0(k); const i = [15, 18, 11, 10, 0][Math.abs(k | 0) % 5]; return J.textura(128, 160, (c, w, a) => { const W = im.width / 5, H = im.height / 4; c.drawImage(im, (i % 5) * W + 3, ((i / 5) | 0) * H + 3, W - 6, H - 6, 0, 0, w, a); c.globalCompositeOperation = 'color'; c.fillStyle = 'rgba(150,116,70,.62)'; c.fillRect(0, 0, w, a); c.globalCompositeOperation = 'source-over'; }); }; }
     }
+    if (J.gavetas3D) J.gavetas3D.trocar(api, h); // motor/55_gavetas.js
   }
   // solta as geometrias ja juntadas nas malhas do mapa (o arquivo continua guardado; a proxima partida monta de novo)
   const soltar = nomes => { for (const k in st.geo) if (nomes.has(k.slice(0, k.indexOf('|')))) { st.geo[k].dispose(); delete st.geo[k]; } };

@@ -26,7 +26,7 @@ def coluna(d, x, y, w, h, tam, sem): # texto miudo, justificado
         for q in l: d.text((xx, yy), q, (40, 34, 30, 255), F); xx += d.textlength(q, F) + esp
         yy += tam * 1.16
 def pintura(i, w, h): # um dos quadros da casa, em preto e branco de jornal
-    im = Image.open(os.path.join(P.RAIZ, 'assets/moveis/quadros1_2k.webp')).convert('L'); a, b = im.width / 5, im.height / 4; q = im.crop((int(i % 5 * a) + 10, int(i // 5 * b) + 40, int((i % 5 + 1) * a) - 10, int((i // 5 + 1) * b) - 60)); k = max(w / q.width, h / q.height); q = q.resize((int(q.width * k) + 1, int(q.height * k) + 1), Image.LANCZOS); x, y = (q.width - w) // 2, (q.height - h) // 2; q = np.asarray(q.crop((x, y, x + w, y + h)), float); q = np.clip((q - q.min()) / (np.percentile(q, 98) - q.min()), 0, 1) ** .72
+    im = Image.open(os.path.join(P.RAIZ, 'assets/moveis/quadros2_2k.webp')).convert('L'); a, b = im.width / 5, im.height / 4; q = im.crop((int(i % 5 * a) + 10, int(i // 5 * b) + 40, int((i % 5 + 1) * a) - 10, int((i // 5 + 1) * b) - 60)); k = max(w / q.width, h / q.height); q = q.resize((int(q.width * k) + 1, int(q.height * k) + 1), Image.LANCZOS); x, y = (q.width - w) // 2, (q.height - h) // 2; q = np.asarray(q.crop((x, y, x + w, y + h)), float); q = np.clip((q - q.min()) / (np.percentile(q, 98) - q.min()), 0, 1) ** .72
     Y, X = np.mgrid[0:h, 0:w]; ret = (np.sin((X + Y) * .95) * np.sin((X - Y) * .95) + 1) / 2; v = np.clip(q * 1.25 - .28 + ret * .42, 0, 1); return Image.fromarray((36 + v * 178).astype(np.uint8)).convert('RGB')
 def jornal():
     im = tela('jornal', (214, 198, 160)); W, H = im.size; d = ImageDraw.Draw(im); e = c4(PRETO); m = 34

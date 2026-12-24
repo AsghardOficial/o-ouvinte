@@ -2719,12 +2719,12 @@
   },
   "quadros": {
    "1k": [
-    "quadros1_1k.webp",
-    139558
+    "quadros2_1k.webp",
+    133976
    ],
    "2k": [
-    "quadros1_2k.webp",
-    541258
+    "quadros2_2k.webp",
+    500030
    ]
   },
   "folha2": {
@@ -2824,6 +2824,40 @@
      ]
     }
    }
+  }
+ },
+ "casa": {
+  "arquivo": "casa1.bin",
+  "bytes": 1203123,
+  "folha4": {
+   "1k": [
+    "folha4_1k.webp",
+    167040
+   ],
+   "2k": [
+    "folha4_2k.webp",
+    443498
+   ]
+  },
+  "folha4n": {
+   "1k": [
+    "folha4n_1k.webp",
+    98892
+   ],
+   "2k": [
+    "folha4n_2k.webp",
+    337406
+   ]
+  },
+  "folha5": {
+   "1k": [
+    "folha5_1k.webp",
+    133294
+   ],
+   "2k": [
+    "folha5_2k.webp",
+    390980
+   ]
   }
  }
 }

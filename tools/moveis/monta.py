@@ -1,9 +1,9 @@
 # monta.py — junta os objetos modelados (npz) em assets/moveis/<arquivo>.bin e atualiza o manifesto:
-# python3 tools/moveis/monta.py <pasta dos npz> [arquivo sem .bin] [chave do manifesto: moveis (casa), shopping ou torre]
+# python3 tools/moveis/monta.py <pasta dos npz> [arquivo sem .bin] [chave do manifesto: moveis (casa), casa (casa cheia e gavetas), shopping ou torre]
 # posicao em 16 bits, normal em 2 bytes, textura em 16 bits, sombra/tinta em 1 ou 3 bytes, indices em delta; tudo comprimido (deflate)
 import sys, os, json, zlib, numpy as np
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); pasta = sys.argv[1]; nome = sys.argv[2] if len(sys.argv) > 2 else 'moveis2'; chave = sys.argv[3] if len(sys.argv) > 3 else 'moveis'
-FOLHAS = {'moveis': (('folha', 'folha1'), ('quadros', 'quadros1'), ('folha2', 'folha2')), 'shopping': (('folha3', 'folha3'),), 'torre': ()}[chave]
+FOLHAS = {'moveis': (('folha', 'folha1'), ('quadros', 'quadros2'), ('folha2', 'folha2')), 'shopping': (('folha3', 'folha3'),), 'torre': (), 'casa': (('folha4', 'folha4'), ('folha4n', 'folha4n'), ('folha5', 'folha5'))}[chave]
 def oct8(N):
     n = N / np.abs(N).sum(1, keepdims=True); u = n[:, :2].copy(); b = n[:, 2] < 0; u[b] = (1 - np.abs(n[b][:, 1::-1])) * np.where(n[b, :2] >= 0, 1, -1); return np.round(np.clip(u, -1, 1) * 127).astype(int)
 def plano(a, by): # diferenca do anterior, em zigue-zague, um plano por byte

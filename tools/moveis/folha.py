@@ -37,3 +37,24 @@ def _arruma(itens, L=2048): # prateleiras: do mais alto para o mais baixo
         R_[n] = (x, y, x + w, y + a); x += w; h = max(h, a)
     return R_
 REG3 = _arruma(_T3); ALTO3 = max(r[3] for r in REG3.values())
+
+# quarta folha (2048 x 2048): as frentes das gavetas, o forro e a madeira de dentro, o latao dos puxadores. Tem relevo e brilho proprios (folha4n). Quem pinta: tools/moveis/pinta4.py
+REG4 = {
+    **{f'gA{k}': (0, 204 * k, 1024, 204 * k + 204) for k in range(3)},            # comoda antiga: raiz de nogueira espelhada (o veio continua de uma gaveta para a outra)
+    **{f'gB{k}': (0, 612 + 204 * k, 1024, 816 + 204 * k) for k in range(3)},      # comoda dos anos 30: nogueira em chama com losango de marchetaria
+    **{f'gC{k}': (0, 1224 + 204 * k, 1024, 1428 + 204 * k) for k in range(3)},    # comoda pintada: creme com flores, descascando
+    'criadoA': (1024, 0, 1400, 172), 'criadoC': (1400, 0, 1776, 172), 'latao': (1776, 0, 2048, 256),
+    'mesaA': (1024, 172, 1728, 292), 'mesaB': (1024, 292, 1728, 412), 'mesaP0': (1024, 412, 1472, 540), 'mesaP1': (1472, 412, 1920, 540),
+    **{f'coz{k}': (1024, 540 + 152 * k, 2048, 692 + 152 * k) for k in range(2)},  # cozinha: gavetas pintadas
+    'cozP0': (1024, 844, 1440, 1356), 'cozP1': (1440, 844, 1856, 1356),           # cozinha: portas
+    'forro0': (1024, 1356, 1536, 1612), 'forro1': (1536, 1356, 2048, 1612), 'rabo': (1024, 1612, 1536, 1740), 'pinho': (1536, 1612, 2048, 1740),
+    'pintado': (1024, 1740, 1332, 2048), 'pintadoV': (1332, 1740, 1640, 2048), 'tampo': (1640, 1740, 2048, 2048), 'branco': (1856, 844, 1920, 908), 'louca': (1920, 844, 1984, 908), 'espelhoF': (1728, 256, 1856, 412),
+}
+
+# quinta folha (2048 x 2048): o que tem dentro das gavetas e os objetos que enchem os comodos (cartas, fotos, baralho, lousa, biombo, mapas, rotulos). Quem pinta: tools/moveis/pinta5.py
+_T5 = [*[(f'env{k}', 224, 144) for k in range(3)], *[(f'carta{k}', 176, 232) for k in range(2)], *[(f'foto{k}', 128, 160) for k in range(5)], *[(f'postal{k}', 160, 104) for k in range(2)], *[(f'nipe{k}', 80, 112) for k in range(8)],
+    ('regua', 320, 32), ('metro', 384, 24), ('lapiscx', 160, 96), ('fosforo', 96, 64), ('charuto', 176, 128), ('sabon', 96, 64), ('talco', 192, 96), ('caderneta', 112, 144), ('relogioB', 96, 96), ('disco', 128, 128), ('balanca', 128, 128),
+    ('veludo', 128, 128), *[(f'pano{k}', 128, 128) for k in range(4)], ('patch', 256, 256), ('vime', 128, 128), ('damasco', 192, 192), ('feltro', 160, 160), ('bolas', 512, 128), ('dama', 224, 224), ('gamao', 256, 224), ('partit', 256, 184), ('calend', 192, 272),
+    ('mapaP', 368, 256), ('lousa', 480, 288), *[(f'biombo{k}', 168, 480) for k in range(4)], ('globo', 512, 256), *[(f'tela{k}', 208, 272) for k in range(3)], ('tapec', 400, 272), ('teatro', 320, 224), *[(f'vinho{k}', 96, 80) for k in range(3)], *[(f'carimbo{k}', 224, 88) for k in range(3)],
+    ('circo', 176, 256), ('telhaB', 128, 96), ('tabuaB', 128, 96), *[(f'papelB{k}', 96, 96) for k in range(4)], ('trama', 128, 224), ('costas', 128, 128), ('latao5', 96, 96), ('preto5', 32, 32), ('branco5', 32, 32)]
+REG5 = _arruma(_T5); ALTO5 = max(r[3] for r in REG5.values())

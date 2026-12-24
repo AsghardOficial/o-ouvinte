@@ -160,10 +160,11 @@ def fecha(V, F, U, C, ang): # -> vertices unicos (pos, normal, uv, cor) e indice
 
 # ---------- um objeto da casa ----------
 def srgb(h): h = h.lstrip('#'); c = np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)]) / 255.; return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
+NAFOLHA = {'gav4', 'atlas5', 'papel5', 'laca5'} # materiais que ja usam o desenho 0..1 da folha
 class Movel:
     def __init__(s, nome, chao=0., teto=None, parede=None, solo=True, ao=1., alc=.6): s.nome = nome; s.p = []; s.chao = chao; s.parede = parede; s.solo = solo; s.ao = ao; s.alc = alc; s.extra = []; s.pontos = {}
     # g: 'fixo' ou o nome de um grupo que se mexe (com o eixo em s.pontos[g]); cor: '#hex' (tinta por cima do material) ou funcao(V) -> (n,3) linear
-    def add(s, mat, peca, cor=None, ang=38, g='fixo', veio=None, atlas=False, ao=None): s.p.append(dict(m=mat, q=P(peca, veio), c=cor, a=ang, g=g, atlas=atlas, ao=ao)); return s # ao: 0 = sem sombra de contato
+    def add(s, mat, peca, cor=None, ang=38, g='fixo', veio=None, atlas=False, ao=None): s.p.append(dict(m=mat, q=P(peca, veio), c=cor, a=ang, g=g, atlas=atlas or mat in NAFOLHA, ao=ao)); return s # ao: 0 = sem sombra de contato
     def par(s, mat, peca, **k): peca = P(peca); s.add(mat, peca, **k); return s.add(mat, esp(peca), **k)
     def ocupa(s, peca): s.extra.append(peca) # so para fazer sombra (nao aparece)
     def tris(s): return sum(len(q['q'][1]) for q in s.p)

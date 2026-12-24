@@ -1,5 +1,5 @@
 # oleo.py — transforma as fotos (retratos.py e cenas do jogo) em pinturas a oleo antigas e monta a folha dos quadros:
-# python3 tools/moveis/oleo.py <pasta dos retratos> [nomes...]   -> <pasta>/oleo_<nome>.png ; com 'folha' monta assets/moveis/quadros1_*.webp
+# python3 tools/moveis/oleo.py <pasta dos retratos> [nomes...]   -> <pasta>/oleo_<nome>.png ; com 'folha' monta assets/moveis/quadros2_*.webp
 import os, sys, json, math, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy.ndimage import gaussian_filter as gf, sobel, map_coordinates
@@ -141,7 +141,7 @@ def folha(P): # 5 x 4 quadros, com 2 pontos de sobra repetidos na borda
     LW, LH = 2048 / 5, 512; S = Image.new('RGB', (2048, 2048))
     for k in range(20):
         im = Image.open(f'{P}/oleo_{k}.png').convert('RGB'); x0, x1, y0, y1 = round(k % 5 * LW), round((k % 5 + 1) * LW), k // 5 * LH, (k // 5 + 1) * LH; im = im.resize((x1 - x0 - 4, y1 - y0 - 4), Image.LANCZOS); a = np.pad(np.asarray(im), ((2, 2), (2, 2), (0, 0)), 'edge'); S.paste(Image.fromarray(a), (x0, y0))
-    for n, t in (('2k', 2048), ('1k', 1024)): c = os.path.join(RAIZ, 'assets/moveis', f'quadros1_{n}.webp'); S.resize((t, t), Image.LANCZOS).save(c, quality=84, method=6); print(c, os.path.getsize(c) // 1024, 'KB')
+    for n, t in (('2k', 2048), ('1k', 1024)): c = os.path.join(RAIZ, 'assets/moveis', f'quadros2_{n}.webp'); S.resize((t, t), Image.LANCZOS).save(c, quality=84, method=6); print(c, os.path.getsize(c) // 1024, 'KB')
 if __name__ == '__main__':
     P = sys.argv[1]
     if sys.argv[2] == 'folha': folha(P); sys.exit()
