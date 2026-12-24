@@ -161,13 +161,14 @@ J.pessoa.monstruar = function (bn) {
 
 // Duas pessoas de maos dadas: iA e a mao de A, iB a mao de B (0 = direita, 1 = esquerda). usar depois do animar() das duas
 J.pessoa.maosDadas = (() => {
-  const v = () => new THREE.Vector3(), p = v(), q = v(), m = v(), lado = v(), dd = v(), pa = v();
+  const v = () => new THREE.Vector3(), p = v(), q = v(), m = v(), lado = v(), fr = v(), dd = v(), pa = v(), al = v(), qt = new THREE.Quaternion();
   return (A, iA, B, iB, peso) => {
     if (!A.alcancar || !B.alcancar || !A.grupo.visible || !B.grupo.visible) return; const eA = A.grupo.scale.x, eB = B.grupo.scale.x; A.bracos[iA].ombro.getWorldPosition(p); B.bracos[iB].ombro.getWorldPosition(q); const L = p.distanceTo(q); if (L > 1.0) return;
-    m.copy(p).lerp(q, 0.5); m.y = Math.min(p.y - 0.36 * eA, q.y - 0.20 * eB); m.y = Math.max(m.y, p.y - 0.60 * eA); lado.copy(q).sub(p).setY(0).normalize(); const w = (peso === undefined ? 1 : peso) * (1 - Math.max(0, L - 0.85) / 0.15);
-    // a mao do maior por cima, a do menor por baixo, palma com palma
-    dd.set(0, -1, 0).addScaledVector(lado, 0.35); pa.copy(lado); A.alcancar(iA, q.copy(m).addScaledVector(lado, -0.030 * eA).add(p.set(0, 0.085 * eA, 0)), w, dd, pa, 0.55);
-    dd.set(0, -1, 0).addScaledVector(lado, -0.35); pa.copy(lado).negate(); B.alcancar(iB, q.copy(m).addScaledVector(lado, 0.026 * eB).add(p.set(0, 0.080 * eB, 0)), w, dd, pa, 0.60);
+    // onde as maos se encontram: o braco do maior quase esticado, o do menor dobrado de leve. Lado a lado e muito perto, as maos vao um pouco para a frente (senao o cotovelo do menor nao tem para onde ir)
+    m.copy(p).lerp(q, 0.5); m.y = Math.min(p.y - 0.44 * eA, q.y - 0.16 * eB); lado.copy(q).sub(p).setY(0).normalize(); fr.set(0, 0, 1).applyQuaternion(A.grupo.getWorldQuaternion(qt)).setY(0).normalize(); const fd = dd.copy(m).sub(q).dot(fr), falta = Math.pow(0.40 * eB, 2) - m.distanceToSquared(q); if (falta > 0) m.addScaledVector(fr, (fd < -0.02 ? -1 : 1) * (Math.sqrt(falta + fd * fd) - Math.abs(fd))); const dA = m.distanceTo(p), mA = 0.535 * eA; if (dA > mA) m.lerp(p, 1 - mA / dA); const w = (peso === undefined ? 1 : peso) * (1 - Math.max(0, L - 0.85) / 0.15);
+    // palma com palma: os dedos seguem o antebraco de cada um (os do maior para baixo, os do menor para a frente)
+    dd.copy(m).sub(p).normalize(); pa.copy(lado).addScaledVector(dd, -lado.dot(dd)).normalize(); A.alcancar(iA, al.copy(m).addScaledVector(dd, -0.085 * eA).addScaledVector(pa, -0.030 * eA), w, dd, pa, 0.55);
+    dd.copy(m).sub(q); dd.y += 0.17 * eB; dd.normalize(); pa.copy(lado).negate(); pa.addScaledVector(dd, -pa.dot(dd)).normalize(); B.alcancar(iB, al.copy(m).addScaledVector(dd, -0.080 * eB).addScaledVector(pa, -0.026 * eB), w, dd, pa, 0.60);
   };
 })();
 
