@@ -35,7 +35,7 @@ def pontos(P, passo=.02): # amostra a superficie
         a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]; ar = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2; n = np.maximum(1, np.ceil(ar / passo ** 2 * 2)).astype(int); i = np.repeat(np.arange(len(F)), n); u, v = R.random(len(i)), R.random(len(i)); k = u + v > 1; u[k], v[k] = 1 - u[k], 1 - v[k]; S.append(a[i] + (b - a)[i] * u[:, None] + (c - a)[i] * v[:, None])
     return np.concatenate(S)
 def colisao(P, y0=.10, y1=1.30, cel=.04, maxr=3):
-    S = pontos(P); S = S[(S[:, 1] > y0) & (S[:, 1] < y1)]
+    T_ = pontos(P); S = T_[(T_[:, 1] > y0) & (T_[:, 1] < y1)]
     if len(S) < 5: return [], 0
     lo = S.min(0) - cel; I = ((S - lo) / cel).astype(int); n = I.max(0) + 2; M = np.zeros((n[0], n[2]), int); np.add.at(M, (I[:, 0], I[:, 2]), 1); M = ndimage.binary_fill_holes(ndimage.binary_closing(np.pad(M > 0, 3), iterations=2))[3:-3, 3:-3]; falta = M.copy(); R_ = []
     for _ in range(maxr): # maior retangulo que cobre o que falta quase sem sobrar
@@ -50,7 +50,7 @@ def colisao(P, y0=.10, y1=1.30, cel=.04, maxr=3):
                         if best is None or q > best[0]: best = (q, a, b, c, d)
         q, a, b, c, d = best
         if q < max(6, M.sum() * .06): break
-        falta[a:b, c:d] = False; topo = S[(I[:, 0] >= a) & (I[:, 0] < b) & (I[:, 2] >= c) & (I[:, 2] < d)][:, 1].max(); x0, x1, z0, z1 = lo[0] + a * cel, lo[0] + b * cel, lo[2] + c * cel, lo[2] + d * cel; R_.append([round((x0 + x1) / 2, 2), round((z0 + z1) / 2, 2), round((x1 - x0) / 2 - .01, 2), round((z1 - z0) / 2 - .01, 2), 0, round(topo, 2)])
+        falta[a:b, c:d] = False; x0, x1, z0, z1 = lo[0] + a * cel, lo[0] + b * cel, lo[2] + c * cel, lo[2] + d * cel; q_ = T_[(T_[:, 0] >= x0) & (T_[:, 0] < x1) & (T_[:, 2] >= z0) & (T_[:, 2] < z1)][:, 1]; topo = np.percentile(q_, 99.5) if len(q_) else y1; R_.append([round((x0 + x1) / 2, 2), round((z0 + z1) / 2, 2), round((x1 - x0) / 2 - .01, 2), round((z1 - z0) / 2 - .01, 2), 0, round(topo, 2)])
     return R_, 1 - falta.sum() / max(1, M.sum())
 def simples(P, maxc=12): # caixas pelas partes soltas do modelo (tampo, perna, gaveta...), as que mais aparecem
     K = []

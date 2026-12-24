@@ -46,7 +46,7 @@ def ferrorama(): # tabuleiro com trilho, locomotiva, casinhas, arvores e um tune
 
 # ---------- porao, caldeira e deposito ----------
 def pilar(): # pilar de tijolo do chao ao forro (2,40), com base de pedra e escoras
-    m = Movel('pilar', alc=.5); s = .40; H = 2.40; c = lambda V: srgb('#6e655a') * (1 - .5 * np.clip(ruido(V, 2.6)[:, None] * 1.6, 0, 1)) * (1 - .45 * np.clip(1 - V[:, 1:2] / .5, 0, 1)); m.add('tijolos', cx(s, H - .34, s, 0, .16 + (H - .34) / 2, 0, .010, 1, 0, corte=.32), cor=c); m.add('cimento', junta(cx(s + .14, .16, s + .14, 0, .08, 0, .020, 2), cx(s + .08, .05, s + .08, 0, .185, 0, .012)), cor='#6a655a'); m.add(V_, cx(s + .16, .14, s + .16, 0, H - .07, 0, .008, veio=0), cor=VM); m.add(V_, cx(s + .08, .06, s + .08, 0, H - .17, 0, .006, veio=0), cor=VE)
+    m = Movel('pilar', alc=.5); s = .40; H = 2.40; c = lambda V: srgb('#8fb0ba') * (1 - .5 * np.clip(ruido(V, 2.6)[:, None] * 1.6, 0, 1)) * (1 - .45 * np.clip(1 - V[:, 1:2] / .5, 0, 1)); m.add('tijolos', cx(s, H - .34, s, 0, .16 + (H - .34) / 2, 0, .010, 1, 0, corte=.32), cor=c); m.add('cimento', junta(cx(s + .14, .16, s + .14, 0, .08, 0, .020, 2), cx(s + .08, .05, s + .08, 0, .185, 0, .012)), cor='#6a655a'); m.add(V_, cx(s + .16, .14, s + .16, 0, H - .07, 0, .008, veio=0), cor=VM); m.add(V_, cx(s + .08, .06, s + .08, 0, H - .17, 0, .006, veio=0), cor=VE)
     [m.add(V_, mv(tabua((s / 2 + .01, H - .62, 0), (s / 2 + .36, H - .01, 0), .10, .075, .006, (0, 0, 1)), R=ry(a)), cor=VM) for a in (0, pi)]; m.add(F_, junta(anel(.030, .006, 0, 1.35, s / 2 + .035, 12, 5, rx(.3)), reta((0, 1.38, s / 2), (0, 1.378, s / 2 + .03), .006, 5)), cor=FE); return m
 
 def adega(): # garrafeira em losangos, cheia de vinho empoeirado

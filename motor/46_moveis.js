@@ -92,7 +92,7 @@ J.moveis3D = (() => {
       colide(x, y, z, rot, 0.2, 0.45, 0, 1.0);
     };
     if (tem('caldeira')) api.caldeira = (x, y, z, rot) => {
-      const q = por(base(x, y, z, rot), 'caldeira', h), b = mat(h, 'brasa'); colide(x, y, z, rot, 0.5, 0.5, 0, 3);
+      const q = por(base(x, y, z, rot), 'caldeira', h), b = mat(h, 'brasa'); colide(x, y, z, rot, 0.5, 0.5, 0, 2.3);
       ctx.dinamico({ atualizar(t) { q.ponteiro.rotation.z = -1.15 + Math.sin(t * 0.7) * 0.05 + Math.sin(t * 23) * 0.012; const k = 0.62 + Math.sin(t * 1.7) * 0.13 + Math.sin(t * 6.1) * 0.07 + Math.sin(t * 13.7) * 0.04; b.color.setRGB(k * 1.15, k * 0.30, k * 0.05); } });
     };
     if (tem('boneca')) api.boneca = (x, y, z, rot) => { // a cabeca de porcelana vira devagar para quem esta olhando
