@@ -1,0 +1,11 @@
+/* ---------- quadros: como jogar, historia, tutorial, perfil ---------- */
+#ajuda,#intro,#tutorial,#perfil{background:rgba(6,4,3,.72)}
+#ajuda .painel>h2,#intro .painel>h2,#perfil .painel>h2,#tutorial h2,#tutorial h3{font:700 clamp(30px,3.200vw,38px)/1 var(--iu-t);color:var(--iu-latao2);letter-spacing:.01em;text-shadow:0 1px 0 #5b3b13,0 3px 10px #000}
+#ajuda .painel>h2::after,#intro .painel>h2::after,#perfil .painel>h2::after{width:100%;height:1px;border-radius:0;background:linear-gradient(90deg,var(--iu-latao),rgba(201,160,92,.12) 70%,transparent);box-shadow:none}
+#ajuda .sub,#tutorial .sub,#perfil .sub{color:#e3d6bd;font:400 18.500px/1.35 var(--iu-c)}
+#ajuda .dica,#intro .dica,#tutorial .dica,#perfil .dica{color:var(--iu-osso2);font:400 17px/1.35 var(--iu-c)}
+#ajuda .tecla{border:0;border-bottom:1px solid rgba(201,160,92,.20);border-radius:0;background:none;padding:7px 2px;color:#e3d6bd;font:500 18px/1.15 var(--iu-c)}
+#ajuda .dicas{gap:0}#ajuda .dicas p{position:relative;padding:10px 4px 10px 26px;border:0;border-bottom:1px solid rgba(201,160,92,.16);border-radius:0;background:none;color:#e3d6bd;font:400 18px/1.35 var(--iu-c)}#ajuda .dicas p::before{content:"";position:absolute;left:4px;top:12px;width:3px;height:18px;border-radius:2px;background:linear-gradient(90deg,#7d0d08,#ff6a4a 45%,#7d0d08);box-shadow:0 0 8px rgba(255,70,40,.55)}
+#ajuda button.forte,#intro button.forte,#tutorial button.forte,#perfil button.forte{min-height:54px;padding:0 30px;font:700 25px/1 var(--iu-t)}
+#introTexto p{font:600 italic 23px/1.35 var(--iu-i);color:var(--iu-osso)}
+#tutorial button:not(.forte),#perfil button:not(.forte):not(.link):not(.foto){color:var(--iu-osso);font:600 18.500px/1.1 var(--iu-c)}

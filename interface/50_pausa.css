@@ -1,0 +1,7 @@
+/* ---------- pausa ---------- */
+#clique .mnLista .mnOp{width:min(330px,100%);min-height:calc(var(--mnL) - 4px);margin:0 0 4px;padding:0 16px;gap:13px;font-size:calc(var(--mnT) - 3.5px)}
+.psCap{color:var(--iu-latao2);font:600 clamp(18px,1.900vw,21px)/1.1 var(--iu-c)}
+#clique #cliqueTitulo{font:700 clamp(42px,min(5.800vw,14vh),76px)/.9 var(--iu-t);letter-spacing:0;color:var(--iu-latao2);text-shadow:0 1px 0 #fff0cb,0 2px 1px #5b3b13,0 6px 18px rgba(0,0,0,.95)}
+.psAgora::before{width:4px;border-radius:2px;background:linear-gradient(90deg,#7d0d08,#ff6a4a 45%,#7d0d08);box-shadow:0 0 12px rgba(255,70,40,.75)}.psAgora p{color:var(--iu-osso);font:500 clamp(20px,2.100vw,25px)/1.2 var(--iu-c)}
+.psPassos{gap:5px}.psPassos i{width:17px;height:17px;border-radius:50%;background-color:transparent;background-size:100% 100%}.psPassos i.feito,.psPassos i.agora{background-color:transparent}.psPassos span{color:var(--iu-osso2);font:500 18px/1 var(--iu-c)}
+#clique .atalhos{color:var(--iu-osso2);font:500 17px/1 var(--iu-c)}

@@ -1,0 +1,24 @@
+/* ---------- menu ---------- */
+#menu .mnLogo{display:block;height:52px;width:400px;max-width:100%;margin:0;font-size:0;line-height:0;text-shadow:none}
+.iuLetreiro{position:relative;display:block;width:400px;max-width:100%;aspect-ratio:640/132;margin-top:-6px;background-size:100% 100%;background-repeat:no-repeat}
+.iuLetreiro i{position:absolute;left:61.35%;top:5%;width:4px;height:104%;margin-left:-2px;border-radius:2px;background:linear-gradient(90deg,#6d0a07,#e8352a 34%,#ff9a84 50%,#c5201a 66%,#5a0705);box-shadow:0 0 10px rgba(255,60,35,.75),0 0 30px rgba(255,40,20,.38)}
+#menu .mnLista .mnOp{width:min(330px,100%);min-height:calc(var(--mnL) - 4px);margin:0 0 4px;padding:0 16px;gap:13px;font-size:calc(var(--mnT) - 3.5px)}
+#menu .mnLista .mnOp::before{content:none}
+#menu .mnLista .mnOp svg{flex:none;width:23px;height:23px;color:var(--iu-latao2);filter:drop-shadow(0 -1px 0 rgba(0,0,0,.9))}
+#menu .mnLista .mnOp:hover,#menu .mnLista .mnOp:focus-visible,#menu .mnLista .mnOp:active{transform:none;color:#fff6e2}
+#menu .mnLista .mnForte{padding:7px 22px 6px}
+/* perfil e moedas */
+#menu .mnTopo .mnPerfil,#menu .mnTopo .mnMoedas{background:linear-gradient(180deg,rgba(10,8,8,.90),rgba(22,16,13,.86))}
+#menu .mnTopo .mnMoedas{color:var(--iu-latao2);font-family:var(--iu-c);font-size:20px}
+#menu .mnTopo .moeda{width:29px;height:29px;border:0;border-radius:50%;background-color:transparent;background-size:100% 100%;box-shadow:none}
+#menu .mnTopo .moeda::before,#menu .mnTopo .moeda::after{content:none}
+#menu .mnPerfil input{color:var(--iu-osso)}#menu .mnPerfil em{color:var(--iu-osso2)}
+/* rodape */
+#menu .mnPe button{color:var(--iu-osso2)}
+#menu .mnEst .chip{color:var(--iu-osso3)}
+#menu .mnEst .chip .ponto{width:13px;height:13px;border-radius:50%;background-color:transparent;background-size:100% 100%;box-shadow:none}
+#menu .mnPerfil .avatar{animation:none;border:0;box-shadow:0 0 0 1.5px #1a0f07,0 0 0 3px var(--iu-latao),0 0 0 4px #1a0f07,0 2px 6px rgba(0,0,0,.8)}
+#menu .mnLista h2{font:700 clamp(27px,2.9vw,34px)/1 var(--iu-t);color:var(--iu-osso);letter-spacing:.01em;text-shadow:0 2px 8px #000}
+#menu .mnCodigo input{background:linear-gradient(180deg,rgba(6,5,5,.94),rgba(20,15,12,.90));color:#fff3da;font:700 27px/1 var(--iu-t);letter-spacing:.16em}
+#menu .mnCodigo input::placeholder{color:var(--iu-osso3);font:500 19px/1 var(--iu-c);letter-spacing:.01em}
+#menu .mnCodigo button{font-size:19px;text-transform:none}

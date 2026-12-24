@@ -120,5 +120,5 @@ J.menuFoto = () => {
   const im = new Image(), u = (J.RAIZ || '') + 'assets/telas/menu_d1.webp'; im.onload = () => { d.style.backgroundImage = 'url("' + u + '")'; }; im.src = u;
   let nivel = 0, t0 = performance.now(), L = []; const agora = () => { const t = performance.now(); nivel *= Math.exp(-(t - t0) / 300); t0 = t; return nivel; };
   return { LIMITE: 0.55, get nivel() { return agora(); }, get naSala() { return L.length > 0; }, P0: new THREE.Vector3(19.32, 0, 40.55), sala(l) { L = l || []; }, monstro() {}, quadro() {}, ouvir(x, y, f) { agora(); nivel = Math.max(nivel, f); },
-    placas: () => L.map((p, i) => ({ id: p.id, x: (i + 1) / (L.length + 1), y: 0.52, pronto: true })) };
+    placas: () => L.map((p, i) => ({ id: p.id, x: innerWidth > innerHeight ? 0.52 + 0.46 * (i + 0.5) / L.length : (i + 1) / (L.length + 1), y: innerWidth > innerHeight ? 0.60 : 0.40, pronto: true })) };
 };

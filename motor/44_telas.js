@@ -96,7 +96,7 @@ J.fotosTela = (() => {
 
 // ---------- menu ----------
 J.telaMenu = (() => {
-  const $ = id => document.getElementById(id); let api = null, cv = null, g = null, W = 0, H = 0, dpr = 1, barras = [], acum = 0, ouviu = 0, tema = null;
+  const $ = id => document.getElementById(id); let api = null, cv = null, g = null, W = 0, H = 0, dpr = 1, barras = [], acum = 0, ouviu = 0, regua = null, fonte = 0;
   // o que o botao grande faz: comecar, continuar de onde parou ou abrir a lista
   function onde() {
     const c = J.cfg.d, n = J.HISTORIA.length, caps = J.T2 && J.T2.caps || [];
@@ -113,13 +113,19 @@ J.telaMenu = (() => {
   }
   function barulho(e, f) { if (api && api.cena) api.cena.ouvir(e.clientX / innerWidth, e.clientY / innerHeight, f * (0.92 + Math.random() * 0.16)); if (f > 0.55) ouviu = 1; }
   function atualizar() { const o = onde(); $('bContinuar').querySelector('b').textContent = o.txt; $('histInfo').textContent = o.sub; $('moedasMenu').textContent = (J.cfg.d.moedas | 0).toLocaleString('pt-BR'); if (J.fotosTela) J.fotosTela.pedir(o.foto); }
-  // a linha de som: anda para a esquerda; branca quando passa da linha tracejada (igual ao grafico do fim da partida)
+  // o mostrador do radio embaixo do letreiro: a escala de latao parada e, em cima dela, o som andando para a esquerda.
+  // cada toque no menu e um barulho; passou da linha tracejada (o que ele ouve), a barra fica vermelha
+  function escala() {
+    const k = document.createElement('canvas'), c = k.getContext('2d'); k.width = cv.width; k.height = cv.height; c.setTransform(dpr, 0, 0, dpr, 0, 0); const y = Math.round(H * 0.52) + 0.5;
+    c.strokeStyle = 'rgba(214,172,102,.80)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); for (let i = 0; i <= 100; i++) { const x = Math.min(W - 0.5, Math.round(i * W / 100) + 0.5); c.moveTo(x, y); c.lineTo(x, y + (i % 10 ? i % 5 ? 3 : 5 : 7.5)); } c.stroke();
+    if (H >= 26) { c.fillStyle = 'rgba(222,186,122,.92)'; c.font = '600 11.5px "Barlow Condensed",Arial,sans-serif'; c.textBaseline = 'alphabetic'; for (let i = 0; i <= 5; i++) { c.textAlign = i ? i < 5 ? 'center' : 'right' : 'left'; c.fillText(String(88 + i * 4), i * W / 5, H - 0.5); } } return k;
+  }
   function quadro(dt) {
-    if (!g || !api) return; const r = cv.clientWidth, h = cv.clientHeight, d = Math.min(3, (window.devicePixelRatio || 1)); if (!r || !h) return; if (r !== W || h !== H || d !== dpr) { W = r; H = h; dpr = d; cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
-    const passo = 5, n = Math.ceil(W / passo) + 2, nv = api.cena ? api.cena.nivel : 0, LIM = api.cena ? api.cena.LIMITE : 0.55; acum += dt; while (acum > 1 / 17) { acum -= 1 / 17; const v = Math.max(0.05 + 0.13 * Math.random() * Math.random() + 0.05 * Math.max(0, Math.sin(performance.now() / 730)), nv * (0.62 + 0.45 * Math.random())); barras.push(v, v > LIM && ouviu ? 1 : 0); if (v > LIM) ouviu = 0; } while (barras.length > n * 2) barras.splice(0, 2);
-    const m = barras.length / 2, meio = H * 0.62, alto = H * 0.56, lx = (acum * 17) * passo; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); if (!tema) tema = getComputedStyle(document.documentElement).getPropertyValue('--sangue').trim() || '#e8001e';
-    g.strokeStyle = 'rgba(214,208,200,.34)'; g.lineWidth = 1; g.setLineDash([4, 5]); g.beginPath(); const yl = Math.round(meio - alto * LIM) + 0.5; g.moveTo(0, yl); g.lineTo(W, yl); g.stroke(); g.setLineDash([]);
-    for (let i = 0; i < m; i++) { const v = Math.min(1, barras[i * 2]), x = W - (m - i) * passo - lx + passo, a = Math.min(1, Math.max(0, x / 46)), al = Math.max(1.5, v * alto), alt = v > LIM; if (x < -passo) continue; g.globalAlpha = a; g.fillStyle = alt ? tema : 'rgba(206,200,192,.62)'; g.fillRect(x, meio - al, 3, al); g.globalAlpha = a * 0.34; g.fillRect(x, meio + 1.5, 3, al * 0.5); if (barras[i * 2 + 1]) { g.globalAlpha = a; g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 1.5, Math.max(3, meio - al - 5), 2.4, 0, 6.3); g.fill(); } }
+    if (!g || !api) return; const r = cv.clientWidth, h = cv.clientHeight, d = Math.min(3, (window.devicePixelRatio || 1)); if (!r || !h) return; if (r !== W || h !== H || d !== dpr || !regua) { W = r; H = h; dpr = d; cv.width = Math.round(W * d); cv.height = Math.round(H * d); regua = escala(); if (!fonte && document.fonts) { fonte = 1; document.fonts.load('600 12px "Barlow Condensed"').then(() => { regua = null; }, () => {}); } }
+    const passo = 4, n = Math.ceil(W / passo) + 2, nv = api.cena ? api.cena.nivel : 0, LIM = api.cena ? api.cena.LIMITE : 0.55; acum += dt; while (acum > 1 / 17) { acum -= 1 / 17; const v = Math.max(0.07 + 0.16 * Math.random() * Math.random() + 0.06 * Math.max(0, Math.sin(performance.now() / 730)), nv * (0.62 + 0.45 * Math.random())); barras.push(v, v > LIM && ouviu ? 1 : 0); if (v > LIM) ouviu = 0; } while (barras.length > n * 2) barras.splice(0, 2);
+    const m = barras.length / 2, base = Math.round(H * 0.52) - 1, lx = (acum * 17) * passo; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(regua, 0, 0, W, H);
+    const yl = Math.round(base - base * LIM) + 0.5; g.strokeStyle = 'rgba(214,172,102,.38)'; g.lineWidth = 1; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(0, yl); g.lineTo(W, yl); g.stroke(); g.setLineDash([]);
+    for (let i = 0; i < m; i++) { const v = Math.min(1, barras[i * 2]), x = W - (m - i) * passo - lx + passo, al = Math.max(1.5, v * base), alt = v > LIM; if (x < -passo) continue; g.globalAlpha = Math.min(1, Math.max(0, x / 40)); g.fillStyle = alt ? '#ff5a3c' : '#e9c888'; g.fillRect(x, base - al, 2, al); if (barras[i * 2 + 1]) { g.fillStyle = '#ffe9c4'; g.beginPath(); g.arc(x + 1, Math.max(2.5, base - al - 4), 2, 0, 6.3); g.fill(); } }
     g.globalAlpha = 1;
   }
   return { iniciar, atualizar, quadro, onde, abrir };
@@ -149,9 +155,9 @@ J.telaCapitulos = (() => {
     }); if (L.nota) box.appendChild(el('p', 'cpNota', L.nota)); if (L.length) escolhe(sel[aba]);
   }
   function colecao() {
-    const box = $('capLista'), c = J.cfg.d; box.innerHTML = ''; const grupo = (t, q, vazio, itens) => { const d = el('div', 'cpGrupo'), h = el('h3', '', t); h.appendChild(el('small', '', q)); d.appendChild(h); if (!itens.length) d.appendChild(el('p', '', vazio)); else { const f = el('div', 'cpFichas'); itens.forEach(([txt, fn]) => { const b = el('button', '', txt); b.type = 'button'; b.onclick = fn; f.appendChild(b); }); d.appendChild(f); } box.appendChild(d); };
+    const box = $('capLista'), c = J.cfg.d; box.innerHTML = ''; const grupo = (t, q, vazio, itens, cl) => { const d = el('div', 'cpGrupo ' + cl), h = el('h3', '', t); h.appendChild(el('small', '', q)); d.appendChild(h); if (!itens.length) d.appendChild(el('p', '', vazio)); else { const f = el('div', 'cpFichas'); itens.forEach(([txt, fn]) => { const b = el('button', '', txt); b.type = 'button'; b.onclick = fn; f.appendChild(b); }); d.appendChild(f); } box.appendChild(d); };
     const nB = Object.keys(J.BILHETES).length, bl = (c.bilhetes || []).filter(id => J.BILHETES[id]), col = J.COLECAO_ORDEM.filter(id => (c.colecao || []).includes(id) && J.colecaoInfo(id)), fi = col.filter(id => J.FITAS[id]), fo = col.filter(id => !J.FITAS[id]), abre = id => { const inf = J.colecaoInfo(id); J.audio.som(J.FITAS[id] ? 'fita' : 'pagina'); J.ui.bilhete(inf[0], inf[1], null, id); }, curto = id => J.colecaoInfo(id)[0].replace(/^(Fita|Foto): /, '');
-    grupo('Fitas gravadas', fi.length + ' de ' + Object.keys(J.FITAS).length, 'As fitas brilham pela casa. Ache uma para ouvir a gravação aqui.', fi.map(id => [curto(id), () => abre(id)])); grupo('Fotos antigas', fo.length + ' de ' + Object.keys(J.FOTOS).length, 'As fotos da família Moura estão espalhadas pelos capítulos.', fo.map(id => [curto(id), () => abre(id)])); grupo('Bilhetes', bl.length + ' de ' + nB, 'Quem passou pela casa deixou recados. Leia de novo por aqui.', bl.map(id => [J.BILHETES[id][0], () => J.ui.bilhete(J.BILHETES[id][0], J.BILHETES[id][1])]));
+    grupo('Fitas gravadas', fi.length + ' de ' + Object.keys(J.FITAS).length, 'As fitas brilham pela casa. Ache uma para ouvir a gravação aqui.', fi.map(id => [curto(id), () => abre(id)]), 'fitas'); grupo('Fotos antigas', fo.length + ' de ' + Object.keys(J.FOTOS).length, 'As fotos da família Moura estão espalhadas pelos capítulos.', fo.map(id => [curto(id), () => abre(id)]), 'fotos'); grupo('Bilhetes', bl.length + ' de ' + nB, 'Quem passou pela casa deixou recados. Leia de novo por aqui.', bl.map(id => [J.BILHETES[id][0], () => J.ui.bilhete(J.BILHETES[id][0], J.BILHETES[id][1])]), 'papeis');
     if (J.colecaoCompleta && J.colecaoCompleta()) { const p = el('p', 'cpTrava', 'Coleção completa. O final da história mudou.'); box.prepend(p); } foto(J.fotosTela && J.fotosTela.tem('colecao') ? 'colecao' : 'c2', false);
   }
   function desenhar() {

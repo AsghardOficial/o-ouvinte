@@ -23,6 +23,7 @@ def suja(n, cor, dist=.004, forca=.85):
 bk = N(mat('baq_kit')).p(Coat_Weight=.8, Coat_Roughness=.16); ruido_cor(bk, (.0105, .0080, .0072), (.0165, .0118, .0095), 9, .30, .75, 4); rug_ruido(bk, .24, .34, 40)
 lk = N(mat('latao_kit')).p(Metallic=1.0); ruido_cor(lk, (.60, .40, .17), (.80, .575, .285), 240, .35, .62, 6); rug_ruido(lk, .17, .31, 150); suja(lk, (.055, .030, .012))
 ferro = N(mat('ferro')).p(Metallic=.7, Base_Color=(.018, .019, .022)); rug_ruido(ferro, .34, .6, 60)
+ouro = N(mat('ouro_kit')).p(Metallic=1.0); ruido_cor(ouro, (.78, .50, .16), (.90, .62, .24), 90, .30, .70, 4); rug_ruido(ouro, .33, .38, 60); suja(ouro, (.16, .075, .016), .003, .9)
 fundo_m = N(mat('fundo_e')).p(Base_Color=(.004, .0035, .0032), Roughness=.75)
 osso = N(mat('osso')).p(Base_Color=(.66, .52, .33), Roughness=.30, Subsurface_Weight=.25, Coat_Weight=.35, Coat_Roughness=.18); osso.b.inputs['Subsurface Radius'].default_value = (.004, .002, .001)
 def emissor(nome, cor, f): m = mat(nome); n = N(m); e = n.n('ShaderNodeEmission'); e.inputs['Color'].default_value = (*cor, 1); e.inputs['Strength'].default_value = f; n.l(e.outputs['Emission'], n.o.inputs['Surface']); return m
@@ -85,6 +86,10 @@ def tecla_(apertada=False, ligada=False):
 def tecla(): tecla_()
 @peca(212, 76)
 def tecla2(): tecla_(True)
+@peca(212, 76)
+def acesa(): # tecla ligada: vidro ambar com a lampada acesa atras
+    w, h, r = 200, 64, 10; rr('vao', [(0, .5), (1.0, .4), (1.4, 3), (2, 6)], w, h, r, fundo_m.m, True); rr('fio', [(.8, 1.6), (.8, -.7), (1.1, -1.2), (1.9, -1.4), (2.6, -1.2), (2.9, -.7), (2.9, 2)], w, h, r, lk.m)
+    uv_frente(almofada('corpo', w - 7.6, h - 7.6, r - 3.4, -4.5, 2.1, pintado('ambar', 'ambar.png', .92)), w - 7.6, h - 7.6)
 def forte_(arq, f, ap=False):
     w, h, r = 380, 84, 13; y = -2.6 if ap else -5.4
     rr('aro', [(0, 6), (0, -4.4), (.35, -5.8), (1.3, -6.9), (2.5, -7.2), (3.6, -6.7), (4.4, -5.4), (4.9, -3.6), (5.4, -3.3), (6.0, -3.5), (6.5, -2.8), (6.7, 0), (6.7, 4)], w, h, r, lk.m)
@@ -167,16 +172,18 @@ def regua0(): # apagada (sem valor / desligada)
 def campo(): # campo de escrever: rebaixo escuro com fio de latao
     w, h, r = 204, 52, 9; rr('fio', [(0, 3), (0, -1.0), (.4, -1.8), (1.2, -2.2), (2.0, -1.8), (2.5, -.8), (2.9, 1.5), (3.2, 4)], w, h, r, lk.m); m = N(mat('fundo_c')).p(Base_Color=(.010, .009, .009), Roughness=.5).m; rr('fundo', [(3.0, 3.6), (4, 3.8), (10, 4)], w, h, r, m, True)
 @peca(150, 54)
-def placa(): # plaquinha de latao gravada
-    w, h, r = 142, 46, 5; n = N(mat('lat_esc')).p(Metallic=1.0); ruido_cor(n, (.44, .29, .12), (.66, .46, .21), 120, .32, .66, 7); mp = n.n('ShaderNodeMapping'); rug_ruido(n, .30, .48, 140); suja(n, (.05, .028, .012), .003, .8); rr('chapa', borda(1.6, -2.2) + [(4, -2.2), (8, -2.2)], w, h, r, n.m, True); rr('sulco', [(3.2, -2.35), (3.6, -2.05), (4.0, -2.35)], w, h, r, fundo_m.m)
+def placa(): # plaquinha de latao escovado, gravada
+    w, h, r = 142, 46, 5; n = N(mat('lat_esc')).p(Metallic=1.0); no, cr = ruido_cor(n, (.47, .315, .135), (.60, .42, .195), 1, .30, .70, 6); mp = n.n('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (26, 1, 900); co = n.n('ShaderNodeTexCoord'); n.l(co.outputs['Object'], mp.inputs['Vector']); n.l(mp.outputs['Vector'], no.inputs['Vector']); rug_ruido(n, .40, .44, 60); suja(n, (.05, .028, .012), .003, .8); rr('chapa', borda(1.6, -2.2) + [(4, -2.2), (8, -2.2)], w, h, r, n.m, True); rr('sulco', [(3.2, -2.35), (3.6, -2.05), (4.0, -2.35)], w, h, r, fundo_m.m)
     for sx in (-1, 1): gira('paraf', [(2.6, -2.2), (2.6, -2.9), (2.0, -3.5), (.01, -3.7)], lk.m, cx=sx * (w / 2 - 9), n=48); q = caixa('fenda', -.0022, .0022, -.0039, -.0030, -.0003, .0003, fundo_m.m, 0); q.location.x = sx * (w / 2 - 9) * MM; q.rotation_euler = (0, math.radians(28 * sx), 0)
 @peca(76, 76)
-def moeda(): # moeda de latao com a orelha
-    gira('m', [(35, 2), (35, -2.4), (34.4, -3.6), (33.2, -4.2), (31.0, -4.2), (30.2, -3.4), (29.6, -2.6), (.01, -2.6)], lk.m)
-    for pts, q in (([(-9, -4), (-10, 5), (-6, 13), (2, 15.5), (9, 12), (11.5, 5), (9.5, -1.5), (5, -5.5), (3.4, -10), (.5, -14.5), (-4.4, -14.6), (-7.2, -11)], 1.7), ([(-4.2, 3.5), (-3, 8.2), (1.4, 10), (5.6, 7.6), (6, 3), (2.8, .2), (-.6, -2.2)], 1.35)):
-        c = D.curves.new('o', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = q * MM; c.bevel_resolution = 5; sp = c.splines.new('BEZIER'); sp.bezier_points.add(len(pts) - 1)
-        for b, (x, z) in zip(sp.bezier_points, pts): b.co = (x * MM, -.0030, z * MM); b.handle_left_type = b.handle_right_type = 'AUTO'
-        o = D.objects.new('o', c); sc.collection.objects.link(o); c.materials.append(lk.m)
+def moeda(): # moeda de ouro com a orelha gravada
+    gira('m', [(35, 2), (35, -2.6), (34.5, -3.9), (33.4, -4.7), (31.6, -4.9), (30.3, -4.4), (29.5, -3.2), (28.8, -2.5), (20, -2.75), (10, -2.95), (.01, -3.0)], ouro.m)
+    for i in range(48): # cordao de bolinhas na borda
+        a = 2 * math.pi * i / 48; bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=.95 * MM, location=(27.2 * MM * math.cos(a), -2.5 * MM, 27.2 * MM * math.sin(a))); o = bpy.context.object; o.data.materials.append(ouro.m); bpy.ops.object.shade_smooth()
+    for pts, q in (([(-9, -3), (-10.6, 5), (-6.5, 14), (2.4, 17), (10, 13), (12.6, 5), (10.4, -1.8), (5.4, -6.2), (3.6, -11), (.4, -16), (-5, -16.2), (-8, -12)], 2.3), ([(-4.4, 3.6), (-3, 9), (1.8, 10.8), (6.2, 8), (6.4, 3), (3, 0), (-.8, -2.6)], 1.8)):
+        c = D.curves.new('o', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = q * MM; c.bevel_resolution = 6; c.use_fill_caps = True; sp = c.splines.new('BEZIER'); sp.bezier_points.add(len(pts) - 1)
+        for b, (x, z) in zip(sp.bezier_points, pts): b.co = (x * MM, -.0031, z * MM); b.handle_left_type = b.handle_right_type = 'AUTO'
+        o = D.objects.new('o', c); sc.collection.objects.link(o); c.materials.append(ouro.m)
 if __name__ == '__main__':
     sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'; cy.samples = int(OP.get('am', 64)); cy.use_denoising = False; cy.use_adaptive_sampling = True; cy.adaptive_threshold = float(OP.get('lim', .012)); cy.max_bounces = 6; cy.diffuse_bounces = 3; cy.glossy_bounces = 4; cy.transparent_max_bounces = 8; cy.sample_clamp_indirect = 2.0; cy.caustics_reflective = False; cy.caustics_refractive = False; cy.seed = 3
     sc.render.film_transparent = True; sc.render.threads_mode = 'FIXED'; sc.render.threads = int(OP.get('nuc', 3)); sc.view_settings.view_transform = 'Filmic'; sc.view_settings.look = 'Medium High Contrast'; sc.view_settings.exposure = float(OP.get('exp', 0)); sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'

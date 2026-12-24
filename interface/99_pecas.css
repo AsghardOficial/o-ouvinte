@@ -1,0 +1,22 @@
+/* quem usa cada peca do radio (as imagens so aparecem uma vez no arquivo). Fica por ultimo: "border" apaga o border-image */
+$forte{border-image-source:peca(forte)}
+$forte:active{border-image-source:peca(forte2)}
+$tecla{border-image-source:peca(tecla)}
+$tecla:active{border-image-source:peca(tecla2)}
+$acesa,$acesa:active{border-image-source:peca(acesa)}
+$campo{border-image-source:peca(campo)}
+$regua{border-image-source:peca(regua)}
+$regua0{border-image-source:peca(regua0)}
+$painel{border-image-source:peca(painel)}
+#lobby .lbPlacas li{border-image-source:peca(placa)}
+.iuLetreiro{background-image:peca(letreiro)}
+#menu .mnTopo .moeda{background-image:peca(moeda)}
+$disco{background-image:peca(disco)}
+#menu .mnEst .chip .ponto,.psPassos i{background-image:peca(lamp0)}
+#menu .mnEst .chip.on .ponto{background-image:peca(lampG)}
+.psPassos i.feito{background-image:peca(lampA)}
+.psPassos i.agora{background-image:peca(lampV)}
+$chave{background-image:peca(chave0)}
+$chave:checked{background-image:peca(chave1)}
+#config .painel::before{background-image:peca(tecido)}
+.cfTopo::before{background-image:peca(madeira)}

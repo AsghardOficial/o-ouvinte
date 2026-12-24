@@ -30,6 +30,8 @@ l = filete(w, h, k, 6, 0, .9); c = c * (1 - .62 * l[..., None]) + np.array([.30,
 print('pinturas prontas')
 # regua fina: o mesmo vidro creme, 316 x 30 (k = 4)
 k = 4; w, h = 316, 30; y, x = np.mgrid[0:h * k, 0:w * k].astype(np.float32) / k; v = y / h; b = np.minimum(np.minimum(x, w - x), np.minimum(y, h - y)); luz = .74 + .18 * np.exp(-((v - .95) / .6) ** 2); luz *= .66 + .34 * sm(0, 6, b); luz *= .94 + .10 * ruido(h * k, w * k, 60, 4); salva('regua.png', np.stack([1.06 * luz, .905 * luz ** 1.13, .66 * luz ** 1.42], -1))
+# ambar: a tecla acesa por tras (lampada embaixo no meio), 192 x 56
+k = 4; w, h = 192, 56; y, x = np.mgrid[0:h * k, 0:w * k].astype(np.float32) / k; u, v = x / w, y / h; b = np.minimum(np.minimum(x, w - x), np.minimum(y, h - y)); luz = .50 + .50 * np.exp(-(((u - .5) / .62) ** 2 + ((v - .80) / .72) ** 2)); luz *= .38 + .62 * sm(0, 13, b); luz *= .97 + .05 * ruido(h * k, w * k, 50, 4); salva('ambar.png', np.stack([1.02 * luz, .60 * luz ** 1.35, .185 * luz ** 1.9], -1))
 # ---------------- letreiro talhado: altura = distancia ate a borda da letra (quina no meio, como letra esculpida)
 import os
 from PIL import ImageFont

@@ -1,0 +1,68 @@
+{
+ "forte": [
+  "#menu .mnLista .mnForte",
+  "#lobby .mnCol .mnForte",
+  "#clique .mnCol .mnForte",
+  "#historia .cpAcoes .cpJogar",
+  "#config button.forte",
+  "#ajuda button.forte",
+  "#intro button.forte",
+  "#tutorial button.forte",
+  "#perfil button.forte",
+  ".mesa .msOuvir"
+ ],
+ "tecla": [
+  "#menu .mnLista .mnOp",
+  "#lobby .mnCol .mnOp",
+  "#clique .mnCol .mnOp",
+  "#menu .mnCodigo button",
+  "#lobby #bCopiar",
+  "#config .secao button:not(.nivel):not(.preset):not(.forte)",
+  "#config .nivel",
+  "#config .preset",
+  ".mesa .msMisturas button",
+  ".mesa .msSeg button",
+  ".mesa .msMudo",
+  "#tutorial button:not(.forte)",
+  "#perfil button:not(.forte):not(.link):not(.foto)"
+ ],
+ "acesa": [
+  "#config .nivel.ativa",
+  "#config .preset.ativa",
+  ".mesa .msMisturas button.ativa",
+  ".mesa .msSeg button.ativa",
+  ".mesa .msMudo.on"
+ ],
+ "campo": [
+  "#menu .mnTopo .mnPerfil",
+  "#menu .mnTopo .mnMoedas",
+  "#menu .mnCodigo input",
+  "#lobby .lbCampo select",
+  "#config select",
+  "#perfil input[type=text]",
+  "#perfil input[type=password]",
+  "#tutorial select"
+ ],
+ "regua": [
+  "#configAbas .aba.ativa",
+  "#config input[type=range]"
+ ],
+ "regua0": [
+  ".medidorMic .medidor",
+  "#tutorial .medidor"
+ ],
+ "painel": [
+  "#ajuda .painel",
+  "#intro .painel",
+  "#tutorial .painel",
+  "#perfil .painel"
+ ],
+ "disco": [
+  "#amigosCanto .amigosBola",
+  "#historia #bHistVoltar"
+ ],
+ "chave": [
+  "#config .marca input[type=checkbox]",
+  "#config .msChave input"
+ ]
+}
