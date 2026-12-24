@@ -19,7 +19,7 @@ J.fimCena = (() => {
   const par = a => [a, { em: [-a.em[0], a.em[1], a.em[2]], d: [-a.d[0], a.d[1], a.d[2]], n: [-a.n[0], a.n[1], a.n[2]], c: [-a.c[0], a.c[1], a.c[2]], f: a.f }];
   function criar(S) {
     const K = J.encena, { V, lim, mix, entre } = K, M = S.monstro, P = S.jog.P, cam = S.camera, casa = S.casa, suave = !!J.cfg.d.sustoSuave, q = lugar(casa, P.pos), fan = M.corpoHD && M.corpoHD.fantasia;
-    const palco = new THREE.Group(); palco.name = 'fim'; palco.position.set(q.x, P.pos.y, q.z); palco.rotation.y = q.a; S.cena.add(palco); // z+ = para onde a camera olha; a direita da tela e x-
+    const palco = new THREE.Group(); palco.name = 'fim'; palco.position.set(q.x, P.pos.y, q.z); palco.rotation.y = q.a; S.cena.add(palco); if (casa.amassar) casa.amassar(q.x + Math.sin(q.a) * 1.35, q.z + Math.cos(q.a) * 1.35, 2.7); // z+ = para onde a camera olha; a direita da tela e x-
     const chao = new THREE.Group(); palco.add(chao); const dist = suave ? Math.min(q.L - 0.95, q.d + 1.4) : q.d; chao.position.set(0, 0, dist); chao.rotation.y = PI + 0.42; palco.updateMatrixWorld(true);
     chao.quaternion.premultiply(palco.quaternion); chao.position.applyMatrix4(palco.matrixWorld); palco.remove(chao); S.cena.add(chao); chao.updateMatrixWorld(true); // (o boneco da criatura usa um palco direto na cena)
     M.emPose = true; M.grupo.visible = true; { const dv = S.roteiro && S.roteiro.davi; if (dv && dv.grupo) dv.grupo.visible = false; } if (M.teleportar) { const a = V(); chao.getWorldPosition(a); M.pos.copy(a); M.ry = chao.rotation.y; }

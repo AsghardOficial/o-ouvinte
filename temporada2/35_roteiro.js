@@ -934,6 +934,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     iniciar, evento, usavel, msgT2,
     setPasso(k) { E.mis = k | 0; J._passoHist = k | 0; },
     acao() {},
+    get davi() { return NPC ? NPC.A.bn : null; }, // (o irmao de quem joga sozinho)
     textoMorte: () => (performance.now() - textoMorteT < 20000 ? textoMorteV : ''),
     // poder do Gato: (true) a historia espera; () a criatura foi destruida: o capitulo acaba
     concluir(soParar) { if (soParar) { desfazerFalso(); if (DISF.ativo) enviarTodos({ k: 'fz' }); DISF.ativo = false; DISF.cd = 1e9; return; } if (host) concluirCapitulo('O Gato destruiu a criatura… por enquanto. O Davi abraçou você e não soltou mais.'); return true; },
