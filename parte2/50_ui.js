@@ -260,7 +260,8 @@
   U.preto = (v, seg) => new Promise(res => { ui.preto.style.transition = 'opacity ' + (seg === undefined ? 1 : seg) + 's'; ui.preto.style.opacity = v; setTimeout(res, (seg === undefined ? 1 : seg) * 1000 + 30); });
   U.faixas = v => { ui.faixaC.classList.toggle('on', v); ui.faixaB.classList.toggle('on', v); };
   U.binoculo = v => { ui.binoc.classList.toggle('on', v); U.miraVisivel(!v); };
-  U.botaoPular = v => ui.pular.classList.toggle('on', v);
+  U.botaoPular = v => { ui.pular.textContent = P.toque && P.toque._ok ? 'Segure o botão da mão para pular' : 'Segure Espaço para pular'; ui.pular.classList.toggle('on', v); };
+  const fecharTxt = k => P.toque && P.toque._ok ? 'Fechar' : 'Fechar  [' + k + ']'; // no celular nao tem tecla
 
   // ---------- modais (documento, inventario, celular): o jogo solta o mouse enquanto estao abertos ----------
   let modalAtual = null;
@@ -291,7 +292,7 @@
     if (d.titulo) p.appendChild(el('h3', '', d.titulo));
     (d.texto || []).forEach(t => p.appendChild(el('p', '', t)));
     if (d.rodape) p.appendChild(el('div', 'rodape', d.rodape));
-    const f = el('div', 'fechar', 'FECHAR  [E]'); f.onclick = () => fecharModal(); p.appendChild(f);
+    const f = el('div', 'fechar', fecharTxt('E')); f.onclick = () => fecharModal(); p.appendChild(f);
     P.audio.tocar('pagina', { vol: 0.6 });
     abrirModal(p, () => { if (d.aoLer) d.aoLer(); if (aoFechar) aoFechar(); });
     if (!P.estado.lidos.includes(id)) P.estado.lidos.push(id);
@@ -305,22 +306,31 @@
     adicionar(id, mudo) { if (!P.inv.tem(id)) P.inv.lista.push(id); if (!mudo) { P.audio.tocar('pegar', { vol: 0.5 }) || P.audio.bip(900, 0.06, 0.05, 'sine'); const it = P.ITENS[id]; if (it) U.aviso(it.nome, 'Guardado', 3.5); } },
     remover(id) { P.inv.lista = P.inv.lista.filter(x => x !== id); }
   };
+  const DES = { // desenho de cada coisa da mochila
+    lanterna: '<path d="M8.500 6.500h7l-1.600 3.800v9a1.400 1.400 0 0 1-1.400 1.400h-1a1.400 1.400 0 0 1-1.400-1.400v-9zM10.100 10.300h3.800M12 13.200v2.200M12 1.800v1.700M7.300 2.900l1 1.300M16.700 2.900l-1 1.300"/>',
+    binoculo: '<rect x="3" y="9" width="7" height="11" rx="2.500"/><rect x="14" y="9" width="7" height="11" rx="2.500"/><path d="M10 12.500h4M5 9V5.500h3V9M16 9V5.500h3V9M5 16.500h3M16 16.500h3"/>',
+    caderno: '<path d="M6 3.500h11.500A1.500 1.500 0 0 1 19 5v14a1.500 1.500 0 0 1-1.500 1.500H6zM4 7h3.600M4 12h3.600M4 17h3.600M10.500 8.500h5M10.500 12h5M10.500 15.500h3"/>',
+    foto: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M6.500 5.500h11v10h-11zM6.800 14.800l3.300-3.800 2.400 2.600 1.700-1.700 3 3.200"/><circle cx="14.300" cy="8.400" r="1.100"/>',
+    fotos: '<path d="M8.200 6.800l11.600 1.400-1.500 12.400-11.600-1.400zM10.300 9.300l7.200.9-.9 7.200-7.200-.9z"/><path d="M6.200 16.600L4.300 5.200l11-1.900.6 3.100"/>',
+    fita: '<rect x="2.500" y="5" width="19" height="14" rx="1.600"/><path d="M5.500 7.500h13v6.500h-13zM6.800 19l1.100-3h8.200l1.100 3M10.200 11h3.600"/><circle cx="8.500" cy="11" r="1.600"/><circle cx="15.500" cy="11" r="1.600"/>',
+    chave: '<rect x="11.3" y="4.4" width="11.4" height="5.2" rx="2.6" transform="rotate(-45 17 7)"/><path d="M13 11l-6.6 6.6M6.9 17.1l-3.2 3.7 2-.6 2.2-2.1M15.5 6.8l1.8 1.8M17.4 4.9l1.8 1.8"/>' };
+  const svgItem = id => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (DES[id] || DES[id.split('_')[0]] || '<rect x="5" y="5" width="14" height="14" rx="2"/>') + '</svg>';
   U.inventario = () => {
     const box = el('div', 'inv'); box.appendChild(el('h3', '', 'Mochila'));
     const grade = el('div', 'grade'), info = el('div', 'info'); box.append(grade, info);
     const mostrarInfo = id => {
       const it = P.ITENS[id]; info.innerHTML = ''; if (!it) return;
-      info.append(el('b', '', it.nome), document.createTextNode(it.desc), el('em', '', 'Para que serve: ' + it.uso));
+      const tx = el('div'); tx.append(el('b', '', it.nome), document.createTextNode(it.desc), el('em', '', 'Para que serve: ' + (P.toque && P.toque._ok ? it.uso.replace(/ (Tecla|Segure) .*$/, '') : it.uso))); info.appendChild(tx);
       if (it.usar) { const b = el('button', 'p2b', it.acao || 'Usar'); b.onclick = () => { fecharModal(true); it.usar(); }; info.appendChild(b); }
     };
     P.inv.lista.forEach((id, i) => {
       const it = P.ITENS[id]; if (!it) return;
-      const d = el('div', 'item'); d.append(el('i', '', it.icone || '▪'), document.createTextNode(it.nome));
+      const d = el('div', 'item'); const ic = el('i'); ic.innerHTML = svgItem(id); d.append(ic, document.createTextNode(it.nome));
       d.onclick = () => { grade.querySelectorAll('.item').forEach(x => x.classList.remove('sel')); d.classList.add('sel'); mostrarInfo(id); };
       grade.appendChild(d); if (i === 0) { d.classList.add('sel'); mostrarInfo(id); }
     });
     if (!P.inv.lista.length) info.textContent = 'Nada por enquanto.';
-    const f = el('div', 'fechar', 'FECHAR  [TAB]'); f.style.color = '#a89a78'; f.onclick = () => fecharModal(); box.style.position = 'relative'; box.appendChild(f);
+    const f = el('div', 'fechar', fecharTxt('Tab')); f.onclick = () => fecharModal(); box.style.position = 'relative'; box.appendChild(f);
     abrirModal(box);
   };
 
@@ -357,19 +367,20 @@
   };
   U.celular = (aoFechar, abrirEm) => {
     const c = el('div', 'cel'), vis = el('div', 'visor'), barra = el('div', 'barra'), corpo = el('div', 'corpo');
-    const sinal = P.estado.semSinal ? 'SEM SINAL' : 'Tll ▮▮▯';
-    barra.append(el('span', '', sinal), el('span', '', P.hora()), el('span', '', '▮▮▮▯'));
-    vis.append(barra, corpo); c.appendChild(vis);
-    const teclas = el('div', 'teclas'), tVoltar = el('span', '', 'Voltar'), tSair = el('span', '', 'Fechar [Q]'); teclas.append(tVoltar, tSair); c.appendChild(teclas);
+    const sem = P.estado.semSinal, sg = el('span'), bat = el('span'), antena = n => [0, 1, 2, 3].map(i => '<rect x="' + (i * 5) + '" y="' + (9 - i * 3) + '" width="3.500" height="' + (5 + i * 3) + '" fill="#fff" opacity="' + (i < n ? 1 : 0.32) + '"/>').join('');
+    sg.innerHTML = '<svg viewBox="0 0 19 14">' + antena(sem ? 0 : 3) + '</svg>'; if (sem) sg.append('Sem sinal'); bat.innerHTML = '<svg viewBox="0 0 26 14" fill="none"><rect x="1" y="1" width="21" height="12" rx="2" stroke="#fff" stroke-width="1.500"/><rect x="23" y="4.500" width="2.500" height="5" rx="1" fill="#fff"/><rect x="3.500" y="3.500" width="4" height="7" fill="#fff"/><rect x="8.700" y="3.500" width="4" height="7" fill="#fff"/><rect x="13.900" y="3.500" width="4" height="7" fill="#fff" opacity=".35"/></svg>';
+    barra.append(sg, el('span', '', P.hora()), bat);
+    const tit = el('div', 'tit'); vis.append(barra, tit, corpo); c.appendChild(vis);
+    const teclas = el('div', 'teclas'), tVoltar = el('span', '', 'Voltar'), tSair = el('span', '', fecharTxt('Q')); teclas.append(tVoltar, tSair); c.appendChild(teclas);
     const contatos = () => { const nomes = []; P.cel.msgs.forEach(m => { if (!nomes.includes(m.de)) nomes.push(m.de); }); return nomes.reverse(); };
     function lista() {
-      corpo.innerHTML = ''; const l = el('div', 'lista'); corpo.appendChild(el('div', '', 'Mensagens')).style.cssText = 'font-weight:bold;margin-bottom:4px';
+      corpo.innerHTML = ''; tit.textContent = 'Mensagens'; const l = el('div', 'lista');
       const cs = contatos(); if (!cs.length) l.appendChild(el('div', '', 'Nenhuma mensagem.'));
       cs.forEach(n => { const ult = P.cel.msgs.filter(m => m.de === n).slice(-1)[0], nl = P.cel.msgs.filter(m => m.de === n && !m.lida && !m.eu).length; const d = el('div'); d.append(el('b', '', n + (nl ? '  (' + nl + ')' : '')), document.createTextNode(ult.txt.slice(0, 34) + (ult.txt.length > 34 ? '…' : ''))); d.onclick = () => conversa(n); l.appendChild(d); });
       corpo.appendChild(l);
     }
     function conversa(n) {
-      corpo.innerHTML = ''; corpo.appendChild(el('div', '', n)).style.cssText = 'font-weight:bold;margin-bottom:6px';
+      corpo.innerHTML = ''; tit.textContent = n;
       P.cel.msgs.filter(m => m.de === n).forEach(m => { m.lida = true; const d = el('div', 'msg' + (m.eu ? ' eu' : '') + (m.falhou ? ' falhou' : '')); d.appendChild(el('small', '', (m.eu ? 'Eu' : n) + ' · ' + m.hora + (m.falhou ? ' · NÃO ENVIADA' : ''))); d.appendChild(document.createTextNode(m.txt)); corpo.appendChild(d); });
       const resp = P.cel.respostas[n];
       if (resp && resp.length) {
@@ -383,7 +394,7 @@
     tVoltar.onclick = lista; tSair.onclick = () => fecharModal();
     if (abrirEm) conversa(abrirEm); else { const nl = P.cel.msgs.filter(m => !m.lida && !m.eu); if (nl.length) conversa(nl[nl.length - 1].de); else lista(); }
     P.audio.bip(1000, 0.03, 0.04, 'square');
-    abrirModal(c, aoFechar, true);
+    abrirModal(c, aoFechar, true); if (corpo.querySelector('.msg')) corpo.scrollTop = 1e5;
   };
 
   // ---------- tela de "clique para continuar" (quando o navegador nao trava o mouse sozinho) ----------

@@ -13,7 +13,7 @@
     ui = P.ui.el('div', 'toqueUI'); P.ui.raiz.appendChild(ui);
     // mesmo visual da primeira temporada: analogico redondo, botoes redondos com nome, USAR grande que pisca quando da para usar
     base = P.ui.el('div', 'joy'); pino = P.ui.el('i'); base.appendChild(pino); ui.appendChild(base);
-    T.joyDica = P.ui.el('div', 'joyDica', 'ANDAR'); ui.appendChild(T.joyDica);
+    T.joyDica = P.ui.el('div', 'joyDica', 'Andar'); ui.appendChild(T.joyDica);
     const R = n => `right:calc(${n}px + env(safe-area-inset-right))`, Bm = n => `bottom:calc(${n}px + env(safe-area-inset-bottom))`;
     // icones desenhados (SVG): cada botao mostra o desenho da coisa em vez do nome
     const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
@@ -27,6 +27,9 @@
       'CELULAR': svg('<rect x="7" y="2.5" width="10" height="19" rx="2.3"/><path d="M10.5 5.2h3M11 18.6h2"/>'),
       'II': svg('<path d="M9 6v12M15 6v12" stroke-width="2.6"/>')
     };
+    // os mesmos desenhos dos botoes da casa (Temporada 1)
+    [['USAR', 'usar'], ['CORRER', 'correr'], ['AGACHAR', 'agachar'], ['LUZ', 'lanterna'], ['II', 'pausa']].forEach(([k, a]) => { const o = document.querySelector('#toque [data-acao=' + a + '] svg'); if (o) IC[k] = o.outerHTML; });
+    T.icones = Object.assign({ 'JOY': svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3.300"/><path d="M12 5.300v1M12 17.700v1M5.300 12h1M17.700 12h1"/>'), 'OLHO': svg('<path d="M2.500 12S6 5.800 12 5.800 21.500 12 21.500 12 18 18.200 12 18.200 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.900"/>') }, IC);
     const bt = (txt, css, fn, cls, solta) => { const b = P.ui.el('div', 'bt' + (cls ? ' ' + cls : ''), IC[txt] ? '' : txt); if (IC[txt]) { b.innerHTML = IC[txt]; b.setAttribute('aria-label', txt); b.dataset.k = txt; b.classList.add('ic'); } b.style.cssText += css;
       b.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); T.ativo = true; b.classList.add('ap'); fn(true); }, { passive: false });
       const sol = e => { e.preventDefault(); e.stopPropagation(); b.classList.remove('ap'); if (solta) solta(); };
@@ -42,7 +45,7 @@
     bt('CELULAR', R(194) + ';' + Bm(112), () => { if (P.ui.modalAberto()) P.ui.fecharModal(); else if (!(P.tel && P.tel.atender())) P.jogo.abrirCelular(); });
     bt('II', R(18) + ';top:calc(16px + env(safe-area-inset-top));width:46px;height:46px', () => P.jogo.pausar());
     // o USAR acende quando a mira esta em algo
-    setInterval(() => { if (T.btUsar) T.btUsar.classList.toggle('pode', !!(P.jogo && P.jogo.miraAtual)); if (T.btLuz) T.btLuz.classList.toggle('on', !!P.jog.lanterna); if (T.btBinoc) T.btBinoc.classList.toggle('on', P.jog.binoculo > 0.5); ui.classList.toggle('cine', !!(P.cinema && P.cinema.ativa)); }, 150);
+    setInterval(() => { if (T.btUsar) T.btUsar.classList.toggle('pode', !!(P.jogo && P.jogo.miraAtual)); if (T.btLuz) T.btLuz.classList.toggle('on', !!P.jog.lanterna); if (T.btBinoc) T.btBinoc.classList.toggle('on', P.jog.binoculo > 0.5); ui.classList.toggle('cine', !!(P.cinema && P.cinema.ativa)); T.joyDica.style.visibility = P.ui._conversa ? 'hidden' : ''; }, 150);
     ui.style.display = 'none';
   };
   T.mostrar = v => { if (ui) ui.style.display = v ? '' : 'none'; };

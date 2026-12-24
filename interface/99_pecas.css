@@ -11,11 +11,12 @@ $painel{border-image-source:peca(painel)}
 #lobby .lbPlacas li{border-image-source:peca(placa)}
 .iuLetreiro{background-image:peca(letreiro)}
 #menu .mnTopo .moeda,#fim .ffNum .moeda{background-image:peca(moeda)}
-$disco,#joyPino{background-image:peca(disco)}
+$disco,#joyPino,#p2 .toqueUI .joy i{background-image:peca(disco)}
 $disco2{background-image:peca(disco2)}
+#t2qte .t2tecla.toque{background-image:peca(sirene)}
 #menu .mnEst .chip .ponto,.psPassos i,#config .estadoMic::before{background-image:peca(lamp0)}
 #menu .mnEst .chip.on .ponto,#config .estadoMic.ligado::before{background-image:peca(lampG)}
-.apLista li.vazio .vazioIc,#joyBase{background-image:peca(olho)}
+.apLista li.vazio .vazioIc,#joyBase,#p2 .toqueUI .joy{background-image:peca(olho)}
 .psPassos i.feito{background-image:peca(lampA)}
 .psPassos i.agora{background-image:peca(lampV)}
 $chave{background-image:peca(chave0)}

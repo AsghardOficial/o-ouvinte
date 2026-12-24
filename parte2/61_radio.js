@@ -106,9 +106,7 @@
     if (P.moveis.radio) { P.moveis.radio.ledRx.material.color.set(0x002200); desenharVisor('PRONTO', 0); }
   };
   function abrirPainel(txt) {
-    painel = el('div', 'escolhas'); painel.style.cssText = 'bottom:auto;top:16%;pointer-events:none;min-width:0';
-    const b = el('div'); b.style.cssText = 'font:600 12px system-ui;letter-spacing:.25em;color:#8fc0a0;text-align:center;text-transform:uppercase;text-shadow:0 1px 3px #000';
-    b.textContent = '◉ ' + txt; painel.appendChild(b); P.ui.ui.camada.appendChild(painel);
+    painel = el('div', 'linha4', txt); P.ui.ui.camada.appendChild(painel);
   }
   function fecharPainel() { if (painel) { painel.remove(); painel = null; } }
 

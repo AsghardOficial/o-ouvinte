@@ -184,6 +184,26 @@ def moeda(): # moeda de ouro com a orelha gravada
         c = D.curves.new('o', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = q * MM; c.bevel_resolution = 6; c.use_fill_caps = True; sp = c.splines.new('BEZIER'); sp.bezier_points.add(len(pts) - 1)
         for b, (x, z) in zip(sp.bezier_points, pts): b.co = (x * MM, -.0031, z * MM); b.handle_left_type = b.handle_right_type = 'AUTO'
         o = D.objects.new('o', c); sc.collection.objects.link(o); c.materials.append(ouro.m)
+@peca(132, 132)
+def sirene(): # botao grande de vidro vermelho (apertar na hora certa)
+    aro_redondo(62, lk.m, 4.6); gira('vala', [(57.2, 0), (56.6, -1.0), (54.2, -1.0), (53.6, 0)], fundo_m.m, furo=True); gira('aro2', [(54.6, 2), (54.6, -3.2), (53.8, -4.8), (52.2, -5.4), (50.8, -4.6), (50.2, -2.6), (50.2, 2)], lk.m, furo=True)
+    m = mat('sir'); n = N(m); ob = n.n('ShaderNodeTexCoord'); ln = n.n('ShaderNodeVectorMath', operation='LENGTH'); mp = n.n('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1000 / 50, 0, 1000 / 50); n.l(ob.outputs['Object'], mp.inputs['Vector']); n.l(mp.outputs['Vector'], ln.inputs[0]); r = n.n('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].color = (.86, .060, .022, 1); e[1].color = (.13, .004, .002, 1); e[1].position = .97; q = e.new(.45); q.color = (.62, .026, .010, 1); n.l(ln.outputs['Value'], r.inputs['Fac']); n.l(r.outputs['Color'], n.b.inputs['Emission Color']); n.p(Emission_Strength=.60, Base_Color=(.06, .004, .002), Roughness=.16, Coat_Weight=1.0, Coat_Roughness=.04); gira('vidro', cupula(50.4, .6, 9.5), m)
+@peca(262, 482)
+def fone(): # celular de 2009 (Temporada 3): plastico preto brilhante, aro de aco escovado, teclas embaixo. A tela e da pagina
+    pl = N(mat('plast')).p(Base_Color=(.0065, .007, .0085), Roughness=.17, Coat_Weight=1.0, Coat_Roughness=.05); aco = N(mat('aco')).p(Metallic=1.0); ruido_cor(aco, (.30, .315, .34), (.47, .49, .52), 300, .35, .65, 6); rug_ruido(aco, .24, .36, 200); suja(aco, (.02, .02, .022), .003, .8); tc = N(mat('tcl')).p(Base_Color=(.018, .019, .022), Roughness=.34, Coat_Weight=.5, Coat_Roughness=.2)
+    w, h, r = 250, 470, 34
+    rr('aro', [(0, 8), (0, -1), (.5, -3.4), (1.8, -5.0), (3.6, -5.6), (5.2, -5.2), (6.0, -4.2), (6.4, -3)], w, h, r, aco.m); rr('frente', [(6.2, 0), (6.2, -4.0), (6.9, -5.2), (8.6, -5.9), (12, -6.2), (24, -6.3)], w, h, r, pl.m, True)
+    rr('vidro', [(0, -6.0), (.3, -6.9), (1.0, -7.1), (3, -7.15)], 228, 356, 6, N(mat('vd')).p(Base_Color=(.002, .002, .0026), Roughness=.06, Coat_Weight=1.0, Coat_Roughness=.02).m, True, 0, 7)
+    rr('boca', [(0, -6.2), (.4, -7.0), (1.6, -7.2), (2.4, -6.4), (2.6, -5.2)], 66, 11, 5.4, aco.m, False, 0, 210)
+    for i in range(25): caixa('gr', (-28.6 + i * 2.38 - .5) * MM, (-28.6 + i * 2.38 + .5) * MM, -.0066, -.005, .2068, .2132, tc.m, .0001, 2)
+    gira('cam', [(3.4, -6.2), (3.4, -6.9), (2.8, -7.2), (2.2, -6.9), (.01, -6.7)], N(mat('lente')).p(Base_Color=(.004, .006, .012), Roughness=.05, Coat_Weight=1.0).m, cx=54, cz=210, n=48)
+    for sx in (-1, 1): # teclas de escolha (em cima) e de atender / desligar (embaixo)
+        rr('t1', borda(1.8, -7.6) + [(4, -7.9), (8, -8.0)], 70, 22, 8, tc.m, True, sx * 71, -188.5); caixa('risco', (sx * 71 - 9) * MM, (sx * 71 + 9) * MM, -.0083, -.0076, -.1893, -.1877, aco.m, .0002, 2)
+        rr('t2', borda(1.8, -7.6) + [(4, -7.9), (8, -8.0)], 70, 22, 8, tc.m, True, sx * 71, -213.5); g = emissor('gl' + str(sx), (.10, .80, .26) if sx < 0 else (.95, .07, .04), .9)
+        c = D.curves.new('f', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = 1.25 * MM; c.bevel_resolution = 4; c.use_fill_caps = True; sp = c.splines.new('BEZIER'); P = [(-7, -1.8), (-3.4, 1.7), (3.4, 1.7), (7, -1.8)] if sx > 0 else [(-6.4, 3.6), (-4.6, -1.4), (-.6, -4.2), (4.8, -4.6)]; sp.bezier_points.add(3)
+        for b, (x, z) in zip(sp.bezier_points, P): b.co = ((sx * 71 + x) * MM, -.0083, (-213.5 + z) * MM); b.handle_left_type = b.handle_right_type = 'AUTO'
+        o = D.objects.new('f', c); sc.collection.objects.link(o); c.materials.append(g)
+    rr('dp', [(0, -6), (0, -7.2), (.6, -8.4), (2, -9), (9, -9.2), (12, -8.8), (12.6, -7.6), (12.8, -6.4)], 60, 47, 16, aco.m, False, 0, -201); rr('ok', borda(1.6, -8.2) + [(4, -8.6), (8, -8.7)], 32, 20, 7, tc.m, True, 0, -201)
 if __name__ == '__main__':
     sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'; cy.samples = int(OP.get('am', 64)); cy.use_denoising = False; cy.use_adaptive_sampling = True; cy.adaptive_threshold = float(OP.get('lim', .012)); cy.max_bounces = 6; cy.diffuse_bounces = 3; cy.glossy_bounces = 4; cy.transparent_max_bounces = 8; cy.sample_clamp_indirect = 2.0; cy.caustics_reflective = False; cy.caustics_refractive = False; cy.seed = 3
     sc.render.film_transparent = True; sc.render.threads_mode = 'FIXED'; sc.render.threads = int(OP.get('nuc', 3)); sc.view_settings.view_transform = 'Filmic'; sc.view_settings.look = 'Medium High Contrast'; sc.view_settings.exposure = float(OP.get('exp', 0)); sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'

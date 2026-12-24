@@ -11,7 +11,8 @@
   "#perfil button.forte",
   ".mesa .msOuvir",
   "#amigosCanto button.forte",
-  "#fim .ffBotoes button.forte"
+  "#fim .ffBotoes button.forte",
+  "#p2 .menu nav button.forte"
  ],
  "tecla": [
   "#menu .mnLista .mnOp",
@@ -34,14 +35,20 @@
   "#amigosCanto .cvBotoes button:not(.forte)",
   "#fim .ffBotoes button:not(.forte)",
   "#bPularCena",
-  "#bPularMorte"
+  "#bPularMorte",
+  "#p2 .menu nav button:not(.forte)",
+  "#p2 button.p2b",
+  "#p2 .escolhas button",
+  "#t2qte .t2tecla:not(.toque)"
  ],
  "acesa": [
   "#config .nivel.ativa",
   "#config .preset.ativa",
   ".mesa .msMisturas button.ativa",
   ".mesa .msSeg button.ativa",
-  ".mesa .msMudo.on"
+  ".mesa .msMudo.on",
+  "#p2 .escolhas button.sel",
+  "#t2qte .t2tecla.ok:not(.toque)"
  ],
  "campo": [
   "#menu .mnTopo .mnPerfil",
@@ -52,7 +59,8 @@
   "#perfil input[type=text]",
   "#perfil input[type=password]",
   "#tutorial select",
-  "#amigosCanto input[type=text]"
+  "#amigosCanto input[type=text]",
+  "#p2 .inv .item"
  ],
  "regua": [
   "#configAbas .aba.ativa",
@@ -63,18 +71,23 @@
  "regua0": [
   ".medidorMic .medidor",
   "#tutorial .medidor",
-  "#hud .barra:not(.barulho)"
+  "#hud .barra:not(.barulho)",
+  "#t2qte .t2barra"
  ],
  "painel": [
   "#ajuda .painel",
   "#intro .painel",
   "#tutorial .painel",
-  "#perfil .painel"
+  "#perfil .painel",
+  "#p2 .inv",
+  "#p2 .cfg",
+  "#p2 .creditos"
  ],
  "disco": [
   "#amigosCanto .amigosBola",
   "#historia #bHistVoltar",
-  ".btoque:not([data-acao=poder])"
+  ".btoque:not([data-acao=poder])",
+  "#p2 .toqueUI .bt.ic"
  ],
  "chave": [
   "#config .marca input[type=checkbox]",
@@ -84,6 +97,9 @@
  "disco2": [
   ".btoque.apertado:not([data-acao=poder])",
   ".btoque.ligado:not([data-acao=poder])",
-  ".podeUsar .btoque[data-acao=usar]"
+  ".podeUsar .btoque[data-acao=usar]",
+  "#p2 .toqueUI .bt.ic.ap",
+  "#p2 .toqueUI .bt.ic.on",
+  "#p2 .toqueUI .bt.ic.usar.pode"
  ]
 }

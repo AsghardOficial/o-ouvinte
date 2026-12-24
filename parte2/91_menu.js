@@ -21,7 +21,7 @@
     col.append(el('div', 'sup', 'Modo história · Temporada 3'), el('h1', '', 'A Torre de Kestrel Ridge'),
       el('p', 'nota', 'Um capítulo extra, criado a partir de uma história original do autor do jogo. Acontece depois que a Temporada 1 terminou: outro lugar, outra pessoa, o mesmo silêncio.'));
     const nav = el('nav');
-    const bt = (txt, f, des) => { const b = el('button', '', txt); b.disabled = !!des; b.onclick = () => { P.audio.bip(700, 0.03, 0.03, 'sine', 'telas'); f(); }; nav.appendChild(b); return b; };
+    const bt = (txt, f, des) => { const b = el('button', !des && !nav.querySelector('.forte') ? 'forte' : '', txt); b.disabled = !!des; b.onclick = () => { P.audio.bip(700, 0.03, 0.03, 'sine', 'telas'); f(); }; nav.appendChild(b); return b; };
     bt(salvo ? 'Continuar  ·  Dia ' + Math.min(salvo.dia, 5) + (salvo.dia > 5 ? ' (epílogo)' : '') : 'Continuar', () => comecar(salvo), !salvo);
     bt('Novo jogo', () => { if (salvo && !confirm('Começar de novo? O progresso salvo da Temporada 3 será apagado.')) return; G.apagar(); comecar(null); });
     const maxDia = Math.max((salvo && salvo.dia) || 1, P.jogo.carregarMaxDia ? P.jogo.carregarMaxDia() : 1);
@@ -52,7 +52,7 @@
     col.append(el('div', 'sup', 'Dia ' + Math.min(P.estado.dia, 5) + ' · ' + P.hora()), el('h1', '', 'Pausado'));
     if (P.estado.objetivo) col.appendChild(el('p', 'nota', 'Agora: ' + P.estado.objetivo));
     const nav = el('nav');
-    const bt = (txt, f) => { const b = el('button', '', txt); b.onclick = f; nav.appendChild(b); };
+    const bt = (txt, f) => { const b = el('button', nav.children.length ? '' : 'forte', txt); b.onclick = f; nav.appendChild(b); };
     bt('Continuar', () => { limpar(); P.jogo.voltar(); });
     bt('Configurações', () => Mn.config(Mn.pausa));
     bt('Controles', () => Mn.controles(Mn.pausa));
@@ -70,8 +70,10 @@
   Mn.controles = function (voltar) {
     const box = el('div', 'cfg'), wrap = el('div', 'modal on'); wrap.appendChild(box);
     box.appendChild(el('h3', '', 'Controles'));
-    (P.toque && P.toque._ok ? [['Bolinha (esquerda)', 'andar'], ['Arrastar o dedo', 'olhar'], ['USAR', 'usar, abrir, pegar'], ['CORRER (segure)', 'andar mais rápido'], ['AGACHAR', 'agachar'], ['LUZ', 'lanterna'], ['BINÓC.', 'binóculo'], ['MOCHILA', 'mochila'], ['CELULAR', 'celular'], ['II', 'pausa']] :
-    [['W A S D / setas', 'andar'], ['Shift', 'andar mais rápido'], ['C', 'agachar'], ['Mouse', 'olhar'], ['E / clique', 'usar, abrir, pegar'], ['Tab', 'mochila'], ['Q', 'celular'], ['F', 'lanterna'], ['B / botão direito', 'binóculo (segure)'], ['J', 'lembrar o que fazer agora'], ['Espaço (segure)', 'pular cena'], ['Esc', 'pausa']]).forEach(([a, b]) => { const l = el('label'); l.style.gridTemplateColumns = '170px 1fr'; l.append(el('b', '', a), el('span', '', b)); box.appendChild(l); });
+    const toque = P.toque && P.toque._ok, ctl = el('div', 'ctl'); box.appendChild(ctl);
+    (toque ? [['JOY', 'Bolinha da esquerda: andar'], ['OLHO', 'Arrastar o dedo: olhar'], ['USAR', 'Usar, abrir e pegar'], ['CORRER', 'Andar mais rápido (segure)'], ['AGACHAR', 'Agachar'], ['LUZ', 'Lanterna'], ['BINÓC.', 'Binóculo'], ['MOCHILA', 'Mochila'], ['CELULAR', 'Celular'], ['II', 'Pausa']] :
+      [['W A S D', 'Andar'], ['Shift', 'Andar mais rápido'], ['C', 'Agachar'], ['Mouse', 'Olhar'], ['E ou clique', 'Usar, abrir e pegar'], ['Tab', 'Mochila'], ['Q', 'Celular'], ['F', 'Lanterna'], ['B', 'Binóculo (segure)'], ['J', 'Lembrar a missão'], ['Espaço', 'Pular a cena (segure)'], ['Esc', 'Pausa']]).forEach(([a, b]) => {
+      const l = el('div'), k = el(toque ? 'i' : 'kbd', '', toque ? '' : a); if (toque) k.innerHTML = P.toque.icones[a]; l.append(k, el('span', '', b)); ctl.appendChild(l); });
     const linha = el('div', 'linha'), ok = el('button', 'p2b', 'Voltar'); ok.onclick = () => { wrap.remove(); voltar(); }; linha.appendChild(ok); box.appendChild(linha);
     montar(wrap);
   };

@@ -41,7 +41,7 @@
       el('p', 'nota', 'Todos ficam na mesma torre e vivem a mesma história. Quem cumprir o que falta faz o dia andar para o grupo todo. Use fone de ouvido: dá para ouvir os amigos falando.'));
     const status = el('p', 'nota', ''); status.style.color = '#c9b98a'; col.appendChild(status);
     const nav = el('nav');
-    const b = el('button', '', 'Entrar na torre'); nav.appendChild(b);
+    const b = el('button', 'forte', 'Entrar na torre'); nav.appendChild(b);
     const sair = el('button', '', 'Sair da sala'); sair.onclick = () => R.sair(); nav.appendChild(sair);
     col.appendChild(nav); m.appendChild(col); P.ui.ui.modais.appendChild(m);
     b.onclick = () => {
@@ -54,7 +54,7 @@
       if (!euPronto) status.textContent = 'Quando estiver pronto, clique em "Entrar na torre".';
       else if (R.host) {
         status.textContent = falta.length ? 'Esperando: ' + falta.map(p => p.nome).join(', ') + '…' : 'Todos prontos!';
-        if (!nav.querySelector('.agora')) { const a = el('button', 'agora', 'Começar agora'); a.onclick = () => comecar(); nav.insertBefore(a, sair); }
+        if (!nav.querySelector('.agora')) { const a = el('button', 'agora forte', 'Começar agora'); a.onclick = () => comecar(); nav.insertBefore(a, sair); }
       } else status.textContent = 'Esperando o anfitrião começar…';
     };
     R.statusOverlay();

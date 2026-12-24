@@ -3,8 +3,8 @@
 import sys, os
 from PIL import Image
 # nome: (escala em relacao ao desenho, qualidade)
-T = dict(tecla=(1.5, 84), tecla2=(1.5, 84), acesa=(1.5, 84), forte=(1.5, 84), forte2=(1.5, 84), painel=(1.6, 82), quadro=(1.6, 84), disco=(2, 86), disco2=(2, 86), chave0=(2, 86), chave1=(2, 86), olho=(1.6, 86), campo=(1.4, 84), regua=(1.4, 84), regua0=(1.4, 84), mostrador=(1.3, 82), fader=(2, 86), botao=(1.4, 86), lamp0=(2, 86), lampA=(2, 86), lampV=(2, 86), lampG=(2, 86), letreiro=(2, 86), placa=(1.5, 84), moeda=(1.2, 88))
-W = dict(tecla=212, tecla2=212, acesa=212, forte=392, forte2=392, painel=312, quadro=132, disco=88, disco2=88, chave0=74, chave1=74, olho=112, campo=212, regua=332, regua0=332, mostrador=946, fader=44, botao=76, lamp0=24, lampA=24, lampV=24, lampG=24, letreiro=640, placa=150, moeda=76)
+T = dict(tecla=(1.5, 84), tecla2=(1.5, 84), acesa=(1.5, 84), forte=(1.5, 84), forte2=(1.5, 84), painel=(1.6, 82), quadro=(1.6, 84), disco=(2, 86), disco2=(2, 86), chave0=(2, 86), chave1=(2, 86), olho=(1.6, 86), campo=(1.4, 84), regua=(1.4, 84), regua0=(1.4, 84), mostrador=(1.3, 82), fader=(2, 86), botao=(1.4, 86), lamp0=(2, 86), lampA=(2, 86), lampV=(2, 86), lampG=(2, 86), letreiro=(2, 86), placa=(1.5, 84), moeda=(1.2, 88), sirene=(1.9, 86))
+W = dict(tecla=212, tecla2=212, acesa=212, forte=392, forte2=392, painel=312, quadro=132, disco=88, disco2=88, chave0=74, chave1=74, olho=112, campo=212, regua=332, regua0=332, mostrador=946, fader=44, botao=76, lamp0=24, lampA=24, lampV=24, lampG=24, letreiro=640, placa=150, moeda=76, sirene=132)
 import numpy as np
 # tom: a baquelite sai do Blender um pouco cinza; aqui ela fica marrom quente (o latao, que ja tem cor viva, nao muda)
 TOM = dict(acesa=((.93, .70, .44), 1.25), tecla=((1.04, .86, .725), 1.20), tecla2=((1.04, .86, .725), 1.24), painel=((1.06, .86, .72), 1.10), botao=((1.04, .87, .74), 1.12), regua0=((1.04, .87, .74), 1.15), campo=((1.10, .92, .80), 1.0), chave0=((1.05, .87, .74), 1.1))
