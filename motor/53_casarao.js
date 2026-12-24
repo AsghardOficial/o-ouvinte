@@ -16,7 +16,10 @@ vec2 anelCz( vec2 p ) { vec2 s = vec2( 0.0 ); for ( int k = 0; k < 2; k ++ ) { f
   // terra molhada: escura e irregular, com pocas lisas que refletem o ceu e os aneis dos pingos
   const TERRA = `
 float b1T = rCz( vPCz.xz * 0.85 + 3.0 ), b2T = rCz( vPCz.xz * 2.1 ), b3T = rCz( vPCz.xz * 6.3 ), b4T = rCz( vPCz.xz * 21.0 ), aT = b1T * 0.54 + b2T * 0.30 + b3T * 0.12 + b4T * 0.04, poT = smoothstep( 0.640, 0.668, aT ), umT = smoothstep( 0.44, 0.640, aT );
-diffuseColor.rgb = min( mix( dot( diffuseColor.rgb, vec3( 0.3333 ) ) * vec3( 1.16, 0.98, 0.80 ), diffuseColor.rgb, 0.45 ), vec3( 0.105, 0.088, 0.066 ) ) * ( 0.66 + 0.44 * b3T + 0.34 * b4T ) * mix( 1.0, 0.44, umT );
+diffuseColor.rgb = min( mix( dot( diffuseColor.rgb, vec3( 0.3333 ) ) * vec3( 1.16, 0.98, 0.80 ), diffuseColor.rgb, 0.45 ), vec3( 0.105, 0.088, 0.066 ) ) * ( 0.30 + 0.42 * b2T + 0.46 * b3T + 0.42 * b4T ) * mix( 1.0, 0.44, umT );
+#ifdef BORDA_CZ
+float boT = abs( vLCz ) + ( b2T - 0.5 ) * 0.30 + ( b3T - 0.5 ) * 0.36 + ( b4T - 0.5 ) * 0.16; if ( boT > 1.0 ) discard; diffuseColor.rgb *= mix( 1.0, 0.45, smoothstep( 0.72, 1.0, boT ) );
+#endif
 diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.006, 0.007, 0.007 ), poT );
 `, ONDA = `
 { vec2 aP = anelCz( vPCz.xz ) * poT * 0.26 * smoothstep( 14.0, 4.0, length( vViewPosition ) ); normal = normalize( normal + ( viewMatrix * vec4( aP.x, 0.0, aP.y, 0.0 ) ).xyz ); }
@@ -57,13 +60,13 @@ float mT = rCz( vPCz.xz * 0.55 ), mU = rCz( vPCz.xz * 2.4 + 9.0 ), mV = rCz( vPC
       sh.vertexShader = 'varying vec3 vPCz, vNCz;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPCz = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vNCz = abs( normal );');
       if (tipo === 'parede') { troca('map_fragment', PAREDE + uvT(C.map_fragment) + PAREDE2); troca('roughnessmap_fragment', uvT(C.roughnessmap_fragment)); troca('normal_fragment_maps', uvT(C.normal_fragment_maps) + (f1 ? INCLINA : '')); }
       else if (tipo === 'telha') { troca('map_fragment', '@\n' + TELHA); troca('normal_fragment_maps', '@\nnormal = normalize( mix( geometryNormal, normal, 0.58 ) );'); troca('lights_fragment_end', '@\nreflectedLight.directSpecular *= mix( 0.30, 0.07, smoothstep( 2.0, 11.0, length( vViewPosition ) ) );'); }
-      else if (tipo === 'terra') { extra = ANEIS; troca('map_fragment', '@\n' + TERRA); troca('roughnessmap_fragment', '@\nroughnessFactor = mix( mix( max( roughnessFactor, 0.82 ), 0.60, umT ), 0.06, smoothstep( 0.80, 1.0, poT ) );'); troca('normal_fragment_maps', '@\nnormal = normalize( mix( geometryNormal, normal, 0.50 * ( 1.0 - poT ) ) );' + (f1 ? ONDA : '')); troca('lights_fragment_end', '@\nreflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( mix( 0.03, 0.40, smoothstep( 0.90, 1.0, poT ) ) ) );\n' + CEU); }
+      else if (tipo === 'terra') { extra = ANEIS + '#ifdef BORDA_CZ\nvarying float vLCz;\n#endif\n'; sh.vertexShader = '#ifdef BORDA_CZ\nattribute float lado;\nvarying float vLCz;\n#endif\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef BORDA_CZ\nvLCz = lado;\n#endif'); troca('map_fragment', '@\n' + TERRA); troca('roughnessmap_fragment', '@\nroughnessFactor = mix( mix( max( roughnessFactor, 0.82 ), 0.60, umT ), 0.06, smoothstep( 0.80, 1.0, poT ) );'); troca('normal_fragment_maps', '@\nnormal = normalize( mix( geometryNormal, normal, 0.50 * ( 1.0 - poT ) ) );' + (f1 ? ONDA : '')); troca('lights_fragment_end', '@\nreflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( mix( 0.03, 0.40, smoothstep( 0.90, 1.0, poT ) ) ) );\n' + CEU); }
       else if (tipo === 'poca') { extra = ANEIS + 'varying vec2 vUCz;\n'; sh.vertexShader = 'varying vec2 vUCz;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvUCz = uv;'); troca('map_fragment', '@\nfloat dP = length( vUCz ) + ( rCz( vPCz.xz * 3.4 ) - 0.5 ) * 0.55 + ( rCz( vPCz.xz * 12.0 ) - 0.5 ) * 0.14, poT = smoothstep( 0.94, 0.84, dP ); diffuseColor.a *= poT;'); if (f1) troca('normal_fragment_maps', '@\n' + ONDA); troca('lights_fragment_end', '@\nreflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( 0.40 ) );\n' + CEU); }
       else if (tipo === 'casca') troca('lights_fragment_end', '@\nreflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( 0.035 ) );');
-      else troca('map_fragment', '@\n' + (tipo === 'laje' ? LAJE : MADEIRA));
+      else { troca('map_fragment', '@\n' + (tipo === 'laje' ? LAJE : MADEIRA)); troca('lights_fragment_end', '@\nreflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( 0.05 ) );'); }
       if (extra) sh.uniforms.uTempoCz = EXT ? EXT.vento : { value: 0 }; sh.fragmentShader = (f1 ? '' : '#define LEVE_CZ\n') + RUIDO + extra + f;
     };
-    m.customProgramCacheKey = () => 'casarao4_' + tipo + (f1 ? '' : 'L'); m.needsUpdate = true; return m;
+    m.customProgramCacheKey = () => 'casarao6_' + tipo + (f1 ? '' : 'L'); m.needsUpdate = true; return m;
   }
   // madeira pintada de branco descascando (no lugar das bolinhas escuras de antes)
   let TR = null;
@@ -83,7 +86,11 @@ float mT = rCz( vPCz.xz * 0.55 ), mU = rCz( vPCz.xz * 2.4 + 9.0 ), mV = rCz( vPC
   function vidroQuebrado() {
     if (TV) return TV;
     const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'), r = J.rng(519);
-    for (let q = 0; q < 2; q++) { const cx = q * 128 + 50 + r() * 28, cy = 48 + r() * 32, n = 11, P = []; for (let k = 0; k < n; k++) { const a = k / n * TAU + r() * 0.3, R = (k % 2 ? 15 : 36) * (0.7 + r() * 0.7); P.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R, a]); } g.save(); g.beginPath(); g.rect(q * 128 + 1, 1, 126, 126); g.clip(); g.strokeStyle = 'rgba(190,205,220,.55)'; g.lineWidth = 0.9; P.forEach(([x, y, a], k) => { if (k % 2) return; let X = x, Y = y, b = a; g.beginPath(); g.moveTo(X, Y); for (let s = 0; s < 4; s++) { b += (r() - 0.5) * 0.5; X += Math.cos(b) * (12 + r() * 12); Y += Math.sin(b) * (12 + r() * 12); g.lineTo(X, Y); } g.stroke(); }); g.beginPath(); P.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = 'rgba(1,2,4,.97)'; g.fill(); g.strokeStyle = 'rgba(205,220,235,.75)'; g.lineWidth = 1.3; g.stroke(); g.restore(); }
+    for (let q = 0; q < 2; q++) { // um canto que caiu (buraco torto, preso na moldura) e as rachaduras que sairam dele
+      const ox = q * 128, cx = ox + (q ? 96 : 34), cy = q ? 92 : 30, P = [], n = 10; for (let k = 0; k < n; k++) { const a = k / n * TAU + (r() - 0.5) * 0.45, R = 27 + r() * r() * 46; P.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R * 0.86, a, R]); }
+      g.save(); g.beginPath(); g.rect(ox + 1, 1, 126, 126); g.clip(); g.strokeStyle = 'rgba(178,196,214,.42)'; g.lineWidth = 0.8; P.forEach(([x, y, a, R]) => { if (R < 38) return; let X = x, Y = y, b = a; g.beginPath(); g.moveTo(X, Y); for (let s = 0; s < 6; s++) { b += (r() - 0.5) * 0.34; X += Math.cos(b) * (14 + r() * 16); Y += Math.sin(b) * (14 + r() * 16); g.lineTo(X, Y); if (s === 1 && r() < 0.6) { g.lineTo(X + Math.cos(b + 0.9) * 22, Y + Math.sin(b + 0.9) * 22); g.moveTo(X, Y); } } g.stroke(); });
+      g.beginPath(); P.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = 'rgba(1,2,4,.97)'; g.fill(); g.strokeStyle = 'rgba(190,206,222,.55)'; g.lineWidth = 1.0; g.stroke(); g.restore();
+    }
     TV = new THREE.CanvasTexture(c); TV.encoding = THREE.sRGBEncoding; TV.anisotropy = 4; return TV;
   }
 
@@ -110,9 +117,26 @@ float mT = rCz( vPCz.xz * 0.55 ), mU = rCz( vPCz.xz * 2.4 + 9.0 ), mV = rCz( vPC
     for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + PI / 8, r0 = rj * 0.40, r1 = rj; L.add(m.rem, o.uvMetro(new THREE.BoxGeometry(r1 - r0, 0.028, 0.03), 1), HX + Math.cos(a) * (r0 + r1) / 2, yj + Math.sin(a) * (r0 + r1) / 2, zp - 0.03, 0, null, 0, a); }
     L.add(m.vidro, new THREE.CircleGeometry(rj, 28), HX, yj, zp - 0.05, 0); if (m.escuro) L.add(m.escuro, new THREE.BoxGeometry(rj * 2.2, rj * 2.2, 0.5), HX, yj, zp - 0.36, 0);
     L.caixa(m.rem, rj * 2 + 0.5, 0.06, 0.13, HX, yj - rj - 0.16, zp + 0.05);
-    // uma luz fraca que, de vez em quando, passa la dentro (ninguem mora mais ali)
-    const mL = pronto(new THREE.MeshBasicMaterial({ color: 0x000000, fog: true })), q = new THREE.Mesh(new THREE.CircleGeometry(rj * 0.99, 28), mL); q.position.set(HX, yj, zp - 0.075); q.userData.dinamico = true; q.name = 'sotao';
-    q.onBeforeRender = () => { const t = E.vento.value, c = (t + 31) % 67, v = c > 44 && c < 53 ? sv((c - 44) / 1.6) * sv((53 - c) / 1.2) * (0.72 + 0.20 * Math.sin(t * 7.3) * Math.sin(t * 4.1) + 0.08 * Math.sin(t * 23)) : 0; mL.color.setRGB(0.40 * v, 0.155 * v, 0.036 * v); }; o.grupo.add(q);
+    // de vez em quando alguem anda la dentro com uma luz fraca: a sombra entra, para no meio, vira a cabeca e vai embora
+    const luz = pronto(new THREE.MeshBasicMaterial({ map: J.textura(64, 64, (g, w, h) => { const q = g.createRadialGradient(w * 0.62, h * 0.78, 2, w * 0.55, h * 0.62, w * 0.72); q.addColorStop(0, '#ffe9b8'); q.addColorStop(0.3, '#e59a44'); q.addColorStop(0.7, '#6e3410'); q.addColorStop(1, '#1c0c04'); g.fillStyle = q; g.fillRect(0, 0, w, h); }), fog: true })), sb = pronto(new THREE.MeshBasicMaterial({ map: vulto(), transparent: true, depthWrite: false, fog: false, color: 0x000000 }));
+    const q = new THREE.Mesh(new THREE.CircleGeometry(rj * 0.99, 28), luz), v = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92), sb); q.position.set(HX, yj, zp - 0.085); v.position.set(HX, yj - 0.10, zp - 0.070); q.userData.dinamico = v.userData.dinamico = true; q.name = 'sotao'; v.visible = false; luz.color.setRGB(0, 0, 0);
+    q.onBeforeRender = () => {
+      const t = E.vento.value, c = (t + 31) % 67 - 44, a = c > 0 && c < 11 ? sv(c / 1.4) * sv((11 - c) / 1.0) * (0.70 + 0.18 * Math.sin(t * 7.3) * Math.sin(t * 4.1) + 0.12 * Math.sin(t * 23) * Math.sin(t * 3.1)) : 0; luz.color.setRGB(0.62 * a, 0.50 * a, 0.38 * a);
+      v.visible = a > 0.01; if (v.visible) { const p = c < 3.8 ? mix(-1.05, -0.04, sv((c - 0.6) / 3.2)) : c < 7.6 ? -0.04 : mix(-0.04, 1.1, sv((c - 7.6) / 2.6)); v.position.x = HX + p; v.position.y = yj - 0.10 + 0.014 * Math.sin(c * 5.2) * (c < 3.8 || c > 7.6 ? 1 : 0.1); v.scale.x = c > 5.2 && c < 7.4 ? 0.80 : 1; v.rotation.z = c > 4.4 && c < 7.6 ? 0.30 * sv((c - 4.4) / 0.35) * sv((7.6 - c) / 0.5) : 0; }
+    }; o.grupo.add(q, v);
+  }
+  // o vulto: cabeca lisa, orelhas enormes, pescoco fino e ombros
+  let TS = null;
+  function vulto() {
+    if (TS) return TS; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = g.strokeStyle = '#fff'; g.beginPath(); g.ellipse(64, 40, 15, 20, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(64, 57, 9, 11, 0, 0, TAU); g.fill();
+    [-1, 1].forEach(l => { g.beginPath(); g.moveTo(64 + l * 12, 48); g.bezierCurveTo(64 + l * 24, 50, 64 + l * 37, 38, 64 + l * 33, 20); g.bezierCurveTo(64 + l * 27, 17, 64 + l * 18, 26, 64 + l * 12, 32); g.fill(); }); g.fillRect(58, 58, 12, 26); g.beginPath(); g.moveTo(58, 74); g.bezierCurveTo(52, 84, 28, 82, 20, 96); g.lineTo(12, 128); g.lineTo(116, 128); g.lineTo(108, 96); g.bezierCurveTo(100, 82, 76, 84, 70, 74); g.fill(); TS = new THREE.CanvasTexture(c); return TS;
+  }
+  // caminho de terra: malha em grade, para a borda ficar mordida pela grama
+  function caminho(E, lado, z0, z1) {
+    const p = [], n = [], u = [], l = [], ix = [], N = Math.ceil((z1 - z0) / 0.5), K = 6; for (let i = 0; i <= N; i++) { const z = mix(z0, z1, i / N), a = lado(z, -1), b = lado(z, 1), m = (a + b) / 2, w = (b - a) / 2; for (let k = 0; k <= K; k++) { const s = (k / K * 2 - 1) * 1.36, x = m + s * w; p.push(x, 0, z); n.push(0, 1, 0); u.push(x / 2.2, z / 2.2); l.push(s); } }
+    for (let i = 0; i < N; i++) for (let k = 0; k < K; k++) { const a = i * (K + 1) + k, b = a + K + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('lado', new THREE.Float32BufferAttribute(l, 1)); g.setIndex(ix);
+    const m = velha(E.M({ map: E.tex.terra(), roughness: 0.8 }), 'terra'); m.defines.BORDA_CZ = ''; const me = new THREE.Mesh(g, m); me.userData.dinamico = true; me.receiveShadow = true; return me;
   }
 
   // ---------------------------------------------------------------- hera: folhas de cinco pontas pintadas (dois cachos cheios e dois ramos soltos)
@@ -193,5 +217,5 @@ float mT = rCz( vPCz.xz * 0.55 ), mU = rCz( vPCz.xz * 2.4 + 9.0 ), mV = rCz( vPC
     cadeira(E, o, HX + 2.75, 0.15, CD + 1.30, -0.32); if (o.colisores) o.colisores.push([HX + 2.42, CD + 0.90, HX + 3.10, CD + 1.72]);
   }
   function monta(E) { EXT = E; if (E && E.tex) E.tex.remate = remate; if (E) E.velha = velha; }
-  return { monta, enfeita, velha, remate, _: { hera, folhasHera, cadeira, frontao } };
+  return { monta, enfeita, velha, remate, caminho, _: { hera, folhasHera, cadeira, frontao } };
 })();
