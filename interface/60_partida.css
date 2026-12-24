@@ -1,37 +1,37 @@
 /* ---------- dentro da partida ---------- */
-#objetivo{font:500 18.500px/1.22 var(--iu-c);color:var(--iu-1);text-shadow:0 1px 3px #000;text-wrap:balance;background:linear-gradient(90deg,transparent,rgba(0,0,0,.46) 22%,rgba(0,0,0,.46) 78%,transparent)}#objetivo:empty{display:none}
+#objetivo{font:500 18.500px/1.22 var(--iu-c);color:var(--iu-1);text-shadow:0 1px 3px #000;text-wrap:balance;background:linear-gradient(90deg,transparent 30%,rgba(240,32,58,.9) 50%,transparent 70%) 0 100%/100% 1px no-repeat,linear-gradient(90deg,transparent,rgba(4,6,11,.56) 22%,rgba(4,6,11,.56) 78%,transparent)}#objetivo:empty{display:none}
 .telaPC .modoToque #objetivo{font-size:18px}
 @keyframes objNovo{0%{opacity:0;transform:translateX(-50%) translateY(-6px)}100%{opacity:1;transform:translateX(-50%)}}#objetivo.novo{animation-duration:.7s}
-#aviso{font:500 27px/1.15 var(--iu-c);color:var(--iu-1);text-shadow:0 1px 3px #000,0 0 14px #000}.modoToque #aviso{top:35%}
+#aviso{font:400 25px/1.2 var(--iu-m);color:var(--iu-1);text-shadow:.02em .014em 0 rgba(232,0,30,.6),0 1px 3px #000,0 0 14px #000}.modoToque #aviso{top:35%}
 #mira{background:rgba(255,255,255,.72)}
-#feed div{border-radius:0;background:linear-gradient(90deg,rgba(0,0,0,.5) 70%,transparent);padding:3px 18px 4px 9px;color:var(--iu-1);font:400 17px/1.2 var(--iu-c);text-shadow:0 1px 2px #000}
-#legendas div{border-radius:3px;background:rgba(0,0,0,.62);padding:4px 13px 5px;color:var(--iu-1);font:400 18.500px/1.22 var(--iu-c)}.legendaGrande #legendas div{font-size:24px}
+#feed div{border-radius:0;background:linear-gradient(90deg,var(--iu-v) 0 3px,rgba(4,6,11,.6) 3px,rgba(4,6,11,.45) 70%,transparent);padding:3px 18px 4px 12px;color:var(--iu-1);font:400 17px/1.2 var(--iu-c);text-shadow:0 1px 2px #000}
+#legendas div{border-radius:8px;background:rgba(4,6,11,.68);padding:4px 14px 5px;color:var(--iu-1);font:400 18.500px/1.22 var(--iu-c)}.legendaGrande #legendas div{font-size:24px}
 #espectador{font:500 19px/1.25 var(--iu-c);color:var(--iu-1);text-shadow:0 1px 3px #000}
 #topo{color:var(--iu-2);font:400 16px/1.2 var(--iu-c);text-shadow:0 1px 3px #000}
-/* medidores: um fio branco para cada um. No do barulho, a marca vermelha e o que ele escuta */
+/* medidores: o do barulho e feito das barrinhas do som. Da marca para a direita ele escuta (vermelho) */
 #medidores{background:none}
-.med span{align-items:baseline;color:var(--iu-1);font:500 16px/1.1 var(--iu-c);text-shadow:0 1px 3px #000}.med em{font-style:normal}.med em+em{color:#cbc8c4;font-weight:400}.med .ic{display:none}.modoToque .med .noPC{display:none}
+.med span{align-items:baseline;color:var(--iu-1);font:500 16px/1.1 var(--iu-c);text-shadow:0 1px 3px #000}.med em{font-style:normal}.med em+em{color:#cbc5be;font-weight:400}.med .ic{display:none}.modoToque .med .noPC{display:none}
 .telaPC .modoToque #medidores{font-size:16px;gap:3px}
 /* com a espingarda na mao o botao Atirar ficava em cima dos medidores: os tres ficam lado a lado, em cima dele */
 .modoToque.comArma #medidores{flex-flow:row wrap;gap:2px 12px}.modoToque.comArma #medidores .med{flex:1 1 0;min-width:0}.modoToque.comArma #inventario{flex:1 0 100%}.modoToque.comArma #micEstado{display:none}
 /* o numero da versao so aparece nos menus */
 body[data-tela=jogo] #versaoJogo{display:none}
-#hud .barra{height:11px;border:0;border-radius:0;overflow:visible;box-shadow:none;background:linear-gradient(rgba(255,255,255,.26),rgba(255,255,255,.26)) 0 50%/100% 3px no-repeat}
-#hud .barra i{top:4px;bottom:4px;border-radius:0;box-shadow:none;background:var(--iu-1)}
-#hud .barra b{top:0;bottom:0;width:2px;background:var(--iu-v);box-shadow:none}#hud #barBarulho.alto{top:3px;bottom:3px;background:var(--iu-v)}
-.contraste #hud .barra i{background:#3aa0ff}.contraste #hud .barra b,.contraste #hud #barBarulho.alto{background:#ffcc00}
+#hud .barra{height:6px;margin:3px 0 2px;border:0;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.35);background:rgba(212,216,228,.24)}
+#hud .barra i{border-radius:3px;box-shadow:none;background:linear-gradient(90deg,#cbc4bc,#f6f1eb)}
+#hud .barulho{height:12px;margin:0;border-radius:0;box-shadow:none;background:linear-gradient(90deg,#f3eee8 0 var(--lim,40%),#ff2f47 var(--lim,40%));-webkit-mask:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 5px);mask:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 5px)}
+#hud .barulho i,#hud .barulho #barBarulho.alto{top:0;bottom:0;border-radius:0;background:none;box-shadow:0 0 0 900px rgba(22,26,36,.74)}#hud .barulho b{display:none}
+.contraste #hud .barra i{background:#3aa0ff}.contraste #hud .barulho{background:linear-gradient(90deg,#3aa0ff 0 var(--lim,40%),#ffcc00 var(--lim,40%))}.contraste #hud .barulho i{background:none}
 #inventario{color:var(--iu-1);font:500 17.500px/1.2 var(--iu-c);text-shadow:0 1px 3px #000}
-/* botoes de toque: circulo fino, desenho e nome. Ligado ou apertado: cheio */
+/* botoes de toque: circulo escuro, desenho e nome. Ligado ou apertado: vermelho */
 .btoque{color:var(--iu-1);font:500 13.500px/1 var(--iu-c);letter-spacing:0;text-transform:none;gap:0;align-content:center}.btoque svg,.btoque span{pointer-events:none}.btoque svg{width:27px;height:27px;display:block;margin:0 auto}.btoque span{display:block;margin-top:1px}
 .btoque[data-acao=usar],.previaToque .btoque.grande{font-size:16.500px}.btoque[data-acao=usar] svg,.previaToque .btoque.grande svg{width:35px;height:35px}.btoque[data-acao=pausa] svg{width:24px;height:24px}.btoque[data-acao=atirar] svg{width:34px;height:34px}
-.podeUsar .btoque[data-acao=usar]{animation:none}
+.podeUsar .btoque[data-acao=usar]{animation:none;box-shadow:0 0 0 5px rgba(240,32,58,.2)}
 .btoque[data-acao=atirar]:not(.apertado){border-color:var(--iu-v);color:var(--iu-1)}
-.btoque[data-acao=poder]{font:500 14px/1 var(--iu-c);color:var(--iu-1);background:conic-gradient(var(--iu-1) calc(var(--p,0)*360deg),rgba(255,255,255,.2) 0)}.btoque[data-acao=poder]>i{background:#111113;letter-spacing:0}.btoque[data-acao=poder] b{color:var(--iu-2);font:400 13px/1 var(--iu-c)}
-.poderPronto .btoque[data-acao=poder]{animation:none;box-shadow:none}.poderPronto .btoque[data-acao=poder]>i{background:var(--iu-1);color:#101011}.poderPronto .btoque[data-acao=poder] b{color:#4d4a47}.poderPronto #poderTxt{color:#fff}.poderPronto #barPoder{box-shadow:none}
-#joyBase{border:1.500px solid rgba(255,255,255,.30);background:rgba(10,10,12,.22)}#joyPino{background:rgba(242,240,237,.62)}
+.btoque[data-acao=poder]{font:500 14px/1 var(--iu-c);color:var(--iu-1);background:conic-gradient(var(--iu-v) calc(var(--p,0)*360deg),rgba(212,216,228,.2) 0)}.btoque[data-acao=poder]>i{background:#10131b;letter-spacing:0}.btoque[data-acao=poder] b{color:var(--iu-2);font:400 13px/1 var(--iu-c)}
+.poderPronto .btoque[data-acao=poder]{animation:none;box-shadow:0 0 0 5px rgba(240,32,58,.2)}.poderPronto .btoque[data-acao=poder]>i{background:radial-gradient(circle at 50% 26%,#f5324a,#b00019 82%);color:#fff}.poderPronto .btoque[data-acao=poder] b{color:#ffdfe1}.poderPronto #poderTxt{color:#fff}.poderPronto #barPoder{box-shadow:none}
+#joyBase{border:1.500px solid rgba(243,238,232,.28);background:radial-gradient(circle,rgba(8,9,13,.10) 40%,rgba(8,9,13,.42))}#joyPino{background:radial-gradient(circle at 50% 30%,rgba(255,252,248,.86),rgba(196,190,183,.62));box-shadow:0 3px 10px rgba(0,0,0,.4)}
 /* cenas */
 #cinemaTexto{font:400 clamp(20px,2.500vw,27px)/1.3 var(--iu-c);color:var(--iu-1);text-shadow:0 1px 3px #000,0 0 12px #000}
-#cinema:not(.grito) #cinemaTitulo{font:400 clamp(44px,7.600vw,96px)/1.05 var(--iu-c);letter-spacing:.12em;color:var(--iu-1);text-shadow:0 2px 20px rgba(0,0,0,.8)}
 body[data-tela=clique] #bPularCena,body[data-tela=clique] #cinemaTexto{visibility:hidden}
-#bPularCena,#bPularMorte{min-height:42px;padding:6px 18px;font-size:18px;line-height:1;background:rgba(10,10,12,.5)}
-#girarCel{background:#0b0b0d;color:var(--iu-1);font:500 26px/1.2 var(--iu-c)}#girarCel i{border:2px solid var(--iu-1);box-shadow:none}
+#bPularCena,#bPularMorte{min-height:42px;padding:6px 18px;border-radius:21px;font-size:18px;line-height:1}
+#girarCel{background:#090b11;color:var(--iu-1);font:400 25px/1.25 var(--iu-m)}#girarCel i{border:2.500px solid var(--iu-v);box-shadow:none}

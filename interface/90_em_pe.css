@@ -1,12 +1,12 @@
 /* ---------- celular em pe (os menus tambem abrem assim) ---------- */
 @media(max-width:760px){
 #configAbas .aba{font-size:15.500px;line-height:1}
-#config .msFicha{background:#0b0b0d;box-shadow:0 -1px 0 var(--iu-f),0 30px 0 #0b0b0d}
+#config .msFicha{background:#0a0d13;box-shadow:0 -1px 0 var(--iu-f),0 30px 0 #0a0d13}
 body[data-tela=ajuda] #bAmigos{display:none}
+.msGrupo+.msGrupo:nth-child(2){box-shadow:none}
 .painelAberto .amigoConvite{position:relative;z-index:5;margin-left:6px}
 }
 @media(max-aspect-ratio:1/1){
-#menu .mnLogo{height:calc(min(19vw,96px)*.92);font-size:min(16vw,82px)}
 #menu .mnLista .mnForte,#lobby .mnCol .mnForte,#clique .mnCol .mnForte{width:100%}
 }
 @media(max-width:560px){

@@ -1,30 +1,30 @@
 /* ---------- quadros: como jogar, historia, tutorial, perfil ---------- */
-#ajuda,#intro,#tutorial,#perfil{background:rgba(5,5,6,.78)}
-#ajuda .painel>h2,#intro .painel>h2,#perfil .painel>h2,#tutorial h2,#tutorial h3{font:600 clamp(26px,2.800vw,32px)/1.1 var(--iu-c);letter-spacing:.005em;color:var(--iu-1);text-shadow:none}
-#ajuda .painel>h2::after,#intro .painel>h2::after,#perfil .painel>h2::after{width:28px;border-radius:0;background:var(--iu-v);box-shadow:none}
-#ajuda .sub,#tutorial .sub,#perfil .sub{color:#d6d3cf;font:400 18px/1.35 var(--iu-c)}
+#ajuda,#intro,#tutorial,#perfil{background:radial-gradient(circle at 50% 42%,rgba(4,6,11,.62),rgba(3,4,8,.90))}
+#ajuda .painel>h2,#intro .painel>h2,#perfil .painel>h2,#tutorial h2,#tutorial h3{font:400 clamp(26px,2.800vw,33px)/1.1 var(--iu-m);letter-spacing:-.01em;color:var(--iu-1);text-shadow:.018em .012em 0 rgba(232,0,30,.72)}
+#ajuda .painel>h2::after,#intro .painel>h2::after,#perfil .painel>h2::after{width:120px;height:14px;border-radius:0;background:linear-gradient(90deg,var(--iu-v),rgba(240,32,58,.45));box-shadow:none;-webkit-mask:var(--iu-onda) 0 50%/100% 100% no-repeat;mask:var(--iu-onda) 0 50%/100% 100% no-repeat}
+#ajuda .sub,#tutorial .sub,#perfil .sub{color:#d6d0c9;font:400 18px/1.35 var(--iu-c)}
 #ajuda .dica,#intro .dica,#tutorial .dica,#perfil .dica{color:var(--iu-2);font:400 17px/1.35 var(--iu-c)}
 /* cada linha de "como jogar": o desenho do botao (ou a tecla) e o que ele faz */
-#ajuda .tecla{border:0;border-bottom:1px solid var(--iu-f);border-radius:0;background:none;padding:7px 2px 8px;color:#d6d3cf;font:400 17.500px/1.18 var(--iu-c)}
-#ajuda .tecla i{flex:0 0 34px;width:34px;height:34px;margin:-2px 0;display:grid;place-items:center;border:1px solid var(--iu-o);border-radius:50%;color:var(--iu-1)}#ajuda .tecla i svg{width:20px;height:20px}
-#ajuda .dicas{gap:4px}#ajuda .dicas p{padding:7px 4px 7px 15px;border-left:2px solid var(--iu-v);border-radius:0;background:none;color:#d6d3cf;font:400 17.500px/1.35 var(--iu-c)}
-#ajuda button.forte,#intro button.forte{min-height:50px;padding:0 30px;font-size:21px}
+#ajuda .tecla{border:0;border-bottom:1px solid rgba(212,216,228,.09);border-radius:0;background:none;padding:7px 2px 8px;color:#dcd6cf;font:400 17.500px/1.18 var(--iu-c)}
+#ajuda .tecla i{flex:0 0 36px;width:36px;height:36px;margin:-3px 0;display:grid;place-items:center;border:1.500px solid rgba(240,32,58,.6);border-radius:50%;background:rgba(240,32,58,.10);color:#fff}#ajuda .tecla i svg{width:20px;height:20px}
+#ajuda .dicas{gap:4px}#ajuda .dicas p{padding:8px 12px 9px 15px;border-left:3px solid var(--iu-v);border-radius:0 8px 8px 0;background:rgba(255,255,255,.03);color:#dcd6cf;font:400 17.500px/1.35 var(--iu-c)}
+#ajuda button.forte,#intro button.forte{min-height:50px;padding:4px 30px 0;font-size:20px}
 #introTexto p{font:400 21px/1.4 var(--iu-c);color:var(--iu-1)}
 /* primeira vez: microfone */
-#tutorial button,#perfil button{font-size:18.500px;line-height:1.1}#tutorial button.forte,#perfil button.forte{font-size:19.500px}
-#tutorial p{color:#d6d3cf;font:400 18px/1.38 var(--iu-c)}#tutorial .grande{font:500 24px/1.25 var(--iu-c);color:var(--iu-1)}#tutorial #tutorialPasso{color:var(--iu-2);font:400 16.500px/1.2 var(--iu-c)}
-#tutorial .marca{display:flex;justify-content:space-between;gap:14px;min-height:42px;margin:0;padding:5px 0;border-top:1px solid var(--iu-f);color:#d6d3cf;font:500 17.500px/1.2 var(--iu-c)}
+#tutorial button,#perfil button{font-size:18.500px;line-height:1.1}#tutorial button.forte,#perfil button.forte{font-size:19px}
+#tutorial p{color:#d6d0c9;font:400 18px/1.38 var(--iu-c)}#tutorial .grande{font:500 24px/1.25 var(--iu-c);color:var(--iu-1)}#tutorial #tutorialPasso{color:var(--iu-2);font:400 16.500px/1.2 var(--iu-c)}
+#tutorial .marca{display:flex;justify-content:space-between;gap:14px;min-height:42px;margin:0;padding:5px 0;border-top:1px solid var(--iu-f);color:#dcd6cf;font:500 17.500px/1.2 var(--iu-c)}
 #tutorial .marca input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:46px;height:26px;margin:0;border-radius:13px}#tutorial .marca input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;transition:transform .2s}#tutorial .marca input[type=checkbox]:checked::after{transform:translateX(20px)}
-#tutorial .regulaCab,#tutorial .campo span{color:#d6d3cf;font:500 17.500px/1.25 var(--iu-c)}
+#tutorial .regulaCab,#tutorial .campo span{color:#dcd6cf;font:500 17.500px/1.25 var(--iu-c)}
 /* perfil */
 #perfil .canto{display:none}
-.secaoMenu{margin:2px 0 1px;color:var(--iu-2);font:400 16.500px/1 var(--iu-c);letter-spacing:.01em;text-transform:none}.secaoMenu::before,.secaoMenu::after{background:var(--iu-f)}
-#perfil .opcao{overflow:visible}#perfil .opcao::after{content:none}#perfil .opcao b{white-space:normal;overflow:visible;font:500 19px/1.12 var(--iu-c);color:var(--iu-1)}#perfil .opcao small{color:var(--iu-2);font:400 16px/1.15 var(--iu-c)}
-#perfil .opcao>svg{padding:0;width:26px;height:26px;border:0;background:none;box-shadow:none;color:var(--iu-2)}#perfil .opcao:hover{transform:none}#perfil .seta{border-width:1.500px 1.500px 0 0;border-color:var(--iu-2)}
-#perfil .perfil,#perfil .fotos,#perfil .cartao{border:1px solid var(--iu-f);border-radius:4px;background:none;box-shadow:none}#perfil .cartao{color:#d6d3cf;font:400 17px/1.3 var(--iu-c)}#perfil .cartao>span,#perfil .perfil label span{color:var(--iu-2);font:400 16px/1.25 var(--iu-c)}
+.secaoMenu{margin:2px 0 1px;color:#cfc8c0;font:500 16.500px/1 var(--iu-c);letter-spacing:.01em;text-transform:none}.secaoMenu::before{background:linear-gradient(90deg,transparent,rgba(240,32,58,.6))}.secaoMenu::after{background:linear-gradient(90deg,rgba(240,32,58,.6),transparent)}
+#perfil .opcao{overflow:visible}#perfil .opcao::after{content:none}#perfil .opcao b{white-space:normal;overflow:visible;font:600 19px/1.12 var(--iu-c);color:var(--iu-1)}#perfil .opcao small{color:var(--iu-2);font:400 16px/1.15 var(--iu-c)}
+#perfil .opcao{gap:11px}#perfil .opcao>svg{width:36px;height:36px;padding:7px;border:1px solid rgba(240,32,58,.42);border-radius:50%;background:rgba(240,32,58,.10);box-shadow:none;color:#fff}#perfil .opcao:hover{transform:none}#perfil .seta{border-width:2px 2px 0 0;border-color:var(--iu-v)}
+#perfil .perfil,#perfil .fotos,#perfil .cartao{border:1px solid var(--iu-f);border-radius:10px;background:rgba(255,255,255,.028);box-shadow:none}#perfil .cartao{color:#dcd6cf;font:400 17px/1.3 var(--iu-c)}#perfil .cartao>span,#perfil .perfil label span{color:var(--iu-2);font:400 16px/1.25 var(--iu-c)}
 #perfil .perfil input[type=text],#perfil .perfil input[type=password]{width:100%;box-sizing:border-box;min-height:44px;margin-top:5px;padding:4px 14px;font:500 20px/1.2 var(--iu-c)}
-#perfil #pfAvatar{animation:none;border:0;box-shadow:0 0 0 1.500px rgba(255,255,255,.5)}
-#perfil .fotos button:not(.forte):not(.link):not(.foto),#perfil .fotos button:not(.forte):not(.link):not(.foto):hover,#perfil .fotos button:not(.forte):not(.link):not(.foto):active{border:0;border-radius:50%;box-shadow:none;background:none}#perfil .fotos button.sel{filter:none;transform:none}#perfil .fotos button.sel .avatar{box-shadow:0 0 0 2px #0d0d0f,0 0 0 4px var(--iu-1)!important}
-#perfil .idLinha code,#amigosCanto .apCodLinha code{border:0;background:none;padding:4px 0;font:500 23px/1 var(--iu-c);letter-spacing:.09em;color:var(--iu-1);text-shadow:none}
-#perfil .pfStats small{color:var(--iu-2);font:400 16px/1.2 var(--iu-c)}#perfil .pfStats b{color:var(--iu-1);font:500 20px/1.15 var(--iu-c)}
+#perfil #pfAvatar{animation:none;border:0;box-shadow:0 0 0 2px #0d1018,0 0 0 4px #c8102b,0 0 20px rgba(240,32,58,.35)}
+#perfil .fotos button:not(.forte):not(.link):not(.foto),#perfil .fotos button:not(.forte):not(.link):not(.foto):hover,#perfil .fotos button:not(.forte):not(.link):not(.foto):active{border:0;border-radius:50%;box-shadow:none;background:none}#perfil .fotos button.sel{filter:none;transform:none}#perfil .fotos button.sel .avatar{box-shadow:0 0 0 2px #0d1018,0 0 0 4.500px var(--iu-v)!important}
+#perfil .idLinha code,#amigosCanto .apCodLinha code{border:0;background:none;padding:4px 0;font:400 23px/1 var(--iu-m);letter-spacing:.05em;color:var(--iu-1);text-shadow:none}
+#perfil .pfStats small{color:var(--iu-2);font:400 16px/1.2 var(--iu-c)}#perfil .pfStats b{color:var(--iu-1);font:600 20px/1.15 var(--iu-c)}
 #perfil .dicaCodigo,#perfil #pfErro{color:var(--iu-2);font:400 16.500px/1.3 var(--iu-c)}

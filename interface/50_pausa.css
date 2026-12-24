@@ -1,7 +1,6 @@
 /* ---------- pausa ---------- */
 .psCap{color:var(--iu-2);font:400 clamp(17.500px,1.850vw,20.500px)/1.1 var(--iu-c)}
-#clique #cliqueTitulo{font:500 clamp(40px,min(5.600vw,13.500vh),74px)/.98 var(--iu-c);letter-spacing:.005em;color:var(--iu-1);text-shadow:none}
-.psAgora::before{width:2px;background:var(--iu-v)}.psAgora p{color:var(--iu-1);font:500 clamp(19.500px,2.050vw,24px)/1.2 var(--iu-c)}
-.psPassos i{height:3px;border-radius:0;background:rgba(255,255,255,.2)}.psPassos i.feito{background:var(--iu-1)}.psPassos i.agora{background:var(--iu-v)}.psPassos span{color:var(--iu-2);font:400 17.500px/1 var(--iu-c)}
-#clique .mnCol .mnOp{color:#d6d3cf;font:500 var(--mnT)/1 var(--iu-c);text-shadow:none}
+.psAgora::before{border-radius:2px;background:var(--iu-v);box-shadow:0 0 12px rgba(240,32,58,.7)}.psAgora p{color:var(--iu-1);font:500 clamp(19.500px,2.050vw,24px)/1.2 var(--iu-c)}
+.psPassos i{border-radius:2px;background:rgba(212,216,228,.2)}.psPassos i.feito{background:#f3eee8}.psPassos i.agora{background:var(--iu-v);box-shadow:0 0 10px rgba(240,32,58,.8)}.psPassos span{color:var(--iu-2);font:400 17.500px/1 var(--iu-c)}
+#clique .mnCol .mnOp{color:#dcd6cf}#clique .mnCol .mnForte{padding-top:6px;padding-bottom:11px}
 #clique .atalhos{color:var(--iu-2);font:400 17px/1 var(--iu-c);text-shadow:none}

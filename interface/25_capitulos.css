@@ -1,13 +1,11 @@
 /* ---------- capitulos, temporadas e colecao ---------- */
-#historia #bHistVoltar{border:0;background:none}#historia #bHistVoltar svg{width:26px;height:26px}
-#historia .cpAba{color:var(--iu-3);font:500 clamp(19px,2vw,23px)/1 var(--iu-c)}#historia .cpAba:hover{color:#d6d3cf}#historia .cpAba.on{color:var(--iu-1)}
-#historia .cpAba::after{background:var(--iu-v)}
+#historia #bHistVoltar svg{width:24px;height:24px}
+#historia .cpAba{color:var(--iu-2);font:500 clamp(19px,2vw,23px)/1 var(--iu-c)}#historia .cpAba:hover{color:#e6e0d9}#historia .cpAba.on{color:#fff}
 .cpItem,.cpNota{border-top-color:var(--iu-f)}
-#historia .cpOp{color:#d6d3cf;font:500 clamp(21px,2.300vw,27px)/1 var(--iu-c);text-shadow:0 1px 8px rgba(0,0,0,.75)}#historia .cpOp i.n{color:var(--iu-3);font-weight:400}#historia .cpOp svg,#historia .cpItem.feito .cpOp svg{color:var(--iu-2)}
-#historia .cpItem.fechado .cpOp,#historia .cpItem.fechado .cpOp svg{color:var(--iu-3)}#historia .cpItem.on .cpOp,#historia .cpItem.on .cpOp i.n{color:#fff}
-.cpMais p{color:#d6d3cf;font:400 clamp(17px,1.700vw,19px)/1.34 var(--iu-c)}
-#historia .cpAcoes .cpJogar b{font:600 22px/1 var(--iu-c);color:inherit}#historia .cpAcoes .cpJogar{padding:0 28px;align-items:center}
-#historia .cpAcoes .cpLink{color:var(--iu-2);font:500 18px/1 var(--iu-c);text-decoration-color:var(--iu-o)}
+#historia .cpOp{color:#dcd6cf;font:500 clamp(21px,2.300vw,27px)/1 var(--iu-c);text-shadow:0 1px 8px rgba(0,0,0,.75)}
+.cpMais p{color:#dad4cd;font:400 clamp(17px,1.700vw,19px)/1.34 var(--iu-c)}
+#historia .cpAcoes .cpJogar b{font:400 22px/1 var(--iu-m);color:inherit}#historia .cpAcoes .cpJogar{padding:2px 26px 0;align-items:center}
+#historia .cpAcoes .cpLink{color:var(--iu-2);font:500 18px/1 var(--iu-c)}
 .cpNota,.cpTrava,.cpGrupo>p{color:var(--iu-2);font:400 17px/1.32 var(--iu-c)}
-.cpGrupo h3{color:var(--iu-1);font:600 clamp(20px,2.100vw,24px)/1.1 var(--iu-c)}.cpGrupo h3 small{color:var(--iu-2);font:400 17px/1 var(--iu-c)}
-#historia .cpFichas button{font-size:18px}#historia .cpFichas button small{color:var(--iu-2)}
+.cpGrupo h3{color:var(--iu-1);font:400 clamp(19px,2vw,23px)/1.1 var(--iu-m)}.cpGrupo h3 small{color:var(--iu-2);font:400 17px/1 var(--iu-c)}
+#historia .cpFichas button{font-size:18px;background:rgba(10,12,18,.76)}#historia .cpFichas button small{color:var(--iu-2)}

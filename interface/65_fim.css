@@ -1,9 +1,9 @@
 /* ---------- fim da partida ---------- */
-#fim .ffCap{color:var(--iu-2);font-weight:400}
-#fim h1,#fim.perdeu h1,#fim.ganhou h1{font-family:var(--iu-c);font-weight:500;letter-spacing:.005em;color:var(--iu-1);text-shadow:none}
-#fim .sub{color:#d6d3cf}
-#fim .ffGraf header{color:var(--iu-2);font-weight:400}#fim .ffGraf header b{color:var(--iu-1);font-weight:500}#fim .ffGraf header em{color:#ff8a80}
-#fim .ffDica{color:var(--iu-2)}#fim .ffDica b{color:var(--iu-1);font-weight:500}
-#fim .ffNum dt{color:var(--iu-2);font-size:16px}#fim .ffNum dd,#fim .ffNum .ouro dd{color:var(--iu-1);font-weight:500}#fim .ffNum dd small{color:var(--iu-2);font-weight:400}#fim .ffNum .ouro .moeda{width:19px;height:19px}
-#fim .ffGente{color:var(--iu-1);font-weight:400}#fim .ffGente li::before{width:7px;height:7px;background:var(--iu-1)}#fim .ffGente li.pego::before{background:var(--iu-v)}#fim .ffGente small{color:var(--iu-2)}
-#fim .ffBotoes button{border-radius:4px;font-size:19.500px}
+#fim .ffCap{color:var(--iu-2)}
+#fim h1,#fim.ganhou h1{color:var(--iu-1);letter-spacing:-.02em;text-shadow:.018em .012em 0 rgba(232,0,30,.72),0 0 34px rgba(0,0,0,.8)}
+#fim .sub{color:#dcd6cf}
+#fim .ffGraf header{color:var(--iu-2)}#fim .ffGraf header b{color:var(--iu-1)}#fim .ffGraf header em{color:#ff6a78}
+#fim .ffDica{color:var(--iu-2)}#fim .ffDica b{color:var(--iu-1)}
+#fim .ffNum dt{color:var(--iu-2);font-size:16px}#fim .ffNum dd{color:var(--iu-1)}#fim .ffNum dd small{color:var(--iu-2)}
+#fim .ffGente{color:var(--iu-1);font-weight:400}#fim .ffGente li::before{background:#7ec992}#fim .ffGente li.pego::before{background:var(--iu-v)}#fim .ffGente small{color:var(--iu-2)}
+#fim .ffBotoes button:not(.forte){font-size:19.500px}

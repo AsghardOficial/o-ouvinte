@@ -11,8 +11,7 @@
   "#perfil button.forte",
   ".mesa .msOuvir",
   "#amigosCanto button.forte",
-  "#fim .ffBotoes button.forte",
-  "#p2 .menu nav button.forte"
+  "#fim .ffBotoes button.forte"
  ],
  "botao": [
   "#menu .mnCodigo button",

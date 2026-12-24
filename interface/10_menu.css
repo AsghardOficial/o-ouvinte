@@ -1,25 +1,23 @@
 /* ---------- menu ---------- */
-/* o nome do jogo: a letra I e a linha do som */
-#menu .mnLogo{display:flex;align-items:center;height:calc(clamp(46px,min(7.4vw,17vh),104px)*.92);margin:0;font:400 clamp(44px,min(7.100vw,16.200vh),98px)/1 var(--iu-c);letter-spacing:.12em;color:var(--iu-1);text-shadow:none}
-#menu .mnLogo i{display:inline-block;width:3px;height:1.100em;margin:0 .13em 0 .02em;vertical-align:-.17em;background:var(--iu-v)}
-#menu .mnLista .mnOp{color:#d6d3cf;font:500 var(--mnT)/1 var(--iu-c);text-shadow:0 1px 8px rgba(0,0,0,.75)}
-#menu .mnLista .mnOp::before,#historia .cpOp::before,#lobby .mnCol .mnOp::before,#clique .mnCol .mnOp::before{width:2px;background:var(--iu-v);box-shadow:none}
-#menu .mnLista .mnForte b,#lobby .mnCol .mnForte b,#clique .mnCol .mnForte b{font:600 clamp(22px,2.300vw,27px)/1 var(--iu-c);color:inherit}
-#menu .mnLista .mnForte small,#lobby .mnCol .mnForte small,#clique .mnCol .mnForte small{font:500 clamp(15.500px,1.600vw,17.500px)/1.05 var(--iu-c);color:#c9c6c2}
-/* perfil e moedas: sem caixa */
-#menu .mnTopo{gap:4px}#menu .mnTopo .mnPerfil,#menu .mnTopo .mnMoedas{border-color:transparent;background:none;color:var(--iu-1);text-shadow:0 1px 6px rgba(0,0,0,.8)}
-#menu .mnTopo .mnPerfil:hover,#menu .mnTopo .mnMoedas:hover{border-color:var(--iu-o);background:none}
-#menu .mnPerfil .avatar{animation:none;border:0;box-shadow:0 0 0 1.500px rgba(255,255,255,.55)}
-#menu .mnPerfil input{color:var(--iu-1);font:600 18px/1.1 var(--iu-c)}#menu .mnPerfil em,#menu .mnPerfil.on em{color:var(--iu-2);font:400 15.500px/1 var(--iu-c)}
+#menu .mnLista .mnOp{color:#dcd6cf}
+#menu .mnLista .mnForte b,#lobby .mnCol .mnForte b,#clique .mnCol .mnForte b{font:400 clamp(21px,2.200vw,26px)/1 var(--iu-m);color:#fff}
+#menu .mnLista .mnForte small,#lobby .mnCol .mnForte small,#clique .mnCol .mnForte small{font:500 clamp(15.500px,1.600vw,17.500px)/1.05 var(--iu-c);color:#ffdfe1}
+/* a onda do som dentro do botao vermelho */
+#menu .mnLista .mnForte,#lobby .mnCol .mnForte,#clique .mnCol .mnForte{position:relative;overflow:hidden}
+#menu .mnLista .mnForte::after,#lobby .mnCol .mnForte::after,#clique .mnCol .mnForte::after{content:"";position:absolute;inset:auto 14px auto auto;top:50%;width:132px;height:34px;margin-top:-17px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,226,228,.40) 78%);-webkit-mask:var(--iu-ondaB) center/100% 100% no-repeat;mask:var(--iu-ondaB) center/100% 100% no-repeat;opacity:1;transform:none;border:0;border-radius:0;box-shadow:none;animation:none;pointer-events:none}
+#menu .mnLista .mnForte>*,#lobby .mnCol .mnForte>*,#clique .mnCol .mnForte>*{position:relative;z-index:1}
+/* perfil e moedas */
+#menu .mnTopo .mnPerfil,#menu .mnTopo .mnMoedas{background:linear-gradient(180deg,rgba(20,24,33,.74),rgba(6,9,15,.74))}
+#menu .mnPerfil input{color:var(--iu-1);font:600 18px/1.1 var(--iu-c)}#menu .mnPerfil em{color:var(--iu-2);font:400 15px/1 var(--iu-c)}
 #menu .mnTopo .mnMoedas{font:600 19px/1 var(--iu-c)}
-#menu .mnTopo .moeda,#fim .ffNum .moeda{width:17px;height:17px;border:0;border-radius:50%;background:radial-gradient(circle,transparent 4.500px,#101011 4.900px,#101011 5.700px,transparent 6.100px),var(--iu-1);box-shadow:none}
-#menu .mnTopo .moeda::before,#menu .mnTopo .moeda::after,#fim .ffNum .moeda::before,#fim .ffNum .moeda::after{content:none}
-body[data-tela=menu] #amigosCanto .amigosBola,body[data-tela=lobby] #amigosCanto .amigosBola{width:44px;height:44px;min-height:44px;margin-left:-3px}
+/* amizades: um circulo certinho */
+body[data-tela=menu] #amigosCanto .amigosBola,body[data-tela=lobby] #amigosCanto .amigosBola{width:46px;height:46px;min-height:46px;margin-left:-3px}
+#amigosCanto .amigosBola{border-color:rgba(240,32,58,.62);box-shadow:0 0 18px rgba(240,32,58,.20)}
 /* rodape */
 #menu .mnPe button{color:var(--iu-2);font:500 17px/1 var(--iu-c)}#menu .mnPe button:hover{color:#fff}
-#menu .mnEst .chip{color:var(--iu-2);font:400 16px/1 var(--iu-c)}#menu .mnEst .chip .ponto{width:6px;height:6px;background:var(--iu-3);box-shadow:none}#menu .mnEst .chip.on .ponto{background:var(--iu-1)}
+#menu .mnEst .chip{color:var(--iu-2);font:400 16px/1 var(--iu-c)}
 /* jogar com amigos */
-#menu .mnLista h2{font:600 clamp(26px,2.800vw,33px)/1.05 var(--iu-c);color:var(--iu-1)}
-#menu .mnCodigo input{font:500 24px/1 var(--iu-c);letter-spacing:.16em}#menu .mnCodigo input::placeholder{color:var(--iu-2);font:400 18px/1 var(--iu-c);letter-spacing:.01em}
+#menu .mnLista h2{font:400 clamp(24px,2.600vw,31px)/1.05 var(--iu-m);color:var(--iu-1)}
+#menu .mnCodigo input{font:400 22px/1 var(--iu-m);letter-spacing:.14em}#menu .mnCodigo input::placeholder{color:var(--iu-3);font:400 18px/1 var(--iu-c);letter-spacing:.01em}
 #menu .mnCodigo button{font-size:19px}
-#menu .msg{color:#ff9d94;font:500 17px/1.25 var(--iu-c)}#menu .msg.ok{color:var(--iu-1)}
+#menu .msg{color:#ff9d94;font:500 17px/1.25 var(--iu-c)}#menu .msg.ok{color:#a9dcb5}
