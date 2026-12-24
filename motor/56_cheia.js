@@ -1,5 +1,5 @@
 // 56_cheia.js — A CASA CHEIA (Temporada 1): o que falta para os comodos enormes deixarem de parecer vazios.
-// Paredes no meio dos comodos, colunas e umas duzentas pecas (tools/moveis/pecas_h1 a h5) nos lugares da lista PECAS.
+// Paredes no meio dos comodos, colunas, vigas e umas trezentas pecas (tools/moveis/pecas_h1 a h6) nos lugares da lista PECAS.
 // As listas abaixo sao JSON puro: tools/moveis/planta.py le as mesmas linhas e confere tudo em cima da planta de verdade
 // (nada na frente de porta, janela, quadro, gaveta, esconderijo, nascimento, camera de cena nem no caminho da fuga).
 // Tudo igual em todo aparelho: a colisao vem da tabela, nunca do modelo (celular fraco mostra a versao de caixas).
@@ -182,7 +182,7 @@ J.casaCheia = (() => {
     let v = 0; for (let k = 0; k < per.length - 1; k++) {
       const [s0, t0] = per[k], [s1, t1] = per[k + 1], l = Math.hypot(s1 - s0, t1 - t0), nx = (t1 - t0) / l, ny = -(s1 - s0) / l, b = P.length / 3;
       for (const [e, s, t, vv] of [[0, s0, t0, v], [L, s0, t0, v], [L, s1, t1, v + l], [0, s1, t1, v + l]]) { P.push(e, t, s); N.push(0, ny, nx); U.push((e + x0 * 0.37 + z0 * 0.61) / 1.3, vv / 1.3 + x0 * 0.13 + z0 * 0.29); const c = tom * (corr ? 1 : 0.55 + 0.45 * Math.min(1, -t / (a - q))); if (frio) C.push(c * 0.72, c * 0.86, c); else C.push(c, c * 0.93, c * 0.85); }
-      I.push(b, b + 2, b + 1, b, b + 3, b + 2); v += l;
+      I.push(b, b + 1, b + 2, b, b + 2, b + 3); v += l;
     }
     const g = new THREE.BufferGeometry(), at = (n, l, t) => g.setAttribute(n, new THREE.Float32BufferAttribute(l, t)); at('position', P, 3); at('normal', N, 3); at('uv', U, 2); at('color', C, 3); g.setIndex(I);
     const m = new THREE.Mesh(g, mat); m.position.set(x0, y, z0); m.rotation.y = Math.atan2(-(z1 - z0), x1 - x0); m.castShadow = !!corr; m.receiveShadow = true; m.userData.estatico = true; m.userData.cheia = 'viga'; return m;

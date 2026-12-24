@@ -6,7 +6,7 @@ from scipy import ndimage
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(os.path.dirname(AQUI))
-BASE = dict(madeira='#4a3020', clara='#6e5236', velha='#7a5a3c', casca='#5a4634', tijolos='#7a4a36', cimento='#8a857a', terra='#3a2c1e', fundido='#6a6660', cromado='#9a9894', latao='#8a6a34', dourado='#7a5522', couro='#6a4a34', marmore='#8c8678', azulejo='#a9a69a', papelaoV='#8a6a45', papelao='#8a6a45', preto='#0c0b0a', escuro='#0c0a09', espelhado='#4a5254', espelho='#30383c', vidro=None, barro='#5a2612', quadro='#3a3026', louca='#d8d4c8', metal='#5c5650', lata='#7a3d22')
+BASE = dict(madeira='#4a3020', clara='#6e5236', velha='#7a5a3c', casca='#5a4634', tijolos='#7a4a36', cimento='#8a857a', terra='#3a2c1e', fundido='#6a6660', cromado='#75736f', latao='#574322', dourado='#4e3819', couro='#6a4a34', marmore='#8c8678', azulejo='#a9a69a', papelaoV='#8a6a45', papelao='#8a6a45', preto='#0c0b0a', escuro='#0c0a09', espelhado='#4a5254', espelho='#30383c', vidro=None, barro='#5a2612', quadro='#3a3026', louca='#d8d4c8', metal='#5c5650', lata='#7a3d22')
 srgb = lambda c: (lambda v: np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4))(np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)]) / 255.)
 hexa = lambda l: '%02x%02x%02x' % tuple(int(round(float(np.clip(v, 0, 1)) * 255)) for v in np.where(l <= .0031308, l * 12.92, 1.055 * np.clip(l, 1e-6, 1) ** (1 / 2.4) - .055))
 _f = {}
