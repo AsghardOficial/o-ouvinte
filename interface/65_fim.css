@@ -1,11 +1,9 @@
 /* ---------- fim da partida ---------- */
-#fim .ffCap{color:var(--iu-latao2);font-family:var(--iu-c);font-weight:600}
-#fim h1{font-family:var(--iu-t);font-weight:700;letter-spacing:0;color:var(--iu-osso)}
-#fim.perdeu h1{color:#ffd8c4;text-shadow:0 2px 2px #5a0c06,0 0 40px rgba(210,24,10,.55),0 6px 24px #000}#fim.ganhou h1{color:var(--iu-latao2);text-shadow:0 2px 2px #4a2c0a,0 0 40px rgba(255,205,130,.30),0 6px 24px #000}
-#fim .sub{color:#e6dac2;font-family:var(--iu-c)}
-#fim .ffGraf header{color:var(--iu-osso2);font-family:var(--iu-c)}#fim .ffGraf header b{color:var(--iu-latao2)}#fim .ffGraf header em{color:#ff9a7c}
-#fim .ffDica{color:#d9ccb4;font-family:var(--iu-c)}#fim .ffDica b{color:#fff1d6}
-#fim .ffNum dt{color:var(--iu-osso2);font-family:var(--iu-c);font-size:16px}#fim .ffNum dd{color:var(--iu-osso);font-family:var(--iu-c)}#fim .ffNum dd small{color:var(--iu-osso2)}#fim .ffNum .ouro dd{color:var(--iu-latao2)}
-#fim .ffNum .ouro .moeda{width:30px;height:30px;border:0;border-radius:50%;background-color:transparent;background-size:100% 100%;box-shadow:none}#fim .ffNum .moeda::before,#fim .ffNum .moeda::after{content:none}
-#fim .ffGente{color:var(--iu-osso);font-family:var(--iu-c)}#fim .ffGente small{color:var(--iu-osso2)}
-#fim .ffBotoes button{font:600 20px/1 var(--iu-c)}#fim .ffBotoes button.forte{font:700 25px/1 var(--iu-t)}
+#fim .ffCap{color:var(--iu-2);font-weight:400}
+#fim h1,#fim.perdeu h1,#fim.ganhou h1{font-family:var(--iu-c);font-weight:500;letter-spacing:.005em;color:var(--iu-1);text-shadow:none}
+#fim .sub{color:#d6d3cf}
+#fim .ffGraf header{color:var(--iu-2);font-weight:400}#fim .ffGraf header b{color:var(--iu-1);font-weight:500}#fim .ffGraf header em{color:#ff8a80}
+#fim .ffDica{color:var(--iu-2)}#fim .ffDica b{color:var(--iu-1);font-weight:500}
+#fim .ffNum dt{color:var(--iu-2);font-size:16px}#fim .ffNum dd,#fim .ffNum .ouro dd{color:var(--iu-1);font-weight:500}#fim .ffNum dd small{color:var(--iu-2);font-weight:400}#fim .ffNum .ouro .moeda{width:19px;height:19px}
+#fim .ffGente{color:var(--iu-1);font-weight:400}#fim .ffGente li::before{width:7px;height:7px;background:var(--iu-1)}#fim .ffGente li.pego::before{background:var(--iu-v)}#fim .ffGente small{color:var(--iu-2)}
+#fim .ffBotoes button{border-radius:4px;font-size:19.500px}

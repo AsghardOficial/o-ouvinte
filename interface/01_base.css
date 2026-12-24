@@ -1,27 +1,26 @@
-/* a interface do jogo e o radio de valvulas da familia Moura: latao, baquelite, vidro vermelho aceso.
+/* a interface do jogo e minimalista: preto, branco e uma letra so (Barlow Condensed).
+   o unico enfeite e a linha vermelha fina: ela e o som. Aparece no nome do jogo, no que esta escolhido e no limite do barulho.
    os lugares de cada coisa continuam os de sempre (motor/44_telas.js e o css antigo cuidam disso); aqui e so a aparencia */
-:root{--iu-osso:#efe5cf;--iu-osso2:#bfb196;--iu-osso3:#94876f;--iu-latao:#c9a05c;--iu-latao2:#ebcb8b;--iu-rubi:#c02a20;--iu-t:'Cormorant SC',Georgia,serif;--iu-i:'Cormorant Garamond',Georgia,serif;--iu-c:'Barlow Condensed',Arial,sans-serif}
-/* tecla de baquelite; acesa = vidro ambar com a lampada ligada */
-$tecla{border:0 solid transparent;border-image-slice:54 57 54 57 fill;border-image-width:20px 21px;border-image-outset:3px;border-image-repeat:stretch;border-radius:9px;background:none;box-shadow:0 5px 12px rgba(0,0,0,.55);color:var(--iu-osso);font-family:var(--iu-c);font-weight:600;text-shadow:0 -1px 0 rgba(0,0,0,.9),0 1px 0 rgba(255,235,200,.10);letter-spacing:.012em;text-transform:none}
-$tecla:hover{background:none;color:#fff6e2;box-shadow:0 5px 12px rgba(0,0,0,.55);filter:brightness(1.18)}
-$acesa,$acesa:hover{color:#2c1505;text-shadow:0 1px 0 rgba(255,232,180,.45);box-shadow:0 5px 12px rgba(0,0,0,.5),0 0 20px rgba(255,170,50,.28)}
-/* vidro vermelho aceso: o botao principal de cada tela */
-$forte{border:0 solid transparent;border-image-slice:60 66 60 66 fill;border-image-width:28px 31px;border-image-outset:4px;border-image-repeat:stretch;border-radius:10px;background:none;box-shadow:0 8px 20px rgba(0,0,0,.6),0 0 34px rgba(190,24,12,.22);color:#fdf1da;text-shadow:0 1px 2px rgba(40,0,0,.95),0 0 16px rgba(255,130,70,.35)}
-$forte:hover{background:none;box-shadow:0 8px 20px rgba(0,0,0,.6),0 0 40px rgba(220,40,20,.42);filter:brightness(1.14)}
-$forte::before{content:none}
-#menu .mnLista .mnForte b,#lobby .mnCol .mnForte b,#clique .mnCol .mnForte b{font:700 clamp(25px,2.65vw,31px)/.92 var(--iu-t);color:#fdf1da;letter-spacing:.015em;text-shadow:inherit}
-#menu .mnLista .mnForte small,#lobby .mnCol .mnForte small,#clique .mnCol .mnForte small{font-family:var(--iu-c);color:#f0cba8;text-shadow:0 1px 2px rgba(40,0,0,.95)}
-/* campo de escrever ou de escolher: fio de latao em volta de um fundo escuro */
-$campo{border:0 solid transparent;border-image-slice:26;border-image-width:19px;border-image-outset:2px;border-image-repeat:stretch;border-radius:9px;background-color:rgba(9,7,6,.90);box-shadow:0 5px 14px rgba(0,0,0,.5);color:var(--iu-osso);font-family:var(--iu-c)}
-/* moldura grande */
-/* a borda e de verdade (20 px) para o texto que rola nunca passar por cima da moldura; por isso o quadro e 40 px mais largo que o antigo */
-$painel{outline:0;width:min(600px,100%);padding:16px clamp(14px,2.2vw,24px);border:20px solid transparent;border-image-slice:46;border-image-width:29px;border-image-outset:9px;border-radius:14px;background:radial-gradient(120% 70% at 50% 0%,rgba(96,56,24,.40),transparent 62%),linear-gradient(180deg,#1b110b,#0d0806);background-clip:border-box;background-origin:border-box;box-shadow:0 30px 70px #000,inset 0 0 60px rgba(0,0,0,.55);color:var(--iu-osso);font-family:var(--iu-c)}
-/* vidro redondo */
-$disco{border:0;border-radius:50%;background-color:transparent;background-size:100% 100%;background-repeat:no-repeat;box-shadow:0 5px 14px rgba(0,0,0,.6);color:var(--iu-latao2)}
-$disco:hover{border:0;background-color:transparent;color:#fff1d2}
+:root{--iu-1:#f2f0ed;--iu-2:#b0ada9;--iu-3:#8a8783;--iu-f:rgba(255,255,255,.12);--iu-o:rgba(255,255,255,.26);--iu-v:#e8352c;--iu-q:#0d0d0f;--iu-c:'Barlow Condensed',Arial,sans-serif}
+/* botao comum: so o contorno */
+$botao{border:1px solid var(--iu-o);border-radius:4px;background:rgba(255,255,255,.04);box-shadow:none;color:var(--iu-1);font-family:var(--iu-c);font-weight:500;letter-spacing:.01em;text-transform:none;text-shadow:none}
+$botao:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.48);box-shadow:none;color:#fff}
+$botao:active{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.48)}
+/* escolhido: contorno branco e a linha vermelha embaixo */
+$acesa,$acesa:hover,$acesa:active{border-color:rgba(255,255,255,.72);background:rgba(255,255,255,.10);box-shadow:inset 0 -2px 0 var(--iu-v);color:#fff}
+/* botao principal de cada tela: um pouco mais claro e com a linha vermelha do lado */
+$forte{border:0;border-radius:3px;background:rgba(255,255,255,.10);box-shadow:inset 3px 0 0 var(--iu-v),inset 0 0 0 1px rgba(255,255,255,.20);color:#fff;font-family:var(--iu-c);font-weight:600;letter-spacing:.01em;text-transform:none;text-shadow:none}
+$forte:hover{background:rgba(255,255,255,.16);box-shadow:inset 3px 0 0 var(--iu-v),inset 0 0 0 1px rgba(255,255,255,.34);color:#fff;filter:none}
+$forte:active{background:rgba(255,255,255,.24)}
+$forte::before,$forte::after{content:none}
+/* campo de escrever ou de escolher */
+$campo{border:1px solid var(--iu-o);border-radius:4px;background-color:rgba(8,8,10,.62);box-shadow:none;color:var(--iu-1);font-family:var(--iu-c);text-shadow:none}
+/* quadro */
+$painel{border:1px solid var(--iu-f);border-radius:6px;outline:0;background:var(--iu-q);box-shadow:none;color:var(--iu-1);font-family:var(--iu-c)}
+/* botao redondo por cima da cena */
+$disco{border:1.500px solid rgba(255,255,255,.34);border-radius:50%;background:rgba(10,10,12,.42);box-shadow:none;color:var(--iu-1)}
 $disco::before,$disco::after{content:none}
-/* chavinha */
-$chave,$chave:checked{width:52px;height:31px;border:0;border-radius:0;background-color:transparent;background-size:100% 100%;background-position:0 0;background-repeat:no-repeat;transition:none}
-$chave::after{content:none}
-/* mostrador fino do radio (controles de deslizar) */
-$regua,$regua0{border:0 solid transparent;border-image-slice:18 20 18 20 fill;border-image-repeat:stretch}
+$disco2{border-color:var(--iu-1);background:var(--iu-1);color:#101011;text-shadow:none}
+/* chavinha de ligar e desligar */
+$chave{border:1px solid rgba(255,255,255,.36);background:none}$chave::after{background:var(--iu-2)}
+$chave:checked{border-color:var(--iu-1);background:var(--iu-1)}$chave:checked::after{background:#101011}

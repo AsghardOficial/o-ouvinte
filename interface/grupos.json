@@ -14,12 +14,10 @@
   "#fim .ffBotoes button.forte",
   "#p2 .menu nav button.forte"
  ],
- "tecla": [
-  "#menu .mnLista .mnOp",
-  "#lobby .mnCol .mnOp",
-  "#clique .mnCol .mnOp",
+ "botao": [
   "#menu .mnCodigo button",
   "#lobby #bCopiar",
+  "#historia .cpFichas button",
   "#config .secao button:not(.nivel):not(.preset):not(.forte)",
   "#config .nivel",
   "#config .preset",
@@ -36,7 +34,6 @@
   "#fim .ffBotoes button:not(.forte)",
   "#bPularCena",
   "#bPularMorte",
-  "#p2 .menu nav button:not(.forte)",
   "#p2 button.p2b",
   "#p2 .escolhas button",
   "#t2qte .t2tecla:not(.toque)"
@@ -47,32 +44,16 @@
   ".mesa .msMisturas button.ativa",
   ".mesa .msSeg button.ativa",
   ".mesa .msMudo.on",
-  "#p2 .escolhas button.sel",
-  "#t2qte .t2tecla.ok:not(.toque)"
+  "#p2 .escolhas button.sel"
  ],
  "campo": [
-  "#menu .mnTopo .mnPerfil",
-  "#menu .mnTopo .mnMoedas",
   "#menu .mnCodigo input",
   "#lobby .lbCampo select",
   "#config select",
   "#perfil input[type=text]",
   "#perfil input[type=password]",
   "#tutorial select",
-  "#amigosCanto input[type=text]",
-  "#p2 .inv .item"
- ],
- "regua": [
-  "#configAbas .aba.ativa",
-  "#config input[type=range]",
-  "#tutorial input[type=range]",
-  "#hud .barra.barulho"
- ],
- "regua0": [
-  ".medidorMic .medidor",
-  "#tutorial .medidor",
-  "#hud .barra:not(.barulho)",
-  "#t2qte .t2barra"
+  "#amigosCanto input[type=text]"
  ],
  "painel": [
   "#ajuda .painel",
@@ -85,14 +66,8 @@
  ],
  "disco": [
   "#amigosCanto .amigosBola",
-  "#historia #bHistVoltar",
   ".btoque:not([data-acao=poder])",
   "#p2 .toqueUI .bt.ic"
- ],
- "chave": [
-  "#config .marca input[type=checkbox]",
-  "#config .msChave input",
-  "#tutorial .marca input[type=checkbox]"
  ],
  "disco2": [
   ".btoque.apertado:not([data-acao=poder])",
@@ -101,5 +76,14 @@
   "#p2 .toqueUI .bt.ic.ap",
   "#p2 .toqueUI .bt.ic.on",
   "#p2 .toqueUI .bt.ic.usar.pode"
+ ],
+ "chave": [
+  "#config .marca input[type=checkbox]",
+  "#config .msChave input",
+  "#tutorial .marca input[type=checkbox]"
+ ],
+ "regua": [
+  "#config input[type=range]",
+  "#tutorial input[type=range]"
  ]
 }

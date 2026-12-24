@@ -1,12 +1,16 @@
 /* ---------- celular em pe (os menus tambem abrem assim) ---------- */
 @media(max-width:760px){
-#configAbas{gap:0}#configAbas .aba{height:54px;padding:4px 5px 6px;gap:5px;font-size:15.500px;line-height:1}#configAbas .aba svg{width:21px;height:21px}
-#config .msFicha{padding:10px 2px 12px;background:#19110a;box-shadow:0 -1px 0 rgba(201,160,92,.45),0 -14px 18px rgba(20,13,8,.85),0 30px 0 #19110a}
+#configAbas .aba{font-size:15.500px;line-height:1}
+#config .msFicha{background:#0b0b0d;box-shadow:0 -1px 0 var(--iu-f),0 30px 0 #0b0b0d}
 body[data-tela=ajuda] #bAmigos{display:none}
 .painelAberto .amigoConvite{position:relative;z-index:5;margin-left:6px}
 }
+@media(max-aspect-ratio:1/1){
+#menu .mnLogo{height:calc(min(19vw,96px)*.92);font-size:min(16vw,82px)}
+#menu .mnLista .mnForte,#lobby .mnCol .mnForte,#clique .mnCol .mnForte{width:100%}
+}
 @media(max-width:560px){
 #historia .cpAba{font-size:16.500px;padding:0}#historia #cpAbas{gap:7px}#historia .cpTopo{gap:9px;padding-left:4px}
-#lobby .lbPlacas li{width:29vw;margin-left:-14.500vw;padding:7px 9px 8px}#lobby .lbPlacas b,#lobby .lbPlacas li.eu b{font-size:18px}#lobby .lbPlacas small{font-size:15px}
-#lobby .lbPlacas.cheia li{width:23vw;margin-left:-11.500vw;padding:7px 6px 8px}#lobby .lbPlacas.cheia b,#lobby .lbPlacas.cheia li.eu b{font-size:16px}
+#lobby .lbPlacas li{width:29vw;margin-left:-14.500vw}#lobby .lbPlacas b,#lobby .lbPlacas li.eu b{font-size:18px}#lobby .lbPlacas small{font-size:15px}
+#lobby .lbPlacas.cheia li{width:23vw;margin-left:-11.500vw}#lobby .lbPlacas.cheia b,#lobby .lbPlacas.cheia li.eu b{font-size:16px}
 }

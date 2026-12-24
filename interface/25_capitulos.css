@@ -1,17 +1,13 @@
 /* ---------- capitulos, temporadas e colecao ---------- */
-#historia #bHistVoltar svg{width:22px;height:22px}
-#historia .cpAba{font:600 clamp(18px,1.9vw,22px)/1 var(--iu-c);color:#b7a688;letter-spacing:0;text-shadow:0 2px 6px #000}#historia .cpAba:hover{color:var(--iu-latao2)}#historia .cpAba.on{color:var(--iu-osso)}
-#historia .cpAba::after{bottom:3px;height:3px;border-radius:2px;background:linear-gradient(180deg,#ff7a5c,#c5201a 45%,#6d0a07);box-shadow:0 0 10px rgba(255,70,40,.65)}
-.cpItem{border-top:1px solid rgba(201,160,92,.26)}
-#historia .cpOp{font:700 clamp(23px,2.500vw,30px)/1 var(--iu-t);color:#d8c8a8;text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.8)}#historia .cpOp i.n{font:700 clamp(23px,2.500vw,30px)/1 var(--iu-t);font-variant-numeric:lining-nums;color:var(--iu-latao);width:1.15em}#historia .cpOp svg{color:var(--iu-latao)}#historia .cpItem.feito .cpOp svg{color:#8fd4a4}#historia .cpItem.fechado .cpOp{color:#94876f}#historia .cpItem.fechado .cpOp svg{color:#94876f}
-#historia .cpItem.on .cpOp{color:#fff3da}#historia .cpItem.on .cpOp i.n{color:#ff8a66}
-#historia .cpOp::before{width:4px;border-radius:2px;background:linear-gradient(90deg,#7d0d08,#ff6a4a 45%,#7d0d08);box-shadow:0 0 12px rgba(255,70,40,.75)}
-.cpMais p{color:#e6dac2;font:400 clamp(17px,1.700vw,19px)/1.32 var(--iu-c);text-shadow:0 1px 6px #000}
-#historia .cpAcoes .cpJogar{min-height:52px;padding:0 30px;align-items:center}#historia .cpAcoes .cpJogar b{font:700 26px/1 var(--iu-t);color:#fdf1da;text-shadow:0 1px 2px rgba(40,0,0,.95),0 0 16px rgba(255,130,70,.35)}
-#historia .cpAcoes .cpLink{color:var(--iu-latao2);font:600 18px/1 var(--iu-c);text-decoration-color:rgba(201,160,92,.6)}#historia .cpAcoes .cpLink:hover{color:#fff1d2}
-.cpNota{border-top:1px solid rgba(201,160,92,.26);color:var(--iu-osso2);font:400 17px/1.3 var(--iu-c)}.cpTrava{color:var(--iu-osso2);font:500 17.500px/1.2 var(--iu-c)}
-.cpGrupo h3{font:700 clamp(23px,2.500vw,29px)/1 var(--iu-t);color:var(--iu-osso);text-shadow:0 2px 6px #000}.cpGrupo h3 small{color:var(--iu-latao2);font:600 17px/1 var(--iu-c)}.cpGrupo>p{color:var(--iu-osso2);font:400 17px/1.35 var(--iu-c)}
-/* cada achado e a propria coisa: etiqueta de fita, foto com borda e folha de papel */
-#historia .cpFichas{gap:9px}#historia .cpFichas button{position:relative;min-height:44px;padding:0 14px;border:0;border-radius:3px;background:linear-gradient(180deg,#f0e3c4,#d3bd92);box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -2px 5px rgba(90,60,20,.28) inset,0 4px 9px rgba(0,0,0,.6);color:#2a1a0c;font:600 17.500px/1 var(--iu-c);text-shadow:0 1px 0 rgba(255,250,235,.5)}#historia .cpFichas button:hover{color:#120a03;filter:brightness(1.07)}#historia .cpFichas button small{color:#6d5330}
-#historia .cpGrupo.fitas .cpFichas button{padding:9px 16px 5px;background:linear-gradient(180deg,#b3261c 0 7px,#f0e3c4 7px 9px,transparent 9px),linear-gradient(180deg,#efe3c7,#d8c59e);border-radius:4px}
-#historia .cpGrupo.fotos .cpFichas button{border:5px solid #efe8d6;border-bottom-width:9px;background:linear-gradient(160deg,#6d5537,#33261a);color:#f7ecd4;text-shadow:0 1px 3px #000;border-radius:2px}
+#historia #bHistVoltar{border:0;background:none}#historia #bHistVoltar svg{width:26px;height:26px}
+#historia .cpAba{color:var(--iu-3);font:500 clamp(19px,2vw,23px)/1 var(--iu-c)}#historia .cpAba:hover{color:#d6d3cf}#historia .cpAba.on{color:var(--iu-1)}
+#historia .cpAba::after{background:var(--iu-v)}
+.cpItem,.cpNota{border-top-color:var(--iu-f)}
+#historia .cpOp{color:#d6d3cf;font:500 clamp(21px,2.300vw,27px)/1 var(--iu-c);text-shadow:0 1px 8px rgba(0,0,0,.75)}#historia .cpOp i.n{color:var(--iu-3);font-weight:400}#historia .cpOp svg,#historia .cpItem.feito .cpOp svg{color:var(--iu-2)}
+#historia .cpItem.fechado .cpOp,#historia .cpItem.fechado .cpOp svg{color:var(--iu-3)}#historia .cpItem.on .cpOp,#historia .cpItem.on .cpOp i.n{color:#fff}
+.cpMais p{color:#d6d3cf;font:400 clamp(17px,1.700vw,19px)/1.34 var(--iu-c)}
+#historia .cpAcoes .cpJogar b{font:600 22px/1 var(--iu-c);color:inherit}#historia .cpAcoes .cpJogar{padding:0 28px;align-items:center}
+#historia .cpAcoes .cpLink{color:var(--iu-2);font:500 18px/1 var(--iu-c);text-decoration-color:var(--iu-o)}
+.cpNota,.cpTrava,.cpGrupo>p{color:var(--iu-2);font:400 17px/1.32 var(--iu-c)}
+.cpGrupo h3{color:var(--iu-1);font:600 clamp(20px,2.100vw,24px)/1.1 var(--iu-c)}.cpGrupo h3 small{color:var(--iu-2);font:400 17px/1 var(--iu-c)}
+#historia .cpFichas button{font-size:18px}#historia .cpFichas button small{color:var(--iu-2)}

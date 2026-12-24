@@ -1,22 +1,20 @@
-/* ---------- mesa de som ---------- */
-.msTopo>span{color:var(--iu-osso2);font:500 18px/1 var(--iu-c)}
-.mesa button{min-height:44px;padding:0 18px;font:600 18px/1 var(--iu-c)}
-.msMesa{border-radius:10px;background:linear-gradient(180deg,#241710,#120b07 60%,#0c0705);box-shadow:inset 0 0 0 1px rgba(201,160,92,.38),inset 0 2px 0 rgba(255,220,170,.10),inset 0 0 34px rgba(0,0,0,.65),0 10px 24px rgba(0,0,0,.5)}
-.msGrupo+.msGrupo{box-shadow:-1px 0 0 #050302,-2px 0 0 rgba(201,160,92,.24)}
-.msGrupo h4{color:var(--iu-latao2);font:700 18px/1.1 var(--iu-t)}
-.msTira.sel{background:linear-gradient(180deg,rgba(240,190,110,.16),rgba(240,190,110,.04))}.msTira>.svgIc{color:#c4a878}.msTira.sel>.svgIc,.msTira>.svgIc:hover{color:#ffe9c0}.msTira.mudo>.svgIc{color:#5f5344}
-.msTrilho::before{background:rgba(201,160,92,.42)}
-.msFenda{width:9px;margin-left:-4.500px;border-radius:5px;background:linear-gradient(90deg,#000,#0d0705);box-shadow:0 0 0 1px rgba(201,160,92,.40),inset 0 2px 4px #000}.msLuz{background:linear-gradient(0deg,#b8791f 0,#f3bd5a 58%,#ff4a2c 84%)}
-.msBotao,.msTrilho:hover .msBotao{border-radius:4px;color:#2a1a0c;font:700 17.500px/1 var(--iu-c);background:linear-gradient(180deg,transparent 0 3px,rgba(70,42,14,.55) 3px 4px,rgba(255,252,240,.6) 4px 5px,transparent 5px calc(100% - 5px),rgba(70,42,14,.55) calc(100% - 5px) calc(100% - 4px),rgba(255,252,240,.6) calc(100% - 4px) calc(100% - 3px),transparent calc(100% - 3px)),linear-gradient(90deg,#b79c6c 0,#efe1bf 12%,#f8efd8 50%,#e8d8b2 88%,#a98d5d 100%);box-shadow:0 0 0 1px #2a1809,0 7px 11px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.7) inset}
-.msTira.mudo .msBotao,.msTira.mudo .msTrilho:hover .msBotao{background:linear-gradient(90deg,#2a2019,#54432f 50%,#241b14);color:#a3917a}
-.geral .msBotao,.geral .msTrilho:hover .msBotao{color:#ffeed2;text-shadow:0 1px 2px #3a0000;background:linear-gradient(180deg,rgba(255,190,150,.55) 0 1px,transparent 1px 3px,rgba(40,0,0,.6) 3px 4px,rgba(255,140,110,.35) 4px 5px,transparent 5px calc(100% - 5px),rgba(40,0,0,.6) calc(100% - 5px) calc(100% - 4px),rgba(255,140,110,.35) calc(100% - 4px) calc(100% - 3px),transparent calc(100% - 3px)),linear-gradient(90deg,#64090a 0,#b81b16 14%,#d92c20 50%,#a81511 86%,#56070a 100%);box-shadow:0 0 0 1px #e0b468,0 0 16px rgba(255,60,30,.35),0 7px 11px rgba(0,0,0,.7)}
-.dedo .msBotao span{background:#f3e7cb;color:#2a1a0c}
-.msMarca{color:#a8977a;font:500 14.500px/1 var(--iu-c)}
-/* plaquinha de latao com os nomes (no lugar da fita crepe) */
-.msFita,.msGrupo:nth-child(2n) .msFita{transform:none;margin:0 1px}
-.msFita::before{clip-path:none;border-radius:3px;background:repeating-linear-gradient(180deg,rgba(90,58,18,.10) 0 1px,rgba(255,240,200,.07) 1px 2px,transparent 2px 3px),linear-gradient(100deg,#b08a4c 0,#d9b978 22%,#c39d5d 48%,#e2c486 72%,#ab8447 100%);box-shadow:0 3px 6px rgba(0,0,0,.65),0 0 0 1px #3a230c,inset 0 1px 0 rgba(255,243,210,.75),inset 0 -1px 0 rgba(80,48,10,.6)}
-.msNome{color:#2b1a08;font:700 17px/1 var(--iu-c);text-shadow:0 1px 0 rgba(255,238,196,.55)}.msNome::after{bottom:4px;background:#a3160f}
-.msTexto h3{font:700 26px/1 var(--iu-t);color:var(--iu-latao2)}.msTexto p{color:#e3d6bd;font:400 17px/1.2 var(--iu-c)}.msFicha>.svgIc{color:var(--iu-latao2)}
-#config .msChave,#config .msAmigo{color:#e3d6bd}
-.mesa .msOuvir,.mesa .msOuvir:hover{color:#fdf1da}
-.telaPC .msTopo button{min-height:40px}
+/* ---------- mesa de som: um fio para cada som ---------- */
+.msTopo>span{color:var(--iu-2);font:400 17.500px/1 var(--iu-c)}
+.mesa button,.mesa .msSeg button,.mesa .msAcoes button{font:500 17.500px/1 var(--iu-c);border-radius:4px}
+.msMesa{border-top:1px solid var(--iu-f);border-bottom:1px solid var(--iu-f);border-radius:0;background:none;box-shadow:none}
+.msGrupo+.msGrupo{box-shadow:-1px 0 0 var(--iu-f)}
+.msGrupo h4{color:var(--iu-3);font:400 15.500px/1.1 var(--iu-c)}
+.msTira.sel{background:rgba(255,255,255,.055);border-radius:0}.msTira>.svgIc{color:var(--iu-2)}.msTira.mudo>.svgIc{color:#5d5b59}
+.msTrilho::before{background:rgba(255,255,255,.14)}
+.msFenda{width:2px;margin-left:-1px;border-radius:0;box-shadow:none;background:linear-gradient(0deg,rgba(255,255,255,.62) calc(var(--v)*100%),rgba(255,255,255,.18) calc(var(--v)*100%))}
+.msLuz{width:4px;margin-left:-2px;border-radius:0;background:linear-gradient(0deg,#fff 74%,var(--iu-v) 74%)}
+.msBotao,.msTrilho:hover .msBotao,.arrasta .msBotao,.geral .msBotao,.geral .msTrilho:hover .msBotao{border:1px solid rgba(255,255,255,.42);border-radius:3px;background:#17171a;box-shadow:none;color:var(--iu-1);font:500 17px/1 var(--iu-c)}
+.msBotao::before,.msBotao::after{content:none}
+.msTira.sel .msBotao,.msTira.sel .msTrilho:hover .msBotao{border-color:var(--iu-1);background:var(--iu-1);color:#101011;font-weight:600}
+.msTira.mudo:not(.sel) .msBotao,.msTira.mudo:not(.sel) .msTrilho:hover .msBotao{border-color:rgba(255,255,255,.2);background:#0f0f11;color:var(--iu-3);box-shadow:none}
+.dedo .msBotao span{border-radius:4px;background:var(--iu-1);color:#101011;box-shadow:none}
+.msMarca{color:var(--iu-3);font:400 14.500px/1 var(--iu-c)}
+.msFita,.msGrupo:nth-child(2n) .msFita{transform:none;margin:0}.msFita::before{content:none}
+.msNome{color:var(--iu-2);font:500 17px/1 var(--iu-c)}.msNome.sel{color:#fff}.msNome::after{bottom:1px;border-radius:0;background:var(--iu-v);transform:scaleX(0)}.msNome.sel::after{transform:none}
+.msFicha>.svgIc{color:var(--iu-1)}.msTexto h3{color:var(--iu-1);font:600 21px/1.1 var(--iu-c)}.msTexto p{color:var(--iu-2);font:400 17px/1.22 var(--iu-c)}
+#config .msChave,#config .msAmigo{color:#d6d3cf}
