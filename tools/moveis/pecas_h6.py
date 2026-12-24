@@ -56,4 +56,7 @@ def lustreM(): # lustre de latao e cristal, apagado e empoeirado (y = 0 e o forr
     pg = lambda s=1.: torno([(0, -.032 * s), (.0075 * s, -.011 * s), (.0050 * s, 0), (0, .006 * s)], 5); m.add('brilho', junta(*[mv(pg(), (s * cos(a), Y + y, s * sin(a))) for s, y, n in ((.34, -.016, 16), (.15, .100, 9)) for a in np.linspace(0, 2 * pi, n, endpoint=False) if r.random() > .15], *[mv(pg(), (.355 * cos(a), Y + .068, .355 * sin(a))) for a in np.arange(8) * pi / 4], mv(pg(1.5), (0, Y - .150, 0))), cor='#6f7f80', ang=20)
     m.add('brilho', junta(*[tubo(catmull([V3(.15 * cos(a), Y + .125, .15 * sin(a)), V3(.235 * cos(a), Y + .010, .235 * sin(a)), V3(.34 * cos(a), Y + .026, .34 * sin(a))], 4), .0036, 4) for a in np.linspace(0, 2 * pi, 12, endpoint=False)]), cor='#6f7f80', ang=30); return m
 
-TODOS = {f.__name__: f for f in (mesaCoz, pele, vassouras, lustreM)}
+def closetV(): from pecas_s1 import estRoupa; return apaga(estRoupa(), 'closetV', .32, .62) # nichos do closet: a mesma roupa dobrada, desbotada e com po
+def tapetesV(): from pecas_s9 import tapetesP; return apaga(tapetesP(), 'tapetesV', .45, .60) # rolos de tapete velhos
+
+TODOS = {f.__name__: f for f in (mesaCoz, pele, vassouras, lustreM, closetV, tapetesV)}

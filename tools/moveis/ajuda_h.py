@@ -64,3 +64,21 @@ def lenha(m, x, y, z, L=.38, r=.045, Rt=None, sem=0, meia=False): # um toco de l
     m.add('velha', mv(junta(*p), (x, y, z), Q), cor=lambda V: srgb('#b08a5c') * (1 + .35 * ruido(V, 60.)[:, None]))
 def balde(m, x, y, z, r=.15, h=.26, cor='#8a8a84', a=0., tomba=0.): # balde de lata com alca caida
     Q = ry(a) @ rz(tomba); m.add('fundido', mv(cano([(0, .008), (r * .74, .006), (r * .76, 0), (r * .78, .006), (r * .98, h - .01), (r * 1.03, h - .006), (r * 1.03, h + .002), (r * .97, h), (r * .74, .016), (0, .016)], 20), (x, y, z), Q), cor=lambda V: ferro_velho(cor, '#5a2c16', '#2a2622')(V), ang=45); m.add('fundido', mv(tubo([V3(r * cos(t), h - .03 - .02 * sin(t), r * .98 * sin(t) * .98 + .012) for t in np.linspace(0, pi, 11)], .0035, 5), (x, y, z), Q), cor='#3a3632')
+def recorta(q, d): # fica so com a parte da peca onde d >= 0 (d por ponto da malha), com a borda lisa
+    V, F, U = np.asarray(q[0]), np.asarray(q[1]), np.asarray(q[2]); PV, PU = [], []
+    for f_, u_ in zip(F, U):
+        w = d[f_]; pts = [(V[i], u) for i, u in zip(f_, u_)]; out = []
+        if (w < 0).all(): continue
+        for a in range(3):
+            b = (a + 1) % 3
+            if w[a] >= 0: out.append(pts[a])
+            if (w[a] >= 0) != (w[b] >= 0): t = w[a] / (w[a] - w[b]); out.append((pts[a][0] + (pts[b][0] - pts[a][0]) * t, pts[a][1] + (pts[b][1] - pts[a][1]) * t))
+        for k in range(1, len(out) - 1): PV += [out[0][0], out[k][0], out[k + 1][0]]; PU.append([out[0][1], out[k][1], out[k + 1][1]])
+    return np.array(PV), np.arange(len(PV)).reshape(-1, 3), np.array(PU)
+def apaga(m, nome, k=.40, b=.62, so=None): # a mesma peca com os panos desbotados e empoeirados (k = quanta cor sobra, b = brilho)
+    m.nome = nome
+    for q in m.p:
+        if q['m'] in ('madeira', 'velha', 'fundido', 'cromado', 'latao') or so and q['m'] not in so or q['c'] is None: continue
+        def cor(V, c0=q['c']): c = np.asarray(c0(V) if callable(c0) else srgb(c0) * np.ones((len(V), 1))); l = c @ np.array([[.30], [.58], [.12]]); return (l + (c - l) * k) * b * V3(1.06, 1, .90)
+        q['c'] = cor
+    return m
