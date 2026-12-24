@@ -211,7 +211,8 @@
   G.entrar = async function (emGrupo) {
     P.ui.criar(); P.ui.mostrar(true); if (J.hd) J.hd.estado.quer = 'torre'; // (baixa primeiro os moveis desta temporada)
     P.audio.iniciar(); P.audio.silenciar(false, 0.1); P.audio.volumes(); if (J.audio.fundo) J.audio.fundo(false); // (a chuva da casa nao entra na torre)
-    if (!construido) { const c = P.ui.el('div', 'carregando', 'Montando a torre…'); P.ui.raiz.appendChild(c); await new Promise(r => setTimeout(r, 60)); construir(); c.remove(); }
+    const E = J.telaEntrada, primeira = !construido, esp = ms => new Promise(r => setTimeout(r, ms)); if (primeira && E) { const s = G.carregar && G.carregar(); E.abre({ foto: 't3', linha: 'Temporada 3' + (s && s.dia ? ' · Dia ' + s.dia : ''), titulo: 'A Torre de Kestrel Ridge', dicas: 't3' }); await esp(160); E.passo(0.72, 'Subindo a torre…', J.mobile ? 6000 : 2400); await esp(60); }
+    if (primeira) construir();
     else if (J.criarAmbiente && J.ambiente3D && renderer) J.criarAmbiente(renderer); // (voltando para a torre: usa os reflexos deste renderizador)
     G.emSala = !!emGrupo; G.ativo = true; ultimo = performance.now(); cancelAnimationFrame(rafId); rafId = requestAnimationFrame(quadro);
     if (!G._eventos) {
@@ -223,6 +224,7 @@
       addEventListener('blur', () => { for (const k in P.jog.teclas) P.jog.teclas[k] = false; });
     }
     if (P.toque) P.toque.iniciar(canvas);
+    if (primeira && E) (async () => { const t0 = performance.now(); E.passo(0.94, 'Ligando o rádio…', 1500); while (performance.now() - t0 < (J.leve ? 14000 : 900) && (!J.leve || !cozeu)) await esp(100); E.passo(1); await esp(300); E.fecha(); })(); // (no Modo desempenho espera a torre ficar leve)
     ['floresta_dia', 'floresta_noite', 'passo_madeira', 'passo_cascalho', 'passo_terra', 'vento', 'chuva', 'trovao1', 'trovao2', 'trovao3', 'tema_p2'].forEach(n => P.audio.carregar(n));
     if (emGrupo) { G.modo = 'menu'; P.ui.miraVisivel(false); P.ui.preto(0, 1.2); P.audio.silenciar(false, 1); P.clima.definir(18.35, 'limpo', 0); ['cabine', 'externa', 'sala'].forEach(k => P.torre.luzes[k] && P.torre.luzes[k].ligar(true, true)); return; } // na sala a historia comeca quando todos entram
     P.menu.abrir();

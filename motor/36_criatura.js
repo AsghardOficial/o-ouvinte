@@ -96,7 +96,7 @@ J.criatura = (() => {
     const por = { quadril: o.quadril, tronco: o.tronco, peito: o.peito, pescoco: o.pescoco, cabeca: o.cabeca, mandibula: o.mandibula };
     rel('cabeca', 'mandibula'); o.mandibula.position.copy(p); const queixo = p.clone(), lin = [];
     if (B.lin1) ['lin1', 'lin2', 'lin3'].reduce((a, n) => { const g = por[n] = novo(a[1], a[0], n); lin.push([g, g.position.clone()]); return [n, g]; }, ['mandibula', o.mandibula]);
-    const lados = ['E', 'D'], pes = [], pontas = [], torc = [], f3 = [], pol = [], orelhas = [[], []], pe0 = [], rel0 = [];
+    let folga = 0; const lados = ['E', 'D'], pes = [], pontas = [], torc = [], f3 = [], pol = [], orelhas = [[], []], pe0 = [], rel0 = [];
     lados.forEach((L, i) => {
       for (const k of [1, 2, 3]) orelhas[i].push(por['or' + k + L] = novo(o.cabeca, 'cabeca', 'or' + k + L));
       const P = o.pernas[i]; por['coxa' + L] = P.coxa; por['canela' + L] = P.canela; pes.push(por['pe' + L] = novo(P.canela.ponta, 'canela' + L, 'pe' + L)); pes[i].position.set(0, 0, 0); pontas.push(por['dpe' + L] = novo(pes[i], 'pe' + L, 'dpe' + L));
@@ -115,6 +115,7 @@ J.criatura = (() => {
     const R = { malha, orelhas, pes, pontas, pe0, rel0, hA, esq, novo: true, ligar(f) { nivela = f; } };
     esq.update = function () {
       if (R.enfeite) R.enfeite(R.dono);
+      // (Modo desempenho: fora da tela o cabelo so se mexe de vez em quando)
       // o queixo se solta para a frente quando a boca abre demais (nao entra no pescoco); a lingua acorda junto
       const ab = o.mandibula.rotation.x, sai = sv(ab, 0.42, 1.15), e = sv(ab, 0.30, 1.05), tl = performance.now() / 1000; o.mandibula.position.set(queixo.x, queixo.y - 0.010 * sai, queixo.z + 0.030 * sai); cresce(o.mandibula, o.cabeca);
       lin.forEach(([g, g0], k) => { g.position.copy(g0); if (k) g.position.multiplyScalar(1 + e * (k === 1 ? 0.55 : 0.95)); g.rotation.set(k ? e * ((k === 1 ? -0.34 : 0.30) + (k === 1 ? 0.20 : 0.42) * Math.sin(tl * 8.7 - k * 1.1)) : -0.16 * e, e * (k === 1 ? 0.16 : k ? 0.34 : 0.05) * Math.sin(tl * 6.1 - k * 0.9), 0); cresce(g, g.parent); });
@@ -125,7 +126,7 @@ J.criatura = (() => {
       }
       for (const [g, d] of f3) { g.rotation.x = 0.06 + d.f2.rotation.x * 0.66; cresce(g, d.f2); }
       if (nivela) for (let i = 0; i < 2; i++) { nivela(i); cresce(pes[i], o.pernas[i].canela.ponta); cresce(pontas[i], pes[i]); }
-      if (R.cabelo) R.cabelo.passo(); mexeOlhos(R.dono);
+      if (R.cabelo && (!J.leve || J.leve.visto(o.cabeca, 1.6) || !(++folga % 6))) R.cabelo.passo(); mexeOlhos(R.dono);
       aplica.call(this);
     };
     if (J.cabelo && !o.semCabelo) try { const rd = J._renderer; if (!rd || !rd.capabilities || !(rd.capabilities.maxVertexUniforms < 320)) R.cabelo = J.cabelo.criar(o, D); } catch (e) { console.warn('cabelo', e); }

@@ -82,24 +82,28 @@
   // material enxuto: sem os mapas que a conta leve nem usa (menos memoria, menos programas diferentes para a placa montar)
   const MP = THREE.Material.prototype, EX = new WeakSet(), SO_BRILHO = ['envMap'], RELEVOS = ['normalMap', 'bumpMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'lightMap', 'clearcoatNormalMap', 'envMap'];
   function enxugar(m) { if (!m || EX.has(m)) return; EX.add(m); if (!(m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshLambertMaterial)) return; const l = m.onBeforeCompile === MP.onBeforeCompile || (m.userData && m.userData.misto) ? RELEVOS : SO_BRILHO; let mudou = false; for (const k of l) if (m[k]) { m[k] = null; mudou = true; } if (mudou) m.needsUpdate = true; }
-  function podarTudo(cena) { if (cena.environment) cena.environment = null; cena.traverse(o => { const mt = o.material; if (mt) { if (Array.isArray(mt)) mt.forEach(enxugar); else enxugar(mt); } if (!o.isMesh || o.isInstancedMesh || PODA.get(o.geometry) === o.geometry) return; const c = REGRA(o); if (!c) return; const g = o.geometry, t = (g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0) / 3; if (t < 700) return; const m = podar(g, c); if (m !== g) o.geometry = m; }); }
+  // gente: o rosto e as maos ficam com muito mais detalhe que a roupa (medidas do corpo parado, em metros)
+  const CABECA = (x, y, z) => y > 1.49 && Math.abs(x) < 0.13 ? (z > 0.045 ? 0.32 : 0.55) : Math.abs(x) > 0.42 && y < 1.2 ? 0.6 : 1, alta = g => { if (!g.boundingBox) g.computeBoundingBox(); return g.boundingBox.max.y - g.boundingBox.min.y > 0.15; };
+  function podarTudo(cena) { if (cena.environment) cena.environment = null; cena.traverse(o => { const mt = o.material; if (mt) { if (Array.isArray(mt)) mt.forEach(enxugar); else enxugar(mt); } if (!o.isMesh || o.isInstancedMesh || PODA.get(o.geometry) === o.geometry) return; const c = REGRA(o); if (!c) return; const g = o.geometry, t = (g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0) / 3; if (t < 800) return; const m = podar(g, c, o.isSkinnedMesh && o.userData.hdPersonagem && alta(g) ? CABECA : null); if (m !== g) o.geometry = m; }); }
 
   // ------------------------------------------------------------------ antes de cada desenho
-  const EXTRA = []; let q = 0;
+  const EXTRA = [], OLHO = { x: 0, y: 0, z: 0, a: 0, b: 0, c: -1, an: 3 }; let q = 0;
+  // a ultima camera desenhada esta vendo este ponto? (raio r em volta)
+  function visto(o, r) { const e = o.matrixWorld.elements, x = e[12] - OLHO.x, y = e[13] - OLHO.y, z = e[14] - OLHO.z, d = Math.hypot(x, y, z); return d < r * 1.5 || Math.acos(Math.max(-1, Math.min(1, (x * OLHO.a + y * OLHO.b + z * OLHO.c) / d))) < OLHO.an + Math.asin(r / d); }
   function antes(cena, cam) {
     if (q++ % 15 === 0) podarTudo(cena); for (const g of EXTRA) g(cena, cam);
-    if (!CONJ.size) return; if (cam.parent) cam.updateWorldMatrix(true, false); else cam.updateMatrixWorld(); p.setFromMatrixPosition(cam.matrixWorld); const e = cam.matrixWorld.elements; f.set(-e[8], -e[9], -e[10]).normalize();
-    const t = Math.tan((cam.fov || 60) * Math.PI / 360) / (cam.zoom || 1), an = Math.atan(t * Math.hypot(1, cam.aspect || 1)) + 0.08;
+    if (cam.parent) cam.updateWorldMatrix(true, false); else cam.updateMatrixWorld(); p.setFromMatrixPosition(cam.matrixWorld); const e = cam.matrixWorld.elements; f.set(-e[8], -e[9], -e[10]).normalize();
+    const t = Math.tan((cam.fov || 60) * Math.PI / 360) / (cam.zoom || 1), an = Math.atan(t * Math.hypot(1, cam.aspect || 1)) + 0.08; if (!cena.userData.mao) { OLHO.x = p.x; OLHO.y = p.y; OLHO.z = p.z; OLHO.a = f.x; OLHO.b = f.y; OLHO.c = f.z; OLHO.an = an; }
     CONJ.forEach(R => { let o = R.ims[0].parent, vis = !!o, topo = o; while (o) { if (!o.visible) vis = false; topo = o; o = o.parent; } if (topo !== cena) { if (!topo || !topo.isScene) { if (++R.fora > 900) CONJ.delete(R); } return; } R.fora = 0; if (vis) recorta(R, an); });
   }
   function ligar(r) { if (r.__leve) return; r.__leve = true; const ma = Math.min(2, r.capabilities.getMaxAnisotropy()); r.capabilities.getMaxAnisotropy = () => ma; const d = r.render;
     r.render = function (cena, cam) {
       if (!cena || !cena.isScene || r.getRenderTarget() !== null) return d.call(r, cena, cam); antes(cena, cam);
       // a neblina e o fundo entram depois da cor de cinema: passam aqui pela mesma curva (senao ficam escuros demais)
-      const n = r.toneMapping === THREE.ACESFilmicToneMapping ? cena.fog && cena.fog.color : null, b = r.toneMapping === THREE.ACESFilmicToneMapping && cena.background && cena.background.isColor ? cena.background : null; if (!n && !b) return d.call(r, cena, cam);
-      if (n) { cn.copy(n); filma(n, r.toneMappingExposure); } if (b) { cb.copy(b); filma(b, r.toneMappingExposure); } try { return d.call(r, cena, cam); } finally { if (n) n.copy(cn); if (b) b.copy(cb); }
+      const pinta = (a, b) => { L.desenhando(true); try { return d.call(r, a, b); } finally { L.desenhando(false); } }, n = r.toneMapping === THREE.ACESFilmicToneMapping ? cena.fog && cena.fog.color : null, b = r.toneMapping === THREE.ACESFilmicToneMapping && cena.background && cena.background.isColor ? cena.background : null; if (!n && !b) return pinta(cena, cam);
+      if (n) { cn.copy(n); filma(n, r.toneMappingExposure); } if (b) { cb.copy(b); filma(b, r.toneMappingExposure); } try { return pinta(cena, cam); } finally { if (n) n.copy(cn); if (b) b.copy(cb); }
     }; L.renderer = r; }
   const cn = new THREE.Color(), cb = new THREE.Color(), fx = (x, e) => { const t = Math.max(x * e - 0.00324, 0); return Math.min((t * (0.8984 * t + 0.2347)) / (t * (0.8981 * t + 0.2901) + 0.06), 1); };
   function filma(c, e) { const a = fx(c.r, e), b = fx(c.g, e), d = fx(c.b, e), l = 0.2 * (a * 0.2126 + b * 0.7152 + d * 0.0722); c.setRGB(a * 0.8 + l, b * 0.8 + l, d * 0.8 + l); }
-  Object.assign(L, { recorte, podar, podarTudo, enxugar, ligar, extra: f => EXTRA.push(f), get conjuntos() { return CONJ; } });
+  Object.assign(L, { visto, recorte, podar, podarTudo, enxugar, ligar, extra: f => EXTRA.push(f), get conjuntos() { return CONJ; } });
 })();

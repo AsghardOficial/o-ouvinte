@@ -94,7 +94,7 @@ J.pessoa = (() => {
   }
 
   // ---------- texturas ----------
-  let baixar = async u => (await (await fetch('assets/' + u)).arrayBuffer());
+  let baixar = async u => (await (await fetch((J.RAIZ || '') + 'assets/' + u)).arrayBuffer());
   // enquanto a imagem nao chega fica um pixel neutro no lugar dela (sem ele a roupa aparecia preta por um instante)
   const PROVISORIA = n => n === 'davi_rosto' ? [255, 0, 0] : /_cor$/.test(n) ? [172, 172, 172] : /_nor$/.test(n) ? [128, 128, 255] : null;
   function tex(nome, srgb) {
@@ -249,7 +249,7 @@ J.pessoa = (() => {
   }
   let geoOlho = null;
   function geomOlho(r) {
-    if (geoOlho) return geoOlho; const g = new THREE.SphereGeometry(r, 40, 30); g.rotateX(Math.PI / 2); const p = g.attributes.position, uv = g.attributes.uv, v = new THREE.Vector3();
+    if (geoOlho) return geoOlho; const g = new THREE.SphereGeometry(r, J.leve ? 20 : 40, J.leve ? 16 : 30); g.rotateX(Math.PI / 2); const p = g.attributes.position, uv = g.attributes.uv, v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); const a = Math.acos(Math.min(1, v.z)), h = Math.hypot(v.x, v.y) || 1e-6, q = a / 1.75 * 0.5; uv.setXY(i, 0.5 + v.x / h * q, 0.5 + v.y / h * q); const b = a < 0.62 ? 0.055 * Math.pow(1 - (a / 0.62) * (a / 0.62), 2) : 0; v.multiplyScalar(r * (1 + b)); p.setXYZ(i, v.x, v.y, v.z); }
     g.computeVertexNormals(); return geoOlho = g;
   }
@@ -413,7 +413,7 @@ J.pessoa = (() => {
   }
 
   async function carregar(bx) {
-    if (bx) baixar = bx; const r = await fetch('assets/pessoa/pessoa.json'); if (!r.ok) throw new Error('sem assets/pessoa'); st.man = await r.json(); return st.man;
+    if (bx) baixar = bx; const r = await fetch((J.RAIZ || '') + 'assets/pessoa/pessoa.json'); if (!r.ok) throw new Error('sem assets/pessoa'); st.man = await r.json(); return st.man;
   }
   async function baixarCorpo() {
     ler(await baixar('pessoa/corpo_' + nivel() + '.bin', st.man.bytes['corpo_' + nivel()]));

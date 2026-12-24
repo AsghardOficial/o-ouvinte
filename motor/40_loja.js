@@ -10,7 +10,7 @@ J.fotosLoja = (() => {
   }
   function preparar(cat) {
     const d = D[cat]; if (!d || !vale) return false; if (!regra[cat]) { try { estilo(cat, blob(d.img)); d.img = null; } catch (e) { vale = false; return false; } }
-    if (!pedida[cat] && location.protocol !== 'file:') { pedida[cat] = true; const im = new Image(), u = 'assets/' + d.arq; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => estilo(cat, u)); im.onerror = () => {}; im.src = u; }
+    if (!pedida[cat]) { pedida[cat] = true; const im = new Image(), u = (J.RAIZ || '') + 'assets/' + d.arq; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => estilo(cat, u)); im.onerror = () => {}; im.src = u; }
     return true;
   }
   const tem = (cat, id) => !!(vale && D[cat] && D[cat].ids.includes(id));

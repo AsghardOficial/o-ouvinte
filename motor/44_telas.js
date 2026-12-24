@@ -4,10 +4,10 @@
 J.fotosTela = (() => {
   const boa = {}, pedindo = {}, MEIO = { t2c1: 98, c3: 88, t3: 86 }; // MEIO: que parte da foto aparece com o celular em pe
   const mini = id => (J.FOTOS_TELA && J.FOTOS_TELA[id]) || '', url = u => u ? 'url("' + u + '")' : '';
-  const pode = () => location.protocol.startsWith('http') && !(J.cfg && J.cfg.d.semHD);
+  const pode = () => !(J.cfg && J.cfg.d.semHD);
   function pedir(id, ok) { // a foto grande chega depois; ate la aparece a pequena, que vem dentro do jogo
     if (boa[id]) { ok && ok(boa[id]); return; } if (!pode() || !mini(id)) return; if (pedindo[id]) { ok && pedindo[id].push(ok); return; }
-    const im = new Image(), u = 'assets/telas/' + id + '.webp'; pedindo[id] = ok ? [ok] : []; im.onload = () => { boa[id] = u; const l = pedindo[id]; delete pedindo[id]; l.forEach(f => f(u)); }; im.onerror = () => { delete pedindo[id]; }; im.src = u;
+    const im = new Image(), u = (J.RAIZ || '') + 'assets/telas/' + id + '.webp'; pedindo[id] = ok ? [ok] : []; im.onload = () => { boa[id] = u; const l = pedindo[id]; delete pedindo[id]; l.forEach(f => f(u)); }; im.onerror = () => { delete pedindo[id]; }; im.src = u;
   }
   return { tem: id => !!mini(id), fundo(id) { pedir(id); return url(boa[id] || mini(id)); }, pedir, mini,
     // poe a foto num elemento: a pequena ja, a grande quando chegar (se ele ainda estiver com a mesma foto)

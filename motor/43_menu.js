@@ -110,10 +110,14 @@ J.menuCena = (() => {
 // O menu do Modo desempenho: a mesma vista do quintal, so que numa foto (nada de 3D, a placa de video nem acorda). Faz de conta que e a cena de verdade.
 J.menuFoto = () => {
   const css = document.createElement('style'); css.textContent = `#fotoMenu{position:fixed;inset:0;display:none;background:#05070b 62% 50%/cover no-repeat}.semTresD #jogo{visibility:hidden}.semTresD #fotoMenu{display:block}
-#fotoMenu i{position:absolute;inset:0;background:radial-gradient(circle at var(--jx,66%) var(--jy,44%),rgba(255,186,96,.20),transparent 16%);animation:fmLuz 7s linear infinite}
+#fotoMenu i{position:absolute;inset:0;background:radial-gradient(circle at var(--jx,49.4%) var(--jy,39.6%),rgba(255,176,84,.30),transparent 13%);animation:fmLuz 7s linear infinite}
+#fotoMenu b{position:absolute;left:-12%;right:-12%;top:-340px;bottom:-40px;background-repeat:repeat;will-change:transform;animation:fmChuva .62s linear infinite}#fotoMenu b+b{opacity:.55;animation-duration:.95s}
+@keyframes fmChuva{from{transform:rotate(4.6deg) translate3d(0,0,0)}to{transform:rotate(4.6deg) translate3d(0,320px,0)}}
 @keyframes fmLuz{0%,61%,64%,70%,100%{opacity:1}62%,63.2%{opacity:.15}66%{opacity:.5}67%{opacity:1}69%{opacity:.2}}`; document.head.appendChild(css);
-  const d = document.createElement('div'); d.id = 'fotoMenu'; d.appendChild(document.createElement('i')); const j = document.getElementById('jogo'); j.parentNode.insertBefore(d, j.nextSibling); document.body.classList.add('semTresD');
-  const im = new Image(), u = 'assets/telas/menu_d1.webp'; im.onload = () => { d.style.backgroundImage = 'url("' + u + '")'; }; im.src = u;
+  const d = document.createElement('div'); d.id = 'fotoMenu'; d.appendChild(document.createElement('i'));
+  // a chuva cai em duas folhas transparentes (so deslizam: custo quase zero)
+  [[26, 1.1, 0.30, 26], [44, 0.8, 0.22, 15]].forEach(([n, e, a, c]) => { const k = document.createElement('canvas'), g = k.getContext('2d'), W = 420, H = 320; k.width = W; k.height = H; for (let q = 0; q < n; q++) { const x = Math.random() * W, y = Math.random() * H, l = c * (0.6 + Math.random() * 0.8); g.strokeStyle = 'rgba(190,208,235,' + (a * (0.5 + Math.random() * 0.8)).toFixed(3) + ')'; g.lineWidth = e; for (const dy of [0, -H]) for (const dx of [0, W, -W]) { g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x + dx, y + dy + l); g.stroke(); } } const b = document.createElement('b'); b.style.backgroundImage = 'url(' + k.toDataURL() + ')'; d.appendChild(b); }); const j = document.getElementById('jogo'); j.parentNode.insertBefore(d, j.nextSibling); document.body.classList.add('semTresD');
+  const im = new Image(), u = (J.RAIZ || '') + 'assets/telas/menu_d1.webp'; im.onload = () => { d.style.backgroundImage = 'url("' + u + '")'; }; im.src = u;
   let nivel = 0, t0 = performance.now(), L = []; const agora = () => { const t = performance.now(); nivel *= Math.exp(-(t - t0) / 300); t0 = t; return nivel; };
   return { LIMITE: 0.55, get nivel() { return agora(); }, get naSala() { return L.length > 0; }, P0: new THREE.Vector3(19.32, 0, 40.55), sala(l) { L = l || []; }, monstro() {}, quadro() {}, ouvir(x, y, f) { agora(); nivel = Math.max(nivel, f); },
     placas: () => L.map((p, i) => ({ id: p.id, x: (i + 1) / (L.length + 1), y: 0.52, pronto: true })) };
