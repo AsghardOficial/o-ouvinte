@@ -215,7 +215,7 @@ void cascaF( vec3 l, vec3 n, bool fr, float ex ) {
   const U = { tramaF: { value: null }, cascaT: { value: null }, luzF: { value: 1 }, bocaF: { value: 0 } }; // (a luz da vela treme em todos ao mesmo tempo)
   const prepara = id => { U.tramaF.value = trama(); if (id === 'mon1') U.cascaT.value = casca(); else if (!U.cascaT.value) U.cascaT.value = U.tramaF.value; };
   const SERIE = 'fantasia' + Math.round(performance.now()) + '|';
-  const marca = m => { Object.assign(m.userData, { lin: true, corLin: true, hdFeito: true, semRelevo: true, relevoAuto: false }); m.extensions = { derivatives: true }; if (m.defines) m.defines.GENTE = '0.8'; return m; };
+  const marca = m => { Object.assign(m.userData, { lin: true, corLin: true, hdFeito: true, semRelevo: true, relevoAuto: false }); m.extensions = { derivatives: true }; if (m.defines) m.defines.GENTE = 'mix( 0.6, 0.18, smoothstep( 0.6, 4.0, lightDistance ) )'; return m; };
   const GORDO = { mon1: ' if ( regiao.y < 0.5 ) transformed += normal * 0.009 * ( 1.0 - 0.75 * regiao.w );', mon2: ' if ( regiao.y < 0.5 && !( uv.y < 0.0625 && uv.x > 0.61 && uv.x < 0.865 ) ) transformed += normal * 0.0058 * smoothstep( 0.3, 0.9, regiao.w );' };
   function pele(id, D) {
     const F = preparo(D), k = id; if (F.mats[k]) return F.mats[k]; prepara(id);

@@ -83,7 +83,8 @@ J.sangue = (() => {
     const pi = new THREE.InstancedMesh(gp, mp, NP), L = Array.from({ length: NP }, () => ({ on: false, p: V(), v: V(), r: 0.004, chao: 0, f: null })); pi.frustumCulled = false; pi.castShadow = false; pi.count = NP; pi.visible = false; o.cena.add(pi); let vivos = 0;
     function pinga(p, r, v, f) { const g = L.find(q => !q.on); if (!g || !isFinite(p.x + p.y + p.z)) return; g.on = true; g.p.copy(p); v ? g.v.copy(v) : g.v.set(0, 0, 0); g.r = r || 0.0045; g.f = f || null; const y = casa.alturaChao ? casa.alturaChao(p.x, p.z, p.y - 0.3) : 0; g.chao = isFinite(y) ? y : -99; }
     function quadro(dt) {
-      T += dt; mat.userData.un.uT.value = T; vivos = 0; if (abrindo.length) espalha();
+      T += dt; mat.userData.un.uT.value = T; vivos = 0; me.visible = !J.cfg || J.cfg.d.sangue !== false; // (desligou o sangue no meio da partida: as marcas somem na hora)
+      if (abrindo.length) espalha();
       for (let i = 0; i < NP; i++) { const g = L[i]; if (g.on) { g.v.y -= 9.8 * dt; g.p.addScaledVector(g.v, dt); if (g.p.y <= g.chao || g.p.y < g.chao - 6) { g.on = false; if (g.p.y > g.chao - 1.5) { g.p.y = g.chao; const vh = Math.hypot(g.v.x, g.v.z), incl = vh > 0.8; if (!g.f || g.f(g.p) !== false) marca(incl ? PECA.gota2 : PECA.gota, g.p, V(0, 1, 0), incl ? V(g.v.x, 0, g.v.z) : V(R() - 0.5, 0, R() - 0.5), g.r * (18 + 9 * R()), { a: 0.95 }); } } } if (g.on) { vivos++; const e = 1 + Math.min(1.6, Math.abs(g.v.y) * 0.22); m4.makeScale(g.r, g.r * e, g.r).setPosition(g.p); } else m4.makeScale(0, 0, 0); pi.setMatrixAt(i, m4); }
       pi.visible = vivos > 0; if (vivos) pi.instanceMatrix.needsUpdate = true; if (sujo) { sujo = false; aI.needsUpdate = true; me.instanceMatrix.needsUpdate = true; }
     }

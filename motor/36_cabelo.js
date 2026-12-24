@@ -41,7 +41,7 @@ J.cabelo = (() => {
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-        uniform vec3 uMecha[ ${NG * NP} ]; uniform vec3 uMeio; attribute vec4 fioA; attribute vec4 fioB; vec3 fioP, fioN;
+        uniform vec3 uMecha[ ${NG * NP} ]; uniform vec3 uMeio; attribute vec4 fioA; attribute vec4 fioB; varying float vLonge; vec3 fioP, fioN;
         vec3 noM( float g, float i ) { return uMecha[ int( g * ${NP}.0 + clamp( i, 0.0, ${NP - 1}.0 ) + 0.5 ) ]; }
         void fio() {
           float u = fioA.y * ${NP - 1}.0, i = min( floor( u ), ${NP - 2}.0 ), f = u - i, g = fioA.x, t = fioB.w; vec3 a = noM( g, i - 1.0 ), b = noM( g, i ), c = noM( g, i + 1.0 ), d = noM( g, i + 2.0 );
@@ -49,11 +49,14 @@ J.cabelo = (() => {
           vec3 T = normalize( ( c - a ) + 2.0 * ( 2.0 * a - 5.0 * b + 4.0 * c - d ) * f + 3.0 * ( 3.0 * b - a - 3.0 * c + d ) * f * f + vec3( 0.0, -1e-5, 0.0 ) );
           vec3 fora = p - uMeio; fora = normalize( fora + vec3( 1e-4, 0.0, 1e-4 ) ); vec3 A = cross( T, fora ); A = normalize( A + vec3( 1e-5, 0.0, 0.0 ) ); vec3 B = cross( A, T );
           float jun = smoothstep( 0.04, 0.55, t ), sg = sin( fioB.y * 2.0 ); p += A * ( fioB.x * mix( 1.0, 0.30, jun ) + fioB.z * t * t * t + ( 0.0095 * sin( t * ( 5.0 + 2.5 * sg ) + fioB.y ) + 0.0030 * sin( t * 17.0 + fioB.y * 3.0 ) ) * jun ) + B * ( 0.0010 + 0.0085 * jun * ( 0.5 + 0.5 * sin( fioB.y * 3.0 + t * 5.0 ) ) );
-          float ds = length( ( modelViewMatrix * vec4( p, 1.0 ) ).xyz ), r = max( fioA.w, ds * 0.00036 * ( 1.0 - 0.7 * t ) ); float cs = cos( fioA.z ), sn = sin( fioA.z ); fioP = p + ( A * cs * 1.5 + B * sn * 0.8 ) * r; fioN = normalize( A * cs * 0.55 + B * sn );
+          float ds = length( ( modelViewMatrix * vec4( p, 1.0 ) ).xyz ), r = max( fioA.w, ds * 0.00036 * ( 1.0 - 0.7 * t ) ); vLonge = smoothstep( 0.7, 2.4, ds ); float cs = cos( fioA.z ), sn = sin( fioA.z ); fioP = p + ( A * cs * 1.5 + B * sn * 0.8 ) * r; fioN = normalize( A * cs * 0.55 + B * sn );
         }`).replace('#include <beginnormal_vertex>', 'fio(); vec3 objectNormal = fioN;').replace('#include <begin_vertex>', 'vec3 transformed = fioP;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor = vec3( 0.13, 0.12, 0.11 );'); // molhado: brilha mais que pele
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLonge;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.82, vLonge );')
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor = vec3( 0.13, 0.12, 0.11 ) * mix( 1.0, 0.20, vLonge );')
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n{ float mF = max( reflectedLight.directSpecular.r, max( reflectedLight.directSpecular.g, reflectedLight.directSpecular.b ) ); reflectedLight.directSpecular /= 1.0 + mix( 3.5, 9.0, vLonge ) * mF; }'); // (o brilho tem teto: contra a lua ele ficava de cabelo branco)
+      // molhado: brilha mais que pele (de longe o fio e mais fino que um ponto da tela: o brilho virava pisca-pisca)
     };
-    m.customProgramCacheKey = () => 'cabelo2'; Object.assign(m.userData, { lin: true, corLin: true, hdFeito: true, semRelevo: true, relevoAuto: false }); m.color.convertSRGBToLinear(); return m;
+    m.defines.GENTE = 'mix( 1.5, 0.5, smoothstep( 0.6, 4.0, lightDistance ) )'; m.customProgramCacheKey = () => 'cabelo5'; Object.assign(m.userData, { lin: true, corLin: true, hdFeito: true, semRelevo: true, relevoAuto: false }); m.color.convertSRGBToLinear(); return m;
   }
 
   // o: ossos do monstro (cabeca, pescoco, peito, grupo); D: dados da malha (para medir o cranio)

@@ -108,16 +108,16 @@ J.pessoa.maoLanterna = function (b, sk) {
     const cot = punho.clone().addScaledVector(V(...C.antebraco).normalize(), -0.2342); eixo.position.copy(cot); dentro.position.copy(cot).negate(); eixo.userData.p = cot;
   }
   montar(); const cor = { setHex: h => { Lz.lente.material.color.setHex(h).convertSRGBToLinear().multiplyScalar(1.15); return cor; } };
-  const A = { ap: 1, some: 0, perto: 0, corre: 0, medo: 0, aberto: 0 }, vai = (k, alvo, v, dt) => { A[k] += (alvo - A[k]) * Math.min(1, dt * v); };
+  const A = { ap: 1, some: 0, perto: 0, corre: 0, medo: 0, aberto: 0, vx: 0, vy: 0 }, vai = (k, alvo, v, dt) => { A[k] += (alvo - A[k]) * Math.min(1, dt * v); };
   function animar(dt, t, e) {
-    vai('some', e.some ? 1 : 0, e.some ? 10 : 6.5, dt); vai('perto', e.perto || 0, 7, dt); vai('corre', e.corre || 0, 5, dt); vai('medo', e.medo || 0, 2.2, dt);
+    vai('some', e.some ? 1 : 0, e.some ? 10 : 6.5, dt); vai('perto', e.perto || 0, 7, dt); vai('corre', e.corre || 0, 5, dt); vai('medo', e.medo || 0, 2.2, dt); vai('vx', Math.max(-0.5, Math.min(0.5, e.viraX || 0)), 12, dt); vai('vy', Math.max(-0.5, Math.min(0.5, e.viraY || 0)), 12, dt); // (vira: a mao aponta a lanterna para alguem bem na frente)
     const x = pol.x, u = A.ap; A.ap = Math.min(1, A.ap + dt / 0.26); const ap = u < 0.45 ? Math.sin(u / 0.45 * Math.PI) : 0, solta = u > 0.45 && u < 1 ? Math.sin((u - 0.45) / 0.55 * Math.PI) : 0;
     E.M.polegar(x[0] + 0.03 * ap - 0.06 * solta, x[1] + 0.05 * ap - 0.10 * solta, x[2] + 0.20 * ap - 0.16 * solta, [x[3], x[4]]); if (Lz.botao) Lz.botao.position.y = 0.0185 - 0.0014 * ap;
     // com medo a mao aperta mais e treme (dois tremores rapidos somados, nunca iguais)
     const m = A.medo * (e.mexe === undefined ? 1 : e.mexe), tx = (Math.sin(t * 57) + Math.sin(t * 83 + 1)) * 0.5, ty = (Math.sin(t * 63 + 2) + Math.sin(t * 91)) * 0.5, r = e.ritmo || 0, co = A.corre, s = A.some, pe = A.perto;
     const ap2 = 0.035 * A.medo + 0.03 * ap; dedos.forEach((a, k) => E.M.dedo(k, a[0] + C.folga[k][0] + ap2 * 0.4 + 0.012 * Math.sin(t * 0.9 + k), a[1] + C.folga[k][1] + ap2, a[2] + C.folga[k][2] + ap2, F.JUNTA[k]));
     eixo.position.copy(eixo.userData.p); eixo.position.x += Math.sin(r) * 0.018 * co - 0.05 * s + tx * 0.0007 * m; eixo.position.y += -0.035 * co - 0.34 * s - 0.03 * pe + Math.abs(Math.cos(r)) * 0.018 * co + ty * 0.0008 * m; eixo.position.z += Math.cos(r) * 0.035 * co + 0.10 * s + 0.13 * pe;
-    eixo.rotation.set(-0.45 * s - 0.03 * co + 0.05 * Math.cos(r) * co + 0.10 * pe + ty * 0.006 * m, 0.10 * co + 0.07 * Math.sin(r) * co - 0.10 * pe + tx * 0.006 * m, 0.16 * co + 0.05 * Math.sin(r) * co + 0.10 * s + tx * 0.004 * m);
+    eixo.rotation.set(0.75 * A.vx - 0.45 * s - 0.03 * co + 0.05 * Math.cos(r) * co + 0.10 * pe + ty * 0.006 * m, 0.75 * A.vy + 0.10 * co + 0.07 * Math.sin(r) * co - 0.10 * pe + tx * 0.006 * m, 0.16 * co + 0.05 * Math.sin(r) * co + 0.10 * s + tx * 0.004 * m);
   }
   animar(0.0001, 0, {});
   return { grupo: g, lente: { color: cor }, halo, corLuz: lp.luz, forca: lp.forca || 1, bateria: lp.bateria || 1, hd: true, novo: true, lg, R, E, montar, animar, A, apertar() { A.ap = 0; }, ponta(v) { lg.updateWorldMatrix(true, false); return lg.localToWorld(v.set(0, 0, 0.136)); } };

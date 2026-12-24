@@ -91,6 +91,8 @@ J.assombro = (() => {
         else if (!caca && cd.apaga <= 0 && d > 2.4 && R() < dt * 0.14) { cd.apaga = 85 + R() * 70; som('luzfalha', cam.position.clone(), 1); tPisca = 0.09; depois(0.24, () => { tPisca = 0.09; }); depois(0.46, () => { tApaga = 1.3 + R() * 0.9; }); }
       }
       P.assombra += (L - P.assombra) * Math.min(1, dt * (suave() ? 7 : 42)); if (P.assombra > 0.995 && L === 1) P.assombra = 1;
+      // bem na sua frente: a mao vira a lanterna para o rosto dele (senao, tao perto, o facho passa ao lado da cabeca)
+      if (P.miraLuz) { let k = 0; if (vivo && P.lanterna && !P.escondido && M.ativo && M.ossos && d < 5) { b.setFromMatrixPosition(M.ossos.cabeca.matrixWorld); c.subVectors(b, cam.position); const dd = c.length() || 1; cam.getWorldDirection(a); k = sv(a.dot(c) / dd, 0.80, 0.93) * (1 - sv(dd, 1.6, 3.8)); if (k > 0.004) { P.miraLuz.p.copy(b); P.miraLuz.p.y -= 0.10; } } P.miraLuz.k = k; }
 
       // lampadas: piscam por onde ele passa; no berro, todas caem juntas
       if (grito > 0) grito -= dt; const kL = Math.min(1, dt * (suave() ? 4 : 24));
@@ -132,7 +134,7 @@ J.assombro = (() => {
     }
     // os pes e as maos dele no chao, na parede e no teto
     function passo(p, f, mao) { if (M.sup && M.sup.ativo) { som('escala', p, lim(f * 1.2, 0.3, 1.25)); if (!mao) som('passoMonstro', p, f * 0.16); return; } if (mao) { som('tapa', p, f * 1.25); return; } som('passoMonstro', p, f * 0.62); if (!grama(p)) som('pisa', p, f); }
-    function fim() { LAMP.forEach(l => { l.assombro = 1; }); P.assombra = 1; P.fovSusto = 0; if (canto) canto.parar(0.1); canto = null; fila.length = 0; if (A.presenca) A.presenca(0); TL.limpar(); SG.descartar(); if (po) po.descartar(); M.aoPisar = M.aoTocar = M.onSom = M.aoEstalar = M.onSalto = M.onPousa = M.onCair = M.onMurro = M.onModo = null; }
+    function fim() { LAMP.forEach(l => { l.assombro = 1; }); P.assombra = 1; P.fovSusto = 0; if (P.miraLuz) P.miraLuz.k = 0; if (canto) canto.parar(0.1); canto = null; fila.length = 0; if (A.presenca) A.presenca(0); TL.limpar(); SG.descartar(); if (po) po.descartar(); M.aoPisar = M.aoTocar = M.onSom = M.aoEstalar = M.onSalto = M.onPousa = M.onCair = M.onMurro = M.onModo = null; }
     return { quadro, passo, fim, SG, TL, cd, carga, velhas, poeira, sacode, berrou, cadaver, estado: () => ({ pres, tr, fov, grito, tPisca, tApaga, tVe, cacou, marcas: SG.n, dist }) };
   }
   return { criar };

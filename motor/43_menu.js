@@ -46,8 +46,9 @@ J.menuCena = (() => {
     if (quintal.noite) { quintal.noite.dome.rotation.y = -0.16; quintal.noite.dome.userData.menu = true; }
     // luzes: o luar por tras (contorno frio), um resto de luz pela frente e a janela no gramado
     const alvo = new THREE.Object3D(); alvo.position.set(P0.x, 1.75, P0.z); cena.add(alvo); cena.children.forEach(l => { if (l.isHemisphereLight) l.intensity *= 0.65; else if (l.isDirectionalLight) l.intensity *= 0.83; }); // (mais escuro que na partida)
-    const tras = new THREE.SpotLight(0x9ebcff, 6, 16, 0.20, 0.8, 1.2); tras.position.set(P0.x + 2.6, 3.4, P0.z - 4.0); tras.target = alvo; cena.add(tras);
-    const frente = new THREE.SpotLight(0xb8c8ec, 0.42, 14, 0.30, 0.9, 1.1); frente.position.set(P0.x - 4.2, 2.6, P0.z + 3.4); frente.target = alvo; cena.add(frente);
+    const tras = new THREE.SpotLight(0x9ebcff, 5, 16, 0.20, 0.8, 1.2); tras.position.set(P0.x + 2.6, 3.4, P0.z - 4.0); tras.target = alvo; cena.add(tras);
+    const frente = new THREE.SpotLight(0xb8c8ec, 2.2, 14, 0.50, 0.9, 1.1); frente.position.set(P0.x - 1.6, 0.7, P0.z + 4.6); // (baixa e quase da camera: mostra a pele palida e o rosto)
+    frente.target = alvo; cena.add(frente);
     const quente = new THREE.PointLight(0xffa050, 1.4, 9, 2); quente.position.set(15, 4.3, 28.4); cena.add(quente);
     const jan = janelaViva({ x: 15, y: 4.65, z: 27 - 0.25, w: 1.0, h: 1.45 }); cena.add(jan.malha); jan.comecar();
     const olhar = V3(), vira = V3(), cp = V3(), tmp = V3(), raio = new THREE.Raycaster(); let nivel = 0, alerta = 0, segura = 0, insiste = 0, perto = 0, pertoAlvo = 0, calmo = 0, troca = 0, vira1 = 0, pend = null, mx = 0, my = 0, px = 0, py = 0;
@@ -73,13 +74,13 @@ J.menuCena = (() => {
     const lugar = () => {
       const pe = camera.aspect < 1.2;
       if (sala) { const { x, z } = CS; alvo.position.set(x, 1.15, z); tras.position.set(x + 3.0, 3.9, z - 4.4); frente.position.set(x - 2.6, 2.5, z + 4.0); return; } if (!M) return;
-      const bx = P0.x - (pe ? 0.34 : 0), bz = P0.z - (pe ? 1.5 : 0), x = bx - perto * 1.15, z = bz + perto * 2.35; M.pos.set(x, 0, z); alvo.position.set(x, 1.75, z); tras.position.set(bx + 2.6, 3.4, bz - 4.0); frente.position.set(bx - 4.2, 2.6, bz + 3.4);
+      const bx = P0.x - (pe ? 0.34 : 0), bz = P0.z - (pe ? 1.5 : 0), x = bx - perto * 1.15, z = bz + perto * 2.35; M.pos.set(x, 0, z); alvo.position.set(x, 1.75, z); tras.position.set(bx + 2.6, 3.4, bz - 4.0); frente.position.set(bx - 1.6, 0.7, bz + 4.6);
     };
     const E = {
       LIMITE: 0.55, get nivel() { return nivel; }, get naSala() { return sala; },
       // lista de jogadores [{ id, nome, b }] ou null para voltar ao menu
       sala(L) {
-        const v = !!(L && L.length); if (v !== sala) { sala = v; if (M) M.grupo.visible = !v; if (v) { tras.intensity = 6.5; tras.angle = 0.42; frente.intensity = 1.25; frente.angle = 0.52; } else { tras.intensity = 6; tras.angle = 0.20; frente.intensity = 0.42; frente.angle = 0.30; } lugar(); }
+        const v = !!(L && L.length); if (v !== sala) { sala = v; if (M) M.grupo.visible = !v; if (v) { tras.intensity = 6.5; tras.angle = 0.42; frente.intensity = 1.25; frente.angle = 0.52; } else { tras.intensity = 5; tras.angle = 0.20; frente.intensity = 2.2; frente.angle = 0.50; } lugar(); }
         if (!v) { gente.forEach(some); gente.clear(); return; } const ids = new Set(L.map(p => p.id)); [...gente.keys()].forEach(id => { if (!ids.has(id)) { some(gente.get(id)); gente.delete(id); } }); L.forEach((p, i) => entra(p, i)); arruma();
       },
       // onde fica o pe de cada um na tela (0..1), para as placas de nome
