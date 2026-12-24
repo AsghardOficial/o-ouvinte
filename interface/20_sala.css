@@ -8,4 +8,4 @@
 /* nome de cada jogador; o seu tem a onda vermelha */
 .lbPlacas b,.lbPlacas li.eu b{font:600 clamp(19px,1.950vw,23px)/1.1 var(--iu-c);color:var(--iu-1)}.lbPlacas small{color:#cfc9c3;font:400 16px/1.15 var(--iu-c)}
 .lbPlacas li.eu b::after{content:"";display:block;width:52px;height:9px;margin:2px auto 1px;background:var(--iu-v);-webkit-mask:onda(52,9,m) center/100% 100% no-repeat;mask:onda(52,9,m) center/100% 100% no-repeat}
-#lobby .mnCol .mnOp{color:#dcd6cf}
+#lobby .mnCol .mnOp{color:#ded6cc}

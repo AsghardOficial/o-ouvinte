@@ -18,6 +18,6 @@ body[data-tela=menu] #amigosCanto .amigosBola,body[data-tela=lobby] #amigosCanto
 #menu .mnEst .chip{color:var(--iu-2);font:400 16px/1 var(--iu-c)}
 /* jogar com amigos */
 #menu .mnLista h2{font:400 clamp(24px,2.600vw,31px)/1.05 var(--iu-m);color:var(--iu-1)}
-#menu .mnCodigo input{font:400 22px/1 var(--iu-m);letter-spacing:.14em}#menu .mnCodigo input::placeholder{color:var(--iu-3);font:400 18px/1 var(--iu-c);letter-spacing:.01em}
-#menu .mnCodigo button{font-size:19px}
+#menu .mnCodigo input{font:400 22px/1 var(--iu-m);letter-spacing:.14em}#menu .mnCodigo input::placeholder{color:var(--iu-3);font:400 17px/1 var(--iu-m);letter-spacing:0}
+#menu .mnCodigo button{font-size:18px}
 #menu .msg{color:#ff9d94;font:500 17px/1.25 var(--iu-c)}#menu .msg.ok{color:#a9dcb5}

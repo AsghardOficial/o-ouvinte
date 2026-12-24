@@ -1,35 +1,41 @@
 /* ---------- configuracoes ---------- */
-#config .painel{border-color:var(--iu-f);border-radius:14px;background:radial-gradient(120% 64% at 50% 0,#171d29 0,#0e121a 48%,#090b11);box-shadow:0 30px 80px #000;color:var(--iu-1)}
-.cfTopo{border-bottom-color:var(--iu-f);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0))}
+/* no celular ela ocupa a tela toda: a cena do jogo continua la atras, bem escura (o menu some para nao aparecer por baixo) */
+#config .painel{border-color:var(--iu-f);border-radius:14px;background:var(--iu-g),radial-gradient(120% 70% at 50% 0,rgba(96,16,30,.30),transparent 60%),linear-gradient(180deg,#161213,#0b0909);box-shadow:0 30px 80px #000;color:var(--iu-1)}
+.telaPC #config{background:radial-gradient(120% 80% at 50% 0,rgba(70,10,22,.30),transparent 62%),linear-gradient(180deg,rgba(12,9,10,.80),rgba(9,6,7,.70) 50%,rgba(9,6,7,.52))}.telaPC #config .painel{background:none}
+.telaPC .configAberta #menu,.telaPC .configAberta #clique,.telaPC .configAberta #lobby,.telaPC .configAberta #hud,.telaPC .configAberta #toque{visibility:hidden}
+.cfTopo{border-bottom-color:var(--iu-f);background:linear-gradient(180deg,rgba(6,4,4,.35),rgba(6,4,4,.12))}
 #config h2{font:400 26px/1 var(--iu-m);color:var(--iu-1);text-shadow:.018em .012em 0 rgba(232,0,30,.72)}
-#configAbas .aba{color:var(--iu-2);font:500 18.500px/1 var(--iu-c);text-shadow:none}#configAbas .aba::after{height:3px;border-radius:3px 3px 0 0;background:var(--iu-v);box-shadow:0 0 14px rgba(240,32,58,.8)}
-#configAbas .aba:hover,#configAbas .aba.ativa{color:#fff}#configAbas .aba.ativa .svgIc{color:#ff5b6d}
-#config #bConfigFechar{padding:4px 22px 0;min-width:110px;font-size:19px}
-/* titulo de cada parte, com a onda do som do lado */
-#config .secao{border-top-color:var(--iu-f)}
-#config .secao h3{display:flex;align-items:center;gap:12px;font:400 20px/1.15 var(--iu-m);color:var(--iu-1)}
-#config .secao h3::after{content:"";flex:none;width:104px;height:12px;background:linear-gradient(90deg,rgba(240,32,58,.9),rgba(240,32,58,.4));-webkit-mask:var(--iu-onda) 0 50%/100% 100% no-repeat;mask:var(--iu-onda) 0 50%/100% 100% no-repeat}
-#config .campo span,#config .regulaCab,#config .marca{color:#dcd6cf;font:500 17.500px/1.25 var(--iu-c)}#config .campo span{color:var(--iu-2)}
-#config .marca+.marca,#config .regula+.marca,#config .marca+.regula{border-top-color:rgba(212,216,228,.08)}
+#configAbas .aba{color:var(--iu-2);font:500 18.500px/1 var(--iu-c);text-shadow:none}#configAbas .aba::after{height:3px;border-radius:3px 3px 0 0;background:var(--iu-v);box-shadow:0 0 14px rgba(240,32,58,.75)}
+#configAbas .aba:hover,#configAbas .aba.ativa{color:#fff}
+#config #bConfigFechar{padding:.2em 20px 0;min-width:116px;font-size:18px;line-height:1.1}#config #bConfigFechar .svgIc{margin-top:-.2em}
+/* titulo de cada parte: um risco vermelho no comeco do fio */
+#config .secao{border-top:0;background:linear-gradient(90deg,var(--iu-v) 0 30px,var(--iu-f) 30px) 0 0/100% 1px no-repeat}
+#config .secao h3{font:400 20.500px/1.15 var(--iu-m);color:var(--iu-1)}
+#config .campo span,#config .regulaCab,#config .marca{color:#ded6cc;font:500 17.500px/1.25 var(--iu-c)}#config .campo span{color:var(--iu-2)}
+#config .marca+.marca,#config .regula+.marca,#config .marca+.regula{border-top-color:rgba(238,224,210,.08)}
 #config .dica{color:var(--iu-2);font:400 16.500px/1.35 var(--iu-c)}
-.regulaCab b{min-width:0;padding:0;border:0;background:none;color:#fff;font:600 18px/1 var(--iu-c)}
+.regulaCab b{min-width:52px;padding:3px 8px 4px;border:1px solid var(--iu-f);border-radius:6px;background:rgba(9,7,7,.7);color:var(--iu-1);font:600 16px/1 var(--iu-c)}
 /* controle de deslizar */
-$regua{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:1px 0 0;border:0;border-radius:0;box-shadow:none;background:none}
-#config input[type=range]::-webkit-slider-runnable-track,#tutorial input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,#a10a20,#ff3a51 var(--p,50%),rgba(212,216,228,.16) var(--p,50%))}
-#config input[type=range]::-webkit-slider-thumb,#tutorial input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7.500px;border:0;border-radius:50%;background:radial-gradient(circle,#d80a27 0 3px,#fff 3.600px);box-shadow:0 2px 7px rgba(0,0,0,.6)}
-#config input[type=range]:focus-visible::-webkit-slider-thumb,#config input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 7px rgba(240,32,58,.26),0 2px 7px rgba(0,0,0,.6)}
-#config input[type=range]::-moz-range-track,#tutorial input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,#a10a20,#ff3a51 var(--p,50%),rgba(212,216,228,.16) var(--p,50%))}
-#config input[type=range]::-moz-range-thumb,#tutorial input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:radial-gradient(circle,#d80a27 0 3px,#fff 3.600px)}
+$regua{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:1px 0 0;border:0;border-radius:0;box-shadow:none;background:none}
+#config input[type=range]::-webkit-slider-runnable-track,#tutorial input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:4px;background:linear-gradient(90deg,#9c0a20,#f7293f var(--p,50%),rgba(9,7,7,.85) var(--p,50%));box-shadow:0 0 0 1px rgba(238,224,210,.16),inset 0 1px 2px rgba(0,0,0,.4)}
+#config input[type=range]::-webkit-slider-thumb,#tutorial input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8.500px;border:4px solid #e4122f;border-radius:50%;background:radial-gradient(circle at 50% 30%,#fffaf1,#d9cfbe);box-shadow:0 0 0 1px rgba(60,0,8,.5),0 0 0 6px rgba(240,32,58,.14),0 3px 8px rgba(0,0,0,.6)}
+#config input[type=range]:focus-visible::-webkit-slider-thumb,#config input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 1px rgba(60,0,8,.5),0 0 0 9px rgba(240,32,58,.26),0 3px 8px rgba(0,0,0,.6)}
+#config input[type=range]::-moz-range-track,#tutorial input[type=range]::-moz-range-track{height:7px;border-radius:4px;background:linear-gradient(90deg,#9c0a20,#f7293f var(--p,50%),rgba(9,7,7,.85) var(--p,50%));box-shadow:0 0 0 1px rgba(238,224,210,.16)}
+#config input[type=range]::-moz-range-thumb,#tutorial input[type=range]::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px;border:4px solid #e4122f;border-radius:50%;background:#efe7da;box-shadow:0 0 0 6px rgba(240,32,58,.14)}
 /* listas de escolher */
 #config select,#tutorial select{font:500 18.500px/1.2 var(--iu-c)}
-#config select,#lobby .lbCampo select,#tutorial select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2364d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500l6 6 6-6'/%3E%3C/svg%3E")}
-#config .secao button{font-size:18.500px}
-#config .preset,#config .nivel{font-size:18px}#config .preset .svgIc{color:var(--iu-2)}#config .preset.ativa .svgIc{color:#fff}
-#config .estadoMic{border-left:3px solid var(--iu-3);border-radius:0 8px 8px 0;background:rgba(255,255,255,.035);color:var(--iu-2);font:400 17.500px/1.3 var(--iu-c)}#config .estadoMic.ligado{border-left-color:#7ec992;color:var(--iu-1)}
-#config .previaToque{border:1px solid var(--iu-f);border-radius:10px;background:radial-gradient(90% 120% at 50% 30%,#1b2230,#080a10)}
-.listaTeclas dt,#ajuda kbd,#clique .atalhos kbd,#bPularCena kbd,#bPularMorte kbd{border:1px solid var(--iu-o);border-bottom-width:2px;border-radius:6px;background:linear-gradient(180deg,#252a36,#151923);color:var(--iu-1);font:500 15.500px/1.1 var(--iu-c);box-shadow:none}
-.listaTeclas dd{color:var(--iu-2);font:400 17px/1.2 var(--iu-c)}
-/* medidor do microfone: as barrinhas do som. Da marca para a direita ele escuta (vermelho) */
-.medidorMic .medidor,#tutorial .medidor{position:relative;height:20px;border:0;border-radius:0;overflow:hidden;background:linear-gradient(90deg,#efe9e2 0 var(--lim,40%),#ff2f47 var(--lim,40%));-webkit-mask:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 6px);mask:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 6px)}
-.medidorMic .medidor i,#tutorial .medidor i,.medidorMic .medidor i.alto,#tutorial .medidor i.alto{top:0;bottom:0;border-radius:0;background:none;box-shadow:0 0 0 1500px rgba(13,16,24,.80)}
-.medidorMic .medidor b,#tutorial .medidor b{display:none}
+#config select,#lobby .lbCampo select,#tutorial select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2364d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500l6 6 6-6'/%3E%3C/svg%3E")}
+#config .secao button{font-size:17px}#config .secao button.forte{font-size:18.500px}
+#config .preset,#config .nivel{font-size:18px}#config .preset .svgIc{color:var(--iu-2)}#config .preset.ativa .svgIc{color:#8f0a1c}
+#config .estadoMic{border-left:3px solid var(--iu-3);border-radius:0 8px 8px 0;background:rgba(255,240,225,.045);color:#ded6cc;font:400 17.500px/1.3 var(--iu-c)}#config .estadoMic.ligado{border-left-color:#7ec992;color:var(--iu-1)}
+#config .previaToque{border:1px solid var(--iu-f);border-radius:10px;background:var(--iu-g),radial-gradient(90% 130% at 50% 20%,#2a2220,#0b0908)}
+/* teclas: tampinhas de teclado */
+.listaTeclas dt,#ajuda kbd,#clique .atalhos kbd,#bPularCena kbd,#bPularMorte kbd{border:1px solid rgba(238,224,210,.26);border-bottom:3px solid rgba(150,136,124,.42);border-radius:7px;background:linear-gradient(180deg,#38302d,#1b1615);color:var(--iu-1);font:400 14px/1.1 var(--iu-m);box-shadow:inset 0 1px 0 rgba(255,244,232,.12)}
+.listaTeclas dd{color:#ded6cc;font:400 17px/1.2 var(--iu-c)}
+/* medidor do microfone: verde pode, amarelo quase, vermelho ele escuta. A marca branca e o limite */
+.medidorMic .medidor,#tutorial .medidor,#hud .barulho{position:relative;border:0;border-radius:4px;overflow:hidden;background:linear-gradient(90deg,#5f9150 0,#c9b03c calc(var(--lim,40%)*.8),#ff7a2e calc(var(--lim,40%) - .5%),#ff2740 var(--lim,40%),#e00020);box-shadow:0 0 0 1px rgba(238,224,210,.18)}
+.medidorMic .medidor,#tutorial .medidor{height:18px}
+.medidorMic .medidor i,#tutorial .medidor i,.medidorMic .medidor i.alto,#tutorial .medidor i.alto,#hud .barulho i,#hud .barulho #barBarulho.alto{top:0;bottom:0;border-radius:0;background:none;box-shadow:0 0 0 1500px rgba(15,11,10,.86)}
+.medidorMic .medidor::after,#tutorial .medidor::after,#hud .barulho::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 4px,#0d0a09 4px 6px)}
+.medidorMic .medidor b,#tutorial .medidor b,#hud .barulho b{display:block;z-index:1;top:0;bottom:0;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
+.audicaoDificil .medidorMic .medidor b,.audicaoDificil #hud .barulho b{background:#ffc26a}

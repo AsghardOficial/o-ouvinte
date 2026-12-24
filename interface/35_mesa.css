@@ -1,25 +1,31 @@
 /* ---------- mesa de som: um controle para cada som ---------- */
 .msTopo>span{color:var(--iu-2);font:400 17.500px/1 var(--iu-c)}
-.mesa button,.mesa .msSeg button,.mesa .msAcoes button{font:500 17.500px/1 var(--iu-c)}
+.mesa button,.mesa .msSeg button,.mesa .msAcoes button{font:500 17.500px/1 var(--iu-c);padding-bottom:.18em}
 .mesa .msMisturas button{border-radius:21px}.mesa .msSeg button{border-radius:0}.mesa .msSeg button:first-child{border-radius:8px 0 0 8px}.mesa .msSeg button:last-child{border-radius:0 8px 8px 0}
-.mesa .msOuvir{font:400 18px/1 var(--iu-m)!important}
-.msMesa{border:1px solid var(--iu-f);border-radius:12px;background:linear-gradient(180deg,rgba(32,38,51,.62),rgba(11,13,20,.82));box-shadow:none}
-.msGrupo+.msGrupo{box-shadow:-1px 0 0 rgba(212,216,228,.09)}
-.msGrupo h4{color:var(--iu-3);font:400 15.500px/1.1 var(--iu-c)}
-.msTira.sel{background:linear-gradient(180deg,rgba(240,32,58,.17),rgba(240,32,58,.02));border-radius:8px 8px 0 0}.msTira>.svgIc{color:var(--iu-2)}.msTira.sel>.svgIc{color:#fff}.msTira.mudo>.svgIc{color:#585e69}
-.msTrilho::before{background:rgba(212,216,228,.13)}
-/* o trilho enche de vermelho ate o botao; o fio claro no meio e o som tocando de verdade */
-.msFenda{width:8px;margin-left:-4px;border-radius:4px;background:linear-gradient(0deg,#73081a,#d81a34 calc(var(--v)*100%),#06080c calc(var(--v)*100%));box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),0 0 0 1px rgba(212,216,228,.08)}
-.msTira.mudo .msFenda{background:linear-gradient(0deg,#262a33 calc(var(--v)*100%),#06080c calc(var(--v)*100%))}
-.msLuz{width:2px;margin-left:-1px;border-radius:1px;background:linear-gradient(0deg,rgba(255,236,226,.65),#fff)}
-.msBotao,.msTrilho:hover .msBotao,.arrasta .msBotao,.geral .msBotao,.geral .msTrilho:hover .msBotao{border:1px solid rgba(222,226,238,.24);border-radius:7px;background:linear-gradient(180deg,#363d4c,#1b1f29);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 12px rgba(0,0,0,.55);color:#f3eee8;font:600 17px/1 var(--iu-c)}
-.msBotao::before,.msBotao::after{content:none}
-.msTira.sel .msBotao,.msTira.sel .msTrilho:hover .msBotao{border-color:rgba(255,140,150,.55);background:linear-gradient(180deg,#f3283f,#b8001a);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 5px 14px rgba(190,0,26,.45);color:#fff}
-.msTira.mudo:not(.sel) .msBotao,.msTira.mudo:not(.sel) .msTrilho:hover .msBotao{border-color:rgba(222,226,238,.12);background:#14171f;color:var(--iu-3);box-shadow:none}
-.dedo .msBotao span{border-radius:9px;background:linear-gradient(180deg,#f3283f,#b8001a);color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.6)}
-.msMarca{color:var(--iu-3);font:400 14.500px/1 var(--iu-c)}
-/* nomes: sem fita, so o texto; o escolhido tem a onda vermelha */
-.msFita,.msGrupo:nth-child(2n) .msFita{transform:none;margin:0}.msFita::before{content:none}
-.msNome{color:#c6c0b9;font:500 17px/1 var(--iu-c)}.msNome.sel{color:#fff}.msNome::after{left:50%;right:auto;bottom:-3px;width:52px;height:9px;margin-left:-26px;border-radius:0;background:var(--iu-v);-webkit-mask:onda(52,9,m) center/100% 100% no-repeat;mask:onda(52,9,m) center/100% 100% no-repeat;transform:scaleX(0);transform-origin:50% 50%}.msNome.sel::after{transform:none}
-.msFicha>.svgIc{color:#ff5b6d}.msTexto h3{color:var(--iu-1);font:400 21px/1.1 var(--iu-m)}.msTexto p{color:var(--iu-2);font:400 17px/1.22 var(--iu-c)}
-#config .msChave,#config .msAmigo{color:#dcd6cf}
+.mesa .msMudo.on{border-color:var(--iu-v);color:#ff9aa4}
+/* o corpo da mesa: chapa escura, com as divisoes gravadas */
+.msMesa{border:1px solid var(--iu-f);border-radius:12px;background:var(--iu-g),linear-gradient(180deg,rgba(58,50,47,.78),rgba(24,19,18,.90) 40%,rgba(17,13,12,.94));box-shadow:inset 0 1px 0 rgba(255,244,232,.10),0 12px 34px rgba(0,0,0,.4)}
+.msGrupo+.msGrupo{box-shadow:-1px 0 0 rgba(0,0,0,.72),-2px 0 0 rgba(255,240,225,.075)}
+.msGrupo h4{color:var(--iu-3);font:500 15.500px/1.1 var(--iu-c)}
+.msTira.sel{background:linear-gradient(180deg,rgba(255,240,225,.10),rgba(255,240,225,.035));border-radius:8px 8px 0 0}.msTira>.svgIc{color:var(--iu-2)}.msTira.sel>.svgIc{color:#fff}.msTira.mudo>.svgIc{color:#655e58}
+/* a escala gravada dos dois lados do trilho (de 25 em 25) */
+.msTrilho::before{background:rgba(238,224,210,.20)}
+.msTrilho::after{content:"";position:absolute;left:50%;top:calc(var(--cap)/2);bottom:calc(var(--cap)/2 - 1px);width:30px;margin-left:-15px;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(238,224,210,.34) 0 1px,transparent 1px calc((100% - 1px)/6)) 0 0/7px 100% no-repeat,repeating-linear-gradient(0deg,rgba(238,224,210,.34) 0 1px,transparent 1px calc((100% - 1px)/6)) 100% 0/7px 100% no-repeat}
+.msFenda{width:8px;margin-left:-4px;border-radius:4px;background:#060404;box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(255,240,225,.10),0 0 0 1px rgba(0,0,0,.45)}
+/* a luz do som que esta tocando de verdade */
+.msLuz{width:4px;margin-left:-2px;border-radius:2px;background:linear-gradient(0deg,#8d8472 0,#e6d9b6 58%,#ff2b41 84%)}
+/* a tampa do controle: osso, com o vinco no meio */
+.msBotao,.msTrilho:hover .msBotao,.arrasta .msBotao{z-index:1;border:0;border-radius:5px;background:linear-gradient(180deg,#fdf8ef 0,#ece3d4 44%,#d6ccba 52%,#c3b8a3);box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(70,52,28,.30),0 1px 0 rgba(0,0,0,.6),0 7px 13px rgba(0,0,0,.6);color:#17130f;font:600 17px/1 var(--iu-c)}
+.msBotao::before,.msBotao::after{width:5px;background:#cf0a24}
+.msTira.sel .msBotao,.msTira.sel .msTrilho:hover .msBotao,.geral .msBotao,.geral .msTrilho:hover .msBotao{background:linear-gradient(180deg,#ff4259 0,#e0142f 44%,#c20a24 52%,#a30018);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -3px 0 rgba(60,0,8,.42),0 1px 0 rgba(0,0,0,.6),0 7px 13px rgba(0,0,0,.6);color:#fff}
+.msTira.sel .msBotao::before,.msTira.sel .msBotao::after,.geral .msBotao::before,.geral .msBotao::after{background:rgba(255,255,255,.8)}
+.geral:not(.sel) .msBotao,.geral:not(.sel) .msTrilho:hover .msBotao{filter:none}
+.msTira.mudo:not(.sel) .msBotao,.msTira.mudo:not(.sel) .msTrilho:hover .msBotao{background:linear-gradient(180deg,#4a4340,#2b2524);box-shadow:inset 0 1px 0 rgba(255,244,232,.14),0 5px 10px rgba(0,0,0,.5);color:var(--iu-2)}.msTira.mudo:not(.sel) .msBotao::before,.msTira.mudo:not(.sel) .msBotao::after{background:#6b635c}
+.dedo .msBotao span{border-radius:9px;background:var(--iu-p);color:var(--iu-t);box-shadow:0 8px 22px rgba(0,0,0,.6)}
+.msMarca{color:var(--iu-2);font:500 14.500px/1 var(--iu-c)}
+/* os nomes numa tira de papel, reta, como nas mesas de estudio */
+.msFita,.msGrupo:nth-child(2n) .msFita{transform:none;margin:0 1px;height:28px}
+.msFita::before{border-radius:2px;clip-path:none;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 18% 80%,rgba(60,42,12,.24)),var(--iu-g),linear-gradient(90deg,#d5cab1,#dfd5bf 30% 70%,#d3c8af);box-shadow:0 1px 3px rgba(0,0,0,.7)}
+.msNome{color:#241d15;font:600 16.500px/1 var(--iu-c)}.msNome.sel{color:#a00018}.msNome::after{left:16%;right:16%;bottom:3px;height:2px;background:#c4001b;transform:scaleX(0)}.msNome.sel::after{transform:none}
+.msFicha>.svgIc{color:var(--iu-1)}.msTexto h3{color:var(--iu-1);font:400 21px/1.1 var(--iu-m)}.msTexto p{color:var(--iu-2);font:400 17px/1.22 var(--iu-c)}
+#config .msChave,#config .msAmigo{color:#ded6cc}

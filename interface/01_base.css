@@ -1,31 +1,35 @@
-/* a cara do jogo inteiro sai do menu principal: nome na maquina de escrever com a sombra vermelha, botao vermelho aceso,
-   texto em Barlow Condensed e quadros escuros da noite. O enfeite e um so: a onda do som em barrinhas vermelhas.
+/* a cara de sempre do jogo (a do menu principal), so que mais bem acabada: letra de maquina de escrever, cor de osso,
+   preto quente e vermelho. Simples, sem moldura nem enfeite sobrando; o cuidado esta na luz, na textura e no alinhamento.
    os lugares de cada coisa continuam os de sempre (motor/44_telas.js e o css antigo cuidam disso); aqui e so a aparencia */
-:root{--iu-1:#f3eee8;--iu-2:#b5aea7;--iu-3:#89837d;--iu-f:rgba(212,216,228,.13);--iu-o:rgba(212,216,228,.23);--iu-v:#f0203a;--iu-c:'Barlow Condensed',Arial,sans-serif;--iu-m:'Special Elite','Courier New',monospace;
+:root{--iu-1:#f2ece4;--iu-2:#bab1a7;--iu-3:#8e867d;--iu-f:rgba(238,224,210,.14);--iu-o:rgba(238,224,210,.25);--iu-v:#f0203a;--iu-c:'Barlow Condensed',Arial,sans-serif;--iu-m:'Special Elite','Courier New',monospace;
 --iu-b:linear-gradient(180deg,#f3283f 0,#d80a27 52%,#b8001a);--iu-bs:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(60,0,8,.45),0 7px 24px rgba(214,0,30,.28);
---iu-q:linear-gradient(90deg,transparent 12%,rgba(240,32,58,.85) 50%,transparent 88%) 0 0/100% 1px no-repeat,linear-gradient(180deg,#121620,#0a0c12);
+--iu-p:linear-gradient(180deg,#f7f1e6,#d3c9b7);--iu-t:#17130f;
+--iu-s:linear-gradient(180deg,rgba(46,40,38,.88),rgba(20,16,15,.92));
+--iu-g:grao() 0 0/64px 64px;
+--iu-q:linear-gradient(90deg,transparent 14%,rgba(240,32,58,.75) 50%,transparent 86%) 0 0/100% 1px no-repeat,var(--iu-g),radial-gradient(110% 78% at 50% 0,rgba(122,16,32,.36),transparent 62%),linear-gradient(180deg,#171313,#0b0909);
 --iu-onda:onda(120,14,d);--iu-ondaB:onda(132,34,e)}
-/* botao comum: escuro, com contorno fino */
-$botao{border:1px solid var(--iu-o);border-radius:8px;background:rgba(17,20,28,.66);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);color:var(--iu-1);font-family:var(--iu-c);font-weight:500;letter-spacing:.01em;text-transform:none;text-shadow:none}
-$botao:hover{background:rgba(38,16,23,.78);border-color:rgba(240,32,58,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);color:#fff}
-$botao:active{background:rgba(90,12,26,.8);border-color:rgba(240,32,58,.9)}
-/* escolhido */
-$acesa,$acesa:hover,$acesa:active{border-color:rgba(255,92,110,.85);background:linear-gradient(180deg,rgba(240,32,58,.42),rgba(150,0,22,.46));box-shadow:inset 0 1px 0 rgba(255,255,255,.14);color:#fff}
+/* botao comum: preto quente, com um fio de luz em cima */
+$botao{border:1px solid var(--iu-o);border-radius:8px;background:var(--iu-s);box-shadow:inset 0 1px 0 rgba(255,244,232,.10),0 2px 7px rgba(0,0,0,.30);color:var(--iu-1);font-family:var(--iu-c);font-weight:500;letter-spacing:.01em;text-transform:none;text-shadow:none}
+$botao:hover{background:linear-gradient(180deg,rgba(66,42,41,.92),rgba(30,16,17,.94));border-color:rgba(240,32,58,.75);box-shadow:inset 0 1px 0 rgba(255,244,232,.10),0 2px 7px rgba(0,0,0,.30);color:#fff}
+$botao:active{background:linear-gradient(180deg,rgba(84,14,26,.95),rgba(52,8,16,.95));border-color:rgba(240,32,58,.9)}
+$maquina{padding-top:.2em;padding-bottom:0;font-family:var(--iu-m);font-weight:400;letter-spacing:-.01em;line-height:1.15}
+/* escolhido: cor de osso, com letra escura */
+$acesa,$acesa:hover,$acesa:active{border-color:#f7f1e6;background:var(--iu-p);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 3px 12px rgba(0,0,0,.42);color:var(--iu-t)}
 /* botao principal de cada tela: o vermelho do "Continuar" */
-$forte{border:0;padding-top:4px;padding-bottom:0;border-radius:7px;background:var(--iu-b);box-shadow:var(--iu-bs);color:#fff;font-family:var(--iu-m);font-weight:400;letter-spacing:0;text-transform:none;text-shadow:0 1px 2px rgba(70,0,8,.5)}
+$forte{border:0;padding-top:.2em;padding-bottom:0;border-radius:7px;background:var(--iu-b);box-shadow:var(--iu-bs);color:#fff;font-family:var(--iu-m);font-weight:400;letter-spacing:0;text-transform:none;text-shadow:0 1px 2px rgba(70,0,8,.5)}
 $forte:hover{background:linear-gradient(180deg,#ff3d54 0,#e4122f 52%,#c4001d);box-shadow:var(--iu-bs);color:#fff;filter:none}
 $forte:active{background:linear-gradient(180deg,#c4122a,#99000f);box-shadow:inset 0 2px 6px rgba(50,0,6,.6)}
 $forte:disabled{background:rgba(120,30,42,.34);box-shadow:inset 0 0 0 1px rgba(240,32,58,.28);color:#cbbfbb;opacity:1}
 $forte::before,$forte::after{content:none}
 /* campo de escrever ou de escolher */
-$campo{border:1px solid var(--iu-o);border-radius:8px;background-color:rgba(6,8,13,.74);box-shadow:inset 0 1px 4px rgba(0,0,0,.45);color:var(--iu-1);font-family:var(--iu-c);text-shadow:none}
+$campo{border:1px solid var(--iu-o);border-radius:8px;background-color:rgba(9,7,7,.80);box-shadow:inset 0 2px 5px rgba(0,0,0,.45);color:var(--iu-1);font-family:var(--iu-c);text-shadow:none}
 $campo:focus{border-color:rgba(240,32,58,.85);outline:0}
-/* quadro: um fio de luz vermelha em cima */
-$painel{border:1px solid var(--iu-f);border-radius:12px;outline:0;background:var(--iu-q);box-shadow:0 26px 70px rgba(0,0,0,.55);color:var(--iu-1);font-family:var(--iu-c)}
+/* quadro: luz vermelha vindo de cima e um segundo fio por dentro */
+$painel{border:1px solid var(--iu-f);border-radius:12px;outline:1px solid rgba(238,224,210,.055);outline-offset:-7px;background:var(--iu-q);box-shadow:0 26px 70px rgba(0,0,0,.6);color:var(--iu-1);font-family:var(--iu-c)}
 /* botao redondo por cima da cena */
-$disco{border:1.500px solid rgba(243,238,232,.34);border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(58,62,74,.42),rgba(8,9,13,.52) 74%);box-shadow:none;color:var(--iu-1)}
+$disco{border:2px solid rgba(238,228,216,.40);border-radius:50%;background:radial-gradient(circle at 50% 26%,rgba(70,60,55,.50),rgba(13,10,9,.60) 72%);box-shadow:0 2px 8px rgba(0,0,0,.28);color:var(--iu-1)}
 $disco::before,$disco::after{content:none}
 $disco2{border-color:#ff7381;background:radial-gradient(circle at 50% 26%,#f5324a,#b00019 82%);color:#fff;text-shadow:none}
 /* chavinha de ligar e desligar */
-$chave{border:1px solid var(--iu-o);background:rgba(6,8,13,.8);box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}$chave::after{background:#a39c95;box-shadow:0 1px 3px rgba(0,0,0,.6)}
-$chave:checked{border-color:rgba(255,110,125,.55);background:linear-gradient(180deg,#c30a24,#ee2a42);box-shadow:none}$chave:checked::after{background:#fff}
+$chave{border:1px solid var(--iu-o);background:rgba(9,7,7,.85);box-shadow:inset 0 1px 4px rgba(0,0,0,.6)}$chave::after{background:linear-gradient(180deg,#a59c91,#7d756c);box-shadow:0 1px 3px rgba(0,0,0,.6)}
+$chave:checked{border-color:rgba(255,110,125,.55);background:linear-gradient(180deg,#b80a22,#e6203a);box-shadow:inset 0 1px 3px rgba(70,0,10,.5)}$chave:checked::after{background:linear-gradient(180deg,#fffaf1,#dcd2c1)}

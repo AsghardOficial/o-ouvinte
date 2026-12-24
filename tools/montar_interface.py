@@ -3,8 +3,9 @@
 # uso: python3 tools/montar_interface.py            -> grava no index.html
 #      python3 tools/montar_interface.py saida.css   -> so escreve o css pronto (para testar numa pagina aberta)
 # no css: $grupo vira a lista de seletores de interface/grupos.json; onda(largura,altura,jeito) vira o desenho do som em barrinhas
-# (d = some para a direita, e = cresce para a direita, m = cheio no meio), para usar como mask: a cor vem do background.
-import json, math, os, random, re, sys
+# (d = some para a direita, e = cresce para a direita, m = cheio no meio), para usar como mask: a cor vem do background;
+# grao() vira a textura fininha de interface/grao.webp (para os quadros nao ficarem chapados).
+import base64, json, math, os, random, re, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'; D = R + 'interface/'
 css = '\n'.join(open(D + f, encoding='utf-8').read() for f in sorted(os.listdir(D)) if f.endswith('.css'))
 css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
@@ -17,7 +18,7 @@ def onda(m):
         t = i / (n - 1); env = {'d': (1 - t) ** 1.25 * min(1, .45 + t * 9), 'e': t ** 1.5, 'm': math.sin(math.pi * t) ** 1.1}[jeito]
         forma = .34 + .66 * abs(math.sin(i * .83 + 1.3 * math.sin(i * .31))); h = max(.6, (a - 2) * env * forma * (.72 + .28 * r.random())); p += 'M%d %.1fv%.1f' % (i * 4 + 1, (a - h) / 2, h)
     return 'url("data:image/svg+xml,%%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 %d %g\'%%3E%%3Cpath d=\'%s\' stroke=\'%%23000\' stroke-width=\'2\' stroke-linecap=\'round\'/%%3E%%3C/svg%%3E")' % (l, a, p)
-css = re.sub(r'onda\((\d+),([\d.]+),(\w)\)', onda, css); assert '</style' not in css.lower()
+css = re.sub(r'onda\((\d+),([\d.]+),(\w)\)', onda, css); css = css.replace('grao()', 'url(data:image/webp;base64,' + base64.b64encode(open(D + 'grao.webp', 'rb').read()).decode() + ')'); assert '</style' not in css.lower()
 if len(sys.argv) > 1: open(sys.argv[1], 'w', encoding='utf-8').write(css); print('css', len(css) // 1024, 'KB'); sys.exit()
 A = R + 'index.html'; s = open(A, encoding='utf-8').read(); ini, fim = '<style id="iu">', '</style><!--/iu-->'
 if ini in s: i = s.index(ini); j = s.index(fim, i) + len(fim)

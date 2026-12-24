@@ -1,7 +1,7 @@
 /* ---------- fim da partida ---------- */
 #fim .ffCap{color:var(--iu-2)}
 #fim h1,#fim.ganhou h1{color:var(--iu-1);letter-spacing:-.02em;text-shadow:.018em .012em 0 rgba(232,0,30,.72),0 0 34px rgba(0,0,0,.8)}
-#fim .sub{color:#dcd6cf}
+#fim .sub{color:#ded6cc}
 #fim .ffGraf header{color:var(--iu-2)}#fim .ffGraf header b{color:var(--iu-1)}#fim .ffGraf header em{color:#ff6a78}
 #fim .ffDica{color:var(--iu-2)}#fim .ffDica b{color:var(--iu-1)}
 #fim .ffNum dt{color:var(--iu-2);font-size:16px}#fim .ffNum dd{color:var(--iu-1)}#fim .ffNum dd small{color:var(--iu-2)}

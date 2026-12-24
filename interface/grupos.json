@@ -9,7 +9,6 @@
   "#intro button.forte",
   "#tutorial button.forte",
   "#perfil button.forte",
-  ".mesa .msOuvir",
   "#amigosCanto button.forte",
   "#fim .ffBotoes button.forte"
  ],
@@ -24,7 +23,7 @@
   ".mesa .msSeg button",
   ".mesa .msMudo",
   "#tutorial button:not(.forte)",
-  "#perfil button:not(.forte):not(.link):not(.foto)",
+  "#perfil button:not(.forte):not(.link):not(.foto):not(.opcao)",
   "#amigosCanto button.mini",
   "#amigosCanto .apLigar",
   "#amigosCanto #bLigarCancelar",
@@ -35,15 +34,16 @@
   "#bPularMorte",
   "#p2 button.p2b",
   "#p2 .escolhas button",
-  "#t2qte .t2tecla:not(.toque)"
+  "#t2qte .t2tecla:not(.toque)",
+  ".mesa .msOuvir"
  ],
  "acesa": [
   "#config .nivel.ativa",
   "#config .preset.ativa",
   ".mesa .msMisturas button.ativa",
   ".mesa .msSeg button.ativa",
-  ".mesa .msMudo.on",
-  "#p2 .escolhas button.sel"
+  "#p2 .escolhas button.sel",
+  ".mesa .msOuvir"
  ],
  "campo": [
   "#menu .mnCodigo input",
@@ -84,5 +84,18 @@
  "regua": [
   "#config input[type=range]",
   "#tutorial input[type=range]"
+ ],
+ "maquina": [
+  "#menu .mnCodigo button",
+  "#config .secao button:not(.nivel):not(.preset):not(.forte)",
+  "#tutorial button:not(.forte)",
+  "#perfil button:not(.forte):not(.link):not(.foto):not(.opcao)",
+  "#amigosCanto #bLigarCancelar",
+  "#amigosCanto #bAddCancelar",
+  "#amigosCanto .cvBotoes button:not(.forte)",
+  "#fim .ffBotoes button:not(.forte)",
+  "#bPularCena",
+  "#bPularMorte",
+  "#p2 button.p2b"
  ]
 }
