@@ -38,7 +38,7 @@ J.braco = (() => {
       const d = 1 - u.y + 1e-3, ax = -u.z * u.x / d, ay = u.z, az = 1 - u.z * u.z / d, k = f.x * u.x + f.y * u.y + f.z * u.z, bx = f.x - k * u.x, by = f.y - k * u.y, bz = f.z - k * u.z, g = -s * Math.atan2((ay * bz - az * by) * u.x + (az * bx - ax * bz) * u.y + (ax * by - ay * bx) * u.z, ax * bx + ay * by + az * bz), w = Math.min(1, Math.sqrt(bx * bx + by * by + bz * bz) / 0.4); if (g > 0.75) c += w * 1.6 * (g - 0.75) * (g - 0.75); else if (g < -1.15) c += w * 1.6 * (g + 1.15) * (g + 1.15); }
     if (op.solto) return c;
     const ex = S.x + u.x * g_LA, ey = S.y + u.y * g_LA, ez = S.z + u.z * g_LA; let e = Math.max(0, dentro(ex, ey, ez, 0.030)); const lf = g_LB; for (let k = 0.34; k < 1.01; k += 0.33) { const px = ex + f.x * lf * k, py = ey + f.y * lf * k, pz = ez + f.z * lf * k; e = Math.max(e, dentro(px, py, pz, 0.036)); if (op.pernas) for (const q of op.pernas) e = Math.max(e, capsula(px, py, pz, q) + 0.036); if (op.obst) e = Math.max(e, op.obst(px, py, pz, 0.036)); }
-    if (op.pernas) for (const q of op.pernas) e = Math.max(e, capsula(ex, ey, ez, q) + 0.030); if (op.obst) e = Math.max(e, op.obst(ex, ey, ez, 0.040)); return c + e * e * 1600;
+    if (op.pernas) for (const q of op.pernas) e = Math.max(e, capsula(ex, ey, ez, q) + 0.030); if (op.obst) e = Math.max(e, op.obst(ex, ey, ez, 0.040)); return c + e * e * 3200;
   }
   const capsula = (x, y, z, q) => { const dx = q.b.x - q.a.x, dy = q.b.y - q.a.y, dz = q.b.z - q.a.z, k = lim(((x - q.a.x) * dx + (y - q.a.y) * dy + (z - q.a.z) * dz) / (dx * dx + dy * dy + dz * dz), 0, 1), px = x - q.a.x - dx * k, py = y - q.a.y - dy * k, pz = z - q.a.z - dz * k; return q.ra + (q.rb - q.ra) * k - Math.sqrt(px * px + py * py + pz * pz); };
 
@@ -108,5 +108,5 @@ J.braco = (() => {
     }
     const lx = M.novo ? DT : -1; if (M.novo) { M.novo = false; DT = 0.12; } const r = resolve(i, sF, hL, Q ? qL : null, op); if (lx >= 0) DT = lx; aplica(B, w < 0.12 ? sv(w / 0.12) : 1, r); return r;
   }
-  return { resolve, aplica, leva, pernas, dentro, R, L, capsula, passo, esquece, corte };
+  return { resolve, aplica, leva, pernas, dentro, R, L, capsula, passo, esquece, corte, get dt() { return DT; }, get serie() { return SERIE; } };
 })();
