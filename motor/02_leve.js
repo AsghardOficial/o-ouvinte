@@ -16,12 +16,17 @@ vec3 getAmbientLightIrradiance( const in vec3 a ) { return a; }
   uniform DirectionalLight directionalLights[ NUM_DIR_LIGHTS ];
   void getDirectionalDirectLightIrradiance( const in DirectionalLight l, const in GeometricContext geometry, out IncidentLight d ) { d.color = l.color; d.direction = l.direction; d.visible = true; }
 #endif
+#ifdef GENTE
+  #define SEGURA( c ) c *= 1.0 / ( 1.0 + 1.1 * ( GENTE ) * max( c.r, max( c.g, c.b ) ) );
+#else
+  #define SEGURA( c )
+#endif
 #if NUM_POINT_LIGHTS > 0
   struct PointLight { vec3 position; vec3 color; float distance; float decay; };
   uniform PointLight pointLights[ NUM_POINT_LIGHTS ];
   void getPointDirectLightIrradiance( const in PointLight l, const in GeometricContext geometry, out IncidentLight d ) {
     vec3 v = l.position - geometry.position; float q = inversesqrt( max( dot( v, v ), 0.0004 ) ); d.direction = v * q; d.visible = true;
-    float a = l.distance > 0.0 ? clamp( 1.0 - 1.0 / ( q * l.distance ), 0.0, 1.0 ) : 1.0; d.color = l.color * ( l.decay > 1.4 ? a * a : a );
+    float lightDistance = 1.0 / q, a = l.distance > 0.0 ? clamp( 1.0 - lightDistance / l.distance, 0.0, 1.0 ) : 1.0; d.color = l.color * ( l.decay > 1.4 ? a * a : a ); SEGURA( d.color )
   }
 #endif
 #if NUM_SPOT_LIGHTS > 0
@@ -39,7 +44,7 @@ vec3 getAmbientLightIrradiance( const in vec3 a ) { return a; }
       d.color = l.color * f; d.color *= 1.0 / ( 1.0 + 1.55 * ( GENTE ) * max( d.color.r, max( d.color.g, d.color.b ) ) );
     } else {
       float a = l.distance > 0.0 ? clamp( 1.0 - 1.0 / ( q * l.distance ), 0.0, 1.0 ) : 1.0;
-      d.color = l.color * smoothstep( l.coneCos, l.penumbraCos, c ) * ( l.decay > 1.4 ? a * a : a );
+      d.color = l.color * smoothstep( l.coneCos, l.penumbraCos, c ) * ( l.decay > 1.4 ? a * a : a ); d.color *= 1.0 / ( 1.0 + 0.22 * d.color.r ); SEGURA( d.color ) // (luz de cena: segura o branco do papel e da roupa)
     }
   }
 #endif

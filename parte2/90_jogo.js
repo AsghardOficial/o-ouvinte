@@ -209,6 +209,7 @@
 
   // ---------------------------------------------------------------- entrar, sair, pausar
   G.entrar = async function (emGrupo) {
+    if (emGrupo && J.rede.ocupado) J.rede.ocupado(120000); // (os outros esperam por este aparelho enquanto a torre e montada)
     P.ui.criar(); P.ui.mostrar(true); if (J.hd) J.hd.estado.quer = 'torre'; // (baixa primeiro os moveis desta temporada)
     P.audio.iniciar(); P.audio.silenciar(false, 0.1); P.audio.volumes(); if (J.audio.fundo) J.audio.fundo(false); // (a chuva da casa nao entra na torre)
     const E = J.telaEntrada, primeira = !construido, esp = ms => new Promise(r => setTimeout(r, ms)); if (primeira && E) { const s = G.carregar && G.carregar(); E.abre({ foto: 't3', linha: 'Temporada 3' + (s && s.dia ? ' · Dia ' + s.dia : ''), titulo: 'A Torre de Kestrel Ridge', dicas: 't3' }); await esp(160); E.passo(0.72, 'Subindo a torre…', J.mobile ? 6000 : 2400); await esp(60); }
