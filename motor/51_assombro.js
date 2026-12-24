@@ -29,7 +29,8 @@ J.assombro = (() => {
       if (Math.abs(dy) < 1.6 && !(M.mudo > 0.5)) sacode(v > 3 ? 0.020 : 0.009, d, 7.5);
       else if (dy > 2.3 && dy < 4.4 && d < 4.2) { sacode(0.007, d, 5); if (cd.passoAlto <= 0) { cd.passoAlto = 0.5; poeira(c.set(q.p.x, q.p.y - 0.28, q.p.z), v > 2.5 ? 5 : 3, 0.35, true); } } }; // (andando no andar de cima: cai po do teto)
     M.aoTocar = (i, q, v) => { if (!cena && M.ativo) pinta(q, i, true, v); };
-    const cadaver = p => { if (!quer()) return; const f = V(Math.sin(M.ry), 0, Math.cos(M.ry)), q = V(p.x, M.pos.y, p.z).addScaledVector(f, 0.55); if (!grama(q)) { SG.poca(q, suave() ? 0.32 : 0.55); SG.respinga(V(q.x, q.y + 0.9, q.z), suave() ? 0.4 : 1); } carga.pe = [1, 1]; carga.mao = [1, 1]; carga.corpo = 1; };
+    const meuFim = () => !P.vivo && S.sustoT > 0, temCrianca = () => { if ((P.escala || 1) < 0.95 && !P.vivo) return true; for (const r of S.remotos.values()) if (r.g && r.g.scale.y < 0.95 && r.g.position.distanceTo(M.pos) < 4) return true; return false; }; // (quem ve a cena de dentro ja tem o sangue de la; crianca: nada de sangue)
+    const cadaver = p => { if (!quer() || temCrianca()) return; const f = V(Math.sin(M.ry), 0, Math.cos(M.ry)), q = V(p.x, M.pos.y, p.z).addScaledVector(f, 0.55); if (!grama(q)) { SG.poca(q, suave() ? 0.32 : 0.55); SG.respinga(V(q.x, q.y + 0.9, q.z), suave() ? 0.4 : 1); } carga.pe = [1, 1]; carga.mao = [1, 1]; carga.corpo = 1; };
 
     // ---------- o que ele faz, vira som e susto ----------
     M.onSom = n => { if (cena) return; if (n === 'tamborila') { som('tamborila', boca(V()), 1); legenda('[unhas tamborilando na porta]', centro(), 'tamborila'); } else if (n === 'clique') { if (E()) E().som('clique', 2.2); } else if (n === 'sussurro') legenda('[sussurro]', centro(), 'sussurro'); else if (E()) E().som(n, 1); };
@@ -116,7 +117,7 @@ J.assombro = (() => {
         if (cd.nuca <= 0 && vivo && andar && !caca && d < 3.2 && mudo > 0.4 && !P.escondido) { b.subVectors(cm, cam.position).normalize(); cam.getWorldDirection(c); if (b.dot(c) < -0.1) { cd.nuca = 45 + R() * 30; e.som('garganta', 0.9); legenda('[respiração atrás de você]', null, 'nuca'); } }
         if (md === 'cheira' && cd.chei <= 0) { cd.chei = 1.5 + R() * 0.7; const meu = M.foco && Math.hypot(M.foco.x - P.pos.x, M.foco.z - P.pos.z) < 0.7; e.som('cheira', meu ? 1.5 : 1); if (meu && cd.leg <= 0) { cd.leg = 20; aviso('Ele está cheirando o seu rosto. Não faça NENHUM barulho.', 3.5); } }
         if (md === 'armario' && cd.unha <= 0) { cd.unha = 2.4 + R() * 2.4; const x = casa.esconderijos[M.modoId], meu = x && P.escondido === x; if (x) { som('unhas', V((x.entrada.x + x.cam.x) / 2, x.entrada.y + 1.35, (x.entrada.z + x.cam.z) / 2), meu ? 1.1 : 0.9); if (R() < 0.6) depois(0.9, () => { if (M.modo === 'armario') e.som(R() < 0.6 ? 'cheira' : 'garganta', 1); }); legenda(meu ? '[unhas arranhando a sua porta]' : '[unhas na madeira]', meu ? null : cm, 'unhas'); } }
-        if (es === 'comendo') { if (estAnt !== 'comendo') { cadaver(M.pos); som('jorro', cm, 1); cd.come = 1.3; } if (cd.come <= 0) { cd.come = 1.9 + R() * 0.7; som('mastiga', cm, 1); legenda('[ele está mastigando]', cm, 'mastiga'); } }
+        if (es === 'comendo' && !meuFim()) { if (estAnt !== 'comendo') { cadaver(M.pos); som('jorro', cm, 1); cd.come = 1.3; } if (cd.come <= 0) { cd.come = 1.9 + R() * 0.7; som('mastiga', cm, 1); legenda('[ele está mastigando]', cm, 'mastiga'); } }
       } else if (canto) { canto.parar(0.05); canto = null; }
 
       // voce VE ele: o som corta o ar e a visao puxa (no maximo a cada meio minuto)

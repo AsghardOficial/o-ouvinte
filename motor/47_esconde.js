@@ -7,7 +7,7 @@ J.esconde = (() => {
   const p0 = V(), pm = V(), pf = V(), tirada = V(), andando = [], $ = id => document.getElementById(id);
   // [comeca, termina, angulo, som]: abre, espera voce passar e fecha
   const ENTRA = [[0, 0.34, 1.78, 'range'], [0.80, 1.14, 0, 'range2'], [1.14, 1.16, 0, 'fecha']], SAI = [[0, 0.24, 1.72, 'range'], [0.62, 1.02, 0, 'range2'], [1.02, 1.04, 0, 'fecha']], ARROMBA = [[0, 0.10, 2.05, 'bate']];
-  let A = null, tTirada = 9, tFresta = 0;
+  let A = null, tTirada = 9, tFresta = 0, lugar = null;
   function som(e, q) {
     const a = J.audio; if (!a || !a.som) return; const p = { x: e.entrada.x, y: e.entrada.y + 1.2, z: e.entrada.z };
     if (q === 'range') a.som('rangido', p, 0.30); else if (q === 'range2') a.som('rangido', p, 0.16); else if (q === 'fecha') a.som('gaveta', p, 0.22); else if (q === 'bate') a.som('batida', p, 1);
@@ -47,8 +47,8 @@ J.esconde = (() => {
     // a lanterna so apaga depois que voce entrou
     luz() { if (!A || !A.luz) return false; if (A.t < (A.e.abre ? 0.82 : A.dur * 0.55)) return true; A.luz = false; if (J.audio && J.audio.clique) J.audio.clique(); return false; },
     // ela te achou la dentro: as portas voam e a camera sai do lugar onde estava (motor/37_captura.js)
-    arromba(e, cam) { tirada.copy(cam.position); tTirada = 0; A = null; mexe(e, ARROMBA); },
-    get tirada() { return tTirada < 0.5 ? tirada : null; },
+    arromba(e, cam) { tirada.copy(cam.position); tTirada = 0; lugar = e; A = null; mexe(e, ARROMBA); },
+    get tirada() { return tTirada < 0.5 ? tirada : null; }, get lugar() { return tTirada < 0.5 ? lugar : null; },
     outro(r, casa) { if (r.h === r._hh) return; const de = r._hh; r._hh = r.h; if (de === undefined) return; if (r.h >= 0) mexe(casa.esconderijos[r.h], ENTRA); else if (de >= 0) mexe(casa.esconderijos[de], SAI); },
     quadro(dt, parado) { // todo quadro, mesmo nas cenas
       if (parado && A) { A = null; fresta(''); } tTirada += dt;

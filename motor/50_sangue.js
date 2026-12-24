@@ -73,14 +73,17 @@ J.sangue = (() => {
       if (cheio && !op.fixa) for (let k = 1; k <= 8; k++) { const j = prox - 1 + k; if (j < MAX) aI.setY(j, Math.min(aI.getY(j), k / 9)); } // (a mais antiga vai sumindo aos poucos)
       me.count = Math.max(me.count, i + 1); sujo = true; return i;
     }
-    function poca(p, raio, op) { const a = R() * 6.28; marca(op && op.velha ? PECA.velha : PECA.poca, p, V(0, 1, 0), V(Math.sin(a), 0, Math.cos(a)), raio * 2.6, op); if (!op || !op.velha) { pocas.push({ x: p.x, y: p.y, z: p.z, r: raio, t: T }); if (pocas.length > 14) pocas.shift(); } }
+    // op.cresce: segundos para a poca se espalhar
+    const abrindo = [];
+    function poca(p, raio, op) { const a = R() * 6.28, i = marca(op && op.velha ? PECA.velha : PECA.poca, p, V(0, 1, 0), V(Math.sin(a), 0, Math.cos(a)), raio * 2.6, op); if (op && op.cresce && i >= 0) { const m = new THREE.Matrix4(); me.getMatrixAt(i, m); abrindo.push({ i, m, t: T, dur: op.cresce }); espalha(); } if (!op || !op.velha) { pocas.push({ x: p.x, y: p.y, z: p.z, r: raio, t: T }); if (pocas.length > 14) pocas.shift(); } }
+    function espalha() { for (let k = abrindo.length - 1; k >= 0; k--) { const q = abrindo[k], u = lim((T - q.t) / q.dur, 0, 1); if (aI.getZ(q.i) !== Math.fround(q.t)) { abrindo.splice(k, 1); continue; } const e = 0.16 + 0.84 * (1 - Math.pow(1 - u, 2.2)); m4.copy(q.m); for (let c = 0; c < 8; c++) if (c % 4 < 3) m4.elements[c] *= e; me.setMatrixAt(q.i, m4); sujo = true; if (u >= 1) abrindo.splice(k, 1); } }
     const naPoca = p => { for (const q of pocas) if (T - q.t < 200 && Math.abs(q.y - p.y) < 0.3 && Math.hypot(q.x - p.x, q.z - p.z) < q.r) return true; return false; };
     // PINGOS: caem de verdade e estouram onde batem
     const NP = 14, gp = new THREE.SphereGeometry(1, 7, 6), mp = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.085, 0.002, 0.0016), roughness: 0.10, metalness: 0 }); mp.userData.lin = mp.userData.corLin = mp.userData.hdFeito = mp.userData.semRelevo = true;
     const pi = new THREE.InstancedMesh(gp, mp, NP), L = Array.from({ length: NP }, () => ({ on: false, p: V(), v: V(), r: 0.004, chao: 0, f: null })); pi.frustumCulled = false; pi.castShadow = false; pi.count = NP; pi.visible = false; o.cena.add(pi); let vivos = 0;
     function pinga(p, r, v, f) { const g = L.find(q => !q.on); if (!g || !isFinite(p.x + p.y + p.z)) return; g.on = true; g.p.copy(p); v ? g.v.copy(v) : g.v.set(0, 0, 0); g.r = r || 0.0045; g.f = f || null; const y = casa.alturaChao ? casa.alturaChao(p.x, p.z, p.y - 0.3) : 0; g.chao = isFinite(y) ? y : -99; }
     function quadro(dt) {
-      T += dt; mat.userData.un.uT.value = T; vivos = 0;
+      T += dt; mat.userData.un.uT.value = T; vivos = 0; if (abrindo.length) espalha();
       for (let i = 0; i < NP; i++) { const g = L[i]; if (g.on) { g.v.y -= 9.8 * dt; g.p.addScaledVector(g.v, dt); if (g.p.y <= g.chao || g.p.y < g.chao - 6) { g.on = false; if (g.p.y > g.chao - 1.5) { g.p.y = g.chao; const vh = Math.hypot(g.v.x, g.v.z), incl = vh > 0.8; if (!g.f || g.f(g.p) !== false) marca(incl ? PECA.gota2 : PECA.gota, g.p, V(0, 1, 0), incl ? V(g.v.x, 0, g.v.z) : V(R() - 0.5, 0, R() - 0.5), g.r * (18 + 9 * R()), { a: 0.95 }); } } } if (g.on) { vivos++; const e = 1 + Math.min(1.6, Math.abs(g.v.y) * 0.22); m4.makeScale(g.r, g.r * e, g.r).setPosition(g.p); } else m4.makeScale(0, 0, 0); pi.setMatrixAt(i, m4); }
       pi.visible = vivos > 0; if (vivos) pi.instanceMatrix.needsUpdate = true; if (sujo) { sujo = false; aI.needsUpdate = true; me.instanceMatrix.needsUpdate = true; }
     }
@@ -90,7 +93,7 @@ J.sangue = (() => {
         if (d < 2.55 && k % 3 !== 2) { const h = p.y - 0.25 + R() * 0.7, e = casa.sonda(p.x, h, p.z, dx, dz, 2.6); if (Math.abs(e - d) > 0.05) continue; const nx = Math.abs(dx) > Math.abs(dz) ? -Math.sign(dx) : 0, nz = nx ? 0 : -Math.sign(dz), q = V(p.x + dx * e, h, p.z + dz * e), l = V(nz * 0.05, 0, nx * 0.05); if ([1, -1].some(s => Math.abs(casa.sonda(p.x + nz * 0.22 * s, h, p.z + nx * 0.22 * s, dx, dz, 2.6) - e) > 0.35)) continue; marca(R() < 0.55 ? PECA.respingo : PECA.escorre, q, V(nx, 0, nz), V(0, 1, 0).addScaledVector(l, 0), 0.45 + 0.45 * R() * forca, { a: 0.95, escorre: 0 }); }
         else { const e = 0.25 + R() * Math.min(d - 0.1, 0.9), x = p.x + dx * e, z = p.z + dz * e, y = casa.alturaChao ? casa.alturaChao(x, z, p.y - 0.6) : 0; if (isFinite(y)) marca(PECA.respingo, V(x, y, z), V(0, 1, 0), V(dx, 0, dz), 0.4 + 0.5 * R() * forca, { a: 0.95 }); } }
     }
-    return { malha: me, marca, poca, pocas, naPoca, pinga, quadro, respinga, get t() { return T; }, get n() { return me.count; }, limpar() { prox = fixas = 0; me.count = 0; cheio = false; pocas.length = 0; }, descartar() { o.cena.remove(me); o.cena.remove(pi); geo.dispose(); mat.dispose(); gp.dispose(); mp.dispose(); } };
+    return { malha: me, marca, poca, pocas, naPoca, pinga, quadro, respinga, get t() { return T; }, get n() { return me.count; }, limpar() { prox = fixas = 0; me.count = 0; cheio = false; pocas.length = abrindo.length = 0; }, descartar() { o.cena.remove(me); o.cena.remove(pi); geo.dispose(); mat.dispose(); gp.dispose(); mp.dispose(); } };
   }
 
   // ---------- na TELA: a gota que caiu em voce, e o jorro da mordida ----------

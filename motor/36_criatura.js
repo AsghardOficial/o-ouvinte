@@ -38,13 +38,14 @@ J.criatura = (() => {
   function mexeOlhos(M) {
     const t = performance.now() / 1000, dt = Math.min(0.1, t - olhar.t); if (dt < 0.004) return; olhar.t = t; const ag = M && /cacando|ouvindo/.test(M.estado || '') ? 1 : 0, c = OLHO.olhoC.value, A = olhar.alvo, k = Math.min(1, dt * 34);
     for (let i = 0; i < 2; i++) if (t > olhar.prox[i]) { olhar.prox[i] = t + (ag ? 0.05 : 0.10) + Math.pow(Math.random(), 2.2) * (ag ? 0.45 : 1.9); const a = Math.random() * 6.283, r = 0.0035 + 0.0075 * Math.random(); A[i * 2] = Math.cos(a) * r; A[i * 2 + 1] = Math.sin(a) * r * 0.75; }
-    c.x += (A[0] - c.x) * k; c.y += (A[1] - c.y) * k; c.z += (A[2] - c.z) * k; c.w += (A[3] - c.w) * k; const p = 0.0085 + 0.0012 * Math.sin(t * 5.1); OLHO.olhoA.value.set(p, p + 0.0014 * Math.sin(t * 3.7 + 1));
+    SECO.secoC.value = J.cfg && J.cfg.d && J.cfg.d.sangue === false ? 1 : 0; c.x += (A[0] - c.x) * k; c.y += (A[1] - c.y) * k; c.z += (A[2] - c.z) * k; c.w += (A[3] - c.w) * k; const p = 0.0085 + 0.0012 * Math.sin(t * 5.1); OLHO.olhoA.value.set(p, p + 0.0014 * Math.sin(t * 3.7 + 1));
   }
   const OLHO_V = v => v.replace('#include <common>', `#include <common>
         uniform vec4 olhoC; uniform vec2 olhoA; float olhoF; vec2 olhoG;
         void olhoB() { vec3 q = position - vec3( 0.0, 2.55, 0.15 ); olhoF = 0.0; olhoG = vec2( 0.0 ); if ( q.z < 0.03 || q.y < 0.0 || q.y > 0.09 ) return; float s = step( 0.0, q.x ); vec2 c = vec2( mix( -0.0425, 0.0425, s ), mix( 0.045, 0.041, s ) ) + mix( olhoC.xy, olhoC.zw, s ), d = q.xy - c;
           float f = exp( - dot( d, d ) / 0.000196 ) * mix( olhoA.x, olhoA.y, s ) * smoothstep( 0.175, 0.150, q.z + 0.35 * length( q.xy - vec2( mix( -0.0425, 0.0425, s ), 0.044 ) ) ); olhoF = f; olhoG = d * f / 0.000098; }`)
     .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nolhoB(); objectNormal = normalize( objectNormal + vec3( olhoG, 0.0 ) );').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.z += olhoF;');
+  const SECO = { secoC: { value: 0 } };
   function material(tx, o) {
     o = o || {}; let m;
     if (o.simples) m = new THREE.MeshStandardMaterial({ map: tx.cor, normalMap: tx.nor, roughnessMap: tx.rug, roughness: 1, metalness: 0, skinning: true });
@@ -54,12 +55,14 @@ J.criatura = (() => {
       m.onBeforeCompile = sh => {
         if (det) Object.assign(sh.uniforms, u);
         if (!o.semOlhos) { Object.assign(sh.uniforms, OLHO); sh.vertexShader = OLHO_V(sh.vertexShader); }
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvec3 lisaC; float finoC;' + (det ? ' uniform sampler2D porosC; uniform float escPoros, forPoros;' : ''))
+        Object.assign(sh.uniforms, SECO);
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvec3 lisaC; float finoC; uniform float secoC;' + (det ? ' uniform sampler2D porosC; uniform float escPoros, forPoros;' : ''))
           .replace('#include <lights_physical_pars_fragment>', LUZ())
+          .replace('#include <map_fragment>', '#include <map_fragment>\nif ( secoC > 0.5 ) { float vC = smoothstep( 1.55, 2.5, diffuseColor.r / ( max( diffuseColor.g, diffuseColor.b ) + 0.0015 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.95, 0.80, 0.62 ) * ( 0.012 + 0.42 * dot( diffuseColor.rgb, vec3( 0.6, 0.25, 0.15 ) ) ), vC ); }') // (opcao "Sangue" desligada: vira lama escura)
           .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfinoC = texelRoughness.b;')
           .replace('#include <normal_fragment_maps>', 'lisaC = normal;\n' + (det ? THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale; mapN.xy += ( texture2D( porosC, vUv * escPoros ).xy * 2.0 - 1.0 ) * forPoros;') : '#include <normal_fragment_maps>') + '\nlisaC = normalize( mix( lisaC, normal, 0.55 ) );'); // (a agua acompanha as rugas: lisa demais parecia metal)
       };
-      m.customProgramCacheKey = () => 'ouvinte4' + (det ? 'P' : '') + (o.semOlhos ? 'S' : '');
+      m.customProgramCacheKey = () => 'ouvinte5' + (det ? 'P' : '') + (o.semOlhos ? 'S' : '');
     }
     m.defines.GENTE = '1.2'; Object.assign(m.userData, { lin: true, corLin: true, hdFeito: true, semRelevo: true, relevoAuto: false }); return m; // (GENTE: a luz da lanterna em 10_video)
   }
