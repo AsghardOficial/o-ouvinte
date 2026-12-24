@@ -59,7 +59,7 @@ J.sangue = (() => {
         .replace('#include <map_fragment>', '#include <map_fragment>\nfloat qI = floor(vI.x + 0.001); vec2 uS = (vec2(mod(qI, 4.0), floor(qI / 4.0)) + vec2(vL.x, 1.0 - vL.y)) * 0.25; vec4 sS = texture2D(tS, uS); float idS = uT - vI.z, seS = smoothstep(18.0, 120.0, idS * mix(1.7, 0.7, sS.r)); float mS = vI.w > 0.0 ? smoothstep(0.0, 0.10, idS / vI.w * 1.12 - (1.0 - vL.y)) : 1.0; float cS = sS.a * vI.y * mS; if (cS < 0.012) discard; diffuseColor.rgb = mix(mix(vec3(0.185, 0.0040, 0.0031), vec3(0.046, 0.0078, 0.0044), seS), mix(vec3(0.0420, 0.0013, 0.0012), vec3(0.0125, 0.0026, 0.0018), seS), smoothstep(0.10, 0.82, sS.r)); diffuseColor.a = cS;')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(0.44, 0.17, sS.r), 0.78, seS);')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec2 iS = (sS.gb - 0.502) * mix(1.05, 0.55, seS); normal = normalize(normal + vTx * iS.x + vTy * iS.y); }'); };
-    m.customProgramCacheKey = () => 'sangue1'; return m;
+    m.defines.GENTE = '0.9'; m.customProgramCacheKey = () => 'sangue2'; return m; // (GENTE: a lanterna segura a luz, senao a poca ficava cor-de-rosa)
   }
   function criar(o) { // o: { cena, casa, max, folha }
     const MAX = o.max || 200, casa = o.casa, geo = new THREE.PlaneGeometry(1, 1), mat = materialMarcas(o.folha || 1024), me = new THREE.InstancedMesh(geo, mat, MAX), aI = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4), R = Math.random; aI.setUsage(THREE.DynamicDrawUsage); me.instanceMatrix.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aI', aI);

@@ -16,6 +16,7 @@ J.esconde = (() => {
   function fresta(v) { const f = $('frestas'); if (f) f.style.opacity = v; }
   // o jogo ja mudou o estado; 'cam' ainda esta onde estava
   function comeca(tipo, e, cam, P) {
+    if (e.dentro) e.dentro(tipo === 'entra'); // (arbusto: as folhas em volta do rosto)
     const nada = e.tipo === 'armario' && !e.abre; tFresta = 0; if (tTirada < 0.05) { A = null; fresta(''); return; } // (arrancada do esconderijo: a cena da captura cuida da camera)
     A = nada ? null : { tipo, e, t: 0, y0: cam.rotation.y, x0: cam.rotation.x, luz: tipo === 'entra' && !!P.lanternaAntes, calmo: !(J.cfg && J.cfg.d.tremor), dur: tipo === 'entra' ? (e.abre ? 1.16 : e.tipo === 'cama' ? 0.98 : 0.62) : e.abre ? 0.66 : e.tipo === 'cama' ? 0.80 : 0.45 };
     p0.copy(cam.position); mexe(e, tipo === 'entra' ? ENTRA : SAI); fresta(tipo === 'entra' && A ? 0 : ''); if (tipo === 'sai' && $('frestas')) { $('frestas').className = ''; }
