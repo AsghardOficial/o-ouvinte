@@ -9,10 +9,20 @@ LISTA = [  # familia no jogo, pacote, peso, estilo, letras
     ('Cormorant SC', 'cormorant-sc', '700', 'normal', BASE),
     ('Cormorant Garamond', 'cormorant-garamond', '600', 'italic', BASE),
 ]
+def alinhados(f): # os numeros antigos (que descem da linha) viram os alinhados, que se leem melhor: 'GL6Y4'
+    if 'GSUB' not in f: return
+    g = f['GSUB'].table; troca = {}
+    for r in g.FeatureList.FeatureRecord:
+        if r.FeatureTag == 'lnum':
+            for i in r.Feature.LookupListIndex:
+                for st in g.LookupList.Lookup[i].SubTable: troca.update(getattr(st, 'mapping', None) or getattr(getattr(st, 'ExtSubTable', None), 'mapping', {}))
+    for t in f['cmap'].tables:
+        for c, n in list(t.cmap.items()):
+            if 48 <= c <= 57 and n in troca: t.cmap[c] = troca[n]
 def corta(pac, peso, estilo, letras, pasta):
     a = [x for x in glob.glob('%s/%s/files/*-latin-%s-%s.woff2' % (pasta, pac, peso, estilo)) if '-ext-' not in x][0]
     op = subset.Options(); op.flavor = 'woff2'; op.layout_features = ['kern', 'liga', 'lnum', 'pnum', 'mark', 'mkmk', 'ccmp', 'locl']; op.hinting = False; op.desubroutinize = True; op.notdef_outline = True; op.name_IDs = [1, 2]; op.drop_tables += ['DSIG']
-    f = subset.load_font(a, op); s = subset.Subsetter(op); s.populate(text=letras); s.subset(f); b = io.BytesIO(); f.flavor = 'woff2'; f.save(b); return b.getvalue()
+    f = subset.load_font(a, op); s = subset.Subsetter(op); s.populate(text=letras); s.subset(f); alinhados(f); b = io.BytesIO(); f.flavor = 'woff2'; f.save(b); return b.getvalue()
 def bloco(pasta, lista=LISTA):
     css = ''; tot = 0
     for fam, pac, peso, est, letras in lista:

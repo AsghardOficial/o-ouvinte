@@ -1,0 +1,38 @@
+/* ---------- dentro da partida: os mesmos lugares de sempre ---------- */
+#objetivo{padding:7px 40px 8px;font:600 18.500px/1.22 var(--iu-c);color:var(--iu-osso);text-shadow:0 1px 2px #000,0 0 8px #000;text-wrap:balance;background:linear-gradient(90deg,transparent,rgba(222,180,108,.80) 26%,rgba(222,180,108,.80) 74%,transparent) 0 0/100% 1px no-repeat,linear-gradient(90deg,transparent,rgba(222,180,108,.80) 26%,rgba(222,180,108,.80) 74%,transparent) 0 100%/100% 1px no-repeat,linear-gradient(90deg,transparent,rgba(14,8,5,.80) 20%,rgba(14,8,5,.80) 80%,transparent)}#objetivo:empty{display:none}
+.telaPC .modoToque #objetivo{font-size:18px}
+#aviso{font:700 30px/1.1 var(--iu-t);color:#ffcfa8;text-shadow:0 1px 0 #5c0c06,0 0 18px rgba(200,20,8,.85),0 0 6px #000}
+#mira{width:5px;height:5px;background:rgba(244,224,184,.75);box-shadow:0 0 0 1.500px rgba(0,0,0,.45)}
+#feed div{border-radius:5px;background:rgba(14,8,5,.78);box-shadow:inset 3px 0 0 var(--iu-latao),inset 0 0 0 1px rgba(201,160,92,.18);padding:4px 11px 5px 13px;color:var(--iu-osso);font:500 17px/1.2 var(--iu-c)}
+#legendas div{border-radius:6px;background:rgba(14,8,5,.80);box-shadow:inset 0 0 0 1px rgba(201,160,92,.28);padding:5px 15px 6px;color:var(--iu-osso);font:500 18px/1.22 var(--iu-c)}.legendaGrande #legendas div{font-size:24px}
+#espectador{font:500 19px/1.25 var(--iu-c);color:var(--iu-osso)}
+#topo{color:var(--iu-osso2);font:500 16px/1.2 var(--iu-c);text-shadow:0 1px 3px #000}
+/* medidores: o do barulho e o mostrador do radio, com o ponteiro vermelho. Entrou na faixa vermelha, ele ouviu */
+#medidores{background:none;padding:6px 8px}
+.med span{align-items:center;margin-bottom:3px;color:#e2d2b0;font:600 16px/1.05 var(--iu-c);text-shadow:0 1px 2px #000,0 0 6px #000}.med em{font-style:normal}.med em+em{color:var(--iu-osso2);font-weight:500}.med .ic{width:16px;height:16px;vertical-align:-2px;margin-right:6px;color:var(--iu-latao2)}.modoToque .med .noPC{display:none}
+.telaPC .modoToque #medidores{font-size:16px;gap:6px}
+/* com a espingarda na mao o botao Atirar ficava em cima dos medidores: eles chegam para o lado */
+.modoToque.comArma #medidores{right:calc(24px + 88px*var(--tb,1)*var(--zt,1) + env(safe-area-inset-right))}
+.modoToque #aviso{top:35%}
+#hud .barra{overflow:visible;box-shadow:0 2px 6px rgba(0,0,0,.6);border-radius:5px;background:none}
+#hud .barra.barulho{height:20px;border-image-width:8px 9px}#hud .barra:not(.barulho){height:12px;border-image-width:6px 7px}
+#hud .barra.barulho::before{content:"";position:absolute;left:7px;right:7px;top:4px;height:5px;background:repeating-linear-gradient(90deg,rgba(60,36,14,.8) 0 1px,transparent 1px 10%);z-index:1}
+#hud .barra.barulho b{top:4px;bottom:4px;right:6px;width:auto;border-radius:0 2px 2px 0;background:linear-gradient(90deg,rgba(214,40,24,.42),rgba(190,16,10,.80));box-shadow:inset 1.500px 0 0 #a3120b}
+#hud #barBarulho{left:5px;top:1px;bottom:1px;max-width:calc(100% - 9px);z-index:2;border-radius:0;background:linear-gradient(90deg,transparent 55%,rgba(150,70,10,.38));border-right:3px solid #d3271b;box-shadow:1px 0 0 #6d0a07;box-sizing:content-box}#hud #barBarulho.alto{border-right-color:#ff3b28;box-shadow:1px 0 0 #6d0a07,3px 0 12px 3px rgba(255,60,30,.95)}
+#hud .barra:not(.barulho) i{left:4px;top:3.500px;bottom:3.500px;max-width:calc(100% - 8px);border-radius:2px}#hud #barBateria{background:linear-gradient(180deg,#ffe2a0,#e09a2c)}#hud #barFolego{background:linear-gradient(180deg,#f2ead6,#a99f88)}#hud #barPoder{background:linear-gradient(180deg,#ffd970,#c9861c)}
+.contraste #hud .barra.barulho b{background:repeating-linear-gradient(135deg,#111 0 4px,#ffcc00 4px 8px)}.contraste #hud #barBarulho{border-right:5px solid #0a4dff}.contraste #hud #barBarulho.alto{border-right-color:#000}
+#inventario{color:var(--iu-latao2);font:600 18px/1.2 var(--iu-c);text-shadow:0 1px 2px #000,0 0 6px #000}
+/* botoes de toque: vidro redondo com aro de latao, desenho e nome */
+.btoque{border:0;color:#f0dcb4;font:600 13.500px/1 var(--iu-c);letter-spacing:0;text-transform:none;text-shadow:0 1px 2px #000;gap:0;align-content:center;opacity:.93}.btoque svg,.btoque span{pointer-events:none}.btoque svg{width:27px;height:27px;display:block;margin:0 auto}.btoque span{display:block;margin-top:1px}
+.btoque[data-acao=usar],.previaToque .btoque.grande{font-size:16.500px}.btoque[data-acao=usar] svg,.previaToque .btoque.grande svg{width:35px;height:35px}.btoque[data-acao=pausa] svg{width:24px;height:24px}.btoque[data-acao=atirar] svg{width:34px;height:34px}
+$disco2{border:0;background-color:transparent;background-size:100% 100%;background-repeat:no-repeat;color:#2a1303;text-shadow:0 1px 0 rgba(255,226,160,.55)}.btoque.ligado:not([data-acao=poder]){box-shadow:0 0 18px rgba(255,176,70,.55),0 5px 14px rgba(0,0,0,.6)}
+.podeUsar .btoque[data-acao=usar]{animation:none;box-shadow:0 0 0 3px rgba(255,196,96,.38),0 0 26px rgba(255,176,70,.75)}
+.btoque[data-acao=atirar]{color:#ffd0b0}
+.btoque[data-acao=poder]{font:700 14px/1 var(--iu-c)}
+#joyBase{border:0;background:transparent center/100% 100% no-repeat;opacity:.9}#joyPino{width:60px;height:60px;background:transparent center/100% 100% no-repeat;box-shadow:0 5px 12px rgba(0,0,0,.6)}
+/* cenas */
+#cinemaTexto{font:600 italic clamp(21px,2.700vw,29px)/1.28 var(--iu-i);color:#f6ecd6;text-shadow:0 2px 4px #000,0 0 12px #000}
+#cinema:not(.grito) #cinemaTitulo{font:700 clamp(46px,8.400vw,104px)/1 var(--iu-t);letter-spacing:.08em;color:#f4e3bd;text-shadow:0 1px 0 #fff3d2,0 3px 2px #4a2c0a,0 0 44px rgba(255,190,100,.32)}
+body[data-tela=clique] #bPularCena,body[data-tela=clique] #cinemaTexto{visibility:hidden}
+#bPularCena,#bPularMorte{min-height:42px;padding:6px 18px;font:600 18px/1 var(--iu-c);opacity:.92}
+#girarCel{background:#0c0705;color:var(--iu-osso);font:700 30px/1.15 var(--iu-t)}#girarCel i{border-color:var(--iu-latao2);box-shadow:0 0 26px rgba(235,190,110,.25)}

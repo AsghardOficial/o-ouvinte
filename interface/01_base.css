@@ -14,7 +14,8 @@ $forte::before{content:none}
 /* campo de escrever ou de escolher: fio de latao em volta de um fundo escuro */
 $campo{border:0 solid transparent;border-image-slice:26;border-image-width:19px;border-image-outset:2px;border-image-repeat:stretch;border-radius:9px;background-color:rgba(9,7,6,.90);box-shadow:0 5px 14px rgba(0,0,0,.5);color:var(--iu-osso);font-family:var(--iu-c)}
 /* moldura grande */
-$painel{outline:0;border:0 solid transparent;border-image-slice:46;border-image-width:29px;border-image-outset:9px;border-radius:14px;background:radial-gradient(120% 70% at 50% 0%,rgba(96,56,24,.40),transparent 62%),linear-gradient(180deg,#1b110b,#0d0806);background-clip:padding-box;box-shadow:0 30px 70px #000,inset 0 0 60px rgba(0,0,0,.55);color:var(--iu-osso);font-family:var(--iu-c)}
+/* a borda e de verdade (20 px) para o texto que rola nunca passar por cima da moldura; por isso o quadro e 40 px mais largo que o antigo */
+$painel{outline:0;width:min(600px,100%);padding:16px clamp(14px,2.2vw,24px);border:20px solid transparent;border-image-slice:46;border-image-width:29px;border-image-outset:9px;border-radius:14px;background:radial-gradient(120% 70% at 50% 0%,rgba(96,56,24,.40),transparent 62%),linear-gradient(180deg,#1b110b,#0d0806);background-clip:border-box;background-origin:border-box;box-shadow:0 30px 70px #000,inset 0 0 60px rgba(0,0,0,.55);color:var(--iu-osso);font-family:var(--iu-c)}
 /* vidro redondo */
 $disco{border:0;border-radius:50%;background-color:transparent;background-size:100% 100%;background-repeat:no-repeat;box-shadow:0 5px 14px rgba(0,0,0,.6);color:var(--iu-latao2)}
 $disco:hover{border:0;background-color:transparent;color:#fff1d2}

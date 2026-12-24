@@ -146,16 +146,16 @@ J.telaFim = (() => {
   function desenha(k) {
     const cv = $('fimGraf'); if (!cv || !G) return; const r = Math.min(3, window.devicePixelRatio || 1), W = cv.clientWidth || 480, H = cv.clientHeight || 84; if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
     const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, W, H); const base = H - 24, alto = base - 8, N = Math.max(20, Math.floor(W / 5)), pw = W / N, fim = Math.max(1, G.t), y = v => base - Math.max(1.5, Math.pow(Math.min(1, v), 0.85) * alto), yl = y(G.limiar);
-    const g1 = c.createLinearGradient(0, yl, 0, base); g1.addColorStop(0, '#ff2a40'); g1.addColorStop(1, '#8c0214');
+    const g1 = c.createLinearGradient(0, yl, 0, base); g1.addColorStop(0, '#ff5236'); g1.addColorStop(1, '#8c1208');
     for (let i = 0; i < N; i++) {
       const u = (i + 0.5) / N; if (u > k) break; const a = Math.floor(i / N * fim / G.passo), b = Math.max(a + 1, Math.floor((i + 1) / N * fim / G.passo)); let v = 0; for (let j = a; j < b && j < G.n.length; j++) v = Math.max(v, G.n[j]); if (G.pego && i === N - 1) v = 1;
-      const novo = Math.max(0, 1 - (k - u) * 14), alta = v > G.limiar; c.fillStyle = alta ? g1 : '#8d8678'; c.globalAlpha = alta ? 1 : 0.35 + 0.65 * Math.min(1, v / G.limiar); const yy = y(v) - novo * 3; c.fillRect(i * pw + 0.5, yy, pw - 1.7, base - yy); c.globalAlpha *= 0.16; c.fillRect(i * pw + 0.5, base + 2, pw - 1.7, Math.min(9, (base - yy) * 0.2)); c.globalAlpha = 1;
+      const novo = Math.max(0, 1 - (k - u) * 14), alta = v > G.limiar; c.fillStyle = alta ? g1 : '#d9b26a'; c.globalAlpha = alta ? 1 : 0.35 + 0.65 * Math.min(1, v / G.limiar); const yy = y(v) - novo * 3; c.fillRect(i * pw + 0.5, yy, pw - 1.7, base - yy); c.globalAlpha *= 0.16; c.fillRect(i * pw + 0.5, base + 2, pw - 1.7, Math.min(9, (base - yy) * 0.2)); c.globalAlpha = 1;
     }
-    c.strokeStyle = 'rgba(236,230,217,.42)'; c.lineWidth = 1; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(0, Math.round(yl) + 0.5); c.lineTo(W, Math.round(yl) + 0.5); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = 'rgba(222,180,108,.70)'; c.lineWidth = 1; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(0, Math.round(yl) + 0.5); c.lineTo(W, Math.round(yl) + 0.5); c.stroke(); c.setLineDash([]);
     // onde ela ouviu: um ponto em cima da barra
     for (const o of G.ouviu) { const x = Math.min(W - 4, Math.max(4, o.t / fim * W)); if (x / W > k) continue; c.fillStyle = '#ece6d9'; c.beginPath(); c.arc(x, 4, 2.6, 0, 7); c.fill(); }
     for (const t of G.itens) { const x = Math.min(W - 4, Math.max(4, t / fim * W)); if (x / W > k) continue; c.fillStyle = '#f0c264'; c.save(); c.translate(x, base + 6); c.rotate(Math.PI / 4); c.fillRect(-2.6, -2.6, 5.2, 5.2); c.restore(); }
-    c.font = '500 14px "Barlow Condensed",sans-serif'; c.textBaseline = 'alphabetic'; c.fillStyle = '#978d7e'; c.textAlign = 'left'; c.fillText('0:00', 0, H - 3); c.textAlign = 'right'; if (k > 0.96) { c.fillStyle = G.pego ? '#ff6a78' : '#978d7e'; c.fillText(relogio(G.t) + (G.pego ? ' pego' : ''), W, H - 3); }
+    c.font = '500 15px "Barlow Condensed",sans-serif'; c.textBaseline = 'alphabetic'; c.fillStyle = '#bfb196'; c.textAlign = 'left'; c.fillText('0:00', 0, H - 3); c.textAlign = 'right'; if (k > 0.96) { c.fillStyle = G.pego ? '#ff6a78' : '#bfb196'; c.fillText(relogio(G.t) + (G.pego ? ' pego' : ''), W, H - 3); }
   }
   const tecla = f => { const s = J.encena && J.encena.som; if (!s || !s.A() || !s.A().tem) return; const o = s.A().saidaEm(null, 1, 1, 'telas'), t = s.ag(); s.ruido(o, t, 0.012, 2300 + Math.random() * 1200, 2.4, 0.30 * f, 'bandpass'); s.tom(o, t, 'triangle', 230, 130, 0.12 * f, 0.001, 0.03); };
 

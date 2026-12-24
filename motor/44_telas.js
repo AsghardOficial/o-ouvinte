@@ -172,7 +172,7 @@ J.telaSala = (() => {
   const li = new Map(); let ul = null; const el = (t, x) => { const e = document.createElement(t); e.textContent = x; return e; };
   return {
     desenhar(L, eu, max, cena) {
-      ul = document.getElementById('lobbyLista'); ul.classList.toggle('cheia', L.length > 2); const ids = new Set(L.map(p => p.id)); [...li.keys()].forEach(id => { if (!ids.has(id)) { li.get(id).remove(); li.delete(id); } });
+      ul = document.getElementById('lobbyLista'); ul.classList.toggle('cheia', L.length > 2); ul.classList.toggle('lota', L.length > 3); const ids = new Set(L.map(p => p.id)); [...li.keys()].forEach(id => { if (!ids.has(id)) { li.get(id).remove(); li.delete(id); } });
       L.forEach((p, i) => { let d = li.get(p.id); if (!d) { d = document.createElement('li'); li.set(p.id, d); ul.appendChild(d); } d.textContent = ''; d.className = (p.id === eu ? 'eu' : '') + (d.dataset.ve ? ' ve' : ''); d.append(el('b', p.nome), el('small', p.id === eu ? (i ? 'Você' : 'Você criou a sala') : i ? 'Na sala' : 'Criou a sala')); }); cena.sala(L.length ? L : null);
     },
     quadro(cena) { const r = innerWidth, h = innerHeight; cena.placas().forEach(p => { const d = li.get(p.id); if (!d) return; d.style.transform = 'translate(' + (p.x * r).toFixed(1) + 'px,' + Math.min(h - 54, p.y * h + 4).toFixed(1) + 'px)'; if (p.pronto && !d.dataset.ve) { d.dataset.ve = '1'; d.classList.add('ve'); } }); }

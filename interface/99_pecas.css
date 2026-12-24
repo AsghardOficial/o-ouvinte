@@ -10,13 +10,15 @@ $regua0{border-image-source:peca(regua0)}
 $painel{border-image-source:peca(painel)}
 #lobby .lbPlacas li{border-image-source:peca(placa)}
 .iuLetreiro{background-image:peca(letreiro)}
-#menu .mnTopo .moeda{background-image:peca(moeda)}
-$disco{background-image:peca(disco)}
-#menu .mnEst .chip .ponto,.psPassos i{background-image:peca(lamp0)}
-#menu .mnEst .chip.on .ponto{background-image:peca(lampG)}
+#menu .mnTopo .moeda,#fim .ffNum .moeda{background-image:peca(moeda)}
+$disco,#joyPino{background-image:peca(disco)}
+$disco2{background-image:peca(disco2)}
+#menu .mnEst .chip .ponto,.psPassos i,#config .estadoMic::before{background-image:peca(lamp0)}
+#menu .mnEst .chip.on .ponto,#config .estadoMic.ligado::before{background-image:peca(lampG)}
+.apLista li.vazio .vazioIc,#joyBase{background-image:peca(olho)}
 .psPassos i.feito{background-image:peca(lampA)}
 .psPassos i.agora{background-image:peca(lampV)}
 $chave{background-image:peca(chave0)}
 $chave:checked{background-image:peca(chave1)}
-#config .painel::before{background-image:peca(tecido)}
+#config .painel::before,.amigosPainel::before{background-image:peca(tecido)}
 .cfTopo::before{background-image:peca(madeira)}

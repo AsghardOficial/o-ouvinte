@@ -7,6 +7,7 @@
 #lobby .msg{color:var(--iu-osso);font-family:var(--iu-c)}
 #lobby .lbCampo select{padding-left:16px}
 /* o nome de cada jogador vem numa plaquinha de latao parafusada */
-#lobby .lbPlacas li{width:164px;margin-left:-82px;padding:8px 20px 9px;border:0 solid transparent;border-image-slice:30 42 30 42 fill;border-image-width:14px 20px;border-radius:4px;box-shadow:0 5px 12px rgba(0,0,0,.65);text-shadow:0 1px 0 rgba(255,238,196,.6)}
+#lobby .lbPlacas li{width:156px;margin-left:-78px;padding:8px 17px 9px;border:0 solid transparent;border-image-slice:30 42 30 42 fill;border-image-width:14px 20px;border-radius:4px;box-shadow:0 5px 12px rgba(0,0,0,.65);text-shadow:0 1px 0 rgba(255,238,196,.6)}
 .lbPlacas b,.lbPlacas li.eu b{font:700 23px/1 var(--iu-t);font-variant-numeric:lining-nums;color:#241405;letter-spacing:.01em}.lbPlacas small{color:#4a2f0f;font:600 15.500px/1.1 var(--iu-c)}
+#lobby .lbPlacas.cheia li{width:134px;margin-left:-67px;padding:7px 13px 8px}.lbPlacas.cheia b,.lbPlacas.cheia li.eu b{font-size:20px}#lobby .lbPlacas.lota li{width:110px;margin-left:-55px;padding:7px 11px 8px}.lbPlacas.lota b,.lbPlacas.lota li.eu b{font-size:17px}
 #lobby .mnCol .mnOp{width:min(330px,100%);padding:0 16px;gap:13px;font-size:calc(var(--mnT) - 3.5px)}#lobby .mnCol .mnOp svg,#clique .mnCol .mnOp svg{flex:none;width:23px;height:23px;color:var(--iu-latao2)}#lobby .mnCol .mnOp::before,#clique .mnCol .mnOp::before{content:none}
