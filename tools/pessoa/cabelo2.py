@@ -33,11 +33,11 @@ class Obra:
     def elastico(s, no, eixo, r=.0125, cor=.12):
         """anel que prende o cabelo"""
         e = un(A(*eixo)); a = un(np.cross(e, A(.31, .2, .9))); b = np.cross(e, a); w = np.linspace(0, 2 * pi, 20); anel = (A(*no)[None] + (np.cos(w)[:, None] * a + np.sin(w)[:, None] * b) * r)[None]; f = fitas(anel, un(anel - A(*no)), A(.011), np.array([0]), s.rnd, dict(folga=np.ones(1), gira=0., nfita=1., perfil=lambda t: np.ones_like(t))); f['AO'][:] = cor; s.L.append(f)
-    def rabo(s, no, caminho, esp, k, larg=.0165, colunas=(1, 2, 3, 4), S=13, cacho=0, voltas=0, varia=(.8, 1.05), achata=.25, ao0=.5, ruim=.004):
+    def rabo(s, no, caminho, esp, k, larg=.0165, colunas=(1, 2, 3, 4), S=13, cacho=0, voltas=0, varia=(.8, 1.05), achata=.25, ao0=.5, ruim=.004, raso=1.):
         """cabelo solto depois do no: caminho(t) (n,3) a partir do no e a grossura esp(t)"""
         rnd = s.rnd; k = s.q(k); no = A(*no); a = rnd.random(k) * 2 * pi; r = np.sqrt(rnd.random(k)); t = np.linspace(0, 1, S); dd = np.stack([np.cos(a), np.sin(a)], 1) * r[:, None]; ce = no + caminho(t); T = un(np.gradient(ce, axis=0)); ref = A(0, 0, 1.); l1 = un(np.cross(T, ref) + 1e-9); l2 = np.cross(T, l1); P = np.zeros((k, S, 3)); comp = rnd.uniform(*varia, k)
         for j in range(S):
-            tt = np.minimum(1, t[j] * comp); i = tt * (S - 1); i0 = np.floor(i).astype(int).clip(0, S - 2); f = (i - i0)[:, None]; c = ce[i0] * (1 - f) + ce[i0 + 1] * f; e = esp(tt)[:, None]; P[:, j] = c + (l1[j][None] * dd[:, :1] + l2[j][None] * dd[:, 1:] * (achata if j == 0 else 1)) * e + ruido(np.c_[dd * 3, np.full(k, t[j] * 2.)], 2.2, 5) * ruim * t[j]
+            tt = np.minimum(1, t[j] * comp); i = tt * (S - 1); i0 = np.floor(i).astype(int).clip(0, S - 2); f = (i - i0)[:, None]; c = ce[i0] * (1 - f) + ce[i0 + 1] * f; e = esp(tt)[:, None]; P[:, j] = c + (l1[j][None] * dd[:, :1] + l2[j][None] * dd[:, 1:] * (achata if j == 0 else raso)) * e + ruido(np.c_[dd * 3, np.full(k, t[j] * 2.)], 2.2, 5) * ruim * t[j]
         NN = un(dd[:, :1, None] * l1[None] + dd[:, 1:, None] * l2[None] + 1e-6); P = s.co.fora(P.reshape(-1, 3), np.full(k * S, .003), True)[0].reshape(k, S, 3) if caminho(t)[:, 1].min() < -.05 else P
         if cacho: fz = rnd.random(k) * 6.28; an = fz[:, None] + t[None] * 2 * pi * voltas * rnd.uniform(.85, 1.15, k)[:, None]; D = un(np.gradient(P, axis=1)); la = un(np.cross(D, NN)); q = (cacho * np.minimum(1, t * 3))[None, :, None]; P = P + la * np.cos(an)[..., None] * q + NN * np.sin(an)[..., None] * q
         s.L.append(fitas(P, NN, np.full(k, larg) * s.n ** -.55, rnd.choice(list(colunas), k), rnd, dict(folga=.2 + r, gira=.9, nfita=.95, ao0=ao0)))
@@ -122,7 +122,7 @@ def est(nome, co, n=1.):
         cam(640, lambda p, u, to, nu, fr: .052 + .012 * fr, pente, lambda p, u, to, nu, fr: .50 + .16 * fr, lambda p, u, to, nu, fr: .30 + .25 * fr, lambda p, u, to, nu, fr: .007 + .013 * to, .0092, [1, 2, 3, 4], lambda p: sv(.38, .66, U(p)[:, 1]), seg=6, baguncado=.32, fr=60, gira=.9, solto=.05)
         cam(430, lambda p, u, to, nu, fr: .150 + .035 * sv(.3, -.4, u[:, 1]), lambda p, t: un(np.stack([p[:, 0] * 2.2 * (t < .4) - p[:, 0] * 1.5 * (t >= .4), np.full(len(p), -1.), -.25 + .35 * (t > .45) * np.ones(len(p))], 1)), .14, .7, lambda p, u, to, nu, fr: .008, .0115, [1, 2, 3, 4], nuca, seg=13, baguncado=.14, fr=34, corpo=True, solto=.04, varia=.18, cacho=.0045, voltas=1.5, gira=.7)
     elif nome == 'longofranja':
-        pente = lambda p, t: pente_risca(p, .0, .30); fj = franja_reta(s, 1.632, 210); fora_f = lambda p: 1 - fj(p) * .96; c = .36
+        pente = lambda p, t: pente_risca(p, .0, .30); fj = franja_reta(s, 1.623, 350); fora_f = lambda p: 1 - fj(p) * .985; c = .36
         cam(370, c * .9, pente, .10, 1., .007, .0165, [0, 1, 2], fora_f, seg=16, baguncado=.05, fr=26, corpo=True, varia=.08, rente=True); cam(470, c, pente, lambda p, u, to, nu, fr: .26 + .2 * to, 1., lambda p, u, to, nu, fr: .012 + .012 * to, .0165, [0, 1, 2, 3], lambda p: sv(-.2, .4, U(p)[:, 1]) * fora_f(p), seg=17, baguncado=.07, fr=30, corpo=True, solto=.02, varia=.07, rente=True, cacho=.003, voltas=.6)
     elif nome == 'chanel':    # reto na altura do queixo, com franja
         pente = lambda p, t: pente_coroa(p, (.0, -.2, .7), 1.5); fj = franja_reta(s, 1.621, 340); fora_f = lambda p: 1 - fj(p) * .98; fundo = lambda q: 1.512 + .014 * sv(.03, -.06, q[:, 2]) + .0012 * np.sin(q[:, 0] * 500 + q[:, 2] * 300); corta = lambda q: (q[:, 1] < fundo(q)) | ((q[:, 2] > .068) & (q[:, 1] < 1.662) & (np.abs(q[:, 0]) < .066))
@@ -158,7 +158,7 @@ def est(nome, co, n=1.):
     elif nome == 'meiopreso': # a parte de cima presa atras, o resto solto
         no = (0, 1.668, -.0790); cimaq = lambda p: np.maximum(sv(.36, .46, U(p)[:, 1]), sv(.30, .45, U(p)[:, 2]) * sv(.10, .20, U(p)[:, 1])); s.preso(360, no, cimaq, .0135, .0095, levanta=.16, estica=1.02); baixo = lambda p, t: pente_risca(p, .0, .32); pente = lambda p, t: un(baixo(p, t) * (1 - cimaq(p))[:, None] + un(A(*no) - p) * cimaq(p)[:, None]); c = .33
         cam(360, c * .92, baixo, .10, 1., .007, .0165, [0, 1, 2], lambda p: 1 - cimaq(p) * .98, seg=15, baguncado=.05, fr=26, corpo=True, varia=.10, rente=True); cam(330, c, baixo, .22, 1., .012, .0165, [1, 2, 3], lambda p: sv(-.4, .1, U(p)[:, 1]) * (1 - cimaq(p) * .98), seg=16, baguncado=.09, fr=30, corpo=True, solto=.03, varia=.10, cacho=.006, voltas=1.5)
-        s.rabo(no, lambda t: np.stack([0 * t, .008 * np.sin(np.minimum(1, t * 5) * pi) - .255 * t ** 1.15, -.030 * np.sin(np.minimum(1, t * 3) * pi / 2) + .012 * t], 1), lambda t: .008 + .036 * np.sin(np.clip(t * 1.05 + .05, 0, 1) * pi) ** .7, 135, .0160, S=14, cacho=.005, voltas=1.4); s.elastico(no, (0, .1, -1), .0105)
+        s.rabo(no, lambda t: np.stack([0 * t, .006 * np.sin(np.minimum(1, t * 5) * pi) - .265 * t ** 1.10, -.015 * np.sin(np.minimum(1, t * 3) * pi / 2) + .006 * t], 1), lambda t: .008 + .040 * np.sin(np.clip(t * .98 + .06, 0, 1) * pi) ** .6, 175, .0150, S=15, cacho=.004, voltas=1.2, raso=.42); s.elastico(no, (0, .1, -1), .0105)
         mechas_rosto(s, 22, .20)
     elif nome == 'puffs':     # dois coques afro
         no = lados(.050, 1.6985, -.010); pente = lambda p, t: un(no(p) - p); s.preso(620, no, None, .0125, .0045, colunas=[5, 6], estica=1.0, baguncado=.10, fr=80)

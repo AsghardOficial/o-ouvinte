@@ -9,8 +9,8 @@ J.fotosLoja = (() => {
     const d = D[cat]; regra[cat] = '.foto[data-cat=' + cat + ']{background-image:url("' + url + '");background-size:' + d.cols * 100 + '% ' + d.lin * 100 + '%}'; folha.textContent = Object.values(regra).join('\n');
   }
   function preparar(cat) {
-    const d = D[cat]; if (!d || !vale) return false; if (!regra[cat]) { try { estilo(cat, blob(d.img)); d.img = null; } catch (e) { vale = false; return false; } }
-    if (!pedida[cat]) { pedida[cat] = true; const im = new Image(), u = (J.RAIZ || '') + 'assets/' + d.arq; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => estilo(cat, u)); im.onerror = () => {}; im.src = u; }
+    const d = D[cat]; if (!d || !vale) return false; if (!regra[cat] && d.img) { try { estilo(cat, blob(d.img)); d.img = null; } catch (e) { vale = false; return false; } } // (sem a pequena: so a nitida, que pode nao chegar; quem chama confere com pronta())
+    if (!pedida[cat]) { pedida[cat] = true; const im = new Image(), u = (J.RAIZ || '') + 'assets/' + d.arq; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { d.ok = true; estilo(cat, u); (d.espera || []).splice(0).forEach(f => f()); }); im.onerror = () => {}; im.src = u; }
     return true;
   }
   const tem = (cat, id) => !!(vale && D[cat] && D[cat].ids.includes(id));
@@ -21,7 +21,7 @@ J.fotosLoja = (() => {
   if (D.moeda) { try { // a moeda de ouro com a orelha entra no lugar da bolinha amarela em todas as telas
     const u = blob(D.moeda), im = new Image(); im.onload = () => { const s = document.createElement('style'); s.textContent = '.moeda{background:url("' + u + '") center/contain no-repeat;border-radius:0;box-shadow:none;width:1.25em;height:1.25em;vertical-align:-.28em}.carteira .moeda{width:26px;height:26px}'; document.head.appendChild(s); }; im.onerror = () => { vale = false; }; im.src = u; // (navegador que nao abre WebP: ficam os desenhos antigos)
   } catch (e) { vale = false; } }
-  return { criar, preparar, tem };
+  return { criar, preparar, tem, pronta: cat => !!(D[cat] && D[cat].ok), quando(cat, f) { const d = D[cat]; if (!d) return; if (d.ok) f(); else { (d.espera = d.espera || []).push(f); preparar(cat); } } };
 })();
 
 (() => { const s = document.createElement('style'); s.id = 'cssLoja'; s.textContent = `
@@ -223,13 +223,13 @@ J.criarLojaUI = function (o) {
 // o: { cena, camera, vitrine, ficha, luzes, corrigir(cena), casa, mudo(monstro), boneco() }
 J.criarPalcoLoja = function (o) {
   const { cena, camera, vitrine, luzes: L } = o, V = (x, y, z) => new THREE.Vector3(x, y, z), lim = (v, a, b) => Math.max(a, Math.min(b, v)), sv = t => { t = lim(t, 0, 1); return t * t * (3 - 2 * t); }, PI = Math.PI, GR = PI / 180, volta = a => { a = (a + PI) % (2 * PI); return (a < 0 ? a + 2 * PI : a) - PI; };
-  let bn = null, mon = null, ultimo = null, chave = '', fila = null, escuro = 0, cat = 'roupa', id = null, altura = 1.78, giro = 0.35, vel = 0, base = 0.35, livre = 99, roda = 9, zoom = 1, desce = 0, gesto = null, pulso = 0, feixe = null, boca = 0, solto = []; const P = { brilho: 1, cam: null };
-  const F = { y: 0.9, h: 1, l: 0.5, alt: 0, dx: 0, dy: 0, cx: 1, cy: 1 }; let area = { L: 0, B: 0, T: 0 }, primeira = true, mx = 0, my = 0, temMouse = false; camera.fov = 30;
+  let bn = null, mon = null, ultimo = null, chave = '', fila = null, escuro = 0, cat = 'roupa', id = null, altura = 1.78, giro = 0.35, vel = 0, base = 0.35, livre = 99, roda = 9, zoom = 1, desce = 0, gesto = null, pulso = 0, feixe = null, boca = 0, solto = [], plEx = null, mexeu = false; const P = { brilho: 1, cam: null, area: null }; // (plEx: o enquadramento pedido pelo "Construa personagem", 42_construa.js; area: quanto da tela os paineis dele cobrem)
+  const F = { y: 0.9, h: 1, l: 0.5, alt: 0, dx: 0, dy: 0, cx: 1, cy: 1, x: 0 }; let area = { L: 0, B: 0, T: 0, R: 0 }, primeira = true, mx = 0, my = 0, temMouse = false; camera.fov = 30;
   const guarda = { cor: L.recorteFrio.color.clone(), f: L.recorteFrio.intensity, pos: L.recorteFrio.position.clone(), alvo: L.recorteFrio.target.position.clone(), ang: L.recorteFrio.angle, chave: L.luzLoja.intensity, quente: L.recorte.intensity, fraca: L.preenche.intensity };
   const LONGAS = ['roupa7', 'roupa11', 'roupa12', 'roupa13', 'roupa19'], EXTRA = { mochila: [2.58, 1.16, 0.52], protons: [2.58, 1.16, 0.55], capa: [2.70, 0.98, 0.84], capaVerde: [2.93, 1.02, 0.80], espada: [2.70, 1.16, 0.66], taco: [2.79, 1.12, 0.62], cachecol: [0.32, 1.36, 0.42], manobra: [-2.62, 0.98, 0.56], garras: [0.49, 1.02, 0.52], radio: [-0.52, 1.02, 0.42], caderno: [1.08, 1.02, 0.42] };
   // o que precisa caber na foto de cada categoria: altura do centro, meia altura, meia largura, giro da pessoa e inclinacao da camera
   function plano() {
-    const it = id && cat ? J.peca(cat, id) : null, t = it && it.tipo;
+    if (cat === 'mt' && plEx) return plEx; const it = id && cat ? J.peca(cat, id) : null, t = it && it.tipo;
     if (cat === 'monstro') return { y: 0.80, h: 0.90, l: 0.80, g: 0.30, alt: -0.07, a: 0.28, lz: 1.35 }; if (cat === 'skin') return { y: altura * 0.5, h: altura * 0.5 + 0.08, l: 0.62, g: 0.35, alt: 0.02, a: 0.35 };
     if (cat === 'cabelo' || cat === 'tinta') return { y: 1.60, h: 0.265, l: 0.22, g: id === 'cab9' ? -2.2 : 0.46, alt: 0.05, a: cat === 'tinta' ? 0.5 : 0.42, lz: 0.62 }; if (cat === 'chapeu') return { y: 1.64, h: 0.285, l: 0.26, g: 0.46, alt: 0.03, a: 0.36, lz: 0.62 }; if (cat === 'pele') return { y: 1.585, h: 0.235, l: 0.20, g: 0.34, alt: 0.02, a: 0.28, lz: 0.58 }; if (cat === 'olho') return { y: 1.607, h: 0.092, l: 0.11, g: 0.10, alt: 0, a: 0.10, lz: 0.52 };
     if (cat === 'lanterna') return { y: 1.06, h: 0.80, l: 0.66, g: -0.80, alt: 0.03, a: 0.14 }; if (cat === 'extra' && EXTRA[t]) { const e = EXTRA[t]; return { y: e[1], h: e[2], l: 0.40, g: e[0], alt: 0.03, a: 0.26 }; }
@@ -237,8 +237,8 @@ J.criarPalcoLoja = function (o) {
   }
   // espaco livre na vitrine: a ficha ocupa o canto (computador) ou a faixa de baixo (celular)
   function medir() {
-    const a = vitrine.getBoundingClientRect(), b = o.ficha.getBoundingClientRect(); if (!a.width || !b.width) return; const faixa = b.width > a.width * 0.72;
-    area = faixa ? { L: 0, B: (a.bottom - b.top) * 0.86 / a.height, T: 0.045 } : { L: Math.min(0.46, (b.right - a.left) * 0.74 / a.width), B: 0.02, T: 0.05 };
+    if (P.area) { area = Object.assign({ L: 0, B: 0, T: 0, R: 0 }, P.area()); return; } const a = vitrine.getBoundingClientRect(), b = o.ficha.getBoundingClientRect(); if (!a.width || !b.width) return; const faixa = b.width > a.width * 0.72;
+    area = faixa ? { L: 0, B: (a.bottom - b.top) * 0.86 / a.height, T: 0.045, R: 0 } : { L: Math.min(0.46, (b.right - a.left) * 0.74 / a.width), B: 0.02, T: 0.05, R: 0 };
   }
   addEventListener('resize', () => setTimeout(medir, 60));
   function pontoSprite() { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,.75)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
@@ -257,7 +257,7 @@ J.criarPalcoLoja = function (o) {
   // memoria da placa: cada prova cria malhas novas; quem sai do tablado devolve as suas (as que forem de uso comum voltam sozinhas quando precisar)
   let meus = [], arteDe = null; const contaGeo = () => { const g = new THREE.BufferGeometry(); return g.id; };
   function guardar(raiz, n0) { const v = new Set(); raiz.traverse(x => { if (x.geometry && x.geometry.id > n0) v.add(x.geometry); if (x.skeleton) v.add(x.skeleton); }); meus = [...v]; }
-  function esvaziar() { feixe = null; if (bn) { cena.remove(bn.grupo); bn = null; } if (mon) { mon.destruir(); mon = null; } meus.forEach(g => { try { g.dispose(); } catch (e) {} }); meus = []; }
+  function esvaziar() { feixe = null; const FV = bn && bn.pele && bn.pele.formaAgora && bn.pele.formaAgora(); if (FV && FV.viva) { const st = J.pessoa.estado; FV.nomes.forEach(n => { const p = st.partes[n]; if (p) p.geo.dispose(); }); for (const k in st.idx) if (k.includes(FV.k)) st.idx[k].dispose(); J.forma.solta(FV); } if (bn) { cena.remove(bn.grupo); bn = null; } if (mon) { mon.destruir(); mon = null; } meus.forEach(g => { try { g.dispose(); } catch (e) {} }); meus = []; }
   function trocar(b, c) {
     ultimo = [b, c]; esvaziar(); const n0 = contaGeo(), veste = c === 'monstro' ? null : (b || o.boneco()).roupa; if (arteDe && arteDe !== veste && J.vestuario && J.vestuario.soltarArte) J.vestuario.soltarArte(arteDe); arteDe = veste;
     if (c === 'monstro') { mon = o.mudo(J.criarMonstro(cena, o.casa, (b || o.boneco()).monstro)); mon.fixo = true; mon.grupo.scale.setScalar(0.62); mon.ry = giro; guardar(mon.grupo, n0); o.corrigir(cena); return; }
@@ -267,14 +267,17 @@ J.criarPalcoLoja = function (o) {
     o.corrigir(cena);
   }
   // chamado pela interface a cada escolha: enquadra ja; o personagem troca no escuro do pisca
-  function previa(b, c, i) {
-    const k = c === 'monstro' ? 'm' + b.monstro : JSON.stringify(b) + (c === 'lanterna'); if (c !== cat) { zoom = 1; desce = 0; } cat = c; id = i; base = plano().g; livre = 99; requestAnimationFrame(medir); if (k === chave) return; chave = k; if (!ultimo) { trocar(b, c); return; }
-    const f = fila = [b, c]; f.t = 0; f.ok = c === 'monstro' || !(J.pessoa && J.pessoa.preparar); if (!f.ok) { const pronto = () => { f.ok = true; }; try { J.pessoa.preparar(b).then(pronto, pronto); } catch (e) { pronto(); } } // (so apaga a luz quando a roupa ja chegou)
+  // (pl: so o "Construa personagem" manda: { y, h, l, g, alt, a, lz, x, fixa }. Nele a troca e na hora, sem a luz piscar)
+  function previa(b, c, i, pl) {
+    const k = c === 'monstro' ? 'm' + b.monstro : JSON.stringify(b) + (c === 'lanterna'), outro = c !== cat || (c === 'mt' && i !== id); if (outro) { zoom = 1; desce = 0; mexeu = false; } plEx = pl || null; cat = c; id = i; base = plano().g; if (outro || c !== 'mt') livre = 99; requestAnimationFrame(medir); if (k === chave) return; chave = k; if (!ultimo) { trocar(b, c); return; }
+    const f = fila = [b, c]; f.ja = c === 'mt'; f.t = 0; f.ok = c === 'monstro' || !(J.pessoa && J.pessoa.preparar); if (!f.ok) { const pronto = () => { f.ok = true; }; try { J.pessoa.preparar(b).then(pronto, pronto); } catch (e) { pronto(); } } // (so apaga a luz quando a roupa ja chegou)
   }
+  // o editor: muda o corpo no lugar enquanto a pessoa arrasta. fim: largou (as roupas soltas e as alcas se ajeitam). Devolve false quando ainda nao da (arquivo chegando)
+  function moldar(b, fim) { if (!bn || !bn.formar || !ultimo || (fila && fila[1] !== 'mt')) return false; if (fila) { fila[0] = b; return true; } if (!bn.formar(b.forma || {})) return false; ultimo = [b, cat]; chave = JSON.stringify(b) + false; if (fim) { bn.pele.mudou(); o.corrigir(cena); } return true; }
   function abrir() { chave = ''; ultimo = null; primeira = true; escuro = 0; fila = null; giro = 0.35; roda = 9; vitrine.classList.remove('mexeu'); }
   function sair() { fila = null; escuro = 0; gesto = null; esvaziar(); ultimo = null; chave = ''; } // (nada fica na cena da loja enquanto se joga)
   const refazer = () => { if (ultimo && (bn || mon)) { trocar(ultimo[0], ultimo[1]); base = plano().g; } }; // chegou coisa nova da internet (corpo, texturas)
-  const GESTO = { roupa: ['gola', 2.3], cabelo: ['cabelo', 2.2], tinta: ['cabelo', 2.2], chapeu: ['aba', 2.1], pele: ['pisca', 1.3], olho: ['pisca', 1.3], extra: ['olha', 2.4], skin: ['olha', 2.4], lanterna: ['liga', 0.9] };
+  const GESTO = { roupa: ['gola', 2.3], cabelo: ['cabelo', 2.2], tinta: ['cabelo', 2.2], chapeu: ['aba', 2.1], pele: ['pisca', 1.3], olho: ['pisca', 1.3], extra: ['olha', 2.4], skin: ['olha', 2.4], lanterna: ['liga', 0.9], mt: ['olha', 2.4] };
   function rosnar() { const S = J.cenaDavi && J.cenaDavi.sons; if (J.audio.ctx && S && S.rosna) S.rosna(null, 1.5, 0.9); }
   function festa(c, it, comprou) {
     if (fila) { setTimeout(() => festa(c, it, comprou), 160); return; } pulso = comprou ? 1 : 0.35; if (comprou) solta(); if (mon) { boca = comprou ? 1.9 : 1.2; rosnar(); if (comprou) roda = 0; return; }
@@ -292,14 +295,14 @@ J.criarPalcoLoja = function (o) {
     else if (n === 'pisca') { const f = Math.max(0, 1 - Math.abs(q - 0.35) / 0.13); bn.olhos.forEach(e => e.piscar(f)); C.rotation.z += 0.06 * w; }
   }
   function olhar(t) { // a cabeca e os olhos procuram quem esta olhando (no computador seguem o mouse)
-    const rel = volta(-giro), mira = Math.abs(rel) < 1.9 ? rel : 0, dx = temMouse ? mx * 0.50 : Math.sin(t * 0.43) * 0.10, dy = temMouse ? my * 0.16 : Math.sin(t * 0.31) * 0.03, vai = bn.novo ? 0.92 : 0.28; bn.cab.rotation.y = lim(mira * 0.72 + dx, -vai, vai); bn.cab.rotation.x = bn.novo ? dy : 0; if (bn.olhos && bn.novo) bn.olhos.forEach(e => e.olhar(lim(mira * 0.28 + dx * 0.4 + Math.sin(t * 1.13) * 0.03, -0.42, 0.42), -dy * 0.6));
+    const rel = volta(-giro), mira = cat === 'mt' && (mexeu || (plEx && plEx.fixa)) ? 0 : Math.abs(rel) < 1.9 ? rel : 0, dx = temMouse ? mx * 0.50 : Math.sin(t * 0.43) * 0.10, dy = temMouse ? my * 0.16 : Math.sin(t * 0.31) * 0.03, vai = bn.novo ? 0.92 : 0.28; bn.cab.rotation.y = lim(mira * 0.72 + dx, -vai, vai); bn.cab.rotation.x = bn.novo ? dy : 0; if (bn.olhos && bn.novo) bn.olhos.forEach(e => e.olhar(lim(mira * 0.28 + dx * 0.4 + Math.sin(t * 1.13) * 0.03, -0.42, 0.42), -dy * 0.6));
   }
   let cabS = 0, clar = 0.88; const wp = V(0, 0, 0), wq = new THREE.Quaternion(), wd = V(0, 0, 0);
   function quadro(dt, t, w, h) {
     // troca de roupa: a luz da loja falha por um instante e ele aparece vestido
-    if (fila && (fila.ok || (fila.t += dt) > 1.6)) { escuro = Math.min(1, escuro + dt / 0.10); if (escuro >= 1) { trocar(fila[0], fila[1]); fila = null; if (gesto) gesto = null; if (mon) { boca = 1.3; rosnar(); } } } else escuro = Math.max(0, escuro - dt / 0.26); P.brilho = 1 - 0.95 * sv(escuro);
+    if (fila && fila.ja) { if (fila.ok || (fila.t += dt) > 6) { const f = fila; fila = null; trocar(f[0], f[1]); } escuro = Math.max(0, escuro - dt / 0.26); } else if (fila && (fila.ok || (fila.t += dt) > 1.6)) { escuro = Math.min(1, escuro + dt / 0.10); if (escuro >= 1) { trocar(fila[0], fila[1]); fila = null; if (gesto) gesto = null; if (mon) { boca = 1.3; rosnar(); } } } else escuro = Math.max(0, escuro - dt / 0.26); P.brilho = 1 - 0.95 * sv(escuro);
     const p = plano(), k = primeira ? 1 : 1 - Math.exp(-dt * 5.2); if (primeira) medir();
-    livre += dt; if (livre > 5 && !arrasta.size) { if (Math.abs(vel) < 0.002) { const alvo = base + Math.sin(t * 0.42) * p.a; giro += volta(alvo - giro) * (primeira ? 1 : 1 - Math.exp(-dt * 2.6)); } } if (!arrasta.size) { vel *= Math.pow(0.02, dt); giro += vel; }
+    livre += dt; if (livre > 5 && !arrasta.size && !(cat === 'mt' && mexeu)) { if (Math.abs(vel) < 0.002) { const alvo = base + Math.sin(t * 0.42) * p.a; giro += volta(alvo - giro) * (primeira ? 1 : 1 - Math.exp(-dt * 2.6)); } } if (!arrasta.size) { vel *= Math.pow(0.02, dt); giro += vel; }
     roda += dt; const extra = roda < 1.5 ? sv(roda / 1.5) * 2 * PI : 0, g = giro + extra;
     if (bn) {
       bn.grupo.rotation.y = g; bn.grupo.position.y = 0; solto.forEach(q => q[0].quaternion.copy(q[1])); bn.animar(t * 1.5, 0, false, { t }); if (cat !== 'lanterna' && bn.novo && bn.fecharMao) bn.fecharMao(0, 0.26 + 0.03 * Math.sin(t * 0.6)); if (bn.cab) { olhar(t); cabS += (bn.cab.rotation.y - cabS) * (1 - Math.exp(-dt * 5)); bn.cab.rotation.y = cabS; } gesticular(dt);
@@ -310,9 +313,9 @@ J.criarPalcoLoja = function (o) {
     else { f.position.copy(guarda.pos); f.target.position.copy(guarda.alvo); f.color.copy(guarda.cor); f.angle = guarda.ang; f.intensity = guarda.f * (1 + 1.1 * pu); }
     if (tF < 1.7) { tF += dt; for (let i = 0; i < NF; i++) { const q = fv[i], m = i * 3; q[1] -= 1.5 * dt; fp[m] += (q[0] + Math.sin(tF * 7 + q[3]) * 0.08) * dt; fp[m + 1] += q[1] * dt; fp[m + 2] += (q[2] + Math.cos(tF * 7 + q[3]) * 0.08) * dt; } gF.attributes.position.needsUpdate = true; const v = 1 - sv(tF / 1.7); faiscas.material.color.setRGB(2.6 * v, 1.55 * v, 0.5 * v); } else faiscas.visible = false;
     // camera: chega perto da parte do corpo de que se fala, com a ficha do lado (ou embaixo)
-    const T2 = Math.tan(camera.fov * GR / 2), ay = Math.max(0.3, 1 - area.B - area.T), ax = Math.max(0.3, 1 - area.L), alvoY = lim(p.y + desce, 0.12, Math.max(0.9, altura)); F.y += (alvoY - F.y) * k; F.h += (p.h * zoom - F.h) * k; F.l += (p.l * zoom - F.l) * k; F.alt += (p.alt - F.alt) * k; F.cy += (ay - F.cy) * k; F.cx += (ax - F.cx) * k; F.dx += (area.L / 2 - F.dx) * k; F.dy += ((area.T - area.B) / 2 - F.dy) * k; primeira = false;
+    const T2 = Math.tan(camera.fov * GR / 2), ay = Math.max(0.3, 1 - area.B - area.T), ax = Math.max(0.3, 1 - area.L - area.R), alvoY = lim(p.y + desce, 0.12, Math.max(0.9, altura)); F.y += (alvoY - F.y) * k; F.h += (p.h * zoom - F.h) * k; F.l += (p.l * zoom - F.l) * k; F.alt += (p.alt - F.alt) * k; F.cy += (ay - F.cy) * k; F.cx += (ax - F.cx) * k; F.dx += ((area.L - area.R) / 2 - F.dx) * k; F.x += ((p.x || 0) - F.x) * k; F.dy += ((area.T - area.B) / 2 - F.dy) * k; primeira = false;
     camera.aspect = w / h; if (P.cam) { const c = P.cam; camera.clearViewOffset(); camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); camera.updateProjectionMatrix(); return; }
-    const d = Math.max(F.h / T2 / F.cy, F.l / (T2 * camera.aspect) / F.cx), az = temMouse ? mx * 0.035 : 0, el = F.alt + (temMouse ? -my * 0.02 : 0); camera.near = lim(d * 0.12, 0.03, 0.1); camera.position.set(Math.sin(az) * d, Math.max(0.1, F.y + Math.sin(el) * d), Math.cos(az) * Math.cos(el) * d); camera.lookAt(0, F.y, 0); camera.setViewOffset(w, h, -F.dx * w, -F.dy * h, w, h); espelhar(k);
+    const d = Math.max(F.h / T2 / F.cy, F.l / (T2 * camera.aspect) / F.cx), az = temMouse ? mx * 0.035 : 0, el = F.alt + (temMouse ? -my * 0.02 : 0); camera.near = lim(d * 0.12, 0.03, 0.1); camera.position.set(F.x + Math.sin(az) * d, Math.max(0.1, F.y + Math.sin(el) * d), Math.cos(az) * Math.cos(el) * d); camera.lookAt(F.x, F.y, 0); camera.setViewOffset(w, h, -F.dx * w, -F.dy * h, w, h); espelhar(k);
   }
   // o espelho acompanha a camera: sempre reflete quem esta no tablado
   const eP = V(0, 0, 0), eA = V(0, 0, 0), eB = V(0, 0, 0);
@@ -321,12 +324,12 @@ J.criarPalcoLoja = function (o) {
   const arrasta = new Map(); let pinca = 0, toque = 0, andou = 0;
   vitrine.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; arrasta.set(e.pointerId, [e.clientX, e.clientY]); try { vitrine.setPointerCapture(e.pointerId); } catch (x) {} andou = 0; if (arrasta.size === 2) { const a = [...arrasta.values()]; pinca = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); } });
   vitrine.addEventListener('pointermove', e => {
-    const q = arrasta.get(e.pointerId); if (!q) return; const dx = e.clientX - q[0], dy = e.clientY - q[1]; q[0] = e.clientX; q[1] = e.clientY; andou += Math.abs(dx) + Math.abs(dy); if (andou > 12) vitrine.classList.add('mexeu');
+    const q = arrasta.get(e.pointerId); if (!q) return; const dx = e.clientX - q[0], dy = e.clientY - q[1]; q[0] = e.clientX; q[1] = e.clientY; andou += Math.abs(dx) + Math.abs(dy); if (andou > 12) { vitrine.classList.add('mexeu'); mexeu = true; }
     if (arrasta.size >= 2) { const a = [...arrasta.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (pinca > 0 && d > 0) zoom = lim(zoom * pinca / d, 0.35, 1.5); pinca = d; livre = 0; return; } vel = dx * 0.010; giro += vel; livre = 0; desce = lim(desce + dy * 0.0022 * Math.min(1, F.h), -1.2, 1.0);
   });
-  const larga = e => { arrasta.delete(e.pointerId); if (arrasta.size < 2) pinca = 0; if (e.type === 'pointerup' && andou < 8 && !e.target.closest('button')) { const n = performance.now(); if (n - toque < 330) { zoom = 1; desce = 0; livre = 99; } else if (mon) { boca = 1.4; rosnar(); } else if (!gesto && !fila) gesto = { n: 'pisca', d: 1.3, t: 0 }; toque = n; } };
+  const larga = e => { arrasta.delete(e.pointerId); if (arrasta.size < 2) pinca = 0; if (e.type === 'pointerup' && andou < 8 && !e.target.closest('button')) { const n = performance.now(); if (n - toque < 330) { zoom = 1; desce = 0; livre = 99; mexeu = false; } else if (mon) { boca = 1.4; rosnar(); } else if (!gesto && !fila) gesto = { n: 'pisca', d: 1.3, t: 0 }; toque = n; } };
   vitrine.addEventListener('pointerup', larga); vitrine.addEventListener('pointercancel', larga);
   vitrine.addEventListener('wheel', e => { e.preventDefault(); zoom = lim(zoom * Math.exp(e.deltaY * 0.0012), 0.35, 1.5); vitrine.classList.add('mexeu'); }, { passive: false });
   if (!J.mobile) addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; temMouse = true; mx = lim(e.clientX / innerWidth * 2 - 0.7, -1, 1.3); my = lim(e.clientY / innerHeight * 2 - 0.8, -1, 1); });
-  J.palcoLoja = P; Object.defineProperties(P, Object.getOwnPropertyDescriptors({ arg: o, trocar, previa, abrir, sair, refazer, festa, quadro, medir, get bn() { return bn; }, get mon() { return mon; }, get ocupado() { return !!(bn || mon); }, girar(v) { giro = v; vel = 0; livre = 0; }, get estado() { return { cat, id, giro, zoom, escuro, gesto, F, area }; } })); return P;
+  J.palcoLoja = P; Object.defineProperties(P, Object.getOwnPropertyDescriptors({ arg: o, trocar, previa, moldar, abrir, sair, refazer, festa, quadro, medir, get bn() { return bn; }, get mon() { return mon; }, get ocupado() { return !!(bn || mon); }, girar(v) { giro = v; vel = 0; livre = 0; }, get estado() { return { cat, id, giro, zoom, escuro, gesto, F, area, fila: !!fila }; } })); return P;
 };

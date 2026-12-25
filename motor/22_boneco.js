@@ -24,7 +24,7 @@ J.pessoa.lanterna = function (lp, o) { // lanterna de metal ao longo de +Z (lent
 
 J.pessoa.criar = function (b, opts) {
   const P = J.pessoa, W = J.vestuario, relaxado = !!(opts && opts.relaxado), dado = b || {}; b = Object.assign({}, J.cfg.d.boneco, dado); for (const k of ['cabelo', 'tinta', 'olho', 'forma']) if (b[k] !== dado[k] && dado !== J.cfg.d.boneco && b !== dado && Object.keys(dado).length) b[k] = dado[k]; // (quem nao diz o cabelo nem a forma do corpo fica com o padrao, nunca com o do jogador)
-  let pele = b.peleObj || J.peca('pele', b.pele); const roupa = b.roupaObj || J.peca('roupa', b.roupa), chapeu = J.peca('chapeu', b.chapeu), lant = J.peca('lanterna', b.lanterna), extra = J.peca('extra', b.extra), tinta = J.peca('tinta', b.tinta), olho = J.peca('olho', b.olho); if (olho.cor !== undefined) pele = Object.assign({}, pele, { olho: olho.cor });
+  let pele = b.peleObj || J.peca('pele', b.pele); const roupa = b.roupaObj || J.peca('roupa', b.roupa), chapeu = J.peca('chapeu', b.chapeu), lant = J.peca('lanterna', b.lanterna), extra = J.peca('extra', b.extra), tinta = J.peca('tinta', b.tinta), olho = J.peca('olho', b.olho); if (olho.cor !== undefined) pele = Object.assign({}, pele, { olho: olho.cor }); const corPele0 = pele.cor; if (b.forma && b.forma.tn && J.forma && !b.crianca) pele = Object.assign({}, pele, { cor: J.forma.tom(pele.cor, b.forma) });
   const G = (pai, y) => { const q = new THREE.Group(); if (y) q.position.y = y; pai.add(q); return q; };
   const g = new THREE.Group(), corpo = G(g), bacia = G(corpo), tronco = G(corpo, 0.92), cab = G(corpo, 1.6);
   const pernas = [0, 1].map(() => { const quadril = G(bacia), joelho = G(quadril), tornoz = G(joelho); return { quadril, joelho, tornoz }; });
@@ -126,7 +126,7 @@ J.pessoa.criar = function (b, opts) {
   }
   function fecharMao(i, v) { hd.fechar(i, v, 0.15 + v * 0.55); }
   saida = { alcancar, perna, luzGrupo: lg, grupo: g, cab, lanterna, lente: Lz.lente, animar, fecharMao, corLuz: lant.luz, hd: true, novo: true, pernas, bracos, tronco, corpo, bacia, olhos: hd.olhos, pele: hd, porCabeca, luzPos: [-0.20, -0.52, 0.56], boca: v => hd.boca(v), medo: (v, soOlhos) => { hd.medo(v, soOlhos); tremor = v > 0.35 ? (v - 0.35) * 0.8 : 0; }, tremer: v => { tremor = v; }, choro: v => hd.choro(v), alivio: v => hd.alivio(v), esforco: v => hd.esforco(v), rosto: (s, v, l) => hd.rosto(s, v, l), comRosto: () => hd.comRosto(), aoVestir: null, escCab,
-    formar(f) { if (!hd.formar || !hd.formar(f)) return false; ossosDaForma(J.forma.limpa(f)); return true; } }; // (formar: o editor da loja muda o corpo na hora)
+    formar(f) { if (!hd.formar || !hd.formar(f)) return false; f = J.forma.limpa(f); ossosDaForma(f); hd.mPele.color.copy(P.lin(J.forma.tom(corPele0, f))).multiplyScalar(0.72 / 0.42); return true; } }; // (formar: o editor da loja muda o corpo na hora)
   if (opts && opts.monstro && !b.semCabeca) saida.monstro = J.pessoa.monstruar(saida);
   saida.semLanterna = v => { lg.visible = !v; };
   saida.mostrar = (qual, v) => { g.traverse(c => { if (c.userData.parteDe === qual) c.visible = v; }); }; // qual: 'acessorio' (mochila, capa...) ou 'chapeu'

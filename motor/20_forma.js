@@ -15,12 +15,15 @@ J.forma = (() => {
   poe('u0 u1 v0 v1', { corpo: true }); // musculos de cada braco e de cada perna (o mesmo arquivo, so naquela parte)
   poe('a0 a1 b0 b1 c0 c1 g0 g1 pl tp tc tb tq', { corpo: true }); // braco, antebraco, coxa, panturrilha, pescoco, torax, cintura, barriga, quadril
   poe('ct cl ca pc to m0 m1 pt pw', { osso: true }); // cabeca (tamanho, largura, altura), pescoco comprido, ombros, maos, pes
+  poe('tn', { osso: true, cor: true }); // tom da pele: mais claro ou mais escuro (so muda a cor)
   const CRANIO = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'rc', 'ri', 'xm'], VESTE = ['xm', 'xg', 'xf', 'u0', 'u1', 'tp', 'pl']; // o que mexe onde o cabelo nasce / nos ombros, onde o cabelo comprido encosta
   for (const [k, a, b] of [['f1', 1, 1.25], ['f2', 1, 1.8], ['f3', 1, 1.35], ['f4', 1, 1.6], ['f5', 1, 1.15], ['f6', 1, 1.25], ['f7', 1, 1.7], ['ri', 1.5, 1.35], ['ql', 1.4, 1.1], ['qa', 1.2, 1.15], ['qf', 1.35, 1.3], ['qm', 1.7, 1.7], ['ot', 1.15, 1.35], ['oi', 1.4, 1.35], ['nx', 0.62, 1.15], ['nc', 0.85, 1], ['nk', 1.2, 0.85], ['no', 1.4, 1.35], ['nb', 1.4, 1.4], ['nt', 1.2, 1.25], ['bs', 1.1, 0.95], ['el', 1.2, 1.3]]) G[k].f = [a, b];
   // so passa o que existe, inteiro e dentro do limite (a ficha pode ter vindo pela rede)
   function limpa(o) { if (!o || typeof o !== 'object') return null; const r = {}; let n = 0; for (const k in G) { const v = Math.round(lim(+o[k] || 0, G[k].min, 100)); if (v) { r[k] = v; n++; } } return n ? r : null; }
   const chave = (f, so) => f ? Object.keys(f).filter(k => f[k] && (!so || so(k))).sort().map(k => k + f[k]).join('') : '';
   const igual = (a, b) => chave(limpa(a)) === chave(limpa(b));
+  // a cor da pele com o tom da pessoa: escurece como a melanina (azul some antes do vermelho); clareando, nunca vira branco de papel
+  const MEL = [0.62, 0.92, 1.16], CLA = [0.26, 0.40, 0.52]; function tom(cor, f) { const v = f && f.tn ? lim(+f.tn || 0, -100, 100) / 100 : 0; if (!v) return cor; const c = new THREE.Color(cor).convertSRGBToLinear(); ['r', 'g', 'b'].forEach((k, i) => { c[k] = v > 0 ? c[k] * Math.exp(-MEL[i] * v) : c[k] + (Math.min(0.93 - i * 0.12, c[k] * Math.exp(CLA[i])) - c[k]) * -v; }); return c.convertLinearToSRGB().getHex(); }
 
   // ---------- arquivo (FOR1) ----------
   const D = {}, falta = {}; let INFO = null;
@@ -161,5 +164,5 @@ J.forma = (() => {
   // quanto andam o olho esquerdo (x para o outro lado no direito), o raio dele e o queixo
   function olhos(f) { const r = { o: [0, 0, 0], r: 0, m: [0, 0, 0] }; if (!INFO || !f) return r; for (const k in f) { const g = G[k]; if (!g || !g.dado) continue; const e = INFO[k + (f[k] < 0 ? '-' : '+')] || (f[k] > 0 ? INFO[k] : null); if (!e || !e.o) continue; const w = Math.abs(f[k]) / 100 * g.f[f[k] < 0 ? 0 : 1]; for (let i = 0; i < 3; i++) { r.o[i] += e.o[i] * w; if (e.m) r.m[i] += e.m[i] * w; } r.r += e.o[3] * w; } return r; }
 
-  return { CHAVES: G, limpa, chave, igual, pedir, pronta, usaDado, preparar, peca, viva, mudar, solta, ossos, olhos, ponto, posicoes, afeta, get info() { return INFO; }, dados: D };
+  return { CHAVES: G, limpa, chave, igual, tom, pedir, pronta, usaDado, preparar, peca, viva, mudar, solta, ossos, olhos, ponto, posicoes, afeta, get info() { return INFO; }, dados: D };
 })();
