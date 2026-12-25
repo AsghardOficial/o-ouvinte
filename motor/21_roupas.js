@@ -383,7 +383,7 @@ J.vestuario = (() => {
     if (t === 'espetado') return { forma: 'espetado', cor: ch.cor }; if (t === 'trancas') return { forma: 'trancas', cor: 0x121014 };
     if (t === 'javali' || t === 'piramide') return { forma: 'nada' };
     if (t === 'bone' || t === 'gorro' || t === 'natal' || t === 'quepe') return { dentro: amassa(1.652, 0.16) }; if (t === 'fedora' || t === 'palha' || t === 'bruxa') return { dentro: amassa(1.655, 0.18) };
-    if (t === 'capuz') return { dentro: { c: [0, 1.612, 0.020], r: [0.0975, 0.1270, 0.1320], borda: [1.515, 0] } }; if (t === 'coroa' || t === 'bandana' || t === 'fone') return {}; return {};
+    if (t === 'capuz') return { dentro: { c: [0, 1.612, 0.034], r: [0.0885, 0.1235, 0.1130], borda: [1.515, 0] } }; if (t === 'coroa' || t === 'bandana' || t === 'fone') return {}; return {};
   }
   function chapeu(o) {
     const ch = o.chapeu, t = ch.tipo, cab = o.cab, Q = PC(); if (!t || t === 'nada' || t === 'espetado' || t === 'trancas') return; const g = new THREE.Group(); cab.add(g); const C = [0, 0.028, -0.016]; // centro do cranio na cabeca

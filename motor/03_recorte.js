@@ -78,7 +78,7 @@
     PODA.set(G, R); PODA.set(R, R); return R;
   }
   // de tempos em tempos procura bonecos, carros e bichos que chegaram com detalhe demais
-  const REGRA = o => { const u = o.userData; if (u.hdPersonagem) return o.isSkinnedMesh ? 0.019 : 0.017; if (u.poda) return u.poda; return 0; };
+  const REGRA = o => { const u = o.userData; if (o.geometry.attributes.fio) return 0; /* cabelo: a versao leve ja vem pronta; podar corta as pontas dos fios */ if (u.hdPersonagem) return o.isSkinnedMesh ? 0.019 : 0.017; if (u.poda) return u.poda; return 0; };
   // material enxuto: sem os mapas que a conta leve nem usa (menos memoria, menos programas diferentes para a placa montar)
   const MP = THREE.Material.prototype, EX = new WeakSet(), SO_BRILHO = ['envMap'], RELEVOS = ['normalMap', 'bumpMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'lightMap', 'clearcoatNormalMap', 'envMap'];
   function enxugar(m) { if (!m || EX.has(m)) return; EX.add(m); if (!(m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshLambertMaterial)) return; const l = m.onBeforeCompile === MP.onBeforeCompile || (m.userData && m.userData.misto) ? RELEVOS : SO_BRILHO; let mudou = false; for (const k of l) if (m[k]) { m[k] = null; mudou = true; } if (mudou) m.needsUpdate = true; }

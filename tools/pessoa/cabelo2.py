@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Os 17 penteados novos do "Construa personagem": 7 na lista masculina e 10 na feminina (os 13 primeiros estao no cabelo.py).
+"""Os 18 penteados novos do "Construa personagem": 8 na lista masculina e 10 na feminina (os 13 primeiros estao no cabelo.py).
 Mesmas pecas do cabelo.py (mechas em fita que nascem no couro cabeludo) e mais: cabelo preso num no, rabo, coque, tranca de tres
 pernas, dreads, trancas finas (box braids) e tranca nago colada na cabeca.
 Uso:  MH_DADOS=/caminho/makehuman/data python3 tools/pessoa/cabelo2.py [nomes]   -> assets/pessoa/cabelo_<nome>_{alta,baixa}.bin
@@ -9,7 +9,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
 import numpy as np, cc, cabelo as cb
 from cabelo import C, R, CIMA, COL, un, sv, ruido, crescer, fitas, juntar, touca, zonas, pente_coroa, pente_risca
 from scipy.ndimage import gaussian_filter1d
-HOMEM = ['degrade', 'social', 'undercut', 'dread', 'nago', 'samurai', 'mullet']
+HOMEM = ['degrade', 'social', 'undercut', 'dread', 'nago', 'samurai', 'mullet', 'repicado']
 MULHER = ['longofranja', 'chanel', 'pixie', 'cachos', 'chiquinha', 'trancalado', 'coque', 'meiopreso', 'puffs', 'boxbraids']
 NOMES = HOMEM + MULHER
 U = lambda p: (p - C) / R; pi = np.pi; A = lambda *v: np.array(v, float)
@@ -25,6 +25,8 @@ class Obra:
         c = f(comp) * rnd.uniform(1 - va, 1 + va, len(p)) * (1 - (1 - bo) * o.get('borda', .45) * rnd.random(len(p))); fl = f(folga) * rnd.uniform(.25, 1., len(p)) * ((.25 + .75 * sv(.55, .98, m)) if o.pop('rente', False) else 1); oo = dict(o, comp=c, pente=pente, levanta=np.clip(f(levanta) * rnd.uniform(.8, 1.2, len(p)), 0, .97), peso=f(peso), folga=fl)
         if 'cacho' in oo: oo['cacho'] = f(oo['cacho']); oo['voltas'] = f(oo['voltas']) * rnd.uniform(.85, 1.15, len(p))
         P, NN, H = crescer(co, p, nn, oo, rnd)
+        if o.get('afina'): # a mecha cortada pela linha estica de novo ate o corte: a ponta termina fina, nao reta
+            S = P.shape[1] - 1; vive = np.maximum(2, (np.linalg.norm(np.diff(P, axis=1), axis=2) > 5e-5).sum(1)); x = np.linspace(0, 1, S + 1)[None] * vive[:, None]; a = np.minimum(np.floor(x).astype(int), S - 1); f_ = (x - a)[..., None]; i = np.arange(len(P))[:, None]; P, NN = P[i, a] * (1 - f_) + P[i, a + 1] * f_, un(NN[i, a] * (1 - f_) + NN[i, a + 1] * f_)
         if not guarda: return P, NN, m
         w = f(larg) * rnd.uniform(.75, 1.25, len(p)) * (n ** -.55) * (.55 + .45 * bo); cc_ = np.where(bo < .55, rnd.choice([3, 4], len(p)), rnd.choice(colunas, len(p))) if max(colunas) < 5 else rnd.choice(colunas, len(p)); s.L.append(fitas(P, NN, w, cc_, rnd, oo)); return P
     def preso(s, k, no, filtro=None, larg=.0135, folga=.0055, **o):
@@ -62,6 +64,32 @@ class Obra:
         n, S = P.shape[:2]; T = un(np.gradient(P, axis=1)); n1 = un(NN - T * (NN * T).sum(-1)[..., None]); n2 = np.cross(T, n1); P = P if desvio is None else P + n2 * desvio[..., None]; w = np.linspace(0, 2 * pi, K + 1); an = np.cos(w)[None, None, :, None] * n1[:, :, None] + np.sin(w)[None, None, :, None] * n2[:, :, None]; V = P[:, :, None] + an * r[:, :, None, None]; t = np.linspace(0, 1, S); rd = s.rnd.random(n) * 2 - 1; F = T if FI is None else un(T + n2 * FI[..., None])
         ao = (ao0 + (1 - ao0) * np.clip(t * 1.6, 0, 1))[None].repeat(n, 0) if AO is None else AO; i = (np.arange(n)[:, None, None] * S * (K + 1) + np.arange(S - 1)[None, :, None] * (K + 1) + np.arange(K)[None, None]).ravel(); I = np.stack([i, i + 1, i + K + 1, i + 1, i + K + 2, i + K + 1], 1).reshape(-1, 3); uu = np.abs(np.linspace(-1, 1, K + 1))
         s.L.append(dict(V=V.reshape(-1, 3), N=an.reshape(-1, 3), UV=np.stack([np.broadcast_to((col + .06 + .88 * uu) / COL, (n, S, K + 1)), np.broadcast_to((.95 - .9 * ((t * 2 + rd[:, None] * .3) % 1))[:, :, None], (n, S, K + 1))], -1).reshape(-1, 2), AO=np.broadcast_to(ao[:, :, None], (n, S, K + 1)).reshape(-1), FIO=np.concatenate([np.broadcast_to(F[:, :, None], (n, S, K + 1, 3)), np.broadcast_to((rd * tinta)[:, None, None, None], (n, S, K + 1, 1))], -1).reshape(-1, 4), I=I))
+
+class Liso:
+    """cabelo liso penteado: cada mecha e um grupo de fitas que corre junto em cima da cabeca, com espessura desenhada, e se fecha na ponta"""
+    def __init__(s, co):
+        t = (co.V[:, 1] > 1.42) & ~co.orelha & ~((np.abs(co.V[:, 0]) > .066) & (np.abs(co.V[:, 2] - .022) < .032) & (np.abs(co.V[:, 1] - 1.580) < .036)); s.V, s.N = co.V[t], un(co.N[t]); s.a = cb.cKDTree(s.V)
+    def chao(s, p, k=14): # ponto da cabeca (sem as orelhas) embaixo de p e a direcao para fora, bem suaves
+        d, i = s.a.query(p, k=k); w = 1 / (d + .004); w = (w / w.sum(1, keepdims=True))[..., None]; n = un((s.N[i] * w).sum(1)); q = (s.V[i] * w).sum(1); return p - n * ((p - q) * n).sum(1)[:, None], n
+    def mechas(s, ob, k, comp, camada, meia, filhos, colunas, filtro, larg, campo, alt, fim, red, ao=1., onda=.30, solta=0., ondinha=0.):
+        rnd, n = ob.rnd, ob.n; f = 1 if n > .6 else 0.70; k = max(8, int(k * f)); S = 15 if n > .6 else 9; filhos = filhos if n > .6 else max(2, int(filhos * .6)); meia = meia * f ** -.5; larg = larg * (1 if n > .6 else 1.55)
+        p, nn, m = ob.co.raizes(k, rnd, filtro, .5); M = len(p); L = comp * rnd.uniform(.80, 1.20, M); q, no = s.chao(p); d = campo(q, no, red); d = un(d - no * (d * no).sum(1)[:, None]); h0 = camada * rnd.uniform(.90, 1.08, M); fase = (ruido(p, 38, 5)[:, 0] * 2.2 + rnd.normal(size=M) * .55); fr = rnd.uniform(.75, 1.1, M); lim = rnd.uniform(-.004, .010, M) + sv(.070, .100, p[:, 2]) * rnd.uniform(-.006, .012, M) + sv(.02, .07, p[:, 2]) * rnd.uniform(-.004, .008, M); G = [q.copy()]; NN = [no]; vivo = np.ones(M, bool); vive = np.zeros(M)
+        for j in range(1, S):
+            t = j / (S - 1); a = onda * np.cos(6.283 * fr * t + fase) * (.35 + .65 * t); v = campo(q, no, red); v = un(v - no * (v * no).sum(1)[:, None]); lado = np.cross(no, v); alvo = un(v * np.cos(a)[:, None] + lado * np.sin(a)[:, None]); d = un(d * .52 + alvo * .48); d = un(d - no * (d * no).sum(1)[:, None]); q2, no2 = s.chao(q + d * (L / (S - 1))[:, None]); vivo &= q2[:, 1] > fim(q2) + lim; q = np.where(vivo[:, None], q2, q); no = np.where(vivo[:, None], no2, no); vive += vivo
+            perto = sv(.060, .020, np.linalg.norm(p - red, axis=1)); sobe = (sv(-.10, .40, t) * (1 - perto) + sv(-.42, .28, t) * perto) * (1 - (.14 if camada > .9 else .42) * sv(.45, 1., t)); G.append(q + no * (alt(q) * h0 * sobe + .0012 + solta * t * t + .0022 * camada * t ** 4)[:, None]); NN.append(no)
+        ok = (vive >= 3) & (vive / (S - 1) * L > .026); # (mecha curta demais vira uma bolinha)
+        G, NN, vive, h0, fase, L = np.stack(G, 1)[ok], np.stack(NN, 1)[ok], vive[ok], h0[ok], fase[ok], L[ok]; M = len(G); G[:, 1:-1] = G[:, 1:-1] * .5 + (G[:, :-2] + G[:, 2:]) * .25; i = np.arange(M)[:, None]
+        if ondinha: # so na franja: levanta na raiz, desce encostando na testa e a ponta vira para fora e para cima (sorteio separado: o resto do cabelo nao muda)
+            r2 = np.random.RandomState(77 + k); Q = G.reshape(-1, 3); H = (Q[:, 1] - fim(Q)).reshape(M, S); peso = sv(.040, .078, G[:, :, 2]); jeito = ruido(G[:, -1] * A(1, .3, 1), 45, 9)[:, 0]; forca = ondinha * peso * np.clip(1 + .30 * jeito + r2.normal(size=M) * .16, .4, 1.6)[:, None]
+            e = np.clip(1 - H / .036, 0, 1.25); vira = e ** 1.7; arco = np.exp(-((H - .060) / .024) ** 2) * sv(0, .3, np.linspace(0, 1, S))[None]; ld = np.tanh((G[:, :, 0] + .012) / .018)
+            G = G + (NN * (.0085 * arco + .0250 * vira - .0030 * np.exp(-((H - .030) / .010) ** 2))[..., None] + A(0, 1, 0) * (.0150 * vira ** 1.6)[..., None] + A(1, 0, 0) * (ld * .0120 * vira)[..., None]) * forca[..., None]
+        def em(x): # caminho da mecha na posicao x (0..1 do que ela cresceu)
+            x = x * vive[:, None]; a = np.minimum(np.floor(x).astype(int), S - 2); g = (x - a)[..., None]; P = G[i, a] * (1 - g) + G[i, a + 1] * g; return P, un(NN[i, a] * (1 - g) + NN[i, a + 1] * g)
+        t = np.linspace(0, 1, S); tinta = rnd.uniform(-.55, .55, M)
+        for c in range(filhos):
+            la = ((c + .5) / filhos * 2 - 1) * .92 + rnd.normal(size=M) * .10; al = rnd.uniform(-.25, .25, M); cm = 1 - .30 * np.abs(la) * rnd.random(M) - .20 * rnd.random(M); P, N = em(t[None] * cm[:, None]); T = un(np.gradient(P, axis=1)); B = un(np.cross(N, T)); w = meia * (.78 + .34 * np.sin(pi * np.minimum(1, t * 1.3)) - .66 * sv(.30, 1., t))[None]; redondo = (.55 * (1 - la ** 2) + al)[:, None] * w * .60
+            P = P + B * (la[:, None] * w)[..., None] + N * redondo[..., None]; Nf = un(N + B * (la * .62)[:, None, None]); lg = larg * rnd.uniform(.85, 1.15, M); q = fitas(P, Nf, lg, rnd.choice(colunas, M), rnd, dict(folga=np.ones(M), gira=.18, nfita=.72, ao0=.50, estica=1.2, perfil=lambda t: (.25 + .75 * sv(.0, .16, t)) * (.98 + .14 * np.sin(pi * t) - .92 * sv(.30, 1.02, t)))); K = S * 2
+            q['FIO'][:, 3] = np.repeat(np.clip(tinta + rnd.normal(size=M) * .16, -1, 1), K); q['AO'] *= ao * np.repeat(1 - .34 * np.abs(la) ** 2.2, K); ob.L.append(q)
 
 def cola(co, p, alto, voltas=4):
     """leva um caminho para cima da pele da cabeca, a 'alto' metros dela"""
@@ -121,6 +149,24 @@ def est(nome, co, n=1.):
         cam(1150, lambda p, u, to, nu, fr: .026 + .008 * to, pente, .20, .30, lambda p, u, to, nu, fr: .0052 + .002 * to, .0072, [1, 2, 3], lambda p: (1 - sv(.55, .8, U(p)[:, 1]) * .95) * (1 - .8 * nuca(p)), seg=4, baguncado=.12, fr=55, gira=.5, varia=.22)
         cam(640, lambda p, u, to, nu, fr: .052 + .012 * fr, pente, lambda p, u, to, nu, fr: .50 + .16 * fr, lambda p, u, to, nu, fr: .30 + .25 * fr, lambda p, u, to, nu, fr: .007 + .013 * to, .0092, [1, 2, 3, 4], lambda p: sv(.38, .66, U(p)[:, 1]), seg=6, baguncado=.32, fr=60, gira=.9, solto=.05)
         cam(430, lambda p, u, to, nu, fr: .150 + .035 * sv(.3, -.4, u[:, 1]), lambda p, t: un(np.stack([p[:, 0] * 2.2 * (t < .4) - p[:, 0] * 1.5 * (t >= .4), np.full(len(p), -1.), -.25 + .35 * (t > .45) * np.ones(len(p))], 1)), .14, .7, lambda p, u, to, nu, fr: .008, .0115, [1, 2, 3, 4], nuca, seg=13, baguncado=.14, fr=34, corpo=True, solto=.04, varia=.18, cacho=.0045, voltas=1.5, gira=.7)
+    elif nome == 'repicado':  # liso, medio e em camadas: mechas inteiras que saem do redemoinho, franja para o lado, nuca e costeleta no degrade
+        liso = Liso(co)
+        def campo(q, n, red): # para onde o cabelo corre em cada ponto da cabeca
+            u = U(q); d = q - red; d = un(d - n * (d * n).sum(1)[:, None]); f = sv(-.15, .55, u[:, 2]); alto = sv(.30, .85, u[:, 1]); tras = sv(.15, -.45, u[:, 2]); baixo = 1 - alto
+            v = d + np.stack([-.42 * f * (.45 + .55 * alto), -.55 * baixo, .55 * f * alto + .30 * sv(-.2, .5, u[:, 2]) * baixo], 1); v += np.stack([-q[:, 0] * 9 * tras * baixo, -.7 * tras * baixo, np.zeros(len(q))], 1); v += np.cross(n, d) * (.75 * sv(.070, .010, np.linalg.norm(q - red, axis=1)))[:, None]; return v
+        def alt(q): # espessura do cabelo em cada ponto: cheio em cima e atras, fechando na nuca e na orelha
+            u = U(q); y = q[:, 1]; tras = sv(.012, -.045, q[:, 2]); fr = sv(.070, .105, q[:, 2]); lado = .0055 + .0215 * sv(1.592, 1.652, y); at = .0040 + .0300 * sv(1.550, 1.612, y) - .004 * sv(1.64, 1.70, y); fre = .0150 + .0120 * sv(1.630, 1.690, y); h = lado * (1 - tras) + at * tras; h = h * (1 - fr) + fre * fr; return h
+        def fim(q): # contorno: franja caindo para o lado, linha limpa em volta da orelha e nuca
+            x, y, z = q.T; la = sv(.082, .056, z); return np.where(z > .012, 1.608 + .19 * np.maximum(0, x + .020) * (1 - la) - .004 * la - .009 * sv(.070, .092, z), 1.610 - .058 * sv(.012, -.016, z))
+        o = dict(campo=campo, alt=alt, fim=fim); red = lambda x, z: A(x, 1.700, z); topo = lambda p: sv(.35, .60, U(p)[:, 1]); tudo = lambda p: sv(1.572, 1.596, p[:, 1]) # (cada camada tem o redemoinho num lugar: nao abre risco no alto da cabeca)
+        liso.mechas(s, 210, .050, .42, .0100, 2, [0, 0, 1], tudo, red=red(.010, -.044), larg=.0150, ao=.55, **o)
+        liso.mechas(s, 185, .112, .66, .0112, 4, [1, 1, 2], lambda p: sv(1.575, 1.612, p[:, 1]), red=red(.018, -.062), larg=.0105, ao=.82, ondinha=.55, **o)
+        liso.mechas(s, 195, .172, .98, .0118, 6, [1, 1, 2, 2, 3], lambda p: sv(.20, .50, U(p)[:, 1]), red=red(.010, -.030), larg=.0092, onda=.38, ondinha=1., **o)
+        liso.mechas(s, 30, .115, 1.07, .0060, 2, [2, 3], topo, red=red(.010, -.030), larg=.0070, onda=.55, solta=.004, ondinha=1.05, **o)
+        liso.mechas(s, 90, .100, 1.06, .0020, 1, [4, 4, 3], topo, red=red(.010, -.034), larg=.0075, onda=.75, solta=.009, ondinha=.7, **o) # (fios soltos no contorno)
+        cam(90, .036, lambda p, t: pente_coroa(p, (-.2, 0, 1.)), .30, .2, .014, .0150, [0, 0, 1], lambda p: sv(.034, .020, np.linalg.norm(p - red(.012, -.046), axis=1)), seg=5, baguncado=.05, fr=30, gira=.2, raro=6) # (enche o redemoinho: nao aparece o couro)
+        cam(620, .0115, lambda p, t: un(np.stack([-p[:, 0] * 3, np.full(len(p), -1.), np.full(len(p), .10)], 1)), .10, .10, .0016, .0068, [1, 2, 2], lambda p: sv(1.552, 1.566, p[:, 1]) * sv(1.610, 1.590, p[:, 1]) * sv(.005, -.012, p[:, 2]), seg=3, baguncado=.03, fr=40, gira=.2)
+        tom = lambda V: .03 + .97 * sv(1.526 + .056 * sv(.0, .030, V[:, 2]), 1.578 + .050 * sv(.0, .030, V[:, 2]), V[:, 1] + .010 * sv(.02, -.05, V[:, 2])); borda = (.42, .80)
     elif nome == 'longofranja':
         pente = lambda p, t: pente_risca(p, .0, .30); fj = franja_reta(s, 1.623, 350); fora_f = lambda p: 1 - fj(p) * .985; c = .36
         cam(370, c * .9, pente, .10, 1., .007, .0165, [0, 1, 2], fora_f, seg=16, baguncado=.05, fr=26, corpo=True, varia=.08, rente=True); cam(470, c, pente, lambda p, u, to, nu, fr: .26 + .2 * to, 1., lambda p, u, to, nu, fr: .012 + .012 * to, .0165, [0, 1, 2, 3], lambda p: sv(-.2, .4, U(p)[:, 1]) * fora_f(p), seg=17, baguncado=.07, fr=30, corpo=True, solto=.02, varia=.07, rente=True, cacho=.003, voltas=.6)
