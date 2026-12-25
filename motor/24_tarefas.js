@@ -80,6 +80,13 @@ J.pessoa.tarefa = (() => {
     else if (G.folha) { const c = folha(E, i, G.folha === true ? 0 : G.folha), n = V(...G.n).normalize(), x = V(...G.x); x.addScaledVector(n, -x.dot(n)).normalize(); /* n: lado do polegar; x: para onde vao os dedos */ r.q = Qt().setFromRotationMatrix(base(n, x, mA).multiply(mB.copy(base(V(s, 0, 0), V(0, -1, 0), new THREE.Matrix4())).transpose())); r.h = V(...G.em).sub(c.C.clone().applyQuaternion(r.q)); r.d = c.d; r.p = c.p; r.C = c.C; }
     return G[ch] = r;
   }
+  // mao de outro tamanho (ator menor, como o Davi, ou a mao maior ou menor do personagem montado): para ela o objeto parece maior
+  // ou menor, e o osso da mao fica mais perto ou mais longe dele
+  const tam = E => E && E.B && E.B.mao ? E.B.mao.scale.x : 1;
+  function pegaEsc(E, i, G, e) {
+    if (Math.abs(e - 1) < 1e-4) return pega(E, i, G); const p0 = G.p || G.em || [0, 0, 0], ch = '_m' + i + '_' + (E.M ? '' : 'v') + e.toFixed(4); if (G[ch]) return G[ch]; const g2 = {}; for (const k in G) if (!/^_/.test(k)) g2[k] = G[k]; if (G.p) g2.p = [0, 0, 0]; if (G.em) g2.em = [0, 0, 0]; ['cabo', 'pinca', 'ponta', 'larg', 'folha', 'larga'].forEach(k => { if (typeof G[k] === 'number') g2[k] = G[k] / e; });
+    const r = pega(E, i, g2); return (G[ch] = { h: r.h.clone().multiplyScalar(e).add(V(p0[0], p0[1], p0[2])), q: r.q.clone(), d: r.d.map ? r.d.map(x => x.slice()) : r.d, p: r.p.slice() });
+  }
 
   // ---------- efeitinhos: faiscas, lascas e poeira ----------
   function efeitos(g) {
@@ -180,7 +187,7 @@ J.pessoa.tarefa = (() => {
     }
 
     // ---- pega: onde a mao fica em relacao ao objeto (ou ao contrario) ----
-    const pegaDe = (i, G) => pega(Es[i], i, G);
+    const pegaDe = (i, G) => pegaEsc(Es[i], i, G, tam(Es[i]));
     function dedosDe(E, i, f) { if (f === 'pinca') { const c = pinca(E, i, 0.003); return c; } return dedos(f, i); }
 
     // resolve uma pose de mao no espaco do grupo -> { H, Q, w, d, p }
@@ -195,10 +202,10 @@ J.pessoa.tarefa = (() => {
         const f = dedosDe(E, i, G.f); out.d = f.d; out.p = f.p; return out;
       }
       if (s.ext) { // segurando a alavanca do cenario: o cabo e horizontal (eixo x) e a mao chega por tras dele
-        const c = cabo(E, i, s.cabo, 0.12), a = s.ang[0], d = V(-sx, 0, 0), l = V(0, -Math.sin(a), Math.cos(a)), nh = V(i ? -1 : 1, 0, 0).addScaledVector(c.dm, -(i ? -1 : 1) * c.dm.x).normalize(); out.Q.setFromRotationMatrix(base(d, l, mA).multiply(mB.copy(base(c.dm, nh, new THREE.Matrix4())).transpose())); if (externo) { externo.ponto(out.H); g.worldToLocal(out.H); } else out.H.copy(alvoL).add(v3.set(sx * 0.1, 0.12 * a * 2, 0)); out.H.sub(v3.copy(c.pm).applyQuaternion(out.Q)); out.piv.copy(c.pm); out.d = c.d; out.p = c.p; return out; }
+        const e = tam(E), c = cabo(E, i, s.cabo / e, 0.12), a = s.ang[0], d = V(-sx, 0, 0), l = V(0, -Math.sin(a), Math.cos(a)), nh = V(i ? -1 : 1, 0, 0).addScaledVector(c.dm, -(i ? -1 : 1) * c.dm.x).normalize(); out.Q.setFromRotationMatrix(base(d, l, mA).multiply(mB.copy(base(c.dm, nh, new THREE.Matrix4())).transpose())); if (externo) { externo.ponto(out.H); g.worldToLocal(out.H); } else out.H.copy(alvoL).add(v3.set(sx * 0.1, 0.12 * a * 2, 0)); out.piv.copy(c.pm).multiplyScalar(e); out.H.sub(v3.copy(out.piv).applyQuaternion(out.Q)); out.d = c.d; out.p = c.p; return out; }
       nD.set(sx * s.d[0], s.d[1], s.d[2]); nN.set(sx * s.n[0], s.n[1], s.n[2]); F.base(i, nD, nN, out.Q); if (s.a) out.H.set(sx * s.a[0], s.a[1], s.a[2]).add(alvoL); else out.H.set(sx * s.p[0], s.p[1], s.p[2]);
-      if (s.a) { const c = V(0, 0, 0).set(0, s.cabo !== undefined ? 0.083 : 0.115, 0).applyQuaternion(out.Q); out.H.add(c); } // (o alvo e a ponta dos dedos, nao o punho)
-      if (s.cabo !== undefined) { const c = cabo(E, i, s.cabo, 0.1); out.d = c.d; out.p = c.p; } else if (s.f) { const f = dedosDe(E, i, s.f); out.d = f.d; out.p = f.p; } else { let r = null; for (const o of objs) if (o.p.mao === i && o.p.pega && t < o.p.ate + 0.05) { r = pegaDe(i, o.p.pega); break; } if (r) { out.d = r.d; out.p = r.p; } else { out.d = DEDOS.mole.d; out.p = DEDOS.mole.p; } }
+      if (s.a) { const c = V(0, 0, 0).set(0, (s.cabo !== undefined ? 0.083 : 0.115) * tam(E), 0).applyQuaternion(out.Q); out.H.add(c); } // (o alvo e a ponta dos dedos, nao o punho)
+      if (s.cabo !== undefined) { const c = cabo(E, i, s.cabo / tam(E), 0.1); out.d = c.d; out.p = c.p; } else if (s.f) { const f = dedosDe(E, i, s.f); out.d = f.d; out.p = f.p; } else { let r = null; for (const o of objs) if (o.p.mao === i && o.p.pega && t < o.p.ate + 0.05) { r = pegaDe(i, o.p.pega); break; } if (r) { out.d = r.d; out.p = r.p; } else { out.d = DEDOS.mole.d; out.p = DEDOS.mole.p; } }
       return out;
     }
     const ra = { H: V(), Q: Qt() }, rb = { H: V(), Q: Qt() };
@@ -239,5 +246,5 @@ J.pessoa.tarefa = (() => {
     function limpar() { objs.forEach(o => g.remove(o.piv)); fx.limpar(); if (bn.medo) bn.medo(0); if (bn.boca) bn.boca(0); if (bn.esforco) bn.esforco(0); }
     return { quadro, C, dur: C.dur, ev: C.ev, tremor: C.tremor, objs, alvoL, Es, fx, limpar };
   }
-  return { criar, CENAS, DEDOS, dedos, braco, cabo, pinca, ponta, pega, ferro, FERRO, FERRO_G, poeFerro, golpeFerro, efeitos, curva, memo };
+  return { criar, CENAS, DEDOS, dedos, braco, cabo, pinca, ponta, pega, pegaEsc, tam, ferro, FERRO, FERRO_G, poeFerro, golpeFerro, efeitos, curva, memo };
 })();

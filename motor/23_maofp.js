@@ -12,7 +12,7 @@ J.pessoa.bracosFP = (() => {
   }
   // b: visual; lados: [1] (so a esquerda), [0] ou [0, 1]; sk: skin exclusiva (usa so as cores dela)
   function criar(b, lados, sk) {
-    const ex = J.peca('extra', b.extra), bx = Object.assign({}, b, { chapeu: 'chapeu0', extra: ex && ex.tipo === 'garras' && !sk ? b.extra : 'extra1', cabelo: 'cab0', crianca: false, skin: 'skin0' });
+    const ex = J.peca('extra', b.extra), bx = Object.assign({}, b, { chapeu: 'chapeu0', extra: ex && ex.tipo === 'garras' && !sk ? b.extra : 'extra1', cabelo: 'cab0', crianca: false, skin: 'skin0' }, sk ? { forma: null } : {}); // (a skin tem o corpo dela; sem skin, o corpo que a pessoa montou)
     if (sk && sk.tipo === 'ogato' && J.gato) { bx.peleObj = J.gato.PELE; bx.roupaObj = J.gato.ROUPA; } else if (sk) { bx.peleObj = { cor: sk.mao, olho: 0x406080, cabelo: 0x201810 }; bx.roupaObj = { id: 'roupaSkin', cor: sk.manga, calca: sk.manga, peca: 'moletom' }; }
     const bn = P.criar(bx, { relaxado: true }), g = new THREE.Group(), chave = lados.join(''), conj = new Set(); if (bn.luzGrupo.parent) bn.luzGrupo.parent.remove(bn.luzGrupo);
     lados.forEach(i => { bn.bracos[i].ombro.traverse(o => conj.add(o)); });
@@ -101,13 +101,13 @@ J.pessoa.maoLanterna = function (b, sk) {
   function montar() {
     const esc = C.esc; lg.scale.setScalar(esc); const dir = V(...C.mira).normalize(); lg.quaternion.setFromUnitVectors(V(0, 0, 1), dir); lg.rotateZ(C.gira); lg.position.set(...C.cano);
     // onde o cano passa na mao (espaco da mao esquerda: palma para -X, dedos para -Y, polegar para +Z)
-    const fi = C.obliquo, dm = V(Math.sin(C.enviesa), -Math.sin(fi), Math.cos(fi)).normalize(), pm = V(-(0.0172 * esc + C.palma), C.alto, C.lado);
+    const fi = C.obliquo, dm = V(Math.sin(C.enviesa), -Math.sin(fi), Math.cos(fi)).normalize(), tm = E.B.mao.scale.x, raio = 0.0172 * esc / tm, pmL = V(-(raio + C.palma), C.alto, C.lado), pm = pmL.clone().multiplyScalar(tm); // (tm: o tamanho da mao montada; pmL e raio: na medida da propria mao)
     // giro da mao: leva dm para a mira da lanterna; o resto (em volta do cano) e C.rola
     const up = V(-1, 0, 0).addScaledVector(dm, dm.x).normalize(), m = new THREE.Matrix4(), base = (z, x) => m.makeBasis(x, V().crossVectors(z, x), z).clone(), palmaMundo = V(Math.cos(C.rola), Math.sin(C.rola), 0); palmaMundo.addScaledVector(dir, -palmaMundo.dot(dir)).normalize();
     const Qm = new THREE.Quaternion().setFromRotationMatrix(base(dir, palmaMundo).multiply(base(dm, up).transpose())), punho = V(...C.cano).sub(pm.clone().add(V(0, -0.02, 0)).applyQuaternion(Qm)); // (a mao comeca 2 cm depois do punho)
-    E.posar(punho, Qm, V(...C.antebraco), V(...C.braco), C.torce); dedos = F.agarrar(E, pm, dm, 0.0172 * esc); dedos.forEach((a, k) => E.M.dedo(k, a[0] + C.folga[k][0], a[1] + C.folga[k][1], a[2] + C.folga[k][2], F.JUNTA[k]));
+    E.posar(punho, Qm, V(...C.antebraco), V(...C.braco), C.torce); dedos = F.agarrar(E, pmL, dm, raio); dedos.forEach((a, k) => E.M.dedo(k, a[0] + C.folga[k][0], a[1] + C.folga[k][1], a[2] + C.folga[k][2], F.JUNTA[k]));
     // o polegar descansa em cima do botao (ponto da lanterna levado para o espaco da mao)
-    const alvo = V(C.botao[0], C.botao[1], C.botao[2]).multiplyScalar(esc).applyQuaternion(lg.quaternion).add(lg.position).sub(punho).applyQuaternion(Qm.clone().invert()).add(V(0, 0.02, 0)); montar.pol = pol = F.polegarEm(E, alvo, pm, dm, 0.0172 * esc, C.pol0);
+    const alvo = V(C.botao[0], C.botao[1], C.botao[2]).multiplyScalar(esc).applyQuaternion(lg.quaternion).add(lg.position).sub(punho).applyQuaternion(Qm.clone().invert()).add(V(0, 0.02, 0)).divideScalar(tm); montar.pol = pol = F.polegarEm(E, alvo, pmL, dm, raio, C.pol0);
     const cot = punho.clone().addScaledVector(V(...C.antebraco).normalize(), -0.2342); eixo.position.copy(cot); dentro.position.copy(cot).negate(); eixo.userData.p = cot;
   }
   montar(); const cor = { setHex: h => { Lz.lente.material.color.setHex(h).convertSRGBToLinear().multiplyScalar(1.15); return cor; } };
@@ -152,7 +152,7 @@ J.pessoa.maoDireitaFP = function (b, sk) {
     grupo: g, R, E, G, gesto(tipo) { if (arma || !G[tipo]) return false; at = G[tipo]; tG = 0; pose(at.k, 0); g.visible = true; return true; },
     animar(dt) { if (arma || !at) return; tG += dt; if (tG >= at.d) { at = null; g.visible = false; return; } pose(at.k, tG); }, pose, get ativa() { return !!at; }, palma(v) { E.B.mao.updateWorldMatrix(true, false); return E.B.mao.localToWorld(v.set(0.035, -0.085, 0.004)); },
     segurar(ga, cfgA) { // prende o braco na arma: os dedos fecham em volta da coronha e o indicador vai para o gatilho
-      arma = ga; at = null; g.visible = true; ga.add(g); const pm = V(...cfgA.pm), dm = V(...cfgA.dm).normalize(), q = F.base(0, V(...cfgA.F), V(...cfgA.N)), w = V(...cfgA.eixo).sub(pm.clone().add(V(0, -0.02, 0)).applyQuaternion(q)); E.posar(w, q, V(...cfgA.f), V(...cfgA.u)); const a = F.agarrar(E, pm, dm, cfgA.r); a.forEach((x, k) => E.M.dedo(k, x[0], x[1], x[2], F.JUNTA[k])); if (cfgA.indicador) E.M.dedo(0, ...cfgA.indicador); E.M.polegar(...cfgA.polegar);
+      arma = ga; at = null; g.visible = true; ga.add(g); const tm = E.B.mao.scale.x, raio = cfgA.r / tm, pmL = V(...cfgA.pm); pmL.x += Math.sign(pmL.x) * (raio - cfgA.r); const pm = pmL.clone().multiplyScalar(tm), dm = V(...cfgA.dm).normalize(), q = F.base(0, V(...cfgA.F), V(...cfgA.N)), w = V(...cfgA.eixo).sub(pm.clone().add(V(0, -0.02, 0)).applyQuaternion(q)); E.posar(w, q, V(...cfgA.f), V(...cfgA.u)); const a = F.agarrar(E, pmL, dm, raio); a.forEach((x, k) => E.M.dedo(k, x[0], x[1], x[2], F.JUNTA[k])); if (cfgA.indicador) E.M.dedo(0, ...cfgA.indicador); E.M.polegar(...cfgA.polegar);
     }
   };
 };
@@ -164,7 +164,7 @@ J.pessoa.maosFP = function (b, sk) {
   const F = J.pessoa.bracosFP, R = F.criar(b, [0, 1], sk), g = R.grupo, V = (x, y, z) => new THREE.Vector3(x, y, z);
   const lados = [0, 1].map(i => {
     const E = R.lado(i), ante = new THREE.Group(), mao = new THREE.Group(), qy = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), i ? Math.PI / 2 : -Math.PI / 2), qi = qy.clone().invert(), Q = new THREE.Quaternion(), f = V(); g.add(ante, mao);
-    const paraOsso = v => v.clone().applyQuaternion(qi).add(V(0, 0.02, 0)), paraMao = v => v.clone().sub(V(0, 0.02, 0)).applyQuaternion(qy), dirOsso = v => v.clone().applyQuaternion(qi); // (espaco `mao` <-> osso da mao)
+    const tm = E.B.mao.scale.x, paraOsso = v => v.clone().applyQuaternion(qi).add(V(0, 0.02, 0)).divideScalar(tm), paraMao = v => v.clone().multiplyScalar(tm).sub(V(0, 0.02, 0)).applyQuaternion(qy), dirOsso = v => v.clone().applyQuaternion(qi); // (espaco `mao` <-> osso da mao)
     const ctl = { pose(c, p) { for (let k = 0; k < 4; k++) { const v = c[Math.min(k, c.length - 1)]; if (typeof v === 'number') E.M.dedo(k, v * 1.15, v * 1.45, v * 0.95, F.JUNTA[k]); else E.M.dedo(k, v[0], v[1], v[2], v[3]); } if (p) { if (p.length === 5) E.M.polegar(p[0], p[1], p[2], [p[3], p[4]]); else E.M.polegar(0.1 + 0.35 * (p[1] || 0), 0.15 + 0.35 * p[0], 0.1 + 0.5 * p[0], [0, 0]); } } };
     return { ante, mao, ctl, lado: i ? -1 : 1, E, paraOsso, paraMao, dirOsso, sincronizar() { Q.copy(mao.quaternion).multiply(qy); f.set(0, -1, 0).applyQuaternion(ante.quaternion); E.posar(mao.position, Q, f, f); },
       pontas(c, p) { ctl.pose(c, p); const v = V(); return { dedos: [0, 1, 2, 3].map(k => paraMao(F.polpa(E, k, v))), pol: paraMao(F.polpa(E, 4, v)) }; },
