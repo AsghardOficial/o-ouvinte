@@ -1,5 +1,6 @@
 /* ---------- capitulos, temporadas e colecao ---------- */
 #historia #bHistVoltar svg{width:24px;height:24px}
+@media(orientation:landscape){#historia .cpTopo{width:max-content;max-width:calc(100vw - 60px)}#historia .cpAba{flex:none}}
 #historia .cpAba{color:var(--iu-2);font:500 clamp(19px,2vw,23px)/1 var(--iu-c)}#historia .cpAba:hover{color:#e6e0d9}#historia .cpAba.on{color:#fff}
 .cpItem,.cpNota{border-top-color:var(--iu-f)}
 #historia .cpOp{color:#ded6cc;font:500 clamp(21px,2.300vw,27px)/1 var(--iu-c);text-shadow:0 1px 8px rgba(0,0,0,.75)}

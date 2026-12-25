@@ -1,6 +1,9 @@
 /* ---------- Temporada 2 (shopping): aperte na hora certa, falas, contagem e quem voce e ---------- */
 #t2qte .t2tit{font:400 clamp(26px,4.200vw,42px)/1.1 var(--iu-m);letter-spacing:-.01em;color:var(--iu-1);text-shadow:.018em .012em 0 rgba(232,0,30,.72),0 1px 3px #000,0 0 18px #000}
+/* na hora de apertar, a missao e os avisos dao lugar ao botao */
+.modoToque.t2qteAtivo #objetivo,.t2qteAtivo #aviso{opacity:0!important}
 #t2qte .t2sub{font:400 clamp(17px,2.200vw,21px)/1.25 var(--iu-c);color:#ded6cc;text-shadow:0 1px 3px #000,0 0 10px #000}
+@media(max-height:480px){#t2qte{padding-bottom:9vh}#t2qte .t2tit{margin-bottom:6px}#t2qte .t2sub{margin-bottom:14px}.modoToque #t2qte .t2barra{width:min(48vw,400px);margin-top:18px}#t2qte .t2tecla.toque{width:118px;height:118px;margin:-59px 0 0 -59px}}
 /* o botao da hora certa: o anel vermelho em volta e o tempo que falta */
 #t2qte .t2tecla{border:1.500px solid rgba(255,150,160,.6);border-radius:12px;background:radial-gradient(circle at 50% 26%,rgba(120,16,34,.9),rgba(14,9,14,.92) 78%);box-shadow:0 0 34px rgba(240,32,58,.30);color:#fff;font:400 clamp(34px,5vw,52px)/1 var(--iu-m);letter-spacing:0;text-shadow:0 2px 6px rgba(0,0,0,.6)}
 #t2qte .t2tecla.toque{border-radius:50%;font:400 clamp(20px,3vw,27px)/1 var(--iu-m)}#t2qte .t2tecla.espaco{font:400 clamp(24px,3vw,32px)/1 var(--iu-m)}

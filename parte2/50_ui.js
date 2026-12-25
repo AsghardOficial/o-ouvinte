@@ -167,7 +167,7 @@
     U.raiz = raiz; U.ui = ui;
     return raiz;
   };
-  U.mostrar = v => raiz.classList.toggle('oculto', !v);
+  U.mostrar = v => { raiz.classList.toggle('oculto', !v); document.body.classList.toggle('naTorre', !!v); };
 
   // ---------- mira e dica ----------
   let dicaAtual = '';

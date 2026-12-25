@@ -1,7 +1,7 @@
 /* ---------- celular em pe (os menus tambem abrem assim) ---------- */
 @media(max-width:760px){
 #configAbas .aba{font-size:15.500px;line-height:1}
-#config .msFicha{background:#0d0a0a;box-shadow:0 -1px 0 var(--iu-f),0 30px 0 #0d0a0a}
+#config .msFicha{z-index:6;background:#0d0a0a;box-shadow:0 -1px 0 var(--iu-f),0 30px 0 #0d0a0a}
 body[data-tela=ajuda] #bAmigos{display:none}
 .msGrupo+.msGrupo:nth-child(2){box-shadow:none}
 .painelAberto .amigoConvite{position:relative;z-index:5;margin-left:6px}

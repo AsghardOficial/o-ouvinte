@@ -19,6 +19,8 @@
 .contraste #hud .barra i{background:#3aa0ff}.contraste #hud .barulho,.contraste .medidorMic .medidor,.contraste #tutorial .medidor{background:linear-gradient(90deg,#3aa0ff 0 var(--lim,40%),#ffcc00 var(--lim,40%))}.contraste #hud .barulho i,.contraste .medidorMic .medidor i,.contraste #tutorial .medidor i{background:none}
 /* com a espingarda na mao o botao Atirar ficava em cima dos medidores: os tres ficam lado a lado, em cima dele */
 .modoToque.comArma #medidores{flex-flow:row wrap;gap:2px 12px}.modoToque.comArma #medidores .med{flex:1 1 0;min-width:0}.modoToque.comArma #inventario{flex:1 0 100%}.modoToque.comArma #micEstado,.modoToque.comArma .med .ic{display:none}
+/* tablet (tela grande de toque): os medidores tem espaco para os nomes */
+@media(min-width:900px) and (min-height:560px){.modoToque #medidores{width:250px}.modoToque.comArma #medidores{width:300px}}
 /* o numero da versao so aparece nos menus */
 body[data-tela=jogo] #versaoJogo{display:none}
 #inventario{color:var(--iu-1);font:500 17.500px/1.2 var(--iu-c);text-shadow:0 1px 3px #000}
