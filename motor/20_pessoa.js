@@ -475,7 +475,7 @@ J.pessoa = (() => {
   }
 
   async function carregar(bx) {
-    if (bx) baixar = bx; const r = await fetch((J.RAIZ || '') + 'assets/pessoa/pessoa.json'); if (!r.ok) throw new Error('sem assets/pessoa'); st.man = await r.json(); return st.man;
+    if (bx) baixar = bx; const u = (J.RAIZ || '') + 'assets/pessoa/pessoa.json', r = await fetch(u, { cache: 'no-cache' }).catch(() => fetch(u)); if (!r.ok) throw new Error('sem assets/pessoa'); st.man = await r.json(); return st.man;
   }
   async function baixarCorpo() {
     const niv = nivel(); ler(await baixar('pessoa/corpo_' + niv + '.bin', st.man.bytes['corpo_' + niv]), niv);
@@ -486,6 +486,6 @@ J.pessoa = (() => {
   // o corte que aparece: o chapeu pode trazer o seu (trancas, espetado); depois vale o da loja ('cab3') ou o nome direto ('cacheado')
   const nomeCabelo = b => { const cc = J.vestuario.cabeloDe(J.peca('chapeu', b.chapeu)), it = J.CATALOGO.cabelo.find(c => c.id === b.cabelo); return cc.forma || (it ? it.forma : CABELOS.includes(b.cabelo) ? b.cabelo : 'curto'); };
   // espera a roupa e o cabelo de um boneco chegarem (a loja usa antes de mostrar)
-  const preparar = b => { if (!st.pronto) return Promise.resolve(false); const p = [], r = pecaDe(J.peca('roupa', b.roupa)); p.push(pedir(r)); const nc = nomeCabelo(b); if (nc !== 'nada') p.push(pedir('cabelo_' + nc)); if (b.crianca) p.push(pedirCrianca()); else if (b.forma && J.forma) p.push(pedir(r).then(() => J.forma.pedir(J.forma.limpa(b.forma), r))); return Promise.all(p).then(() => Promise.all(['_cor', '_nor'].map(k => st.man.tex[r + k] ? tex(r + k, k === '_cor').pronta : null))); };
+  const preparar = b => { if (!st.pronto) return Promise.resolve(false); const p = [], r = pecaDe(b.roupaObj || J.peca('roupa', b.roupa)); p.push(pedir(r)); const nc = nomeCabelo(b); if (nc !== 'nada') p.push(pedir('cabelo_' + nc)); if (b.crianca) p.push(pedirCrianca()); else if (b.forma && J.forma) p.push(pedir(r).then(() => J.forma.pedir(J.forma.limpa(b.forma), r))); return Promise.all(p).then(() => Promise.all(['_cor', '_nor'].map(k => st.man.tex[r + k] ? tex(r + k, k === '_cor').pronta : null))); };
   return { carregar, baixarCorpo, bytesCorpo, vestir, preparar, nomeCabelo, pedir, pedirCrianca, pedirRosto, adiantar, pecaDe, CABELOS, ossos, controleMao, matPele, matFio, matTecido, criarOlho, tecidoCor, lin, tecidosDe, corEstampa, fatia, comEstampa, reta, baixar: (u, b) => baixar(u, b), tex, remendo, get pronto() { return st.pronto && !(J.cfg.d.bonecoSimples || J.cfg.d.semPessoa); }, estado: st, quando(f) { if (st.pronto) f(); else st.ouvintes.push(f); } };
 })();

@@ -11,7 +11,7 @@ J.forma = (() => {
   const G = {}; const poe = (l, o) => l.split(' ').forEach(k => { G[k] = Object.assign({ min: -100, f: [1, 1] }, o); }); // f: quanto pesa o lado de menos e o de mais
   poe('rc ri bm bv ql qa qf qm sa si sg sd ot oa od oy oi op ob oc nl nc np nx nt nn no nk nb bl bs bi ba bc bf et ea el ey', { dado: true, rosto: true }); // rosto, dos dois lados (menos e mais)
   poe('f1 f2 f3 f4 f5 f6 f7 qc e1 e2 e3 e4', { dado: true, rosto: true, min: 0 }); // formato do rosto, furinho do queixo, formato da orelha
-  poe('xm', { dado: true, min: 0, corpo: true }); poe('xg', { dado: true, corpo: true, f: [1.35, 1.45] }); poe('xf', { dado: true, corpo: true, min: 0 }); // mulher; magro ou cheio; musculos
+  poe('xm', { dado: true, min: 0, corpo: true }); poe('xg', { dado: true, corpo: true, f: [1.35, 1.45] }); poe('xf', { dado: true, corpo: true, min: 0, f: [1, 1.8] }); // mulher; magro ou cheio; musculos
   poe('u0 u1 v0 v1', { corpo: true }); // musculos de cada braco e de cada perna (o mesmo arquivo, so naquela parte)
   poe('a0 a1 b0 b1 c0 c1 g0 g1 pl tp tc tb tq', { corpo: true }); // braco, antebraco, coxa, panturrilha, pescoco, torax, cintura, barriga, quadril
   poe('ct cl ca pc to m0 m1 pt pw', { osso: true }); // cabeca (tamanho, largura, altura), pescoco comprido, ombros, maos, pes
@@ -55,10 +55,10 @@ J.forma = (() => {
   const K = (f, k) => (f[k] || 0) / 100, dois = (x, menos, mais) => x < 0 ? x * menos : x * mais;
   // soma o que veio do arquivo em X (metros). f: a forma; nome: a peca original
   function somar(X, nome, f) {
-    const L = D[nome]; if (!L) return; const P0 = S().partes[nome].geo.attributes.position.array, nv = X.length / 3, partes = K(f, 'u0') || K(f, 'u1') || K(f, 'v0') || K(f, 'v1');
+    const L = D[nome]; if (!L) return; const P0 = S().partes[nome].geo.attributes.position.array, nv = X.length / 3, partes = K(f, 'xf') || K(f, 'u0') || K(f, 'u1') || K(f, 'v0') || K(f, 'v1'), pele = puro(nome) === 'pele';
     for (const q of L) {
-      const c = q.id, k = c.slice(0, 2), v = f[k] || 0, mais = c.length < 3 || c[2] === '+'; if (k === 'xf' && partes) { // musculos: o geral e o de cada braco e perna
-        const R = regioes(nome), g = K(f, 'xf'), u = [K(f, 'u0'), K(f, 'u1'), K(f, 'v0'), K(f, 'v1')].map(x => dois(x, 0.55, 1.05)); for (let j = 0, n = q.i ? q.n : nv; j < n; j++) { const i = q.i ? q.i[j] : j, r = i * 8, w = lim(g + u[0] * (R[r] + R[r + 1]) + u[1] * (R[r + 2] + R[r + 3]) + u[2] * (R[r + 4] + R[r + 5]) + u[3] * (R[r + 6] + R[r + 7]), -0.6, 1.35) * q.k; if (w) for (let e = 0; e < 3; e++) X[i * 3 + e] += q.d[j * 3 + e] * w; } continue; }
+      const c = q.id, k = c.slice(0, 2), v = f[k] || 0, mais = c.length < 3 || c[2] === '+'; if (k === 'xf') { if (!partes) continue; // musculos: o geral e o de cada braco e perna. No peito e no ombro, sempre cobertos, a pele cresce menos que a roupa (nunca aparece por cima dela); perto do pulso quase nao cresce (o punho da camisa e justo)
+        const R = regioes(nome), E = eixos(), ao = (e, o) => ((P0[o] - e.a[0]) * e.d[0] + (P0[o + 1] - e.a[1]) * e.d[1] + (P0[o + 2] - e.a[2]) * e.d[2]) / e.l, quanto = i => { const r = i * 8, o = i * 3, y = P0[o + 1], an = R[r + 1] + R[r + 3], br = R[r] + R[r + 2], m = G.xf.f[1]; if (an > 0.3) return m - (m - (pele ? 0.3 : 0.8)) * sv(0.45, 0.90, ao(E[R[r + 3] > R[r + 1] ? 1 : 0].bf, o)); if (!pele || y < 0.92 || y > 1.47) return m; return m * (1 - 0.45 * (br > 0.02 ? 1 - br * sv(0.36, 0.58, ao(E[R[r + 2] > R[r] ? 1 : 0].bu, o)) : 1) * (1 - sv(1.38, 1.47, y) * (1 - br))); }, g = K(f, 'xf'), u = [K(f, 'u0'), K(f, 'u1'), K(f, 'v0'), K(f, 'v1')].map(x => dois(x, 0.55, 1.05)); for (let j = 0, n = q.i ? q.n : nv; j < n; j++) { const i = q.i ? q.i[j] : j, r = i * 8, w = lim(g + u[0] * (R[r] + R[r + 1]) + u[1] * (R[r + 2] + R[r + 3]) + u[2] * (R[r + 4] + R[r + 5]) + u[3] * (R[r + 6] + R[r + 7]), -0.6, 1.35) * q.k * quanto(i); if (w) for (let e = 0; e < 3; e++) X[i * 3 + e] += q.d[j * 3 + e] * w; } continue; }
       if (!v || (v > 0) !== mais) continue; const w = Math.abs(v) / 100 * G[k].f[mais ? 1 : 0];
       if (q.af) { const a = q.af; for (let i = 0; i < nv; i++) { const x = P0[i * 3], y = P0[i * 3 + 1] - 1.55, z = P0[i * 3 + 2] - 0.09; for (let e = 0; e < 3; e++) X[i * 3 + e] += w * (x * a[e] + y * a[3 + e] + z * a[6 + e] + a[9 + e]); } continue; }
       const d = q.d, s = w * q.k; if (q.i) { const I = q.i; for (let j = 0, n = q.n; j < n; j++) { const o = I[j] * 3, e = j * 3; X[o] += d[e] * s; X[o + 1] += d[e + 1] * s; X[o + 2] += d[e + 2] * s; } } else for (let j = 0, n = nv * 3; j < n; j++) X[j] += d[j] * s;
@@ -67,7 +67,7 @@ J.forma = (() => {
   // mais fino / mais largo: cada parte engorda em volta do proprio osso (braco, perna) ou da coluna (tronco, pescoco)
   function engrossar(X, nome, f) {
     const xg = K(f, 'xg'), J2 = (k, menos, mais, g) => dois(lim(K(f, k) + xg * g, -1.25, 1.35), menos, mais), A = [J2('a0', 0.20, 0.30, 0.35), J2('a1', 0.20, 0.30, 0.35)], B = [J2('b0', 0.19, 0.28, 0.30), J2('b1', 0.19, 0.28, 0.30)], C = [J2('c0', 0.16, 0.21, 0.40), J2('c1', 0.16, 0.21, 0.40)], H = [J2('g0', 0.17, 0.24, 0.35), J2('g1', 0.17, 0.24, 0.35)]; // (magro e cheio mexem um pouco em cada parte)
-    const tp = J2('tp', 0.075, 0.095, 0.40), tc = J2('tc', 0.10, 0.15, 0.55), tb = J2('tb', 0.012, 0.055, 0.45), tq = J2('tq', 0.075, 0.11, 0.35), pl = J2('pl', 0.13, 0.15, 0.30), nv = X.length / 3; if (!(A[0] || A[1] || B[0] || B[1] || C[0] || C[1] || H[0] || H[1] || tp || tc || tb || tq || pl)) return;
+    const tp = J2('tp', 0.075, 0.095, 0.40), tc = J2('tc', 0.10, 0.15, 0.55), tb = J2('tb', 0.012, 0.050, 0.45), tq = J2('tq', 0.075, 0.11, 0.35), pl = J2('pl', 0.13, 0.15, 0.30), nv = X.length / 3; if (!(A[0] || A[1] || B[0] || B[1] || C[0] || C[1] || H[0] || H[1] || tp || tc || tb || tq || pl)) return;
     const R = regioes(nome), E = eixos(), membro = (o, e, w, pt, dentro) => { // raio em volta do eixo e, cresce w x o perfil pt(t)
       const a = e.a, d = e.d, x = X[o] - a[0], y = X[o + 1] - a[1], z = X[o + 2] - a[2], t = x * d[0] + y * d[1] + z * d[2], k = w * pt(t / e.l); if (!k) return; let rx = x - d[0] * t; if (dentro && rx * a[0] < 0) rx *= 0.30; dx += rx * k; dy += (y - d[1] * t) * k; dz += (z - d[2] * t) * k; }; let dx = 0, dy = 0, dz = 0;
     const pbu = t => sv(-0.25, 0.30, t) * (1 - 0.35 * sv(0.65, 1.05, t)), pbf = t => (0.65 + 0.35 * sv(0, 0.18, t)) * (1 - 0.78 * sv(0.35, 0.95, t)) * (1 - sv(1.0, 1.16, t)), ppu = t => sv(-0.12, 0.22, t) * (1 - 0.45 * sv(0.60, 1.0, t)), ppf = t => (0.55 + 0.45 * sv(0, 0.22, t)) * (1 - 0.80 * sv(0.42, 0.98, t));
@@ -76,12 +76,19 @@ J.forma = (() => {
       for (let s = 0; s < 2; s++) { const u = R[r + s * 2], a = R[r + s * 2 + 1], h = R[r + 5 + s * 2]; let c = R[r + 4 + s * 2]; if (alto) c = c * (1 - alto) + ((s ? X[o] > 0 : X[o] < 0) ? naBarra : 0) * alto; if (u && A[s]) membro(o, E[s].bu, A[s] * u, pbu); if (a && B[s]) membro(o, E[s].bf, B[s] * a, pbf); if (c && C[s]) membro(o, E[s].pu, C[s] * c, ppu, true); if (h && H[s]) membro(o, E[s].pf, H[s] * h, ppf); }
       const x = X[o], y = X[o + 1], z = X[o + 2], fora = 1 - Math.min(1, R[r] + R[r + 1] + R[r + 2] + R[r + 3]); if (fora > 0 && y > 0.74 && y < 1.60) {
         let kx = 0, kz = 0; if (tp) { const q = tp * sino(1.08, 1.25, 1.44, y); kx += q; kz += q * 0.85; } if (tc) { const q = tc * sino(0.96, 1.09, 1.23, y); kx += q; kz += q * 0.75; } if (tq) { const q = tq * sino(0.76, 0.93, 1.05, y); kx += q; kz += q * 0.80; }
-        if (tb && z > -0.02) { const q = sino(0.93, 1.05, 1.21, y), rr = Math.hypot(x, z) || 1, fr = Math.pow(Math.max(0, z / rr), 1.25); dz += tb * q * fr * fora; kx += tb * 1.1 * q * Math.max(0, z / rr + 0.35); }
+        if (tb && z > -0.02) { const q = sino(0.90, 1.045, 1.31, y), rr = Math.hypot(x, z) || 1, fr = Math.pow(Math.max(0, z / rr), 1.25); dz += tb * q * fr * fora; kx += tb * 1.1 * q * Math.max(0, z / rr + 0.35); }
         dx += x * kx * fora; dz += (z + 0.002) * kz * fora;
         if (pl && y > 1.39 && y < 1.57) { const zz = z - 0.010 + 0.10 * (1.47 - y) * (y < 1.47 ? 0.5 : 0), rr = Math.hypot(x, zz), a = 0.066 + 0.045 * (1 - sv(1.455, 1.495, y)), q = pl * sv(1.39, 1.445, y) * (1 - sv(1.505, 1.565, y)) * (1 - sv(a, a + 0.026, rr)); dx += x * q; dz += zz * q; }
       }
       X[o] += dx; X[o + 1] += dy; X[o + 2] += dz;
     }
+  }
+
+  // a pele que a roupa sempre cobre (tronco, ombro ate o meio do braco e o pulso dentro do punho) entra uns milimetros nos corpos que saem do natural: assim nunca aparece por cima do pano
+  const cobre = {}; function encolher(X, nome, f) {
+    const s = lim(K(f, 'xf') * 0.9 + Math.max(0, K(f, 'u0'), K(f, 'u1')) * 0.4 + K(f, 'xm') * 0.35 + Math.abs(K(f, 'xg')) * 0.3, 0, 1); if (!s) return; const g = S().partes[nome].geo, P0 = g.attributes.position.array, N = g.attributes.normal.array;
+    const C = cobre[nome] || (cobre[nome] = (() => { const R = regioes(nome), E = eixos(), n = P0.length / 3, c = new Float32Array(n), ao = (e, o) => ((P0[o] - e.a[0]) * e.d[0] + (P0[o + 1] - e.a[1]) * e.d[1] + (P0[o + 2] - e.a[2]) * e.d[2]) / e.l; for (let i = 0; i < n; i++) { const r = i * 8, o = i * 3, y = P0[o + 1], an = R[r + 1] + R[r + 3], br = R[r] + R[r + 2]; let q = 0; if (y > 0.86 && y < 1.44) q = lim(1 - an - br, 0, 1) * sv(0.86, 0.94, y) * (1 - sv(1.36, 1.43, y)); if (br > 0.02) { const d = P0[o] * N[i * 4] < 0 ? 0.14 : 0; q += br * (1 + d * 3) * (1 - sv(0.20 + d, 0.42 + d, ao(E[R[r + 2] > R[r] ? 1 : 0].bu, o))); } /* (por dentro, na axila, um pouco mais) */ if (an > 0.3) { const t = ao(E[R[r + 3] > R[r + 1] ? 1 : 0].bf, o); q += an * 0.45 * sv(0.60, 0.78, t) * (1 - sv(0.98, 1.07, t)); } c[i] = q; } return c; })());
+    const d = 0.0095 * s / 127; for (let i = 0; i < C.length; i++) { const k = C[i] * d; if (k) { X[i * 3] -= N[i * 4] * k; X[i * 3 + 1] -= N[i * 4 + 1] * k; X[i * 3 + 2] -= N[i * 4 + 2] * k; } }
   }
 
   // ---------- normais ----------
@@ -126,7 +133,7 @@ J.forma = (() => {
   function posicoes(nome, F) { // (guardadas enquanto a forma esta em uso)
     if (F.pos[nome]) return F.pos[nome]; const p = S().partes[nome], P0 = p.geo.attributes.position.array, X = F.vivas && F.vivas[nome] || new Float32Array(P0.length); X.set(P0); if (F.vivas) F.vivas[nome] = X;
     if (deFio.test(nome)) { if (nome.startsWith('touca_')) { const { V, W } = perto(nome), Z = S().partes.pele.geo.attributes.position.array, Y = posicoes('pele', F); for (let i = 0; i < X.length; i++) { const v = i - i % 3, e = i % 3; for (let k = 0; k < 3; k++) { const o = V[v + k] + e; X[i] += (Y[o] - Z[o]) * W[v + k]; } } } else seguir(X, P0, F); }
-    else { somar(X, nome, F.f); if (!SEMN.test(nome)) engrossar(X, nome, F.f); }
+    else { somar(X, nome, F.f); if (!SEMN.test(nome)) engrossar(X, nome, F.f); if (puro(nome) === 'pele') encolher(X, nome, F.f); }
     return F.pos[nome] = X;
   }
   const usadas = []; // (as ultimas formas vestidas; as mais antigas saem da memoria)
