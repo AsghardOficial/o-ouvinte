@@ -46,7 +46,7 @@ J.pessoa.tarefa = (() => {
 
   // a mao segurando uma folha: dedos quase esticados por tras do papel, polegar na frente (a folha fica no plano da palma)
   function folha(E, i, esp) { // esp: grossura do que esta entre os dedos e o polegar (0: papel)
-    esp = esp > 0 ? esp : 0; const ch = 'f' + i + (esp ? '|' + esp : ''); if (memo[ch]) return memo[ch]; if (!E.M) return { C: V((i ? -1 : 1) * (0.02 + esp / 2), -0.118, 0.022), d: DEDOS.concha.d, p: DEDOS.concha.p }; const F = P.bracosFP, s = i ? -1 : 1, d = [D4(0.16, 0.16, 0.10, 0.7), D4(0.14, 0.16, 0.10, 0.7), D4(0.20, 0.24, 0.14, 0.7), D4(0.30, 0.36, 0.20, 0.7)]; E.M.dedo(0, ...d[0]); E.M.dedo(1, ...d[1]);
+    esp = esp > 0 ? esp : 0; const ch = 'f' + i + (esp ? '|' + esp : ''); if (memo[ch]) return memo[ch]; if (!E.M) return { C: V((i ? -1 : 1) * (0.02 + esp / 2), -0.118, 0.022), d: DEDOS.concha.d, p: DEDOS.concha.p }; const F = P.bracosFP, s = i ? -1 : 1, d = esp > 0.008 /* coisa grossa: os dedos que sobram ficam relaxados, meio fechados */ ? [D4(0.17, 0.20, 0.20, 0.7), D4(0.16, 0.22, 0.20, 0.7), D4(0.36, 0.56, 0.32, 0.6), D4(0.50, 0.74, 0.40, 0.55)] : [D4(0.16, 0.16, 0.10, 0.7), D4(0.14, 0.16, 0.10, 0.7), D4(0.20, 0.24, 0.14, 0.7), D4(0.30, 0.36, 0.20, 0.7)]; E.M.dedo(0, ...d[0]); E.M.dedo(1, ...d[1]);
     const a = F.polpa(E, 0, V()), b = F.polpa(E, 1, V()), C = V(Math.max(Math.abs(a.x), Math.abs(b.x)) * s + s * (0.001 + esp), -0.118, 0.022), p = F.dedoEm(E, 4, C, V(-s, 0, 0)).x; C.x -= s * esp / 2; return memo[ch] = { C, d, p };
   }
 
