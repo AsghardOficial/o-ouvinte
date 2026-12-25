@@ -56,7 +56,7 @@ J.braco = (() => {
   function cotovelo(Q, s, op, N) {
     const M = !N && op.mem && op.mem.ok ? op.mem : null; let fm = 0, km = 0; if (M) { rm.copy(M.r).applyQuaternion(qt.setFromUnitVectors(M.n, n)); const x = rm.dot(p0), y = rm.dot(p1); km = Math.sqrt(x * x + y * y); fm = Math.atan2(y, x); }
     let fp = 0, kp = 0; if (op.polo) { a1.copy(op.polo).normalize(); const x = a1.dot(p0), y = a1.dot(p1); kp = Math.sqrt(x * x + y * y); fp = Math.atan2(y, x); } const K = N || NF, forca = op.forcaPolo === undefined ? 0.55 : op.forcaPolo; let m = 1e9;
-    for (let j = 0; j < K; j++) { const fi = MF * (2 * j / (K - 1) - 1); monta(fi); let c = 0.30 * (1 - Math.cos(fi)) + forca * kp * (1 - Math.cos(fi - fp)) + 0.06 * fi * fi; if (km) c += 1.5 * km * (1 - Math.cos(fi - fm)); if (Q) { pede(Q, s); c += custoPulso(); } c += custoCorpo(s, op); cj[j] = c; if (c < m) m = c; }
+    for (let j = 0; j < K; j++) { const fi = MF * (2 * j / (K - 1) - 1); monta(fi); let c = 0.30 * (1 - Math.cos(fi)) + forca * kp * (1 - Math.cos(fi - fp)) + 0.06 * fi * fi; if (op.arco) { const fora = Math.abs(volta1(fi - fp)) - op.arco; if (fora > 0) c += 9 * fora * fora; } if (km) c += 1.5 * km * (1 - Math.cos(fi - fm)); if (Q) { pede(Q, s); c += custoPulso(); } c += custoCorpo(s, op); cj[j] = c; if (c < m) m = c; }
     let sw = 0, sf = 0; for (let j = 0; j < K; j++) { const w = Math.exp(-(cj[j] - m) / 0.11); sw += w; sf += w * MF * (2 * j / (K - 1) - 1); } G.w = m; let fi = sf / sw; if (km > 0.08) { const d = volta1(fi - fm), mx = GIRO * DT + 0.002; if (Math.abs(d) > mx) fi = fm + (d > 0 ? mx : -mx); } return fi;
   }
   const dobra = t => { const a = Math.abs(t); return a <= L.tor ? t : (t < 0 ? -1 : 1) * L.tor * (PI - a) / (PI - L.tor); }; // (passou do limite: volta aos poucos, para nao pular de um lado para o outro)
@@ -109,5 +109,7 @@ J.braco = (() => {
     }
     const lx = M.novo ? DT : -1; if (M.novo) { M.novo = false; DT = 0.12; } const r = resolve(i, sF, hL, Q ? qL : null, op); if (lx >= 0) DT = lx; aplica(B, w < 0.12 ? sv(w / 0.12) : 1, r); return r;
   }
-  return { resolve, aplica, leva, pernas, dentro, R, L, capsula, passo, esquece, corte, get dt() { return DT; }, get serie() { return SERIE; } };
+  // esforco: quanto o pulso sofre com um resultado (0: reto)
+  const esforco = r => beira(r.flex, -0.16, L.flexA, L.flexB) + beira(r.desv, 0.08, L.desvA, L.desvB) + 0.55 * beira(r.tor, 0, -L.tor, L.tor);
+  return { esforco, resolve, aplica, leva, pernas, dentro, R, L, capsula, passo, esquece, corte, get dt() { return DT; }, get serie() { return SERIE; } };
 })();

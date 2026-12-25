@@ -108,7 +108,7 @@ J.T2.criarRoteiro = function (n, ctx) {
     const placa = cx(1.38, 1.84, 0.02, 0.69 * sx, 1.2, 0, mPorta); dob.add(placa);
     const ad = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), mAviso); ad.position.set(0.69 * sx, 1.55, 0.012); dob.add(ad);
     const pux = cx(0.04, 0.16, 0.04, (1.38 - 0.1) * sx, 1.15, 0.03, mat(new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.4, metalness: 0.7 }))); dob.add(pux);
-    pn.porta = dob; pn.sx = sx;
+    pn.porta = dob; pn.pux = pux; pn.frente = f; pn.espera = 0; pn.sx = sx;
     // alavancas
     const mHaste = mat(new THREE.MeshStandardMaterial({ color: 0x9a9ca0, roughness: 0.3, metalness: 0.9 })), mBola = mat(new THREE.MeshStandardMaterial({ color: 0xb01010, roughness: 0.35 }));
     const mVerde = mat(new THREE.MeshBasicMaterial({ color: 0x3dff6a }));
@@ -116,7 +116,7 @@ J.T2.criarRoteiro = function (n, ctx) {
       const piv = new THREE.Group(); piv.position.set(ox * sx, 1.2, 0.4); g.add(piv);
       const h = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.016, 0.17, 8), mHaste); h.position.y = 0.085; piv.add(h);
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), mBola); b.position.y = 0.17; piv.add(b);
-      piv.rotation.x = 0.25; pn.alav.push({ piv, ang: 0.25, alvo: 0.25 });
+      piv.rotation.x = 0.25; pn.alav.push({ piv, ang: 0.25, alvo: 0.25, espera: 0 });
       // (a luz verde envolve a vermelha inteira: de lado tambem nao aparece)
       const v = cx(0.068, 0.068, 0.086, ox * sx, 1.445, 0.424, mVerde); v.visible = false; g.add(v); pn.verdes.push(v);
     });
@@ -129,8 +129,8 @@ J.T2.criarRoteiro = function (n, ctx) {
     const bit = 1 << i; if (E.alav & bit) return; E.alav |= bit; if (!E.painel) abrirPainel(true);
     const a = pn.alav[i]; if (a) a.alvo = Math.PI - 0.25;
     if (silencioso) { if (a) { a.ang = a.alvo; a.piv.rotation.x = a.ang; } if (pn.verdes[i]) pn.verdes[i].visible = true; return; }
-    if (SOM) SOM.alavanca(PN.alavancas[i]);
-    depois(0.25, () => { if (pn.verdes[i]) pn.verdes[i].visible = true; });
+    if (SOM) depois(a && a.espera > 0 ? 0.24 : 0, () => SOM.alavanca(PN.alavancas[i]));
+    depois(0.45, () => { if (pn.verdes[i]) pn.verdes[i].visible = true; });
     ctx.aviso('Alavanca ' + contarAlav() + ' de 3. Foi MUITO alto!', 2.5);
   }
   const contarAlav = () => (E.alav & 1) + ((E.alav >> 1) & 1) + ((E.alav >> 2) & 1);
@@ -175,6 +175,8 @@ J.T2.criarRoteiro = function (n, ctx) {
       const prato = ci(0.042, 0.042, 0.005, ouro, -s * 0.008, 0, 0.085); prato.rotation.z = Math.PI / 2; b.add(prato);
       b.userData.s = s; mac.bracos.push(b);
     });
+    // a corda: uma borboleta de latao nas costas
+    const corda = new THREE.Group(); corda.position.set(0, 0.15, -0.055); corda.add((() => { const h = ci(0.004, 0.004, 0.04, ouro, 0, 0, -0.018); h.rotation.x = Math.PI / 2; return h; })(), es(0.015, ouro, -0.013, 0, -0.046, 1, 0.8, 0.22), es(0.015, ouro, 0.013, 0, -0.046, 1, 0.8, 0.22)); g.add(corda); mac.corda = corda;
     mac.g = g;
   }
   function tocarMacaco() {
@@ -680,19 +682,32 @@ J.T2.criarRoteiro = function (n, ctx) {
   }
 
   // ================= INICIO =================
+  // ----- a mao de verdade em cada coisa que se usa (motor/24_alcance.js) -----
+  const noM = (o, v) => { o.updateWorldMatrix(true, false); return v.applyMatrix4(o.matrixWorld); };
+  const miolo = { A: null, B: null, g: null };
+  function chavinha() { const g = new THREE.Group(), m = mat(new THREE.MeshStandardMaterial({ color: 0xb8923e, roughness: 0.32, metalness: 0.9 })), h = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0028, 0.030, 7), m), c = new THREE.Mesh(new THREE.TorusGeometry(0.0095, 0.0032, 6, 16), m); h.rotation.x = Math.PI / 2; h.position.z = 0.010; c.position.z = 0.034; c.rotation.y = Math.PI / 2; g.add(h, c); g.visible = false; return g; }
+  function montarMiolos() {
+    [['A', V(X.posChaveA.x + 0.053, 0.895, X.posChaveA.z), -1], ['B', V(SEG.posChaveB.x - 0.238, 1.095, SEG.posChaveB.z), 1]].forEach(([q, p, s]) => { const g = chavinha(); g.position.copy(p); g.rotation.y = s * Math.PI / 2; poe(g); miolo[q] = { g, s, ang: 0, t: 0, usa: false }; });
+    const g = chavinha(); g.position.set(SEG.janela.x, 0.990, SEG.janela.z + 0.26); g.rotation.set(0, 0.5, 0); poe(g); miolo.g = g;
+  }
+  const maoChave = q => G => { const m = miolo[q]; if (!m.g) return null; return { g: G.chave, p: v => noM(m.g, v.set(0, 0, 0.034)), n: v => v.set(m.s, 0, 0), gira: () => m.ang, comeca: () => { m.usa = true; }, segura: t => solo ? (E.contando || (E.girouA && m.ang > -1.3)) && t < 7.5 : t < 0.6 }; };
+  const maoAlav = i => G => { const a = pn.alav[i]; if (!a) return null; return { v: 1.15, g: G.bola, p: v => noM(a.piv, v.set(0, 0.17, 0)), n: v => v.copy(pn.frente).multiplyScalar(0.9).setY(0.42 * Math.cos(a.ang)), comeca: () => { a.espera = 0.2; }, segura: t => t < 0.12 || (a.ang !== a.alvo && a.ang < 2.75 && t < 0.7) }; };
+  const maoPainel = G => pn.porta && { v: 1.1, g: G.puxador, p: v => pn.pux.getWorldPosition(v), n: v => { pn.porta.updateWorldMatrix(true, false); return v.set(0, 0, 1).transformDirection(pn.porta.matrixWorld); }, comeca: () => { pn.espera = 0.2; }, segura: t => t < 0.8 && Math.abs(pn.porta.rotation.y) < 0.75 };
+  const maoMacaco = (G, cam) => { if (!mac.g) return null; const q = mac.g.worldToLocal(V().copy(cam.position)); if (q.z < -0.02) return { g: G.chave, p: v => noM(mac.corda, v.set(0, 0, -0.046)), n: v => v.set(0, 0, -1).transformDirection(mac.g.matrixWorld), gira: t => -1.5 * Math.min(1, t / 0.4), segura: t => t < 0.42 }; const q0 = J.alvoMao.pinca(noM(mac.cab, V(0, 0.076, 0)), cam, 0.052, 0.036); return Object.assign(q0, { p: v => noM(mac.cab, v.set(0, 0.076, 0)), segura: t => t < 0.16 }); };
+  const maoGuiche = (G, cam) => { const p0 = miolo.g ? miolo.g.position : null; if (!p0) return null; return Object.assign(J.alvoMao.pinca(p0, cam, 0.010, 0.03), { p: v => v.copy(p0).setY(p0.y + 0.006), chega: () => { miolo.g.visible = true; depois(1.5, () => { miolo.g.visible = false; }); }, segura: t => t < 0.12 }); };
   function iniciar() {
     casa.luzes('apagada');
     lugarChaves = espalharItens();
-    montarPainel(); montarMacaco();
+    montarPainel(); montarMacaco(); montarMiolos();
     casa.interativos.push(
-      { id: 'painel', pos: PN.porta.clone(), rotulo: 'abrir o painel de energia', alcance: 2.2 },
-      { id: 'alav0', pos: PN.alavancas[0].clone(), rotulo: 'puxar a alavanca', alcance: 1.7 },
-      { id: 'alav1', pos: PN.alavancas[1].clone(), rotulo: 'puxar a alavanca', alcance: 1.7 },
-      { id: 'alav2', pos: PN.alavancas[2].clone(), rotulo: 'puxar a alavanca', alcance: 1.7 },
-      { id: 'macaco', pos: POS_MAC.clone().add(V(0, 0.35, 0)), rotulo: 'dar corda no macaco de brinquedo (faz barulho)', alcance: 1.9 },
-      { id: 'chaveA', pos: X.posChaveA.clone(), rotulo: 'girar a chave A', alcance: 1.7 },
-      { id: 'chaveB', pos: SEG.posChaveB.clone(), rotulo: 'girar a chave B', alcance: 1.7 },
-      { id: 'guiche', pos: SEG.janela.clone(), rotulo: 'passar a chave B pelo guichê', alcance: 1.9 }
+      { id: 'painel', pos: PN.porta.clone(), rotulo: 'abrir o painel de energia', alcance: 2.2, mao: maoPainel },
+      { id: 'alav0', pos: PN.alavancas[0].clone(), rotulo: 'puxar a alavanca', alcance: 1.7, mao: maoAlav(0) },
+      { id: 'alav1', pos: PN.alavancas[1].clone(), rotulo: 'puxar a alavanca', alcance: 1.7, mao: maoAlav(1) },
+      { id: 'alav2', pos: PN.alavancas[2].clone(), rotulo: 'puxar a alavanca', alcance: 1.7, mao: maoAlav(2) },
+      { id: 'macaco', pos: POS_MAC.clone().add(V(0, 0.35, 0)), rotulo: 'dar corda no macaco de brinquedo (faz barulho)', alcance: 1.9, mao: maoMacaco },
+      { id: 'chaveA', pos: X.posChaveA.clone(), rotulo: 'girar a chave A', alcance: 1.7, mao: maoChave('A') },
+      { id: 'chaveB', pos: SEG.posChaveB.clone(), rotulo: 'girar a chave B', alcance: 1.7, mao: maoChave('B') },
+      { id: 'guiche', pos: SEG.janela.clone(), rotulo: 'passar a chave B pelo guichê', alcance: 1.9, mao: maoGuiche }
     );
     J._passoHist = 0;
     // (para testes no console: J.T2._dbg)
@@ -815,11 +830,13 @@ J.T2.criarRoteiro = function (n, ctx) {
     if (host) atualizarHost(dt, t);
     else if (E.f === 'grade') E.grade = Math.max(E.grade, X.gradeTopo.alvo);
     // painel, alavancas, macaco
-    if (pn.porta) { const alvo = (pn.abreAlvo ? -1.9 : 0) * pn.sx; pn.porta.rotation.y += (alvo - pn.porta.rotation.y) * Math.min(1, dt * 3.5); }
-    for (const a of pn.alav) if (a.ang !== a.alvo) { a.ang += (a.alvo - a.ang) * Math.min(1, dt * 14); if (Math.abs(a.alvo - a.ang) < 0.01) a.ang = a.alvo; a.piv.rotation.x = a.ang; }
+    if (pn.espera > 0) pn.espera -= dt; else if (pn.porta) { const alvo = (pn.abreAlvo ? -1.9 : 0) * pn.sx; d = alvo - pn.porta.rotation.y; pn.porta.rotation.y += Math.sign(d) * Math.min(Math.abs(d) * Math.min(1, dt * 4), 2.3 * dt); }
+    for (const a of pn.alav) if (a.espera > 0) a.espera -= dt; else if (a.ang !== a.alvo) { a.ang += (a.alvo - a.ang) * Math.min(1, dt * 10); if (Math.abs(a.alvo - a.ang) < 0.01) a.ang = a.alvo; a.piv.rotation.x = a.ang; }
+    for (const q of ['A', 'B']) { const m = miolo[q]; if (!m) continue; const gir = q === 'A' ? E.girouA : E.girouB, alvo = gir || E.esc ? -1.35 : 0; if (gir || E.esc) m.usa = true; m.t = m.usa ? m.t + dt : 0; m.g.visible = m.usa && m.t > 0.18; m.ang += (alvo - m.ang) * Math.min(1, dt * 14); m.g.rotation.z = m.ang; }
     if (mac.t > 0) {
       mac.t -= dt; const k = Math.abs(Math.sin(t * 7.5));
       mac.bracos.forEach(b => { b.rotation.y = b.userData.s * (0.15 + 0.55 * (1 - k)); });
+      if (mac.corda) mac.corda.rotation.z += dt * 2.4;
       if (mac.cab) { mac.cab.rotation.z = Math.sin(t * 7.5) * 0.18; mac.cab.rotation.x = Math.sin(t * 15) * 0.05; }
       if (host) { mac.pulso -= dt; if (mac.pulso <= 0) { mac.pulso = 1.5; if (M.ativo) M.ouvir(POS_MAC.clone(), 0.85, 'macaco'); } }
       if (mac.t <= 0) { mac.recarga = 12; if (mac.som && mac.som.parar) mac.som.parar(); mac.som = null; }

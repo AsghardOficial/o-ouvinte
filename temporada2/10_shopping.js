@@ -105,12 +105,12 @@ J.criarShopping = function (cena, seed, opts) {
     const mt = v.madeira ? mPortaMad : mPorta, h = (v.h || 2.2) - 0.04;
     const fl = new THREE.Mesh(new THREE.BoxGeometry(horiz ? w - 0.04 : 0.05, h, horiz ? 0.05 : w - 0.04), mt); fl.position.set(horiz ? (w - 0.04) / 2 : 0, h / 2, horiz ? 0 : (w - 0.04) / 2); fl.castShadow = fl.receiveShadow = true; pivo.add(fl);
     if (v.visor) { const vi = new THREE.Mesh(new THREE.BoxGeometry(horiz ? 0.3 : 0.06, 0.4, horiz ? 0.06 : 0.3), MT.vidro); vi.position.set(horiz ? (w - 0.04) / 2 : 0, 1.45, horiz ? 0 : (w - 0.04) / 2); pivo.add(vi); }
-    const trinco = new THREE.Mesh(J.juntarGeos([-1, 1].map(s => { const g = new THREE.BoxGeometry(horiz ? 0.14 : 0.04, 0.03, horiz ? 0.04 : 0.14).toNonIndexed(); g.translate(horiz ? w - 0.16 : s * 0.05, 1.0, horiz ? s * 0.05 : w - 0.16); return g; })), mMacaneta); pivo.add(trinco); portasV.push(pivo);
+    const trinco = new THREE.Mesh(J.juntarGeos([-1, 1].map(s => { const g = new THREE.BoxGeometry(horiz ? 0.14 : 0.04, 0.03, horiz ? 0.04 : 0.14).toNonIndexed(); g.translate(horiz ? w * 0.785 : s * 0.05, 1.054, horiz ? s * 0.05 : w * 0.785); return g; })), mMacaneta); pivo.add(trinco); portasV.push(pivo);
     // plaquinha dos dois lados e a porta modelada (13_moveis3d.js troca a folha simples quando o pacote chega)
     const nome = PLACA_PORTA(id); if (nome >= 0) pivo.add(new THREE.Mesh(J.juntarGeos([-1, 1].map(s => { const g = new THREE.PlaneGeometry(0.36, 0.072).toNonIndexed(), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (nome % 2 + uv.getX(i)) / 2, 1 - (Math.floor(nome / 2) + 1 - uv.getY(i)) / 10); if (s < 0) g.rotateY(Math.PI); g.translate((w - 0.04) / 2, v.visor ? 1.80 : 1.62, s * 0.0275); if (!horiz) g.rotateY(-Math.PI / 2); return g; })), MT.plaquinhas));
     obra.pedir(kit(quadro(0, 0, 0), 'servico'), P => { const q = P(v.madeira ? 'portaM' : v.visor ? 'portaV' : 'portaS', 0, 0, 0, horiz ? 0 : -Math.PI / 2, { em: pivo, vivo: true, s: [(w - 0.04) / 0.96, h / 2.16, 1] }); if (q) { pivo.remove(fl); pivo.remove(trinco); } });
     const col = horiz ? { x0: ia, z0: fixo - 0.09, x1: ib, z1: fixo + 0.09, y0, y1: y0 + 2.2 } : { x0: fixo - 0.09, z0: ia, x1: fixo + 0.09, z1: ib, y0, y1: y0 + 2.2 };
-    const p = { id, camada: camada(y0), x: horiz ? (ia + ib) / 2 : fixo, y: y0, z: horiz ? fixo : (ia + ib) / 2, horiz, aberta: false, ang: 0, alvo: 0, vel: 3, pivo, col, trancada: !!v.trancada, cadeados: [], rotulo: v.rotulo || '' };
+    const p = { id, camada: camada(y0), x: horiz ? (ia + ib) / 2 : fixo, y: y0, z: horiz ? fixo : (ia + ib) / 2, horiz, aberta: false, ang: 0, alvo: 0, vel: 3, pivo, col, trancada: !!v.trancada, trinco: true, macaneta: [0.785 * (w - 0.04) / 0.96, 1.054, 0.067], cadeados: [], rotulo: v.rotulo || '' };
     if (v.aberta) { p.aberta = true; p.ang = p.alvo = -1.7; pivo.rotation.y = p.ang; }
     portas.push(p); return p;
   }
@@ -861,7 +861,7 @@ J.criarShopping = function (cena, seed, opts) {
     }
     atualizarPool(cam, dt);
     FORA.lampada('patio', lampPatio.luz.intensity / 2.8); FORA.lampada('estrada', lampEstrada.luz.intensity / 2.6); FORA.atualizar(t, dt, cam, foraVisivel, !!(J.cinema && J.cinema.ativa));
-    for (const p of portas) { if (Math.abs(p.ang - p.alvo) > 0.001) { const d = p.alvo - p.ang; p.ang += Math.sign(d) * Math.min(Math.abs(d), p.vel * dt); p.pivo.rotation.y = p.ang; } }
+    for (const p of portas) { if (p.espera > 0) { p.espera -= dt; continue; } if (Math.abs(p.ang - p.alvo) > 0.001) { const d = p.alvo - p.ang; p.anda = Math.min(1, (p.anda || 0.15) + dt * 6); p.ang += Math.sign(d) * Math.min(Math.abs(d), p.vel * p.anda * dt); p.pivo.rotation.y = p.ang; if (Math.abs(p.ang - p.alvo) <= 0.001) p.anda = 0; } }
     for (const o of dinamicos) o.atualizar(t, dt, cam);
     // escada rolante: acelera devagar ao ligar
     const alvo = escA.rodando ? 0.5 : 0; escA.vel += (alvo - escA.vel) * Math.min(1, dt * 0.8);

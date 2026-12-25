@@ -6,7 +6,7 @@ J.esconde = (() => {
   const PI = Math.PI, V = () => new THREE.Vector3(), lim = (v, a, b) => Math.max(a, Math.min(b, v)), sm = (a, b, x) => { x = lim((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, volta = a => { while (a > PI) a -= 2 * PI; while (a < -PI) a += 2 * PI; return a; };
   const p0 = V(), pm = V(), pf = V(), tirada = V(), andando = [], $ = id => document.getElementById(id);
   // [comeca, termina, angulo, som]: abre, espera voce passar e fecha
-  const ENTRA = [[0, 0.34, 1.78, 'range'], [0.80, 1.14, 0, 'range2'], [1.14, 1.16, 0, 'fecha']], SAI = [[0, 0.24, 1.72, 'range'], [0.62, 1.02, 0, 'range2'], [1.02, 1.04, 0, 'fecha']], ARROMBA = [[0, 0.10, 2.05, 'bate']];
+  const ENTRA = [[0.16, 0.46, 1.78, 'range'], [0.80, 1.14, 0, 'range2'], [1.14, 1.16, 0, 'fecha']], SAI = [[0, 0.24, 1.72, 'range'], [0.62, 1.02, 0, 'range2'], [1.02, 1.04, 0, 'fecha']], ARROMBA = [[0, 0.10, 2.05, 'bate']];
   let A = null, tTirada = 9, tFresta = 0, lugar = null;
   function som(e, q) {
     const a = J.audio; if (!a || !a.som) return; const p = { x: e.entrada.x, y: e.entrada.y + 1.2, z: e.entrada.z };
