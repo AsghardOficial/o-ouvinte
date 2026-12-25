@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><!-- a foto de fundo da Colecao: as coisas da familia Moura em cima da mesa, com a luz de um abajur a direita (a lista do jogo fica na esquerda). ?cheia = colecao completa; sem isso, as fotos ficam viradas para baixo -->
+<style>
+@font-face{font-family:H;src:url(../../../assets/papeis/letra_helena.woff2)}@font-face{font-family:A;src:url(../../../assets/papeis/letra_artur.woff2)}@font-face{font-family:D;src:url(../../../assets/papeis/letra_davi.woff2)}
+body{margin:0;width:1600px;height:900px;overflow:hidden;position:relative;background:url(../../../assets/tex/2k/nogueira_cor.jpg) -300px -200px/2400px;}
+.m{position:absolute;inset:0;background:#2a1a10;mix-blend-mode:multiply;opacity:.55}
+.o{position:absolute;filter:drop-shadow(-9px 12px 9px rgba(0,0,0,.72)) drop-shadow(-2px 3px 2px rgba(0,0,0,.6))}.o img{display:block;width:100%}
+.o p{position:absolute;margin:0;white-space:pre-line}
+.l{position:absolute;inset:0;background:radial-gradient(780px 640px at 1130px 380px,rgba(255,196,120,.22),transparent 72%);mix-blend-mode:screen}
+.e{position:absolute;inset:0;background:radial-gradient(900px 720px at 1130px 400px,transparent 34%,rgba(6,3,2,.62) 78%,rgba(4,2,2,.90) 116%)}
+</style><div class="m"></div>
+<div class="o" style="left:560px;top:-70px;width:520px;transform:rotate(-13deg)"><img src="../../../assets/papeis/foto_jornal.webp"></div>
+<div class="o" style="left:1190px;top:-56px;width:470px;transform:rotate(9deg)"><img src="../../../assets/papeis/papel_b1.webp"><p style="left:64px;top:44px;width:380px;font:23px/29px H;color:#26315c">                                    3 de maio de 1987
+O Artur passou a noite no porão com aquele rádio de novo. Diz que, no meio do chiado, alguém responde. Eu escutei também.</p></div>
+<div class="o" style="left:1270px;top:520px;width:440px;transform:rotate(-8deg)"><img src="../../../assets/papeis/papel_b3.webp"></div>
+<div class="o" style="left:560px;top:560px;width:430px;transform:rotate(7deg)"><img src="../../../assets/papeis/foto_antena.webp"></div>
+<div class="o" style="left:1010px;top:610px;width:270px;transform:rotate(-5deg)"><img src="../../../assets/papeis/foto_corredor.webp"></div>
+<div class="o" style="left:800px;top:215px;width:640px;transform:rotate(-4deg)"><img src="../../../assets/papeis/gravador.webp"><p style="left:0;top:23.500%;width:129.500%;text-align:center;font:30px/1 D;color:#232a4e">DAVI, NÃO APAGUE</p><img src="../../../assets/papeis/carretel.webp" style="position:absolute;left:52.614%;top:35.750%;width:5%"><img src="../../../assets/papeis/carretel.webp" style="position:absolute;left:71.932%;top:35.750%;width:5%;transform:rotate(23deg)"></div>
+<div class="o" style="left:380px;top:300px;width:420px;transform:rotate(-6deg)"><img src="../../../assets/papeis/foto_natal.webp"></div>
+<script>if(!location.search.includes('cheia')){document.querySelectorAll('.o>img').forEach(i=>{const s=i.getAttribute('src');if(/foto_/.test(s))i.src=s.replace(/foto_\w+/,'foto_verso');if(/papel_b3|papel_b1/.test(s))i.src=s.replace(/papel_b\d/,/b3/.test(s)?'papel_b7':'papel_b4')});document.querySelectorAll('.o>p').forEach(p=>p.remove());document.querySelectorAll('.o')[4].style.width='330px'}</script>
+<div class="l"></div><div class="e"></div>

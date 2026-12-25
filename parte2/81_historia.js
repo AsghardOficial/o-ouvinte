@@ -80,7 +80,7 @@
     // foto de Michael na mesa da cabine (dia 3)
     const ft = new THREE.Group(); ft.position.set(1.55, Y2 + 0.765, 2.55); ft.rotation.y = Math.PI + 0.35; P.torre.raiz.add(ft);
     P.caixa(ft, 0.16, 0.2, 0.015, P.mat(0x3a2a1a), 0, 0.1, 0);
-    const fotoTela = P.placaTexto(0.13, 0.17, 256, (g, wd, ht) => P.desenharFoto(g, wd, ht, 'michael')); fotoTela.position.set(0, 0.1, -0.009); fotoTela.rotation.y = Math.PI; ft.add(fotoTela);
+    const fotoTela = P.placaTexto(0.13, 0.17, 256, (g, wd, ht) => P.pintarFoto(g, wd, ht, 'michael', () => { fotoTela.userData.tex.needsUpdate = true; })); fotoTela.position.set(0, 0.1, -0.009); fotoTela.rotation.y = Math.PI; ft.add(fotoTela);
     ft.rotation.x = -0.2; ft.visible = false; H.fotoMesa = ft;
     P.mundo.reg('foto_michael', ft, () => ft.visible ? 'Pegar a foto' : null, () => aoFotoMesa());
     // gerador: a porta do galpao

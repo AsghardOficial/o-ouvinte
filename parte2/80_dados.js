@@ -176,7 +176,7 @@
   };
   P.DOCS = Object.assign(P.DOCS || {}, {
     caderno,
-    jornal: { titulo: 'Gazeta de Ashford — sábado, 10 de outubro de 2009', texto: [
+    jornal: { estilo: 'jornal', titulo: 'Gazeta de Ashford — sábado, 10 de outubro de 2009', texto: [
       'FRENTE FRIA DEVE TRAZER TEMPESTADE À SERRA NA QUINTA-FEIRA. Defesa Civil pede que moradores evitem a Estrada 47 durante a chuva.',
       'NORWOOD REABRE TORRES DE VIGIA APÓS CORTE DE VERBAS. A companhia florestal diz que as torres “nunca deixaram de ser monitoradas”.',
       'Classificados: vende-se caminhonete 1994, motor revisado. Tratar com Hal, na venda da ponte.'
@@ -200,48 +200,19 @@
       'Formulário de pertences: “aguardando retirada”. Ninguém assinou.',
       'Um recibo de compra: 10 fitas cassete virgens, loja da ponte, 02/09/2009.'
     ] },
-    foto_michael: { titulo: '', estilo: 'foto', foto: (g, w, h) => desenharFoto(g, w, h, 'michael'), texto: ['Atrás da foto, a lápis: “M.T. — março. Primeira semana.”'] },
-    envelope_fotos: { titulo: 'Envelope sem remetente', estilo: 'foto', foto: (g, w, h) => desenharFoto(g, w, h, 'dupla'), texto: [
+    foto_michael: { titulo: '', estilo: 'foto', foto: 'michael', texto: ['Atrás da foto, a lápis: “M.T. — março. Primeira semana.”'] },
+    envelope_fotos: { titulo: 'Envelope sem remetente', estilo: 'foto', foto: 'dupla', texto: [
       'Três fotos. Em todas, Michael e Robert Hayes juntos na varanda da torre. Na última, Robert segura uma caixa de fitas.',
       'Atrás, com caneta azul: “Michael Turner e Robert Hayes — 15/09/2009”.',
       'Um dia antes do pedido de demissão.'
     ] },
-    carta: { titulo: 'Carta sem remetente', estilo: 'foto', foto: (g, w, h) => desenharFoto(g, w, h, 'torre'), texto: [
+    carta: { titulo: 'Carta sem remetente', estilo: 'foto', foto: 'torre', texto: [
       'Uma foto da torre, de noite. Tem alguém na passarela, olhando para baixo.',
       'Atrás, à máquina: “Você não foi o primeiro a encontrar as gravações.”'
     ] }
   });
-  // fotos desenhadas no canvas (granuladas, cor de revelacao de farmacia)
-  function desenharFoto(g, w, h, tipo) {
-    const ceu = g.createLinearGradient(0, 0, 0, h); ceu.addColorStop(0, tipo === 'torre' ? '#0a0e14' : '#9ab0c0'); ceu.addColorStop(1, tipo === 'torre' ? '#1a1e22' : '#d8d0b8'); g.fillStyle = ceu; g.fillRect(0, 0, w, h);
-    // pinheiros
-    g.fillStyle = tipo === 'torre' ? '#06080a' : '#24321e';
-    for (let i = 0; i < 26; i++) { const x = i * w / 25 + Math.sin(i * 7) * 8, a = 90 + (i * 37 % 60); g.beginPath(); g.moveTo(x, h * 0.75 - a); g.lineTo(x - 18, h * 0.75); g.lineTo(x + 18, h * 0.75); g.fill(); }
-    g.fillRect(0, h * 0.75, w, h * 0.25);
-    // torre
-    g.fillStyle = tipo === 'torre' ? '#101418' : '#5a4632';
-    g.fillRect(w * 0.62, h * 0.12, w * 0.2, h * 0.16); g.fillRect(w * 0.6, h * 0.28, w * 0.24, h * 0.03);
-    g.strokeStyle = g.fillStyle; g.lineWidth = 4; [[0.64, 0.58], [0.8, 0.84]].forEach(([a, b]) => { g.beginPath(); g.moveTo(w * a, h * 0.3); g.lineTo(w * b, h * 0.8); g.stroke(); });
-    if (tipo === 'torre') {
-      g.fillStyle = '#e8c878'; g.fillRect(w * 0.65, h * 0.15, w * 0.14, h * 0.07);
-      g.fillStyle = '#000'; g.fillRect(w * 0.705, h * 0.2, w * 0.022, h * 0.085); g.beginPath(); g.arc(w * 0.716, h * 0.195, 6, 0, 7); g.fill();
-    } else {
-      const pessoa = (x, alt, cor, bone) => {
-        g.fillStyle = cor; g.fillRect(x - 22, h * 0.98 - alt, 44, alt * 0.55); g.fillStyle = '#2a2a30'; g.fillRect(x - 18, h * 0.98 - alt * 0.45, 36, alt * 0.45);
-        g.fillStyle = '#d8b090'; g.beginPath(); g.arc(x, h * 0.98 - alt - 14, 17, 0, 7); g.fill();
-        if (bone) { g.fillStyle = bone; g.fillRect(x - 19, h * 0.98 - alt - 34, 38, 12); g.fillRect(x - 4, h * 0.98 - alt - 26, 28, 5); }
-      };
-      if (tipo === 'michael') pessoa(w * 0.36, h * 0.5, '#3a5a3a', '#7a2a1a');
-      else { pessoa(w * 0.3, h * 0.5, '#3a5a3a', '#7a2a1a'); pessoa(w * 0.48, h * 0.56, '#4a4a5a', null); g.fillStyle = '#8a6a44'; g.fillRect(w * 0.44, h * 0.62, 50, 30); }
-    }
-    // grao, vinheta e data laranja no canto
-    const img = g.getImageData(0, 0, w, h), d = img.data;
-    for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 28; d[i] += n + 8; d[i + 1] += n + 2; d[i + 2] += n - 6; }
-    g.putImageData(img, 0, 0);
-    const v = g.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, h * 0.8); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = v; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#ff9a3a'; g.font = 'bold 20px monospace'; g.fillText(tipo === 'michael' ? "'09 3 14" : tipo === 'dupla' ? "'09 9 15" : "'09 11 02", w - 140, h - 18);
-  }
-  P.desenharFoto = desenharFoto;
+  // a mesma foto do documento no porta-retrato da mesa: pinta quando a imagem chega
+  P.pintarFoto = (g, w, h, qual, pronto) => { g.fillStyle = '#b9ab90'; g.fillRect(0, 0, w, h); const im = J.papeis.imagem('t3_' + qual + '.webp'); im.pronta.then(ok => { if (!ok) return; const W = im.naturalWidth, H = im.naturalHeight, b = .05, l = Math.min(W * (1 - 2 * b), H * (1 - 2.6 * b) * w / h), a = l * h / w, x = Math.min(Math.max(W * b, W * .50 - l / 2), W * (1 - b) - l); g.drawImage(im, x, H * .945 - a, l, a, 0, 0, w, h); if (pronto) pronto(); }); };
 
   // ================================================================ computador: e-mails por dia
   // cond(e): aparece quando; e = P.estado

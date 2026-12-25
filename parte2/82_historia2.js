@@ -509,9 +509,7 @@
       await c.esperar(6); await p.fechar();
       // a carta
       p = painel(box => {
-        const d = P.DOCS.carta, pap = P.ui.el('div', 'papel foto'); pap.style.maxWidth = '520px';
-        const cv = document.createElement('canvas'); cv.width = 520; cv.height = 380; cv.style.width = '100%'; d.foto(cv.getContext('2d'), 520, 380); pap.appendChild(cv);
-        d.texto.forEach(t => pap.appendChild(P.ui.el('p', '', t))); box.appendChild(pap);
+        const d = P.DOCS.carta, cx = P.ui.el('div', 'docCarta'); cx.appendChild(P.ui.folha(d)); d.texto.forEach(t => cx.appendChild(P.ui.el('p', '', t))); box.appendChild(cx);
       });
       c.som('pagina', { vol: 0.6 });
       await c.esperar(3.5);

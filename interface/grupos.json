@@ -29,6 +29,8 @@
   "#fim .ffBotoes button:not(.forte)",
   "#bPularCena",
   "#bPularMorte",
+  "#bilhete #bilheteLado button",
+  "#p2 .docLado button",
   "#p2 button.p2b",
   "#p2 .escolhas button",
   "#t2qte .t2tecla:not(.toque)",
@@ -92,6 +94,8 @@
   "#fim .ffBotoes button:not(.forte)",
   "#bPularCena",
   "#bPularMorte",
+  "#bilhete #bilheteLado button",
+  "#p2 .docLado button",
   "#p2 button.p2b",
   "#amigosCanto .az-b"
  ]

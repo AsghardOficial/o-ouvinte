@@ -64,13 +64,6 @@
   #p2 .binoc::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.04) 0 2px,transparent 2px 4px)}
   #p2 .modal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);pointer-events:auto;opacity:0;transition:opacity .2s}
   #p2 .modal.on{opacity:1}
-  #p2 .papel{position:relative;width:min(620px,92vw);max-height:84vh;overflow:auto;background:#efe7d2;color:#2a241a;padding:42px 48px;box-shadow:0 20px 60px rgba(0,0,0,.7);font-size:17px;line-height:1.6;transform:rotate(-.4deg)}
-  #p2 .papel.caderno{background:#f3ecd8 repeating-linear-gradient(transparent 0 27px,#b8c8d8 27px 28px);font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;padding-left:70px}
-  #p2 .papel.caderno::before{content:'';position:absolute;left:52px;top:0;bottom:0;width:1px;background:#d88}
-  #p2 .papel.foto{background:#f8f6f0;padding:18px 18px 40px;text-align:center;font-family:'Segoe Print','Comic Sans MS',cursive}
-  #p2 .papel h3{margin:0 0 14px;font-size:22px}
-  #p2 .papel .rodape{margin-top:20px;font:12px system-ui;color:#7a6a50}
-  #p2 .papel p{margin:0 0 12px}
   #p2 .fechar{position:absolute;right:16px;top:12px;font:600 12px system-ui;color:#7a6a50;cursor:pointer;letter-spacing:.1em}
   #p2 .inv{width:min(760px,94vw);background:rgba(14,13,11,.96);border:1px solid #3a352a;padding:26px 30px;font-family:system-ui,sans-serif;color:#ddd6c6}
   #p2 .inv h3{margin:0 0 16px;font:600 12px/1 system-ui;letter-spacing:.3em;text-transform:uppercase;color:#a89a78}
@@ -285,16 +278,34 @@
   U.abrirModal = abrirModal; U.fecharModal = fecharModal;
 
   // documento (papel, caderno, foto)
-  U.documento = (id, aoFechar) => {
-    const d = (P.DOCS && P.DOCS[id]) || { titulo: id, texto: ['...'] };
-    const p = el('div', 'papel' + (d.estilo ? ' ' + d.estilo : ''));
-    if (d.foto) { const c = document.createElement('canvas'); c.width = 520; c.height = 380; c.style.width = '100%'; d.foto(c.getContext('2d'), 520, 380); p.appendChild(c); }
-    if (d.titulo) p.appendChild(el('h3', '', d.titulo));
-    (d.texto || []).forEach(t => p.appendChild(el('p', '', t)));
+  const separa = t => { const m = /^(\d\d\/\d\d(?: — \d\dh\d\d)?) — ([\s\S]*)$/.exec(t); return m ? [m[1], m[2]] : ['', t]; };
+  U.folha = d => { // a folha em si: caderno, jornal, ficha a maquina ou foto (o visual fica em interface/55_papeis.css)
+    const e = d.estilo || 'datilo', p = el('div', 'papel ' + e), L = J.papeis;
+    if (d.foto) { const im = L.imagem('t3_' + d.foto + '.webp', 'Foto'); im.className = 'fotoT3'; if (d.foto === 'dupla') p.classList.add('tres'); p.appendChild(im); return p; }
+    if (e === 'caderno') L.letra('michael'); if (e === 'jornal') L.letra('gazeta');
+    if (e === 'jornal') { const [n, dt] = d.titulo.split(' — '); p.appendChild(el('h3', '', n)); p.appendChild(el('div', 'data', dt)); } else if (d.titulo) p.appendChild(el('h3', '', d.titulo));
+    const col = el('div', 'texto'); p.appendChild(col);
+    (d.texto || []).forEach(t => {
+      if (e === 'jornal') { const i = t.search(/[.:] /), n = el('p'); n.appendChild(el('b', '', t.slice(0, i + (t[i] === ':' ? 0 : 1)))); n.appendChild(el('span', '', t.slice(i + 2))); col.appendChild(n); return; }
+      const [dt, r] = separa(t), n = el('p', /^\(.*\)$/.test(t) ? 'nota' : '');
+      if (dt) n.appendChild(el('b', '', dt)); if (r === '(rasurado)') n.appendChild(el('i', 'rasura', r)); else n.appendChild(document.createTextNode(r)); col.appendChild(n);
+    });
     if (d.rodape) p.appendChild(el('div', 'rodape', d.rodape));
-    const f = el('div', 'fechar', fecharTxt('E')); f.onclick = () => fecharModal(); p.appendChild(f);
+    return p;
+  };
+  U.documento = (id, aoFechar) => {
+    const d = (P.DOCS && P.DOCS[id]) || { titulo: id, texto: ['...'] }, cfg = J.cfg.d;
+    const doc = el('div', 'doc' + (d.foto ? ' comFoto' : '')), rola = el('div', 'docRola'), lado = el('div', 'docLado'), p = U.folha(d); rola.appendChild(p); doc.appendChild(rola); doc.appendChild(lado);
+    if (d.foto) { if (d.titulo) lado.appendChild(el('h3', '', d.titulo)); d.texto.forEach(t => lado.appendChild(el('p', '', t))); }
+    let tecla = null;
+    if (d.estilo === 'caderno') { // quem nao consegue ler a letra de mao troca por letra comum (o mesmo ajuste dos bilhetes da casa)
+      const tq = P.toque && P.toque._ok, b = el('button'), por = () => { p.classList.toggle('simples', !!cfg.letraSimples); b.textContent = (cfg.letraSimples ? 'Letra de mão' : 'Letra simples') + (tq ? '' : ' (L)'); };
+      b.onclick = () => { cfg.letraSimples = !cfg.letraSimples; J.cfg.salvar(); por(); }; por(); lado.appendChild(b); tecla = e => { if (e.code === 'KeyL' && !e.repeat) b.click(); }; addEventListener('keydown', tecla);
+    }
+    const f = el('button', '', P.toque && P.toque._ok ? 'Fechar' : 'Fechar (E)'); f.onclick = () => fecharModal(); lado.appendChild(f);
     P.audio.tocar('pagina', { vol: 0.6 });
-    abrirModal(p, () => { if (d.aoLer) d.aoLer(); if (aoFechar) aoFechar(); });
+    abrirModal(doc, () => { if (tecla) removeEventListener('keydown', tecla); if (d.aoLer) d.aoLer(); if (aoFechar) aoFechar(); });
+    doc.addEventListener('mousedown', e => { if (e.target === doc) fecharModal(); });
     if (!P.estado.lidos.includes(id)) P.estado.lidos.push(id);
   };
 

@@ -1,0 +1,81 @@
+/* ---------- bilhetes, fitas e fotos antigas (motor/47_papeis.js): a peca de verdade em cima da mesa, o texto ao lado ---------- */
+#bilhete{display:grid;grid-template-columns:minmax(0,1fr) clamp(236px,29vw,390px);grid-template-rows:minmax(0,1fr);align-items:stretch;justify-content:stretch;column-gap:clamp(16px,2.600vw,44px);overflow:hidden;
+padding:calc(12px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));background:radial-gradient(74% 96% at 36% 44%,transparent,rgba(5,3,3,.72)),var(--pv-mesa) 50%/cover,#0d0908;-webkit-backdrop-filter:none;backdrop-filter:none}
+#bilhete.pv-fita{grid-template-columns:minmax(0,1.350fr) minmax(250px,1fr)}
+#bilhete.pv-texto{grid-template-columns:minmax(0,1fr) min(560px,86vw) minmax(0,1fr)}#bilhete.pv-texto>*{grid-column:2}
+body.lendoPapel #bAmigos{visibility:hidden}
+#bilheteImg{grid-column:1;grid-row:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.pv-texto #bilheteImg{display:none}
+#bilheteLado{grid-column:2;grid-row:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(9px,1.900vh,16px)}
+#bilhete h2{margin:0;color:var(--iu-1);font:400 clamp(20px,2.100vw,28px)/1.180 var(--iu-m);letter-spacing:-.015em;text-transform:none;text-wrap:balance;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+#bilheteTexto{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(238,224,210,.3) transparent;overscroll-behavior:contain;white-space:pre-line;color:#dcd4c9;font:400 clamp(17px,1.500vw,20px)/1.360 var(--iu-c);text-shadow:0 1px 4px rgba(0,0,0,.8);padding-right:6px}
+.pv-nota #bilheteTexto{display:none}.pv-nota.simples #bilheteTexto{display:block}
+#bilheteTexto p{margin:0 0 .5em}#bilheteTexto p.vao{height:.2em;margin:0}#bilheteTexto b{color:#ff8a93;font-weight:400}#bilheteTexto .som{color:var(--iu-3)}
+.pv-fita #bilheteTexto{font:400 clamp(14.500px,1.280vw,17.500px)/1.480 var(--iu-m);letter-spacing:-.02em}
+#bilheteAcoes{display:flex;flex-direction:column;gap:9px;align-items:stretch}#bilheteAcoes:empty{display:none}
+#bilhete #bilheteLado button{min-height:44px;margin:0;font-size:18px;padding-left:16px;padding-right:16px}
+.pvDica{color:var(--iu-3);font:400 16px/1.200 var(--iu-c);text-shadow:0 1px 4px #000}
+.pvTempo{display:flex;align-items:center;gap:11px;color:var(--iu-2);font:400 16px/1 var(--iu-c);font-variant-numeric:tabular-nums}.pvTempo i{flex:1;height:3px;border-radius:2px;background:rgba(238,224,210,.18);overflow:hidden}.pvTempo b{display:block;width:0;height:100%;background:var(--iu-v);transition:width .2s linear}
+/* a peca: entra de leve, como quem poe na mesa */
+.pvNota,.pvFoto,.pvFita{position:relative;flex:none;opacity:0;transform:translateY(14px) scale(.985);transition:opacity .32s ease-out,transform .42s cubic-bezier(.2,.8,.25,1);user-select:none;-webkit-user-select:none}
+.pvNota.on,.pvFoto.on,.pvFita.on{opacity:1;transform:none}
+#bilheteImg img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.pvNota>img{filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}.pvNota{rotate:-.7deg}
+.pvLetra{position:absolute;text-align:left}.pvLetra p{margin:0;overflow-wrap:break-word}.pvLetra .data{text-align:right}.pvLetra .titulo{font-weight:400;text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.18em}.pvLetra .risco{padding-top:.18em;text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.16em;text-decoration-color:#a3161f}.pvLetra .assina{text-align:right;padding-right:1.5em}
+.semImagem{border-radius:3px;background:linear-gradient(170deg,#e9dfc8,#cdbf9f)}.semImagem>img,.semImagem .pvPerto>.pvGira>img{visibility:hidden}
+/* foto: vira para ver o verso, e chega perto no lugar tocado */
+.pvFoto{cursor:zoom-in;perspective:1400px;touch-action:none}.perto .pvFoto{cursor:grab;z-index:3}
+.pvPerto{position:absolute;inset:0;transition:transform .36s cubic-bezier(.2,.8,.25,1)}.mexe .pvPerto{transition:none}
+.pvGira{position:absolute;inset:0;transform:rotate(var(--g,0deg));transform-style:preserve-3d;transition:transform .62s cubic-bezier(.3,.1,.2,1)}.virada .pvGira{transform:rotate(var(--g,0deg)) rotateY(180deg)}.perto .pvGira{transform:none}.perto .virada .pvGira{transform:rotateY(180deg)}
+.pvGira>img{-webkit-backface-visibility:hidden;backface-visibility:hidden;filter:drop-shadow(0 10px 15px rgba(0,0,0,.55))}
+.pvVerso{position:absolute;inset:0;transform:rotateY(180deg);-webkit-backface-visibility:hidden;backface-visibility:hidden}.pvVerso .pvLetra{left:12%;right:12%;top:30%;margin:0;color:#2b3260;font-size:6.400em;line-height:1.500;text-align:center;transform:rotate(-3deg)}.pvVerso small{display:block;margin-top:.5em;font-size:.7em}
+#bilheteLado{transition:opacity .25s}#bilhete.perto #bilheteLado{opacity:0;pointer-events:none}
+/* gravador: a fita gira de verdade, o ponteiro mexe e a luz vermelha acende */
+.pvFita>img:first-child{filter:drop-shadow(0 12px 18px rgba(0,0,0,.5))}
+#bilheteImg .pvSem{position:absolute;left:33%;top:16%;width:63.500%;height:47.500%}#bilheteImg .pvTecla{position:absolute;left:48%;top:69.500%;width:10%;height:22%}.toca .pvTecla{visibility:hidden}
+#bilheteImg .pvRolo{position:absolute;left:52.614%;top:35.750%;width:5%;height:auto;filter:brightness(.8)}#bilheteImg .pvRolo.d{left:71.932%}.toca .pvRolo{animation:pvRoda 3.4s linear infinite}.toca .pvRolo.d{animation-duration:4.6s}
+@keyframes pvRoda{to{transform:rotate(-360deg)}}
+.pvCor{position:absolute;left:43.650%;top:21.500%;width:42.200%;height:32.500%;border-radius:1em;mix-blend-mode:multiply;opacity:.85}
+.pvEtiq{position:absolute;left:64.773%;top:25.900%;transform:translate(-50%,-50%) rotate(-.8deg);color:#232a4e;font-size:4.400em;line-height:1;white-space:nowrap}.pvEtiq.pvData{top:50%;font-size:3.300em}
+.pvVu{position:absolute;left:11.550%;top:74.400%;width:11.900%;height:11.600%;overflow:hidden}.pvVu b{position:absolute;left:50%;bottom:-1.300em;width:.24em;height:8em;margin-left:-.12em;background:#1c1412;transform-origin:50% 100%;transform:rotate(-41deg);transition:transform .3s}.toca .pvVu b{animation:pvVu 2.7s .7s linear infinite}
+@keyframes pvVu{0%,100%{transform:rotate(-34deg)}7%{transform:rotate(-6deg)}13%{transform:rotate(-16deg)}21%{transform:rotate(9deg)}28%{transform:rotate(-12deg)}36%{transform:rotate(-2deg)}43%{transform:rotate(-31deg)}52%{transform:rotate(-24deg)}58%{transform:rotate(12deg)}65%{transform:rotate(-7deg)}74%{transform:rotate(5deg)}82%{transform:rotate(-20deg)}91%{transform:rotate(-3deg)}}
+.pvLuz{position:absolute;left:30.450%;top:87.150%;width:1.500em;height:1.500em;margin:-.75em;border-radius:50%;background:radial-gradient(circle,#ffd3cf,#ff2a35 34%,rgba(255,20,40,.35) 58%,transparent 72%);box-shadow:0 0 2.2em .5em rgba(255,20,40,.55);opacity:0;transition:opacity .2s}.toca .pvLuz{opacity:1}
+#bilhete .pvT{position:absolute;top:70%;width:8%;height:21%;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;transform:none}.pvT.tocar{left:48.600%}.pvT.voltar{left:56.900%}.pvT.parar{left:73.500%}
+/* em pe: a peca em cima, o texto e os botoes embaixo */
+@media(max-aspect-ratio:1/1){
+#bilhete,#bilhete.pv-fita{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;row-gap:18px}#bilheteImg{grid-row:1}#bilheteLado{grid-column:1;grid-row:2;max-height:50vh}#bilheteImg{min-height:36vh}
+}
+/* Modo desempenho: sem sombra calculada nem mistura de cor */
+.desemp .pvNota>img,.desemp .pvGira>img,.desemp .pvFita>img:first-child,.desemp #bilheteImg .pvRolo{filter:none}.desemp .pvCor{mix-blend-mode:normal;opacity:.22}
+/* colecao: cada coisa achada com a sua figurinha */
+#historia .cpFichas .cpFicha{display:flex;align-items:center;text-align:left}
+#historia .cpFichas button .pvMini{flex:none;width:46px;height:35px;margin:0 10px 0 -7px;border-radius:3px;position:relative;background:var(--pv-minis) 0 0/400% 300%;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.pvMini.cor::after{content:'';position:absolute;inset:0 0 20% 0;border-radius:3px 3px 0 0;background:var(--c);mix-blend-mode:multiply}
+@media(max-aspect-ratio:1/1){#historia [data-foto^=colecao]{box-shadow:inset 0 0 0 3000px rgba(9,6,5,.62)}}
+
+/* ---------- papeis da Temporada 3 (parte2/50_ui.js): caderno de arame, jornal, ficha a maquina e fotos de 2009 ---------- */
+#p2 .doc{box-sizing:border-box;width:100%;height:100%;display:grid;grid-template-columns:minmax(0,640px) clamp(190px,24vw,300px);grid-template-rows:minmax(0,1fr);justify-content:center;column-gap:clamp(18px,2.800vw,44px);padding:0 calc(20px + env(safe-area-inset-right)) 0 calc(20px + env(safe-area-inset-left))}
+#p2 .docRola{max-height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;display:flex;padding:26px 14px}#p2 .docRola::-webkit-scrollbar{display:none}
+#p2 .docLado{display:flex;flex-direction:column;justify-content:center;gap:11px;min-height:0;padding:14px 0;overflow-y:auto;scrollbar-width:none}
+#p2 .docLado h3,#p2 .docLado p{margin:0;text-shadow:0 1px 4px rgba(0,0,0,.8)}#p2 .docLado h3{font:400 clamp(20px,2vw,26px)/1.200 var(--iu-m);color:var(--iu-1);text-wrap:balance}#p2 .docLado p{font:400 clamp(17px,1.500vw,20px)/1.360 var(--iu-c);color:#dcd4c9}
+#p2 .docLado button{min-height:44px;margin:0;font-size:18px;padding-left:16px;padding-right:16px;pointer-events:auto}#p2 .docLado p+button{margin-top:6px}
+#p2 .papel{position:relative;box-sizing:border-box;flex:1;margin:auto;padding:34px 40px 34px 66px;color:#2b2522;background:var(--pv-folha) 0 0/512px #e6dcc4;background-blend-mode:multiply;border-radius:2px;box-shadow:inset 0 0 46px rgba(108,78,34,.24),inset 0 0 2px rgba(80,56,26,.55),0 14px 26px rgba(0,0,0,.6);transform:rotate(-.4deg)}
+#p2 .papel h3{margin:0 0 18px;font:400 21px/1.250 var(--iu-m);letter-spacing:-.02em;color:inherit}#p2 .papel p{margin:0 0 13px;font:400 16.500px/1.480 var(--iu-m);letter-spacing:-.025em}
+#p2 .papel .rodape{margin-top:20px;font:400 15px/1.200 var(--iu-c);color:#75654c}
+#p2 .papel.datilo h3{padding-bottom:10px;border-bottom:2px solid rgba(43,37,34,.65)}#p2 .papel.datilo::before{content:'';position:absolute;left:20px;top:26px;bottom:26px;width:17px;background:radial-gradient(circle at 50% 50%,#130d0a 0 6.500px,rgba(70,48,22,.5) 7.500px,transparent 8.500px) 0 0/17px 50% repeat-y}
+/* caderno: linhas azuis, margem vermelha e furos do arame. Tudo anda de 31 em 31 px para a letra sentar na linha */
+#p2 .papel.caderno{padding:38px 30px 36px 78px;color:#26325e;background:linear-gradient(90deg,transparent 62px,rgba(196,66,66,.5) 62.500px 64px,transparent 64.500px),radial-gradient(circle at 21px 15.500px,#130d0a 0 5px,rgba(80,64,40,.45) 6px,transparent 7px) 0 0/42px 31px repeat-y,repeating-linear-gradient(transparent 0 30px,rgba(82,116,158,.42) 30px 31px) 0 36px,var(--pv-folha) 0 0/512px #f0eadb;background-blend-mode:multiply}
+#p2 .papel.caderno h3{margin:0 0 31px;font:400 25px/31px 'Letra michael',var(--iu-c);letter-spacing:0}#p2 .papel.caderno p{margin:0 0 31px;font:400 20px/31px 'Letra michael',var(--iu-c);letter-spacing:-.01em}#p2 .papel.caderno p:last-child{margin:0}
+#p2 .papel.caderno b{font-weight:400;margin-right:.6em;color:#a3262c}#p2 .papel.caderno .nota{font:400 17px/31px var(--iu-c);color:#7d6c55;letter-spacing:0}#p2 .papel.caderno .rodape{margin:0;padding-top:0;line-height:31px}
+#p2 .rasura{font-style:normal;display:inline-block;min-width:190px;height:20px;vertical-align:-4px;color:transparent;background:repeating-linear-gradient(102deg,#26325e 0 1.500px,transparent 1.500px 4px),repeating-linear-gradient(76deg,rgba(38,50,94,.85) 0 1.500px,transparent 1.500px 5px),linear-gradient(transparent 38%,#26325e 38% 62%,transparent 62%);border-radius:9px 5px 11px 6px;transform:rotate(-.8deg)}
+#p2 .papel.caderno.simples h3{font-family:var(--iu-c)}#p2 .papel.caderno.simples p{font:400 20px/31px var(--iu-c);color:#22284a}
+/* jornal */
+#p2 .papel.jornal{padding:24px 34px 28px;color:#2a2724;background-color:#d9d2bf}#p2 .papel.jornal h3{margin:0;font:400 clamp(30px,4.600vw,50px)/1 'Letra gazeta',Georgia,serif;letter-spacing:-.02em;text-align:center}
+#p2 .papel.jornal .data{margin:10px 0 16px;padding:5px 0;border:solid rgba(42,39,36,.8);border-width:1px 0 3px;text-align:center;font:400 15px/1.200 'Letra gazeta',Georgia,serif}
+#p2 .papel.jornal .texto{columns:2;column-gap:28px;column-rule:1px solid rgba(42,39,36,.4)}#p2 .papel.jornal p{margin:0 0 14px;break-inside:avoid;font:400 17px/1.360 'Letra gazeta',Georgia,serif;letter-spacing:0}#p2 .papel.jornal b{display:block;margin-bottom:5px;font-weight:400;font-size:21px;line-height:1.120}
+/* fotos: papel fotografico, com as outras por baixo quando sao tres */
+#p2 .papel.foto{flex:0 1 auto;width:min(100%,calc((100vh - 60px)*1.306));padding:0;background:none;box-shadow:none}#p2 .fotoT3{position:relative;display:block;width:100%;aspect-ratio:900/689;filter:drop-shadow(0 12px 16px rgba(0,0,0,.6))}
+#p2 .papel.tres::before,#p2 .papel.tres::after{content:'';position:absolute;inset:0;border-radius:3px;background:var(--pv-folha) 0 0/512px #ddd6c4;background-blend-mode:multiply;box-shadow:0 8px 16px rgba(0,0,0,.5);transform:rotate(-4.200deg) translate(-1.500%,.500%)}#p2 .papel.tres::after{transform:rotate(3deg) translate(1%,-1%);background-color:#e6e0d0}#p2 .papel.tres .fotoT3{z-index:1}
+#p2 .docCarta{width:min(520px,72vw,calc((100vh - 190px)*1.306))}#p2 .docCarta p{margin:14px 0 0;text-align:center;font:400 20px/1.300 var(--iu-c);color:var(--iu-1);text-shadow:0 1px 4px #000}#p2 .docCarta .papel.foto{width:100%}
+@media(max-height:560px){#p2 .docRola{padding:14px 12px}#p2 .papel{padding-top:22px;padding-bottom:22px}#p2 .papel.foto{width:min(100%,calc((100vh - 34px)*1.306));padding:0}#p2 .papel.jornal{padding:16px 24px 18px}}
+@media(orientation:portrait){#p2 .doc{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding-bottom:calc(16px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}#p2 .docRola{padding:18px 0 12px}#p2 .docLado{padding:12px 0 0}#p2 .papel{padding-left:52px;padding-right:22px}#p2 .papel.caderno{padding-left:74px;padding-right:18px}#p2 .papel.jornal{padding:20px 20px 22px}#p2 .papel.jornal .texto{columns:1}#p2 .papel.foto{width:100%;padding:0}}
