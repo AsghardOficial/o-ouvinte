@@ -1,0 +1,84 @@
+<!-- molde da tela de carregar: tela.py troca as palavras __BASE__, __A__, __B__ e __TAM__ -->
+<style id="cgCss">
+#carregando{position:fixed;inset:0;z-index:9;display:block;padding:0;overflow:hidden;background:#040506;color:#efe9e2;font-size:16px;text-align:left;transition:opacity .85s ease}
+#carregando.oculto{display:none}#carregando.sumindo{opacity:0;pointer-events:none}
+.cgCena{position:absolute;inset:0;transform-origin:68% 38%;animation:cgPerto 30s cubic-bezier(.15,.55,.4,1) both;will-change:transform}
+.cgQ{position:absolute;left:0;top:0;width:max(100vw,177.78vh);aspect-ratio:16/9;background:url(__BASE__) 0 0/100% 100%}
+.cgPe2 .cgQ{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%);mask-image:linear-gradient(180deg,transparent 0,#000 16%)}
+.cgQ>i{position:absolute;display:block;pointer-events:none}
+.cgEle{left:50%;top:6.02%;width:34.01%;height:93.98%;background-size:100% 100%;opacity:0}
+.cg1 .cgA,.cg2 .cgB{opacity:1;transition:opacity 0s .24s}.cg2 .cgA{opacity:0;transition:opacity 0s .24s}
+.cgLuz{left:56%;top:0;width:25%;height:66%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(150,190,235,.20),rgba(150,190,235,0) 72%);opacity:.5;animation:cgLua 9s ease-in-out infinite}
+.cgOff{left:60.2%;top:10%;width:16%;height:48%;background:#050608;opacity:0}.cgFim .cgOff{opacity:.97;transition:opacity .07s .1s}
+.cgPo{width:.42%;height:.75%;border-radius:50%;background:radial-gradient(circle,rgba(196,216,242,.6),rgba(196,216,242,0) 68%);animation:cgPoeira 15s linear infinite;opacity:0}
+.cgPo.p1{left:64%;top:74%}.cgPo.p2{left:72%;top:80%;animation-duration:19s;animation-delay:-7s}.cgPo.p3{left:58%;top:84%;animation-duration:17s;animation-delay:-11s}
+.cgApaga{position:absolute;z-index:2;inset:-4%;background:#020203;opacity:0;pointer-events:none}.cg1 .cgApaga{animation:cgQueda1 1s steps(1) both}.cg2 .cgApaga{animation:cgQueda2 1.05s steps(1) both}
+.cgSombra{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(3,4,6,.66) 0,rgba(3,4,6,.40) 26%,rgba(3,4,6,0) 50%),linear-gradient(0deg,rgba(3,4,6,.80) 0,rgba(3,4,6,.46) 13%,rgba(3,4,6,0) 30%),radial-gradient(ellipse 90% 96% at 60% 50%,rgba(0,0,0,0) 62%,rgba(0,0,0,.48) 100%)}
+.cgNome{position:absolute;left:calc(clamp(26px,5.2vw,92px) + env(safe-area-inset-left));top:27%;width:min(420px,45vw)}
+#carregando .cgNome h1{margin:0 0 0 -.03em;font:400 clamp(46px,min(7.4vw,17vh),104px)/.92 'Special Elite','Courier New',monospace;letter-spacing:-.03em;color:#f1ece6;text-shadow:.018em .012em 0 rgba(232,0,30,.72),0 0 34px rgba(0,0,0,.8);white-space:nowrap;text-transform:none;animation:none}
+.cgOnda{position:relative;overflow:hidden;width:100%;max-width:400px;height:clamp(24px,6.4vh,40px);margin-top:clamp(10px,2.6vh,20px)}
+.cgOnda svg{position:absolute;inset:0;width:100%;height:100%;display:block}.cgOnda path{fill:none;stroke:rgba(222,215,207,.34);stroke-width:1.7}.cgOnda>i,.cgOnda>i>i{position:absolute;inset:0;display:block;will-change:transform}.cgOnda>i{overflow:hidden;transform:translateX(-100%)}.cgOnda>i>i{transform:translateX(100%)}.cgOnda>i path{stroke:#ff2e46}
+.cgPe{position:absolute;left:calc(clamp(26px,5.2vw,92px) + env(safe-area-inset-left));right:calc(clamp(26px,5.2vw,92px) + env(safe-area-inset-right));bottom:calc(clamp(16px,5vh,44px) + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:28px}
+#carregando .cgDica{margin:0;max-width:min(46ch,58vw);min-height:1.2em;font:400 clamp(18px,2.1vw,26px)/1.24 'Special Elite','Courier New',monospace;letter-spacing:-.01em;color:#efe9e2;text-shadow:0 1px 12px #000;transition:opacity .45s ease;text-wrap:balance}#carregando .cgDica.troca{opacity:0}
+#carregando .cgEst{display:flex;align-items:baseline;gap:10px;margin:clamp(5px,1.3vh,10px) 0 0;font:500 clamp(16px,1.5vw,19px)/1.1 'Barlow Condensed',Arial,sans-serif;letter-spacing:.01em;color:#a39c95;text-shadow:0 1px 8px #000}.cgEst b{font-weight:600;color:#f1ece6;font-variant-numeric:tabular-nums}
+#carregando .cgChave{flex:none;display:flex;align-items:center;gap:14px;width:auto;min-height:48px;margin:0;padding:4px 0;border:0;border-radius:4px;background:none;box-shadow:none;color:#e6e0d9;font:600 clamp(17px,1.5vw,19px)/1.1 'Barlow Condensed',Arial,sans-serif;letter-spacing:.005em;text-align:right;text-transform:none;text-shadow:0 1px 8px #000;cursor:pointer}
+.cgChave small{display:block;margin-top:3px;font:400 clamp(15px,1.3vw,16px)/1.1 'Barlow Condensed',Arial,sans-serif;letter-spacing:.005em;color:#a39c95}
+.cgChave i{position:relative;flex:none;width:52px;height:28px;border-radius:15px;background:#0c0b0b;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 2px 5px rgba(0,0,0,.8);transition:background .2s}
+.cgChave i::before{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#8d8782,#5d5854);box-shadow:0 1px 4px rgba(0,0,0,.8);transition:transform .22s cubic-bezier(.3,.8,.3,1),background .2s}
+.cgChave[aria-checked=true] i{background:linear-gradient(180deg,#f0203a,#bd0019)}.cgChave[aria-checked=true] i::before{transform:translateX(24px);background:linear-gradient(180deg,#fff,#ddd6cf)}.cgChave:focus-visible{outline:2px solid #fff;outline-offset:6px}
+@keyframes cgPerto{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes cgLua{0%,100%{opacity:.35}50%{opacity:.75}}
+@keyframes cgPoeira{0%{transform:translate(0,0);opacity:0}12%{opacity:.7}50%{transform:translate(420%,-1100%);opacity:.45}88%{opacity:.5}100%{transform:translate(-200%,-2300%);opacity:0}}
+@keyframes cgQueda1{0%{opacity:.6}6%{opacity:.12}13%{opacity:.985}43%{opacity:.3}48%{opacity:.86}56%{opacity:.08}64%{opacity:.36}69%,100%{opacity:0}}
+@keyframes cgQueda2{0%{opacity:.75}5%{opacity:.2}12%{opacity:.99}50%{opacity:.4}55%{opacity:.9}63%{opacity:.1}72%{opacity:.5}77%,100%{opacity:0}}
+@media (max-aspect-ratio:19/20){.cgNome{top:calc(clamp(34px,6.5vh,64px) + env(safe-area-inset-top));right:24px;width:auto}#carregando .cgNome h1{font-size:min(17.6vw,96px)}.cgOnda{max-width:none}#carregando .cgDica{max-width:none}.cgPe{flex-direction:column;align-items:stretch;gap:12px}#carregando .cgChave{justify-content:space-between;text-align:left;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
+.cgSombra{background:linear-gradient(0deg,rgba(3,4,6,.98) 0,rgba(3,4,6,.88) 22%,rgba(3,4,6,.30) 36%,rgba(3,4,6,0) 46%),linear-gradient(180deg,rgba(3,4,6,.86) 0,rgba(3,4,6,.5) 18%,rgba(3,4,6,0) 32%)}}
+html.desemp .cgPo,html.desemp .cgLuz{display:none}
+@media (prefers-reduced-motion:reduce){#carregando *{animation:none!important}}
+</style>
+<div id="carregando" role="status"><div class="cgCena"><div class="cgQ"><i class="cgEle cgA"></i><i class="cgEle cgB"></i><i class="cgLuz"></i><i class="cgPo p1"></i><i class="cgPo p2"></i><i class="cgPo p3"></i><i class="cgOff"></i></div><div class="cgApaga"></div></div><div class="cgSombra"></div><div class="cgNome"><h1>O Ouvinte</h1><div class="cgOnda"></div></div><div class="cgPe"><div><p class="cgDica" id="cargaDica">Ele não enxerga. Ele escuta.</p><p class="cgEst"><span id="cargaTexto">Abrindo a casa…</span><b id="cargaPct"></b></p></div><button id="cargaDesemp" class="cgChave" type="button" role="switch" aria-checked="false"><span>Modo desempenho<small id="cargaDesempTxt">para celular lento</small></span><i></i></button></div></div>
+<script>
+// cg: a tela de carregar funciona antes de o jogo chegar. A onda de som enche com o que ja baixou da pagina; depois o jogo manda (cg.ate, cg.fim)
+window.cg = (function () {
+  var D = document, $ = function (i) { return D.getElementById(i); }, el = $('carregando'), K = 'o-ouvinte-v2', c = {}, TAM = __TAM__;
+  try { c = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) {}
+  var leve = !!c.desempenho; if (leve) D.documentElement.classList.add('desemp');
+  var dicas = ['Ele não enxerga. Ele escuta.', 'Use fone de ouvido: o som mostra de onde ele vem.', 'Agachado, você não faz barulho nenhum.', 'Com o microfone ligado, ele escuta a sua voz.', 'Ouviu passos que não são seus? Fique parado.', 'Uma garrafa jogada longe leva ele para longe também.', 'Gavetas guardam moedas e pilhas.', 'A lanterna não chama ele. O barulho da porta chama.', 'Correr faz barulho. Corra só quando não tiver outro jeito.'];
+  var t0 = Date.now(), alvo = 0.03, visto = 0, fase = 0, fim = null, acabou = false, minimo = leve ? 1500 : 2900, iD = 0, tD = t0, posto = -1, quadro = el.querySelector('.cgQ'), onda = el.querySelector('.cgOnda'), chave = $('cargaDesemp'), espera = null;
+  // a imagem cobre a tela inteira; com o celular em pe, a porta fica no meio
+  function mede() {
+    var w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight, pe = w / h < 0.95, W = pe ? Math.max(w / 0.30, h * 0.86 * 16 / 9) : Math.max(w, h * 16 / 9), H = W * 0.5625, x = pe ? w / 2 - 0.6885 * W : (w - W) * 0.45, y = pe ? h * 0.15 : (h - H) * 0.50;
+    el.classList.toggle('cgPe2', pe); quadro.style.width = W.toFixed(1) + 'px'; quadro.style.height = H.toFixed(1) + 'px'; quadro.style.left = x.toFixed(1) + 'px'; quadro.style.top = y.toFixed(1) + 'px';
+  }
+  // a onda de som que serve de barra: um desenho cinza e, por cima, o mesmo desenho em vermelho aparecendo da esquerda para a direita
+  function desenho(n, semente) {
+    var d = '', k = semente || 7, i, r, a; for (i = 0; i < n; i++) { k = (k * 16807) % 2147483647; r = k / 2147483647; a = 0.10 + 0.90 * Math.pow(r, 1.7) * (0.30 + 0.70 * Math.pow(Math.abs(Math.sin(i * 0.115 + 0.6)), 1.6)); a = Math.round(a * 19 * 10) / 10; d += 'M' + (i * 4 + 2) + ' ' + (20 - a) + 'V' + (20 + a); }
+    var v = '<svg viewBox="0 0 ' + n * 4 + ' 40" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + '"/></svg>'; return v + '<i><i>' + v + '</i></i>';
+  }
+  function encher(o, v, ms, curva) { var a = o.children[1], b = a.firstChild, e = ms ? 'transform ' + ms + 'ms ' + (curva || 'cubic-bezier(.12,.66,.3,1)') : 'none', p = 100 * (1 - v); a.style.transition = b.style.transition = e; a.style.transform = 'translateX(' + (-p).toFixed(2) + '%)'; b.style.transform = 'translateX(' + p.toFixed(2) + '%)'; }
+  // quanto da pagina ja chegou: soma o texto dos blocos de codigo, mesmo o que ainda esta chegando
+  function lido() { var n = 0, s = D.scripts, i, a; for (i = 0; i < s.length; i++) for (a = s[i].firstChild; a; a = a.nextSibling) n += a.length || 0; return n; }
+  function ponteiro(v) { if (Math.abs(v - posto) < 0.004) return; posto = v; encher(onda, v, 2600); }
+  function texto(v) { return v < 0.30 ? 'Abrindo a casa…' : v < 0.66 ? 'Tem alguém lá fora…' : v < 0.995 ? 'Ele está mais perto…' : 'Ele está ouvindo.'; }
+  function anda() {
+    if (acabou) return; var ag = Date.now();
+    if (D.readyState === 'loading') alvo = Math.max(alvo, 0.03 + 0.59 * Math.min(1, lido() / TAM));
+    var teto = (ag - t0) / minimo; visto = Math.min(teto, visto + Math.max(0, alvo - visto) * (fim ? 0.34 : 0.22) + (fim ? 0.012 : 0)); if (visto > 1 || fim && visto > 0.985 && teto >= 1) visto = 1;
+    ponteiro(Math.min(1, visto + (fim ? 0.04 : 0.02))); $('cargaPct').textContent = Math.round(visto * 100) + '%'; if (!espera) $('cargaTexto').textContent = texto(visto);
+    if (fase < 1 && visto > 0.30) { fase = 1; el.classList.add('cg1'); } if (fase < 2 && visto > 0.66 && ag - (anda.f1 || (anda.f1 = ag)) > 900) { fase = 2; el.classList.add('cg2'); } if (fase === 1 && !anda.f1) anda.f1 = ag;
+    if (ag - tD > 4200) { tD = ag; var d = $('cargaDica'); d.classList.add('troca'); setTimeout(function () { iD = (iD + 1) % dicas.length; d.textContent = dicas[iD]; d.classList.remove('troca'); }, 460); }
+    if (visto === 1 && fim) { acabou = true; ponteiro(1); el.classList.add('cgFim'); var f = fim; setTimeout(function () { try { f(); } finally { el.classList.add('sumindo'); setTimeout(function () { el.classList.add('oculto'); el.innerHTML = ''; window.cg.fotos = []; ['cgCss', 'cgImg'].forEach(function (i) { var s = $(i); if (s) { (s.textContent.match(/url\(data:[^)]*\)/g) || []).forEach(function (u) { window.cg.fotos.push(u); }); s.remove(); } }); removeEventListener('resize', mede); }, 900); } }, 560); return; }
+    setTimeout(anda, 110);
+  }
+  // chave do Modo desempenho: vale na hora; se a pagina ainda esta chegando, o jogo abre de novo assim que ela terminar
+  function pinta(v) { chave.setAttribute('aria-checked', v ? 'true' : 'false'); }
+  chave.onclick = function () {
+    var v = chave.getAttribute('aria-checked') !== 'true'; pinta(v); $('cargaDesempTxt').textContent = v ? 'ligando…' : 'desligando…'; try { c = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) { c = {}; }
+    c.desempenho = v ? 1 : 0; try { localStorage.setItem(K, JSON.stringify(c)); } catch (e) {}
+    clearTimeout(espera); var vai = function () { if (D.readyState === 'loading') { espera = setTimeout(vai, 200); return; } if (window.J && J.mudarDesempenho && J.cfg) J.mudarDesempenho(v); else location.reload(); }; espera = setTimeout(vai, 260);
+  };
+  onda.innerHTML = desenho(96); encher(onda, 0); pinta(leve); addEventListener('resize', mede); mede(); anda();
+  return { dicas: dicas, onda: desenho, encher: encher, ate: function (v) { alvo = Math.max(alvo, Math.min(0.97, v)); }, fim: function (f) { fim = f; alvo = 1; }, desemp: pinta, trava: function (t) { espera = espera || 1; $('cargaTexto').textContent = t; } };
+})();
+</script>
+<style id="cgImg">.cgA{background-image:url(__A__)}.cgB{background-image:url(__B__)}</style>

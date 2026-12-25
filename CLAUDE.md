@@ -16,7 +16,10 @@ Nunca publique algo pela metade ou que quebre o jogo.
 
 ## Cuidados
 
-- Edite os fontes (`motor/`, `temporada2/`, `parte2/`) e rode `tools/montar_motor.py`,
-  `tools/montar_temporada2.py` ou `tools/montar_parte2.py`: o código dentro do `index.html` é compactado.
+- Edite os fontes (`motor/`, `temporada2/`, `parte2/`, `interface/`, `tools/telas/porta/`) e rode `tools/montar_motor.py`,
+  `tools/montar_temporada2.py`, `tools/montar_parte2.py`, `tools/montar_interface.py` ou `tools/telas/porta/tela.py`:
+  o código dentro do `index.html` é compactado.
+- Gosto combinado para as telas: a cara do menu da versão 4.8 (letra de máquina de escrever, osso, preto e vermelho), só um
+  pouco melhor acabada. Nem vazio demais, nem dourado ou cheio de enfeite. As coisas ficam nos mesmos lugares. A loja não muda.
 - Arquivo novo em `assets/` usa nome novo (o navegador guarda o antigo).
 - Responda em português simples e curto, com o nome exato dos botões.
