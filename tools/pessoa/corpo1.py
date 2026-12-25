@@ -1,6 +1,6 @@
 
 import mh,numpy as np,json
-def corpo(idade=0.85, musc=0.62, peso=0.45, altura=0.5, prop=0.6, extras=()):
+def corpo(idade=0.85, musc=0.62, peso=0.45, altura=0.5, prop=0.6, extras=(), sexo='male'):
     b=mh.malha(mh.D+'/3dobjs/base.npz'); V=b['v'].copy()
     def soma(n,k):
         if abs(k)<1e-4: return
@@ -8,14 +8,14 @@ def corpo(idade=0.85, musc=0.62, peso=0.45, altura=0.5, prop=0.6, extras=()):
         if a is None: print('sem alvo',n); return
         V[a[0]]+=a[1]*1e-3*k
     ids={'child':1-idade,'young':idade}
-    ms={'averagemuscle':1-max(0,musc-.5)*2,'maxmuscle':max(0,musc-.5)*2}; ps={'averageweight':1-max(0,.5-peso)*2,'minweight':max(0,.5-peso)*2}
+    ms={'averagemuscle':1-max(0,musc-.5)*2,'maxmuscle':max(0,musc-.5)*2}; ps={'averageweight':1-abs(.5-peso)*2,'minweight':max(0,.5-peso)*2,'maxweight':max(0,peso-.5)*2}
     for a,ka in ids.items():
-        soma('macrodetails/caucasian-male-'+a,ka)
+        soma('macrodetails/caucasian-'+sexo+'-'+a,ka)
         for m,km in ms.items():
             for p,kp in ps.items():
-                soma('macrodetails/universal-male-%s-%s-%s'%(a,m,p),ka*km*kp)
-                if altura>.5: soma('macrodetails/height/male-%s-%s-%s-maxheight'%(a,m,p),ka*km*kp*(altura-.5)*2)
-                if prop>.5: soma('macrodetails/proportions/male-%s-%s-%s-idealproportions'%(a,m,p),ka*km*kp*(prop-.5)*2)
+                soma('macrodetails/universal-%s-%s-%s-%s'%(sexo,a,m,p),ka*km*kp)
+                if altura>.5: soma('macrodetails/height/%s-%s-%s-%s-maxheight'%(sexo,a,m,p),ka*km*kp*(altura-.5)*2)
+                if prop>.5: soma('macrodetails/proportions/%s-%s-%s-%s-idealproportions'%(sexo,a,m,p),ka*km*kp*(prop-.5)*2)
     for n,k in extras: soma(n,k)
     b['v']=V; return b
 def juntas(b,V=None):

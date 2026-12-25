@@ -141,7 +141,7 @@ J.vitima = (() => {
   }
   let guarda = null;
   function boneco() { // a roupa do proprio jogador; com skin (que nao e gente), um explorador qualquer
-    const c = J.cfg.d.boneco, sk = c.skin && c.skin !== 'skin0', b = Object.assign({}, c, sk ? { pele: 'pele0', roupa: 'roupa0', cabelo: 'cab0', tinta: 'tinta0' } : {}, { chapeu: 'chapeu0', skin: 'skin0', crianca: false }), ch = JSON.stringify(b); if (guarda && guarda.ch === ch && !guarda.bn.grupo.parent) { guarda.skin = !!sk; return guarda; } const bn = J.criarBoneco(b, { relaxado: true }); bn.comRosto = null; guarda = { ch, bn, b, skin: !!sk }; return guarda;
+    const c = J.cfg.d.boneco, sk = c.skin && c.skin !== 'skin0', b = Object.assign({}, c, sk ? { pele: 'pele0', roupa: 'roupa0', cabelo: 'cab0', tinta: 'tinta0' } : {}, { chapeu: 'chapeu0', skin: 'skin0', crianca: false, forma: null }), ch = JSON.stringify(b); if (guarda && guarda.ch === ch && !guarda.bn.grupo.parent) { guarda.skin = !!sk; return guarda; } const bn = J.criarBoneco(b, { relaxado: true }); bn.comRosto = null; guarda = { ch, bn, b, skin: !!sk }; return guarda;
   }
   const pode = () => !!(J.pessoa && J.pessoa.pronto && J.encena && J.cfg.d.sangue !== false);
 

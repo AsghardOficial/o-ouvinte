@@ -13,9 +13,10 @@ J.braco = (() => {
   const L = { flexA: -1.02, flexB: 1.12, desvA: -0.38, desvB: 0.62, tor: 1.48, cot: 2.50, solta: 0.045 };
   // o tronco com roupa, em fatias: [altura, meia largura, tras, frente] (espaco do osso tronco); a cabeca e uma bola
   const CORPO = [[-0.14, 0.160, -0.112, 0.122], [0.10, 0.160, -0.112, 0.128], [0.30, 0.170, -0.112, 0.132], [0.40, 0.146, -0.112, 0.116], [0.50, 0.100, -0.092, 0.082], [0.57, 0.066, -0.066, 0.020]], NC = CORPO.length, CAB = [0, 0.715, 0.062, 0.108];
+  let g_F = 0; // (corpo mais largo que o padrao: 20_forma.js)
   // quanto (m) o ponto x, y, z entra no corpo, com folga r em volta dele
   function dentro(x, y, z, r) {
-    let e = 0; if (y > CORPO[0][0] && y < CORPO[NC - 1][0]) { let i = 0; while (i < NC - 2 && CORPO[i + 1][0] < y) i++; const a = CORPO[i], b = CORPO[i + 1], k = (y - a[0]) / (b[0] - a[0]), l = a[1] + (b[1] - a[1]) * k + r, zt = a[2] + (b[2] - a[2]) * k - r, zf = a[3] + (b[3] - a[3]) * k + r, m = (zf - zt) / 2, X = x / l, Z = (z - (zt + zf) / 2) / m, n = X * X + Z * Z; if (n < 1) e = (1 - Math.sqrt(n)) * Math.min(l, m); }
+    let e = 0; if (y > CORPO[0][0] && y < CORPO[NC - 1][0]) { let i = 0; while (i < NC - 2 && CORPO[i + 1][0] < y) i++; const a = CORPO[i], b = CORPO[i + 1], k = (y - a[0]) / (b[0] - a[0]), l = a[1] + (b[1] - a[1]) * k + r + g_F, zt = a[2] + (b[2] - a[2]) * k - r - g_F, zf = a[3] + (b[3] - a[3]) * k + r + g_F, m = (zf - zt) / 2, X = x / l, Z = (z - (zt + zf) / 2) / m, n = X * X + Z * Z; if (n < 1) e = (1 - Math.sqrt(n)) * Math.min(l, m); }
     const dx = x - CAB[0], dy = y - CAB[1], dz = z - CAB[2], d = Math.sqrt(dx * dx + dy * dy + dz * dz); return Math.max(e, CAB[3] + r - d);
   }
 
@@ -71,7 +72,7 @@ J.braco = (() => {
   const R = { Hg: V(), Qg: Qt(), t: 0, S: V(), qO: Qt(), qC: Qt(), qP: Qt(), qM: Qt(), Q: Qt(), H: V(), k: 0, tor: 0, flex: 0, desv: 0, erro: 0 };
   // H, Q: onde o osso da mao tem de ficar (espaco do pai do ombro). op: { LA, LB, hm, polo, livre, piv (o ponto da mao que nao pode sair do lugar), solto (sem corpo), pernas, obst, gira }
   function resolve(i, S0, H, Q, op) {
-    op = op || {}; const s = i ? 1 : -1, LA = op.LA || 0.2463, LB = op.LB || 0.2342, hm = op.hm === undefined ? 0.02 : op.hm, reto = !Q; if (op.mem && op.mem.serie !== SERIE) { op.mem.serie = SERIE; op.mem.ok = op.mem.okT = false; } if (Q) qh.copy(Q); else qh.set(0, 0, 0, 1); Hc.copy(H);
+    op = op || {}; g_F = op.folga || 0; const s = i ? 1 : -1, LA = op.LA || 0.2463, LB = op.LB || 0.2342, hm = op.hm === undefined ? 0.02 : op.hm, reto = !Q; if (op.mem && op.mem.serie !== SERIE) { op.mem.serie = SERIE; op.mem.ok = op.mem.okT = false; } if (Q) qh.copy(Q); else qh.set(0, 0, 0, 1); Hc.copy(H);
     R.t = 0; if (op.gira) { const t = R.t = gira(H, Q, op.gira, S0, s, hm, LA, LB, op); qt.setFromAxisAngle(op.gira.e, t); Hc.sub(op.gira.c).applyQuaternion(qt).add(op.gira.c); qh.premultiply(qt); }
     R.Hg.copy(Hc); R.Qg.copy(qh);
     if (op.piv) P.copy(op.piv).applyQuaternion(qh).add(Hc); qc.copy(qh); qm.copy(qh); let tc = 0, fx = 0, dv = 0;
@@ -101,7 +102,7 @@ J.braco = (() => {
   // Q nulo: so a posicao importa, o pulso fica reto
   const eF = V(), hF = V(), hL = V(), sF = V(), qF1 = Qt(), qF2 = Qt(), qL = Qt();
   function leva(B, i, H, Q, w, op) {
-    if (!(w > 0.001) || !B || !B.ombro || !B.mao) { esquece(B); return null; } op = op || {}; const pu = B.pulso, LA = B.cot.position.length(), LB = (pu || B.mao).position.length(), M = B.mem || (B.mem = {}); op.LA = LA; op.LB = LB; op.hm = pu ? B.mao.position.length() : 0; op.mem = M; sF.copy(B.ombro.position); hL.copy(H); if (Q) qL.copy(Q);
+    if (!(w > 0.001) || !B || !B.ombro || !B.mao) { esquece(B); return null; } op = op || {}; const pu = B.pulso, LA = B.cot.position.length(), LB = (pu || B.mao).position.length(), M = B.mem || (B.mem = {}); op.LA = LA; op.LB = LB; op.folga = B.folga || 0; op.hm = pu ? B.mao.position.length() : 0; op.mem = M; sF.copy(B.ombro.position); hL.copy(H); if (Q) qL.copy(Q);
     if (w < 0.999) { // de onde a mao sai: a pose da animacao
       qF1.copy(B.ombro.quaternion); eF.copy(B.cot.position).applyQuaternion(qF1).add(sF); qF1.multiply(B.cot.quaternion); hF.copy((pu || B.mao).position).applyQuaternion(qF1).add(eF); if (pu) { qF1.multiply(pu.quaternion); hF.add(a1.copy(B.mao.position).applyQuaternion(qF1)); } qF2.copy(qF1).multiply(B.mao.quaternion);
       hL.copy(hF).lerp(H, w); if (Q) qL.copy(qF2).slerp(Q, w); if (!M.ok || M.serie !== SERIE) { M.serie = SERIE; M.okT = false; M.r = M.r || V(); M.n = M.n || V(); M.n.copy(hF).sub(sF).normalize(); M.r.copy(eF).sub(sF); M.r.addScaledVector(M.n, -M.r.dot(M.n)); if (M.r.lengthSq() > 1e-7) { M.r.normalize(); M.tor = M.flex = M.desv = 0; M.ok = true; M.novo = true; } }

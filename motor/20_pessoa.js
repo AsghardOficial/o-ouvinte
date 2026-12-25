@@ -64,7 +64,7 @@ J.pessoa = (() => {
   }
 
   // ---------- leitura do arquivo (MLH2) ----------
-  function ler(buf) {
+  function ler(buf, niv) {
     const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x32484c4d) throw new Error('pessoa: formato desconhecido');
     const n = dv.getUint32(4, true), cab = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), base = 8 + n;
     if (cab.esqueleto) st.esq = apoios(cab.esqueleto);
@@ -78,15 +78,15 @@ J.pessoa = (() => {
       if (s('ossoIdx') && !/^(cabelo|touca)_|^(calca|bota|sobr|cilios|dentes|lingua)$/.test(m.nome)) repartir(g, m.nome === 'pele');
       if (s('fio')) g.setAttribute('fio', new THREE.BufferAttribute(new Int8Array(buf, base + s('fio')[0], v * 4), 4, true));
       g.setIndex(new THREE.BufferAttribute(I, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.2); g.boundingBox = new THREE.Box3(new THREE.Vector3(-1.2, -0.4, -1.2), new THREE.Vector3(1.2, 2.2, 1.2));
-      st.partes[m.nome] = { geo: g, grupos: m.grupos, info: m };
+      st.partes[m.nome] = { geo: g, grupos: m.grupos, info: m, nivel: niv };
     }
   }
   // geometria so com alguns grupos (regioes ou pedacos de pele visiveis), sem copiar os vertices
   function fatia(nome, aceita, chave) {
     const k = nome + '|' + chave; if (st.idx[k]) return st.idx[k];
-    const p = st.partes[nome], I = p.geo.index.array, gs = p.grupos.filter(g => aceita(g[0])); let n = 0; gs.forEach(g => { n += g[2]; });
-    const J2 = new I.constructor(n); let o = 0; gs.forEach(g => { J2.set(I.subarray(g[1], g[1] + g[2]), o); o += g[2]; });
-    const g = new THREE.BufferGeometry(); for (const a in p.geo.attributes) g.setAttribute(a, p.geo.attributes[a]); if (p.geo.morphTargetsRelative) { g.morphTargetsRelative = true; g.morphAttributes = p.geo.morphAttributes; } g.setIndex(new THREE.BufferAttribute(J2, 1)); g.boundingSphere = p.geo.boundingSphere; g.boundingBox = p.geo.boundingBox; return st.idx[k] = g;
+    const p = st.partes[nome], I = p.geo.index.array, gs = p.grupos.filter(g => aceita(g[0])); let IX = p.de ? fatia(p.de, aceita, chave).index : null; // (uma forma da peca usa os mesmos triangulos da original)
+    if (!IX) { let n = 0; gs.forEach(g => { n += g[2]; }); const J2 = new I.constructor(n); let o = 0; gs.forEach(g => { J2.set(I.subarray(g[1], g[1] + g[2]), o); o += g[2]; }); IX = new THREE.BufferAttribute(J2, 1); }
+    const g = new THREE.BufferGeometry(); g.userData.forma = p.geo.userData.forma; for (const a in p.geo.attributes) g.setAttribute(a, p.geo.attributes[a]); if (p.geo.morphTargetsRelative) { g.morphTargetsRelative = true; g.morphAttributes = p.geo.morphAttributes; } g.setIndex(IX); g.boundingSphere = p.geo.boundingSphere; g.boundingBox = p.geo.boundingBox; return st.idx[k] = g;
   }
 
   // ---------- a crianca (o Davi) ----------
@@ -208,11 +208,12 @@ J.pessoa = (() => {
             float soq = smoothstep( 0.037, 0.013, dO ), bor = smoothstep( 0.036, 0.016, dB ), l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, l * vec3( 0.66, 0.62, 0.69 ), 0.78 * uMon ); diffuseColor.rgb *= 1.0 - uMon * ( 0.95 * soq + ( 1.0 - soq ) * 0.86 * ve ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.050, 0.004, 0.006 ), bor * uMon * 0.88 ); }
             float aoV = vColor.r;`);
       }
+      if (o.puxa) v = v.replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position = projectionMatrix * ( mvPosition + vec4( 0.0, 0.0, 0.0011, 0.0 ) );');
       if (o.fio) f = f.replace('#include <alphatest_fragment>', 'diffuseColor.a = clamp( ( diffuseColor.a - corte ) / max( fwidth( diffuseColor.a ) * 1.4, 0.02 ) + 0.5, 0.0, 1.0 );\n#include <alphatest_fragment>').replace('#include <common>', '#include <common>\nuniform float corte;');
       if (o.chapeu) { f = f.replace('#include <clipping_planes_fragment>', 'if ( vYr > corteY + max( 0.0, vZr ) * corteZ ) discard;\n#include <clipping_planes_fragment>').replace('#include <common>', '#include <common>\nvarying float vYr; varying float vZr; uniform float corteY, corteZ;'); v = v.replace('#include <common>', '#include <common>\nvarying float vYr; varying float vZr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYr = position.y; vZr = position.z;'); }
       sh.fragmentShader = f; sh.vertexShader = v;
     };
-    const chave = 'pessoa' + ['pele', 'fio', 'det', 'estampa', 'chapeu', 'arte', 'monstro', 'rosto'].map(k => o[k] ? k[0] : '-').join('') + (o.volta ? 'V' : ''); m.customProgramCacheKey = () => chave; return m;
+    const chave = 'pessoa' + ['pele', 'fio', 'det', 'estampa', 'chapeu', 'arte', 'monstro', 'rosto', 'puxa'].map(k => o[k] ? k[0] : '-').join('') + (o.volta ? 'V' : ''); m.customProgramCacheKey = () => chave; return m;
   }
   const lin = h => new THREE.Color(h).convertSRGBToLinear();
   let texVazia = null; const vazia = () => texVazia || (texVazia = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1), texVazia.needsUpdate = true, texVazia);
@@ -343,7 +344,7 @@ J.pessoa = (() => {
   }
 
   // posicao da roupa com os bracos para baixo (para a estampa cair reta no corpo e nas mangas)
-  function comEstampa(geo, nome) {
+  function reta(nome) {
     const p = st.partes[nome]; if (!p.posT) {
       const E = st.esq, M = {}, um = new THREE.Vector3(1, 1, 1), a = new THREE.Matrix4(), v = new THREE.Vector3(), t = new THREE.Vector3(), n = new THREE.Vector3(), q = new THREE.Vector3(), g = p.geo, nv = g.attributes.position.count, P = new Float32Array(nv * 3), N = new Float32Array(nv * 3);
       const mats = E.ossos.map((o, i) => { const z = E.zero[o], l = new THREE.Matrix4().compose(new THREE.Vector3().fromArray(z, 0), new THREE.Quaternion().fromArray(z, 3), um); M[o] = E.pais[i] ? M[E.pais[i]].clone().multiply(l) : l; const r = E.repouso[o]; return M[o].clone().multiply(a.compose(v.fromArray(r, 0), qt.fromArray(r, 3), um).clone().invert()); });
@@ -351,8 +352,9 @@ J.pessoa = (() => {
       for (let i = 0; i < nv; i++) { t.set(0, 0, 0); q.set(0, 0, 0); for (let k = 0; k < 4; k++) { const pw = w[i * 4 + k] / 255; if (!pw) continue; const m = mats[ix[i * 4 + k]]; v.fromBufferAttribute(pos, i).applyMatrix4(m); t.addScaledVector(v, pw); n.set(nor.array[i * 4], nor.array[i * 4 + 1], nor.array[i * 4 + 2]).transformDirection(m); q.addScaledVector(n, pw); } t.toArray(P, i * 3); q.normalize().toArray(N, i * 3); }
       p.posT = new THREE.BufferAttribute(P, 3); p.norT = new THREE.BufferAttribute(N, 3);
     }
-    if (!geo.attributes.posT) { geo.setAttribute('posT', p.posT); geo.setAttribute('norT', p.norT); } return geo;
+    return p;
   }
+  function comEstampa(geo, nome) { if (!geo.attributes.posT) { const p = reta(st.partes[nome].de || nome); geo.setAttribute('posT', p.posT); geo.setAttribute('norT', p.norT); } return geo; } // (a peca com outra forma usa o lugar da peca original: o desenho estica junto com o pano)
 
   // ---------- cores e tecidos de cada roupa ----------
   function tecidosDe(roupa) {
@@ -371,7 +373,7 @@ J.pessoa = (() => {
   // ---------- pecas baixadas so quando alguem veste ----------
   function pedir(nome) { // 'moletom', 'terno', 'cabelo_bob01'...
     if (st.partes[nome]) return Promise.resolve(true);
-    if (!st.pedidos[nome]) { const arq = nome + '_' + nivel(); st.pedidos[nome] = baixar('pessoa/' + arq + '.bin', st.man.bytes[arq]).then(b => { ler(b); return true; }).catch(e => { console.warn('pessoa:', nome, e && e.message); delete st.pedidos[nome]; return false; }); }
+    if (!st.pedidos[nome]) { const niv = nivel(), arq = nome + '_' + niv; st.pedidos[nome] = baixar('pessoa/' + arq + '.bin', st.man.bytes[arq]).then(b => { ler(b, niv); return true; }).catch(e => { console.warn('pessoa:', nome, e && e.message); delete st.pedidos[nome]; return false; }); }
     return st.pedidos[nome];
   }
 
@@ -392,10 +394,11 @@ J.pessoa = (() => {
   const semSombra = m => { Object.defineProperty(m, 'castShadow', { get: () => false, set() {}, configurable: true }); return m; };
 
   // ---------- vestir o boneco ----------
-  // o: { grupo, corpo, tronco, cab, pernas, bracos, pele, roupa, chapeu, cabelo (nome), corCabelo, escondeCabelo ([y, z] corte por baixo do chapeu) }
+  // o: { grupo, corpo, tronco, cab, pernas, bracos, pele, roupa, chapeu, cabelo (nome), corCabelo, escondeCabelo ([y, z] corte por baixo do chapeu), forma (20_forma.js) }
   function vestir(o) {
     const { por, esq } = ossos(o), E = st.esq, malhas = [], id = new THREE.Matrix4(); o.cab.userData.cz = E.cz; o.cab.position.z = E.cz;
-    let cri = false, exprOn = false; const mf = [0, 0, 0, 0], qual = n => cri && st.partes[n + '@c'] ? n + '@c' : exprOn && st.partes[n + '@e'] ? n + '@e' : n; // (crianca: a peca com a forma dela, quando existe; mf: quanto de cada expressao)
+    let cri = false, exprOn = false, FM = null, forma = J.forma && !o.crianca && !o.semCabeca ? J.forma.limpa(o.forma) : null; const mf = [0, 0, 0, 0], qual = n => { if (cri && st.partes[n + '@c']) return n + '@c'; if (exprOn && st.partes[n + '@e']) n += '@e'; return FM ? J.forma.peca(n, FM) : n; }; // (crianca: a peca com a forma dela, quando existe; FM: o corpo montado pela pessoa; mf: quanto de cada expressao)
+    if (forma && J.forma.pronta(forma, pecaDe(o.roupa))) FM = J.forma.preparar(forma);
     const por1 = (geo, mat) => { const m = new THREE.SkinnedMesh(geo, mat); if (geo.morphTargetsRelative) { m.morphTargetInfluences = mf; if (!mat.morphTargets) { mat.morphTargets = mat.morphNormals = true; mat.needsUpdate = true; } } m.castShadow = true; m.receiveShadow = true; m.userData.hdPersonagem = true; m.frustumCulled = true; o.grupo.add(m); m.bind(esq, id); malhas.push(m); return m; };
     const mPele = matPele(o.pele, false, o.monstro, o.crianca), bit = p => 1 << E.roupas.indexOf(p); let daRoupa = [], api = {};
     function vestirRoupa() {
@@ -406,21 +409,21 @@ J.pessoa = (() => {
       api.peca = p;
       if (TT.calcaSeparada) daRoupa.push(por1(comEstampa(st.partes[qual('calca')].geo, qual('calca')), TT.calca()));
     }
-    vestirRoupa(); const alvo = pecaDe(o.roupa); if (!st.partes[alvo]) pedir(alvo).then(ok => { if (ok) { vestirRoupa(); api.mudou(); } });
-    /* couro marrom escuro: a foto do couro puxa para o vermelho */ const botaCor = new THREE.Color(0.225, 0.265, 0.275); let botas = null; if (!(J.vestuario && (J.vestuario.ROUPAS[o.roupa.id] || {}).sapato)) botas = por1(st.partes.bota.geo, remendo(padrao({ map: tex('bota_cor', true), normalMap: tex('bota_nor'), color: botaCor, roughness: 0.62 }), {}));
+    vestirRoupa(); const alvo = pecaDe(o.roupa); if (!st.partes[alvo]) pedir(alvo).then(ok => { if (ok && !(forma && !J.forma.pronta(forma, alvo))) { vestirRoupa(); api.mudou(); } });
+    /* couro marrom escuro: a foto do couro puxa para o vermelho */ const botaCor = new THREE.Color(0.225, 0.265, 0.275); let botas = null; if (!(J.vestuario && (J.vestuario.ROUPAS[o.roupa.id] || {}).sapato)) botas = por1(st.partes[qual('bota')].geo, remendo(padrao({ map: tex('bota_cor', true), normalMap: tex('bota_nor'), color: botaCor, roughness: 0.62 }), {}));
     // cabelo preso na cabeca; sobrancelha, cilios, dentes e lingua
-    const corCab = o.corCabelo === undefined ? o.pele.cabelo : o.corCabelo, bal = { value: new THREE.Vector3() }; let mCab = [];
+    let corCab = o.corCabelo === undefined ? o.pele.cabelo : o.corCabelo; const bal = { value: new THREE.Vector3() }; let mCab = [], cabAgora = 'curto';
     function porCabelo(nome) {
-      mCab.forEach(m => { m.parent.remove(m); m.material.dispose(); const i = malhas.indexOf(m); if (i >= 0) malhas.splice(i, 1); }); mCab = []; if (nome === 'nada') return;
+      cabAgora = nome; mCab.forEach(m => { m.parent.remove(m); m.material.dispose(); const i = malhas.indexOf(m); if (i >= 0) malhas.splice(i, 1); }); mCab = []; if (nome === 'nada') return;
       for (const r of [0, 1]) { const q = st.partes[qual((r ? 'touca_' : 'cabelo_') + nome)]; if (!q) continue; const mt = matFio(corCab, { touca: r === 1, raspado: nome === 'raspado' || nome === 'moicano' || nome === 'topete', corte: o.escondeCabelo, dentro: cri && o.dentro ? { c: o.dentro.c, r: o.dentro.r.map(x => x * 0.985), borda: [o.dentro.borda[0] - 0.016, o.dentro.borda[1]] } : o.dentro, balanco: bal });
         if (r) { mt.skinning = true; const m = por1(q.geo, mt); semSombra(m); m.renderOrder = 1; mCab.push(m); continue; } // (a touca dobra com a pele: nao abre falha na nuca quando a cabeca vira)
         const m = new THREE.Mesh(q.geo, mt); m.position.set(0, -1.6, -E.cz); m.castShadow = true; m.receiveShadow = true; m.userData.hdPersonagem = true; m.frustumCulled = false; o.cab.add(m); mCab.push(m); }
     }
     const cab = o.semCabeca ? 'nada' : o.cabelo || 'curto'; if (cab === 'nada' || st.partes['touca_' + cab]) porCabelo(cab); else { porCabelo('curto'); pedir('cabelo_' + cab).then(ok => { if (ok) { porCabelo(cab); api.mudou(); } }); }
-    let mB = null; const miudos = {}; if (!o.semCabeca) { const mFio = remendo(padrao({ map: tex('pelos', false), color: lin(corCab).lerp(new THREE.Color(0.02, 0.013, 0.01), 0.35), roughness: 0.8, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -2 }), {});
+    let mB = null; const miudos = {}; if (!o.semCabeca) { const mFio = remendo(padrao({ map: tex('pelos', false), color: lin(corCab).lerp(new THREE.Color(0.02, 0.013, 0.01), 0.35), roughness: 0.8, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -2 }), { puxa: true }); // (um milimetro mais perto da camera: nunca some dentro da pele, seja qual for o rosto)
     const mCil = remendo(padrao({ map: tex('pelos', false), color: 0x060403, roughness: 0.6, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }), {});
-    const sob = por1(st.partes.sobr.geo, mFio), cil = por1(st.partes.cilios.geo, mCil); semSombra(sob); semSombra(cil); sob.renderOrder = 1; cil.renderOrder = 2; miudos.sobr = sob; miudos.cilios = cil;
-    mB = remendo(padrao({ map: tex('boca', true), color: 0xb0a8a0, roughness: 0.28 }), {}); miudos.dentes = por1(st.partes.dentes.geo, mB); miudos.lingua = por1(st.partes.lingua.geo, mB); semSombra(miudos.dentes); semSombra(miudos.lingua); }
+    const sob = por1(st.partes[qual('sobr')].geo, mFio), cil = por1(st.partes[qual('cilios')].geo, mCil); semSombra(sob); semSombra(cil); sob.renderOrder = 1; cil.renderOrder = 2; miudos.sobr = sob; miudos.cilios = cil;
+    mB = remendo(padrao({ map: tex('boca', true), color: 0xb0a8a0, roughness: 0.28 }), {}); miudos.dentes = por1(st.partes[qual('dentes')].geo, mB); miudos.lingua = por1(st.partes[qual('lingua')].geo, mB); semSombra(miudos.dentes); semSombra(miudos.lingua); }
     // olhos: globo do jogo dentro das palpebras; piscar gira as palpebras de verdade
     const maos = [controleMao(por, 0), controleMao(por, 1)], exp = { medo: 0, boca: 0 };
     const olhos = o.semCabeca ? [] : E.olhos.map((p, i) => {
@@ -446,8 +449,19 @@ J.pessoa = (() => {
     // liga as expressoes do rosto do adulto (para as cenas)
     function comRosto() {
       if (cri || exprOn || o.semCabeca) return; if (!st.partes['pele@e']) { pedirRosto().then(ok => { if (ok) comRosto(); }); return; } exprOn = true;
-      const p = api.peca, liga = (m, g) => { if (!m) return; m.geometry = g; m.morphTargetInfluences = mf; m.material.morphTargets = m.material.morphNormals = true; m.material.needsUpdate = true; }; liga(malhas.find(m => m.material === mPele), fatia('pele@e', b => b & bit(p), p)); liga(miudos.sobr, st.partes['sobr@e'].geo); liga(miudos.cilios, st.partes['cilios@e'].geo);
+      const p = api.peca, liga = (m, g) => { if (!m) return; m.geometry = g; m.morphTargetInfluences = mf; m.material.morphTargets = m.material.morphNormals = true; m.material.needsUpdate = true; }; liga(malhas.find(m => m.material === mPele), fatia(qual('pele'), b => b & bit(p), p)); liga(miudos.sobr, st.partes[qual('sobr')].geo); liga(miudos.cilios, st.partes[qual('cilios')].geo);
     }
+    // o corpo montado pela pessoa: olhos, palpebras e queixo no lugar novo (as malhas ja vem prontas de J.forma.peca)
+    const mover = (n, p) => { por[n].position.fromArray(p); esq.boneInverses[E.ossos.indexOf(n)].makeTranslation(-p[0], -p[1] - 1.6, -p[2] - E.cz); };
+    function lugares(f) {
+      const q = J.forma.olhos(f); E.olhos.forEach((p0, i) => { const s = i ? 1 : -1, p = [p0[0] + s * q.o[0], p0[1] + q.o[1], p0[2] + q.o[2]]; mover('palpS' + i, p); mover('palpI' + i, p); olhos[i].grupo.position.set(p[0], p[1], p[2] - 0.0008); olhos[i].grupo.scale.setScalar((E.raioOlho + q.r) / E.raioOlho); }); mover('maxilar', E.zero.maxilar.slice(0, 3).map((x, e) => x + q.m[e]));
+      const U = mPele.userData.uni; if (U.pmA) ['pmA', 'pmB', 'pmC', 'pmD', 'pmE'].forEach((n, i) => U[n].value.fromArray(J.forma.ponto(PONTOS[i], FM)));
+    }
+    function refazer() { vestirRoupa(); if (botas) botas.geometry = st.partes[qual('bota')].geo; for (const n in miudos) miudos[n].geometry = st.partes[qual(n)].geo; porCabelo(cabAgora); lugares(FM ? FM.f : null); if (api._soCorpo) { api._soCorpo = false; api.soCorpo(true); } }
+    if (FM && !o.semCabeca) lugares(FM.f); else if (forma) { const p = pecaDe(o.roupa); pedir(p).then(() => J.forma.pedir(forma, p)).then(ok => { if (!ok || cri || FM) return; FM = J.forma.preparar(forma); refazer(); api.mudou(); }); }
+    api.formaAgora = () => FM; api.cabelo = nome => { porCabelo(nome); }; api.corCabelo = c => { corCab = c; porCabelo(cabAgora); if (miudos.sobr) miudos.sobr.material.color.copy(lin(c)).lerp(new THREE.Color(0.02, 0.013, 0.01), 0.35); };
+    // o editor da loja: muda o corpo na hora, no lugar. Devolve true quando deu (os arquivos ja chegaram)
+    api.formar = f => { if (cri || o.semCabeca || !J.forma || !J.forma.pronta({ xm: 1, xg: 1 }, api.peca)) return false; forma = J.forma.limpa(f); if (!FM || !FM.viva) { FM = J.forma.viva(f); refazer(); } else { J.forma.mudar(FM, f); lugares(FM.f); } return true; };
     // o adulto vira a crianca: troca a forma de cada peca, o lugar dos olhos, das palpebras e do queixo, e o cabelo
     function virarCrianca() {
       const C = st.esqC, move = (n, p) => { por[n].position.fromArray(p); esq.boneInverses[E.ossos.indexOf(n)].makeTranslation(-p[0], -p[1] - 1.6, -p[2] - E.cz); }; cri = true;
@@ -464,7 +478,7 @@ J.pessoa = (() => {
     if (bx) baixar = bx; const r = await fetch((J.RAIZ || '') + 'assets/pessoa/pessoa.json'); if (!r.ok) throw new Error('sem assets/pessoa'); st.man = await r.json(); return st.man;
   }
   async function baixarCorpo() {
-    ler(await baixar('pessoa/corpo_' + nivel() + '.bin', st.man.bytes['corpo_' + nivel()]));
+    const niv = nivel(); ler(await baixar('pessoa/corpo_' + niv + '.bin', st.man.bytes['corpo_' + niv]), niv);
     await Promise.all(['pele_cor', 'jaqueta_cor', 'calca_cor', 'bota_cor', 'boca'].map(n => tex(n, true).pronta).concat(['pele_nor', 'pele_rug', 'jaqueta_nor', 'calca_nor', 'bota_nor', 'pelos', 'fios'].map(n => tex(n, false).pronta), [pedir('cabelo_curto')]));
     st.pronto = true; st.ouvintes.splice(0).forEach(f => { try { f(); } catch (e) { console.error(e); } });
   }
@@ -472,6 +486,6 @@ J.pessoa = (() => {
   // o corte que aparece: o chapeu pode trazer o seu (trancas, espetado); depois vale o da loja ('cab3') ou o nome direto ('cacheado')
   const nomeCabelo = b => { const cc = J.vestuario.cabeloDe(J.peca('chapeu', b.chapeu)), it = J.CATALOGO.cabelo.find(c => c.id === b.cabelo); return cc.forma || (it ? it.forma : CABELOS.includes(b.cabelo) ? b.cabelo : 'curto'); };
   // espera a roupa e o cabelo de um boneco chegarem (a loja usa antes de mostrar)
-  const preparar = b => { if (!st.pronto) return Promise.resolve(false); const p = [], r = pecaDe(J.peca('roupa', b.roupa)); p.push(pedir(r)); const nc = nomeCabelo(b); if (nc !== 'nada') p.push(pedir('cabelo_' + nc)); if (b.crianca) p.push(pedirCrianca()); return Promise.all(p).then(() => Promise.all(['_cor', '_nor'].map(k => st.man.tex[r + k] ? tex(r + k, k === '_cor').pronta : null))); };
-  return { carregar, baixarCorpo, bytesCorpo, vestir, preparar, nomeCabelo, pedir, pedirCrianca, pedirRosto, adiantar, pecaDe, CABELOS, ossos, controleMao, matPele, matFio, matTecido, criarOlho, tecidoCor, lin, tecidosDe, corEstampa, fatia, comEstampa, tex, remendo, get pronto() { return st.pronto && !(J.cfg.d.bonecoSimples || J.cfg.d.semPessoa); }, estado: st, quando(f) { if (st.pronto) f(); else st.ouvintes.push(f); } };
+  const preparar = b => { if (!st.pronto) return Promise.resolve(false); const p = [], r = pecaDe(J.peca('roupa', b.roupa)); p.push(pedir(r)); const nc = nomeCabelo(b); if (nc !== 'nada') p.push(pedir('cabelo_' + nc)); if (b.crianca) p.push(pedirCrianca()); else if (b.forma && J.forma) p.push(pedir(r).then(() => J.forma.pedir(J.forma.limpa(b.forma), r))); return Promise.all(p).then(() => Promise.all(['_cor', '_nor'].map(k => st.man.tex[r + k] ? tex(r + k, k === '_cor').pronta : null))); };
+  return { carregar, baixarCorpo, bytesCorpo, vestir, preparar, nomeCabelo, pedir, pedirCrianca, pedirRosto, adiantar, pecaDe, CABELOS, ossos, controleMao, matPele, matFio, matTecido, criarOlho, tecidoCor, lin, tecidosDe, corEstampa, fatia, comEstampa, reta, baixar: (u, b) => baixar(u, b), tex, remendo, get pronto() { return st.pronto && !(J.cfg.d.bonecoSimples || J.cfg.d.semPessoa); }, estado: st, quando(f) { if (st.pronto) f(); else st.ouvintes.push(f); } };
 })();

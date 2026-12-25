@@ -222,7 +222,7 @@ J.gato = (() => {
   const PELE = { id: 'peleGato', cor: 0xc99272, olho: CORES.olho, cabelo: 0x33221a }, ROUPA = { id: 'gato', nome: 'O Gato', cor: CORES.camisa, calca: 0x46597a, peca: 'camisa' };
   const AJ = { esc: 0.93, y: 0.010, z: -0.016 }; // tamanho e lugar da cabeca em cima do pescoco (no osso da cabeca)
   function criar(b, opts) {
-    const P = J.pessoa, bx = Object.assign({}, b, { skin: 'skin0', pele: 'pele0', roupa: 'roupa0', chapeu: 'chapeu0', extra: 'extra1', cabelo: 'cab0', tinta: 'tinta0', olho: 'olho0', peleObj: PELE, roupaObj: ROUPA, semCabeca: true, crianca: false });
+    const P = J.pessoa, bx = Object.assign({}, b, { skin: 'skin0', pele: 'pele0', roupa: 'roupa0', chapeu: 'chapeu0', extra: 'extra1', cabelo: 'cab0', tinta: 'tinta0', olho: 'olho0', forma: null, peleObj: PELE, roupaObj: ROUPA, semCabeca: true, crianca: false });
     const bn = P.criar(bx, Object.assign({}, opts, { monstro: false })), cb = new THREE.Group(); cb.position.set(0, AJ.y, AJ.z); cb.scale.setScalar(AJ.esc); bn.cab.add(cb);
     const H = cabeca(cb); J.corrigirCores(cb); cb.traverse(q => { if (q.isMesh) q.userData.hdPersonagem = true; });
     bn.olhos.push(...H.olhos); // (piscam e olham com a animacao do corpo)
