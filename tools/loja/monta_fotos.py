@@ -6,7 +6,7 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
-RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); FONTE = sys.argv[1]; VERSAO = {'cabelo': 'c'}  # (mudou uma folha que ja esta no ar: troque a letra dela, o navegador guarda a antiga)
+RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); FONTE = sys.argv[1]; VERSAO = {'cabelo': 'd'}  # (mudou uma folha que ja esta no ar: troque a letra dela, o navegador guarda a antiga)
 n = lambda p, a, b: ['%s%d' % (p, i) for i in range(a, b)]
 CAT = {  # categoria: (ids, colunas, lado grande, lado pequeno, jeito)
   'roupa': (n('roupa', 0, 30), 6, 256, 104, 'busto'), 'cabelo': (n('cab', 0, 31), 6, 256, 104, 'busto'), 'chapeu': (n('chapeu', 1, 23), 6, 256, 104, 'busto'),
