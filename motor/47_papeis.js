@@ -137,5 +137,5 @@ J.papeis = (() => {
 
   // figurinha da colecao: um pedaco de assets/papeis/minis.webp (4 colunas x 3 linhas)
   const ORDEM = ['ft1', 'ft2', 'ft3', 'ft4', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'f']; const mini = id => { const i = ORDEM.indexOf(J.FITAS[id] ? 'f' : id), e = el('i', 'pvMini'); e.style.backgroundPosition = (i % 4) * 100 / 3 + '% ' + Math.floor(i / 4) * 50 + '%'; if (ETIQ[id]) { e.classList.add('cor'); e.style.setProperty('--c', ETIQ[id][3]); } return e; };
-  return { abrir, mini, peca, letra, imagem, get aberto() { return at; }, get cobre() { return !!at && performance.now() - at.t > 700; } };
+  return { abrir, mini, peca, letra, imagem, get aberto() { return at; }, get cobre() { return !!at && performance.now() - at.t > (J.desemp ? 0 : 300) /* (a tela termina de escurecer em 0,28 s) */; } };
 })();
