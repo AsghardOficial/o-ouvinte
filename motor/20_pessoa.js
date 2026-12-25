@@ -415,7 +415,7 @@ J.pessoa = (() => {
     let corCab = o.corCabelo === undefined ? o.pele.cabelo : o.corCabelo; const bal = { value: new THREE.Vector3() }; let mCab = [], cabAgora = 'curto';
     function porCabelo(nome) {
       cabAgora = nome; mCab.forEach(m => { m.parent.remove(m); m.material.dispose(); const i = malhas.indexOf(m); if (i >= 0) malhas.splice(i, 1); }); mCab = []; if (nome === 'nada') return;
-      for (const r of [0, 1]) { const q = st.partes[qual((r ? 'touca_' : 'cabelo_') + nome)]; if (!q) continue; const mt = matFio(corCab, { touca: r === 1, raspado: !!RASPADOS[nome], corte: o.escondeCabelo, dentro: cri && o.dentro ? { c: o.dentro.c, r: o.dentro.r.map(x => x * 0.985), borda: [o.dentro.borda[0] - 0.016, o.dentro.borda[1]] } : o.dentro, balanco: bal });
+      for (const r of [0, 1]) { const q = st.partes[qual((r ? 'touca_' : 'cabelo_') + nome)]; if (!q) continue; const mt = matFio(corCab, { touca: r === 1, raspado: !!RASPADOS[nome], corte: o.escondeCabelo, dentro: cri && o.dentro ? { c: o.dentro.c, r: o.dentro.r.map(x => x * 0.985), borda: [o.dentro.borda[0] - 0.016, o.dentro.borda[1]] } : o.dentro && nome === 'dread' ? /* dreads: grossos, o chapeu aperta mais embaixo */ { c: o.dentro.c, r: o.dentro.r.map(x => x * 0.965), borda: [o.dentro.borda[0] - 0.030, o.dentro.borda[1]] } : o.dentro, balanco: bal });
         if (r) { mt.skinning = true; const m = por1(q.geo, mt); semSombra(m); m.renderOrder = 1; mCab.push(m); continue; } // (a touca dobra com a pele: nao abre falha na nuca quando a cabeca vira)
         const m = new THREE.Mesh(q.geo, mt); m.position.set(0, -1.6, -E.cz); m.castShadow = true; m.receiveShadow = true; m.userData.hdPersonagem = true; m.frustumCulled = false; o.cab.add(m); mCab.push(m); }
     }

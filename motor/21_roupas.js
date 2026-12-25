@@ -22,7 +22,7 @@ J.vestuario = (() => {
   // ---------- superficie do corpo vestido (mapa em volta da coluna, no espaco do tronco) ----------
   const mapas = {}, NA = 120, Y0 = -0.94, DY = 0.0075, NY = 214, NE = 72, CY = 0.33; // (NE: alturas do mapa esferico, de -40 a 90 graus em volta de (0, CY, 0))
   // (F: o corpo montado pela pessoa, 20_forma.js. As contas de cada corpo ficam guardadas; as mais antigas saem)
-  const doCorpo = F => F ? J.forma.chave(F.f, k => J.forma.CHAVES[k].corpo) : '', doRosto = F => F ? J.forma.chave(F.f, k => J.forma.CHAVES[k].dado) : '', nomeF = (n, F) => F ? J.forma.peca(n, F) : n, poda = (o, n) => { const l = Object.keys(o).filter(k => k.includes('#')); while (l.length > n) delete o[l.shift()]; };
+  const doCorpo = F => F ? J.forma.chave(F.f, k => J.forma.CHAVES[k].corpo) : '', doRosto = F => F ? J.forma.chave(F.f, k => J.forma.CHAVES[k].dado) : '', nomeF = (n, F) => F ? J.forma.peca(n, F) : n, poda = (o, n) => { const l = Object.keys(o).filter(k => k.includes('#')); while (l.length > n) { const c = l.shift(), v = o[c], g = v && (v.isBufferGeometry ? v : v.geo); if (g && g.dispose) g.dispose(); delete o[c]; } };
   function superficie(nomeRoupa, bracos, F) {
     const cf = doCorpo(F), ch = nomeRoupa + (bracos ? '+b' : '') + (cf ? '#' + cf : ''); if (mapas[ch]) return mapas[ch]; poda(mapas, 11); if (!cf) F = null;
     let R = new Float32Array(NA * NY), D = new Float32Array(NA * NE); const os = st.esq.ossos, fora = os.map(n => (bracos ? /^(cot|pulso|mao|d\d|p\d)/ : /^(ombro|cot|pulso|mao|d\d|p\d)/).test(n));
