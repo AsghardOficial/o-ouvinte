@@ -37,7 +37,7 @@ J.puxar = (() => {
     const some = () => L.forEach(P => { if (P.ve) { P.ve = false; P.e.style.visibility = 'hidden'; } });
     // a cada quadro (o palco chama depois de arrumar a camera): poe as bolinhas em cima do rosto
     function quadro(cam, W, H) {
-      if (!ligado || !L.length) return; const b = J.palcoLoja.bn; if (b !== bn) { bn = b; malha = b && b.pele ? b.pele.malhas.find(x => x.isSkinnedMesh && x.material === b.pele.mPele) : null; if (malha) { const i = J.pessoa.estado.esq.ossos.indexOf('cab'); osso = malha.skeleton.bones[i]; inv = malha.skeleton.boneInverses[i]; } } if (!malha) { some(); return; }
+      if (!ligado || !L.length) return; const b = J.palcoLoja.bn, pl = b && b.pele; if (pl !== bn) { bn = pl; /* (ao mudar o formato o palco pode trocar o corpo inteiro e manter o boneco) */ malha = pl ? b.pele.malhas.find(x => x.isSkinnedMesh && x.material === b.pele.mPele) : null; if (malha) { const i = J.pessoa.estado.esq.ossos.indexOf('cab'); osso = malha.skeleton.bones[i]; inv = malha.skeleton.boneInverses[i]; } } if (!malha) { some(); return; }
       osso.updateWorldMatrix(true, false); m.multiplyMatrices(osso.matrixWorld, inv).multiply(malha.bindMatrix); m.extractBasis(T.x, T.y, T.z); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
       const X = malha.geometry.attributes.position.array, r = o.palco(), z = o.raiz.getBoundingClientRect(), f = H / 2 / Math.tan(cam.fov * Math.PI / 360); q = [r.left - z.left, r.top - z.top, r.width, r.height];
       for (const P of L) {
@@ -54,18 +54,20 @@ J.puxar = (() => {
     let ini = null, dono = -1;
     cx.addEventListener('pointerdown', ev => {
       if (ev.button || pega || !ev.target.__ponto) return; ev.preventDefault(); ev.stopPropagation(); const z = o.raiz.getBoundingClientRect(), mx = ev.clientX - z.left, my = ev.clientY - z.top; let P = ev.target.__ponto; for (const Q of L) if (Q.ve && Math.hypot(Q.x - mx, Q.y - my) < Math.hypot(P.x - mx, P.y - my)) P = Q;
-      pega = P; dono = ev.pointerId; ini = { x: ev.clientX, y: ev.clientY, ja: false, j: JSON.parse(JSON.stringify(P.j)), v: {} }; for (const k of [P.ha, P.va]) if (k) ini.v[k] = o.ler(P.ex[k][0], P.s); P.e.classList.add('pega'); cx.classList.add('puxando');
+      pega = P; dono = ev.pointerId; ini = { x: ev.clientX, y: ev.clientY, ja: false, j: JSON.parse(JSON.stringify(P.j)), v: {} }; for (const k of [P.ha, P.va]) if (k) ini.v[k] = o.ler(P.ex[k][0], P.s); P.e.classList.add('pega'); cx.classList.add('puxando'); J.palcoLoja.parado = 2; ini.min = ev.pointerType === 'mouse' ? 28 : 46;
       leg.innerHTML = ''; for (const [k, s] of [[P.ha, 'x'], [P.va, 'y']]) if (k) { const t = document.createElement('span'); t.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + SETA[s] + '"/></svg>'; t.append(o.nome(P.ex[k][0])); leg.append(t); } leg.classList.remove('oculto'); legenda(P); try { P.e.setPointerCapture(ev.pointerId); } catch (x) {}
     });
     cx.addEventListener('pointermove', ev => {
       const P = pega; if (!P || ev.pointerId !== dono) return; let dx = ev.clientX - ini.x, dy = ini.y - ev.clientY; if (!ini.ja) { if (Math.hypot(dx, dy) < 4) return; ini.ja = true; o.comeca(); } const mudou = [];
       if (!P.s && P.ha === 'x' && P.va) dx = Math.sign(dx) * Math.max(0, Math.abs(dx) - 16); // (no meio do rosto, de lado e "torto": so entorta quem puxa mesmo de lado)
       const poe = (k, mm) => { const a = P.ex[k], era = o.ler(a[0], P.s); if (k === 'x' && P.s) mm *= P.s; o.por(a[0], valor(a, anda(a, ini.v[k]) + mm), P.s); if (o.ler(a[0], P.s) !== era) mudou.push(a[0]); };
-      if (P.ha) poe(P.ha, dx / ini.j[P.ha][0]); if (P.va) poe(P.va, dy / ini.j[P.va][1]); if (mudou.length) o.mudou(mudou);
+      // (o rosto anda poucos milimetros: numa tela pequena o dedo anda mais do que a bolinha, senao qualquer toque ia ate o fim da regua)
+      const mm = (k, d, j) => { const a = P.ex[k], vai = Math.abs(j) * (Math.abs(a[1]) + Math.abs(a[2])) / 2; return d / j * Math.min(1, vai / ini.min); };
+      if (P.ha) poe(P.ha, mm(P.ha, dx, ini.j[P.ha][0])); if (P.va) poe(P.va, mm(P.va, dy, ini.j[P.va][1])); if (mudou.length) o.mudou(mudou);
     });
-    function larga(ev) { if (!pega || (ev && ev.pointerId !== dono)) return; const u = ini, P = pega; pega = ini = null; dono = -1; P.e.classList.remove('pega'); cx.classList.remove('puxando'); leg.classList.add('oculto'); if (u.ja) o.acaba(); }
+    function larga(ev) { if (!pega || (ev && ev.pointerId !== dono)) return; const u = ini, P = pega; pega = ini = null; dono = -1; P.e.classList.remove('pega'); cx.classList.remove('puxando'); leg.classList.add('oculto'); if (J.palcoLoja.parado) J.palcoLoja.parado = 1; if (u.ja) o.acaba(); }
     cx.addEventListener('pointerup', larga); cx.addEventListener('pointercancel', larga); cx.addEventListener('contextmenu', ev => ev.preventDefault());
-    return { por(p) { if (p === parte) return; parte = p; montar(); }, refazer: montar, ligar(sim) { if (sim === ligado) return; ligado = sim; J.palcoLoja.parado = sim; J.palcoLoja.depois = sim ? quadro : null; cx.classList.toggle('oculto', !sim); bn = null; montar(); }, get ligado() { return ligado; }, get pontos() { return L; }, tem: p => !!PONTOS[p] };
+    return { por(p) { if (p === parte) return; parte = p; montar(); }, refazer: montar, ligar(sim) { if (sim === ligado) return; ligado = sim; J.palcoLoja.parado = sim ? 1 : 0; J.palcoLoja.depois = sim ? quadro : null; cx.classList.toggle('oculto', !sim); bn = null; montar(); }, get ligado() { return ligado; }, get pontos() { return L; }, tem: p => !!PONTOS[p] };
   }
   return { PONTOS, criar, anda, valor };
 })();

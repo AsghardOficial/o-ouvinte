@@ -67,8 +67,8 @@ J.rostos = (() => {
   const TITULO = { rosto: ['Rosto', 'Rosto'], testa: ['Testa', 'Testa'], sobrancelha: ['Sobrancelha', 'Sobrancelhas'], olhos: ['Olhos', 'Olhos'], nariz: ['Nariz', 'Nariz'], boca: ['Boca', 'Boca'], bochechas: ['Bochechas', 'Bochechas'], orelhas: ['Orelhas', 'Orelhas'], queixo: ['Queixo', 'Queixo'], maxilar: ['Maxilar', 'Maxilar'] };
   const CAMERA = {
     rosto: { y: 1.595, h: 0.195, l: 0.17, g: 0.24, alt: 0.01, a: 0.34, lz: 0.60 }, testa: { y: 1.632, h: 0.118, l: 0.125, g: 0.42, alt: 0.02, a: 0.30, lz: 0.56 }, sobrancelha: { y: 1.612, h: 0.098, l: 0.115, g: 0.12, alt: 0, a: 0.12, lz: 0.54 }, olhos: { y: 1.602, h: 0.092, l: 0.108, g: 0.12, alt: 0, a: 0.12, lz: 0.54 },
-    nariz: { y: 1.578, h: 0.100, l: 0.115, g: 0.72, alt: 0, a: 0.18, lz: 0.54, x: 0.055, fixa: true }, boca: { y: 1.540, h: 0.088, l: 0.100, g: 0.22, alt: 0, a: 0.18, lz: 0.54 }, bochechas: { y: 1.570, h: 0.130, l: 0.130, g: 0.55, alt: 0, a: 0.30, lz: 0.56, fixa: true }, orelhas: { y: 1.585, h: 0.125, l: 0.130, g: 1.08, alt: 0, a: 0.16, lz: 0.56, fixa: true },
-    queixo: { y: 1.540, h: 0.125, l: 0.125, g: 0.50, alt: 0, a: 0.34, lz: 0.56, fixa: true }, maxilar: { y: 1.535, h: 0.130, l: 0.130, g: 0.78, alt: 0, a: 0.28, lz: 0.56, fixa: true }
+    nariz: { y: 1.578, h: 0.100, l: 0.115, g: 0.72, alt: 0, a: 0.18, lz: 0.54, x: 0.078, fixa: true }, boca: { y: 1.540, h: 0.088, l: 0.100, g: 0.22, alt: 0, a: 0.18, lz: 0.54, x: 0.012 }, bochechas: { y: 1.570, h: 0.130, l: 0.130, g: 0.55, alt: 0, a: 0.30, lz: 0.56, x: 0.026, fixa: true }, orelhas: { y: 1.585, h: 0.125, l: 0.130, g: 1.08, alt: 0, a: 0.16, lz: 0.56, fixa: true },
+    queixo: { y: 1.540, h: 0.125, l: 0.125, g: 0.50, alt: 0, a: 0.34, lz: 0.56, x: 0.042, fixa: true }, maxilar: { y: 1.535, h: 0.130, l: 0.130, g: 0.78, alt: 0, a: 0.28, lz: 0.56, x: 0.032, fixa: true }
   };
   const ORDEM = ['rosto', 'testa', 'sobrancelha', 'olhos', 'nariz', 'boca', 'orelhas', 'bochechas', 'queixo', 'maxilar'];
   return { AJ, GRUPOS, FORMATOS, MEXE, TITULO, CAMERA, ORDEM, reguas: p => [].concat(...GRUPOS[p].map(g => g.slice(1))) };

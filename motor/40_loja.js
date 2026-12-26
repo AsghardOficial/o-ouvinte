@@ -298,7 +298,9 @@ J.criarPalcoLoja = function (o) {
     const rel = volta(-giro), mira = cat === 'mt' && (mexeu || (plEx && plEx.fixa)) ? 0 : Math.abs(rel) < 1.9 ? rel : 0, dx = P.parado ? 0 : temMouse ? mx * 0.50 : Math.sin(t * 0.43) * 0.10, dy = P.parado ? 0 : temMouse ? my * 0.16 : Math.sin(t * 0.31) * 0.03, /* (parado: a pessoa esta puxando o rosto) */ vai = bn.novo ? 0.92 : 0.28; bn.cab.rotation.y = lim(mira * 0.72 + dx, -vai, vai); bn.cab.rotation.x = bn.novo ? dy : 0; if (bn.olhos && bn.novo) bn.olhos.forEach(e => e.olhar(lim(mira * 0.28 + dx * 0.4 + Math.sin(t * 1.13) * 0.03, -0.42, 0.42), -dy * 0.6));
   }
   let cabS = 0, clar = 0.88; const wp = V(0, 0, 0), wq = new THREE.Quaternion(), wd = V(0, 0, 0);
+  let atraso = 0, tAntes = 0;
   function quadro(dt, t, w, h) {
+    if (P.parado === 2) atraso += t - tAntes; tAntes = t; t -= atraso; // (com o dedo numa bolinha do "Puxar" o personagem fica parado de vez: nem respira nem pisca)
     // troca de roupa: a luz da loja falha por um instante e ele aparece vestido
     if (fila && fila.ja) { if (fila.ok || (fila.t += dt) > 6) { const f = fila; fila = null; trocar(f[0], f[1]); } escuro = Math.max(0, escuro - dt / 0.26); } else if (fila && (fila.ok || (fila.t += dt) > 1.6)) { escuro = Math.min(1, escuro + dt / 0.10); if (escuro >= 1) { trocar(fila[0], fila[1]); fila = null; if (gesto) gesto = null; if (mon) { boca = 1.3; rosnar(); } } } else escuro = Math.max(0, escuro - dt / 0.26); P.brilho = 1 - 0.95 * sv(escuro);
     const p = plano(), k = primeira ? 1 : 1 - Math.exp(-dt * 5.2); if (primeira) medir();
