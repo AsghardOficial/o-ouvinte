@@ -22,4 +22,6 @@ Nunca publique algo pela metade ou que quebre o jogo.
 - Gosto combinado para as telas: a cara do menu da versão 4.8 (letra de máquina de escrever, osso, preto e vermelho), só um
   pouco melhor acabada. Nem vazio demais, nem dourado ou cheio de enfeite. As coisas ficam nos mesmos lugares. A loja não muda.
 - Arquivo novo em `assets/` usa nome novo (o navegador guarda o antigo).
+- Mudou qualquer coisa em `assets/`? Rode `tools/lista_arquivos.py` (atualiza `assets/baixar.json`, o que o aparelho baixa na
+  primeira vez). O `sw.js` guarda esses arquivos no aparelho.
 - Responda em português simples e curto, com o nome exato dos botões.
