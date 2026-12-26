@@ -3,12 +3,14 @@
 //  - do arquivo assets/pessoa/formas1*.bin (feito por tools/pessoa/formas.py): quanto cada ponto da pele e da roupa anda no rosto, na mulher, no magro, no cheio e nos musculos;
 //  - contas feitas aqui (braco, coxa, cintura, pescoco... mais finos ou mais largos): a MESMA conta vale para a pele e para a roupa, entao uma nunca atravessa a outra;
 //  - ossos (tamanho da cabeca, das maos e dos pes, largura dos ombros, comprimento do pescoco).
+// O editor de rosto soma os arquivos assets/pessoa/rosto2_<parte>*.bin (tools/pessoa/rosto2.py), um por parte do rosto, baixado so quando a pessoa usa aquela parte.
+// Cada ajuste do rosto vale nos dois lados; 'chave + e' (n13e) e quanto o lado ESQUERDO dela sai do direito. A sobrancelha de pelo desenhado mora em 20_sobrancelha.js.
 // As juntas do braco e da perna nunca saem do lugar: todas as animacoes, cenas e o calculo do braco (21_braco.js) continuam valendo.
 // Cada forma vira uma copia das pecas chamada 'pele#chave', 'jaqueta#chave'... (so posicao e normal; o resto e emprestado da peca original).
 J.forma = (() => {
   const ARQ = 'formas1', PI = Math.PI, lim = (x, a, c) => x < a ? a : x > c ? c : x, sv = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, sino = (a, m, b, x) => x < m ? sv(a, m, x) : 1 - sv(m, b, x), P = () => J.pessoa, S = () => J.pessoa.estado;
   // ---------- as chaves ----------
-  const G = {}; const poe = (l, o) => l.split(' ').forEach(k => { G[k] = Object.assign({ min: -100, f: [1, 1] }, o); }); // f: quanto pesa o lado de menos e o de mais
+  const G = {}; const poe = (l, o) => l.split(' ').forEach(k => { G[k] = Object.assign({ min: -100, max: 100, f: [1, 1] }, o); }); // f: quanto pesa o lado de menos e o de mais
   poe('rc ri bm bv ql qa qf qm sa si sg sd ot oa od oy oi op ob oc nl nc np nx nt nn no nk nb bl bs bi ba bc bf et ea el ey', { dado: true, rosto: true }); // rosto, dos dois lados (menos e mais)
   poe('f1 f2 f3 f4 f5 f6 f7 qc e1 e2 e3 e4', { dado: true, rosto: true, min: 0 }); // formato do rosto, furinho do queixo, formato da orelha
   poe('xm', { dado: true, min: 0, corpo: true }); poe('xg', { dado: true, corpo: true, f: [1.35, 1.45] }); poe('xf', { dado: true, corpo: true, min: 0, f: [1, 1.8] }); // mulher; magro ou cheio; musculos
@@ -16,28 +18,40 @@ J.forma = (() => {
   poe('a0 a1 b0 b1 c0 c1 g0 g1 pl tp tc tb tq', { corpo: true }); // braco, antebraco, coxa, panturrilha, pescoco, torax, cintura, barriga, quadril
   poe('ct cl ca pc to m0 m1 pt pw', { osso: true }); // cabeca (tamanho, largura, altura), pescoco comprido, ombros, maos, pes
   poe('tn', { osso: true, cor: true }); // tom da pele: mais claro ou mais escuro (so muda a cor)
+  const NOVO = 'rosto2', ate = (l, a, b, sem) => { const r = []; for (let i = a; i <= b; i++) if (!(sem || []).includes(i)) r.push(l + i); return r.join(' '); };
+  const NOVAS = { rosto: ate('r', 10, 19), testa: ate('t', 10, 24), olhos: ate('o', 10, 14), nariz: ate('n', 10, 15), boca: ate('b', 10, 18), bochechas: ate('c', 10, 22), queixo: ate('q', 10, 20), maxilar: ate('m', 10, 25, [16, 19]), orelhas: ate('e', 10, 20) }; for (const p in NOVAS) poe(NOVAS[p], { dado: true, rosto: true, arq: p });
+  for (const k of ['t24', 'c21']) G[k].min = 0; // rugas da testa e covinhas: so aparecem
+  poe('o15 o16', { rosto: true, olho: true }); poe(ate('s', 10, 20), { rosto: true, sobr: true }); poe('sx', { rosto: true, sobr: true, min: 0, max: 24 }); // tamanho da iris e da pupila; sobrancelha (sx: qual desenho de pelo)
+  for (const k of 'rc ri f1 f2 f3 f4 f5 f6 f7 qc s18 s19 s20 n15 b17 q20 m22 m23 q14 q15'.split(' ').concat(NOVAS.rosto.split(' '))) G[k].centro = true; // (sem lado)
+  for (const k of ['r10', 'r11', 'r12', 'r13', 'r15', 'r17', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't18', 't19']) G[k].cranio = true;
   const CRANIO = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'rc', 'ri', 'xm'], VESTE = ['xm', 'xg', 'xf', 'u0', 'u1', 'tp', 'pl']; // o que mexe onde o cabelo nasce / nos ombros, onde o cabelo comprido encosta
   for (const [k, a, b] of [['f1', 1, 1.25], ['f2', 1, 1.8], ['f3', 1, 1.35], ['f4', 1, 1.6], ['f5', 1, 1.15], ['f6', 1, 1.25], ['f7', 1, 1.7], ['ri', 1.5, 1.35], ['ql', 1.4, 1.1], ['qa', 1.2, 1.15], ['qf', 1.35, 1.3], ['qm', 1.7, 1.7], ['ot', 1.15, 1.35], ['oi', 1.4, 1.35], ['nx', 0.62, 1.15], ['nc', 0.85, 1], ['nk', 1.2, 0.85], ['no', 1.4, 1.35], ['nb', 1.4, 1.4], ['nt', 1.2, 1.25], ['bs', 1.1, 0.95], ['el', 1.2, 1.3]]) G[k].f = [a, b];
+  for (const k of CRANIO) G[k].cranio = true; for (const k of Object.keys(G)) if (G[k].rosto && !G[k].centro) G[k + 'e'] = Object.assign({}, G[k], { lado: k, min: G[k].min - G[k].max, max: G[k].max - G[k].min }); // o lado esquerdo diferente do direito
+  const noLado = (f, k, esq) => (f[k] || 0) + (esq ? f[k + 'e'] || 0 : 0), daBase = k => G[k].lado || k; // (o valor de um ajuste em cada lado)
   // so passa o que existe, inteiro e dentro do limite (a ficha pode ter vindo pela rede)
-  function limpa(o) { if (!o || typeof o !== 'object') return null; const r = {}; let n = 0; for (const k in G) { const v = Math.round(lim(+o[k] || 0, G[k].min, 100)); if (v) { r[k] = v; n++; } } return n ? r : null; }
-  const chave = (f, so) => f ? Object.keys(f).filter(k => f[k] && (!so || so(k))).sort().map(k => k + f[k]).join('') : '';
+  function limpa(o) { if (!o || typeof o !== 'object') return null; const r = {}; let n = 0; for (const k in G) { if (!o[k]) continue; const g = G[k]; let v = +o[k] || 0; if (g.lado) { const b = G[g.lado], d = r[g.lado] || 0; v = lim(d + v, b.min, b.max) - d; } v = Math.round(lim(v, g.min, g.max)); if (v) { r[k] = v; n++; } } return n ? r : null; }
+  const chave = (f, so) => f ? Object.keys(f).filter(k => f[k] && (!so || so(k))).sort().map(k => k + '.' + f[k]).join('') : '';
   const igual = (a, b) => chave(limpa(a)) === chave(limpa(b));
   // a cor da pele com o tom da pessoa: escurece como a melanina (azul some antes do vermelho); clareando, nunca vira branco de papel
   const MEL = [0.62, 0.92, 1.16], CLA = [0.26, 0.40, 0.52]; function tom(cor, f) { const v = f && f.tn ? lim(+f.tn || 0, -100, 100) / 100 : 0; if (!v) return cor; const c = new THREE.Color(cor).convertSRGBToLinear(); ['r', 'g', 'b'].forEach((k, i) => { c[k] = v > 0 ? c[k] * Math.exp(-MEL[i] * v) : c[k] + (Math.min(0.93 - i * 0.12, c[k] * Math.exp(CLA[i])) - c[k]) * -v; }); return c.convertLinearToSRGB().getHex(); }
 
   // ---------- arquivo (FOR1) ----------
-  const D = {}, falta = {}; let INFO = null;
-  function ler(buf) {
+  const D = {}, lidos = {}; let INFO = null, nLidos = 0;
+  function ler(buf, arq) {
     const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x31524f46) throw new Error('forma: formato desconhecido'); const n = dv.getUint32(4, true), cab = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), base = 8 + n;
-    for (const m of cab.malhas) { const p = S().partes[m.nome]; if (p && p.geo.attributes.position.count !== m.vertices) throw new Error('forma: ' + m.nome + ' nao bate com o corpo'); D[m.nome] = m.formas.map(f => f.af ? { id: cab.alvos[f.a], af: f.af } : { id: cab.alvos[f.a], n: f.n, i: f.i ? new Uint16Array(buf, base + f.i[0], f.n) : null, k: f.k / (f.d16 ? 32767 : 127), d: f.d16 ? new Int16Array(buf, base + f.d16[0], f.n * 3) : new Int8Array(buf, base + f.d8[0], f.n * 3) }); }
-    if (cab.info && cab.info.xm) INFO = cab.info;
+    for (const m of cab.malhas) { const p = S().partes[m.nome]; if (p && p.geo.attributes.position.count !== m.vertices) throw new Error('forma: ' + m.nome + ' nao bate com o corpo'); D[m.nome] = (D[m.nome] || []).filter(q => q.arq !== arq).concat(m.formas.map(f => Object.assign({ arq, id: cab.alvos[f.a], b: cab.alvos[f.a].replace(/[+-]$/, ''), mais: !cab.alvos[f.a].endsWith('-') }, f.af ? { af: f.af } : { n: f.n, i: f.i ? new Uint16Array(buf, base + f.i[0], f.n) : null, k: f.k / (f.d16 ? 32767 : 127), d: f.d16 ? new Int16Array(buf, base + f.d16[0], f.n * 3) : new Int8Array(buf, base + f.d8[0], f.n * 3) }))); }
+    if (cab.info) INFO = Object.assign(INFO || {}, cab.info); lidos[arq] = ++nLidos;
   }
   const pedidos = {}; const SEPARADAS = ['moletom', 'camiseta', 'camisa', 'terno'];
-  function um(arq, de) { const st = S(), a = arq + '_' + ((st.partes[de] || {}).nivel || 'baixa'); if (!st.man || !st.man.bytes[a]) return Promise.resolve(false); if (!pedidos[a]) pedidos[a] = P().baixar('pessoa/' + a + '.bin', st.man.bytes[a]).then(b => { ler(b); return true; }).catch(e => { console.warn('forma:', arq, e && e.message); delete pedidos[a]; return false; }); return pedidos[a]; }
+  function um(arq, de) { const st = S(), a = arq + '_' + ((st.partes[de] || {}).nivel || 'baixa'); if (!st.man || !st.man.bytes[a]) return Promise.resolve(false); if (!pedidos[a]) pedidos[a] = P().baixar('pessoa/' + a + '.bin', st.man.bytes[a]).then(b => { ler(b, arq); return true; }).catch(e => { console.warn('forma:', arq, e && e.message); delete pedidos[a]; return false; }); return pedidos[a]; }
   // baixa o que falta para esta forma (e para a roupa, que tem o arquivo dela). Resolve true quando ha o que usar
-  const usaDado = f => !!f && Object.keys(f).some(k => G[k] && (G[k].dado || /^[uv]/.test(k))), doCorpo = f => !!f && Object.keys(f).some(k => /^(x[mgf]|[uv]\d)$/.test(k));
-  const pronta = (f, roupa) => !usaDado(f) || (!!D.pele && (!SEPARADAS.includes(roupa) || !doCorpo(f) || !!D[roupa]));
-  function pedir(f, roupa) { if (!usaDado(f)) return Promise.resolve(true); const l = [um(ARQ, 'pele')]; if (SEPARADAS.includes(roupa) && doCorpo(f)) l.push(um(ARQ + '_' + roupa, roupa)); /* (com o mesmo detalhe da peca que ja esta carregada) */ return Promise.all(l).then(r => r.every(Boolean)); }
+  const usaDado = f => arquivos(f).length > 0, doCorpo = f => !!f && Object.keys(f).some(k => /^(x[mgf]|[uv]\d)$/.test(k));
+  const arquivos = f => { const l = []; for (const k in f || {}) { const g = G[k]; if (!g || !(g.dado || /^[uv]\d$/.test(k))) continue; const a = g.arq ? NOVO + '_' + g.arq : ARQ; if (!l.includes(a)) l.push(a); } return l; }, temSobr = f => !!f && Object.keys(f).some(k => G[k] && G[k].sobr);
+  const pronta = (f, roupa) => arquivos(f).every(a => lidos[a]) && (!SEPARADAS.includes(roupa) || !doCorpo(f) || !!D[roupa]);
+  // (resolve true se a base chegou: uma parte do rosto que falhou fica no natural, o resto vale)
+  function pedir(f, roupa) { const n = arquivos(f), l = n.map(a => um(a, 'pele')); if (SEPARADAS.includes(roupa) && doCorpo(f)) l.push(um(ARQ + '_' + roupa, roupa)); /* (com o mesmo detalhe da peca que ja esta carregada) */ if (temSobr(f) && S().man && S().man.tex.sobrancelha) l.push(P().tex('sobrancelha', false).pronta.then(() => true)); return Promise.all(l).then(r => r.every((ok, i) => ok || (i < n.length && n[i] !== ARQ))); }
+  // o arquivo de uma parte do rosto (o editor pede quando a pessoa abre a parte)
+  const pedirParte = p => NOVAS[p] ? um(NOVO + '_' + p, 'pele') : Promise.resolve(true), temParte = p => !NOVAS[p] || !!lidos[NOVO + '_' + p];
 
   // ---------- de que parte do corpo e cada ponto (pelos pesos dos ossos) ----------
   // por ponto: braco direito de cima, antebraco direito, esquerdo de cima, antebraco esquerdo, coxa direita, canela direita, coxa esquerda, canela esquerda
@@ -57,11 +71,11 @@ J.forma = (() => {
   function somar(X, nome, f) {
     const L = D[nome]; if (!L) return; const P0 = S().partes[nome].geo.attributes.position.array, nv = X.length / 3, partes = K(f, 'xf') || K(f, 'u0') || K(f, 'u1') || K(f, 'v0') || K(f, 'v1'), pele = puro(nome) === 'pele';
     for (const q of L) {
-      const c = q.id, k = c.slice(0, 2), v = f[k] || 0, mais = c.length < 3 || c[2] === '+'; if (k === 'xf') { if (!partes) continue; // musculos: o geral e o de cada braco e perna. No peito e no ombro, sempre cobertos, a pele cresce menos que a roupa (nunca aparece por cima dela); perto do pulso quase nao cresce (o punho da camisa e justo)
+      const k = q.b, mais = q.mais; if (k === 'xf') { if (!partes) continue; // musculos: o geral e o de cada braco e perna. No peito e no ombro, sempre cobertos, a pele cresce menos que a roupa (nunca aparece por cima dela); perto do pulso quase nao cresce (o punho da camisa e justo)
         const R = regioes(nome), E = eixos(), ao = (e, o) => ((P0[o] - e.a[0]) * e.d[0] + (P0[o + 1] - e.a[1]) * e.d[1] + (P0[o + 2] - e.a[2]) * e.d[2]) / e.l, quanto = i => { const r = i * 8, o = i * 3, y = P0[o + 1], an = R[r + 1] + R[r + 3], br = R[r] + R[r + 2], m = G.xf.f[1]; if (an > 0.3) return m - (m - (pele ? 0.3 : 0.8)) * sv(0.45, 0.90, ao(E[R[r + 3] > R[r + 1] ? 1 : 0].bf, o)); if (!pele || y < 0.92 || y > 1.47) return m; return m * (1 - 0.45 * (br > 0.02 ? 1 - br * sv(0.36, 0.58, ao(E[R[r + 2] > R[r] ? 1 : 0].bu, o)) : 1) * (1 - sv(1.38, 1.47, y) * (1 - br))); }, g = K(f, 'xf'), u = [K(f, 'u0'), K(f, 'u1'), K(f, 'v0'), K(f, 'v1')].map(x => dois(x, 0.55, 1.05)); for (let j = 0, n = q.i ? q.n : nv; j < n; j++) { const i = q.i ? q.i[j] : j, r = i * 8, w = lim(g + u[0] * (R[r] + R[r + 1]) + u[1] * (R[r + 2] + R[r + 3]) + u[2] * (R[r + 4] + R[r + 5]) + u[3] * (R[r + 6] + R[r + 7]), -0.6, 1.35) * q.k * quanto(i); if (w) for (let e = 0; e < 3; e++) X[i * 3 + e] += q.d[j * 3 + e] * w; } continue; }
-      if (!v || (v > 0) !== mais) continue; const w = Math.abs(v) / 100 * G[k].f[mais ? 1 : 0];
+      const pes = v => v && (v > 0) === mais ? Math.abs(v) / 100 * G[k].f[mais ? 1 : 0] : 0, w0 = pes(f[k] || 0), w1 = pes(noLado(f, k, true)); if (!w0 && !w1) continue; const w = q.af ? (w0 + w1) / 2 : w0; // (w0: lado direito; w1: esquerdo; dentes e lingua: o meio dos dois)
       if (q.af) { const a = q.af; for (let i = 0; i < nv; i++) { const x = P0[i * 3], y = P0[i * 3 + 1] - 1.55, z = P0[i * 3 + 2] - 0.09; for (let e = 0; e < 3; e++) X[i * 3 + e] += w * (x * a[e] + y * a[3 + e] + z * a[6 + e] + a[9 + e]); } continue; }
-      const d = q.d, s = w * q.k; if (q.i) { const I = q.i; for (let j = 0, n = q.n; j < n; j++) { const o = I[j] * 3, e = j * 3; X[o] += d[e] * s; X[o + 1] += d[e + 1] * s; X[o + 2] += d[e + 2] * s; } } else for (let j = 0, n = nv * 3; j < n; j++) X[j] += d[j] * s;
+      const d = q.d, s = w * q.k; if (w0 !== w1) { for (let j = 0, n = q.i ? q.n : nv; j < n; j++) { const o = (q.i ? q.i[j] : j) * 3, e = j * 3, z = (w0 + (w1 - w0) * sv(-0.006, 0.006, P0[o])) * q.k; X[o] += d[e] * z; X[o + 1] += d[e + 1] * z; X[o + 2] += d[e + 2] * z; } } else if (q.i) { const I = q.i; for (let j = 0, n = q.n; j < n; j++) { const o = I[j] * 3, e = j * 3; X[o] += d[e] * s; X[o + 1] += d[e + 1] * s; X[o + 2] += d[e + 2] * s; } } else for (let j = 0, n = nv * 3; j < n; j++) X[j] += d[j] * s;
     }
   }
   // mais fino / mais largo: cada parte engorda em volta do proprio osso (braco, perna) ou da coluna (tronco, pescoco)
@@ -127,9 +141,9 @@ J.forma = (() => {
 
   // ---------- as pecas de cada forma ----------
   const deFio = /^(cabelo|touca)_/, SEMN = /^(sobr|cilios|dentes|lingua)$/, puro = n => n.replace(/[@#].*$/, '');
-  const mexe = { cabeca: f => CRANIO.some(k => f[k]), veste: f => VESTE.some(k => f[k]) };
+  const mexe = { cabeca: f => { for (const k in f) if (f[k] && G[k] && G[k].cranio) return true; return false; }, veste: f => VESTE.some(k => f[k]) };
   // esta peca muda com esta forma?
-  function afeta(nome, f) { if (deFio.test(nome)) return mexe.cabeca(f) || mexe.veste(f); for (const k in f) { const g = G[k]; if (!g || g.osso) continue; if (g.rosto ? nome === 'pele' || SEMN.test(nome) : !SEMN.test(nome) || k === 'xm') return true; } return false; }
+  function afeta(nome, f) { if (deFio.test(nome)) return mexe.cabeca(f) || mexe.veste(f); for (const k in f) { const g = G[k]; if (!g || g.osso || g.olho) continue; if (g.sobr) { if (nome === 'sobr') return true; continue; } if (g.rosto ? nome === 'pele' || SEMN.test(nome) : !SEMN.test(nome) || k === 'xm') return true; } return false; }
   function posicoes(nome, F) { // (guardadas enquanto a forma esta em uso)
     if (F.pos[nome]) return F.pos[nome]; const p = S().partes[nome], P0 = p.geo.attributes.position.array, X = F.vivas && F.vivas[nome] || new Float32Array(P0.length); X.set(P0); if (F.vivas) F.vivas[nome] = X;
     if (deFio.test(nome)) { if (nome.startsWith('touca_')) { const { V, W } = perto(nome), Z = S().partes.pele.geo.attributes.position.array, Y = posicoes('pele', F); for (let i = 0; i < X.length; i++) { const v = i - i % 3, e = i % 3; for (let k = 0; k < 3; k++) { const o = V[v + k] + e; X[i] += (Y[o] - Z[o]) * W[v + k]; } } } else seguir(X, P0, F); }
@@ -138,12 +152,12 @@ J.forma = (() => {
   }
   const usadas = []; // (as ultimas formas vestidas; as mais antigas saem da memoria)
   function preparar(f) { // a forma pronta para vestir: { f, k }
-    f = limpa(f); if (!f) return null; const k = '#' + chave(f, q => !G[q].osso); let F = usadas.find(u => u.k === k); if (F) usadas.splice(usadas.indexOf(F), 1); else F = { f, k, pos: {}, nomes: [] }; usadas.push(F); while (usadas.length > 10) solta(usadas.shift()); return F;
+    f = limpa(f); if (!f) return null; const k = '#' + chave(f, q => !G[q].osso); let F = usadas.find(u => u.k === k); if (F) { usadas.splice(usadas.indexOf(F), 1); if (F.faltou.some(a => lidos[a])) { solta(F); F.faltou = []; } } else F = { f, k, pos: {}, nomes: [], faltou: arquivos(f).filter(a => !lidos[a]) }; /* (uma parte que nao tinha chegado e chegou: refaz) */ usadas.push(F); while (usadas.length > 10) solta(usadas.shift()); return F;
   }
   function solta(F) { const st = S(), fora = g => { if (g && g.dispose) g.dispose(); }; for (const n of F.nomes) { fora((st.partes[n] || {}).geo); delete st.partes[n]; /* (devolve a memoria da placa; quem ainda estiver usando sobe de novo sozinho) */ for (const k in st.idx) if (k.startsWith(n + '|') || k.startsWith('toco|')) { if (k.startsWith('toco|') && !(st.idx[k].userData.toco && st.idx[k].userData.toco.userData.forma === F.k)) continue; fora(st.idx[k]); delete st.idx[k]; } } F.nomes = []; F.pos = {}; F.campo = null; }
   // devolve o nome da peca com a forma (criando se precisar). nome pode ser 'pele' ou 'pele@e' (com as expressoes)
   function peca(nome, F) {
-    const st = S(), b = puro(nome), p = st.partes[nome]; if (!F || !p || !st.partes[b] || nome.includes('@c')) return nome; if (!F.viva && !afeta(b, F.f)) return nome; const n = nome + F.k; if (st.partes[n]) return n;
+    const st = S(), b = puro(nome), p = st.partes[nome]; if (!F || !p || !st.partes[b] || nome.includes('@c')) return nome; if (b === 'sobr' && J.sobrancelha && J.sobrancelha.usa(F.f)) return J.sobrancelha.peca(nome, F); if (!F.viva && !afeta(b, F.f)) return nome; const n = nome + F.k; if (st.partes[n]) return n;
     if (F.viva && deFio.test(b)) { const t = b.slice(0, 6); F.nomes = F.nomes.filter(v => { if (!v.startsWith(t)) return true; const g = (st.partes[v] || {}).geo; if (g) g.dispose(); delete st.partes[v]; delete F.pos[puro(v)]; delete F.vivas[puro(v)]; return false; }); } // (no editor so o cabelo que esta na cabeca)
     const X = posicoes(b, F), g = new THREE.BufferGeometry(), A = p.geo.attributes; for (const a in A) if (a !== 'posT' && a !== 'norT') g.setAttribute(a, A[a]); const irma = nome !== b && st.partes[b + F.k]; // (com e sem expressoes: as mesmas posicoes)
     if (irma) { g.setAttribute('position', irma.geo.attributes.position); g.setAttribute('normal', irma.geo.attributes.normal); } else { g.setAttribute('position', new THREE.BufferAttribute(X, 3)); if (!SEMN.test(b) && !deFio.test(b)) { const N = new Int8Array(X.length / 3 * 4); normais(X, b, N); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); } }
@@ -151,12 +165,12 @@ J.forma = (() => {
   }
 
   // ---------- editor: uma forma so dele, que muda no lugar enquanto a pessoa arrasta ----------
-  let serie = 0; function viva(f) { return { f: limpa(f) || {}, k: '#viva' + (++serie), pos: {}, nomes: [], vivas: {}, viva: true }; }
+  let serie = 0; function viva(f) { return { f: limpa(f) || {}, k: '#viva' + (++serie), pos: {}, nomes: [], vivas: {}, viva: true, viu: nLidos }; }
   // troca os numeros e refaz so as pecas que mudaram. devolve as pecas refeitas
   function mudar(F, f) {
-    const st = S(), novo = limpa(f) || {}, dif = {}; for (const k in G) if ((novo[k] || 0) !== (F.f[k] || 0)) dif[k] = 1; F.f = novo; if (!Object.keys(dif).length) return []; if (CRANIO.some(k => dif[k]) || VESTE.some(k => dif[k])) F.campo = null;
+    const st = S(), novo = limpa(f) || {}, dif = {}; for (const k in G) if ((novo[k] || 0) !== (F.f[k] || 0) || (F.viu < nLidos && novo[k] && G[k].arq && lidos[NOVO + '_' + G[k].arq] > F.viu)) dif[k] = 1; F.f = novo; F.viu = nLidos; /* (o arquivo de uma parte acabou de chegar: os ajustes dela passam a valer) */ if (!Object.keys(dif).length) return []; if (mexe.cabeca(dif) || mexe.veste(dif)) F.campo = null;
     const ant = F.pos; F.pos = {}; const muda = n => afeta(n, dif); for (const n in ant) if (!muda(n)) F.pos[n] = ant[n]; const feitas = [];
-    for (const n of F.nomes) { const b = puro(n), p = st.partes[n]; if (!muda(b) || n.includes('@')) continue; const X = posicoes(b, F), g = p.geo; g.attributes.position.needsUpdate = true; if (X !== g.attributes.position.array) g.attributes.position.array.set(X); if (!SEMN.test(b) && !deFio.test(b)) { normais(X, b, g.attributes.normal.array); g.attributes.normal.needsUpdate = true; } p.posT = p.norT = null; feitas.push(b); } return feitas;
+    for (const n of F.nomes) { const b = puro(n), p = st.partes[n]; if (p && p.pelos) { if (muda('sobr') || muda('pele')) J.sobrancelha.refazer(p, F); continue; } if (!muda(b) || n.includes('@')) continue; const X = posicoes(b, F), g = p.geo; g.attributes.position.needsUpdate = true; if (X !== g.attributes.position.array) g.attributes.position.array.set(X); if (!SEMN.test(b) && !deFio.test(b)) { normais(X, b, g.attributes.normal.array); g.attributes.normal.needsUpdate = true; } p.posT = p.norT = null; feitas.push(b); } return feitas;
   }
 
   // ---------- ossos e olhos ----------
@@ -168,8 +182,11 @@ J.forma = (() => {
     const largo = Math.max(0, K(f, 'xg')) * 0.030 + Math.max(0, K(f, 'xf')) * 0.012 + Math.max(0, K(f, 'tc')) * 0.018 + Math.max(0, K(f, 'tq')) * 0.018 + Math.max(0, K(f, 'tp')) * 0.012 + mulher * 0.012;
     return { cab: [(1 + c) * (1 + l), (1 + c) * (1 + a), 1 + c], mao: [mao(0), mao(1)], pe: [1 + pw + pt * 0.5, 1 + pt], ombro: 1 + dois(K(f, 'to'), 0.075, 0.075) - 0.085 * mulher + 0.02 * Math.max(0, K(f, 'xf')), pescoco: dois(K(f, 'pc'), 0.012, 0.020), abre: [0, 1].map(i => largo * 2.6 + Math.max(0, K(f, 'a' + i)) * 0.03 + Math.max(0, K(f, 'u' + i)) * 0.03), folga: largo };
   }
-  // quanto andam o olho esquerdo (x para o outro lado no direito), o raio dele e o queixo
-  function olhos(f) { const r = { o: [0, 0, 0], r: 0, m: [0, 0, 0] }; if (!INFO || !f) return r; for (const k in f) { const g = G[k]; if (!g || !g.dado) continue; const e = INFO[k + (f[k] < 0 ? '-' : '+')] || (f[k] > 0 ? INFO[k] : null); if (!e || !e.o) continue; const w = Math.abs(f[k]) / 100 * g.f[f[k] < 0 ? 0 : 1]; for (let i = 0; i < 3; i++) { r.o[i] += e.o[i] * w; if (e.m) r.m[i] += e.m[i] * w; } r.r += e.o[3] * w; } return r; }
+  // quanto andam o olho direito [0] e o esquerdo [1], o raio de cada um, o tamanho da iris e da pupila e o queixo
+  function olhos(f) {
+    const r = { o: [[0, 0, 0], [0, 0, 0]], r: [0, 0], k: [[1, 1], [1, 1]], m: [0, 0, 0] }; if (!f) return r; for (const l of [0, 1]) { const v = noLado(f, 'o15', l) / 100, p = noLado(f, 'o16', l) / 100; r.k[l] = [1 + dois(v, 0.24, 0.28), 1 + dois(p, 0.52, 0.75)]; } if (!INFO) return r;
+    for (const k of new Set(Object.keys(f).filter(k => G[k] && G[k].dado).map(daBase))) for (const l of [0, 1]) { const v = noLado(f, k, l); if (!v) continue; const e = INFO[k + (v < 0 ? '-' : '+')] || (v > 0 ? INFO[k] : null); if (!e || !e.o) continue; const w = Math.abs(v) / 100 * G[k].f[v < 0 ? 0 : 1], o = l ? e.o : e.d || [-e.o[0], e.o[1], e.o[2], e.o[3]]; for (let i = 0; i < 3; i++) { r.o[l][i] += o[i] * w; if (e.m) r.m[i] += e.m[i] * w / 2; } r.r[l] += o[3] * w; } return r;
+  }
 
-  return { CHAVES: G, limpa, chave, igual, tom, pedir, pronta, usaDado, preparar, peca, viva, mudar, solta, ossos, olhos, ponto, posicoes, afeta, get info() { return INFO; }, dados: D };
+  return { CHAVES: G, NOVAS, noLado, pedirParte, temParte, limpa, chave, igual, tom, pedir, pronta, usaDado, preparar, peca, viva, mudar, solta, ossos, olhos, ponto, posicoes, afeta, get info() { return INFO; }, dados: D };
 })();

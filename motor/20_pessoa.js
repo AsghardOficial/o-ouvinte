@@ -208,6 +208,7 @@ J.pessoa = (() => {
             float soq = smoothstep( 0.037, 0.013, dO ), bor = smoothstep( 0.036, 0.016, dB ), l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, l * vec3( 0.66, 0.62, 0.69 ), 0.78 * uMon ); diffuseColor.rgb *= 1.0 - uMon * ( 0.95 * soq + ( 1.0 - soq ) * 0.86 * ve ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.050, 0.004, 0.006 ), bor * uMon * 0.88 ); }
             float aoV = vColor.r;`);
       }
+      if (o.puxa) f = f.replace('reflectedLight.directSpecular *= mix( 0.35, 1.0, aoV );', 'reflectedLight.directSpecular *= 0.14 * mix( 0.35, 1.0, aoV ); reflectedLight.indirectSpecular *= 0.3;'); // (pelo quase nao brilha: sem isto a sobrancelha escura fica marrom clara na luz)
       if (o.puxa) v = v.replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position = projectionMatrix * ( mvPosition + vec4( 0.0, 0.0, 0.0011, 0.0 ) );');
       if (o.fio) f = f.replace('#include <alphatest_fragment>', 'diffuseColor.a = clamp( ( diffuseColor.a - corte ) / max( fwidth( diffuseColor.a ) * 1.4, 0.02 ) + 0.5, 0.0, 1.0 );\n#include <alphatest_fragment>').replace('#include <common>', '#include <common>\nuniform float corte;');
       if (o.chapeu) { f = f.replace('#include <clipping_planes_fragment>', 'if ( vYr > corteY + max( 0.0, vZr ) * corteZ ) discard;\n#include <clipping_planes_fragment>').replace('#include <common>', '#include <common>\nvarying float vYr; varying float vZr; uniform float corteY, corteZ;'); v = v.replace('#include <common>', '#include <common>\nvarying float vYr; varying float vZr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYr = position.y; vZr = position.z;'); }
@@ -304,15 +305,16 @@ J.pessoa = (() => {
   }
   function criarOlho(pai, x, y, z, r, cor, ry) {
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry || 0; pai.add(g);
-    const m = new THREE.MeshStandardMaterial({ map: texOlho(cor), roughness: 0.09, metalness: 0, color: 0xc4c4c4 }); m.userData.hdFeito = m.userData.semRelevo = true;
+    const m = new THREE.MeshStandardMaterial({ map: texOlho(cor), roughness: 0.09, metalness: 0, color: 0xc4c4c4 }); m.userData.hdFeito = m.userData.semRelevo = true; const olK = { value: new THREE.Vector2(1, 1) }; // (tamanho da iris e da pupila)
     m.onBeforeCompile = sh => {
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOl; varying vec3 vCl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOl = normalize( position );\n#if __VERSION__ >= 300\n vCl = ( inverse( modelViewMatrix ) * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xyz - position;\n#else\n vCl = vec3( 0.0, 0.0, 1.0 );\n#endif');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOl; varying vec3 vCl;').replace('#include <map_fragment>', `vec3 vd = normalize( vCl ); float rI = length( vUv - 0.5 ) / 0.143; vec2 uvO = vUv - vd.xy / max( vd.z, 0.35 ) * 0.030 * smoothstep( 1.0, 0.6, rI );
+      sh.uniforms.olK = olK; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOl; varying vec3 vCl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOl = normalize( position );\n#if __VERSION__ >= 300\n vCl = ( inverse( modelViewMatrix ) * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xyz - position;\n#else\n vCl = vec3( 0.0, 0.0, 1.0 );\n#endif');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 olK; varying vec3 vOl; varying vec3 vCl;').replace('#include <map_fragment>', `vec3 vd = normalize( vCl ); float rI = length( vUv - 0.5 ) / 0.143; vec2 uvO = vUv - vd.xy / max( vd.z, 0.35 ) * 0.030 * smoothstep( 1.0, 0.6, rI / olK.x );
+        if ( abs( olK.x - 1.0 ) + abs( olK.y - 1.0 ) > 0.001 ) { vec2 dI = uvO - 0.5; float qI = length( dI ) / 0.143, fI = max( 1.7, olK.x * 1.35 ), pI = 0.40 * olK.y, nI = qI < olK.x ? qI / olK.x : qI < fI ? 1.0 + ( qI - olK.x ) * ( fI - 1.0 ) / ( fI - olK.x ) : qI; if ( nI < 1.0 ) nI = nI < pI ? nI * 0.40 / pI : 0.40 + ( nI - pI ) * 0.60 / ( 1.0 - pI ); uvO = 0.5 + dI * ( qI > 0.0001 ? nI / qI : 1.0 ); }
         vec4 texelColor = mapTexelToLinear( texture2D( map, uvO ) ); diffuseColor *= texelColor; float pal = ( 1.0 - 0.72 * smoothstep( 0.12, 0.50, vOl.y ) ) * ( 1.0 - 0.35 * smoothstep( 0.30, 0.62, -vOl.y ) ) * ( 1.0 - 0.55 * smoothstep( 0.55, 0.92, abs( vOl.x ) ) ); diffuseColor.rgb *= pal;`)
         .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= pal; reflectedLight.indirectSpecular *= pal; reflectedLight.directSpecular *= smoothstep( 0.2, 0.6, pal );');
     };
-    m.customProgramCacheKey = () => 'olhoP'; const globo = new THREE.Mesh(geomOlho(r), m); globo.userData.hdPersonagem = true; globo.receiveShadow = true; g.add(globo);
-    return { grupo: g, globo, olhar(dx, dy) { globo.rotation.y = dx; globo.rotation.x = -dy; } };
+    m.customProgramCacheKey = () => 'olhoP2'; const globo = new THREE.Mesh(geomOlho(r), m); globo.userData.hdPersonagem = true; globo.receiveShadow = true; g.add(globo);
+    return { grupo: g, globo, olhar(dx, dy) { globo.rotation.y = dx; globo.rotation.x = -dy; }, tamanho(iris, pupila) { olK.value.set(iris, pupila); } };
   }
 
   // ---------- esqueleto ----------
@@ -424,13 +426,19 @@ J.pessoa = (() => {
     const mCil = remendo(padrao({ map: tex('pelos', false), color: 0x060403, roughness: 0.6, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }), {});
     const sob = por1(st.partes[qual('sobr')].geo, mFio), cil = por1(st.partes[qual('cilios')].geo, mCil); semSombra(sob); semSombra(cil); sob.renderOrder = 1; cil.renderOrder = 2; miudos.sobr = sob; miudos.cilios = cil;
     mB = remendo(padrao({ map: tex('boca', true), color: 0xb0a8a0, roughness: 0.28 }), {}); miudos.dentes = por1(st.partes[qual('dentes')].geo, mB); miudos.lingua = por1(st.partes[qual('lingua')].geo, mB); semSombra(miudos.dentes); semSombra(miudos.lingua); }
+    // a sobrancelha pode ser a da malha (pelos) ou a de pelo desenhado (20_sobrancelha.js): a peca, a imagem, a forca e a cor
+    const corSob = new THREE.Color(0.02, 0.013, 0.01), corClara = new THREE.Color(0.46, 0.31, 0.17); function porSobr() {
+      const m = miudos.sobr; if (!m) return; let g = st.partes[qual('sobr')].geo, q = FM && J.sobrancelha ? J.sobrancelha.tinta(FM.f) : null; const im = q ? tex('sobrancelha', false) : null; if (im && !im.image) { im.pronta.then(() => { if (im.image) porSobr(); }); g = st.partes.sobr.geo; q = null; } /* (o desenho dos pelos ainda esta chegando: por enquanto fica a sobrancelha de sempre) */ m.geometry = g; if (g.morphTargetsRelative) { m.morphTargetInfluences = mf; if (!m.material.morphTargets) { m.material.morphTargets = m.material.morphNormals = true; m.material.needsUpdate = true; } }
+      m.material.map = tex(q ? 'sobrancelha' : 'pelos', false); m.material.opacity = q ? q.opacidade : 0.88; const c = m.material.color.copy(lin(corCab)).lerp(corSob, 0.35); if (q && q.tom > 0) c.multiplyScalar(1 - 0.82 * q.tom); else if (q && q.tom < 0) c.lerp(corClara, -q.tom * 0.75);
+    }
+    porSobr();
     // olhos: globo do jogo dentro das palpebras; piscar gira as palpebras de verdade
     const maos = [controleMao(por, 0), controleMao(por, 1)], exp = { medo: 0, boca: 0 };
     const olhos = o.semCabeca ? [] : E.olhos.map((p, i) => {
       const e = criarOlho(o.cab, p[0], p[1], p[2] - 0.0008, E.raioOlho * 0.985, o.pele.olho, (i ? 1 : -1) * 0.03);
       const s = por['palpS' + i], b = por['palpI' + i]; let pk = 0, dy = 0;
       const poe = () => { const a = pk * 0.62 - exp.medo * 0.16 * (1 - pk) + dy * -0.35; dobrar(s, a); dobrar(b, -pk * 0.13 + exp.medo * 0.05); };
-      return { grupo: e.grupo, globo: e.globo, piscar(k) { pk = k; poe(); }, olhar(x, y) { dy = y; e.olhar(x, y); poe(); } };
+      return { grupo: e.grupo, globo: e.globo, tamanho: e.tamanho, piscar(k) { pk = k; poe(); }, olhar(x, y) { dy = y; e.olhar(x, y); poe(); } };
     });
     api = Object.assign(api, {
       malhas, por, esq, maos, olhos, mPele, mBoca: mB, cz: E.cz, novo: true, aoMudar: null, mudou() { if (api.aoMudar) api.aoMudar(); },
@@ -449,19 +457,19 @@ J.pessoa = (() => {
     // liga as expressoes do rosto do adulto (para as cenas)
     function comRosto() {
       if (cri || exprOn || o.semCabeca) return; if (!st.partes['pele@e']) { pedirRosto().then(ok => { if (ok) comRosto(); }); return; } exprOn = true;
-      const p = api.peca, liga = (m, g) => { if (!m) return; m.geometry = g; m.morphTargetInfluences = mf; m.material.morphTargets = m.material.morphNormals = true; m.material.needsUpdate = true; }; liga(malhas.find(m => m.material === mPele), fatia(qual('pele'), b => b & bit(p), p)); liga(miudos.sobr, st.partes[qual('sobr')].geo); liga(miudos.cilios, st.partes[qual('cilios')].geo);
+      const p = api.peca, liga = (m, g) => { if (!m) return; m.geometry = g; m.morphTargetInfluences = mf; m.material.morphTargets = m.material.morphNormals = true; m.material.needsUpdate = true; }; liga(malhas.find(m => m.material === mPele), fatia(qual('pele'), b => b & bit(p), p)); liga(miudos.sobr, st.partes[qual('sobr')].geo); porSobr(); liga(miudos.cilios, st.partes[qual('cilios')].geo);
     }
     // o corpo montado pela pessoa: olhos, palpebras e queixo no lugar novo (as malhas ja vem prontas de J.forma.peca)
     const mover = (n, p) => { por[n].position.fromArray(p); esq.boneInverses[E.ossos.indexOf(n)].makeTranslation(-p[0], -p[1] - 1.6, -p[2] - E.cz); };
     function lugares(f) {
-      const q = J.forma.olhos(f); E.olhos.forEach((p0, i) => { const s = i ? 1 : -1, p = [p0[0] + s * q.o[0], p0[1] + q.o[1], p0[2] + q.o[2]]; mover('palpS' + i, p); mover('palpI' + i, p); olhos[i].grupo.position.set(p[0], p[1], p[2] - 0.0008); olhos[i].grupo.scale.setScalar((E.raioOlho + q.r) / E.raioOlho); }); mover('maxilar', E.zero.maxilar.slice(0, 3).map((x, e) => x + q.m[e]));
+      const q = J.forma.olhos(f); E.olhos.forEach((p0, i) => { const p = p0.map((x, e) => x + q.o[i][e]); olhos[i].tamanho(q.k[i][0], q.k[i][1]); mover('palpS' + i, p); mover('palpI' + i, p); olhos[i].grupo.position.set(p[0], p[1], p[2] - 0.0008); olhos[i].grupo.scale.setScalar((E.raioOlho + q.r[i]) / E.raioOlho); }); mover('maxilar', E.zero.maxilar.slice(0, 3).map((x, e) => x + q.m[e]));
       const U = mPele.userData.uni; if (U.pmA) ['pmA', 'pmB', 'pmC', 'pmD', 'pmE'].forEach((n, i) => U[n].value.fromArray(J.forma.ponto(PONTOS[i], FM)));
     }
-    function refazer() { vestirRoupa(); if (botas) botas.geometry = st.partes[qual('bota')].geo; for (const n in miudos) miudos[n].geometry = st.partes[qual(n)].geo; porCabelo(cabAgora); lugares(FM ? FM.f : null); if (api._soCorpo) { api._soCorpo = false; api.soCorpo(true); } }
+    function refazer() { vestirRoupa(); if (botas) botas.geometry = st.partes[qual('bota')].geo; for (const n in miudos) miudos[n].geometry = st.partes[qual(n)].geo; porSobr(); porCabelo(cabAgora); lugares(FM ? FM.f : null); if (api._soCorpo) { api._soCorpo = false; api.soCorpo(true); } }
     if (FM && !o.semCabeca) lugares(FM.f); else if (forma) { const p = pecaDe(o.roupa); pedir(p).then(() => J.forma.pedir(forma, p)).then(ok => { if (!ok || cri || FM) return; FM = J.forma.preparar(forma); refazer(); api.mudou(); }); }
-    api.formaAgora = () => FM; api.cabelo = nome => { porCabelo(nome); }; api.corCabelo = c => { corCab = c; porCabelo(cabAgora); if (miudos.sobr) miudos.sobr.material.color.copy(lin(c)).lerp(new THREE.Color(0.02, 0.013, 0.01), 0.35); };
+    api.formaAgora = () => FM; api.cabelo = nome => { porCabelo(nome); }; api.corCabelo = c => { corCab = c; porCabelo(cabAgora); porSobr(); };
     // o editor da loja: muda o corpo na hora, no lugar. Devolve true quando deu (os arquivos ja chegaram)
-    api.formar = f => { if (cri || o.semCabeca || !J.forma || !J.forma.pronta({ xm: 1, xg: 1 }, api.peca)) return false; forma = J.forma.limpa(f); if (!FM || !FM.viva) { FM = J.forma.viva(f); refazer(); } else { J.forma.mudar(FM, f); lugares(FM.f); } return true; };
+    api.formar = f => { if (cri || o.semCabeca || !J.forma || !J.forma.pronta({ xm: 1, xg: 1 }, api.peca)) return false; forma = J.forma.limpa(f); if (!FM || !FM.viva) { FM = J.forma.viva(f); refazer(); } else { J.forma.mudar(FM, f); porSobr(); lugares(FM.f); } return true; };
     // o adulto vira a crianca: troca a forma de cada peca, o lugar dos olhos, das palpebras e do queixo, e o cabelo
     function virarCrianca() {
       const C = st.esqC, move = (n, p) => { por[n].position.fromArray(p); esq.boneInverses[E.ossos.indexOf(n)].makeTranslation(-p[0], -p[1] - 1.6, -p[2] - E.cz); }; cri = true;

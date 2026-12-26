@@ -10,7 +10,7 @@ J.fotosLoja = (() => {
   }
   function preparar(cat) {
     const d = D[cat]; if (!d || !vale) return false; if (!regra[cat] && d.img) { try { estilo(cat, blob(d.img)); d.img = null; } catch (e) { vale = false; return false; } } // (sem a pequena: so a nitida, que pode nao chegar; quem chama confere com pronta())
-    if (!pedida[cat]) { pedida[cat] = true; const im = new Image(), u = (J.RAIZ || '') + 'assets/' + d.arq; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { d.ok = true; estilo(cat, u); (d.espera || []).splice(0).forEach(f => f()); }); im.onerror = () => {}; im.src = u; }
+    if (!pedida[cat]) { pedida[cat] = true; const im = new Image(), u = (J.RAIZ || '') + 'assets/' + d.arq; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { d.ok = true; estilo(cat, u); (d.espera || []).splice(0).forEach(f => f()); }); im.onerror = () => { pedida[cat] = false; d.erros = (d.erros || 0) + 1; if (d.erros < 4) setTimeout(() => preparar(cat), d.erros * 4000); }; im.src = u; } // (internet que caiu no meio: tenta de novo sozinha e quando a pessoa abrir a parte outra vez)
     return true;
   }
   const tem = (cat, id) => !!(vale && D[cat] && D[cat].ids.includes(id));
@@ -295,14 +295,14 @@ J.criarPalcoLoja = function (o) {
     else if (n === 'pisca') { const f = Math.max(0, 1 - Math.abs(q - 0.35) / 0.13); bn.olhos.forEach(e => e.piscar(f)); C.rotation.z += 0.06 * w; }
   }
   function olhar(t) { // a cabeca e os olhos procuram quem esta olhando (no computador seguem o mouse)
-    const rel = volta(-giro), mira = cat === 'mt' && (mexeu || (plEx && plEx.fixa)) ? 0 : Math.abs(rel) < 1.9 ? rel : 0, dx = temMouse ? mx * 0.50 : Math.sin(t * 0.43) * 0.10, dy = temMouse ? my * 0.16 : Math.sin(t * 0.31) * 0.03, vai = bn.novo ? 0.92 : 0.28; bn.cab.rotation.y = lim(mira * 0.72 + dx, -vai, vai); bn.cab.rotation.x = bn.novo ? dy : 0; if (bn.olhos && bn.novo) bn.olhos.forEach(e => e.olhar(lim(mira * 0.28 + dx * 0.4 + Math.sin(t * 1.13) * 0.03, -0.42, 0.42), -dy * 0.6));
+    const rel = volta(-giro), mira = cat === 'mt' && (mexeu || (plEx && plEx.fixa)) ? 0 : Math.abs(rel) < 1.9 ? rel : 0, dx = P.parado ? 0 : temMouse ? mx * 0.50 : Math.sin(t * 0.43) * 0.10, dy = P.parado ? 0 : temMouse ? my * 0.16 : Math.sin(t * 0.31) * 0.03, /* (parado: a pessoa esta puxando o rosto) */ vai = bn.novo ? 0.92 : 0.28; bn.cab.rotation.y = lim(mira * 0.72 + dx, -vai, vai); bn.cab.rotation.x = bn.novo ? dy : 0; if (bn.olhos && bn.novo) bn.olhos.forEach(e => e.olhar(lim(mira * 0.28 + dx * 0.4 + Math.sin(t * 1.13) * 0.03, -0.42, 0.42), -dy * 0.6));
   }
   let cabS = 0, clar = 0.88; const wp = V(0, 0, 0), wq = new THREE.Quaternion(), wd = V(0, 0, 0);
   function quadro(dt, t, w, h) {
     // troca de roupa: a luz da loja falha por um instante e ele aparece vestido
     if (fila && fila.ja) { if (fila.ok || (fila.t += dt) > 6) { const f = fila; fila = null; trocar(f[0], f[1]); } escuro = Math.max(0, escuro - dt / 0.26); } else if (fila && (fila.ok || (fila.t += dt) > 1.6)) { escuro = Math.min(1, escuro + dt / 0.10); if (escuro >= 1) { trocar(fila[0], fila[1]); fila = null; if (gesto) gesto = null; if (mon) { boca = 1.3; rosnar(); } } } else escuro = Math.max(0, escuro - dt / 0.26); P.brilho = 1 - 0.95 * sv(escuro);
     const p = plano(), k = primeira ? 1 : 1 - Math.exp(-dt * 5.2); if (primeira) medir();
-    livre += dt; if (livre > 5 && !arrasta.size && !(cat === 'mt' && mexeu)) { if (Math.abs(vel) < 0.002) { const alvo = base + Math.sin(t * 0.42) * p.a; giro += volta(alvo - giro) * (primeira ? 1 : 1 - Math.exp(-dt * 2.6)); } } if (!arrasta.size) { vel *= Math.pow(0.02, dt); giro += vel; }
+    livre += dt; if (livre > 5 && !arrasta.size && !(cat === 'mt' && mexeu)) { if (Math.abs(vel) < 0.002) { const alvo = base + (P.parado ? 0 : Math.sin(t * 0.42) * p.a); giro += volta(alvo - giro) * (primeira ? 1 : 1 - Math.exp(-dt * 2.6)); } } if (!arrasta.size) { vel *= Math.pow(0.02, dt); giro += vel; }
     roda += dt; const extra = roda < 1.5 ? sv(roda / 1.5) * 2 * PI : 0, g = giro + extra;
     if (bn) {
       bn.grupo.rotation.y = g; bn.grupo.position.y = 0; solto.forEach(q => q[0].quaternion.copy(q[1])); bn.animar(t * 1.5, 0, false, { t }); if (cat !== 'lanterna' && bn.novo && bn.fecharMao) bn.fecharMao(0, 0.26 + 0.03 * Math.sin(t * 0.6)); if (bn.cab) { olhar(t); cabS += (bn.cab.rotation.y - cabS) * (1 - Math.exp(-dt * 5)); bn.cab.rotation.y = cabS; } gesticular(dt);
@@ -315,7 +315,7 @@ J.criarPalcoLoja = function (o) {
     // camera: chega perto da parte do corpo de que se fala, com a ficha do lado (ou embaixo)
     const T2 = Math.tan(camera.fov * GR / 2), ay = Math.max(0.3, 1 - area.B - area.T), ax = Math.max(0.3, 1 - area.L - area.R), alvoY = lim(p.y + desce, 0.12, Math.max(0.9, altura)); F.y += (alvoY - F.y) * k; F.h += (p.h * zoom - F.h) * k; F.l += (p.l * zoom - F.l) * k; F.alt += (p.alt - F.alt) * k; F.cy += (ay - F.cy) * k; F.cx += (ax - F.cx) * k; F.dx += ((area.L - area.R) / 2 - F.dx) * k; F.x += ((p.x || 0) - F.x) * k; F.dy += ((area.T - area.B) / 2 - F.dy) * k; primeira = false;
     camera.aspect = w / h; if (P.cam) { const c = P.cam; camera.clearViewOffset(); camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); camera.updateProjectionMatrix(); return; }
-    const d = Math.max(F.h / T2 / F.cy, F.l / (T2 * camera.aspect) / F.cx), az = temMouse ? mx * 0.035 : 0, el = F.alt + (temMouse ? -my * 0.02 : 0); camera.near = lim(d * 0.12, 0.03, 0.1); camera.position.set(F.x + Math.sin(az) * d, Math.max(0.1, F.y + Math.sin(el) * d), Math.cos(az) * Math.cos(el) * d); camera.lookAt(F.x, F.y, 0); camera.setViewOffset(w, h, -F.dx * w, -F.dy * h, w, h); espelhar(k);
+    const d = Math.max(F.h / T2 / F.cy, F.l / (T2 * camera.aspect) / F.cx), mv = temMouse && !P.parado, az = mv ? mx * 0.035 : 0, el = F.alt + (mv ? -my * 0.02 : 0); camera.near = lim(d * 0.12, 0.03, 0.1); camera.position.set(F.x + Math.sin(az) * d, Math.max(0.1, F.y + Math.sin(el) * d), Math.cos(az) * Math.cos(el) * d); camera.lookAt(F.x, F.y, 0); camera.setViewOffset(w, h, -F.dx * w, -F.dy * h, w, h); espelhar(k); if (P.depois) P.depois(camera, w, h);
   }
   // o espelho acompanha a camera: sempre reflete quem esta no tablado
   const eP = V(0, 0, 0), eA = V(0, 0, 0), eB = V(0, 0, 0);

@@ -6,18 +6,20 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
-RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); FONTE = sys.argv[1]; VERSAO = {'cabelo': 'd'}  # (mudou uma folha que ja esta no ar: troque a letra dela, o navegador guarda a antiga)
+RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); FONTE = sys.argv[1]; VERSAO = {'cabelo': 'd', 'mtp': 'b', 'mtm': 'b', 'mtf': 'b'}  # (mudou uma folha que ja esta no ar: troque a letra dela, o navegador guarda a antiga)
 n = lambda p, a, b: ['%s%d' % (p, i) for i in range(a, b)]
 CAT = {  # categoria: (ids, colunas, lado grande, lado pequeno, jeito)
   'roupa': (n('roupa', 0, 30), 6, 256, 104, 'busto'), 'cabelo': (n('cab', 0, 31), 6, 256, 104, 'busto'), 'chapeu': (n('chapeu', 1, 23), 6, 256, 104, 'busto'),
   'extra': (['extra0'] + n('extra', 2, 12), 4, 256, 104, 'solto'), 'lanterna': (n('lant', 0, 5), 5, 256, 104, 'solto'), 'pele': (n('pele', 0, 5), 5, 256, 104, 'busto'),
   'monstro': (n('mon', 0, 5), 5, 256, 104, 'busto'), 'skin': (['skin0', 'skinGru', 'skinNerd', 'skinPombo', 'skinUni', 'skinMarq', 'skinRoxo', 'skinGato'], 4, 256, 104, 'busto'),
   'tinta': (n('tinta', 0, 12), 6, 132, 48, 'cheio'), 'olho': (n('olho', 0, 9), 5, 132, 48, 'cheio'),
-  # tela "Construa personagem" (tools/loja/fotos_moldes.js): partes do corpo; modelos prontos no rosto de homem e no de mulher
-  'mtp': ('Pcorpo Pcabeca Ptronco Pbraco Pperna Ppes tipo peso pele cabelo rosto sobrancelha olhos nariz boca orelhas bochechas queixo pescoco ombros peito barriga cintura quadril braco antebraco mao coxa panturrilha'.split(), 6, 160, 60, 'parte'),
+  # tela "Construa personagem" (tools/loja/fotos_moldes.js): partes do corpo; peso no corpo de homem e no de mulher
+  'mtp': ('Pcorpo Pcabeca Ptronco Pbraco Pperna Ppes tipo peso pele cabelo rosto testa sobrancelha olhos nariz boca orelhas bochechas queixo maxilar pescoco ombros peito barriga cintura quadril braco antebraco mao coxa panturrilha'.split(), 6, 160, 60, 'parte'),
   'mtt': (n('tipo', 0, 2), 2, 340, 96, 'parte'),
-  'mtm': (n('peso', 0, 6) + n('rosto', 0, 8) + n('sobrancelha', 0, 8) + n('olhos', 0, 8) + n('nariz', 0, 9) + n('boca', 0, 8) + n('orelhas', 0, 9) + n('bochechas', 0, 4) + n('queixo', 0, 9), 9, 160, 56, 'parte'),
-  'mtf': (n('peso', 0, 6) + n('rosto', 0, 8) + n('sobrancelha', 0, 8) + n('olhos', 0, 8) + n('nariz', 0, 9) + n('boca', 0, 8) + n('orelhas', 0, 9) + n('bochechas', 0, 4) + n('queixo', 0, 9), 9, 160, 0, 'parte')}  # (lado pequeno 0: so a versao nitida, pedida quando precisa)
+  'mtm': (n('peso', 0, 6), 6, 160, 56, 'parte'), 'mtf': (n('peso', 0, 6), 6, 160, 0, 'parte')}  # (lado pequeno 0: so a versao nitida, pedida quando precisa)
+
+# os 16 formatos de cada parte do rosto (41_rostos.js): uma folha para o rosto de homem (rh_) e uma para o de mulher (rm_), pedidas quando a pessoa abre a parte. As fotos ficam em <pasta>/rh e <pasta>/rm
+PARTES = 'rosto testa sobrancelha olhos nariz boca orelhas bochechas queixo maxilar'.split(); CAT.update({s + p: (n(p, 0, 16), 4, 208, 0, 'parte') for p in PARTES for s in ('rh_', 'rm_')})
 
 def ajusta(im, jeito):  # cor um pouco mais viva, contraste leve e, nos bustos, a base some no cartao
     a = np.asarray(im.convert('RGBA'), dtype=np.float32) / 255; c, al = a[..., :3], a[..., 3:4]
@@ -43,8 +45,8 @@ def folha(fotos, cols, lado, cheio):
 def webp(im, q): b = io.BytesIO(); im.save(b, 'WEBP', quality=q, alpha_quality=85, method=6); return b.getvalue()
 
 def categoria(cat):
-    ids, cols, G, P, jeito = CAT[cat]; onde = lambda i: next(p for p in (os.path.join(FONTE, cat, i + '.png'), os.path.join(FONTE, i + '.png')) if os.path.exists(p)); fotos = [ajusta(Image.open(onde(i)), jeito) for i in ids]; cheio = jeito == 'cheio'  # (mtf: o que nao tiver foto propria usa a de homem, como as orelhas)
-    return cat, webp(folha(fotos, cols, G, cheio), 84 if jeito == 'parte' else 86), webp(folha(fotos, cols, P, cheio), 66) if P else b''
+    ids, cols, G, P, jeito = CAT[cat]; onde = lambda i: next(p for p in (os.path.join(FONTE, cat, i + '.png'), os.path.join(FONTE, cat[:2], i + '.png'), os.path.join(FONTE, i + '.png')) if os.path.exists(p)); fotos = [ajusta(Image.open(onde(i)), jeito) for i in ids]; cheio = jeito == 'cheio'  # (mtf: o que nao tiver foto propria usa a de homem, como as orelhas)
+    return cat, webp(folha(fotos, cols, G, cheio), (80 if cat[:3] in ('rh_', 'rm_') else 84) if jeito == 'parte' else 86), webp(folha(fotos, cols, P, cheio), 66) if P else b''
 
 SAI = RAIZ + '/motor/39_loja_dados.js'; quais = sys.argv[2:] or list(CAT); dados, tG, tP = {}, 0, 0
 if sys.argv[2:]: t = open(SAI).read(); dados = json.loads(t[t.index('{'):t.rindex('}') + 1])
