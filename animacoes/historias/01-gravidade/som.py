@@ -4,6 +4,8 @@ from som import *  # noqa: F401,F403
 B, V, FIM = {}, [], {}
 
 
+LIMPA = [('r4', 2, .32), ('f5', 2, .32), ('f1', 1, .45), ('r5', 0, .5), ('f4', 0, .5)]  # palavras coladas num golpe: (fala, pedaco, quanto sobra do fundo)
+
 def efeitos(M, P, F):
     f, amb = M.fx, M.ambiente
     mur, fes, pan = torcida(20., 'murmurio'), torcida(20., 'festa', 31), torcida(20., 'panico', 32)

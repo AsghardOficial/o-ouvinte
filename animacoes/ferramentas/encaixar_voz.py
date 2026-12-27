@@ -98,8 +98,8 @@ def main():
         print('\n\n'.join(' '.join(pedaco(p) for p in x.replace('*', '').split('/')) for _, x, _ in rot['falas'])); return
     guia, tempo = ler(os.path.join(o.guia, 'narracao.flac')), json.load(open(os.path.join(o.guia, 'tempo.json'), encoding='utf-8')); G = {f['id']: f for f in tempo['falas']}
     falas = [(i, [pedaco(p) for p in x.split('/')], pa) for i, x, pa in rot['falas']]; quieto = {(i, k): silencio(p) for i, x, _ in rot['falas'] for k, p in enumerate(x.split('/'))}; todos = [(i, k) for i, ps, _ in falas for k in range(len(ps))]; assert all(len(G[i]['pedacos']) == len(ps) for i, ps, _ in falas), 'a guia e de outro roteiro: rode o narrar.py antes'
-    x = np.concatenate([np.concatenate([ler(v, ['-af', f'atempo={o.vel}'] if o.vel != 1 else []), np.zeros(int(.35 * SR))]) for v in o.vozes]); x = passa(x, 70); x *= .1 / np.sqrt((x[np.abs(x) > .01] ** 2).mean()); e = energia(x); corte = max(np.percentile(e, 3) + 9, np.percentile(e, 80) - 30)
-    ts = achar(x, guia, tempo, [G[i]['pedacos'][k]['ini'] for i, k in todos]); em = assentar(x, ts, corte); n = {q: j for j, q in enumerate(todos)}
+    x = np.concatenate([np.zeros(int(.3 * SR))] + [np.concatenate([ler(v, ['-af', f'atempo={o.vel}'] if o.vel != 1 else []), np.zeros(int(.35 * SR))]) for v in o.vozes]); x = passa(x, 70); x *= .1 / np.sqrt((x[np.abs(x) > .01] ** 2).mean()); e = energia(x); corte = max(np.percentile(e, 3) + 9, np.percentile(e, 80) - 30)
+    ts = achar(x, guia, tempo, [G[i]['pedacos'][k]['ini'] for i, k in todos]); em = assentar(x, ts, corte); em[0] = (0., fala_em(x, 0, len(x) / SR, corte)[0]); n = {q: j for j, q in enumerate(todos)}
     t, out, novas = .35, [np.zeros(int(.35 * SR))], []; rampa = lambda y, a=.004, b=.012: y * np.minimum(1, np.minimum(np.arange(len(y)) / (a * SR), np.arange(len(y))[::-1] / (b * SR)))
     for q, (i, ps, pausa) in enumerate(falas):
         j0 = n[(i, 0)]; a = em[j0][1] - .015; b = em[j0 + len(ps)][0] + .05 if j0 + len(ps) < len(em) else len(x) / SR; a, b = fala_em(x, max(0, a - .03), b, corte - 4); a = max(0, a - .02); b = min(len(x) / SR, b + .06)

@@ -210,7 +210,7 @@ class Mesa:
         """repete um fundo de t0 a t1; vol pode ser numero ou lista de pontos (t absoluto, volume)"""
         d = t1 - t0; n = int(d * SR); x = x if x.ndim == 2 else np.stack([x, np.roll(x, 4000)], 1); k = int(np.ceil(n / len(x))) + 1; o = int(t0 * 7919) % len(x); y = np.concatenate([x] * k)[o:o + n] if o + n <= k * len(x) else np.resize(x, (n, 2)); y = borda(y.copy(), entra, sai)
         v = vol if np.isscalar(vol) else curva(d, *[(a - t0, b) for a, b in vol])[:, None]; self.poe('fundo', y * v, t0, 1, 0, eco)
-    def mistura(self, voz, vol_voz=.80, vol=(1., 1., 1.), eco=(1.1, 2.4), baixa=(.55, .30, .50), meio=.45, alvo=12.):
+    def mistura(self, voz, vol_voz=.80, vol=(1., 1., 1.), eco=(1.1, 2.4), baixa=(.55, .30, .50), meio=.45, alvo=12., limpa=()):
         """junta tudo, abaixando musica, efeitos e fundo enquanto o narrador fala; meio = corte extra so na faixa da voz (300-4000 Hz); alvo = quantos dB a voz fica acima do resto nessa faixa (o grave do golpe passa inteiro)"""
         env = np.abs(voz[:, 0] if voz.ndim == 2 else voz); env = signal.sosfiltfilt(signal.butter(1, 5, 'low', fs=SR, output='sos'), env); env = np.clip(env / .10, 0, 1); env = np.pad(env, (0, max(0, self.n - len(env))))[:self.n, None]
         r1, r2 = sala(1.1, 60), sala(eco[1], 70); y = np.zeros((self.n, 2)); vao = np.ones(self.n)
@@ -222,6 +222,10 @@ class Mesa:
         v1 = voz[:, 0] if voz.ndim == 2 else voz; v1 = np.pad(v1, (0, max(0, self.n - len(v1))))[:self.n] * vol_voz; liso = lambda x, f: np.maximum(signal.sosfiltfilt(signal.butter(1, f, 'low', fs=SR, output='sos'), x), 1e-6); fb = signal.butter(2, [300, 4000], 'band', fs=SR, output='sos')
         ev = liso(np.abs(signal.sosfilt(fb, v1)), 9); ef = liso(np.abs(faixa).mean(1), 30); g = np.clip(ev / (ef * 10 ** (alvo / 20)), .045, 1); g = liso(1 - np.clip(env[:, 0] * 1.8, 0, 1) * (1 - g), 22)[:, None]
         alto = signal.sosfiltfilt(signal.butter(1, 4000, 'high', fs=SR, output='sos'), y, axis=0); y = y - faixa * (1 - g) - alto * (1 - g) * .6; y = y - signal.sosfiltfilt(signal.butter(1, 75, 'low', fs=SR, output='sos'), y, axis=0) * .58 - signal.sosfiltfilt(signal.butter(1, 6500, 'high', fs=SR, output='sos'), y, axis=0) * .42  # grave que o celular nem toca (so roubaria volume da voz) e chiado agudo
+        if len(limpa):  # palavra que cai junto do golpe: o meio e o agudo do fundo descem mais, o grave do golpe continua
+            k = np.ones(self.n)
+            for a, b, v in limpa: i, j = int(a * SR), int(b * SR); k[i:j] = np.minimum(k[i:j], v)
+            y = y - signal.sosfiltfilt(signal.butter(1, 220, 'high', fs=SR, output='sos'), y, axis=0) * (1 - liso(k, 20))[:, None]
         y = limita(passa(y - signal.sosfiltfilt(signal.butter(1, 180, 'low', fs=SR, output='sos'), y, axis=0) * .30 * env, 38), .74)  # o fundo tem teto proprio: um golpe forte nao empurra a voz para baixo
         v = voz if voz.ndim == 2 else np.stack([voz, voz], 1); v = np.pad(v, ((0, max(0, self.n - len(v))), (0, 0)))[:self.n]; return y + v * vol_voz, y
 def amacia(v, corte=4800, alvo=.34):
