@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+// Revisao automatica de um ato, quadro a quadro, sem desenhar: revisar.html?ato=torre  (use com ferramentas/revisar.sh)
+// Procura: saltos no movimento, pes escorregando, afundando ou flutuando, lutador parado de costas, cortado no quadro ou escondido pelo cenario, camera que pula.
+import * as THREE from '../js/lib/three.js'; import { Filme, QUALIDADES } from '../js/filme.js'; import * as rot from '../js/roteiros.js';
+const Q = new URLSearchParams(location.search), nome = Q.get('ato'), FPS = +(Q.get('fps') || 60), R = [], diz = (tipo, T, txt, peso = 0) => R.push({ tipo, T, txt, peso });
+const f = new Filme(document.createElement('canvas'), { ...QUALIDADES.leve }); f.base = '../'; f.semAquecer = true; await f.carregar({ CENARIOS: rot.CENARIOS, ATOS: rot.ATOS }); f.motor.desenhar = () => { };
+const a = f.atos.find(x => x.nome === nome), V = () => new THREE.Vector3(), J = ['cabeca', 'peito', 'quadril', 'maoL', 'maoR', 'peL', 'peR', 'dedoL', 'dedoR', 'anteL', 'anteR', 'canelaL', 'canelaR'], G = 180 / Math.PI, NOMES = { n: 'Breu', b: 'Bronze' }, tv = V(), tq = new THREE.Quaternion(), raio = new THREE.Raycaster();
+const ang = (x) => { x %= 2 * Math.PI; return x > Math.PI ? x - 2 * Math.PI : x < -Math.PI ? x + 2 * Math.PI : x; };
+const H = { n: [], b: [], c: [] }, aberto = {}, intervalo = (k, liga, T, dados, fim) => { const x = aberto[k]; if (liga) { if (!x) aberto[k] = { T, n: 1, d: dados ? [dados] : [] }; else { x.n++; if (dados) x.d.push(dados); } } else if (x) { delete aberto[k]; fim(x, T); } };
+let plano = null; const planos = [], fecha = () => { if (plano && plano.n > 3) planos.push(plano); };
+const obst = () => { const l = []; f.cen.g.traverseVisible(o => { if (o.isMesh && !o.material.transparent && o.material.depthWrite && !/Shader/.test(o.material.type) && (o.count ?? 1) < 1000 && (o.geometry.boundingSphere?.radius ?? 9) < 200) l.push(o); }); return l; };
+const N = Math.floor((a.dur - .02) * FPS); let tAnt = null;
+for (let i = 0; i <= N; i++) {
+  const Tl = i / FPS, T = a.T0 + Tl + .001; f.dtR = 1 / FPS; f.quadro(T, i === 0); const cam = f.cam, corte = f.camera.cortou || i === 0, t = a.acao(Tl), dta = tAnt === null ? 0 : t - tAnt; tAnt = t;
+  // camera
+  { const h = H.c; if (corte) h.length = 0; h.push([cam.position.clone(), cam.quaternion.clone(), Tl]); if (h.length > 4) h.shift(); if (h.length === 4) { const dp = k => h[k][0].distanceTo(h[k - 1][0]), da = k => h[k][1].angleTo(h[k - 1][1]) * G; if (dp(2) > .15 && dp(2) > 4 * Math.max(dp(1), dp(3), .01)) diz('camera pula', h[2][2], dp(2).toFixed(2) + ' m'); if (da(2) > 3 && da(2) > 4 * Math.max(da(1), da(3), .2)) diz('camera gira de repente', h[2][2], da(2).toFixed(0) + ' graus'); } }
+  if (corte) { fecha(); plano = { T: Tl, n: 0, q: { n: null, b: null } }; }
+  plano.n++; plano.fim = Tl; const tela = {};
+  for (const q of ['n', 'b']) {
+    const L = f.fig[q], h = H[q], tem = a.fig[q] && L.visivel && L.u.uDissolver.value < .6; if (!tem) { h.length = 0; for (const k of ['costas', 'desl_L', 'desl_R', 'afunda', 'flutua', 'tapa']) intervalo(k + q, false, Tl, null, () => { }); continue; }
+    const P = J.map(n => V().setFromMatrixPosition(L.o[n].matrixWorld)), hc = L.o.cabeca.getWorldQuaternion(new THREE.Quaternion()), hp = L.o.peito.getWorldQuaternion(new THREE.Quaternion()); h.push({ P, hc, hp, corte, Tl, raiz: L.pos.clone() }); if (h.length > 4) h.shift();
+    // saltos de um quadro so
+    if (h.length === 4 && !h[2].corte && !h[1].corte && !h[3].corte) { let pior = 0, qual = ''; for (let k = 0; k < J.length; k++) { const d = m => h[m].P[k].distanceTo(h[m - 1].P[k]), d2 = d(2); if (d2 > .12 && d2 > 4 * Math.max(d(1), d(3), .012) && d2 > pior) { pior = d2; qual = J[k]; } } if (pior) diz('salto', h[2].Tl, `${NOMES[q]}: ${qual} anda ${pior.toFixed(2)} m num quadro`, pior);
+      for (const k of ['hc', 'hp']) { const d = m => h[m][k].angleTo(h[m - 1][k]) * G; if (d(2) > 22 && d(2) > 4 * Math.max(d(1), d(3), 1.5)) diz('giro seco', h[2].Tl, `${NOMES[q]}: ${k === 'hc' ? 'cabeca' : 'peito'} gira ${d(2).toFixed(0)} graus num quadro`, d(2)); } }
+    // de costas para o outro, parado
+    const o = q === 'n' ? 'b' : 'n', O = f.fig[o], chao = L.chao ?? 0; if (h.length > 1 && dta > 1e-6) { const v = h.at(-1).raiz.distanceTo(h.at(-2).raiz) / dta, dx = O.pos.x - L.pos.x, dz = O.pos.z - L.pos.z, dd = Math.hypot(dx, dz), an = Math.abs(ang(Math.atan2(dx, dz) - L.yaw)) * G; intervalo('costas' + q, O.visivel && a.fig[o] && v < .4 && dd > .8 && dd < 14 && an > 75 && Math.abs(O.pos.y - L.pos.y) < 4, Tl, an, (x, F) => { if (F - x.T > .5) diz('de costas', x.T, `${NOMES[q]} ${(F - x.T).toFixed(1)} s, desvio ${(x.d.reduce((s, y) => s + y, 0) / x.d.length).toFixed(0)} graus`, F - x.T); });
+      // pes
+      for (const s of ['L', 'R']) { const k = J.indexOf('dedo' + s), p = P[k], p0 = h.at(-2).P[k], toca = p.y - chao < .05 && Math.abs(L.pos.y - chao) < .05, d = Math.hypot(p.x - p0.x, p.z - p0.z); intervalo('desl_' + s + q, toca, Tl, d, (x, F) => { const D = x.d.reduce((m, y) => m + y, 0); if (D > .30) diz('pe escorrega', x.T, `${NOMES[q]} ${s}: ${D.toFixed(2)} m em ${(F - x.T).toFixed(2)} s`, D); }); }
+      const baixo = Math.min(P[7].y, P[8].y, P[5].y, P[6].y) - chao, deita = P[1].y - chao < .7; intervalo('afunda' + q, baixo < -.08, Tl, baixo, (x, F) => { if (F - x.T > .3) diz('pe afunda', x.T, `${NOMES[q]} ${Math.min(...x.d).toFixed(2)} m por ${(F - x.T).toFixed(1)} s`, F - x.T); }); intervalo('flutua' + q, Math.abs(L.pos.y - chao) < .03 && baixo > .16 && !deita, Tl, baixo, (x, F) => { if (F - x.T > .45) diz('flutua', x.T, `${NOMES[q]} ${Math.max(...x.d).toFixed(2)} m por ${(F - x.T).toFixed(1)} s`, F - x.T); }); }
+    // enquadramento
+    const S = P.map(p => { tv.copy(p).project(cam); return [tv.x, tv.y, tv.z < 1 && tv.z > -1]; }), den = S.filter(s => s[2] && Math.abs(s[0]) < 1 && Math.abs(s[1]) < 1).length / S.length, ok = S.filter(s => s[2]), alt = ok.length ? (Math.max(...ok.map(s => s[1])) - Math.min(...ok.map(s => s[1]))) / 2 : 0, cab = S[0][2] && Math.abs(S[0][0]) < .97 && S[0][1] < .97 && S[0][1] > -1;
+    tela[q] = { den, S }; const g = plano.q[q] ||= { n: 0, den: 0, cab: 0, alt: 0, cx: 0, cy: 0 }; g.n++; g.den += den; g.cab += cab ? 1 : 0; g.alt += alt; g.cx += S[1][0]; g.cy += S[1][1];
+    // escondido pelo cenario
+    if (i % 5 === 0) { if (i % 60 === 0 || corte || !f._obst) f._obst = obst(); let tapa = 0, vale = 0; for (const k of [0, 1, 2]) { if (!S[k][2] || Math.abs(S[k][0]) > 1 || Math.abs(S[k][1]) > 1) continue; vale++; tv.copy(P[k]).sub(cam.position); const d = tv.length(); raio.set(cam.position, tv.multiplyScalar(1 / d)); raio.near = cam.near; raio.far = d - .4; if (raio.far > 0 && raio.intersectObjects(f._obst, false).length) tapa++; } f['_tp' + q] = vale && tapa >= Math.max(1, vale - 1); }
+    intervalo('tapa' + q, f['_tp' + q] && !corte, Tl, 1, (x, F) => { if (F - x.T > .3) diz('escondido', x.T, `${NOMES[q]} atras do cenario por ${(F - x.T).toFixed(1)} s`, F - x.T); });
+  }
+  if (i % 600 === 0) await new Promise(r => setTimeout(r));
+}
+fecha();
+for (const p of planos) { const d = p.fim - p.T, r = q => { const g = p.q[q]; return g && g.n > p.n * .5 ? { den: g.den / g.n, cab: g.cab / g.n, alt: g.alt / g.n, cx: g.cx / g.n, cy: g.cy / g.n } : null; }, n = r('n'), b = r('b'); if (d < .35) continue;
+  const melhor = Math.max(n?.den ?? 0, b?.den ?? 0); if ((n || b) && melhor < .35) diz('ninguem no quadro', p.T, `ate ${p.fim.toFixed(2)}: Breu ${n ? (n.den * 100).toFixed(0) + '%' : '-'} Bronze ${b ? (b.den * 100).toFixed(0) + '%' : '-'}`, d);
+  for (const [q, g] of [['Breu', n], ['Bronze', b]]) if (g && g.den > .15 && g.den < .8 && g.cab < .45 && g.alt < 1.3) diz('cabeca cortada', p.T, `ate ${p.fim.toFixed(2)}: ${q} ${(g.den * 100).toFixed(0)}% no quadro, cabeca ${(g.cab * 100).toFixed(0)}%, centro ${g.cx.toFixed(2)},${g.cy.toFixed(2)}, altura ${(g.alt * 100).toFixed(0)}%`, d); }
+R.sort((x, y) => x.T - y.T); window.RES = `== ${nome} (${a.dur.toFixed(1)} s, ${planos.length} planos)\n` + R.map(r => `${r.tipo.padEnd(22)} ${r.T.toFixed(2).padStart(6)}  acao ${a.acao(r.T).toFixed(2).padStart(6)}  ${r.txt}`).join('\n'); window.PRONTO = true;
+</script>

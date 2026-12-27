@@ -1,4 +1,4 @@
-// CAPITULO II — BAMBUZAL. Quem nao faz som caca; quem ouve tudo espera. (2:05 – 3:20)
+// CAPITULO II — BAMBUZAL. Quem nao faz som caca; quem ouve tudo espera. (2:11 – 3:24)
 import { Ato } from '../roteiro.js';
 import { VARAS, ponta } from '../varas.js';
 
@@ -12,9 +12,9 @@ export function bambuzal() {
   A.cam(3.1, { pos: [[-3.9, .85, 7.3], [-3.3, 1.15, 5.7]], olha: [[1.5, 3.5, -2.0], [2.1, 5.0, -2.8]], fov: [46, 36], ab: .07, foco: 'n', mao: .4, e: 'io' });
   A.cam(5.45, { alvo: 'n.cabeca', mundo: true, az: [-42, -30], el: [-10, -6], d: [1.7, 1.35], fov: 28, h: -.12, ab: .2 }); A.som(6.4, 'galho', { vol: .5 });
   // ---- o bote: tres sombras de uma vez
-  A.fx('olhar_b', [5.6, [2.5, 5, -3, 0]], [6.5, [2.5, 5, -3, 1]], [7, [0, 1, 0, 0]]); A.pose('n', 6.75, 'salto', 'out'); A.voo('n', [[6.72, 2.5, 5.6, -2.9], [7.05, 1.7, 4.0, -1.1], [7.35, .55, 1.1, .1]]); A.pose('n', 7.1, 'mergulho', 'cr'); A.som(6.8, 'asas', { vol: .8 });
+  A.fx('olhar_b', [5.6, [2.5, 5, -3, 0]], [6.5, [2.5, 5, -3, 1]], [7, [0, 1, 0, 0]]); A.pose('n', 6.75, 'salto', 'out'); A.voo('n', [[6.72, 2.5, 5.6, -2.9], [7.05, 1.75, 4.0, -1.35], [7.12, 1.55, 3.4, -1.15]]); A.pose('n', 7.1, 'mergulho', 'cr'); A.som(6.8, 'asas', { vol: .8 });
   A.cam(6.72, { pos: [[-1.6, .5, 3.6], [-1.9, .7, 3.8]], olha: 'meio', h: [2.2, .9], fov: 50, ab: .06 }); A.ev(7.36, 'jorro', { p: 'n.pe', par: 'folha', cor: [.42, .46, .16], n: 60, v: [1, 5], vida: [1, 2.4], tam: [.06, .11], grav: 2, arr: 2 });
-  t = A.troca(7.12, 'n.corte1>leva_altoE!', { gira: 0 }); t = A.borrao('n', t + .16, -2.6, 3.4, { y: 0 });
+  t = A.troca(7.12, 'n.corte1>leva_altoE!', { gira: 0, ya: 1.1 }); t = A.borrao('n', t + .16, -2.6, 3.4, { y: 0 });
   A.surge('c1', t - .05, 2.2, 2.3, { pose: 'guarda' }); A.surge('c2', t + .1, -1.3, -1.9, { pose: 'garras' });
   t = A.troca(t + .30, 'c1.corte2>bloqueioD c2.chute>leva_medio n.corte3>leva_alto c1.rasteira>leva_baixo c2.garra>leva_altoE n.voadora>cambaleia!!*0.18', { gira: 0, ritmo: 1.1 });
   A.planos([[0, { alvo: 'b', trava: true, az: [30, 62], el: 8, d: 3.6, fov: 40, h: 1.0, dt: .32 }], [2, { alvo: 'b', trava: true, az: [-70, -44], el: 3, d: 3.0, fov: 40, h: 1.0 }], [4, { alvo: 'b', trava: true, az: [160, 186], el: 16, d: 3.7, fov: 40, h: .9 }], [5, { az: [-14, 6], el: 1, d: 2.9, fov: 38, h: 1.1, dt: .3 }]]);
@@ -34,11 +34,11 @@ export function bambuzal() {
   t = A.troca(t + .45, 'n.estocada>bloqueio!*0.14', { gira: 0 }); A.cam(t - .30, { az: [16, 4], el: 2, d: [2.6, 1.9], fov: 36, h: 1.2, ab: .02 }); const s0 = c + 7.05;
   // a cor volta com o golpe
   t = A.troca(Math.max(s0 - .26, t + .3), 'b.joelho>leva_medio! b.gancho>leva_altoE b.giratorio>capota!!*0.2', { gira: -10 }); A.planos([[0, { az: [-34, -20], el: 3, d: 2.6, fov: 36, dt: .02 }], [2, { az: [28, 8], el: 4, d: [2.8, 3.8], k: .55, fov: 40, dt: .34 }]]);
-  // ---- perseguicao entre os troncos
+  // ---- perseguicao entre os troncos (trajeto calculado para nao atravessar bambu, pedra nem lanterna)
   t = copas(A, t + .75); let n = A.fig.n.pos; t += .55; const D0 = Math.hypot(n.x, n.z) || 1, dx = n.x / D0, dz = n.z / D0, sx = -dz, sz = dx; A.pose('n', t - .05, 'guarda', 'io');
-  A.voo('n', [[t + .1, n.x, 0, n.z], [t + .8, n.x + dx * 2.5 + sx * 2.5, 0, n.z + dz * 2.5 + sz * 2.5], [t + 1.6, dx * 3 + sx * 7.5, 1.5, dz * 3 + sz * 7.5], [t + 2.4, -dx * 3 + sx * 7, 0, -dz * 3 + sz * 7], [t + 3.0, -dx * 5.2 + sx * 2.4, 0, -dz * 5.2 + sz * 2.4], [t + 3.3, -dx * 4.6, 0, -dz * 4.6, 'op']]);
+  A.voo('n', [[t + .1, n.x, 0, n.z], [t + .8, -9.45, 0, .82], [t + 1.6, -7.38, 1.5, -4.84], [t + 2.4, -2.12, 0, -6.17], [t + 3.0, 3.15, 0, -4.94], [t + 3.3, -dx * 4.6, 0, -dz * 4.6, 'op']]);
   { const E = A.fig.n; const p0 = { ...E.pos }; E.pos = p0; const R = E.R.slice(); A.corre('n', t + .1, t + 3.2, p0.x, p0.z); E.R = R; E.pos = p0; }
-  const bb = A.fig.b.pos; A.voo('b', [[t + .35, bb.x, 0, bb.z], [t + 1.1, n.x + dx + sx * 1.6, 0, n.z + dz + sz * 1.6], [t + 2.0, dx * 2 + sx * 5.4, 0, dz * 2 + sz * 5.4], [t + 2.9, sx * 3.0, 0, sz * 3.0], [t + 3.5, sx * .4, 0, sz * .4, 'op']]); { const E = A.fig.b, p0 = { ...E.pos }, R = E.R.slice(); A.corre('b', t + .35, t + 3.4, p0.x, p0.z); E.R = R; E.pos = p0; }
+  const bb = A.fig.b.pos; A.voo('b', [[t + .35, bb.x, 0, bb.z], [t + 1.1, -8.96, 0, 1.63], [t + 2.0, -7.57, 0, -5.93], [t + 2.9, -1.30, 0, -2.59], [t + 3.5, sx * .4, 0, sz * .4, 'op']]); { const E = A.fig.b, p0 = { ...E.pos }, R = E.R.slice(); A.corre('b', t + .35, t + 3.4, p0.x, p0.z); E.R = R; E.pos = p0; }
   A.cam(t + .02, { de: 'n', off: [[1.7, .85, 2.3], [1.2, .75, 2.6]], olha: 'n', h: .95, fov: 52, ab: .10, mao: 1.3 }); A.cam(t + 1.35, { de: 'b', off: [[-.75, 1.8, -2.1], [-.6, 1.65, -1.9]], olha: 'n', h: .9, fov: 56, ab: .07, mao: 1.6 }); A.fx('ventania', [t, .1], [t + 1, .8], [t + 3.2, .6], [t + 3.7, .02]); A.som(t + .3, 'vento_forte', { vol: .6 }); A.som(t + 1.7, 'vento_forte', { vol: .6 });
   // ---- RISCO: uma linha so, e a floresta inteira cai
   t += 3.55; A.fig.n.livre = t; A.golpe('n', t, 'saca', { som: false }); A.cam(t - .22, { alvo: 'n.peito', az: [44, 30], el: 1, d: [2.2, 1.8], fov: 34, h: .16, ab: .16 }); A.fx('en_n', [t, .8], [t + .7, 1.9]); A.pose('b', t + .3, 'guarda', 'io'); A.texto(t + .35, 1.7, { tipo: 'golpe', txt: 'Risco', q: 'n' }); A.som(t, 'carga', { vol: .5, tom: 1.4 });

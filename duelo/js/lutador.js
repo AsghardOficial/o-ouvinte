@@ -14,7 +14,7 @@ const PARADA = new Set(['in', 'in2', 'golpe', 'out', 'out2', 'out5', 'back', 'mo
 // ------------------------------------------------------------------ trilhas de um lutador em um ato: poses, caminho, contatos
 const a7 = new THREE.Vector3();
 export class Faixa {
-  constructor(quem) { this.quem = quem; this.K = []; this.R = []; this.tremores = []; this.contatos = []; this.pa = {}; this.pb = {}; this.op = null; this.pos = { x: 0, y: 0, z: 0 }; this.livre = 0; }
+  constructor(quem) { this.quem = quem; this.batidas = []; this.K = []; this.R = []; this.tremores = []; this.contatos = []; this.pa = {}; this.pb = {}; this.op = null; this.pos = { x: 0, y: 0, z: 0 }; this.livre = 0; }
   chave(t, spec, e = 'cr', v) { this.K.push({ t, spec, e, v }); return this; }
   passo(t, x, z, o = {}) { this.R.push({ t, x, z, y: o.y ?? 0, f: o.f ?? 'op', e: o.e || 'cr', arco: o.arco || 0, v: o.v }); return this; }
   contato(t, mao, fn, o = {}) { this.contatos.push({ t, mao, fn, a: o.a ?? .07, b: o.b ?? .10, dur: o.dur ?? .03, f: o.f ?? 1 }); return this; }
@@ -26,7 +26,38 @@ export class Faixa {
       if (!cache.has(k.spec)) cache.set(k.spec, rig.resolver(k.spec));
       k.p = cache.get(k.spec); if (k.v === undefined) k.v = PARADA.has(k.e) ? 0 : 1;
     }
-    for (const k of this.R) if (k.v === undefined) k.v = PARADA.has(k.e) ? 0 : 1;
+    this._espaca(rig); this._voltas();
+    for (const k of this.R) if (k.v === undefined) k.v = PARADA.has(k.e) ? 0 : 1; this.rumos = this._grade = this._gradeY = this.saltos = this.duros = null;
+  }
+  // duas poses bem diferentes coladas no tempo viram um tranco: afasta a que nao e o instante do golpe ou, sem espaco, tira
+  _espaca(rig) {
+    const MIN = .072, K = this.K, bate = t => this.batidas.some(h => Math.abs(h - t) < .004), nomes = rig.nomes;
+    const longe = (a, b) => { for (const s of ['pL', 'pR']) if (Math.hypot(a[s].x - b[s].x, a[s].y - b[s].y, a[s].z - b[s].z) > .25) return true; for (let k = 0; k < rig.N; k++) { if (/^(d\d|orelha|cauda|palp|sobr|mand)/.test(nomes[k])) continue; let d = 0; for (let c = 0; c < 4; c++) d += a.q[k * 4 + c] * b.q[k * 4 + c]; if (Math.abs(d) < .95) return true; } return false; };
+    for (let i = 1; i < K.length; i++) {
+      const A = K[i - 1], B = K[i]; if (i < 1 || B.t - A.t >= MIN || B.e === 'segura' || (A.ciclo && B.ciclo) || !longe(A.p, B.p)) continue; const antes = i > 1 ? K[i - 2].t : -9, depois = K[i + 1]?.t ?? 1e9;
+      if (!bate(A.t)) { if (B.t - MIN - antes >= MIN) A.t = B.t - MIN; else { K.splice(i - 1, 1); i = Math.max(0, i - 2); } }
+      else if (!bate(B.t)) { if (depois - A.t - MIN >= MIN) B.t = A.t + MIN; else { K.splice(i, 1); i--; } }
+    }
+    for (let i = 1; i < K.length; i++) { const A = K[i - 1], B = K[i]; if (B.t - A.t < .12 && (B.e === 'out5' || B.e === 'out') && longe(A.p, B.p)) B.e = 'out2'; }      // ja e rapido: nao precisa gastar tudo no primeiro quadro
+  }
+  _voltas() {                // depois de uma cambalhota inteira (360) a pose seguinte (0) continua dali, sem desgirar
+    const off = [0, 0, 0]; let ant = null; for (const k of this.K) { const b = k.p.b; if (ant) for (let c = 0; c < 3; c++) if (Math.abs(ant[c]) >= 300 && Math.abs(b[c]) < 200 && Math.sign(ant[c]) * b[c] < 200) off[c] += 360 * Math.round(ant[c] / 360); if (off[0] || off[1] || off[2]) k.p = { ...k.p, b: b.map((x, c) => x + off[c]) }; ant = b; }
+  }
+  // um lutador que muda de lugar entre um plano e outro muda exatamente no corte: nem um quadro antes, nem um depois
+  alinhar(cortes) {
+    const perto = t => { let m = null, d = .046; for (const c of cortes) { const e = Math.abs(c - t); if (e < d) { d = e; m = c; } } return m; }, R = this.R, K = this.K; R.sort((a, b) => a.t - b.t); K.sort((a, b) => a.t - b.t);
+    const voa = (A, B) => Math.hypot(B.x - A.x, B.z - A.z, B.y - A.y) / Math.max(.001, B.t - A.t);
+    for (let i = 2; i < R.length; i++) if (R[i - 1].espera && voa(R[i - 1], R[i]) > 28 && perto(R[i].t) === null && voa(R[i - 2], R[i]) < 45) R.splice(--i, 1);      // sem corte de camera: voa ate o comeco do voo em vez de aparecer la
+    const longe = (A, B) => Math.hypot(B.x - A.x, B.z - A.z, B.y - A.y);
+    for (let i = R.length - 1; i >= 2; i--) {       // chegar ao golpe em um ou dois centesimos e um tranco: a aproximacao usa tambem o tempo em que estava parado
+      const B = R[i], A = R[i - 1], d = longe(A, B); if (B.e === 'segura' || A.e === 'segura' || A.espera || B.t - A.t >= .06 || d < .1 || d > 1.3 || perto(B.t) !== null) continue;
+      for (let n = 0; n < 3 && i >= 2 && B.t - R[i - 1].t < .10 && R[i - 1].e !== 'segura' && longe(R[i - 1], R[i - 2]) < .24; n++) R.splice(--i, 1);
+    }
+    for (let i = 1; i < R.length; i++) {
+      const A = R[i - 1], B = R[i]; if (longe(A, B) < .3) continue; if (B.t - A.t <= .0125 && B.e !== 'segura') { B.v ??= B.e === 'cr' ? 1 : 0; B.e = 'segura'; } if (B.e !== 'segura') continue;
+      const c = perto(B.t); if (c === null) continue; if (c >= (R[i + 1]?.t ?? 1e9) - .001) continue; if (c <= A.t) { if (c - .002 <= (R[i - 2]?.t ?? -9)) continue; A.t = c - .002; } B.t = c; B.duro = true;
+    }
+    for (let i = 1; i < K.length; i++) { const B = K[i]; if (B.e !== 'segura') continue; const c = perto(B.t); if (c !== null && c > K[i - 1].t && c < (K[i + 1]?.t ?? 1e9) - .001) B.t = c; }
   }
   pesPlantados() {           // depois que os dois caminhos existem
     for (const k of this.K) {
@@ -43,20 +74,48 @@ export class Faixa {
     if (this.quedas) for (const u of this.quedas) if (t >= u.a && t <= u.b) return out.set(x, u.fn(t), z);       // queda livre combinada pelo roteiro
     return out.set(x, mistura(A.y, B.y, B.arco < 0 || B.queda ? w.s * w.s : c) + (B.arco && A !== B ? Math.abs(B.arco) * 4 * w.s * (1 - w.s) : 0), z);
   }
-  raizMedia(t, out) { out.set(0, 0, 0); for (let k = -2; k <= 2; k++) { this.raizEm(t + k * .05, a7); out.addScaledVector(a7, .2); } return out; }   // quem some e reaparece faz o outro virar o corpo, nao saltar
+  // media do caminho numa janela suave de t-h a t+h. As amostras ficam presas a uma grade fixa de tempo e so os pesos mudam:
+  // quando alguem some e reaparece longe, camera e adversario passam de um lugar ao outro sem degraus
+  raizSuave(t, h, out) {
+    const p = .04, C = this._grade ||= new Map(), D = this.duros ||= this.R.filter(k => k.duro).map(k => k.t); let k = Math.ceil((t - h) / p), s = 0, x = 0, y = 0, z = 0, de = -1e9, ate = 1e9;
+    for (const c of D) { if (c <= t) de = c; else { ate = c - 1e-4; break; } }
+    for (; k * p < t + h; k++) {
+      const u = (k * p - t) / h, w = (1 - u * u) ** 2, q = k * p; s += w;
+      if (q < de || q > ate) { const m = q < de ? de : ate; this.raizEm(m, a7); x += 2 * a7.x * w; y += 2 * a7.y * w; z += 2 * a7.z * w; this.raizEm(2 * m - q, a7); x -= a7.x * w; y -= a7.y * w; z -= a7.z * w; continue; }      // do outro lado do corte: continua o caminho deste lado
+      let r = C.get(k); if (!r) { this.raizEm(q, a7); C.set(k, r = [a7.x, a7.y, a7.z]); } x += r[0] * w; y += r[1] * w; z += r[2] * w;
+    }
+    return out.set(x / s, y / s, z / s);
+  }
+  // para onde o caminho aponta em t. Parado: segue a regra que valia antes (olhar o outro, ou a direcao do ultimo deslocamento)
+  _rumo(t) {
+    this.raizEm(t - .06, a5); this.raizEm(t + .06, a6); const dx = a6.x - a5.x, dz = a6.z - a5.z; if (dx * dx + dz * dz >= 1e-5) return Math.atan2(dx, dz);
+    const R = this.R, D = this.rumos ||= this._rumos(); let k = R.length - 1, u = t; while (k > 0 && R[k].t > t + 1e-4) k--;
+    for (; k >= 0; k--) { if (R[k].f !== 'mov') return this._yk(R[k], u); if (D[k]) return D[k].fim; u = Math.min(u, R[k].t); }
+    const d = D.find(x => x); return d ? d.ini : 0;
+  }
+  _rumos() {                 // direcao no comeco e no fim de cada trecho que anda de verdade
+    const R = this.R, dir = (a, b) => { this.raizEm(a, a5); this.raizEm(b, a6); return Math.atan2(a6.x - a5.x, a6.z - a5.z); };
+    return R.map((B, i) => { const A = R[i - 1]; if (!A || Math.hypot(B.x - A.x, B.z - A.z) < .02) return null; const d = B.t - A.t, h = Math.min(.12, d * .3); return { ini: dir(A.t + h * .2, A.t + h), fim: dir(B.t - h, B.t - h * .2) }; });
+  }
   _yk(r, t) {
     if (typeof r.f === 'number') return r.f * g;
-    if (r.f === 'mov') { this.raizEm(t - .06, a5); this.raizEm(t + .06, a6); const dx = a6.x - a5.x, dz = a6.z - a5.z; return dx * dx + dz * dz < 1e-5 ? (this._ult ?? 0) : (this._ult = Math.atan2(dx, dz)); }
+    if (r.f === 'mov') return this._rumo(t);
     const o = (r.f !== 'op' && this.todos && this.todos[r.f]) || this.op; if (!o) return 0;
-    this.raizEm(t, a5); o.raizMedia(t, a6);
-    const dx = a6.x - a5.x, dz = a6.z - a5.z;
-    return dx * dx + dz * dz < .01 ? (this._ult ?? 0) : (this._ult = Math.atan2(dx, dz) + (r.f === 'fuga' ? Math.PI : 0));
+    for (let k = 0; k < 40; k++) {      // colados demais: vale o ultimo instante em que dava para ver o outro
+      this.raizEm(t - k * .05, a5); o.raizSuave(t - k * .05, .20, a6); const dx = a6.x - a5.x, dz = a6.z - a5.z; if (dx * dx + dz * dz >= .01) return Math.atan2(dx, dz) + (r.f === 'fuga' ? Math.PI : 0);
+    } return 0;
   }
-  yawEm(t) {
-    const R = this.R; if (!R.length) return 0;
-    const w = pesos(R, t, this.pb), s = w.w[0] || w.w[3] ? CURVAS.io(w.s) : prende(w.w[2], 0, 1), i = w.i[1], j = w.i[2];
+  _yawCru(t) {
+    const R = this.R, w = pesos(R, t, this.pb), s = w.w[0] || w.w[3] ? CURVAS.io(w.s) : prende(w.w[2], 0, 1), i = w.i[1], j = w.i[2];
     const ya = this._yk(R[i], t); if (i === j) return ya;
     return ya + angulo(this._yk(R[j], t) - ya) * s;
+  }
+  // para onde o corpo aponta, sem viradas secas: media das direcoes por perto, desenroladas, sem misturar o antes e o depois de um teleporte
+  yawEm(t) {
+    const R = this.R; if (!R.length) return 0; const p = .04, h = .17, C = this._gradeY ||= new Map(), S = this.saltos ||= R.filter((k, i) => i && k.e === 'segura' && Math.hypot(k.x - R[i - 1].x, k.z - R[i - 1].z) > .3).concat((this.op?.R || []).filter(k => k.duro)).map(k => k.t).sort((a, b) => a - b);
+    let de = t - h, ate = t + h; for (const x of S) { if (x <= t) de = Math.max(de, x); else { ate = Math.min(ate, x); break; } }
+    let r = null, ant = 0, ac = 0, so = 0, sw = 0; for (let k = Math.ceil(de / p - 1e-6); k * p < ate - 1e-6; k++) { let y = C.get(k); if (y === undefined) C.set(k, y = this._yawCru(k * p)); if (r === null) r = y; else ac += angulo(y - ant); ant = y; const u = (k * p - t) / h, w = (1 - u * u) ** 2; so += ac * w; sw += w; }
+    return sw > .02 ? r + so / sw : this._yawCru(t);
   }
 }
 
@@ -165,20 +224,24 @@ export class Lutador {
     const K = this.K, rig = this.rig, N = rig.N;
     this.tempo = t;
     this.raizEm(t, this.pos); this.yaw = this.yawEm(t);
-    const w0 = pesos(K, t + .028, this._w0 ||= {}), w1 = pesos(K, t, this._w1 ||= {}), w2 = pesos(K, t - .016, this._w2 ||= {}), GW = [w0, w1, w2, w1];
+    const w1 = pesos(K, t, this._w1 ||= {}), vem = K[w1.i[2]], foi = K[w1.i[1]]; let tA = t + .028, tD = t - .016;      // o tronco puxa, as maos chegam por ultimo (sem atravessar um corte)
+    if (vem.e === 'segura' && vem.t > t && tA >= vem.t) tA = vem.t - 1e-4; if (foi.e === 'segura' && tD < foi.t) tD = Math.min(t, foi.t);
+    const w0 = pesos(K, tA, this._w0 ||= {}), w2 = pesos(K, tD, this._w2 ||= {}), GW = [w0, w1, w2, w1];
     for (let k = 0; k < N; k++) {
-      const w = GW[this.grupo_[k]], o = k * 4, b = K[w.i[1]].p.q; let x = 0, y = 0, z = 0, q = 0;
+      // parte da pose anterior (b) e soma os giros ate as vizinhas: a velocidade sai uniforme mesmo entre poses quase opostas
+      const w = GW[this.grupo_[k]], o = k * 4, b = K[w.i[1]].p.q, bx = b[o], by = b[o + 1], bz = b[o + 2], bw = b[o + 3]; let x = 0, y = 0, z = 0;
       for (let c = 0; c < 4; c++) {
-        let f = w.w[c]; if (!f) continue; const a = K[w.i[c]].p.q;
-        if (a[o] * b[o] + a[o + 1] * b[o + 1] + a[o + 2] * b[o + 2] + a[o + 3] * b[o + 3] < 0) f = -f;
-        x += a[o] * f; y += a[o + 1] * f; z += a[o + 2] * f; q += a[o + 3] * f;
+        const f = w.w[c]; if (c === 1 || !f || w.i[c] === w.i[1]) continue; const a = K[w.i[c]].p.q, ax = a[o], ay = a[o + 1], az = a[o + 2], aw = a[o + 3];
+        let vw = bw * aw + bx * ax + by * ay + bz * az, vx = bw * ax - bx * aw - by * az + bz * ay, vy = bw * ay + bx * az - by * aw - bz * ax, vz = bw * az - bx * ay + by * ax - bz * aw; if (vw < 0) { vw = -vw; vx = -vx; vy = -vy; vz = -vz; }
+        const n = Math.sqrt(vx * vx + vy * vy + vz * vz), e = n < 1e-6 ? f : f * Math.atan2(n, vw) / n; x += vx * e; y += vy * e; z += vz * e;
       }
-      const n = 1 / Math.sqrt(x * x + y * y + z * z + q * q); this.ossos[k].quaternion.set(x * n, y * n, z * n, q * n);
+      const n = Math.sqrt(x * x + y * y + z * z), e = n < 1e-6 ? 1 : Math.sin(n) / n, q = Math.cos(n); x *= e; y *= e; z *= e;
+      this.ossos[k].quaternion.set(bw * x + bx * q + by * z - bz * y, bw * y - bx * z + by * q + bz * x, bw * z + bx * y - by * x + bz * q, bw * q - bx * x - by * y - bz * z);
     }
     const S = (w, f) => { let r = 0; for (let c = 0; c < 4; c++) if (w.w[c]) r += f(K[w.i[c]].p) * w.w[c]; return r; };
     const o = this.o, hx = S(w0, p => p.h[0]), hy = S(w0, p => p.h[1]), hz = S(w0, p => p.h[2]);
     for (let c = 0; c < 8; c++) this.ex[c] = S(w1, p => p.x[c]);
-    const bx = S(w1, p => p.b[0]), by = S(w1, p => p.b[1]), bz = S(w1, p => p.b[2]), voa = Math.min(1, (Math.abs(bx) + Math.abs(bz)) / 25);
+    const bx = S(w1, p => p.b[0]), by = S(w1, p => p.b[1]), bz = S(w1, p => p.b[2]), fora = a => Math.abs(a - 360 * Math.round(a / 360)), voa = Math.min(1, (fora(bx) + fora(bz)) / 25);
     // respiracao, balanco e tremor de impacto
     const c = this.cansaco, r1 = Math.sin(t * (1.9 + c * 2.6)), r2 = Math.sin(t * 1.13 + 1.7);
     let tx = 0, ty = 0, tz = 0, tr = 0;
@@ -194,6 +257,10 @@ export class Lutador {
     this._contato(t);
     this._rosto(t);
   }
+  _quadrilNaPose(p, S) {     // onde fica a junta da coxa numa pose-chave (guardado na propria pose)
+    const C = p.junta ||= {}; if (C[S]) return C[S]; const i = this.i.quadril * 4;
+    return C[S] = this.o['coxa' + S].position.clone().applyQuaternion(new THREE.Quaternion(p.q[i], p.q[i + 1], p.q[i + 2], p.q[i + 3])).add(new THREE.Vector3(p.h[0], this.rig.hq + p.h[1], p.h[2]));
+  }
   _pernas(w, voa, t) {
     const K = this.K, A = K[w.i[1]], B = K[w.i[2]], o = this.o, rig = this.rig, s = w.s, dt = B.t - A.t;
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), Wq = o.quadril.quaternion;
@@ -202,7 +269,18 @@ export class Lutador {
       for (let c = 0; c < 4; c++) if (w.w[c]) { const f = K[w.i[c]].p, q = f[n], h = w.w[c]; x += q.x * h; y += q.y * h; z += q.z * h; p += q.p * h; gi += q.g * h; pol += f['j' + S] * h; }
       gi *= g;
       const pa = A.p[n].preso, pb = B.p[n].preso;
-      if ((pa || pb) && A !== B && A[m] && B[m] && voa < .9) {
+      if (A !== B && !(pa && pb)) {      // chute: o pe descreve um arco em volta do quadril, em vez de cortar caminho por dentro do corpo
+        const c = prende(w.c ?? w.w[2], 0, 1), ha = this._quadrilNaPose(A.p, S), hb = this._quadrilNaPose(B.p, S), qa = A.p[n], qb = B.p[n];
+        a1.set(qa.x - ha.x, qa.y + L.chao - ha.y, qa.z - ha.z); a2.set(qb.x - hb.x, qb.y + L.chao - hb.y, qb.z - hb.z); const ra = a1.length(), rb = a2.length(); a1.multiplyScalar(1 / ra); a2.multiplyScalar(1 / rb);
+        const an = Math.acos(prende(a1.dot(a2), -1, 1)), f = degrau(.45, 1.1, an);
+        if (f > 0 && c > 0 && c < 1) {
+          a3.copy(a2).addScaledVector(a1, -a1.dot(a2)); if (a3.lengthSq() < 1e-4) a3.set(0, -.3, 1).addScaledVector(a1, -(a1.z - .3 * a1.y)); a3.normalize();
+          const r = mistura(ra, rb, c), cs = Math.cos(an * c) * r, sn = Math.sin(an * c) * r, lin = (u, v) => mistura(u, v, c);
+          const ax = lin(ha.x, hb.x) + a1.x * cs + a3.x * sn, ay = Math.max(Math.min(qa.y, qb.y), lin(ha.y, hb.y) + a1.y * cs + a3.y * sn - L.chao), az = lin(ha.z, hb.z) + a1.z * cs + a3.z * sn;
+          x += (ax - lin(qa.x, qb.x)) * f; y += (ay - lin(qa.y, qb.y)) * f; z += (az - lin(qa.z, qb.z)) * f;
+        }
+      }
+      if ((pa || pb) && A !== B && A[m] && B[m] && voa < 1) {
         const Ma = A[m], Mb = B[m]; let gx, gz, gy = 0, pre = 1, gw = gi;
         const loc = (M) => { const dx = M.x - this.pos.x, dz = M.z - this.pos.z; return [dx * cy - dz * sy, dx * sy + dz * cy, M.g - this.yaw]; };
         if (pa && pb) {
@@ -221,6 +299,7 @@ export class Lutador {
       a3.copy(o['coxa' + S].position).applyQuaternion(Wq).add(o.quadril.position);
       a4.set(k * (.10 + pol * .9) + Math.sin(gi) * .65, 0, 1).applyAxisAngle(a5.set(0, 1, 0), 0);
       a4.lerp(a5.set(k * .12, 0, 1).applyQuaternion(Wq), .45);
+      a5.subVectors(a1, a3).normalize(); { const e = .22 * Math.max(0, a5.y) ** 3, ax = -a5.z - e, az = a5.x, m = Math.hypot(ax, az); if (m > 1e-4) a4.applyAxisAngle(a6.set(ax / m, 0, az / m), Math.acos(prende(-a5.y, -1, 1))); }      // num chute alto o joelho acompanha a perna, nao vira para tras
       const J = this._jo ||= V(), Tt = this._to ||= V();
       doisOssos(a3, a1, L.C1, L.C2, a4, J, Tt);
       a5.subVectors(J, a3).normalize(); a6.subVectors(Tt, J).normalize();
@@ -234,36 +313,35 @@ export class Lutador {
       o['dedo' + S].quaternion.setFromEuler(E.set(-p * g * chapa + (1 - chapa) * .25, 0, 0));
     }
   }
-  _olhar(t) {
-    const w = prende(this.ex[1], 0, 1), o = this.o; if (w < .01 && !this.alvoOlhar) return;
-    const alvo = this.alvoOlhar || (this.op && this.op.visivel && this.op.cabecaPos); if (!alvo) return;
-    a1.setFromMatrixPosition(o.cabeca.matrixWorld); o.peito.getWorldQuaternion(q1);
-    a2.subVectors(alvo, a1); if (a2.lengthSq() < .04) return; a2.applyQuaternion(q2.copy(q1).invert());
-    const ya = Math.atan2(a2.x, a2.z), pi = -Math.atan2(a2.y, Math.hypot(a2.x, a2.z)), pes = w * (1 - degrau(1.6, 2.5, Math.abs(ya)));
-    const Y = prende(ya, -1.25, 1.25), P = prende(pi, -.85, .7);
-    q2.setFromEuler(E.set(P * .4, Y * .42, 0, 'YXZ')); o.pescoco.quaternion.slerp(q2, pes);
-    q2.setFromEuler(E.set(P * .6, Y * .58, 0, 'YXZ')); o.cabeca.quaternion.slerp(q2, pes);
-    this.u.uOlhar.value.set(prende(ya - Y, -.35, .35) * .8, prende(-(pi - P), -.25, .25));
+  _olhar(t) {                // cabeca e olhos seguem o alvo com um pouco de inercia
+    const w = prende(this.ex[1], 0, 1), o = this.o, M = this._ol ||= { Y: 0, P: 0, p: 0, x: 0, y: 0, t: -99 }, dt = t - M.t, k = dt >= 0 && dt < .25 ? 1 - Math.exp(-dt * 15) : 1; M.t = t;
+    const alvo = this.alvoOlhar || (w >= .01 && this.op && this.op.visivel && this.op.cabecaPos) || null; let Y = M.Y, P = M.P, pes = 0, x = 0, y = 0;
+    if (alvo) {
+      a1.setFromMatrixPosition(o.cabeca.matrixWorld); o.peito.getWorldQuaternion(q1); a2.subVectors(alvo, a1);
+      if (a2.lengthSq() >= .04) { a2.applyQuaternion(q2.copy(q1).invert()); const ya = Math.atan2(a2.x, a2.z), pi = -Math.atan2(a2.y, Math.hypot(a2.x, a2.z)); pes = w * (1 - degrau(1.6, 2.5, Math.abs(ya))); if (pes > .001) { Y = prende(ya, -1.25, 1.25); P = prende(pi, -.85, .7); x = prende(ya - Y, -.35, .35) * .8; y = prende(-(pi - P), -.25, .25); } }
+    }
+    if (M.p < .02 && k < 1) { M.Y = Y; M.P = P; }      // vinha olhando para lugar nenhum: ja comeca virada para o alvo
+    M.Y += (Y - M.Y) * k; M.P += (P - M.P) * k; M.p += (pes - M.p) * k; M.x += (x - M.x) * k; M.y += (y - M.y) * k; this.u.uOlhar.value.set(M.x, M.y); if (M.p < .002) return;
+    q2.setFromEuler(E.set(M.P * .4, M.Y * .42, 0, 'YXZ')); o.pescoco.quaternion.slerp(q2, M.p);
+    q2.setFromEuler(E.set(M.P * .6, M.Y * .58, 0, 'YXZ')); o.cabeca.quaternion.slerp(q2, M.p);
     o.pescoco.updateMatrixWorld(true);
   }
   _contato(t) {              // no instante do golpe a mao vai exatamente ate o alvo
     for (const c of this.contatos) {
       if (t < c.t - c.a) break; if (t > c.t + c.dur + c.b) continue;
-      const w = (t < c.t ? degrau(c.t - c.a, c.t, t) : 1 - degrau(c.t + c.dur, c.t + c.dur + c.b, t)) * c.f;
-      const S = c.mao, L = this.rig.lado[S], o = this.o, B = o['braco' + S], A = o['ante' + S], M = o['mao' + S];
+      let w = (t < c.t ? degrau(c.t - c.a, c.t, t) : 1 - degrau(c.t + c.dur, c.t + c.dur + c.b, t)) * c.f; if (w < .002) continue;
+      const S = c.mao, k = S === 'L' ? 1 : -1, L = this.rig.lado[S], o = this.o, B = o['braco' + S], A = o['ante' + S], M = o['mao' + S];
       const alvo = c.fn(this._ct ||= V()); if (!alvo) continue;
       a1.setFromMatrixPosition(B.matrixWorld); a2.setFromMatrixPosition(M.matrixWorld); a3.setFromMatrixPosition(A.matrixWorld);
-      if (alvo.distanceTo(a1) > L.braco * 1.6) continue;
-      M.getWorldQuaternion(this._qm ||= Q());
-      a4.lerpVectors(a2, alvo, w); a5.copy(a3).sub(a1);
-      const J = this._jo ||= V(), T = this._to ||= V(); doisOssos(a1, a4, L.L1, L.L2, a5, J, T);
-      // gira o braco e o antebraco para a nova posicao
-      B.parent.getWorldQuaternion(q1); B.getWorldQuaternion(q2);
-      q3.setFromUnitVectors(a5.normalize(), a6.subVectors(J, a1).normalize()); q2.premultiply(q3);
-      B.quaternion.copy(q4.copy(q1).invert().multiply(q2)); B.updateMatrixWorld(true);
-      a3.setFromMatrixPosition(A.matrixWorld); a2.setFromMatrixPosition(M.matrixWorld);
-      A.getWorldQuaternion(q3); q1.setFromUnitVectors(a5.subVectors(a2, a3).normalize(), a6.subVectors(T, a3).normalize()); q3.premultiply(q1);
-      A.quaternion.copy(q4.copy(q2).invert().multiply(q3)); A.updateMatrixWorld(true);
+      w *= 1 - degrau(1.15, 1.75, alvo.distanceTo(a1) / L.braco); if (w < .002) continue;      // longe demais: a mao so vai chegando
+      // acha o braco inteiro no alvo (cotovelo para fora e para baixo) e mistura os GIROS: a mao pode passar rente ao ombro sem o cotovelo virar
+      B.parent.getWorldQuaternion(q1); a6.subVectors(alvo, a1); a5.set(0, 0, 1).applyQuaternion(q1); w *= degrau(.22, .52, a6.length() / L.braco) * degrau(-.45, .05, a6.normalize().dot(a5)); if (w < .002) continue;      // colado no ombro ou nas costas: nao ha o que alcancar
+      a5.set(k * .60, -.72, -.34).applyQuaternion(q1); a5.addScaledVector(a6.subVectors(a3, a1).normalize(), .45);
+      const J = this._jo ||= V(), T = this._to ||= V(); doisOssos(a1, alvo, L.L1, L.L2, a5, J, T);
+      B.getWorldQuaternion(q2); q3.setFromUnitVectors(a5.subVectors(a3, a1).normalize(), a6.subVectors(J, a1).normalize()); q4.copy(q2).premultiply(q3);      // braco no alvo (mundo)
+      A.getWorldQuaternion(q2).premultiply(q3); a4.subVectors(a2, a3).applyQuaternion(q3).normalize(); q3.setFromUnitVectors(a4, a6.subVectors(T, J).normalize()); q2.premultiply(q3);      // antebraco no alvo (mundo)
+      q2.premultiply(q3.copy(q4).invert()); q4.premultiply(q1.invert());      // de volta ao espaco do pai de cada osso
+      B.quaternion.slerp(q4, w); A.quaternion.slerp(q2, w); B.updateMatrixWorld(true);
     }
   }
   _rosto(t) {

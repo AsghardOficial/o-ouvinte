@@ -18,7 +18,7 @@ const vet = (v, s, out) => Array.isArray(v[0]) ? out.set(curva(v.map(p => p[0]),
 export class Camera {
   constructor() { this.c = new THREE.PerspectiveCamera(36, 16 / 9, .06, 420); this.i = -1; this.foco = 5; }
   suave(f, t, out) {                 // media do caminho: segue sem tremer
-    out.set(0, 0, 0); for (let k = -3; k <= 3; k++) { f.raizEm(t + k * .07, a3); out.addScaledVector(a3, 1 / 7); } return out;
+    return f.raizSuave(t, .30, out);
   }
   alvo(q, h, t, ato, F_, out) {
     if (Array.isArray(q)) return out.set(...q);

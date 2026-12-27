@@ -52,7 +52,7 @@ export class Ato {
     const gp = GOLPES[NOME[q]][nome]; if (!gp) throw new Error(`golpe ${nome} de ${q}?`);
     const f = this.corta(q, t), v = o.v || 1, ate = o.ate ?? 9, ar = o.ar ?? this._ar;
     gp.k.forEach(([dt, sp, e], i) => { if (dt > ate) return; let s = sp; if (ar && !/^(voa|sobe|capota|mortal|mortalF|deita)$/.test(nome)) s = junta(s, soltas(gp.m, i)); if (this._pes && this._pes[q]) s = junta(s, apoio(this._pes[q], gp.m)); f.chave(t + dt / v, o.extra ? junta(s, o.extra) : s, e); });
-    f.livre = t + Math.min(gp.dur, ate) / v; const c = t + (gp.h ?? gp.dur) / v;
+    f.livre = t + Math.min(gp.dur, ate) / v; const c = t + (gp.h ?? gp.dur) / v; if (gp.h) f.batidas.push(c);
     if (gp.h && o.som !== false) this._somAtaque(q, nome, gp, t, c, v, o);
     return c;
   }
@@ -66,24 +66,24 @@ export class Ato {
     const f = this.fig[q]; f.passo(t, x, z, { e: 'segura', ...o }); f.pos = { x, z, y: o.y ?? 0 }; return this;
   }
   vai(q, t0, t1, x, z, o = {}) {     // anda de onde esta ate (x,z)
-    const f = this.fig[q], p = f.pos; if (t0 > (f.R.at(-1)?.t ?? -9) + .01) f.passo(t0, p.x, p.z, { y: p.y, f: o.f0 ?? f.R.at(-1)?.f ?? 'op', e: 'lin', v: 0 });
+    const f = this.fig[q], p = f.pos; if (!o.segue && t0 > (f.R.at(-1)?.t ?? -9) + .01) f.passo(t0, p.x, p.z, { y: p.y, f: o.f0 ?? f.R.at(-1)?.f ?? 'op', e: 'lin', v: 0 });
     f.passo(t1, x, z, { e: o.e || 'io', y: o.y ?? p.y, arco: o.arco, f: o.f }); if (o.queda) f.R.at(-1).queda = true; f.pos = { x, z, y: o.y ?? p.y }; return this;
   }
   corre(q, t0, t1, x, z, o = {}) {   // corrida com passadas do tamanho certo
     const f = this.corta(q, t0), p = f.pos, d = Math.hypot(x - p.x, z - p.z), n = Math.max(2, Math.round(d / (o.passo ?? 1.25))), dt = (t1 - t0) / n, a = this.spec(q, 'corre1', o.extra), b = this.spec(q, 'corre2', o.extra);
     const E1 = espelhada(a), E2 = espelhada(b);
-    for (let i = 0; i < n; i++) { const s = i % 2; f.chave(t0 + dt * (i + .35), s ? E1 : a, 'cr'); f.chave(t0 + dt * (i + .85), s ? E2 : b, 'cr'); this.som(t0 + dt * (i + .35), this.piso || 'passo', { vol: .30, tom: q === 'b' ? .85 : 1.15 }); this.eventos.push({ t: t0 + dt * (i + .35), tipo: 'pisada', q, pe: s ? 'R' : 'L', f: .5 }); }
+    for (let i = 0; i < n; i++) { const s = i % 2; f.chave(t0 + dt * (i + .35), s ? E1 : a, 'cr').K.at(-1).ciclo = 1; f.chave(t0 + dt * (i + .85), s ? E2 : b, 'cr').K.at(-1).ciclo = 1; this.som(t0 + dt * (i + .35), this.piso || 'passo', { vol: .30, tom: q === 'b' ? .85 : 1.15 }); this.eventos.push({ t: t0 + dt * (i + .35), tipo: 'pisada', q, pe: s ? 'R' : 'L', f: .5 }); }
     this.vai(q, t0, t1, x, z, { e: o.e || 'io', f: o.f || 'mov', f0: o.f || 'mov', ...o }); f.livre = t1; return t1;
   }
   // corre em circulo em volta de um ponto (angulos em graus, 0 = +x, 90 = +z)
   circula(q, t0, t1, c, r, a0, a1, o = {}) {
     const f = this.corta(q, t0), g = Math.PI / 180, L = Math.abs(a1 - a0) * g * (Array.isArray(r) ? (r[0] + r[1]) / 2 : r), n = Math.max(2, Math.round(L / (o.passo ?? 1.25))), dt = (t1 - t0) / n, a = this.spec(q, 'corre1', o.extra), b = this.spec(q, 'corre2', o.extra), E1 = espelhada(a), E2 = espelhada(b);
-    for (let i = 0; i < n; i++) { const s = i % 2; f.chave(t0 + dt * (i + .35), s ? E1 : a, 'cr'); f.chave(t0 + dt * (i + .85), s ? E2 : b, 'cr'); this.som(t0 + dt * (i + .35), this.piso || 'passo', { vol: .3, tom: q === 'b' ? .85 : 1.15 }); this.ev(t0 + dt * (i + .35), 'pisada', { q, pe: s ? 'R' : 'L', f: .5 }); }
+    for (let i = 0; i < n; i++) { const s = i % 2; f.chave(t0 + dt * (i + .35), s ? E1 : a, 'cr').K.at(-1).ciclo = 1; f.chave(t0 + dt * (i + .85), s ? E2 : b, 'cr').K.at(-1).ciclo = 1; this.som(t0 + dt * (i + .35), this.piso || 'passo', { vol: .3, tom: q === 'b' ? .85 : 1.15 }); this.ev(t0 + dt * (i + .35), 'pisada', { q, pe: s ? 'R' : 'L', f: .5 }); }
     const m = Math.max(3, Math.ceil(Math.abs(a1 - a0) / 24)), P = k => { const s = k / m, an = (a0 + (a1 - a0) * s) * g, R = Array.isArray(r) ? mistura(r[0], r[1], s) : r; return [c[0] + Math.cos(an) * R, c[1] + Math.sin(an) * R]; };
     const p0 = f.pos; if (t0 > (f.R.at(-1)?.t ?? -9) + .01) f.passo(t0, p0.x, p0.z, { y: p0.y, f: 'mov', e: 'lin', v: 1 }); for (let k = o.entra ? 1 : 0; k <= m; k++) { const [x, z] = P(k); f.passo(t0 + (t1 - t0) * k / m + (k || o.entra ? 0 : .01), x, z, { y: Array.isArray(o.y) ? mistura(o.y[0], o.y[1], k / m) : o.y ?? p0.y, f: 'mov', e: 'cr' }); f.pos = { x, z, y: Array.isArray(o.y) ? o.y[1] : o.y ?? p0.y }; } f.livre = t1; return t1;
   }
   // caminho livre pelo ar: [[t, x, y, z], ...], curva suave
-  voo(q, pts, o = {}) { const f = this.fig[q], p = f.pos; if (pts[0][0] > (f.R.at(-1)?.t ?? -9) + .011) f.passo(pts[0][0] - .01, p.x, p.z, { y: p.y, f: f.R.at(-1)?.f ?? 'op', e: 'lin', v: 0 }); pts.forEach(([t, x, y, z, k], i) => f.passo(t, x, z, { y, f: k ?? o.f ?? 'mov', e: 'cr' })); const u = pts.at(-1); f.pos = { x: u[1], y: u[2], z: u[3] }; f.livre = Math.max(f.livre, u[0]); return this; }
+  voo(q, pts, o = {}) { const f = this.fig[q], p = f.pos; if (!o.segue && pts[0][0] > (f.R.at(-1)?.t ?? -9) + .011) { f.passo(pts[0][0] - .01, p.x, p.z, { y: p.y, f: f.R.at(-1)?.f ?? 'op', e: 'lin', v: 0 }); f.R.at(-1).espera = true; } pts.forEach(([t, x, y, z, k], i) => f.passo(t, x, z, { y, f: k ?? o.f ?? 'mov', e: 'cr' })); const u = pts.at(-1); f.pos = { x: u[1], y: u[2], z: u[3] }; f.livre = Math.max(f.livre, u[0]); return this; }
   anda(q, t0, t1, x, z, o = {}) {    // caminhada com os pes plantados de verdade
     const f = this.corta(q, t0), p = f.pos, d = Math.hypot(x - p.x, z - p.z), n = Math.max(2, Math.round(d / (o.passo ?? .62))), dt = (t1 - t0) / n, L = d / n / 2, base = this.spec(q, o.pose || 'parado', o.extra);
     for (let i = 0; i <= n; i++) {
@@ -113,10 +113,10 @@ export class Ato {
       const pa = fa.pos, pd = fd.pos; let dx = pd.x - pa.x, dz = pd.z - pa.z; const D = Math.hypot(dx, dz) || 1; let an = Math.atan2(dx / D, dz / D) + gira * Math.PI / 180 * (o.sentido ?? 1);
       const ux = Math.sin(an), uz = Math.cos(an), alc = (gp.alc ?? 1.1) + (R.tipo === 'esq' && rn !== 'pula' ? .06 : 0) + (o.longe || 0);
       let cx = 0, cz = 0; const nk = saida.length, alt = o.alt ? (typeof o.alt === 'function' ? o.alt(nk, c) : mistura(o.alt[0], o.alt[1], nk / Math.max(1, total - 1))) : null; if (o.centro) { const mx = pd.x - ux * alc / 2, mz = pd.z - uz * alc / 2; cx = prende((o.centro[0] - mx) * .22, -.3, .3); cz = prende((o.centro[1] - mz) * .22, -.3, .3); }
-      const fx = o.fixo || o.parado, ex = fx ? pd.x : pd.x + ux * .06 + cx, ez = fx ? pd.z : pd.z + uz * .06 + cz, ax = fx ? pa.x : ex - ux * alc, az = fx ? pa.z : ez - uz * alc, y = alt ?? pd.y, ya = alt ?? pa.y;
+      const fx = o.fixo || o.parado, ex = fx ? pd.x : pd.x + ux * .06 + cx, ez = fx ? pd.z : pd.z + uz * .06 + cz, ax = fx ? pa.x : ex - ux * alc, az = fx ? pa.z : ez - uz * alc, y = alt ?? pd.y, ya = o.ya ?? alt ?? pa.y;
       this.golpe(q, ini, gn, { v });
       if (R.tipo === 'bloq' && gp.m !== 'cab') { const kc = gp.k.filter(k => k[0] <= gp.h + .001).at(-1)[1], PQ = this._pes && this._pes[q], sp = this._ar ? junta(kc, soltas(gp.m, 0)) : PQ ? junta(kc, apoio(PQ, gp.m)) : kc; fa.K = fa.K.filter(k => k.t <= c + .004); fa.chave(c + .10, sp, 'io'); fa.chave(c + .38, this._ar ? junta(POSES[NOME[q]].guarda, soltas(null, 1)) : PQ ? junta(POSES[NOME[q]].guarda, PQ) : POSES[NOME[q]].guarda, 'io'); fa.livre = c + .30; }      // bloqueado: a arma para no contato
-      const salta = /^(voadora|queda_corte)$/.test(gn); if (!o.parado) this.vai(q, Math.max(ini, (fa.R.at(-1)?.t ?? -9) + .02), c, ax, az, { f: d[0] === 'c' ? d : 'op', e: salta ? 'lin' : 'io', y: ya, arco: salta && !o.ar ? .75 : 0 });
+      const salta = /^(voadora|queda_corte)$/.test(gn); if (!o.parado) this.vai(q, Math.max(ini, (fa.R.at(-1)?.t ?? -9) + .02), c, ax, az, { f: d[0] === 'c' ? d : 'op', e: salta || o.ya !== undefined ? 'lin' : 'io', segue: o.ya !== undefined && !saida.length, y: ya, arco: salta && !o.ar ? .75 : 0 });
       if (gn === 'voadora') fa.livre = c + .2;
       // reacao
       if (rn !== 'nada') {
@@ -198,6 +198,7 @@ export class Ato {
   legenda(t, dur, txt, quem) { this.leg.push({ t, dur, txt, quem }); return this; }
   cam(t, o) { this.cams.push({ t, ...o }); return this; }
   finalizar(rigs) {
+    const cortes = this.cams.map(c => c.t); for (const q in this.fig) this.fig[q].alinhar(cortes);
     for (const q in this.fig) this.fig[q].finalizar(rigs[NOME[q]]);
     for (const q in this.fig) this.fig[q].pesPlantados();
     this.eventos.sort((a, b) => a.t - b.t); this.cams.sort((a, b) => a.t - b.t); this.sons.sort((a, b) => a.t - b.t); this.pulsos.sort((a, b) => a.t - b.t);

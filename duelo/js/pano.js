@@ -78,7 +78,10 @@ export class Pano {
       if (j < nv - 1) add(id(i, j), id(i, j + 2), .25);
       if (i < nu - 1) add(id(i, j), id(i + 2, j), .35);
     }
-    this.R = R;
+    // restricoes em vetores compactos: este e o laco mais quente do filme
+    const L = R.filter(r => r[0] > nu || r[1] > nu), n0 = nu + 1; this.nR = L.length;
+    this.rA = Int32Array.from(L, r => r[0] * 3); this.rB = Int32Array.from(L, r => r[1] * 3); this.rD = Float64Array.from(L, r => r[2]); this.rS = Float64Array.from(L, r => r[3]);
+    this.rWa = Float64Array.from(L, r => r[0] < n0 ? 0 : 1); this.rWb = Float64Array.from(L, r => r[1] < n0 ? 0 : 1); this.fase = Float64Array.from({ length: N }, (_, i) => this.rep[i * 3] * 5 + this.rep[i * 3 + 1] * 4);
     const g = this.geo = new THREE.BufferGeometry(), idx = [];
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = id(i, j), b = a + 1, c = a + nu + 1, d = c + 1; if (o.espelho < 0) idx.push(a, b, d, a, d, c); else idx.push(a, d, b, a, c, d); }
     g.setIndex(idx);
@@ -108,43 +111,39 @@ export class Pano {
     this.v.fill(0);
   }
   passo(dt, f, chaoY) {      // f = fracao dentro do quadro, para interpolar os pinos
-    const { p, v, ant, nu, N, o } = this, am = Math.exp(-o.amort * dt), W = this.ventoV;
+    const { p, v, ant, nu, N, o, uv, fase, rA, rB, rD, rS, rWa, rWb, nR, caps, abre } = this, am = Math.exp(-o.amort * dt), wx = this.ventoV.x, wy = this.ventoV.y - o.grav * (1 - .8 * abre), wz = this.ventoV.z, vento = o.vento, tt = this.lut.tempoFis * 2.3, F = N * 3;
     ant.set(p);
-    const n0 = nu + 1;
-    const alvo = this.abre > .01 && o.asa ? this._alvoAsa(f) : null;
-    for (let i = n0; i < N; i++) {
-      const k = i * 3, l = this.uv[i * 2 + 1];
-      const t = this.lut.tempoFis * 2.3 + this.rep[k] * 5 + this.rep[k + 1] * 4;
-      const rj = o.vento * (Math.sin(t) + Math.sin(t * 2.7 + 1) * .5);
-      v[k] = v[k] * am + (W.x + rj * .8) * dt; v[k + 1] = v[k + 1] * am + (W.y - o.grav * (1 - .8 * this.abre)) * dt; v[k + 2] = v[k + 2] * am + (W.z + rj * .6) * dt;
+    const n0 = nu + 1, alvo = abre > .01 && o.asa ? this._alvoAsa(f) : null;
+    for (let i = n0, k = n0 * 3; i < N; i++, k += 3) {
+      const t = tt + fase[i], rj = vento * (Math.sin(t) + Math.sin(t * 2.7 + 1) * .5);
+      v[k] = v[k] * am + (wx + rj * .8) * dt; v[k + 1] = v[k + 1] * am + wy * dt; v[k + 2] = v[k + 2] * am + (wz + rj * .6) * dt;
       p[k] += v[k] * dt; p[k + 1] += v[k + 1] * dt; p[k + 2] += v[k + 2] * dt;
-      if (alvo) { const q = 1 - Math.exp(-this.abre * (34 - 20 * l) * dt); p[k] += (alvo[k] - p[k]) * q; p[k + 1] += (alvo[k + 1] - p[k + 1]) * q; p[k + 2] += (alvo[k + 2] - p[k + 2]) * q; }
+      if (alvo) { const q = 1 - Math.exp(-abre * (34 - 20 * uv[i * 2 + 1]) * dt); p[k] += (alvo[k] - p[k]) * q; p[k + 1] += (alvo[k + 1] - p[k + 1]) * q; p[k + 2] += (alvo[k + 2] - p[k + 2]) * q; }
     }
-    for (let i = 0; i < n0; i++) { a1.lerpVectors(this.pinos[i].a, this.pinos[i].p, f).toArray(p, i * 3); }
-    const cresce = 1 + this.abre * (o.cresce || 0);
+    for (let i = 0; i < n0; i++) a1.lerpVectors(this.pinos[i].a, this.pinos[i].p, f).toArray(p, i * 3);
+    const cresce = 1 + abre * (o.cresce || 0);
     for (let it = 0; it < o.iter; it++) {
-      for (const [a, b, d0, s] of this.R) {
-        const A = a * 3, B = b * 3, dx = p[B] - p[A], dy = p[B + 1] - p[A + 1], dz = p[B + 2] - p[A + 2];
-        const d = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-9, d1 = d0 * cresce;
+      for (let q = 0; q < nR; q++) {
+        const A = rA[q], B = rB[q], dx = p[B] - p[A], dy = p[B + 1] - p[A + 1], dz = p[B + 2] - p[A + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-9, d1 = rD[q] * cresce, s = rS[q];
         if (s < 1 && d < d1 * 1.02 && d > d1 * .72) continue;
-        const wa = a < n0 ? 0 : 1, wb = b < n0 ? 0 : 1, w = wa + wb; if (!w) continue;
-        const e = (d - d1) / d * s / w;
-        p[A] += dx * e * wa; p[A + 1] += dy * e * wa; p[A + 2] += dz * e * wa; p[B] -= dx * e * wb; p[B + 1] -= dy * e * wb; p[B + 2] -= dz * e * wb;
+        const wa = rWa[q], wb = rWb[q], e = (d - d1) / d * s / (wa + wb), ea = e * wa, eb = e * wb;
+        p[A] += dx * ea; p[A + 1] += dy * ea; p[A + 2] += dz * ea; p[B] -= dx * eb; p[B + 1] -= dy * eb; p[B + 2] -= dz * eb;
       }
-      for (const c of this.caps) {
-        const ax = c.A.x, ay = c.A.y, az = c.A.z, bx = c.B.x - ax, by = c.B.y - ay, bz = c.B.z - az, bb = bx * bx + by * by + bz * bz + 1e-9;
-        for (let i = n0; i < N; i++) {
-          const k = i * 3, px = p[k] - ax, py = p[k + 1] - ay, pz = p[k + 2] - az;
-          let t = (px * bx + py * by + pz * bz) / bb; t = t < 0 ? 0 : t > 1 ? 1 : t;
-          const r = c.r + (c.r2 - c.r) * t, dx = px - bx * t, dy = py - by * t, dz = pz - bz * t, d2 = dx * dx + dy * dy + dz * dz;
+      for (let n = 0; n < caps.length; n++) {
+        const c = caps[n], ax = c.A.x, ay = c.A.y, az = c.A.z, bx = c.B.x - ax, by = c.B.y - ay, bz = c.B.z - az, ib = 1 / (bx * bx + by * by + bz * bz + 1e-9), r0 = c.r, dr = c.r2 - c.r;
+        for (let k = n0 * 3; k < F; k += 3) {
+          const px = p[k] - ax, py = p[k + 1] - ay, pz = p[k + 2] - az;
+          let t = (px * bx + py * by + pz * bz) * ib; t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const r = r0 + dr * t, dx = px - bx * t, dy = py - by * t, dz = pz - bz * t, d2 = dx * dx + dy * dy + dz * dz;
           if (d2 < r * r) { const d = Math.sqrt(d2) + 1e-6, e = (r - d) / d; p[k] += dx * e; p[k + 1] += dy * e; p[k + 2] += dz * e; }
         }
       }
     }
-    const id = 1 / Math.max(dt, 1e-5);
-    for (let i = n0; i < N; i++) {
-      const k = i * 3; if (p[k + 1] < chaoY + .02) p[k + 1] = chaoY + .02;
-      for (let c = 0; c < 3; c++) { const x = (p[k + c] - ant[k + c]) * id; v[k + c] = x > 26 ? 26 : x < -26 ? -26 : x; }
+    const id = 1 / Math.max(dt, 1e-5), piso = chaoY + .02;
+    for (let k = n0 * 3; k < F; k += 3) {
+      if (p[k + 1] < piso) p[k + 1] = piso;
+      const x = (p[k] - ant[k]) * id, y = (p[k + 1] - ant[k + 1]) * id, z = (p[k + 2] - ant[k + 2]) * id;
+      v[k] = x > 26 ? 26 : x < -26 ? -26 : x; v[k + 1] = y > 26 ? 26 : y < -26 ? -26 : y; v[k + 2] = z > 26 ? 26 : z < -26 ? -26 : z;
     }
   }
   _alvoAsa(f) {

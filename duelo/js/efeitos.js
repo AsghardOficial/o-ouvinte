@@ -20,7 +20,7 @@ const VP = `attribute vec4 aP, aV, aC, aT, aE; varying vec2 vU; varying vec4 vC;
     else { float g = ty == 3. || ty == 7. ? .35 + 1.65 * (1. - exp(-3.5 * f)) : ty == 9. ? .55 + .6 * (1. - exp(-14. * f)) : ty == 10. ? 1.3 - f : ty == 11. ? .3 + .7 * f : 1. - f * f; float a = aE.z * t + aE.y * 6.28; if (ty == 10.) a = 0.; v.xy += mat2(cos(a), sin(a), -sin(a), cos(a)) * q * s * g; }
     gl_Position = projectionMatrix * v; }`;
 const FP = `varying vec2 vU; varying vec4 vC, vT; uniform sampler2D uR2; uniform float uAd;
-  void main(){ float ty = vT.x, f = vT.y, r = length(vU); vec3 c = vC.rgb; float a = 1.; vec2 so = vec2(fract(vT.z * 7.31), fract(vT.z * 3.77));
+  void main(){ float ty = floor(vT.x + .5), f = vT.y, r = length(vU); vec3 c = vC.rgb; float a = 1.; vec2 so = vec2(fract(vT.z * 7.31), fract(vT.z * 3.77));
     if (ty == 0.) { float n = exp(-vU.x * vU.x * 9.) * smoothstep(1., .2, abs(vU.y)); c = mix(c, vec3(1., .95, .85), n * n * .7) * 5. * (1. - f * f); a = n; }
     else if (ty <= 2.) { a = smoothstep(1., .82, r); float l = smoothstep(.35, 1., r); if (ty == 1.) c = c + vec3(.30, .16, .50) * l * smoothstep(.2, .9, vU.y * .5 + .5) * .6; else { c = c * (.10 + .95 * l * l) + smoothstep(.35, .0, length(vU - vec2(-.3, .4))) * 1.4; a *= .35 + .6 * l; } a *= smoothstep(1., .8, f); }
     else if (ty == 3. || ty == 7.) { float n = texture2D(uR2, vU * .16 + so).r * .6 + texture2D(uR2, vU * .42 + so.yx).r * .4; a = smoothstep(1., .1, r) * smoothstep(.30 + f * .28, .72 + f * .2, n) * (1. - f) * (ty == 7. ? 1.5 : .62); a = min(a, 1.); }

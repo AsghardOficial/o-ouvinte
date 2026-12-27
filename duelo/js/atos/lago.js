@@ -1,4 +1,4 @@
-// CAPITULO I — PRIMEIRO TOQUE. Lamina de tinta contra punhos de sino, sobre a agua. (0:50 – 2:05)
+// CAPITULO I — PRIMEIRO TOQUE. Lamina de tinta contra punhos de sino, sobre a agua. (0:55 – 2:11)
 import { Ato } from '../roteiro.js';
 import { ESTACAS, qual, CX } from '../estacas.js';
 
@@ -102,7 +102,7 @@ function estacas(A, t) {
   A.planos([[3, { alvo: [m[0], 3.15, m[2]], mundo: true, az: [-46, -20], el: -6, d: [3.6, 3.2], fov: 40, dt: .26 }], [5, { alvo: [m[0], 3.2, m[2]], mundo: true, az: [128, 150], el: 12, d: [3.4, 3.0], fov: 40, dt: .24 }], [7, { alvo: [m[0] + .3, 3.1, m[2]], mundo: true, az: [18, 34], el: -9, d: [3.0, 3.6], fov: 40, dt: .28 }]]);
   // Breu voa para tras, agarra-se na ultima estaca e quase cai
   const f0 = E(2, 0); A.golpe('n', u + .01, 'capota', { v: 1.5 }); A.vai('n', u + .01, u + .56, f0.x, f0.z, { y: f0.h, arco: 1.1, e: 'lin', f: 'op' }); A.pose('n', u + .58, 'poleiro', 'out', { h: [0, -.74, -.05], L: [.86, .30, .10], R: [.80, .34, .05], lamina: 1 }); for (let k = 0; k < 4; k++) A.pose('n', u + .80 + k * .20, 'poleiro', 'io', { s: [24, 0, k % 2 ? 22 - k * 5 : -22 + k * 5], L: [.86, k % 2 ? .7 : -.1, .10], R: [.80, k % 2 ? -.1 : .7, .05], lamina: 1 }); A.pose('n', u + 1.75, 'poleiro', 'io', espada); A.ev(u + .56, 'estaca', { i: qual(2, 0), f: 3.2 }); A.som(u + .56, 'madeira', { vol: 1, tom: .8 }); A.som(u + .7, 'galho', { vol: .5 });
-  A.cam(u + .30, { pos: [[f0.x + .9, 4.9, f0.z + 2.4], [f0.x + .7, 4.5, f0.z + 2.2]], olha: [f0.x - .1, 1.6, f0.z - .2], fov: 52, ab: .10, mao: .8 });
+  A.cam(u + .30, { pos: [[f0.x + 1.7, 5.1, f0.z + 4.3], [f0.x + .9, 4.8, f0.z + 4.7]], olha: [[f0.x - .9, 2.5, f0.z - .3], [f0.x - 2.1, 2.6, f0.z - .3]], fov: 54, ab: .07, mao: .8 });
   // ---- cruzam no ar, bem devagar
   u += 1.55; salta('b', u, u + .34, -1, 0); salta('b', u + .36, u + .68, -2, 0); const c = u + 1.55, a1 = E(-2, 0), a2 = E(2, 0), yc = 3.75, mx = (a1.x + a2.x) / 2, zc = a1.z;
   for (const [q, de, para, dz] of [['n', a2, a1, .30], ['b', a1, a2, -.30]]) { A.vai(q, c - .46, c, mx + (q === 'n' ? .56 : -.56), zc + dz, { y: yc, e: 'out', f: q === 'n' ? 270 : 90 }); A.vai(q, c + .001, c + .48, para.x, para.z, { y: para.h, e: 'in', queda: true, f: q === 'n' ? 270 : 90 }); A.pose(q, c - .40, 'salto', 'out'); A.som(c - .46, 'salto', { vol: .5 }); }

@@ -1,0 +1,3 @@
+import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)(process.env.PW || 'playwright'); const [, , ato, fps = 60] = process.argv;
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage(); p.on('pageerror', e => console.log(ato, 'ERRO', e.message, (e.stack || '').split('\n')[1]));
+await p.goto(`http://localhost:8123/ferramentas/revisar.html?ato=${ato}&fps=${fps}`); await p.waitForFunction('window.PRONTO', null, { timeout: 200000 }).catch(e => console.log(ato, e.message)); console.log(await p.evaluate('window.RES') || ato + ': sem resultado'); await b.close();

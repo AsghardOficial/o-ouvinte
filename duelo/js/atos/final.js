@@ -1,4 +1,4 @@
-// CAPITULO VII — PONTO FINAL. Um golpe so. e   EPILOGO. O sol. (ate 10:00)
+// CAPITULO VII — PONTO FINAL. Um golpe so. e   EPILOGO. O sol. (8:09 – 8:55 e 8:55 – 10:00)
 import { Ato } from '../roteiro.js';
 
 export function pontoFinal() {
@@ -64,8 +64,8 @@ export function epilogo(resta) {
   // as lanternas vao embora com a noite
   const x = w + 9.2; A.cam(x, { pos: [[-9, 7.5, -8], [-7.5, 13.5, -10]], olha: [[1.5, 11.5, -40], [0, 15.5, -44]], fov: [50, 46], ab: .05, foco: [-3, 12, -24], mao: .25, e: 'io' }); A.texto(x + .9, 5.4, { tipo: 'titulo', txt: 'Fim', sub: 'até daqui a cem anos' }); A.som(x + .9, 'tim', { vol: .5 });
   // o que ficou na agua
-  const y = x + 7.6; A.chifre = { t0: y - .5, t1: 999, t2: 999, corte: .5, rot: [.10, 2.5, 1.50], folha: [1.45, 6.1, .50, .8], pos: (t, o) => o.set(1.40, .058, 6.16) }; A.petala = { t: y - 2, x: .92, z: 6.35, h: .8, dur: 12, r: .16 }; A.cam(y, { pos: [[.62, .30, 7.75], [.92, .36, 7.55]], olha: [[1.05, .30, 5.4], [1.22, .26, 5.4]], fov: 34, ab: .16, foco: [1.4, .09, 6.12], mao: .12, e: 'io' }); A.texto(y + .6, F - y - 3.6, { tipo: 'creditos', txt: 'O Silêncio e o Sino' });
+  const y = x + 7.6; A.chifre = { t0: y - .5, t1: 999, t2: 999, corte: .5, rot: [.10, 2.5, 1.50], folha: [1.45, 6.1, .50, .8], pos: (t, o) => o.set(1.40, .058, 6.16) }; A.petala = { t: y - 2, x: .92, z: 6.35, h: .8, dur: 12, r: .16 }; A.cam(y, { pos: [[.62, .30, 7.75], [.92, .36, 7.55]], olha: [[1.05, .30, 5.4], [1.22, .26, 5.4]], fov: 34, ab: .16, foco: [1.4, .09, 6.12], mao: .12, e: 'io' }); 
   // e o sino, quieto, olhando os dois
-  const z = y + 6.8; A.ev(z - 9, 'balanco', { f: .05 }); A.cam(z, { pos: [[7.6, 17.2, -46.5], [5.6, 20.0, -49.0]], olha: [[-1.2, 10.5, -20], [-1.0, 13.0, -20], [-.6, 24, -20]], fov: [48, 52], ab: .01, foco: [0, 8, -10], mao: .15, e: 'io' });
+  const z = y + 6.8; A.texto(z + .25, F - z - 2.9, { tipo: 'creditos', txt: 'O Silêncio e o Sino' }); A.ev(z - 9, 'balanco', { f: .05 }); A.cam(z, { pos: [[7.6, 17.2, -46.5], [5.6, 20.0, -49.0]], olha: [[-1.2, 10.5, -20], [-1.0, 13.0, -20], [-.6, 24, -20]], fov: [48, 52], ab: .01, foco: [0, 8, -10], mao: .15, e: 'io' });
   A.montarTempo(F); return A;
 }

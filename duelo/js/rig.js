@@ -174,11 +174,12 @@ export function pesos(K, t, o) {
   o.i = [Math.max(0, a - 1), a, b, Math.min(K.length - 1, b + 1)]; o.s = s; o.a = a;
   if (k2.e && k2.e !== 'cr') { const c = CURVAS[k2.e](s); o.w = [0, 1 - c, c, 0]; o.c = c; return o; }
   const k0 = K[o.i[0]], k3 = K[o.i[3]];
-  const f1 = (k1.v ?? 1) * dt / Math.max(k2.t - k0.t, 1e-6), f2 = (k2.v ?? 1) * dt / Math.max(k3.t - k1.t, 1e-6);
+  const so1 = o.i[0] === a || k1.e === 'segura', so2 = o.i[3] === b || k3.e === 'segura';      // depois de um corte a curva nao puxa do lugar antigo
+  const f1 = (k1.v ?? 1) * dt / Math.max(k2.t - (so1 ? k1 : k0).t, 1e-6), f2 = (k2.v ?? 1) * dt / Math.max((so2 ? k2 : k3).t - k1.t, 1e-6);
   const s2 = s * s, s3 = s2 * s, h00 = 2 * s3 - 3 * s2 + 1, h10 = s3 - 2 * s2 + s, h01 = -2 * s3 + 3 * s2, h11 = s3 - s2;
   o.w = [-h10 * f1, h00 - h11 * f2, h01 + h10 * f1, h11 * f2];
-  if (o.i[0] === a) { o.w[1] += o.w[0]; o.w[0] = 0; }
-  if (o.i[3] === b) { o.w[2] += o.w[3]; o.w[3] = 0; }
+  if (so1) { o.w[1] += o.w[0]; o.w[0] = 0; }
+  if (so2) { o.w[2] += o.w[3]; o.w[3] = 0; }
   o.c = h01;
   return o;
 }

@@ -1,4 +1,4 @@
-// CAPITULO VI — MARE PRETA. A noite inteira vira Breu; e no escuro, Bronze descobre o que e escutar. (7:20 – 8:50)
+// CAPITULO VI — MARE PRETA. A noite inteira vira Breu; e no escuro, Bronze descobre o que e escutar. (7:01 – 8:09)
 import { Ato } from '../roteiro.js';
 
 export function mare() {

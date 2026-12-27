@@ -1,4 +1,4 @@
-// CAPITULO III — PAGINA EM BRANCO. No mundo desenhado por Breu, tudo o que soa vira tinta. (3:20 – 4:35)
+// CAPITULO III — PAGINA EM BRANCO. No mundo desenhado por Breu, tudo o que soa vira tinta. (3:24 – 4:24)
 import { Ato } from '../roteiro.js';
 import { Serpe, COMP } from '../serpente.js';
 

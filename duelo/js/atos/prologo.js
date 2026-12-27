@@ -27,9 +27,10 @@ export function prologo() {
   A.fx('en_b', [24, .10], [35, .30], [46.6, .4], [46.85, 1.5, 'out'], [49, .5]);
   A.cam(24.55, { de: 'b', off: [[.80, .20, 1.5], [.95, .24, .9]], olha: 'b', h: .28, fov: 30, ab: .20, mao: .4, yaw: 180 });
   A.cam(27.9, { de: 'b', off: [[-.60, 1.45, -2.3], [-.50, 1.75, -3.6]], olha: [[0, 9, -38], [0, 13.5, -38]], fov: [44, 50], ab: .04, foco: [0, 14, -38], mao: .5, yaw: 180 });
-  A.cam(31.5, { de: 'b', off: [[.75, 1.78, 2.9], [.35, 1.86, 1.75]], olha: 'b.cabeca', h: -.12, fov: 29, lado: -.20, ab: .2, mao: .4, yaw: 180 });
+  A.cam(31.5, { de: 'b', off: [[.75, 1.78, 2.9], [.35, 1.86, 1.75]], olha: 'b.cabeca', h: -.12, fov: 29, lado: .22, ab: .2, mao: .4, yaw: 180 });
   A.texto(32.0, 2.7, { tipo: 'nome', txt: 'Bronze', sub: 'guarda o toque', lado: 'e' });
-  A.pose('b', 36.2, 'parado', 'io', { c: { fecha: .15 } }); A.fx('olhar_b', [0, [0, 0, 0, 0]], [34.8, [0, 8, -38, 0]], [35.8, [0, 30, -38, 1]], [40.5, [0, 12, -10, 1]], [42, [0, 1, 0, 0]]);
+  A.pose('b', 36.2, 'parado', 'io', { c: { fecha: .15 } }); A.pose('b', 42.2, 'parado', 'io'); A.fig.b.passo(42.25, A.fig.b.pos.x, A.fig.b.pos.z, { f: 180, e: 'lin' }); A.fig.b.passo(42.92, A.fig.b.pos.x, A.fig.b.pos.z, { f: 'op', e: 'io' }); A.pose('b', 42.58, 'parado', 'io'); A.pose('b', 42.95, 'parado', 'io');      // Breu pousou: Bronze se vira para ele
+  A.fx('olhar_b', [0, [0, 0, 0, 0]], [34.8, [0, 8, -38, 0]], [35.8, [0, 30, -38, 1]], [40.5, [0, 12, -10, 1]], [42, [0, 1, 0, 0]]);
   // Breu se levanta, salta e desce planando, sem um ruido
   A.cam(35.3, { pos: [[-5.2, .35, 6.2], [-5.8, .55, 7.4]], olha: [[2.4, 2.2, -6], [2.4, 14.5, -38]], fov: [50, 56], ab: .05, foco: [0, 20, -38], mao: .4, e: 'io' });
   A.golpe('n', 36.3, 'abre_asas'); A.pose('n', 37.9, 'bloqueioBaixo'); A.pose('n', 38.15, 'salto', 'out'); A.som(36.5, 'asas', { vol: .7 });
@@ -48,7 +49,7 @@ export function prologo() {
   // olhar, olhar, e o primeiro passo
   A.cam(47.45, { alvo: 'n.cabeca', az: 50, el: 0, d: [1.35, 1.2], fov: 24, ab: .24, lado: .15, h: -.05 }); A.cam(48.25, { alvo: 'b.cabeca', az: -50, el: 1, d: [1.55, 1.4], fov: 26, ab: .24, lado: -.15, h: -.05 });
   // uma petala desce no meio dos dois. Quando ela tocar a agua...
-  const pz = 51.55; A.petala = { t: pz, x: 0, z: 2.5, h: 1.3, dur: 2.7, r: .21 }; A.cam(49.05, { pos: [[0, .17, 5.9], [0, .13, 5.35]], olha: [[0, 1.12, -8], [0, .86, -8]], fov: 34, foco: [0, .5, 2.5], ab: .14, mao: .15 }); A.som(49.2, 'coracao', { vol: .7 }); A.som(50.3, 'coracao', { vol: .9 }); A.fx('en_b', [51, .5], [pz + .3, 1.2]);
+  const pz = 51.55; A.petala = { t: pz, x: 0, z: 2.5, h: 1.3, dur: 2.7, r: .21 }; A.cam(49.05, { pos: [[0, .17, 7.6], [0, .13, 6.9]], olha: [[0, 1.12, -8], [0, .86, -8]], fov: 34, foco: [0, .5, 2.5], ab: .14, mao: .15 }); A.som(49.2, 'coracao', { vol: .7 }); A.som(50.3, 'coracao', { vol: .9 }); A.fx('en_b', [51, .5], [pz + .3, 1.2]);
   A.ev(pz, 'onda', { p: [0, 0, 2.5], f: .6 }).som(pz, 'gota', { vol: .45, tom: 1.6 }); A.nota(pz, 12, { vol: .4 });
   A.cam(pz + .26, { alvo: 'meio', az: [-5, 3], el: 1.5, d: [4.4, 2.6], k: .5, fov: 38, h: .95, ab: .08 });
   A.corre('n', pz + .28, pz + 1.0, -.75, .2, { e: 'in2' }); A.corre('b', pz + .32, pz + 1.0, .75, .2, { e: 'in2' }); A.fx('linhas', [pz + .4, 0], [pz + .95, .5]);

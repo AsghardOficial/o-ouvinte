@@ -1,4 +1,4 @@
-// CAPITULO IV — A TORRE DOS MIL SINOS. Aqui cada golpe e musica. (4:35 – 5:57)
+// CAPITULO IV — A TORRE DOS MIL SINOS. Aqui cada golpe e musica. (4:24 – 5:41)
 import { Ato } from '../roteiro.js';
 import { CIL, toques } from '../caixinha.js';
 
@@ -30,7 +30,7 @@ export function torre() {
   // ---- a escada: de plataforma em plataforma
   t += .60; A.fig.n.livre = t; let u = salta('n', t, 1, -.9, .3, 1.05); let v = salta('b', t + .38, 1, .85, -.2, 1.05); A.cam(t - .05, { pos: [[-6.8, 1.0, 5.2], [-7.6, 5.0, 5.6]], olha: 'n', h: [.8, 1.0], fov: 56, ab: .03, mao: .9 }); A.cam(t + .95, { alvo: 'meio', mundo: true, az: [-40, -64], el: [28, 10], d: 4.0, k: .3, fov: 50, ab: .05 });
   t = A.troca(v - .10, 'b.lateral>bloqueio n.corte2>bloqueioD b.gancho>leva_altoE! n.giro>abaixa', { gira: 24, ritmo: 1.14, centro: [N[1][0], N[1][1]] }); canta(A.contatosT); A.planos([[1, { az: [30, 8], el: 6, d: 2.9, fov: 42 }], [3, { az: [-28, -6], el: [-12, -8], d: 3.0, fov: 48, h: 1.3 }]]);
-  t += .22; A.fig.n.livre = t; u = salta('n', t, 2, .9, -.2, 1.0); v = salta('b', t + .30, 2, -.8, .4, 1.05); A.cam(t + .02, { de: 'b', off: [[1.8, -.6, -2.6], [1.6, -1.2, -2.8]], olha: 'n', h: .8, fov: 60, ab: .04, mao: 1.2, trava: true }); A.cam(t + .80, { alvo: 'meio', mundo: true, az: [150, 118], el: [36, 16], d: 3.9, k: .3, fov: 50, ab: .05 });
+  t += .22; A.fig.n.livre = t; u = salta('n', t, 2, .9, -.2, 1.0); v = salta('b', t + .30, 2, -.8, .4, 1.05); A.cam(t + .02, { de: 'b', off: [[1.7, .55, -2.6], [1.5, .22, -2.8]], olha: 'n', h: .8, fov: 60, ab: .04, mao: 1.2, trava: true }); A.cam(t + .80, { alvo: 'meio', mundo: true, az: [150, 118], el: [36, 16], d: 3.9, k: .3, fov: 50, ab: .05 });
   t = A.troca(v - .10, 'n.chute>leva_medio b.direto>bloqueio! n.garra>esquivaE b.joelho>leva_medio n.corte3>leva_alto! b.cotovelo>esquivaD', { gira: -26, ritmo: 1.18, centro: [N[2][0], N[2][1]] }); canta(A.contatosT); A.planos([[1, { az: [-34, -14], el: 3, d: 2.7, fov: 40 }], [3, { az: [44, 24], el: 14, d: 3.0, fov: 42 }], [5, { az: [-8, 8], el: -9, d: 2.8, fov: 46, h: 1.3 }]]);
   // Breu sobe primeiro e chove laminas; Bronze sobe quebrando uma por uma
   t += .20; A.fig.n.livre = t; u = salta('n', t, 3, 1.7, -.6, .95); const b0 = { ...A.fig.b.pos }, tb = t + .62; A.pose('b', tb - .10, 'cavalo', 'in2'); A.pose('b', tb + .06, 'salto', 'out'); A.voo('b', [[tb, b0.x, b0.y, b0.z, 'op'], [tb + .75, 5.2, 20.6, -2.6, 'op'], [tb + 1.45, 3.4, 23.6, -5.6, 'op'], [tb + 2.15, .6, 26.6, -6.4, 'op'], [tb + 2.55, -1.2, 26, -3.6, 'op']]); A.som(tb, 'salto', { vol: .8 });
