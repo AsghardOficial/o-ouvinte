@@ -9,6 +9,6 @@ p.on('console', m => { if ((['error', 'warning'].includes(m.type()) || m.text().
 let falhou; const quebra = new Promise(r => { falhou = r; });
 p.on('pageerror', e => { console.log('ERRO', e.message, (e.stack || '').split('\n').slice(1, 4).join(' | ')); setTimeout(falhou, 800); });
 await p.goto(url);
-await Promise.race([quebra, p.waitForFunction('window.PRONTO', null, { timeout: 55000 }).catch(e => console.log(e.message))]);
+await Promise.race([quebra, p.waitForFunction('window.PRONTO', null, { timeout: +(process.env.LIMITE || 55) * 1000 - 3000 }).catch(e => console.log(e.message))]);
 await p.screenshot({ path: saida });
 await b.close();

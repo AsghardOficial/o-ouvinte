@@ -3,7 +3,7 @@
 // poses.html?p=breu|bronze&g=golpe@t;golpe@t...&col=6&ang=-60&d=4.2  (fotografa golpes em instantes escolhidos)
 import * as THREE from '../js/lib/three.js';
 import { prepararRuido, G } from '../js/ruido.js';
-import { lerModelo } from '../js/modelo.js';
+import { baixarModelo } from '../js/modelo.js';
 import { Lutador, Faixa } from '../js/lutador.js';
 import { GOLPES } from '../js/golpes.js';
 const Q = new URLSearchParams(location.search), quem = Q.get('p') || 'bronze', W = innerWidth, H = innerHeight;
@@ -20,7 +20,7 @@ sol.shadow.mapSize.set(1024, 1024); Object.assign(sol.shadow.camera, { left: -2,
 sol.target.position.set(0, .9, 0);
 const ch = new THREE.Mesh(new THREE.PlaneGeometry(12, 12).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#48505c', roughness: .9 })); ch.receiveShadow = true; c.add(ch);
 c.add(new THREE.GridHelper(12, 24, '#69788c', '#505c6c'));
-const mod = lerModelo(await (await fetch(`../dados/${quem}.bin`)).arrayBuffer());
+const mod = await baixarModelo(`../dados/${quem}.json`);
 const L = new Lutador(quem, mod, c); window.L = L; window.THREE = THREE;
 L.u.uEnergia.value = +(Q.get('energia') || .1); L.u.uMascara.value = +(Q.get('masc') || 0); L.u.uCorte.value = +(Q.get('chifre') || 9);
 const itens = Q.get('g').split(';').map(s => { const [n, t] = s.split('@'); return { n, t: +(t ?? GOLPES[quem][n].h ?? .3), esp: n.endsWith('~') }; });

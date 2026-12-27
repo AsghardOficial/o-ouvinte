@@ -141,3 +141,11 @@ export class Cenario {
   chao() { return 0; }
   atualizar() { }
 }
+
+// some aos poucos quando fica entre a camera e quem luta (cordas, galhos): pontilhado fino, sem estalo quando a camera anda
+export function sumirNaFrente(mat, a = .50, b = .84) {
+  const antes = mat.onBeforeCompile; mat.onBeforeCompile = (sh, r) => {
+    antes?.call(mat, sh, r); sh.uniforms.uFoco = G.uFoco; sh.fragmentShader = 'uniform float uFoco;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      { float zc = vViewPosition.z, k = smoothstep(uFoco * ${a.toFixed(2)}, uFoco * ${b.toFixed(2)}, zc); if (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) >= k) discard; }`);
+  }; const chave = mat.customProgramCacheKey?.bind(mat); mat.customProgramCacheKey = () => (chave ? chave() : '') + '|some' + a + b; return mat;
+}

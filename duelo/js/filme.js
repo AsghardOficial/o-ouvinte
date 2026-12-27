@@ -1,7 +1,7 @@
 // O filme: carrega tudo, sabe que ato esta passando em cada instante e desenha o quadro. irPara(T) funciona em qualquer ponto.
 import * as THREE from './lib/three.js';
 import { G, prepararRuido } from './ruido.js';
-import { lerModelo } from './modelo.js';
+import { baixarModelo } from './modelo.js';
 import { Lutador } from './lutador.js';
 import { Motor, VISUAL } from './motor.js';
 import { Camera } from './camera.js';
@@ -13,6 +13,16 @@ export const QUALIDADES = {
   media: { nome: 'Média', alt: 810, msaa: 2, sombra: 1536, reflexo: .42, dof: true, mov: true, niveis: 6 },
   leve: { nome: 'Leve', alt: 576, msaa: 0, sombra: 1024, reflexo: .34, dof: false, mov: false, niveis: 5, leve: true },
 };
+// Degraus que o player usa com o filme andando: desce um quando o aparelho nao acompanha, sobe quando sobra. Nao precisa recarregar nada.
+export const DEGRAUS = [
+  { alt: 1080, msaa: 4, sombra: 2048, reflexo: .5, dof: true, mov: true, niveis: 6 },
+  { alt: 900, msaa: 4, sombra: 2048, reflexo: .45, dof: true, mov: true, niveis: 6 },
+  { alt: 756, msaa: 2, sombra: 1536, reflexo: .42, dof: true, mov: true, niveis: 6 },
+  { alt: 630, msaa: 2, sombra: 1024, reflexo: .38, dof: true, mov: true, niveis: 6 },
+  { alt: 540, msaa: 2, sombra: 1024, reflexo: .34, dof: false, mov: true, niveis: 5 },
+  { alt: 432, msaa: 0, sombra: 768, reflexo: .30, dof: false, mov: false, niveis: 5 },
+  { alt: 324, msaa: 0, sombra: 512, reflexo: .26, dof: false, mov: false, niveis: 5 },
+];
 const pausa = () => new Promise(r => setTimeout(r));
 
 export class Filme {
@@ -25,7 +35,7 @@ export class Filme {
   async carregar(roteiro, prog = () => { }) {
     const suf = this.q.leve ? '_leve' : '', base = this.base || '';
     prog(.02, 'Moendo a tinta'); await pausa(); prepararRuido();
-    const baixa = async (n) => { const r = await fetch(`${base}dados/${n}${suf}.bin`); if (!r.ok) throw new Error('não consegui baixar ' + n); return lerModelo(await r.arrayBuffer()); };
+    const baixa = (n) => baixarModelo(`${base}dados/${n}${suf}.json`);
     prog(.06, 'Chamando os lutadores'); const [mn, mb, ms] = await Promise.all([baixa('breu'), baixa('bronze'), baixa('serpente')]); this.modelos = { serpente: ms };
     this.fig.n = new Lutador('breu', mn, this.cena); this.fig.b = new Lutador('bronze', mb, this.cena);
     for (const c of ['c1', 'c2']) { this.fig[c] = new Lutador('breu', mn, this.cena, { simples: true }); this.fig[c].mostrar(false); }
@@ -33,7 +43,8 @@ export class Filme {
     const { CENARIOS, ATOS } = roteiro, ks = Object.keys(CENARIOS).filter(k => !this.so || this.so.has(k)); let i = 0;
     for (const k of ks) { prog(.24 + .40 * i++ / ks.length, CENARIOS[k].aviso || 'Erguendo o cenário'); await pausa(); this.cens[k] = new CENARIOS[k](this); }
     prog(.66, 'Ensaiando a luta'); const rigs = { breu: this.fig.n.rig, bronze: this.fig.b.rig };
-    let T0 = 0; for (const m of ATOS) { await pausa(); const a = m(m.resta ? 600 - T0 : undefined); a.F = this.fig; a.finalizar(rigs); if (!a.dur) throw new Error('ato sem tempo: ' + a.nome); a.T0 = T0; T0 += a.dur; this.atos.push(a); } this.dur = T0;
+    let T0 = 0; for (const m of ATOS) { await pausa(); const a = m(m.resta ? 600 - T0 : undefined); a.F = this.fig; a.finalizar(rigs); if (!a.dur) throw new Error('ato sem tempo: ' + a.nome); a.T0 = T0; T0 += a.dur; this.atos.push(a); } this.dur = this.fim = T0;
+    if (roteiro.CAPA) { const a = roteiro.CAPA(); a.F = this.fig; a.finalizar(rigs); a.T0 = T0; this.atos.push(a); this.capa = a; this.fim = T0 + a.dur; }      // a tela inicial mora depois do fim do filme
     prog(.72, 'Acendendo as lanternas'); await this.aquecer(prog); prog(1, 'Pronto'); return this;
   }
   async aquecer(prog) {      // compila os shaders de cada cenario antes de comecar, para nao engasgar
@@ -41,6 +52,12 @@ export class Filme {
     this.efeitos.g.traverse(o => { if (o.isMesh && !o.visible) { vis.push(o); o.visible = true; } }); const F = Object.values(this.fig); F.forEach(L => L.mostrar(true));
     for (const k in this.cens) { const c = this.cens[k]; for (const j in this.cens) this.cens[j].g.visible = false; c.g.visible = true; this.luzes(c.luz); try { r.setRenderTarget(this.motor.base); await r.compileAsync(this.cena, this.cam); } catch (e) { } prog(.74 + .24 * ++i / n, 'Acendendo as lanternas'); await pausa(); c.g.visible = false; }
     vis.forEach(o => { o.visible = false; }); r.setRenderTarget(null);
+    for (const a of this.atos) { this.irPara(a.T0 + Math.min(a.dur * .5, 30)); await pausa(); }        // um quadro minusculo de cada ato: manda texturas e malhas para a placa antes da estreia
+  }
+  // troca a qualidade com o filme andando
+  degrau(d, w, h) {
+    const q = this.q, muda = q.msaa !== d.msaa || q.niveis !== d.niveis; Object.assign(q, d); const s = this.sol.shadow; if (s.mapSize.x !== d.sombra) { s.mapSize.set(d.sombra, d.sombra); s.map?.dispose(); s.map = null; }
+    const k = Math.min(1, d.alt * Math.sqrt(16 / 9 / (w * h))); this.motor.tamanho(w * k, h * k, muda); this.cam.aspect = w / h; this.motor.corte = true;
   }
   luzes(L) {
     const c = this.cena; this.sol.color.set(L.solCor); this.sol.intensity = L.solI; this.hemi.color.set(L.ceu); this.hemi.groundColor.set(L.chao); this.hemi.intensity = L.hemiI; if (L.env) c.environment = L.env; c.environmentIntensity = L.envI;
@@ -56,7 +73,7 @@ export class Filme {
   irPara(T) { this.T = -99; return this.quadro(T, true); }
   // avanca ate o instante T (segundos de filme) e desenha
   quadro(T, forca) {
-    T = prende(T, 0, this.dur - 1e-3); const i = this.achar(T), novo = i !== this.iato; if (novo) this._trocar(i);
+    T = prende(T, 0, this.fim - 1e-3); const i = this.achar(T), novo = i !== this.iato; if (novo) this._trocar(i);
     const a = this.ato, Tl = T - a.T0, t = a.acao(Tl); let dt = t - this.t;
     if (novo || forca || this.T < 0 || T < this.T - .001 || T - this.T > .5 || dt < 0) {       // pulo: ensaia rapidinho o segundo anterior
       const pre = Math.min(t, 1.6), n = Math.max(1, Math.ceil(pre * 40)); this.efeitos.limpar(); this.cen.limpar && this.cen.limpar(); for (const q in a.fig) { this.fig[q].flash = null; }
@@ -83,14 +100,21 @@ export class Filme {
     const ev = a.eventos; let k = this._ie || 0; if (ini || k >= ev.length || (k > 0 && ev[k - 1].t > t0)) { k = 0; } while (k < ev.length && ev[k].t <= t0) k++; for (; k < ev.length && ev[k].t <= t; k++) this.efeitos.evento(ev[k], this); this._ie = k;
     this.cen.atualizar(t, Tl, dt, this); this.efeitos.atualizar(t, dt, this);
   }
+  // filme pausado: quem assiste arrasta e olha a cena de qualquer lado
+  _girar(c, a) {
+    const o = this.giro, d = prende(this.camera.foco, 1.3, 9), P = tmp.set(0, 0, -d).applyQuaternion(c.quaternion).add(c.position), v = tmp2.copy(c.position).sub(P);
+    const lado = tmp3.set(1, 0, 0).applyQuaternion(c.quaternion).setY(0).normalize(), R = q1.setFromAxisAngle(CIMA, o.az), el0 = Math.asin(prende(v.y / d, -1, 1)), el = prende(el0 + o.el, Math.max(-.12, Math.min(el0, 0)), 1.35) - el0;
+    R.multiply(q2.setFromAxisAngle(lado, -el)); v.applyQuaternion(R).multiplyScalar(o.zoom); c.position.copy(P).add(v); const piso = a.pisoCam ?? .12; if (c.position.y < piso) c.position.y = piso;
+    c.quaternion.premultiply(R); c.updateMatrixWorld();
+  }
   _imagem(t, Tl, a) {
     { const h = .02, d = a.acao(Tl + h) - a.acao(Math.max(0, Tl - h)); this.ritmo = d / (Math.min(Tl, h) + h); }
     const V = this.v, base = VISUAL(), lk = this.cen.visual || {}; for (const k in base) V[k] = lk[k] ?? base[k]; for (const k in a.tr) if (k in base && t >= a.tr[k].k[0].t) V[k] = a.tr[k].val(t);
     let tr = 0; for (const p of a.pulsos) { if (p.T > Tl) break; const d = (Tl - p.T) / p.dur; if (d >= 1) continue; const x = p.e === 'segura' ? p.v : p.v * (1 - d) ** 2; if (p.nome === 'tremor') tr = Math.max(tr, x); else if (p.e === 'segura') V[p.nome] = x; else V[p.nome] += x; }
     tr += a.tr.tremer ? a.tr.tremer.val(t) : 0;
     for (const q in a.fig) { const L = this.fig[q], fl = L.flash; let x = 0; if (fl) { const d = Tl - (fl.T ??= a.filme(fl.t)); if (d < .16 && d >= 0) x = fl.f * (1 - d / .16); else if (d > .2) L.flash = null; } L.u.uFlash.value = x; }
-    this.camera.aplicar(a, t, Tl, this.fig, tr); if (this.camera.cortou) this.motor.corte = true; const c = this.cam;
-    V.foco = this.camera.foco; V.abertura = V.abertura || this.camera.abertura; this.motor.zona = this.camera.zona;
+    this.camera.aplicar(a, t, Tl, this.fig, tr); if (this.camera.cortou) this.motor.corte = true; const c = this.cam; if (this.giro) this._girar(c, a);
+    V.foco = G.uFoco.value = this.camera.foco; V.abertura = V.abertura || this.camera.abertura; this.motor.zona = this.camera.zona;
     if (this.camera.plano?.corte === false) this.motor.corte = false;
     // passagem entre atos
     const P = a.entra, S = a.sai, resta = a.dur - Tl; if (P && Tl < P.dur) { if (P.tipo === 'fade') V.fade = Math.max(V.fade, 1 - Tl / P.dur), V.fadeCor = P.cor || [0, 0, 0]; else { V.cortina = 1.0001 + .9999 * CURVAS.io(Tl / P.dur); V.cortinaTipo = P.tipo; } } if (S && resta < S.dur) { if (S.tipo === 'fade') V.fade = Math.max(V.fade, 1 - resta / S.dur), V.fadeCor = S.cor || [0, 0, 0]; else { V.cortina = Math.max(.0001, CURVAS.io(1 - resta / S.dur) * .9999); V.cortinaTipo = S.tipo; } }
@@ -108,4 +132,4 @@ export class Filme {
     if (this.cen.preparar) this.cen.preparar(this, c, V); this.motor.desenhar(this.cena, c, V, Tl + a.T0, this.cen.antes ? (r, cam) => this.cen.antes(r, cam, this) : null);
   }
 }
-const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), tmp3 = new THREE.Vector3(), CIMA = new THREE.Vector3(0, 1, 0), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();

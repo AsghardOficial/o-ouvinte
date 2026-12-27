@@ -1,4 +1,4 @@
-// Le os arquivos .bin dos lutadores e monta malha + esqueleto.
+// Le os arquivos dados/*.json dos lutadores (binario em base64) e monta malha + esqueleto.
 import * as THREE from './lib/three.js';
 
 const TIPOS = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, uint32: Uint32Array };
@@ -57,3 +57,6 @@ export function pedacoChifre(modelo, corte) {
   c.multiplyScalar(3 / Math.max(3, pos.length)); for (let i = 0; i < pos.length; i += 3) { pos[i] -= c.x; pos[i + 1] -= c.y; pos[i + 2] -= c.z; }
   const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); r.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); r.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); r.setIndex(idx); r.userData.centro = c; return r;
 }
+
+export const deBase64 = (t) => { const b = atob(t), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
+export async function baixarModelo(url) { const r = await fetch(url); if (!r.ok) throw new Error('não consegui baixar ' + url); return lerModelo(deBase64((await r.json()).dados)); }

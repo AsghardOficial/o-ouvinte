@@ -3,7 +3,7 @@
 import * as THREE from '../js/lib/three.js';
 import { prepararRuido, G } from '../js/ruido.js';
 import { materialLutador } from '../js/material.js';
-import { lerModelo, criarMalha } from '../js/modelo.js';
+import { baixarModelo, criarMalha } from '../js/modelo.js';
 const Q = new URLSearchParams(location.search), quem = Q.get('p') || 'bronze';
 const W = innerWidth, H = innerHeight;
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -21,7 +21,7 @@ const sol = new THREE.DirectionalLight('#fff1dc', 2.6); sol.position.set(-2.2, 4
 sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -1.6, right: 1.6, top: 2.4, bottom: -1.6, near: .1, far: 12 }); sol.shadow.bias = -.0004; sol.shadow.normalBias = .012; c.add(sol, sol.target);
 sol.target.position.set(0, .9, 0);
 const ch = new THREE.Mesh(new THREE.CircleGeometry(3, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#48505c', roughness: .9 })); ch.receiveShadow = true; c.add(ch);
-const mod = lerModelo(await (await fetch(`../dados/${quem}${Q.get('leve') ? '_leve' : ''}.bin`)).arrayBuffer());
+const mod = await baixarModelo(`../dados/${quem}${Q.get('leve') ? '_leve' : ''}.json`);
 const mat = materialLutador(); const L = criarMalha(mod, mat); c.add(L.malha);
 mat.userData.u.uEnergia.value = +(Q.get('energia') || 0);
 if (quem === 'breu') { mat.userData.u.uCorEnergia.value.set(.62, .22, 1.); }

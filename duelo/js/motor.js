@@ -135,8 +135,8 @@ export class Motor {
         if(v_barra>0.){ float b=v_barra*.5; c*=step(b,vUv.y)*step(vUv.y,1.-b); }
         cor=vec4(max(c,0.),1.); }`, U);
   }
-  tamanho(w, h) {
-    w = Math.max(16, Math.round(w)); h = Math.max(16, Math.round(h)); if (this.w === w && this.h === h) return; this.w = w; this.h = h;
+  tamanho(w, h, forca) {
+    w = Math.max(16, Math.round(w)); h = Math.max(16, Math.round(h)); if (!forca && this.w === w && this.h === h) return; this.w = w; this.h = h;
     this.r.setPixelRatio(1); this.r.setSize(w, h, false);
     for (const a of this.alvos || []) { a.depthTexture?.dispose(); a.dispose(); }
     const o = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, generateMipmaps: false }, novo = (a, b, e) => new THREE.WebGLRenderTarget(Math.max(2, a | 0), Math.max(2, b | 0), { ...o, ...e });

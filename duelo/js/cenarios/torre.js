@@ -3,7 +3,7 @@
 import * as THREE from '../lib/three.js';
 import { G } from '../ruido.js';
 import { CIL, ESC, PINOS, xDe } from '../caixinha.js';
-import { V, Cenario, semente, pedra, madeira, bronzeSino, geoSino, geoAlca, juntarGeo, matriz, domo, ambienteDe, placaLuz, instancias, feixes, poeira } from './util.js';
+import { V, Cenario, semente, pedra, madeira, bronzeSino, geoSino, geoAlca, juntarGeo, matriz, domo, ambienteDe, placaLuz, instancias, feixes, poeira, sumirNaFrente } from './util.js';
 
 const R = 10.4, H = 61;
 // brilho das lanternas calculado na propria parede: 4 por andar de 8,8 m, giradas 0,7 rad por andar
@@ -26,7 +26,7 @@ export class Torre extends Cenario {
     for (let k = 0; k < 14; k++) for (let i = 0; i < 66; i++) { if (r() < .10 + .12 * (k > 8)) continue; const a = (i + .5) / 66 * 6.2832; T.push(matriz(Math.sin(a) * (R + .24), k * 4.36 + 2.18 + (r() - .5) * .1, Math.cos(a) * (R + .24), (r() - .5) * .02, a, (r() - .5) * .03, .93, 4.2, .10)); }
     const est = instancias(cx, mad, M, false); g.add(est); g.add(instancias(cx, mad, T, false));
     const E = []; for (let i = 0; i < 250; i++) { const a = i * .092 + .4, y = .2 + i * .205; E.push(matriz(Math.sin(a) * (R - 1.25), y, Math.cos(a) * (R - 1.25), 0, a, 0, 1.02, .12, 2.0)); if (i % 4 === 0) E.push(matriz(Math.sin(a) * (R - 2.2), y + .5, Math.cos(a) * (R - 2.2), 0, a, 0, .08, 1.0, .08)); } g.add(instancias(cx, mad2, E, false));
-    const corda = new THREE.MeshStandardMaterial({ color: '#b59463', roughness: .95 }); { const pts = []; for (let i = 0; i <= 125; i++) { const a = i * .184 + .4; pts.push(V(Math.sin(a) * (R - 2.2), 1.2 + i * .41, Math.cos(a) * (R - 2.2))); } g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 500, .035, 5), corda)); }
+    const corda = sumirNaFrente(new THREE.MeshStandardMaterial({ color: '#b59463', roughness: .95 })); { const pts = []; for (let i = 0; i <= 125; i++) { const a = i * .184 + .4; pts.push(V(Math.sin(a) * (R - 2.2), 1.2 + i * .41, Math.cos(a) * (R - 2.2))); } g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 500, .035, 5), corda)); }
     // plataformas: disco de tabuas, aro de ferro, quatro cordas e o sino gigante
     const D = [], A = [], C = []; const ga = new THREE.TorusGeometry(1, .035, 8, 64).rotateX(Math.PI / 2), cil = new THREE.CylinderGeometry(1, 1, 1, 6); this.grandes = [];
     const gs = juntarGeo([geoSino(56), geoAlca(1.2)]);

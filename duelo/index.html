@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>O Silêncio e o Sino</title>
+<meta name="claude:search" content="Filme de animação 3D de dez minutos, feito em código e desenhado ao vivo no navegador. Breu, um ninja de tinta que guarda o silêncio, enfrenta Bronze, um monge que luta com o som dos sinos, até o amanhecer. Sete capítulos, trilha sonora original e narração em português. Dá para pausar e olhar a cena de qualquer lado.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070f">
+<meta name="description" content="Breu contra Bronze: uma batalha 3D de dez minutos até o amanhecer.">
+<link rel="preload" href="fontes/breu.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/bronze.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="capa carregando">
+<main id="palco">
+  <div id="quadro">
+    <img id="poster" src="img/capa.jpg" alt="" aria-hidden="true">
+    <canvas id="tela" role="img" aria-label="Animação 3D da batalha entre Breu e Bronze"></canvas>
+    <div id="letreiro" aria-live="off"></div>
+    <p id="dica" hidden>Arraste para olhar em volta</p>
+    <div id="aviso" role="status" aria-live="polite"></div>
+
+    <section id="capa" aria-label="Início">
+      <h1><span class="breu">O Silêncio</span> <span class="liga">e o</span> <span class="bronze">Sino</span></h1>
+      <p class="chamada">Breu luta calado, com tinta. Bronze luta com som. A noite só acaba se um dos dois ceder.</p>
+      <div class="acoes">
+        <button id="comecar" type="button" disabled><span id="comecarTxt">Preparando</span><i id="andamento" aria-hidden="true"></i></button>
+        <button id="continuar" type="button" class="quieto" hidden></button>
+        <button id="abreCapitulos0" type="button" class="quieto">Capítulos</button>
+      </div>
+      <p id="passo" role="status" aria-live="polite">Abrindo a noite</p>
+      <p class="nota">10 minutos. Melhor com som e em tela cheia.</p>
+    </section>
+
+    <div id="controles">
+      <div id="linha" role="slider" tabindex="0" aria-label="Momento do filme" aria-valuemin="0" aria-valuemax="600" aria-valuenow="0">
+        <div id="trilho"></div><div id="cabeca"></div>
+        <div id="espia" hidden><div id="espiaImg"></div><b id="espiaCap"></b><span id="espiaT"></span></div>
+      </div>
+      <div class="botoes">
+        <button id="tocar" type="button" class="icone" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l12.5-7.5z"/><path class="i-pausa" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></button>
+        <span id="tempo">0:00 <small>de 10:00</small></span>
+        <span id="onde"></span>
+        <button id="abreCapitulos" type="button" aria-expanded="false">Capítulos</button>
+        <button id="abreAjustes" type="button" aria-expanded="false">Ajustes</button>
+        <button id="cheia" type="button" class="icone" aria-label="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-abre" d="M4 9.5V4h5.5v2H6v3.5zM14.5 4H20v5.5h-2V6h-3.5zM4 14.5h2V18h3.5v2H4zM18 14.5h2V20h-5.5v-2H18z"/><path class="i-fecha" d="M7.5 4h2v5.5H4v-2h3.5zM14.5 4h2v3.5H20v2h-5.5zM4 14.5h5.5V20h-2v-3.5H4zM14.5 14.5H20v2h-3.5V20h-2z"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <section id="capitulos" class="painel" aria-label="Capítulos" hidden>
+    <header><h2>Capítulos</h2><button type="button" class="fechar" data-fecha>Fechar</button></header>
+    <ol id="listaCap"></ol>
+  </section>
+
+  <section id="ajustes" class="painel estreito" aria-label="Ajustes" hidden>
+    <header><h2>Ajustes</h2><button type="button" class="fechar" data-fecha>Fechar</button></header>
+    <label class="campo" for="volume"><span>Volume</span><input id="volume" type="range" min="0" max="100" value="90"></label>
+    <label class="campo chave" for="narra"><span>Narração</span><input id="narra" type="checkbox" role="switch" checked></label>
+    <label class="campo chave" for="textos"><span>Textos na tela</span><input id="textos" type="checkbox" role="switch" checked></label>
+    <fieldset class="campo"><legend>Qualidade da imagem</legend><div id="qualidades">
+      <label><input type="radio" name="q" value="auto" checked><span>Automática</span></label>
+      <label><input type="radio" name="q" value="alta"><span>Alta</span></label>
+      <label><input type="radio" name="q" value="media"><span>Média</span></label>
+      <label><input type="radio" name="q" value="leve"><span>Leve</span></label></div>
+      <p id="medida" class="miudo"></p>
+    </fieldset>
+    <button type="button" id="aoInicio" class="quieto largo">Voltar para o início</button>
+  </section>
+</main>
+<noscript><p style="padding:2rem;color:#efe6d4">Este filme é desenhado por código. Ligue o JavaScript para assistir.</p></noscript>
+<script type="module" src="js/cinema.js"></script>
+</body>
+</html>

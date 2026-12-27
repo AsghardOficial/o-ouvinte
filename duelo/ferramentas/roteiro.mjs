@@ -1,7 +1,7 @@
 // Tira do roteiro tudo o que a trilha e a revisao precisam, ja em segundos de filme:
 //   node --experimental-default-type=module ferramentas/roteiro.mjs [saida.json]     (sem saida: so lista os textos)
-import fs from 'fs'; import { fileURLToPath } from 'url'; import { lerModelo } from '../js/modelo.js'; import { Rig } from '../js/rig.js'; import { ATOS } from '../js/roteiros.js';
-const pasta = fileURLToPath(new URL('../dados/', import.meta.url)), ler = n => { const b = fs.readFileSync(`${pasta}${n}_leve.bin`); return lerModelo(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+import fs from 'fs'; import { fileURLToPath } from 'url'; import { lerModelo, deBase64 } from '../js/modelo.js'; import { Rig } from '../js/rig.js'; import { ATOS } from '../js/roteiros.js';
+const pasta = fileURLToPath(new URL('../dados/', import.meta.url)), ler = n => lerModelo(deBase64(JSON.parse(fs.readFileSync(`${pasta}${n}_leve.json`)).dados));
 const rigs = { breu: new Rig(ler('breu')), bronze: new Rig(ler('bronze')) }, sai = { atos: [], sons: [], textos: [], cortes: [], eventos: [], ritmo: [] }; let T0 = 0;
 for (const m of ATOS) {
   const a = m(m.resta ? 600 - T0 : undefined); a.finalizar(rigs); const F = t => +(T0 + a.filme(t)).toFixed(4); sai.atos.push({ nome: a.nome, T0: +T0.toFixed(4), dur: +a.dur.toFixed(4) });

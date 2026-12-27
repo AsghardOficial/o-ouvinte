@@ -112,6 +112,7 @@ export function criarRuido2D(N = 256) {
 export const G = {
   uTempo: { value: 0 }, uR3: { value: null }, uG3: { value: null }, uC3: { value: null }, uR2: { value: null },
   uRimCor: { value: new THREE.Color(.55, .7, 1.2) }, uRimDir: { value: new THREE.Vector3(-.4, .5, -.8) },
+  uFoco: { value: 5 },          // distancia da camera ate quem esta em foco
 };
 export function prepararRuido() {
   if (!G.uR3.value) { [G.uR3.value, G.uG3.value, G.uC3.value] = criarRuido3D(); G.uR2.value = criarRuido2D(); }

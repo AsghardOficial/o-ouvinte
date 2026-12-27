@@ -1,5 +1,6 @@
-"""Exporta os lutadores para dados/*.bin (cabecalho JSON + vetores compactos).
+"""Exporta os lutadores para dados/*.json (cabecalho JSON + vetores compactos).
 Uso: python exportar.py [breu] [bronze]"""
+import base64
 import json, os, struct, sys
 import numpy as np
 import escultura as E
@@ -47,8 +48,9 @@ def salvar(arq, partes, ossos, extra):
     j = json.dumps(cab, separators=(',', ':')).encode()
     j += b' ' * (-len(j) % 4)
     os.makedirs(SAIDA, exist_ok=True)
-    with open(os.path.join(SAIDA, arq), 'wb') as a:
-        a.write(b'DUEL' + struct.pack('<I', len(j)) + j + b''.join(bufs))
+    tudo = b'DUEL' + struct.pack('<I', len(j)) + j + b''.join(bufs)
+    with open(os.path.join(SAIDA, arq), 'w') as a:      # base64 dentro de JSON: abre em qualquer hospedagem
+        json.dump({'formato': 'malha e esqueleto em binario, base64; quem le e js/modelo.js', 'dados': base64.b64encode(tudo).decode()}, a)
     print(arq, 'vert', len(v), 'tri', len(m['f']), 'KB', (8 + len(j) + off) // 1024)
 
 
@@ -60,4 +62,4 @@ if __name__ == '__main__':
             if suf and '-rapido' in sys.argv:
                 continue
             E.DET = det
-            salvar(q + suf + '.bin', mod.montar(det), mod.OSSOS, dict(medidas=mod.MEDIDAS))
+            salvar(q + suf + '.json', mod.montar(det), mod.OSSOS, dict(medidas=mod.MEDIDAS))
