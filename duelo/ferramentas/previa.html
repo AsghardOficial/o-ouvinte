@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#222;overflow:hidden}canvas{display:block}</style>
+<script type="module">
+import * as THREE from '../js/lib/three.js';
+import { prepararRuido, G } from '../js/ruido.js';
+import { materialLutador } from '../js/material.js';
+import { lerModelo, criarMalha } from '../js/modelo.js';
+const Q = new URLSearchParams(location.search), quem = Q.get('p') || 'bronze';
+const W = innerWidth, H = innerHeight;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); document.body.append(r.domElement);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true;
+prepararRuido();
+const c = new THREE.Scene(); c.background = new THREE.Color(Q.get('fundo') || '#39424f');
+// ambiente simples
+const am = new THREE.Scene();
+am.background = new THREE.Color(.10, .14, .24);
+const cx = (cor, i, p, s) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(cor).multiplyScalar(i) })); m.position.set(...p); m.scale.setScalar(s); am.add(m); };
+cx('#bcd0ff', 14, [-6, 8, 4], 2.2); cx('#ff9a50', 7, [8, 2, 3], 1.6); cx('#7a5cff', 5, [0, 3, -9], 2.4); cx('#20304a', 1, [0, -9, 0], 6);
+c.environment = new THREE.PMREMGenerator(r).fromScene(am, .03).texture; c.environmentIntensity = .75;
+const sol = new THREE.DirectionalLight('#fff1dc', 2.6); sol.position.set(-2.2, 4.2, 3.4); sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -1.6, right: 1.6, top: 2.4, bottom: -1.6, near: .1, far: 12 }); sol.shadow.bias = -.0004; sol.shadow.normalBias = .012; c.add(sol, sol.target);
+sol.target.position.set(0, .9, 0);
+const ch = new THREE.Mesh(new THREE.CircleGeometry(3, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#48505c', roughness: .9 })); ch.receiveShadow = true; c.add(ch);
+const mod = lerModelo(await (await fetch(`../dados/${quem}${Q.get('leve') ? '_leve' : ''}.bin`)).arrayBuffer());
+const mat = materialLutador(); const L = criarMalha(mod, mat); c.add(L.malha);
+mat.userData.u.uEnergia.value = +(Q.get('energia') || 0);
+if (quem === 'breu') { mat.userData.u.uCorEnergia.value.set(.62, .22, 1.); }
+if (Q.get('capa')) { const { previaCapa } = await import('../js/capa.js'); previaCapa(c, L); }
+window.L = L; window.THREE = THREE;
+if (Q.get('dobrar')) { // teste de deformacao
+  const o = L.o, g = Math.PI / 180;
+  o.braceL; o.bracoL.rotation.z = -50 * g; o.anteL.rotation.set(0, -80 * g, 0); o.coxaL.rotation.x = -80 * g; o.canelaL.rotation.x = 95 * g; o.torax.rotation.y = 20 * g; o.cabeca.rotation.y = -30 * g; o.mandibula.rotation.x = .25;
+  for (const d of ['d1', 'd2', 'd3']) { }
+}
+L.malha.updateMatrixWorld(true);
+const vistas = new Function('return ' + (Q.get('v') || '[[0,1.02,3.7,32],[45,1.02,3.7,32],[90,1.02,3.7,32],[180,1.02,3.7,32]]'))();
+r.autoClear = false; r.setScissorTest(true); r.clear();
+const n = vistas.length, lin = +(Q.get('lin') || 1), col = Math.ceil(n / lin);
+vistas.forEach(([ang, y, d, fov, x0 = 0, alt = 0, z0 = 0], i) => {
+  const w = W / col, h = H / lin, X = (i % col) * w, Y = H - h * (1 + Math.floor(i / col));
+  const cam = new THREE.PerspectiveCamera(fov, w / h, .02, 50), a = ang * Math.PI / 180;
+  cam.position.set(x0 + Math.sin(a) * d, y + alt, z0 + Math.cos(a) * d); cam.lookAt(x0, y, z0);
+  r.setViewport(X, Y, w, h); r.setScissor(X, Y, w, h); r.clear(); r.render(c, cam);
+});
+window.PRONTO = true;
+</script>

@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#111;overflow:hidden;font:12px sans-serif;color:#fff}canvas{display:block}b{position:absolute;text-shadow:0 0 3px #000,0 0 3px #000;padding:3px}</style>
+<script type="module">
+// Folha de contato do filme: filme.html?folha=T0,T1,N&col=4  ou  ?ts=1.5,2.0,9  (segundos de filme). ato=nome usa tempo local do ato; acao=1 usa tempo de acao
+import { Filme, QUALIDADES } from '../js/filme.js';
+const Q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight;
+const cv = document.createElement('canvas'), folha = document.createElement('canvas'); folha.width = W; folha.height = H; document.body.append(folha); const g = folha.getContext('2d');
+const q = { ...QUALIDADES[Q.get('q') || 'media'], guarda: true, msaa: +(Q.get('msaa') ?? 2), sombra: +(Q.get('sombra') || 1024) };
+const f = new Filme(cv, q); window.f = f; f.base = '../'; f.semAquecer = true;
+const rot = await import(Q.get('rot') || '../js/roteiros.js');
+const atos = Q.get('ato'); if (atos) { rot2(); }
+function rot2() { }
+let R = { CENARIOS: rot.CENARIOS, ATOS: rot.ATOS };
+if (atos) { const m = rot.MAPA[atos]; if (!m) throw new Error('ato? ' + Object.keys(rot.MAPA)); R.ATOS = [m]; }
+f.so = Q.get('cen') ? new Set(Q.get('cen').split(',')) : null;
+const t0 = performance.now(); await f.carregar(R); console.log('info carregou em', (performance.now() - t0 | 0), 'ms; duracao', f.dur.toFixed(2), f.atos.map(a => a.nome + '@' + a.T0.toFixed(2)).join(' '));
+window.DUR = f.dur; if (Q.get('aurora') && f.cens.lago) f.cens.lago.aurora(+Q.get('aurora')); if (Q.get('cimc')) f.cens.lago.u.uCimatica.value = +Q.get('cimc'); const a0 = f.atos[0];
+let ts = Q.get('ts') ? Q.get('ts').split(',').map(Number) : (() => { const [a, b, n] = (Q.get('folha') || '0,10,12').split(',').map(Number); return Array.from({ length: n }, (_, i) => a + (b - a) * i / Math.max(1, n - 1)); })();
+// vistas livres do cenario: vista=x,y,z,ox,oy,oz,fov@t;...
+const vis = Q.get('vista') ? Q.get('vista').split(';').map(v => { const [c, t] = v.split('@'); return { c: c.split(',').map(Number), t: +(t || .5) }; }) : null;
+if (vis) { ts = vis.map(v => v.t); f.camera.aplicar = function (a, t, T) { const v = vis[this.iv].c, c = this.c; c.position.set(v[0], v[1], v[2]); c.up.set(0, 1, 0); c.lookAt(v[3], v[4], v[5]); c.fov = v[6] || 50; c.near = .1; c.updateProjectionMatrix(); c.updateMatrixWorld(); this.foco = 20; this.abertura = 0; this.zona = 99; this.plano = null; this.cortou = true; }; f.camera.iv = 0; }
+const acao = Q.get('acao'); const col = +(Q.get('col') || Math.min(4, ts.length)), lin = Math.ceil(ts.length / col), w = Math.floor(W / col), h = Math.round(w * 9 / 16), sc = +(Q.get('esc') || 1);
+f.motor.tamanho(w * sc, h * sc); window.TEMPOS = [];
+for (let i = 0; i < ts.length; i++) { if (vis) f.camera.iv = i; const T = acao || vis ? a0.filme(ts[i]) : ts[i]; const p = performance.now(); f.irPara(T); g.drawImage(cv, (i % col) * w, Math.floor(i / col) * h, w, h); g.font = '12px sans-serif'; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 3; const s = (acao ? 'a' : '') + ts[i].toFixed(2); g.strokeText(s, (i % col) * w + 4, Math.floor(i / col) * h + 13); g.fillText(s, (i % col) * w + 4, Math.floor(i / col) * h + 13); window.TEMPOS.push(performance.now() - p | 0); await new Promise(r => setTimeout(r)); }
+console.log('info ms por quadro', window.TEMPOS.join(' ')); window.PRONTO = true;
+</script>
