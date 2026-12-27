@@ -25,3 +25,7 @@ Nunca publique algo pela metade ou que quebre o jogo.
 - Mudou qualquer coisa em `assets/`? Rode `tools/lista_arquivos.py` (atualiza `assets/baixar.json`, o que o aparelho baixa na
   primeira vez). O `sw.js` guarda esses arquivos no aparelho.
 - Responda em português simples e curto, com o nome exato dos botões.
+
+## Animações (vídeos) são outra coisa
+
+Pedido de vídeo ou de história animada se resolve só na pasta `animacoes/`: leia `animacoes/CLAUDE.md`. Não mexe no jogo, não sobe versão.

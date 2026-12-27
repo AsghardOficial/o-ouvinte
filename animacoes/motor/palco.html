@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Palco</title>
+<style>@font-face{font-family:"Roboto Condensed";font-weight:800;src:url(/motor/fontes/roboto-condensed-latin-800-normal.woff2)}@font-face{font-family:Nunito;font-weight:900;src:url(/motor/fontes/nunito-latin-900-normal.woff2)}@font-face{font-family:Nunito;font-weight:900;font-style:italic;src:url(/motor/fontes/nunito-latin-900-italic.woff2)}body{margin:0;background:#111;display:grid;place-items:center}canvas{height:100vh}</style>
+<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script><canvas id="saida"></canvas>
+<script type="module">
+const q = new URLSearchParams(location.search), hist = q.get('historia') || '01-gravidade';
+await Promise.all(['800 40px "Roboto Condensed"', '900 40px Nunito', 'italic 900 40px Nunito'].map(f => document.fonts.load(f, 'ÁãZ9')));
+const N = await import('/motor/nucleo.js'), Lg = await import('/motor/legendas.js'), tempo = await (await fetch(`/historias/${hist}/tempo.json`)).json(), C = await import(`/historias/${hist}/cenas.js`);
+const planos = C.planos(tempo), alturas = C.alturas || {}, dur = tempo.duracao, tela = document.getElementById('saida'); tela.width = N.W; tela.height = N.H; const g = tela.getContext('2d', { alpha: false }); let atual = null, fn = null;
+const peds = tempo.falas.flatMap(f => f.pedacos.map((p, i) => ({ ...p, id: f.id, i, fim: f.pedacos[i + 1]?.ini ?? f.fim + .28 }))); peds.forEach((p, i) => { if (peds[i + 1]) p.fim = Math.min(p.fim, peds[i + 1].ini); });
+function solta(c) { c?.traverse?.(o => { o.geometry?.dispose?.(); if (o.isInstancedMesh) o.dispose?.(); for (const m of [].concat(o.material || [])) { m.dispose?.(); for (const u of Object.values(m.uniforms || {})) if (u.value?.isCanvasTexture && u.value.colorSpace === '' && u.value.image.width < 4000) u.value.dispose?.(); } }); }
+window.desenha = T => { let p = planos.find(p => T >= p.ini && T < p.fim) || planos[planos.length - 1]; if (p !== atual) { const velho = fn?.cena; fn = p.cria(); if (velho) solta(velho); atual = p; } const t = T - p.ini, r = fn.quadro(t, T, p.fim - p.ini) || {}; N.pos(r.pos); N.renderiza(fn.cena, r.cam, T); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(N.R.domElement, 0, 0, N.W, N.H); r.hud?.(g); const l = peds.find(p => T >= p.ini - .02 && T < p.fim); if (l && !r.semLegenda) Lg.legenda(g, l.txt, alturas[l.id + '.' + l.i] ?? alturas[l.id] ?? .66, T - l.ini + .02, l.fim - l.ini); return p.id; };
+window.grava = async (T, nome, q = .95) => { const id = desenha(T); const b = await new Promise(r => tela.toBlob(r, 'image/jpeg', q)); await fetch('/grava/' + nome, { method: 'POST', body: b }); return id; };
+window.escala = N.escala; window.info = { dur, planos: planos.map(p => [p.id, p.ini, p.fim]) }; window.pronto = 1;
+if (q.has('ver')) { const t0 = performance.now() / 1000 - (+q.get('ver') || 0); const l = () => { desenha((performance.now() / 1000 - t0) % dur); requestAnimationFrame(l); }; l(); }
+</script>

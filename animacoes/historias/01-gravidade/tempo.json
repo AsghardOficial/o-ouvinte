@@ -1,0 +1,755 @@
+{
+ "duracao": 160.877,
+ "falas": [
+  {
+   "id": "q1",
+   "ini": 0.35,
+   "fim": 2.948,
+   "pedacos": [
+    {
+     "txt": "Tu é o *Téo*,",
+     "ini": 0.35
+    },
+    {
+     "txt": "e nasceu com o elemento",
+     "ini": 1.01
+    },
+    {
+     "txt": "*gravidade*.",
+     "ini": 2.225
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "ini": 3.698,
+   "fim": 9.339,
+   "pedacos": [
+    {
+     "txt": "Aqui na *Academia dos Elementos*,",
+     "ini": 3.698
+    },
+    {
+     "txt": "tem gente que acende *fogo* no dedo,",
+     "ini": 5.448
+    },
+    {
+     "txt": "tem gente que congela a *piscina*…",
+     "ini": 7.413
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "ini": 9.589,
+   "fim": 11.445,
+   "pedacos": [
+    {
+     "txt": "e tem tu,",
+     "ini": 9.589
+    },
+    {
+     "txt": "que só queria *dormir*.",
+     "ini": 10.284
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "ini": 12.145,
+   "fim": 16.512,
+   "pedacos": [
+    {
+     "txt": "O despertador toca.",
+     "ini": 12.145
+    },
+    {
+     "txt": "Tu tira o *peso* dele,",
+     "ini": 13.703
+    },
+    {
+     "txt": "e ele vai tocar lá no *teto*.",
+     "ini": 14.953
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "ini": 17.312,
+   "fim": 21.071,
+   "pedacos": [
+    {
+     "txt": "Sem peso,",
+     "ini": 17.312
+    },
+    {
+     "txt": "o cobertor sai *sozinho*,",
+     "ini": 17.922
+    },
+    {
+     "txt": "a cama sobe,",
+     "ini": 19.322
+    },
+    {
+     "txt": "e tu vai *junto*.",
+     "ini": 20.127
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "ini": 21.771,
+   "fim": 26.05,
+   "pedacos": [
+    {
+     "txt": "Até a *baba* vira bolinha.",
+     "ini": 21.771
+    },
+    {
+     "txt": "Sem gravidade,",
+     "ini": 23.559
+    },
+    {
+     "txt": "todo líquido vira *esfera*.",
+     "ini": 24.549
+    }
+   ]
+  },
+  {
+   "id": "c1",
+   "ini": 26.75,
+   "fim": 30.324,
+   "pedacos": [
+    {
+     "txt": "Faltam *dez segundos* pra aula.",
+     "ini": 26.75
+    },
+    {
+     "txt": "Correr?",
+     "ini": 28.638
+    },
+    {
+     "txt": "Que *preguiça*.",
+     "ini": 29.428
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "ini": 30.724,
+   "fim": 35.055,
+   "pedacos": [
+    {
+     "txt": "Tu só muda o *lado* do chão.",
+     "ini": 30.724
+    },
+    {
+     "txt": "O corredor vira um *poço*,",
+     "ini": 32.538
+    },
+    {
+     "txt": "e tu *cai* até a sala.",
+     "ini": 33.853
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "ini": 35.755,
+   "fim": 37.947,
+   "pedacos": [
+    {
+     "txt": "Dois segundos caindo:",
+     "ini": 35.755
+    },
+    {
+     "txt": "*setenta* por hora.",
+     "ini": 36.955
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "ini": 38.547,
+   "fim": 40.274,
+   "pedacos": [
+    {
+     "txt": "Na porta,",
+     "ini": 38.547
+    },
+    {
+     "txt": "tu devolve o *chão*.",
+     "ini": 39.167
+    }
+   ]
+  },
+  {
+   "id": "a1",
+   "ini": 41.174,
+   "fim": 44.741,
+   "pedacos": [
+    {
+     "txt": "Na aula,",
+     "ini": 41.174
+    },
+    {
+     "txt": "a *professora* diz",
+     "ini": 41.784
+    },
+    {
+     "txt": "que gravidade forte",
+     "ini": 42.684
+    },
+    {
+     "txt": "*entorta* a luz.",
+     "ini": 43.709
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "ini": 45.091,
+   "fim": 48.414,
+   "pedacos": [
+    {
+     "txt": "É por isso que dá pra ver",
+     "ini": 45.091
+    },
+    {
+     "txt": "a estrela que tá *atrás*",
+     "ini": 46.226
+    },
+    {
+     "txt": "do buraco negro.",
+     "ini": 47.521
+    }
+   ]
+  },
+  {
+   "id": "a3",
+   "ini": 48.914,
+   "fim": 51.789,
+   "pedacos": [
+    {
+     "txt": "Então tu entorta a luz",
+     "ini": 48.914
+    },
+    {
+     "txt": "em volta de *ti*…",
+     "ini": 50.369
+    },
+    {
+     "txt": "e *some*.",
+     "ini": 51.299
+    }
+   ]
+  },
+  {
+   "id": "a4",
+   "ini": 52.689,
+   "fim": 56.531,
+   "pedacos": [
+    {
+     "txt": "Nota dez em *invisibilidade*.",
+     "ini": 52.689
+    },
+    {
+     "txt": "Nota zero em *silêncio*.",
+     "ini": 54.883
+    }
+   ]
+  },
+  {
+   "id": "r1",
+   "ini": 57.731,
+   "fim": 60.055,
+   "pedacos": [
+    {
+     "txt": "No almoço,",
+     "ini": 57.731
+    },
+    {
+     "txt": "sobrou *um* pudim.",
+     "ini": 58.446
+    },
+    {
+     "txt": "Um.",
+     "ini": 59.559
+    }
+   ]
+  },
+  {
+   "id": "r2",
+   "ini": 60.505,
+   "fim": 64.117,
+   "pedacos": [
+    {
+     "txt": "Tu nem levanta.",
+     "ini": 60.505
+    },
+    {
+     "txt": "Puxa de *longe*,",
+     "ini": 61.803
+    },
+    {
+     "txt": "e ele vem em *órbita*.",
+     "ini": 62.803
+    }
+   ]
+  },
+  {
+   "id": "r3",
+   "ini": 65.017,
+   "fim": 66.615,
+   "pedacos": [
+    {
+     "txt": "Só que o pudim",
+     "ini": 65.017
+    },
+    {
+     "txt": "tinha *dono*.",
+     "ini": 65.827
+    }
+   ]
+  },
+  {
+   "id": "r4",
+   "ini": 66.915,
+   "fim": 68.909,
+   "pedacos": [
+    {
+     "txt": "*Dante*.",
+     "ini": 66.915
+    },
+    {
+     "txt": "Elemento:",
+     "ini": 67.761
+    },
+    {
+     "txt": "*fogo*.",
+     "ini": 68.441
+    }
+   ]
+  },
+  {
+   "id": "r5",
+   "ini": 69.709,
+   "fim": 72.44,
+   "pedacos": [
+    {
+     "txt": "Ele não grita.",
+     "ini": 69.709
+    },
+    {
+     "txt": "Só aponta",
+     "ini": 70.955
+    },
+    {
+     "txt": "pro *Coliseu*.",
+     "ini": 71.62
+    }
+   ]
+  },
+  {
+   "id": "k1",
+   "ini": 73.34,
+   "fim": 77.062,
+   "pedacos": [
+    {
+     "txt": "Três lutas.",
+     "ini": 73.34
+    },
+    {
+     "txt": "Quem vencer",
+     "ini": 74.46
+    },
+    {
+     "txt": "fica o ano *inteiro*",
+     "ini": 75.26
+    },
+    {
+     "txt": "sem *prova*.",
+     "ini": 76.36
+    }
+   ]
+  },
+  {
+   "id": "k2",
+   "ini": 77.462,
+   "fim": 79.497,
+   "pedacos": [
+    {
+     "txt": "Opa.",
+     "ini": 77.462
+    },
+    {
+     "txt": "Agora tu *acordou*.",
+     "ini": 78.203
+    }
+   ]
+  },
+  {
+   "id": "l1",
+   "ini": 80.397,
+   "fim": 82.175,
+   "pedacos": [
+    {
+     "txt": "Primeira luta:",
+     "ini": 80.397
+    },
+    {
+     "txt": "*Íris*,",
+     "ini": 81.317
+    },
+    {
+     "txt": "do *gelo*.",
+     "ini": 81.672
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "ini": 82.675,
+   "fim": 85.293,
+   "pedacos": [
+    {
+     "txt": "Ela congela a arena",
+     "ini": 82.675
+    },
+    {
+     "txt": "e atira *vinte* lanças.",
+     "ini": 83.85
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "ini": 85.793,
+   "fim": 89.567,
+   "pedacos": [
+    {
+     "txt": "Tu deixa cada uma",
+     "ini": 85.793
+    },
+    {
+     "txt": "dez vezes mais *pesada*.",
+     "ini": 86.988
+    },
+    {
+     "txt": "Nenhuma *chega*.",
+     "ini": 88.53
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "ini": 90.167,
+   "fim": 92.635,
+   "pedacos": [
+    {
+     "txt": "Aí tu inclina o *chão* dela,",
+     "ini": 90.167
+    },
+    {
+     "txt": "e gelo *escorrega*.",
+     "ini": 91.577
+    }
+   ]
+  },
+  {
+   "id": "z1",
+   "ini": 93.935,
+   "fim": 95.758,
+   "pedacos": [
+    {
+     "txt": "Segunda luta:",
+     "ini": 93.935
+    },
+    {
+     "txt": "*Zeca*,",
+     "ini": 94.86
+    },
+    {
+     "txt": "do *raio*.",
+     "ini": 95.215
+    }
+   ]
+  },
+  {
+   "id": "z2",
+   "ini": 96.158,
+   "fim": 99.789,
+   "pedacos": [
+    {
+     "txt": "Esse é rápido *demais*.",
+     "ini": 96.158
+    },
+    {
+     "txt": "Tu apanha uma,",
+     "ini": 97.871
+    },
+    {
+     "txt": "duas,",
+     "ini": 98.601
+    },
+    {
+     "txt": "*três* vezes.",
+     "ini": 98.961
+    }
+   ]
+  },
+  {
+   "id": "z3",
+   "ini": 100.289,
+   "fim": 104.492,
+   "pedacos": [
+    {
+     "txt": "Só que pra correr",
+     "ini": 100.289
+    },
+    {
+     "txt": "precisa de *peso*.",
+     "ini": 101.229
+    },
+    {
+     "txt": "Tu tira o dele,",
+     "ini": 102.485
+    },
+    {
+     "txt": "e ele corre no *ar*.",
+     "ini": 103.415
+    }
+   ]
+  },
+  {
+   "id": "z4",
+   "ini": 105.692,
+   "fim": 107.053,
+   "pedacos": [
+    {
+     "txt": "Um *peteleco*,",
+     "ini": 105.692
+    },
+    {
+     "txt": "e tchau.",
+     "ini": 106.497
+    }
+   ]
+  },
+  {
+   "id": "f1",
+   "ini": 108.153,
+   "fim": 111.153,
+   "pedacos": [
+    {
+     "txt": "Final:",
+     "ini": 108.153
+    },
+    {
+     "txt": "*Dante*.",
+     "ini": 108.663
+    },
+    {
+     "txt": "E ele ainda lembra do *pudim*.",
+     "ini": 109.374
+    }
+   ]
+  },
+  {
+   "id": "f2",
+   "ini": 111.653,
+   "fim": 114.263,
+   "pedacos": [
+    {
+     "txt": "Ele junta todo o fogo do *Coliseu*",
+     "ini": 111.653
+    },
+    {
+     "txt": "e faz um *sol*.",
+     "ini": 113.453
+    }
+   ]
+  },
+  {
+   "id": "f3",
+   "ini": 115.263,
+   "fim": 120.285,
+   "pedacos": [
+    {
+     "txt": "Tu empurra com *tudo*.",
+     "ini": 115.263
+    },
+    {
+     "txt": "Mas fogo quase não tem *peso*.",
+     "ini": 116.791
+    },
+    {
+     "txt": "Não tem o que *puxar*.",
+     "ini": 118.96
+    }
+   ]
+  },
+  {
+   "id": "f4",
+   "ini": 120.785,
+   "fim": 123.737,
+   "pedacos": [
+    {
+     "txt": "O sol cai.",
+     "ini": 120.785
+    },
+    {
+     "txt": "E a arquibancada tá *embaixo*.",
+     "ini": 121.817
+    }
+   ]
+  },
+  {
+   "id": "f5",
+   "ini": 124.637,
+   "fim": 127.411,
+   "pedacos": [
+    {
+     "txt": "Então,",
+     "ini": 124.637
+    },
+    {
+     "txt": "pela primeira vez no *ano*,",
+     "ini": 125.132
+    },
+    {
+     "txt": "tu fica de *pé*.",
+     "ini": 126.462
+    }
+   ]
+  },
+  {
+   "id": "f6",
+   "ini": 128.611,
+   "fim": 131.184,
+   "pedacos": [
+    {
+     "txt": "Se não dá pra puxar o *fogo*,",
+     "ini": 128.611
+    },
+    {
+     "txt": "tu puxa o *espaço*.",
+     "ini": 130.086
+    }
+   ]
+  },
+  {
+   "id": "f7",
+   "ini": 133.784,
+   "fim": 135.711,
+   "pedacos": [
+    {
+     "txt": "E um sol inteiro",
+     "ini": 133.784
+    },
+    {
+     "txt": "cabe na tua *mão*.",
+     "ini": 134.694
+    }
+   ]
+  },
+  {
+   "id": "f8",
+   "ini": 136.811,
+   "fim": 142.845,
+   "pedacos": [
+    {
+     "txt": "O Dante ainda vem *correndo*.",
+     "ini": 136.811
+    },
+    {
+     "txt": "Tu pega o *travesseiro*.",
+     "ini": 138.655
+    },
+    {
+     "txt": "Trezentos *gramas*.",
+     "ini": 140.287
+    },
+    {
+     "txt": "Vezes *dez mil*.",
+     "ini": 141.707
+    }
+   ]
+  },
+  {
+   "id": "f9",
+   "ini": 143.345,
+   "fim": 144.463,
+   "pedacos": [
+    {
+     "txt": "Três *toneladas*.",
+     "ini": 143.345
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "ini": 146.663,
+   "fim": 147.939,
+   "pedacos": [
+    {
+     "txt": "Um ano sem *prova*.",
+     "ini": 146.663
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "ini": 148.839,
+   "fim": 151.728,
+   "pedacos": [
+    {
+     "txt": "Tu devolve o *pudim* pro Dante.",
+     "ini": 148.839
+    },
+    {
+     "txt": "*Metade*.",
+     "ini": 150.891
+    }
+   ]
+  },
+  {
+   "id": "e3",
+   "ini": 152.628,
+   "fim": 154.368,
+   "pedacos": [
+    {
+     "txt": "E volta a *dormir*,",
+     "ini": 152.628
+    },
+    {
+     "txt": "ali mesmo.",
+     "ini": 153.618
+    }
+   ]
+  },
+  {
+   "id": "e4",
+   "ini": 155.468,
+   "fim": 159.077,
+   "pedacos": [
+    {
+     "txt": "E tu?",
+     "ini": 155.468
+    },
+    {
+     "txt": "Qual *elemento*",
+     "ini": 156.223
+    },
+    {
+     "txt": "tu queria ter?",
+     "ini": 157.043
+    },
+    {
+     "txt": "*Comenta* aí.",
+     "ini": 158.06
+    }
+   ]
+  }
+ ]
+}
