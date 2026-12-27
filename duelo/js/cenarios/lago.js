@@ -2,7 +2,7 @@
 import { pedacoChifre } from '../modelo.js';
 import * as THREE from '../lib/three.js';
 import { G } from '../ruido.js';
-import { V, Cenario, semente, pedra, bronzeSino, geoSino, geoAlca, juntarGeo, amassar, caixa, instancias, matriz, domo, ambienteDe, placaLuz, neblina, madeira } from './util.js';
+import { V, Cenario, matRuido, semente, pedra, bronzeSino, geoSino, geoAlca, juntarGeo, amassar, caixa, instancias, matriz, domo, ambienteDe, placaLuz, neblina, madeira } from './util.js';
 import { Agua } from './agua.js';
 import { ESTACAS } from '../estacas.js';
 
@@ -109,6 +109,14 @@ export class Lago extends Cenario {
     else if (e.tipo === 'quebra') { if (!this.estQ[e.i]) this.estQ[e.i] = { t: e.t, dx: e.dx ?? 1, dz: e.dz ?? 0, v: e.v ?? 1.8, s: e.s ?? 2.2, w: e.w ?? 2.6 }; }
     else if (e.tipo === 'balanco') this.balanco.push({ t: e.t, f: e.f });
   }
+  // petala que desce balancando: ato.petala = { t, x, z, h, dur }, t = instante em que pousa na agua
+  _petala(t, f) {
+    const P = f.ato.petala; if (!P) { if (this.pet) this.pet.visible = false; return; }
+    if (!this.pet) { const g = new THREE.PlaneGeometry(1, 1, 8, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = p.getY(i) + .5, u = p.getX(i) * 2, w = Math.sin(Math.PI * Math.pow(v, .72)) * .36 * (1 - .10 * Math.max(0, v - .85)); p.setXYZ(i, u * w, .16 * u * u * Math.sin(v * 3.1) + .20 * (v - .5) * (v - .5), v - .5); } g.computeVertexNormals();
+      this.pet = new THREE.Mesh(g, matRuido({ cor: '#d8455f', asp: .5, side: THREE.DoubleSide, chave: 'petala', frag: 'base = mix(base * vec3(1., 1.5, 1.4), base * .85, smoothstep(.15, .95, vU.y)); base *= .82 + .3 * texture(uR3, vec3(vU * vec2(4., .8), .3)).b; brilho = base * .22;' })); this.pet.castShadow = true; this.g.add(this.pet); }
+    const k = (t - P.t) / P.dur + 1, m = this.pet; m.visible = k > 0 && k < 3; if (!m.visible) return; const q = Math.min(1, k), a = q * 11.5, amp = .30 * (1 - q * .75), cai = k < 1; m.scale.setScalar(P.r ?? .15);
+    m.position.set(P.x + Math.sin(a) * amp - Math.sin(11.5) * .075, .012 + P.h * (1 - q) + Math.abs(Math.cos(a)) * .05 * (1 - q), P.z + Math.cos(a * .5) * .08); m.rotation.set(cai ? Math.sin(a * .7) * .5 * (1 - q) : .04 * Math.sin(t * 5) * Math.exp(-(k - 1) * 6), .6 + q * 2.2, cai ? Math.cos(a) * .85 * (1 - q * .85) : 0);
+  }
   // gota de tinta que cai no meio do lago: ato.gotas = [{ t, x, z, h, r }], t = instante em que toca a agua
   _gotas(t, f) {
     if (!this.gota) { this.gota = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.MeshStandardMaterial({ color: '#07050c', roughness: .04, metalness: .0, envMapIntensity: 1.6 })); this.g.add(this.gota); }
@@ -119,13 +127,14 @@ export class Lago extends Cenario {
     const P = [], folha = new THREE.CircleGeometry(1, 18, .22, 5.85); folha.rotateX(-Math.PI / 2); const p = folha.attributes.position; for (let i = 0; i < p.count; i++) { const d = Math.hypot(p.getX(i), p.getZ(i)); p.setY(i, d > .9 ? .055 : .012); } folha.computeVertexNormals();
     const gr = [[-9, -5], [9, -4], [-8, 9], [8.5, 10.5], [-14, -9], [15, -10], [2, 15], [-3, -12.5], [-18, 9], [19, 1], [4, -17], [-12, 18]];
     const flor = [], miolo = []; for (const [cx, cz] of gr) for (let i = 0; i < 15; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 3.4, e = .25 + r() * .55, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d * .8; if (Math.hypot(x, z) < 5.4) continue; P.push(matriz(x, .012 + r() * .01, z, 0, r() * 6.28, 0, e, 1, e)); if (r() < .24) { const h = .10 + r() * .15, s = .20 + r() * .14, y0 = r() * 6.28; miolo.push(matriz(x, h + .05, z, 0, 0, 0, s * .28)); for (let c = 0; c < 3; c++) for (let k = 0; k < 7; k++) flor.push(matriz(x, h, z, 0, y0 + (k + c * .5) / 7 * 6.28, .34 + c * .42, s * (1.08 - c * .16))); } }
-    this.g.add(instancias(folha, new THREE.MeshStandardMaterial({ color: '#1c4a38', roughness: .5, side: THREE.DoubleSide }), P));
+    this.geoFolha = folha; this.matFolha = new THREE.MeshStandardMaterial({ color: '#1c4a38', roughness: .5, side: THREE.DoubleSide }); this.g.add(instancias(folha, this.matFolha, P));
     const pet = new THREE.PlaneGeometry(1, .56, 5, 4); { const q = pet.attributes.position; for (let i = 0; i < q.count; i++) { const u = q.getX(i) + .5, v = q.getY(i) / .28, w = Math.sin(Math.min(1, u * 1.02) * Math.PI) ** .7 * (1 - u * .25); q.setXYZ(i, u, Math.abs(v) * .10 * w + u * u * .06, v * .28 * w); } pet.computeVertexNormals(); }
     this.matPetala = new THREE.MeshStandardMaterial({ color: '#f2b8cc', roughness: .55, emissive: '#5a1830', emissiveIntensity: .35, side: THREE.DoubleSide }); this.g.add(instancias(pet, this.matPetala, flor)); this.g.add(instancias(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: '#f0b040', emissive: '#a05a10', emissiveIntensity: .8 }), miolo));
     // lanternas de papel boiando
-    const n0 = this.f.q.leve ? 26 : 44, n = this.f.q.leve ? 60 : 150, gl = juntarGeo([new THREE.CylinderGeometry(.17, .14, .30, 6, 1, true), new THREE.CylinderGeometry(.24, .24, .03, 6).translate(0, -.155, 0)]), pos = new Float32Array(n * 4);
+    const n0 = this.f.q.leve ? 26 : 44, n = this.f.q.leve ? 60 : 150, nx = this.f.q.leve ? 70 : 170, gl = juntarGeo([new THREE.CylinderGeometry(.17, .14, .30, 6, 1, true), new THREE.CylinderGeometry(.24, .24, .03, 6).translate(0, -.155, 0)]), pos = new Float32Array((n + nx) * 4); this.nLant = [n, n + nx];
     for (let i = 0; i < n; i++) { let x, z; do { const a = r() * 6.28, d = i < n0 ? 7.5 + r() * 34 : 36 + r() * 60; x = Math.cos(a) * d; z = Math.sin(a) * d - 5; } while (Math.hypot(x, z) < 7.2); pos.set([x, z, .8 + r() * .7, r() * 6.28], i * 4); }
-    const ig = new THREE.InstancedBufferGeometry(); ig.index = gl.index; for (const k of ['position', 'normal', 'uv']) ig.setAttribute(k, gl.attributes[k]); ig.setAttribute('aL', new THREE.InstancedBufferAttribute(pos, 4)); ig.instanceCount = n;
+    { const r2 = semente(91); for (let i = n; i < n + nx; i++) { let x, z; do { const a = r2() * 6.28, d = 8 + r2() * 38; x = Math.cos(a) * d; z = Math.sin(a) * d - 14; } while (Math.hypot(x, z) < 7.6 || (Math.abs(x) < 4 && z > -34)); pos.set([x, z, .8 + r2() * .7, r2() * 6.28], i * 4); } }   // as que so aparecem no epilogo
+    const ig = new THREE.InstancedBufferGeometry(); ig.index = gl.index; for (const k of ['position', 'normal', 'uv']) ig.setAttribute(k, gl.attributes[k]); ig.setAttribute('aL', new THREE.InstancedBufferAttribute(pos, 4)); ig.instanceCount = n; this.gLant = ig;
     this.uLant = { value: 1 }; this.uSobe = { value: 0 };
     const ml = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...G, uLant: this.uLant, uSobe: this.uSobe }, vertexShader: `attribute vec4 aL; varying vec3 vP; varying float vI; uniform float uTempo, uSobe; void main(){ vP = position; vI = aL.w; float s = max(uSobe * (1.2 + aL.z) - fract(aL.w * 7.31) * 1.6, 0.); vec3 p = position * aL.z * (1. + min(s, 1.) * 1.1); float a = uTempo * .12 + aL.w; p.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * p.xz; p += vec3(aL.x + sin(uTempo * .09 + aL.w) * 1.2, .15 * aL.z + sin(uTempo * 1.1 + aL.w * 3.) * .018 + s * s * 5., aL.y + cos(uTempo * .07 + aL.w * 2.) * 1.2); p.x += s * sin(aL.w * 5.) * 3.; p.y -= smoothstep(3.4, 2.4, distance(cameraPosition.xz, p.xz)) * 1.4 * step(cameraPosition.y, 6.) * step(s, .02); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
       fragmentShader: `varying vec3 vP; varying float vI; uniform float uTempo, uLant, uSobe; void main(){ float y = vP.y / .15; float q = .82 + .18 * sin(uTempo * 7. + vI * 9.) * sin(uTempo * 3.1 + vI); vec3 c = mix(vec3(.95, .22, .035), vec3(1., .56, .18), exp(-pow(y + .35, 2.) * 2.6)) * 1.7 * q; float a = atan(vP.x, vP.z) / 6.2832 * 6.; c *= (.55 + .45 * smoothstep(.0, .06, abs(fract(a + .5) - .5))) * (1. + min(uSobe, 1.) * .9); if (vP.y < -.135) c = mix(vec3(.03, .015, .01), vec3(2.4, 1.15, .36) * q, min(uSobe * 6., 1.)); gl_FragColor = vec4(c * uLant, 1.); }` });
@@ -143,15 +152,16 @@ export class Lago extends Cenario {
     L.env = v < .5 ? this.envNoite : this.envDia; this.matVela.color.setRGB(1, .40, .10).multiplyScalar(2.4 - 1.2 * v); this.uLant.value = 1 - .35 * v; this.nev.material.uniforms.uCor.value.set(m('#6d86b4', '#e8b090'));
   }
   atualizar(t, T, dt, f) {
-    const tr = f.ato.tr, au = tr.aurora ? tr.aurora.val(t) : 0; if (Math.abs(au - (this._au ?? -1)) > .002) { this._au = au; this.aurora(au); } this.u.uCimatica.value = tr.cimCeu ? tr.cimCeu.val(t) : 0; this.uSobe.value = tr.sobeLant ? tr.sobeLant.val(t) : 0; this.esp.trilhas(t, f);
+    const tr = f.ato.tr, au = tr.aurora ? tr.aurora.val(t) : 0; if (Math.abs(au - (this._au ?? -1)) > .002) { this._au = au; this.aurora(au); } this.u.uCimatica.value = tr.cimCeu ? tr.cimCeu.val(t) : 0; this.u.uSol.value.set(-.10, tr.solY ? tr.solY.val(t) : .06, -1).normalize(); this.uSobe.value = tr.sobeLant ? tr.sobeLant.val(t) : 0; this.gLant.instanceCount = this.nLant[tr.sobeLant ? 1 : 0]; this.esp.trilhas(t, f);
     let a = 0; for (const b of this.balanco) { const d = t - b.t; if (d > 0) a += b.f * Math.exp(-d * .28) * Math.sin(d * 1.9); } this.sino.rotation.x = a;
-    const u = this.uA; u.uFogC.value.set(this.luz.fog); u.uFogD.value = this.luz.fogD; this._chifre(t, f); this._moveEstacas(t); this._gotas(t, f);
+    const u = this.uA; u.uFogC.value.set(this.luz.fog); u.uFogD.value = this.luz.fogD; this._chifre(t, f); this._moveEstacas(t); this._gotas(t, f); this._petala(t, f);
   }
   // o pedaco do chifre: voa girando ate o sino e depois cai na agua. ato.chifre = { t0, t1, t2, corte, pos(t, vetor) }
   _chifre(t, f) {
-    const c = f.ato.chifre; if (!c) { if (this.pedaco) this.pedaco.visible = false; return; }
+    const c = f.ato.chifre; if (this.folhaC) this.folhaC.visible = !!(c && c.folha && t >= c.t0 && t < c.t2); if (!c) { if (this.pedaco) this.pedaco.visible = false; return; }
     if (!this.pedaco) { const g = pedacoChifre(f.fig.b.modelo, c.corte); this.pedaco = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#c08a3a', metalness: .85, roughness: .34, emissive: '#5a3008', emissiveIntensity: .5 })); this.pedaco.castShadow = true; this.g.add(this.pedaco); }
-    const v = t >= c.t0 && t < c.t2; this.pedaco.visible = v; if (!v) return; c.pos(t, this.pedaco.position); const u = t - c.t0; this.pedaco.rotation.set(u * 7.5, u * 4.1, u * 1.3);
+    const v = t >= c.t0 && t < c.t2; this.pedaco.visible = v; if (!v) return; c.pos(t, this.pedaco.position); const u = t - c.t0; if (c.rot) this.pedaco.rotation.set(c.rot[0] + Math.sin(t * .9) * .02, c.rot[1], c.rot[2] + Math.sin(t * .7) * .02); else this.pedaco.rotation.set(u * 7.5, u * 4.1, u * 1.3);
+    if (c.folha) { if (!this.folhaC) { this.folhaC = new THREE.Mesh(this.geoFolha, matRuido({ cor: '#2c7a48', asp: .82, side: THREE.DoubleSide, chave: 'folhaC', frag: 'vec2 q = vU - .5; float an = atan(q.y, q.x), rr = length(q) * 2.; float ve = smoothstep(.10, .0, abs(fract(an * 2.86) - .5) * rr) * smoothstep(.05, .2, rr); base *= .62 + .7 * texture(uR3, vec3(vU * 3., .4)).r; base = mix(base, base * vec3(1.7, 1.55, 1.1), ve * .7); base = mix(base, vec3(.30, .10, .10), smoothstep(.90, 1., rr) * .7); brilho = base * vec3(.55, .60, .25) * .55; inc = gr(W * 9.) * .12;' })); this.folhaC.receiveShadow = true; this.g.add(this.folhaC); } this.folhaC.position.set(c.folha[0], .014 + Math.sin(t * .8) * .004, c.folha[1]); this.folhaC.scale.set(c.folha[2], 1, c.folha[2]); this.folhaC.rotation.y = c.folha[3] || 0; }
   }
   antes(r, cam, f) { this.esp.refletir(r, cam, f); }
 }

@@ -1,16 +1,16 @@
-// PROLOGO — a noite, o sino e os dois que esperam. (0:00 – 0:50)
+// PROLOGO — a noite, o sino e os dois que esperam. (0:00 – 0:55)
 import { Ato } from '../roteiro.js';
 
 export function prologo() {
   const A = new Ato('prologo', 'lago'), Y = 30.29, Z = -38; A.passagem({ tipo: 'fade', dur: 2.8 }, null);
   // a gota
-  A.ev(2.95, 'jorro', { p: [0, 3.1, 0], par: 'gota', cor: 'tinta', n: 1, v: [0, 0], vida: [.80, .80], tam: [.055, .055], giro: 0 });
+  A.gotas = [{ t: 3.74, x: 0, z: 0, h: 3.1, r: .052 }]; A.lento(3.05, 3.70, .30, .10);
   A.ev(3.74, 'onda', { p: [0, 0, 0], f: 1.8 }).ev(3.74, 'coroa', { p: [0, 0, 0], r: .34, h: .55, vida: .8, tinta: 1 }).ev(4.05, 'onda', { p: [0, 0, 0], f: 1.1 }).som(3.74, 'gota', { vol: .9 });
   A.fx('mancha0', [3.74, [0, 0, .05, 1]], [9.5, [0, 0, 4.4, 1], 'out'], [14, [0, 0, 5.2, 0]]);
   A.texto(.9, 4.6, { tipo: 'fala', txt: 'A cada cem anos, a noite pode escolher não acabar.' });
   A.texto(6.4, 5.4, { tipo: 'titulo', txt: 'O Silêncio e o Sino' });
   A.texto(12.4, 3.9, { tipo: 'fala', txt: 'Basta que o sino não toque antes do sol.' });
-  A.cam(0, { pos: [[.6, 4.8, 1.9], [.35, 2.0, 1.6]], olha: [[0, 0, 0], [0, 0, -.1]], fov: 40, mao: .3, ab: .12, e: 'io' });
+  A.cam(0, { pos: [[.34, .86, 3.1], [.04, .52, 1.75]], olha: [[0, 1.10, 0], [0, .60, 0]], fov: [38, 41], foco: [0, .5, 0], mao: .2, ab: .10, e: 'io' });
   A.cam(5.35, { pos: [[0, .20, 12], [0, .5, 15], [0, 1.6, 20]], olha: [[0, .8, -38], [0, 5, -38], [0, 12, -38]], fov: [30, 40], ab: .05, foco: [0, 12, -38], mao: .25, e: 'io' });
   A.cam(12.0, { pos: [[-12, 5.5, -23], [-6, 10.5, -26]], olha: [[0, 16, -38], [0, 18, -38]], fov: [46, 42], ab: .05, foco: [0, 16, -38], mao: .4 });
   A.ev(12.2, 'balanco', { f: .012 }); A.som(13, 'corda', { vol: .3 });
@@ -19,7 +19,7 @@ export function prologo() {
   A.fx('vento', [0, [1.2, .2, .8]], [36, [1.6, .2, 1.0]], [42, [.3, 0, .2]]); A.fx('en_n', [21.3, .03], [21.7, 1.1, 'out'], [23.4, .35], [44, .35], [45.2, .8], [48, .5]);
   A.cam(16.2, { pos: [[7.5, 21.5, -21], [3.4, 28.6, -26.5]], olha: [[.8, 25.5, -38], [1.3, 31.4, -36]], fov: [40, 33], ab: .05, foco: 'n', mao: .35, e: 'io' });
   A.cam(20.4, { alvo: 'n.cabeca', mundo: true, az: [34, 20], el: [3, 0], d: [1.75, 1.25], fov: 27, h: -.17, lado: .22, ab: .22, mao: .35, e: 'out2' });
-  A.som(21.45, 'olhos', { vol: .7 }); A.texto(21.9, 2.7, { tipo: 'nome', txt: 'Breu', sub: 'guarda o silêncio', lado: 'd' });
+  A.texto(18.1, 2.6, { tipo: 'fala', txt: 'Esta noite, ela escolheu.' }); A.som(21.45, 'olhos', { vol: .7 }); A.texto(21.9, 2.7, { tipo: 'nome', txt: 'Breu', sub: 'guarda o silêncio', lado: 'd' });
   // Bronze chega andando sobre a agua: cada passo, uma nota
   A.fx('vis_b', [0, 0], [23.9, 0], [23.91, 1]); A.poe('b', 0, 3.0, 13.6, { f: 180 }); A.pose('b', 24, 'parado');
   A.anda('b', 24.0, 35.4, 2.9, .4, { passo: .78, som: 'passo_agua', anel: 1.0 });
@@ -47,7 +47,10 @@ export function prologo() {
   A.ev(c, 'anel', { p: 'b.frente', n: 'b.frente', modo: 2, r: 2.4, vida: 1.1, nos: [5, 3], i: 1 }).ev(c, 'onda', { p: 'b.pe', f: 1.8 }).ev(c + .1, 'onda', { p: 'b.pe', f: 1.2 }).ev(c, 'choque', { p: 'b.frente', f: .8, dur: .8 }).ev(c, 'luz', { p: 'b.frente', i: 30, dur: .7 }).ev(c + .8, 'balanco', { f: .02 }); A.pulso(c, 'tremor', .25, .5); A.pose('b', 47.9, 'guarda', 'io');
   // olhar, olhar, e o primeiro passo
   A.cam(47.45, { alvo: 'n.cabeca', az: 50, el: 0, d: [1.35, 1.2], fov: 24, ab: .24, lado: .15, h: -.05 }); A.cam(48.25, { alvo: 'b.cabeca', az: -50, el: 1, d: [1.55, 1.4], fov: 26, ab: .24, lado: -.15, h: -.05 });
-  A.cam(49.0, { alvo: 'meio', az: [-5, 3], el: 1.5, d: [4.4, 2.6], k: .5, fov: 38, h: .95, ab: .08 });
-  A.corre('n', 49.25, 50.0, -.75, .2, { e: 'in2' }); A.corre('b', 49.3, 50.0, .75, .2, { e: 'in2' }); A.fx('linhas', [49.3, 0], [49.9, .5]);
-  A.montarTempo(49.98); return A;
+  // uma petala desce no meio dos dois. Quando ela tocar a agua...
+  const pz = 51.55; A.petala = { t: pz, x: 0, z: 2.5, h: 1.3, dur: 2.7, r: .21 }; A.cam(49.05, { pos: [[0, .17, 5.9], [0, .13, 5.35]], olha: [[0, 1.12, -8], [0, .86, -8]], fov: 34, foco: [0, .5, 2.5], ab: .14, mao: .15 }); A.som(49.2, 'coracao', { vol: .7 }); A.som(50.3, 'coracao', { vol: .9 }); A.fx('en_b', [51, .5], [pz + .3, 1.2]);
+  A.ev(pz, 'onda', { p: [0, 0, 2.5], f: .6 }).som(pz, 'gota', { vol: .45, tom: 1.6 }); A.nota(pz, 12, { vol: .4 });
+  A.cam(pz + .26, { alvo: 'meio', az: [-5, 3], el: 1.5, d: [4.4, 2.6], k: .5, fov: 38, h: .95, ab: .08 });
+  A.corre('n', pz + .28, pz + 1.0, -.75, .2, { e: 'in2' }); A.corre('b', pz + .32, pz + 1.0, .75, .2, { e: 'in2' }); A.fx('linhas', [pz + .4, 0], [pz + .95, .5]);
+  A.montarTempo(pz + .99); return A;
 }

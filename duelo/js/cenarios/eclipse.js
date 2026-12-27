@@ -17,14 +17,14 @@ const CEU = `uniform float uCorona, uAbre, uCimat, uSang; vec3 ceu(vec3 d){ floa
   return c; }`;
 
 // jamanta de tinta: corpo, asas que batem no shader, lobos da cabeca e cauda. Frente = +z, meia envergadura = 1
-function geoJamanta(nx = 90, nz = 34) {
+export function geoJamanta(nx = 90, nz = 34) {
   const P = [], U = [], I = []; const lado = (cima) => { const b = P.length / 3; for (let i = 0; i <= nx; i++) for (let k = 0; k <= nz; k++) { let s = i / nx * 2 - 1; s = Math.sign(s) * Math.pow(Math.abs(s), 1.12); const a = Math.abs(s), c = k / nz, zl = .44 - .12 * a - .60 * Math.pow(a, 2.1) + .05 * Math.exp(-((a - .15) ** 2) * 90) - .07 * Math.exp(-a * a * 160), zt = -.46 + .18 * Math.pow(a, .75) - .03 * Math.sin(a * 9) * a; const cc = .5 - .5 * Math.cos(c * Math.PI), z = zl + (zt - zl) * cc, th = Math.pow(Math.max(0, 1 - Math.pow(a, .62)), 1.25) * .19 + .012 * (1 - a); const pf = Math.pow(Math.sin(Math.PI * Math.pow(cc, .72)), .8); P.push(s, (cima ? 1 : -.62) * th * pf, z); U.push(s * .5 + .5, cc + (cima ? 0 : 2)); } const w = nz + 1; for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) { const q = b + i * w + k; cima ? I.push(q, q + 1, q + w, q + 1, q + w + 1, q + w) : I.push(q, q + w, q + 1, q + 1, q + w, q + w + 1); } };
   lado(true); lado(false); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
   const L = [g]; const tubo = (pts, r0, r1, uy, ac = 1) => { const c = new THREE.CatmullRomCurve3(pts), n = 46, t = new THREE.TubeGeometry(c, n, 1, 10), p = t.attributes.position, uv = t.attributes.uv; for (let i = 0; i < p.count; i++) { const k = Math.min(1, Math.floor(i / 11) / n), o = c.getPoint(k), r = r0 + (r1 - r0) * k; p.setXYZ(i, o.x + (p.getX(i) - o.x) * r * ac, o.y + (p.getY(i) - o.y) * r, o.z + (p.getZ(i) - o.z) * r); uv.setXY(i, .5, uy + k * .9); } t.computeVertexNormals(); L.push(t); };
   tubo([V(0, .01, -.40), V(0, .03, -.75), V(0, .0, -1.15), V(0, .02, -1.6), V(0, 0, -2.15)], .034, .003, 4); for (const s of [-1, 1]) tubo([V(s * .105, .0, .40), V(s * .135, -.005, .50), V(s * .125, -.03, .60), V(s * .085, -.065, .655)], .050, .012, 6, .42);
   return juntarGeo(L);
 }
-const JV = `uniform float uBate, uAmp, uTempo; vec3 mexe(vec3 p){ float a = abs(p.x); float k = pow(a, 1.45); p.y += (sin(uBate - a * 2.1) * .50 + .06) * k * uAmp; p.x *= 1. - .10 * k * (.5 + .5 * cos(uBate - a * 2.1)) * uAmp; p.z -= .06 * k * cos(uBate - a * 2.1) * uAmp; float c = max(0., -p.z - .42); p.y += sin(uBate * .8 + p.z * 4.2) * c * .16; p.x += sin(uBate * .5 + p.z * 3.1) * c * .13; return p; }`;
+export const JV = `uniform float uBate, uAmp, uTempo; vec3 mexe(vec3 p){ float a = abs(p.x); float k = pow(a, 1.45); p.y += (sin(uBate - a * 2.1) * .50 + .06) * k * uAmp; p.x *= 1. - .10 * k * (.5 + .5 * cos(uBate - a * 2.1)) * uAmp; p.z -= .06 * k * cos(uBate - a * 2.1) * uAmp; float c = max(0., -p.z - .42); p.y += sin(uBate * .8 + p.z * 4.2) * c * .16; p.x += sin(uBate * .5 + p.z * 3.1) * c * .13; return p; }`;
 
 export class Eclipse extends Cenario {
   constructor(f) {
