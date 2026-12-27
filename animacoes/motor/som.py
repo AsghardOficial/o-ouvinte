@@ -221,8 +221,13 @@ class Mesa:
         faixa = signal.sosfiltfilt(signal.butter(1, [300, 4000], 'band', fs=SR, output='sos'), y, axis=0); y = y - faixa * meio * env; faixa = faixa * (1 - meio * env)
         v1 = voz[:, 0] if voz.ndim == 2 else voz; v1 = np.pad(v1, (0, max(0, self.n - len(v1))))[:self.n] * vol_voz; liso = lambda x, f: np.maximum(signal.sosfiltfilt(signal.butter(1, f, 'low', fs=SR, output='sos'), x), 1e-6); fb = signal.butter(2, [300, 4000], 'band', fs=SR, output='sos')
         ev = liso(np.abs(signal.sosfilt(fb, v1)), 9); ef = liso(np.abs(faixa).mean(1), 30); g = np.clip(ev / (ef * 10 ** (alvo / 20)), .045, 1); g = liso(1 - np.clip(env[:, 0] * 1.8, 0, 1) * (1 - g), 22)[:, None]
-        alto = signal.sosfiltfilt(signal.butter(1, 4000, 'high', fs=SR, output='sos'), y, axis=0); y = y - faixa * (1 - g) - alto * (1 - g) * .6; y = limita(passa(y - signal.sosfiltfilt(signal.butter(1, 180, 'low', fs=SR, output='sos'), y, axis=0) * .30 * env, 38), .74)  # o fundo tem teto proprio: um golpe forte nao empurra a voz para baixo
+        alto = signal.sosfiltfilt(signal.butter(1, 4000, 'high', fs=SR, output='sos'), y, axis=0); y = y - faixa * (1 - g) - alto * (1 - g) * .6; y = y - signal.sosfiltfilt(signal.butter(1, 75, 'low', fs=SR, output='sos'), y, axis=0) * .58 - signal.sosfiltfilt(signal.butter(1, 6500, 'high', fs=SR, output='sos'), y, axis=0) * .42  # grave que o celular nem toca (so roubaria volume da voz) e chiado agudo
+        y = limita(passa(y - signal.sosfiltfilt(signal.butter(1, 180, 'low', fs=SR, output='sos'), y, axis=0) * .30 * env, 38), .74)  # o fundo tem teto proprio: um golpe forte nao empurra a voz para baixo
         v = voz if voz.ndim == 2 else np.stack([voz, voz], 1); v = np.pad(v, ((0, max(0, self.n - len(v))), (0, 0)))[:self.n]; return y + v * vol_voz, y
+def amacia(v, corte=4800, alvo=.34):
+    """amacia o "s" e o "ch" da voz: so o agudo desce, e so no instante em que passa do ponto"""
+    alto = signal.sosfiltfilt(signal.butter(2, corte, 'high', fs=SR, output='sos'), v); forca = lambda x, f: np.sqrt(np.maximum(signal.sosfiltfilt(signal.butter(1, f, 'low', fs=SR, output='sos'), x ** 2), 1e-12))
+    return v - alto * (1 - np.clip(forca(v - alto, 1.6) * alvo / np.maximum(forca(alto, 70), 1e-6), .22, 1))
 def nivela(v, alvo=.20, forca=.75, sobe=2.4, desce=.9):
     """deixa todas as frases com a mesma forca: palavra dita baixinho sobe, grito desce um pouco"""
     p = signal.sosfiltfilt(signal.butter(1, 1.6, 'low', fs=SR, output='sos'), v ** 2); a = signal.sosfiltfilt(signal.butter(1, 1.6, 'low', fs=SR, output='sos'), (np.abs(v) > .012).astype(float)); r = np.sqrt(np.maximum(p, 1e-9) / np.clip(a, .15, 1))

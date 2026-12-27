@@ -1,5 +1,5 @@
 {
- "duracao": 160.877,
+ "duracao": 161.227,
  "falas": [
   {
    "id": "q1",
@@ -607,7 +607,7 @@
   {
    "id": "f5",
    "ini": 124.637,
-   "fim": 127.411,
+   "fim": 127.761,
    "pedacos": [
     {
      "txt": "Então,",
@@ -619,135 +619,135 @@
     },
     {
      "txt": "tu fica de *pé*.",
-     "ini": 126.462
+     "ini": 126.812
     }
    ]
   },
   {
    "id": "f6",
-   "ini": 128.611,
-   "fim": 131.184,
+   "ini": 128.961,
+   "fim": 131.534,
    "pedacos": [
     {
      "txt": "Se não dá pra puxar o *fogo*,",
-     "ini": 128.611
+     "ini": 128.961
     },
     {
      "txt": "tu puxa o *espaço*.",
-     "ini": 130.086
+     "ini": 130.436
     }
    ]
   },
   {
    "id": "f7",
-   "ini": 133.784,
-   "fim": 135.711,
+   "ini": 134.134,
+   "fim": 136.061,
    "pedacos": [
     {
      "txt": "E um sol inteiro",
-     "ini": 133.784
+     "ini": 134.134
     },
     {
      "txt": "cabe na tua *mão*.",
-     "ini": 134.694
+     "ini": 135.044
     }
    ]
   },
   {
    "id": "f8",
-   "ini": 136.811,
-   "fim": 142.845,
+   "ini": 137.161,
+   "fim": 143.195,
    "pedacos": [
     {
      "txt": "O Dante ainda vem *correndo*.",
-     "ini": 136.811
+     "ini": 137.161
     },
     {
      "txt": "Tu pega o *travesseiro*.",
-     "ini": 138.655
+     "ini": 139.005
     },
     {
      "txt": "Trezentos *gramas*.",
-     "ini": 140.287
+     "ini": 140.637
     },
     {
      "txt": "Vezes *dez mil*.",
-     "ini": 141.707
+     "ini": 142.057
     }
    ]
   },
   {
    "id": "f9",
-   "ini": 143.345,
-   "fim": 144.463,
+   "ini": 143.695,
+   "fim": 144.813,
    "pedacos": [
     {
      "txt": "Três *toneladas*.",
-     "ini": 143.345
+     "ini": 143.695
     }
    ]
   },
   {
    "id": "e1",
-   "ini": 146.663,
-   "fim": 147.939,
+   "ini": 147.013,
+   "fim": 148.289,
    "pedacos": [
     {
      "txt": "Um ano sem *prova*.",
-     "ini": 146.663
+     "ini": 147.013
     }
    ]
   },
   {
    "id": "e2",
-   "ini": 148.839,
-   "fim": 151.728,
+   "ini": 149.189,
+   "fim": 152.078,
    "pedacos": [
     {
      "txt": "Tu devolve o *pudim* pro Dante.",
-     "ini": 148.839
+     "ini": 149.189
     },
     {
      "txt": "*Metade*.",
-     "ini": 150.891
+     "ini": 151.241
     }
    ]
   },
   {
    "id": "e3",
-   "ini": 152.628,
-   "fim": 154.368,
+   "ini": 152.978,
+   "fim": 154.718,
    "pedacos": [
     {
      "txt": "E volta a *dormir*,",
-     "ini": 152.628
+     "ini": 152.978
     },
     {
      "txt": "ali mesmo.",
-     "ini": 153.618
+     "ini": 153.968
     }
    ]
   },
   {
    "id": "e4",
-   "ini": 155.468,
-   "fim": 159.077,
+   "ini": 155.818,
+   "fim": 159.427,
    "pedacos": [
     {
      "txt": "E tu?",
-     "ini": 155.468
+     "ini": 155.818
     },
     {
      "txt": "Qual *elemento*",
-     "ini": 156.223
+     "ini": 156.573
     },
     {
      "txt": "tu queria ter?",
-     "ini": 157.043
+     "ini": 157.393
     },
     {
      "txt": "*Comenta* aí.",
-     "ini": 158.06
+     "ini": 158.41
     }
    ]
   }
