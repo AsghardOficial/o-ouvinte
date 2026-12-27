@@ -102,6 +102,36 @@ def coracao(): return norma(junta((grave(.28, 85, 40, .5, 13), 0), (grave(.3, 72
 def rangido(d=.7, s=21): g = np.random.default_rng(s); t = tt(d); f = np.interp(t, np.linspace(0, d, 9), g.uniform(110, 330, 9)); return borda(norma(passa(signal.sawtooth(TAU * np.cumsum(f) / SR) * (.5 + .5 * np.sin(TAU * 31 * t)), 350, 2600) * np.sin(np.pi * t / d)))
 
 
+
+# ---------------------------------------------------------------- efeitos de anime (golpe, olho, aura)
+def entulho(d=1.3, n=26, s=22):
+    """pedras caindo depois da pancada"""
+    g = np.random.default_rng(s); y = np.zeros(int((d + .3) * SR))
+    for _ in range(n): L = g.uniform(.04, .12); q = tt(L); a = g.uniform(0, 1) ** 1.5 * d; x = (osc(expo(L, g.uniform(240, 620), g.uniform(90, 200))) * np.exp(-q * 45) + passa(ruido(L, None), 300, g.uniform(1400, 4200)) * np.exp(-q * 70) * .6) * g.uniform(.25, 1) * np.exp(-a * 1.3); j = int(a * SR); y[j:j + len(x)] += x
+    return norma(y)
+def golpao(peso=1., s=23, pedra=.5):
+    """golpe de anime: estalo seco, soco no peito, grave que desce fundo e entulho no fim"""
+    d = 1.7 * peso ** .4; t = tt(d); seco = passa(ruido(.03, s), 1600, 9500) * np.exp(-tt(.03) * 150); soco = np.tanh(2.6 * osc(expo(.38, 250, 58, .4)) * np.exp(-tt(.38) * 10)); sub = osc(expo(d, 92, 28, .33)) * np.exp(-t * 2.5 / peso)
+    corpo = passa(ruido(d, s + 1), 90, 1500) * np.exp(-t * 9) + passa(ruido(d, s + 2), 120, 600) * np.exp(-t * 3.0) * .5
+    return norma(np.tanh(1.5 * junta((seco * .55, 0), (soco, .002), (sub * 1.1, .006), (corpo * .55, 0), (entulho(d * .8, 24, s) * pedra, .12))))
+def shing(d=1.1, f=2300, s=24):
+    """brilho metalico: olho que abre, poder que acende"""
+    t = tt(d); sobe = expo(d, f * .94, f * 1.015, .25) / f; x = sum(a * osc(f * m * sobe) * np.exp(-t * k) for m, a, k in ((1, 1, 4), (1.47, .7, 5), (2.09, .55, 6.5), (2.76, .4, 8), (3.9, .25, 11))) * (.8 + .2 * np.sin(TAU * 11 * t)); return borda(norma(x * np.minimum(t / .012, 1) + passa(ruido(d, s), 5000, 13000) * np.exp(-t * 16) * .5), .002, .08)
+def chupa(d=.5, f0=80, f1=520, s=25):
+    """tudo e puxado para dentro e PARA no instante do golpe"""
+    u = tt(d) / d; return borda(norma(avesso(passa(ruido(d, s), 250, 6000) * np.exp(-tt(d) * 5.5 / d)) + osc(expo(d, f0, f1, 2.2)) * u ** 2 * .55 + osc(expo(d, f0 * 1.5, f1 * 1.52, 2.2)) * u ** 3 * .3), .02, .003)
+def cristal(d=1.2, s=26):
+    """cristal de gelo crescendo: estalos que sobem e tilintam"""
+    g = np.random.default_rng(s); return norma(junta((pancada(.7, .6, s) * .55, 0), *[(sino(f, .8, 5.5) * .5, .02 + i * .045) for i, f in enumerate((1480, 1865, 2217, 2794, 3322, 3729))], *[(estalo(.07, s + i) * g.uniform(.2, .5), g.uniform(0, .4)) for i in range(9)], (gelo(d * .7, 60, s) * .8, .02), (caco(.6, s) * .4, .03)))
+def aura(d=2., f=70, s=27, fogo_=False):
+    """zumbido de poder em volta do corpo (roxo: grave que treme; fogo: rugido)"""
+    t = tt(d); g = np.random.default_rng(s); m = np.interp(t, np.linspace(0, d, int(d * 16) + 2), g.uniform(.5, 1, int(d * 16) + 2)); r = passa(ruido(d, s), 60 if fogo_ else 160, 420 if fogo_ else 900) * m
+    x = r * (1.5 if fogo_ else .5) + (0 if fogo_ else 1) * np.tanh(1.6 * (osc(f, d) + .6 * osc(f * 1.5, d) + .35 * osc(f * 3.01, d)) * (.65 + .35 * np.sin(TAU * 23 * t))) * .55; return borda(norma(x), .06, .25)
+def garra(d=.2, s=28):
+    """mao fechando com forca (couro apertando)"""
+    u = tt(d) / d; return borda(norma(passa(ruido(d, s), 350, 2200) * (np.sin(TAU * 42 * tt(d)) > .1) * u ** 1.5 + passa(ruido(d, s + 1), 900, 5000) * u ** 4 * .6), .004, .006)
+
+
 @lru_cache(8)
 def torcida(d=20., tipo='murmurio', s=30):
     """plateia: muitas vozes com vogais diferentes (murmurio, festa ou panico)"""
@@ -166,25 +196,37 @@ def bate(q, s=0):
 # ---------------------------------------------------------------- mesa
 def sala(d=1.6, s=60, lo=250, hi=6500): t = tt(d); x = np.stack([ruido(d, s), ruido(d, s + 1)], 1) * np.exp(-t * 6.9 / d)[:, None]; x[:int(.012 * SR)] *= .1; x = passa(x, lo, hi); return x / np.sqrt((x ** 2).sum(0))
 class Mesa:
-    def __init__(self, dur): self.n = int(dur * SR); self.p = {k: np.zeros((self.n, 2)) for k in ('efeito', 'musica', 'fundo')}; self.e = {k: np.zeros((self.n, 2)) for k in self.p}; self.dur = dur
+    def __init__(self, dur): self.n = int(dur * SR); self.p = {k: np.zeros((self.n, 2)) for k in ('efeito', 'musica', 'fundo')}; self.e = {k: np.zeros((self.n, 2)) for k in self.p}; self.dur = dur; self.cortes = []
     def poe(self, pista, x, t, vol=1., pan=0., eco=.12):
         if x.ndim == 1: a = (pan + 1) * np.pi / 4; x = np.stack([x * np.cos(a), x * np.sin(a)], 1) * 1.2
         elif pan: x = x * np.array([min(1, 1 - pan), min(1, 1 + pan)])
         i = int(t * SR); j = max(0, -i); i = max(0, i); m = min(len(x) - j, self.n - i)
         if m > 0: q = x[j:j + m] * vol; self.p[pista][i:i + m] += q; self.e[pista][i:i + m] += q * eco
+    def corta(self, t0, t1, vol=.12):
+        """silencio curto antes do golpe: musica e fundo somem de t0 ate t1"""
+        self.cortes.append((t0, t1, vol))
     def fx(self, x, t, vol=1., pan=0., eco=.12): self.poe('efeito', x, t, vol, pan, eco)
     def ambiente(self, x, t0, t1, vol, entra=.15, sai=.2, eco=0.):
         """repete um fundo de t0 a t1; vol pode ser numero ou lista de pontos (t absoluto, volume)"""
         d = t1 - t0; n = int(d * SR); x = x if x.ndim == 2 else np.stack([x, np.roll(x, 4000)], 1); k = int(np.ceil(n / len(x))) + 1; o = int(t0 * 7919) % len(x); y = np.concatenate([x] * k)[o:o + n] if o + n <= k * len(x) else np.resize(x, (n, 2)); y = borda(y.copy(), entra, sai)
         v = vol if np.isscalar(vol) else curva(d, *[(a - t0, b) for a, b in vol])[:, None]; self.poe('fundo', y * v, t0, 1, 0, eco)
-    def mistura(self, voz, vol_voz=.80, vol=(1., 1., 1.), eco=(1.1, 2.4), baixa=(.55, .30, .50), meio=.60):
-        """junta tudo, abaixando musica, efeitos e fundo enquanto o narrador fala; meio = corte extra so na faixa da voz (300-4000 Hz)"""
+    def mistura(self, voz, vol_voz=.80, vol=(1., 1., 1.), eco=(1.1, 2.4), baixa=(.55, .30, .50), meio=.45, alvo=12.):
+        """junta tudo, abaixando musica, efeitos e fundo enquanto o narrador fala; meio = corte extra so na faixa da voz (300-4000 Hz); alvo = quantos dB a voz fica acima do resto nessa faixa (o grave do golpe passa inteiro)"""
         env = np.abs(voz[:, 0] if voz.ndim == 2 else voz); env = signal.sosfiltfilt(signal.butter(1, 5, 'low', fs=SR, output='sos'), env); env = np.clip(env / .10, 0, 1); env = np.pad(env, (0, max(0, self.n - len(env))))[:self.n, None]
-        r1, r2 = sala(1.1, 60), sala(eco[1], 70); y = np.zeros((self.n, 2))
+        r1, r2 = sala(1.1, 60), sala(eco[1], 70); y = np.zeros((self.n, 2)); vao = np.ones(self.n)
+        for a, b, v in self.cortes: i, j = int(a * SR), int(b * SR); vao[i:j] = np.minimum(vao[i:j], v)
+        vao = np.minimum(vao, signal.sosfiltfilt(signal.butter(1, 28, 'low', fs=SR, output='sos'), vao))[:, None]
         for (k, g, b) in zip(('musica', 'efeito', 'fundo'), vol, baixa):
-            h = r2 if k == 'musica' else r1; w = np.stack([signal.fftconvolve(self.e[k][:, c], h[:, c])[:self.n] for c in (0, 1)], 1) * eco[0]; y += (self.p[k] + w) * g * (1 - b * env)
-        faixa = signal.sosfiltfilt(signal.butter(1, [300, 4000], 'band', fs=SR, output='sos'), y, axis=0); y = passa(y - faixa * meio * env, 38)
+            h = r2 if k == 'musica' else r1; w = np.stack([signal.fftconvolve(self.e[k][:, c], h[:, c])[:self.n] for c in (0, 1)], 1) * eco[0]; y += (self.p[k] + w) * g * (1 - b * env) * (1 if k == 'efeito' else vao)
+        faixa = signal.sosfiltfilt(signal.butter(1, [300, 4000], 'band', fs=SR, output='sos'), y, axis=0); y = y - faixa * meio * env; faixa = faixa * (1 - meio * env)
+        v1 = voz[:, 0] if voz.ndim == 2 else voz; v1 = np.pad(v1, (0, max(0, self.n - len(v1))))[:self.n] * vol_voz; liso = lambda x, f: np.maximum(signal.sosfiltfilt(signal.butter(1, f, 'low', fs=SR, output='sos'), x), 1e-6); fb = signal.butter(2, [300, 4000], 'band', fs=SR, output='sos')
+        ev = liso(np.abs(signal.sosfilt(fb, v1)), 9); ef = liso(np.abs(faixa).mean(1), 30); g = np.clip(ev / (ef * 10 ** (alvo / 20)), .045, 1); g = liso(1 - np.clip(env[:, 0] * 1.8, 0, 1) * (1 - g), 22)[:, None]
+        alto = signal.sosfiltfilt(signal.butter(1, 4000, 'high', fs=SR, output='sos'), y, axis=0); y = y - faixa * (1 - g) - alto * (1 - g) * .6; y = limita(passa(y - signal.sosfiltfilt(signal.butter(1, 180, 'low', fs=SR, output='sos'), y, axis=0) * .30 * env, 38), .74)  # o fundo tem teto proprio: um golpe forte nao empurra a voz para baixo
         v = voz if voz.ndim == 2 else np.stack([voz, voz], 1); v = np.pad(v, ((0, max(0, self.n - len(v))), (0, 0)))[:self.n]; return y + v * vol_voz, y
+def nivela(v, alvo=.20, forca=.75, sobe=2.4, desce=.9):
+    """deixa todas as frases com a mesma forca: palavra dita baixinho sobe, grito desce um pouco"""
+    p = signal.sosfiltfilt(signal.butter(1, 1.6, 'low', fs=SR, output='sos'), v ** 2); a = signal.sosfiltfilt(signal.butter(1, 1.6, 'low', fs=SR, output='sos'), (np.abs(v) > .012).astype(float)); r = np.sqrt(np.maximum(p, 1e-9) / np.clip(a, .15, 1))
+    return v * np.clip((alvo / np.maximum(r, 1e-4)) ** forca, desce, sobe)
 def limita(x, teto=.89, olha=.004, solta=.09):
     """limitador com antecipacao: nenhum pico passa do teto"""
     p = np.abs(x).max(1); n = int(olha * SR); from scipy.ndimage import maximum_filter1d, uniform_filter1d

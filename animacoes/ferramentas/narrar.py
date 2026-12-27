@@ -4,6 +4,7 @@
 Uso: KOKORO_DIR=/pasta python3 animacoes/ferramentas/narrar.py animacoes/historias/01-gravidade
 Precisa de kokoro-v1.0.onnx (ou .int8.onnx) e voices-v1.0.bin em KOKORO_DIR.
 No roteiro: "/" separa os pedacos da legenda, *palavra* fica amarela, o numero e a pausa depois da fala (s).
+"/.4 fogo" pede .4 s de silencio antes de "fogo" (so o encaixar_voz.py usa; aqui e ignorado).
 Gera: narracao.flac (48 kHz) e tempo.json (inicio e fim de cada fala e de cada pedaco).
 """
 import json, os, re, subprocess, sys
@@ -65,6 +66,7 @@ def main():
     extra = rot.get('pronuncia', {})
     t, saida, falas = INICIO, [np.zeros(int(INICIO * SR))], []
     for fid, texto, pausa in rot['falas']:
+        texto = re.sub(r'/\s*\.\d+\s+', '/ ', texto)
         limpo = texto.replace('*', '')
         pedacos = [p.strip() for p in limpo.split('/')]
         falado = ' '.join(pedacos)

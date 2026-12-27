@@ -7,7 +7,7 @@ import { tom } from './personagem.js';
 // ---------- golpe
 /** quadro da pancada: 1 quadro em tres cores, 1 com clarao tingido, depois linhas e onda sumindo. `t` = tempo desde a batida. Junte no pos: {...golpe(t - tb, {...})} */
 export function golpe(t, { cor = '#8a5cff', x = .5, y = .5, f = 1, limiar = .47, sem = 1, quadros = 1, linhas = .30, onda = .5, claro = .7 } = {}) {
-  const q = t * 30 + 1e-3; if (q < 0) return {}; const o = {}, c = new THREE.Color(cor).lerp(new THREE.Color('#ffffff'), .45); c.convertLinearToSRGB?.();
+  globalThis.golpeVisto?.(t, quadros, f); const q = t * 30 + 1e-3; if (q < 0) return {}; const o = {}, c = new THREE.Color(cor).lerp(new THREE.Color('#ffffff'), .45); c.convertLinearToSRGB?.();
   if (q < quadros) { o.impacto = { f: 1, limiar, cor, centro: [x, y], semente: sem + Math.floor(q), r0: .10 }; return o; }
   if (q < quadros + 1) { o.clarao = [c.r, c.g, c.b, claro * f]; o.aberra = .012 * f; }
   const t2 = t - (quadros + 1) / 30; if (t2 >= -1e-3 && linhas && t2 < linhas) o.linhas = { f: .85 * f * (1 - t2 / linhas), r0: mix(.42, .85, t2 / linhas), n: 74, dens: .5, cor: '#fff8e8', centro: [x, y] };
@@ -21,7 +21,7 @@ export const congela = (t, tb, dur = .10) => t < tb ? t : t < tb + dur ? tb + (t
 /** animacao "em dois": segura cada desenho por n quadros (movimento de desenho animado) */
 export const emDois = (t, n = 2) => Math.floor(t * 30 / n + 1e-3) * n / 30;
 /** chicote: angulo para somar em `gira` da camera; entra varrendo e freia, ou sai varrendo no fim do plano */
-export const chicote = (t, D, { entra: a = 0, sai: b = 0, dur = .20 } = {}) => (a && t < dur ? a * Math.pow(1 - t / dur, 2.6) : 0) + (b && t > D - dur ? b * Math.pow((t - D + dur) / dur, 2.4) : 0);
+export const chicote = (t, D, { entra: a = 0, sai: b = 0, dur = .20 } = {}) => (globalThis.chicoteVisto?.(a, b, dur), 0) + (a && t < dur ? a * Math.pow(1 - t / dur, 2.6) : 0) + (b && t > D - dur ? b * Math.pow((t - D + dur) / dur, 2.4) : 0);
 /** junta varios pos: listas somam, o resto o ultimo manda */
 export function junta(...ps) { const o = {}; for (const p of ps) for (const k in p || {}) { if (p[k] === undefined || p[k] === null) continue; o[k] = Array.isArray(p[k]) && ['lentes', 'ondas', 'calor'].includes(k) ? [...(o[k] || []), ...p[k]] : p[k]; } return o; }
 
