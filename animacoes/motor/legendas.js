@@ -2,11 +2,14 @@
 import { W, H, lim, mix, sai, molaSai, passo, TAU } from './nucleo.js';
 import { simbolo, COR_EL } from './texturas.js';
 const SOMBRA = 'rgba(18,8,30,.95)';
-/** legenda: *palavra* sai em amarelo. y = altura na tela (0 topo, 1 base) */
+/** legenda: *palavra* sai em amarelo; frase longa quebra em duas linhas. y = altura na tela (0 topo, 1 base); deixe entre .12 e .75, abaixo disso o TikTok cobre */
 export function legenda(g, txt, y, t, fim) {
-  const a = lim(t / .10) * lim((fim - t) / .06), e = mix(.93, 1, molaSai(lim(t / .16), 2.2)); if (a <= 0) return; let tam = 70; const ps = []; txt.toUpperCase().split('*').forEach((p, i) => p && ps.push([p, i % 2]));
-  g.save(); const mede = () => { g.font = `800 ${tam}px "Roboto Condensed"`; return ps.reduce((s, p) => s + g.measureText(p[0]).width, 0); }; let w = mede(); if (w > W * .86) { tam *= W * .86 / w; w = mede(); }
-  g.translate(W / 2, H * y); g.scale(e, e); g.globalAlpha = a; g.textBaseline = 'middle'; g.lineJoin = 'round'; let x = -w / 2; g.shadowColor = 'rgba(10,4,20,.75)'; g.shadowBlur = 16; g.shadowOffsetY = 5; g.strokeStyle = SOMBRA; g.lineWidth = 13; for (const [p] of ps) { g.strokeText(p, x, 0); x += g.measureText(p).width; } g.shadowColor = 'transparent'; x = -w / 2; for (const [p, k] of ps) { g.fillStyle = k ? '#ffbf36' : '#ffffff'; g.fillText(p, x, 0); x += g.measureText(p).width; } g.restore();
+  const a = lim(t / .10) * lim((fim - t) / .06), e = mix(.93, 1, molaSai(lim(t / .16), 2.2)); if (a <= 0) return; let tam = 88, k = 0;
+  const pal = txt.toUpperCase().split(' ').map(w => { const o = []; w.split('*').forEach((s, i) => { if (i) k = 1 - k; if (s) o.push([s, k]); }); return o; });
+  g.save(); const fonte = () => { g.font = `800 ${tam}px "Roboto Condensed"`; }, larg = l => l.reduce((s, w) => s + w.reduce((q, p) => q + g.measureText(p[0]).width, 0), 0) + (l.length - 1) * g.measureText(' ').width; fonte(); let L = [pal];
+  if (larg(pal) > W * .84 && pal.length > 2) { let m = 1e9; for (let i = 1; i < pal.length; i++) { const c = [pal.slice(0, i), pal.slice(i)], w = Math.max(...c.map(larg)); if (w < m) { m = w; L = c; } } } const mx = Math.max(...L.map(larg)); if (mx > W * .88) { tam *= W * .88 / mx; fonte(); }
+  g.translate(W / 2, H * y); g.scale(e, e); g.globalAlpha = a; g.textBaseline = 'middle'; g.lineJoin = 'round'; const cada = f => L.forEach((l, i) => { let x = -larg(l) / 2; const yy = (i - (L.length - 1) / 2) * tam * 1.08; for (const w of l) { for (const [p, q] of w) { f(p, x, yy, q); x += g.measureText(p).width; } x += g.measureText(' ').width; } });
+  g.shadowColor = 'rgba(10,4,20,.75)'; g.shadowBlur = 18; g.shadowOffsetY = 6; g.strokeStyle = SOMBRA; g.lineWidth = 16; cada((p, x, yy) => g.strokeText(p, x, yy)); g.shadowColor = 'transparent'; cada((p, x, yy, q) => { g.fillStyle = q ? '#ffbf36' : '#ffffff'; g.fillText(p, x, yy); }); g.restore();
 }
 /** faixa inclinada com o nome do elemento, entra deslizando e escreve letra por letra */
 export function faixaElemento(g, el, nome, t, { y = .17, fim = 9 } = {}) {

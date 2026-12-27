@@ -11,7 +11,8 @@ aqui. Não mexa no `index.html`, na versão do jogo nem em `assets/`, e não use
 - A luta final se ganha com uma ideia, não com mais força. Sempre tem uma piada recorrente (aqui: pudim e travesseiro), um fato
   de ciência de verdade em cada cena, e a pergunta final "Qual elemento tu queria ter?" com um gancho.
 - Um plano novo a cada 1 a 3 segundos; câmera nunca parada; todo golpe tem preparação, clarão, tremida e pausa curta.
-- Legenda grande, em maiúsculas, um pedaço por vez, com a palavra importante em amarelo. Números na tela (kg, km/h, g) e faixa do elemento.
+- Legenda grande, em maiúsculas, um pedaço por vez, com a palavra importante em amarelo; altura entre .12 e .75 da tela (abaixo disso o
+  nome e a descrição do TikTok cobrem) e nunca em cima de rosto ou número. Números na tela (kg, km/h, g) e faixa do elemento.
 - Nomes, roteiro, desenhos, voz e som são **nossos**. Vídeo de referência serve para ritmo e linguagem; não copiar texto, personagem, áudio nem @.
 
 ## Como criar uma história nova
