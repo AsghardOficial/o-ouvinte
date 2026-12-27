@@ -18,7 +18,7 @@ export const BASE = {
   x: 0, y: 0, tronco: 0, giro: 0, estica: 1,
   cab: { giro: 0, incl: 0, sobe: 0, x: 0, y: 0 }, olho: 'normal', olhoD: null, olhar: [0, 0], boca: 'linha', abre: .5, sobr: { alt: 0, ang: 0 }, corado: 0, suor: 0,
   maoE: [-.215, -.505], maoD: [.215, -.505], dobraE: -1, dobraD: 1, tipoE: 'relax', tipoD: 'relax', angE: 0, angD: 0,
-  peE: [-.088, 0], peD: [.088, 0], joelhoE: 1, joelhoD: 1, pontaE: 0, pontaD: 0, flutua: 0, vento: 0, poder: 0,
+  peE: [-.088, 0], peD: [.088, 0], joelhoE: 1, joelhoD: 1, pontaE: 0, pontaD: 0, flutua: 0, vento: 0, poder: 0, senta: 0,
 };
 /** monta uma pose a partir da base (junta cab e sobr) */
 export const pose = (...os) => os.reduce((a, o) => ({ ...a, ...o, cab: { ...a.cab, ...(o.cab || {}) }, sobr: { ...a.sobr, ...(o.sobr || {}) } }), BASE);
@@ -250,7 +250,7 @@ export function ossos(P, c, t = 0) {
   const base = T(0, TH + res); o.cab = [base[0] + P.cab.x + S * .012 - st * .02, base[1] + D.pescoco + D.r * .96 + P.cab.y];
   for (const l of ['E', 'D']) {
     const s = l === 'E' ? -1 : 1, m = P['mao' + l], om = T(s * D.lomb * abs(C) * (P.estica > 1 ? 1 : 1), D.ombro * P.estica + res), al = T(m[0] * 1.10, D.ombro + m[1] * (m[1] < 0 ? 1.145 : 1.03)), [k, w] = braco2(om, al, D.braco, D.ante, s, S, P['cot' + l]); o['ombro' + l] = om; o['cot' + l] = k; o['pulso' + l] = w; o['an' + l] = atan2(w[1] - k[1], w[0] - k[0]);
-    const pe = P['pe' + l], h = T(s * .072 * abs(C), -.005), dir = (abs(S) > .3 ? (S > 0 ? 1 : -1) : s * .6) * P['joelho' + l], [j, a] = ik(h, [pe[0], pe[1] + D.tornozelo], D.coxa, D.canela, sign(dir) || 1); o['quadril' + l] = h; o['joelho' + l] = j; o['torn' + l] = a; o['pe' + l] = pe;
+    const pe = P['pe' + l], h = T(s * .072 * abs(C), -.005), dir = (abs(S) > .3 ? (S > 0 ? 1 : -1) : s * .6) * P['joelho' + l], [j, a] = ik(h, [pe[0], pe[1] + D.tornozelo], D.coxa * (1 - .66 * P.senta), D.canela, sign(dir) || 1); o['quadril' + l] = h; o['joelho' + l] = j; o['torn' + l] = a; o['pe' + l] = pe;
   }
   return o;
 }
