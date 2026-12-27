@@ -32,7 +32,7 @@
   ["z4", "Um *peteleco*, / e tchau.", 1.1],
   ["f1", "Final: /.4 *Dante*. / E ele ainda lembra do *pudim*.", 0.5],
   ["f2", "Ele junta todo o fogo do *Coliseu* /.3 e faz um *sol*.", 1.0],
-  ["f3", "Tu empurra com *tudo*. / Mas fogo quase não tem *peso*. / Não tem o que *puxar*.", 0.5],
+  ["f3", "Tu segura com *tudo*. / Mas fogo quase não tem *peso*. / Não tem o que *puxar*.", 0.5],
   ["f4", "O sol cai. / E a arquibancada tá *embaixo*.", 0.9],
   ["f5", "Então, / pela primeira vez no *ano*, /.4 tu fica de *pé*.", 1.2],
   ["f6", "Se não dá pra puxar o *fogo*, / tu puxa o *espaço*.", 2.6],
@@ -50,5 +50,5 @@
   "queria": "keɾˈiæ", "dono": "dˈonʊ", "gramas": "ɡrˈɐ̃mæs", "toneladas": "tonelˈadæs", "entorta": "eɪŋtˈɔɾətæ", "esfera": "esfˈɛɾæ", "bolinha": "bolˈiɲæ",
   "levanta": "levˈɐ̃ŋtæ", "devolve": "devˈɔʊvy", "toca": "tˈɔkæ", "tocar": "tokˈar", "dez": "dˈɛs", "pudim": "pudʒˈiŋ", "zero": "zˈɛɾʊ", "nota": "nˈɔtæ",
   "coliseu": "kolizˈeʊ", "elemento": "elemˈeɪŋtʊ", "elementos": "elemˈeɪŋtʊs", "preguiça": "preɡˈisæ", "luta": "lˈutæ", "lutas": "lˈutæs", "caindo": "kaˈiŋdʊ", "cai": "kˈaɪ",
-  "cabe": "kˈaby", "órbita": "ˈɔɾəbitæ", "estrela": "estrˈelæ", "luz": "lˈus", "almoço": "aʊmˈosʊ", "empurra": "eɪŋpˈuxæ", "escorrega": "eskoxˈɛɡæ", "embaixo": "eɪŋbˈaɪʃʊ"}
+  "cabe": "kˈaby", "órbita": "ˈɔɾəbitæ", "estrela": "estrˈelæ", "luz": "lˈus", "almoço": "aʊmˈosʊ", "segura": "seɡˈuɾæ", "escorrega": "eskoxˈɛɡæ", "embaixo": "eɪŋbˈaɪʃʊ"}
 }

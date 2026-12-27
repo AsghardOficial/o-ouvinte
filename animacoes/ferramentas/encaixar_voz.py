@@ -101,8 +101,12 @@ def main():
     x = np.concatenate([np.zeros(int(.3 * SR))] + [np.concatenate([ler(v, ['-af', f'atempo={o.vel}'] if o.vel != 1 else []), np.zeros(int(.35 * SR))]) for v in o.vozes]); x = passa(x, 70); x *= .1 / np.sqrt((x[np.abs(x) > .01] ** 2).mean()); e = energia(x); corte = max(np.percentile(e, 3) + 9, np.percentile(e, 80) - 30)
     ts = achar(x, guia, tempo, [G[i]['pedacos'][k]['ini'] for i, k in todos]); em = assentar(x, ts, corte); em[0] = (0., fala_em(x, 0, len(x) / SR, corte)[0]); n = {q: j for j, q in enumerate(todos)}
     t, out, novas = .35, [np.zeros(int(.35 * SR))], []; rampa = lambda y, a=.004, b=.012: y * np.minimum(1, np.minimum(np.arange(len(y)) / (a * SR), np.arange(len(y))[::-1] / (b * SR)))
+    ate = 0.
     for q, (i, ps, pausa) in enumerate(falas):
         j0 = n[(i, 0)]; a = em[j0][1] - .015; b = em[j0 + len(ps)][0] + .05 if j0 + len(ps) < len(em) else len(x) / SR; a, b = fala_em(x, max(0, a - .03), b, corte - 4); a = max(0, a - .02); b = min(len(x) / SR, b + .06)
+        s = energia(x[int(ate * SR):int(a * SR)]) > corte  # fala que ficou entre o fim da frase anterior e o comeco desta (um "Tu" solto): volta para esta frase
+        if s.sum() * 120 / SR > .05: a2 = max(ate, ate + np.flatnonzero(s)[0] * 120 / SR - .02); print(f'   {i}: recuperado {a - a2:.2f} s no comeco da frase'); a = a2
+        ate = b
         cortes, marca = [a], [0.]; pos = 0.; partes = []
         for k in range(1, len(ps)):
             s0, s1 = em[j0 + k]; s0, s1 = max(s0, cortes[-1] + .05), max(s1, cortes[-1] + .06)

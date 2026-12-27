@@ -29,8 +29,10 @@ aqui. Não mexa no `index.html`, na versão do jogo nem em `assets/`, e não use
 2. `python3 ferramentas/narrar.py historias/NN-nome` gera a **voz-guia** (`narracao.flac` e `tempo.json`; precisa do modelo Kokoro em `KOKORO_DIR`).
 3. Voz final: `ferramentas/encaixar_voz.py historias/NN-nome --texto` mostra o texto; gere no ElevenLabs (conector `Elevenlabs_MCP`, uma tomada só),
    guarde a voz-guia em outra pasta e rode `ferramentas/encaixar_voz.py historias/NN-nome --guia PASTA voz.mp3`. Ele acha cada pedaço e refaz os tempos.
-   **Narrador combinado: Vagner De souza** (`IlrWo5tGgTuxNTHyGhWD`, modelo `eleven_v4`): foi o mais parecido com a voz que ele mandou. Ele fala grave,
-   calmo e seco: comece cada bloco com `[low-pitched voice, confident deadpan storyteller, steady quick pace]` (nas lutas, `intense`) e use poucos "!".
+   **Narrador combinado: Will** (`Will - Relaxed Optimist`, `bIHbv24MWmeRgasZH58o`, modelo `eleven_v4`): ele pediu pelo nome. Reserva: Vagner De souza
+   (`IlrWo5tGgTuxNTHyGhWD`), o mais parecido na medida com o áudio que ele mandou. Fala grave, calma e seca: comece cada bloco com
+   `[low-pitched voice, confident deadpan storyteller, Brazilian accent, steady quick pace]` (nas lutas, `intense`) e use poucos "!".
+   Confira a gravação com um transcritor: "tu empurra" saiu soando como palavrão e virou "tu segura". Evite "tu" antes de "em...".
    Com `excited` a voz sobe demais; baixar o tom depois, por programa, piora. Téo se escreve `/tˈɛʊ/`. História de 2min40 gasta uns 2.200 créditos.
 4. `historias/NN-nome/cenas.js` e `cenas/*.js`: cada plano é `[id, início, () => { monta; return { cena, quadro(t, T, D) } }]`.
    O início vem da fala: `F0('id da fala', pedaço) - .1`. Copie a história 01 como modelo.

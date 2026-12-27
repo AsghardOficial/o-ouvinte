@@ -1,10 +1,10 @@
 {
- "duracao": 161.925,
+ "duracao": 157.06,
  "falas": [
   {
    "id": "q1",
    "ini": 0.35,
-   "fim": 3.83,
+   "fim": 3.625,
    "pedacos": [
     {
      "txt": "Tu é o *Téo*,",
@@ -12,742 +12,742 @@
     },
     {
      "txt": "e nasceu com o elemento",
-     "ini": 1.39
+     "ini": 1.3
     },
     {
      "txt": "*gravidade*.",
-     "ini": 2.53
+     "ini": 2.785
     }
    ]
   },
   {
    "id": "q2",
-   "ini": 4.58,
-   "fim": 9.79,
+   "ini": 4.375,
+   "fim": 9.62,
    "pedacos": [
     {
      "txt": "Aqui na *Academia dos Elementos*,",
-     "ini": 4.58
+     "ini": 4.375
     },
     {
      "txt": "tem gente que acende *fogo* no dedo,",
-     "ini": 6.025
+     "ini": 5.94
     },
     {
      "txt": "tem gente que congela a *piscina*…",
-     "ini": 8.13
+     "ini": 7.86
     }
    ]
   },
   {
    "id": "q3",
-   "ini": 10.04,
-   "fim": 12.42,
+   "ini": 9.87,
+   "fim": 11.905,
    "pedacos": [
     {
      "txt": "e tem tu,",
-     "ini": 10.04
+     "ini": 9.87
     },
     {
      "txt": "que só queria *dormir*.",
-     "ini": 10.855
+     "ini": 10.74
     }
    ]
   },
   {
    "id": "q4",
-   "ini": 13.12,
-   "fim": 17.555,
+   "ini": 12.605,
+   "fim": 16.545,
    "pedacos": [
     {
      "txt": "O despertador toca.",
-     "ini": 13.12
+     "ini": 12.605
     },
     {
      "txt": "Tu tira o *peso* dele,",
-     "ini": 14.415
+     "ini": 13.97
     },
     {
      "txt": "e ele vai tocar lá no *teto*.",
-     "ini": 15.66
+     "ini": 15.005
     }
    ]
   },
   {
    "id": "q5",
-   "ini": 18.355,
-   "fim": 22.635,
+   "ini": 17.345,
+   "fim": 21.655,
    "pedacos": [
     {
      "txt": "Sem peso,",
-     "ini": 18.355
+     "ini": 17.345
     },
     {
      "txt": "o cobertor sai *sozinho*,",
-     "ini": 19.115
+     "ini": 18.08
     },
     {
      "txt": "a cama sobe,",
-     "ini": 20.44
+     "ini": 19.545
     },
     {
      "txt": "e tu vai *junto*.",
-     "ini": 21.44
+     "ini": 20.595
     }
    ]
   },
   {
    "id": "q6",
-   "ini": 23.335,
-   "fim": 27.9,
+   "ini": 22.355,
+   "fim": 26.5,
    "pedacos": [
     {
      "txt": "Até a *baba* vira bolinha.",
-     "ini": 23.335
+     "ini": 22.355
     },
     {
      "txt": "Sem gravidade,",
-     "ini": 25.08
+     "ini": 24.155
     },
     {
      "txt": "todo líquido vira *esfera*.",
-     "ini": 26.145
+     "ini": 25.09
     }
    ]
   },
   {
    "id": "c1",
-   "ini": 28.6,
-   "fim": 32.11,
+   "ini": 27.2,
+   "fim": 30.47,
    "pedacos": [
     {
      "txt": "Faltam *dez segundos* pra aula.",
-     "ini": 28.6
+     "ini": 27.2
     },
     {
      "txt": "Correr?",
-     "ini": 30.415
+     "ini": 28.965
     },
     {
      "txt": "Que *preguiça*.",
-     "ini": 31.045
+     "ini": 29.615
     }
    ]
   },
   {
    "id": "c2",
-   "ini": 32.51,
-   "fim": 37.0,
+   "ini": 30.87,
+   "fim": 35.075,
    "pedacos": [
     {
      "txt": "Tu só muda o *lado* do chão.",
-     "ini": 32.51
+     "ini": 30.87
     },
     {
      "txt": "O corredor vira um *poço*,",
-     "ini": 33.885
+     "ini": 32.39
     },
     {
      "txt": "e tu *cai* até a sala.",
-     "ini": 35.42
+     "ini": 33.69
     }
    ]
   },
   {
    "id": "c3",
-   "ini": 37.7,
-   "fim": 40.465,
+   "ini": 35.775,
+   "fim": 38.19,
    "pedacos": [
     {
      "txt": "Dois segundos caindo:",
-     "ini": 37.7
+     "ini": 35.775
     },
     {
      "txt": "*setenta* por hora.",
-     "ini": 38.97
+     "ini": 37.005
     }
    ]
   },
   {
    "id": "c4",
-   "ini": 41.065,
-   "fim": 43.125,
+   "ini": 38.79,
+   "fim": 40.51,
    "pedacos": [
     {
      "txt": "Na porta,",
-     "ini": 41.065
+     "ini": 38.79
     },
     {
      "txt": "tu devolve o *chão*.",
-     "ini": 41.815
+     "ini": 39.535
     }
    ]
   },
   {
    "id": "a1",
-   "ini": 44.025,
-   "fim": 47.795,
+   "ini": 41.41,
+   "fim": 44.975,
    "pedacos": [
     {
      "txt": "Na aula,",
-     "ini": 44.025
+     "ini": 41.41
     },
     {
      "txt": "a *professora* diz",
-     "ini": 44.735
+     "ini": 42.03
     },
     {
      "txt": "que gravidade forte",
-     "ini": 45.56
+     "ini": 42.855
     },
     {
      "txt": "*entorta* a luz.",
-     "ini": 46.63
+     "ini": 44.05
     }
    ]
   },
   {
    "id": "a2",
-   "ini": 48.145,
-   "fim": 51.27,
+   "ini": 45.325,
+   "fim": 48.155,
    "pedacos": [
     {
      "txt": "É por isso que dá pra ver",
-     "ini": 48.145
+     "ini": 45.325
     },
     {
      "txt": "a estrela que tá *atrás*",
-     "ini": 49.07
+     "ini": 46.385
     },
     {
      "txt": "do buraco negro.",
-     "ini": 50.15
+     "ini": 47.3
     }
    ]
   },
   {
    "id": "a3",
-   "ini": 51.77,
-   "fim": 55.015,
+   "ini": 48.655,
+   "fim": 51.435,
    "pedacos": [
     {
      "txt": "Então tu entorta a luz",
-     "ini": 51.77
+     "ini": 48.655
     },
     {
      "txt": "em volta de *ti*…",
-     "ini": 53.135
+     "ini": 49.75
     },
     {
      "txt": "e *some*.",
-     "ini": 54.14
+     "ini": 50.865
     }
    ]
   },
   {
    "id": "a4",
-   "ini": 55.915,
-   "fim": 59.335,
+   "ini": 52.335,
+   "fim": 55.585,
    "pedacos": [
     {
      "txt": "Nota dez em *invisibilidade*.",
-     "ini": 55.915
+     "ini": 52.335
     },
     {
      "txt": "Nota zero em *silêncio*.",
-     "ini": 57.865
+     "ini": 54.25
     }
    ]
   },
   {
    "id": "r1",
-   "ini": 60.535,
-   "fim": 62.92,
+   "ini": 56.785,
+   "fim": 59.035,
    "pedacos": [
     {
      "txt": "No almoço,",
-     "ini": 60.535
+     "ini": 56.785
     },
     {
      "txt": "sobrou *um* pudim.",
-     "ini": 61.31
+     "ini": 57.535
     },
     {
      "txt": "Um.",
-     "ini": 62.615
+     "ini": 58.71
     }
    ]
   },
   {
    "id": "r2",
-   "ini": 63.37,
-   "fim": 66.505,
+   "ini": 59.485,
+   "fim": 62.64,
    "pedacos": [
     {
      "txt": "Tu nem levanta.",
-     "ini": 63.37
+     "ini": 59.485
     },
     {
      "txt": "Puxa de *longe*,",
-     "ini": 64.515
+     "ini": 60.63
     },
     {
      "txt": "e ele vem em *órbita*.",
-     "ini": 65.35
+     "ini": 61.49
     }
    ]
   },
   {
    "id": "r3",
-   "ini": 67.405,
-   "fim": 68.77,
+   "ini": 63.54,
+   "fim": 64.885,
    "pedacos": [
     {
      "txt": "Só que o pudim",
-     "ini": 67.405
+     "ini": 63.54
     },
     {
      "txt": "tinha *dono*.",
-     "ini": 68.055
+     "ini": 64.29
     }
    ]
   },
   {
    "id": "r4",
-   "ini": 69.07,
-   "fim": 71.475,
+   "ini": 65.185,
+   "fim": 67.585,
    "pedacos": [
     {
      "txt": "*Dante*.",
-     "ini": 69.07
+     "ini": 65.185
     },
     {
      "txt": "Elemento:",
-     "ini": 69.815
+     "ini": 65.975
     },
     {
      "txt": "*fogo*.",
-     "ini": 70.85
+     "ini": 67.005
     }
    ]
   },
   {
    "id": "r5",
-   "ini": 72.275,
-   "fim": 74.81,
+   "ini": 68.385,
+   "fim": 70.72,
    "pedacos": [
     {
      "txt": "Ele não grita.",
-     "ini": 72.275
+     "ini": 68.385
     },
     {
      "txt": "Só aponta",
-     "ini": 73.19
+     "ini": 69.365
     },
     {
      "txt": "pro *Coliseu*.",
-     "ini": 74.005
+     "ini": 70.02
     }
    ]
   },
   {
    "id": "k1",
-   "ini": 75.71,
-   "fim": 78.865,
+   "ini": 71.62,
+   "fim": 74.93,
    "pedacos": [
     {
      "txt": "Três lutas.",
-     "ini": 75.71
+     "ini": 71.62
     },
     {
      "txt": "Quem vencer",
-     "ini": 76.685
+     "ini": 72.715
     },
     {
      "txt": "fica o ano *inteiro*",
-     "ini": 77.425
+     "ini": 73.38
     },
     {
      "txt": "sem *prova*.",
-     "ini": 78.355
+     "ini": 74.33
     }
    ]
   },
   {
    "id": "k2",
-   "ini": 79.265,
-   "fim": 80.995,
+   "ini": 75.33,
+   "fim": 77.075,
    "pedacos": [
     {
      "txt": "Opa.",
-     "ini": 79.265
+     "ini": 75.33
     },
     {
      "txt": "Agora tu *acordou*.",
-     "ini": 79.915
+     "ini": 76.02
     }
    ]
   },
   {
    "id": "l1",
-   "ini": 81.895,
-   "fim": 83.765,
+   "ini": 77.975,
+   "fim": 79.845,
    "pedacos": [
     {
      "txt": "Primeira luta:",
-     "ini": 81.895
+     "ini": 77.975
     },
     {
      "txt": "*Íris*,",
-     "ini": 82.775
+     "ini": 78.85
     },
     {
      "txt": "do *gelo*.",
-     "ini": 83.16
+     "ini": 79.255
     }
    ]
   },
   {
    "id": "l2",
-   "ini": 84.265,
-   "fim": 86.925,
+   "ini": 80.345,
+   "fim": 82.89,
    "pedacos": [
     {
      "txt": "Ela congela a arena",
-     "ini": 84.265
+     "ini": 80.345
     },
     {
      "txt": "e atira *vinte* lanças.",
-     "ini": 85.485
+     "ini": 81.68
     }
    ]
   },
   {
    "id": "l3",
-   "ini": 87.425,
-   "fim": 91.17,
+   "ini": 83.39,
+   "fim": 87.015,
    "pedacos": [
     {
      "txt": "Tu deixa cada uma",
-     "ini": 87.425
+     "ini": 83.39
     },
     {
      "txt": "dez vezes mais *pesada*.",
-     "ini": 88.495
+     "ini": 84.455
     },
     {
      "txt": "Nenhuma *chega*.",
-     "ini": 89.92
+     "ini": 86.1
     }
    ]
   },
   {
    "id": "l4",
-   "ini": 91.77,
-   "fim": 94.3,
+   "ini": 87.615,
+   "fim": 90.225,
    "pedacos": [
     {
      "txt": "Aí tu inclina o *chão* dela,",
-     "ini": 91.77
+     "ini": 87.615
     },
     {
      "txt": "e gelo *escorrega*.",
-     "ini": 93.275
+     "ini": 89.135
     }
    ]
   },
   {
    "id": "z1",
-   "ini": 95.6,
-   "fim": 97.855,
+   "ini": 91.525,
+   "fim": 93.615,
    "pedacos": [
     {
      "txt": "Segunda luta:",
-     "ini": 95.6
+     "ini": 91.525
     },
     {
      "txt": "*Zeca*,",
-     "ini": 96.535
+     "ini": 92.395
     },
     {
      "txt": "do *raio*.",
-     "ini": 97.065
+     "ini": 92.755
     }
    ]
   },
   {
    "id": "z2",
-   "ini": 98.255,
-   "fim": 102.085,
+   "ini": 94.015,
+   "fim": 97.46,
    "pedacos": [
     {
      "txt": "Esse é rápido *demais*.",
-     "ini": 98.255
+     "ini": 94.015
     },
     {
      "txt": "Tu apanha uma,",
-     "ini": 99.66
+     "ini": 95.26
     },
     {
      "txt": "duas,",
-     "ini": 100.545
+     "ini": 96.24
     },
     {
      "txt": "*três* vezes.",
-     "ini": 101.09
+     "ini": 96.69
     }
    ]
   },
   {
    "id": "z3",
-   "ini": 102.585,
-   "fim": 106.41,
+   "ini": 97.96,
+   "fim": 101.81,
    "pedacos": [
     {
      "txt": "Só que pra correr",
-     "ini": 102.585
+     "ini": 97.96
     },
     {
      "txt": "precisa de *peso*.",
-     "ini": 103.38
+     "ini": 98.9
     },
     {
      "txt": "Tu tira o dele,",
-     "ini": 104.52
+     "ini": 100.01
     },
     {
      "txt": "e ele corre no *ar*.",
-     "ini": 105.36
+     "ini": 100.785
     }
    ]
   },
   {
    "id": "z4",
-   "ini": 107.61,
-   "fim": 109.105,
+   "ini": 103.01,
+   "fim": 104.385,
    "pedacos": [
     {
      "txt": "Um *peteleco*,",
-     "ini": 107.61
+     "ini": 103.01
     },
     {
      "txt": "e tchau.",
-     "ini": 108.58
+     "ini": 103.865
     }
    ]
   },
   {
    "id": "f1",
-   "ini": 110.205,
-   "fim": 113.425,
+   "ini": 105.485,
+   "fim": 108.705,
    "pedacos": [
     {
      "txt": "Final:",
-     "ini": 110.205
+     "ini": 105.485
     },
     {
      "txt": "*Dante*.",
-     "ini": 111.2
+     "ini": 106.4
     },
     {
      "txt": "E ele ainda lembra do *pudim*.",
-     "ini": 111.905
+     "ini": 107.13
     }
    ]
   },
   {
    "id": "f2",
-   "ini": 113.925,
-   "fim": 117.735,
+   "ini": 109.205,
+   "fim": 112.825,
    "pedacos": [
     {
      "txt": "Ele junta todo o fogo do *Coliseu*",
-     "ini": 113.925
+     "ini": 109.205
     },
     {
      "txt": "e faz um *sol*.",
-     "ini": 116.405
+     "ini": 111.61
     }
    ]
   },
   {
    "id": "f3",
-   "ini": 118.735,
-   "fim": 122.77,
+   "ini": 113.825,
+   "fim": 118.85,
    "pedacos": [
     {
-     "txt": "Tu empurra com *tudo*.",
-     "ini": 118.735
+     "txt": "Tu segura com *tudo*.",
+     "ini": 113.825
     },
     {
      "txt": "Mas fogo quase não tem *peso*.",
-     "ini": 120.06
+     "ini": 115.61
     },
     {
      "txt": "Não tem o que *puxar*.",
-     "ini": 121.685
+     "ini": 117.915
     }
    ]
   },
   {
    "id": "f4",
-   "ini": 123.27,
-   "fim": 125.96,
+   "ini": 119.35,
+   "fim": 121.755,
    "pedacos": [
     {
      "txt": "O sol cai.",
-     "ini": 123.27
+     "ini": 119.35
     },
     {
      "txt": "E a arquibancada tá *embaixo*.",
-     "ini": 124.195
+     "ini": 120.325
     }
    ]
   },
   {
    "id": "f5",
-   "ini": 126.86,
-   "fim": 130.2,
+   "ini": 122.655,
+   "fim": 126.03,
    "pedacos": [
     {
      "txt": "Então,",
-     "ini": 126.86
+     "ini": 122.655
     },
     {
      "txt": "pela primeira vez no *ano*,",
-     "ini": 127.485
+     "ini": 123.26
     },
     {
      "txt": "tu fica de *pé*.",
-     "ini": 129.335
+     "ini": 125.065
     }
    ]
   },
   {
    "id": "f6",
-   "ini": 131.4,
-   "fim": 134.255,
+   "ini": 127.23,
+   "fim": 129.87,
    "pedacos": [
     {
      "txt": "Se não dá pra puxar o *fogo*,",
-     "ini": 131.4
+     "ini": 127.23
     },
     {
      "txt": "tu puxa o *espaço*.",
-     "ini": 132.95
+     "ini": 128.71
     }
    ]
   },
   {
    "id": "f7",
-   "ini": 136.855,
-   "fim": 139.125,
+   "ini": 132.47,
+   "fim": 134.435,
    "pedacos": [
     {
      "txt": "E um sol inteiro",
-     "ini": 136.855
+     "ini": 132.47
     },
     {
      "txt": "cabe na tua *mão*.",
-     "ini": 137.97
+     "ini": 133.57
     }
    ]
   },
   {
    "id": "f8",
-   "ini": 140.225,
-   "fim": 145.295,
+   "ini": 135.535,
+   "fim": 140.62,
    "pedacos": [
     {
      "txt": "O Dante ainda vem *correndo*.",
-     "ini": 140.225
+     "ini": 135.535
     },
     {
      "txt": "Tu pega o *travesseiro*.",
-     "ini": 141.885
+     "ini": 137.185
     },
     {
      "txt": "Trezentos *gramas*.",
-     "ini": 143.07
+     "ini": 138.425
     },
     {
      "txt": "Vezes *dez mil*.",
-     "ini": 144.255
+     "ini": 139.57
     }
    ]
   },
   {
    "id": "f9",
-   "ini": 145.795,
-   "fim": 146.93,
+   "ini": 141.12,
+   "fim": 142.235,
    "pedacos": [
     {
      "txt": "Três *toneladas*.",
-     "ini": 145.795
+     "ini": 141.12
     }
    ]
   },
   {
    "id": "e1",
-   "ini": 149.13,
-   "fim": 150.375,
+   "ini": 144.435,
+   "fim": 145.6,
    "pedacos": [
     {
      "txt": "Um ano sem *prova*.",
-     "ini": 149.13
+     "ini": 144.435
     }
    ]
   },
   {
    "id": "e2",
-   "ini": 151.275,
-   "fim": 153.82,
+   "ini": 146.5,
+   "fim": 148.88,
    "pedacos": [
     {
      "txt": "Tu devolve o *pudim* pro Dante.",
-     "ini": 151.275
+     "ini": 146.5
     },
     {
      "txt": "*Metade*.",
-     "ini": 153.155
+     "ini": 148.305
     }
    ]
   },
   {
    "id": "e3",
-   "ini": 154.72,
-   "fim": 156.3,
+   "ini": 149.78,
+   "fim": 151.375,
    "pedacos": [
     {
      "txt": "E volta a *dormir*,",
-     "ini": 154.72
+     "ini": 149.78
     },
     {
      "txt": "ali mesmo.",
-     "ini": 155.705
+     "ini": 150.72
     }
    ]
   },
   {
    "id": "e4",
-   "ini": 157.4,
-   "fim": 160.125,
+   "ini": 152.475,
+   "fim": 155.26,
    "pedacos": [
     {
      "txt": "E tu?",
-     "ini": 157.4
+     "ini": 152.475
     },
     {
      "txt": "Qual *elemento*",
-     "ini": 158.05
+     "ini": 153.18
     },
     {
      "txt": "tu queria ter?",
-     "ini": 158.59
+     "ini": 153.765
     },
     {
      "txt": "*Comenta* aí.",
-     "ini": 159.485
+     "ini": 154.67
     }
    ]
   }
