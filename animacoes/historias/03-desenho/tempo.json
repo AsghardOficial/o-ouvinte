@@ -4,7 +4,7 @@
   {
    "id": "n1",
    "ini": 0.35,
-   "fim": 4.255,
+   "fim": 4.536,
    "pedacos": [
     {
      "txt": "E se tu dormisse,",
@@ -12,18 +12,18 @@
     },
     {
      "txt": "e acordasse com o *poder*",
-     "ini": 1.34
+     "ini": 1.615
     },
     {
      "txt": "de ganhar *tudo* que tu desenhar?",
-     "ini": 2.605
+     "ini": 2.925
     }
    ]
   },
   {
    "id": "n2",
    "ini": 4.955,
-   "fim": 7.989,
+   "fim": 7.684,
    "pedacos": [
     {
      "txt": "Ontem, tu era *normal*.",
@@ -38,7 +38,7 @@
   {
    "id": "n3",
    "ini": 8.689,
-   "fim": 10.59,
+   "fim": 10.329,
    "pedacos": [
     {
      "txt": "Teu cachorro",
@@ -46,14 +46,14 @@
     },
     {
      "txt": "parecia uma *mesa*.",
-     "ini": 9.484
+     "ini": 9.264
     }
    ]
   },
   {
    "id": "n4",
    "ini": 11.89,
-   "fim": 13.814,
+   "fim": 13.646,
    "pedacos": [
     {
      "txt": "Aí tu dormiu",
@@ -61,14 +61,14 @@
     },
     {
      "txt": "com o lápis na *mão*.",
-     "ini": 12.755
+     "ini": 12.655
     }
    ]
   },
   {
    "id": "m1",
    "ini": 16.414,
-   "fim": 18.105,
+   "fim": 18.238,
    "pedacos": [
     {
      "txt": "De manhã,",
@@ -76,14 +76,14 @@
     },
     {
      "txt": "tu rabiscou um *pão*.",
-     "ini": 17.074
+     "ini": 17.149
     }
    ]
   },
   {
    "id": "m2",
    "ini": 19.505,
-   "fim": 20.995,
+   "fim": 21.61,
    "pedacos": [
     {
      "txt": "E o pão",
@@ -91,14 +91,14 @@
     },
     {
      "txt": "caiu no *prato*.",
-     "ini": 19.995
+     "ini": 20.01
     }
    ]
   },
   {
    "id": "m3",
    "ini": 21.895,
-   "fim": 23.727,
+   "fim": 23.782,
    "pedacos": [
     {
      "txt": "Tem gosto de…",
@@ -106,14 +106,14 @@
     },
     {
      "txt": "*giz de cera*.",
-     "ini": 22.925
+     "ini": 22.745
     }
    ]
   },
   {
    "id": "m4",
    "ini": 24.827,
-   "fim": 27.442,
+   "fim": 27.616,
    "pedacos": [
     {
      "txt": "Tu desenha um *tênis*.",
@@ -125,14 +125,14 @@
     },
     {
      "txt": "*um* tênis.",
-     "ini": 26.729
+     "ini": 27.149
     }
    ]
   },
   {
    "id": "m5",
    "ini": 28.542,
-   "fim": 30.769,
+   "fim": 30.486,
    "pedacos": [
     {
      "txt": "Porque sai do jeitinho",
@@ -140,14 +140,14 @@
     },
     {
      "txt": "que tu *desenha*.",
-     "ini": 29.867
+     "ini": 29.737
     }
    ]
   },
   {
    "id": "m6",
    "ini": 31.169,
-   "fim": 32.748,
+   "fim": 32.732,
    "pedacos": [
     {
      "txt": "E tu desenha",
@@ -155,14 +155,14 @@
     },
     {
      "txt": "muito *mal*.",
-     "ini": 32.044
+     "ini": 31.769
     }
    ]
   },
   {
    "id": "m7",
    "ini": 33.648,
-   "fim": 34.578,
+   "fim": 34.592,
    "pedacos": [
     {
      "txt": "Mas *muito*.",
@@ -173,7 +173,7 @@
   {
    "id": "d1",
    "ini": 35.278,
-   "fim": 36.88,
+   "fim": 36.433,
    "pedacos": [
     {
      "txt": "Então tu lembrou *dele*.",
@@ -184,7 +184,7 @@
   {
    "id": "d2",
    "ini": 38.38,
-   "fim": 42.146,
+   "fim": 41.996,
    "pedacos": [
     {
      "txt": "Cinco patas.",
@@ -203,7 +203,7 @@
   {
    "id": "d3",
    "ini": 43.046,
-   "fim": 44.415,
+   "fim": 44.467,
    "pedacos": [
     {
      "txt": "E ele te amou",
@@ -211,14 +211,14 @@
     },
     {
      "txt": "na *hora*.",
-     "ini": 43.876
+     "ini": 43.741
     }
    ]
   },
   {
    "id": "d4",
    "ini": 45.415,
-   "fim": 46.802,
+   "fim": 46.56,
    "pedacos": [
     {
      "txt": "Tu chamou de *Torto*.",
@@ -229,7 +229,7 @@
   {
    "id": "e0",
    "ini": 48.002,
-   "fim": 51.546,
+   "fim": 51.403,
    "pedacos": [
     {
      "txt": "Choveu?",
@@ -248,7 +248,7 @@
   {
    "id": "e1",
    "ini": 52.546,
-   "fim": 55.7,
+   "fim": 55.442,
    "pedacos": [
     {
      "txt": "Precisava de um *dez*",
@@ -256,7 +256,7 @@
     },
     {
      "txt": "na prova?",
-     "ini": 53.786
+     "ini": 53.511
     },
     {
      "txt": "Tu desenhou um.",
@@ -267,7 +267,7 @@
   {
    "id": "e2",
    "ini": 57.6,
-   "fim": 61.266,
+   "fim": 61.019,
    "pedacos": [
     {
      "txt": "Atrasou?",
@@ -286,7 +286,7 @@
   {
    "id": "e3",
    "ini": 62.866,
-   "fim": 66.315,
+   "fim": 65.961,
    "pedacos": [
     {
      "txt": "Só que roda quadrada *anda* liso,",
@@ -294,18 +294,18 @@
     },
     {
      "txt": "se a rua tiver",
-     "ini": 64.701
+     "ini": 64.431
     },
     {
      "txt": "a *curva* certa.",
-     "ini": 65.601
+     "ini": 65.181
     }
    ]
   },
   {
    "id": "e4",
    "ini": 66.715,
-   "fim": 69.194,
+   "fim": 68.723,
    "pedacos": [
     {
      "txt": "É matemática.",
@@ -320,7 +320,7 @@
   {
    "id": "g1",
    "ini": 69.994,
-   "fim": 71.593,
+   "fim": 71.482,
    "pedacos": [
     {
      "txt": "Aí a cidade *descobriu*.",
@@ -331,7 +331,7 @@
   {
    "id": "g2",
    "ini": 72.193,
-   "fim": 76.439,
+   "fim": 76.514,
    "pedacos": [
     {
      "txt": "Um queria um *castelo*.",
@@ -350,7 +350,7 @@
   {
    "id": "g3",
    "ini": 77.839,
-   "fim": 81.09,
+   "fim": 80.689,
    "pedacos": [
     {
      "txt": "Tu desenhou o dia *inteiro*.",
@@ -365,7 +365,7 @@
   {
    "id": "g4",
    "ini": 82.19,
-   "fim": 84.511,
+   "fim": 84.84,
    "pedacos": [
     {
      "txt": "Até que tu *cochilou*…",
@@ -373,14 +373,14 @@
     },
     {
      "txt": "com o lápis no *papel*.",
-     "ini": 83.335
+     "ini": 83.665
     }
    ]
   },
   {
    "id": "r1",
    "ini": 86.511,
-   "fim": 87.822,
+   "fim": 87.725,
    "pedacos": [
     {
      "txt": "E o risco",
@@ -388,14 +388,14 @@
     },
     {
      "txt": "não *parou*.",
-     "ini": 87.121
+     "ini": 86.976
     }
    ]
   },
   {
    "id": "r2",
    "ini": 89.422,
-   "fim": 92.026,
+   "fim": 91.89,
    "pedacos": [
     {
      "txt": "Aquilo não era *nada*.",
@@ -410,7 +410,7 @@
   {
    "id": "r3",
    "ini": 92.526,
-   "fim": 94.129,
+   "fim": 93.998,
    "pedacos": [
     {
      "txt": "E ele tinha *fome*",
@@ -418,14 +418,14 @@
     },
     {
      "txt": "de *cor*.",
-     "ini": 93.591
+     "ini": 93.646
     }
    ]
   },
   {
    "id": "r4",
    "ini": 95.729,
-   "fim": 97.673,
+   "fim": 97.636,
    "pedacos": [
     {
      "txt": "Comeu a *rua*.",
@@ -440,7 +440,7 @@
   {
    "id": "r9",
    "ini": 98.573,
-   "fim": 100.347,
+   "fim": 100.196,
    "pedacos": [
     {
      "txt": "Ficou do tamanho",
@@ -448,14 +448,14 @@
     },
     {
      "txt": "de um *prédio*.",
-     "ini": 99.533
+     "ini": 99.398
     }
    ]
   },
   {
    "id": "r5",
    "ini": 101.247,
-   "fim": 103.584,
+   "fim": 103.45,
    "pedacos": [
     {
      "txt": "Tu desenhou um *muro*.",
@@ -470,7 +470,7 @@
   {
    "id": "r6",
    "ini": 104.484,
-   "fim": 106.13,
+   "fim": 106.673,
    "pedacos": [
     {
      "txt": "Uma *jaula*.",
@@ -485,7 +485,7 @@
   {
    "id": "r7",
    "ini": 107.03,
-   "fim": 110.156,
+   "fim": 109.858,
    "pedacos": [
     {
      "txt": "Um super-herói *fortão*.",
@@ -497,14 +497,14 @@
     },
     {
      "txt": "saiu *correndo*.",
-     "ini": 109.179
+     "ini": 109.034
     }
    ]
   },
   {
    "id": "r8",
    "ini": 111.456,
-   "fim": 115.705,
+   "fim": 115.463,
    "pedacos": [
     {
      "txt": "Dizem que um lápis",
@@ -512,7 +512,7 @@
     },
     {
      "txt": "risca *cinquenta* quilômetros.",
-     "ini": 112.521
+     "ini": 112.306
     },
     {
      "txt": "O teu",
@@ -520,14 +520,14 @@
     },
     {
      "txt": "tava no *fim*.",
-     "ini": 114.849
+     "ini": 114.719
     }
    ]
   },
   {
    "id": "t1",
    "ini": 116.505,
-   "fim": 118.276,
+   "fim": 117.986,
    "pedacos": [
     {
      "txt": "E ele veio",
@@ -535,14 +535,14 @@
     },
     {
      "txt": "pra cima de *ti*.",
-     "ini": 117.265
+     "ini": 117.025
     }
    ]
   },
   {
    "id": "t2",
    "ini": 119.376,
-   "fim": 121.259,
+   "fim": 121.156,
    "pedacos": [
     {
      "txt": "Só que o Torto",
@@ -550,14 +550,14 @@
     },
     {
      "txt": "pulou na *frente*.",
-     "ini": 120.216
+     "ini": 120.211
     }
    ]
   },
   {
    "id": "t3",
    "ini": 123.659,
-   "fim": 125.862,
+   "fim": 125.668,
    "pedacos": [
     {
      "txt": "Dava pra *um* desenho.",
@@ -572,7 +572,7 @@
   {
    "id": "t4",
    "ini": 126.462,
-   "fim": 129.266,
+   "fim": 129.136,
    "pedacos": [
     {
      "txt": "Uma *borracha*?",
@@ -587,7 +587,7 @@
   {
    "id": "t5",
    "ini": 130.366,
-   "fim": 131.939,
+   "fim": 131.579,
    "pedacos": [
     {
      "txt": "Foi aí que tu *entendeu*.",
@@ -598,7 +598,7 @@
   {
    "id": "t6",
    "ini": 132.939,
-   "fim": 135.132,
+   "fim": 134.991,
    "pedacos": [
     {
      "txt": "Todo desenho",
@@ -606,14 +606,14 @@
     },
     {
      "txt": "começa como um *rabisco*.",
-     "ini": 133.744
+     "ini": 133.704
     }
    ]
   },
   {
    "id": "t7",
    "ini": 135.732,
-   "fim": 138.141,
+   "fim": 137.764,
    "pedacos": [
     {
      "txt": "Aquele ali",
@@ -621,14 +621,14 @@
     },
     {
      "txt": "só não tinha sido *terminado*.",
-     "ini": 136.367
+     "ini": 136.397
     }
    ]
   },
   {
    "id": "u1",
    "ini": 139.341,
-   "fim": 142.06,
+   "fim": 141.856,
    "pedacos": [
     {
      "txt": "Então tu não *apagou*.",
@@ -643,7 +643,7 @@
   {
    "id": "u2",
    "ini": 144.46,
-   "fim": 146.619,
+   "fim": 146.272,
    "pedacos": [
     {
      "txt": "Dois olhos.",
@@ -658,7 +658,7 @@
   {
    "id": "u5",
    "ini": 148.219,
-   "fim": 150.162,
+   "fim": 149.862,
    "pedacos": [
     {
      "txt": "Ele só queria",
@@ -666,14 +666,14 @@
     },
     {
      "txt": "ser *alguma coisa*.",
-     "ini": 149.064
+     "ini": 148.979
     }
    ]
   },
   {
    "id": "u3",
    "ini": 151.762,
-   "fim": 153.143,
+   "fim": 153.151,
    "pedacos": [
     {
      "txt": "E ele devolveu",
@@ -681,14 +681,14 @@
     },
     {
      "txt": "*tudo*.",
-     "ini": 152.732
+     "ini": 152.707
     }
    ]
   },
   {
    "id": "u4",
    "ini": 155.343,
-   "fim": 156.353,
+   "fim": 156.304,
    "pedacos": [
     {
      "txt": "Até o *Torto*.",
@@ -699,7 +699,7 @@
   {
    "id": "u6",
    "ini": 158.053,
-   "fim": 160.545,
+   "fim": 160.406,
    "pedacos": [
     {
      "txt": "E a cidade voltou",
@@ -707,18 +707,18 @@
     },
     {
      "txt": "mais *colorida*",
-     "ini": 159.198
+     "ini": 158.868
     },
     {
      "txt": "do que era.",
-     "ini": 159.988
+     "ini": 159.923
     }
    ]
   },
   {
    "id": "v1",
    "ini": 161.745,
-   "fim": 163.517,
+   "fim": 163.343,
    "pedacos": [
     {
      "txt": "A professora",
@@ -726,14 +726,14 @@
     },
     {
      "txt": "mudou a tua *nota*.",
-     "ini": 162.465
+     "ini": 162.37
     }
    ]
   },
   {
    "id": "v2",
    "ini": 164.017,
-   "fim": 166.114,
+   "fim": 165.975,
    "pedacos": [
     {
      "txt": "*Cinco*.",
@@ -748,7 +748,7 @@
   {
    "id": "v3",
    "ini": 167.614,
-   "fim": 169.643,
+   "fim": 169.586,
    "pedacos": [
     {
      "txt": "De noite,",
@@ -756,14 +756,14 @@
     },
     {
      "txt": "tu dormiu sem *lápis*.",
-     "ini": 168.329
+     "ini": 168.349
     }
    ]
   },
   {
    "id": "v4",
    "ini": 170.543,
-   "fim": 172.229,
+   "fim": 171.934,
    "pedacos": [
     {
      "txt": "Porque ele tava",
@@ -771,14 +771,14 @@
     },
     {
      "txt": "com o *Torto*.",
-     "ini": 171.463
+     "ini": 171.268
     }
    ]
   },
   {
    "id": "z1",
    "ini": 174.429,
-   "fim": 177.944,
+   "fim": 177.488,
    "pedacos": [
     {
      "txt": "E tu?",

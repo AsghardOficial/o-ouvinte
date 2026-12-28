@@ -219,4 +219,4 @@ def musica(M, P, F):
     a, z = P['Z1'], P['Z3']; passeio(a, z, 2, (Fa, Do), .95, True, True); mote('caixinha', P['Z2'] + .10, .20, .13, 12); a, z = P['Z3'], P['Z4']; festa(a, z, 1, (Fa,), .8); mote('metais', a + .02, .20, .13); a = P['Z4']; [n('caixinha', m, a + .55 + i * .38, .5, .18, np.sin(i) * .4, .9) for i, m in enumerate((81, 84, 86))]; ac('cordas', (53, 60, 65), a + .1, 2.0, .05)
 
 
-VOLUMES = (.54, .80, .30)
+VOLUMES = (.42, .62, .235)

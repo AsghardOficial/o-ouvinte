@@ -68,8 +68,8 @@ O `three` vem do npm; aponte `THREE_DIR` para a pasta `three/build`. Quadros, mo
   lápis) e engole o Torto. Só sobra um toco de lápis: ele não apaga, **termina** o rabisco (dois olhos e um sorriso), e ganha tudo de volta. Piadas: nota
   quatro que vira cinco ("uma pra cada pata"), herói fortão que foge, marido da vizinha, namorada do Torto. O fim emenda no começo.
   Som: tema de cinco notas, uma por pata; o Rabisco canta o mesmo tema em menor e sem a última nota, que só entra quando o sorriso é desenhado.
-  **A voz ainda é a provisória (Kokoro)**: os créditos do ElevenLabs acabaram e renovam por volta de 27/01/2027. Para trocar pela do Will (1.759 letras):
-  passo 3 acima, depois `planos.json`, render e mixagem de novo (os tempos mudam sozinhos).
+  Voz: Will (uma tomada só, `eleven_v4`, 1.084 créditos). Cada frase começa no instante da voz-guia e as pausas entre frases seguem a guia, então a
+  história continua com 3 min sem esticar a voz (ele fala mais rápido que a guia: sem isso, daria 2 min 49 s).
 
 ## Peças prontas (reaproveite)
 
