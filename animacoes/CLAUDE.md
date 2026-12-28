@@ -62,6 +62,15 @@ O `three` vem do npm; aponte `THREE_DIR` para a pasta `three/build`. Quadros, mo
   abafador ao recém-nascido e segura o estrondo com as mãos, até virar um "bum" de nada. Gancho: o bebê abre um olho verde brilhando (outro poder).
   Piada: abafador de ouvido em todo mundo. O fim emenda no começo. A primeira versão, com lutas no Coliseu, ele mandou trocar (está no git).
 
+- `03-desenho`: Parte 3. "E se tudo que tu desenha virasse real?" (3 min). O herói é o "tu" (sem nome, moletom verde, curativo no nariz). O poder sai
+  **torto** porque ele desenha mal: um tênis só, carro de roda quadrada (que anda liso na curva certa, a catenária: fato de ciência), e o **Torto**, cachorro
+  de cinco patas, olho no queixo e rabo na testa. Ele cochila com o lápis no papel e nasce o **Rabisco**, que come as cores (o mundo vira desenho a
+  lápis) e engole o Torto. Só sobra um toco de lápis: ele não apaga, **termina** o rabisco (dois olhos e um sorriso), e ganha tudo de volta. Piadas: nota
+  quatro que vira cinco ("uma pra cada pata"), herói fortão que foge, marido da vizinha, namorada do Torto. O fim emenda no começo.
+  Som: tema de cinco notas, uma por pata; o Rabisco canta o mesmo tema em menor e sem a última nota, que só entra quando o sorriso é desenhado.
+  **A voz ainda é a provisória (Kokoro)**: os créditos do ElevenLabs acabaram e renovam por volta de 27/01/2027. Para trocar pela do Will (1.759 letras):
+  passo 3 acima, depois `planos.json`, render e mixagem de novo (os tempos mudam sozinhos).
+
 ## Peças prontas (reaproveite)
 
 - `motor/personagem.js`: **Will** (gravidade; ele escolheu o nome, igual ao do narrador; no código continua `teo`), Dante (fogo), Íris (gelo), Zeca (raio), **Ravi** (trovão, `ravi`; abafador no pescoço ou nas orelhas), professora e `aluno(semente)`; poses, rostos, andar, sentar
@@ -72,6 +81,13 @@ O `three` vem do npm; aponte `THREE_DIR` para a pasta `three/build`. Quadros, mo
   `pressao`, `cupula`, `grade`, `espiral`, `sol`, `chama`, `raio`, `racha`, `fumaca`, `penas`, `bolha`, `confete`, `nevoa`, `luzFx` e outros.
 - `motor/trovao.js` (`import * as Q`): raio roxo, `chuvaDeRaios`, `tempestade` (teto de nuvem), `frenteDeSom` e `feixeDeSom` (o som visível),
   `janelasDaCidade` e `alarmes` (a cidade acorda), `contagem` (3, 2, 1), `pesquisa` (barra de busca) e `bum` (letreiro do estrondo).
+- `motor/desenho.js` (`import * as D`): desenhos de giz de cera que se mexem. `DES` (pão, tênis, sol, carro, castelo, foguete, gato, dino…), `vivo(nome, altura)`
+  (recorte em pé; `userData.anima(T, k)` desenha até k), `cachorroTorto` (`userData.posa`), `heroi`, `folha` (papel que é riscado ao vivo), `lapis` (`comp` = quanto
+  sobra), `maoLapis`, `rabisco` (o bicho: `boca`, `cor`, `solto`), `tiras` (cor correndo em arco), `fio` (risco que anda pelo chão), `naTela2` e `escrito` (giz no HUD).
+- `motor/cenarios-rua.js` (`import * as R`): `rua({ hora })` (0 dia, 1 fim de tarde, 2 noite; `S.hora(k)` muda ao vivo), `mesaCafe`, `pista` e contas da roda quadrada.
+- `historias/03-desenho/cenas/base.js`: `noiteQuarto` (lua na janela), `chuva`, `nublado`, `carroTorto`, `lateral` (filmar a rua de lado), `estouro`, `brota`, `amassa`;
+  em `4-rabisco.js` e `5-fim.js`: `suga` (cor sendo comida), `rosto` (olhos e sorriso no Rabisco), `arco` (arco-íris), `enfeita`, `festa`.
+- `pos.semCor { x, y, r, f }` = o mundo vira desenho a lápis dentro do círculo (f negativo: fora dele); `pos.ilha` = pedaço que continua colorido.
 - `motor/nucleo.js`: acabamento da imagem. O `pos` de cada quadro aceita foco, vinheta, brilho, tinta, calor, lentes (buraco negro), raios e linhas.
 - `motor/cenarios.js`: quarto, pátio, corredor, sala, refeitório, Coliseu por dentro e por fora, e objetos.
 - `historias/02-trovao/cenas/base.js`: `chuva`, `rede` (apaga e acende prédios, janelas e postes da cidade) e `bateria` (letreiro). Para usar em outra história, leve ao `motor/`.
@@ -92,6 +108,8 @@ O `three` vem do npm; aponte `THREE_DIR` para a pasta `three/build`. Quadros, mo
 - Dá para montar frases novas com pedaços de voz já gravados (`falas.json` + `ferramentas/montar_falas.py`): não gasta crédito.
 - MP4: use `-c:a aac -aac_coder fast -b:a 256k`. O codificador padrão criou um estalo de +3,4 dB num golpe seco. Meça o pico **no MP4 pronto**, não só no wav.
 - Identificador de plano não pode repetir na história (o som procura o plano pelo nome).
+- Desenho de giz em cena clara estoura de branco: use `tomL` cinza (`#a9a5a2`) e `emi` até .30. Rosto do Rabisco precisa de `z` 1.30, senão o risco fura o olho.
+- `fumaca` com `raio` grande e espalhado vira bola solta: use raio .4 a .55 e umas 40 nuvens.
 - Começo de história: nunca copiar a abertura de vídeo de outra pessoa (ele pediu um começo só dele).
 - Fumaça de `pancadao` perto da câmera vira bola gigante: diminua `fum` e `r`.
 - Voz sempre acima do fundo: `mixar.py` abre espaço sozinho na faixa da fala e deixa todas as frases com a mesma força. Confira com `--partes`.

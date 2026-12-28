@@ -1,0 +1,798 @@
+{
+ "duracao": 180.544,
+ "falas": [
+  {
+   "id": "n1",
+   "ini": 0.35,
+   "fim": 4.255,
+   "pedacos": [
+    {
+     "txt": "E se tu dormisse,",
+     "ini": 0.35
+    },
+    {
+     "txt": "e acordasse com o *poder*",
+     "ini": 1.34
+    },
+    {
+     "txt": "de ganhar *tudo* que tu desenhar?",
+     "ini": 2.605
+    }
+   ]
+  },
+  {
+   "id": "n2",
+   "ini": 4.955,
+   "fim": 7.989,
+   "pedacos": [
+    {
+     "txt": "Ontem, tu era *normal*.",
+     "ini": 4.955
+    },
+    {
+     "txt": "Nota *quatro* em arte.",
+     "ini": 6.472
+    }
+   ]
+  },
+  {
+   "id": "n3",
+   "ini": 8.689,
+   "fim": 10.59,
+   "pedacos": [
+    {
+     "txt": "Teu cachorro",
+     "ini": 8.689
+    },
+    {
+     "txt": "parecia uma *mesa*.",
+     "ini": 9.484
+    }
+   ]
+  },
+  {
+   "id": "n4",
+   "ini": 11.89,
+   "fim": 13.814,
+   "pedacos": [
+    {
+     "txt": "Aí tu dormiu",
+     "ini": 11.89
+    },
+    {
+     "txt": "com o lápis na *mão*.",
+     "ini": 12.755
+    }
+   ]
+  },
+  {
+   "id": "m1",
+   "ini": 16.414,
+   "fim": 18.105,
+   "pedacos": [
+    {
+     "txt": "De manhã,",
+     "ini": 16.414
+    },
+    {
+     "txt": "tu rabiscou um *pão*.",
+     "ini": 17.074
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "ini": 19.505,
+   "fim": 20.995,
+   "pedacos": [
+    {
+     "txt": "E o pão",
+     "ini": 19.505
+    },
+    {
+     "txt": "caiu no *prato*.",
+     "ini": 19.995
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "ini": 21.895,
+   "fim": 23.727,
+   "pedacos": [
+    {
+     "txt": "Tem gosto de…",
+     "ini": 21.895
+    },
+    {
+     "txt": "*giz de cera*.",
+     "ini": 22.925
+    }
+   ]
+  },
+  {
+   "id": "m4",
+   "ini": 24.827,
+   "fim": 27.442,
+   "pedacos": [
+    {
+     "txt": "Tu desenha um *tênis*.",
+     "ini": 24.827
+    },
+    {
+     "txt": "E ganha",
+     "ini": 26.269
+    },
+    {
+     "txt": "*um* tênis.",
+     "ini": 26.729
+    }
+   ]
+  },
+  {
+   "id": "m5",
+   "ini": 28.542,
+   "fim": 30.769,
+   "pedacos": [
+    {
+     "txt": "Porque sai do jeitinho",
+     "ini": 28.542
+    },
+    {
+     "txt": "que tu *desenha*.",
+     "ini": 29.867
+    }
+   ]
+  },
+  {
+   "id": "m6",
+   "ini": 31.169,
+   "fim": 32.748,
+   "pedacos": [
+    {
+     "txt": "E tu desenha",
+     "ini": 31.169
+    },
+    {
+     "txt": "muito *mal*.",
+     "ini": 32.044
+    }
+   ]
+  },
+  {
+   "id": "m7",
+   "ini": 33.648,
+   "fim": 34.578,
+   "pedacos": [
+    {
+     "txt": "Mas *muito*.",
+     "ini": 33.648
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "ini": 35.278,
+   "fim": 36.88,
+   "pedacos": [
+    {
+     "txt": "Então tu lembrou *dele*.",
+     "ini": 35.278
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "ini": 38.38,
+   "fim": 42.146,
+   "pedacos": [
+    {
+     "txt": "Cinco patas.",
+     "ini": 38.38
+    },
+    {
+     "txt": "Um olho no *queixo*.",
+     "ini": 39.574
+    },
+    {
+     "txt": "O rabo na *testa*.",
+     "ini": 40.955
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "ini": 43.046,
+   "fim": 44.415,
+   "pedacos": [
+    {
+     "txt": "E ele te amou",
+     "ini": 43.046
+    },
+    {
+     "txt": "na *hora*.",
+     "ini": 43.876
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "ini": 45.415,
+   "fim": 46.802,
+   "pedacos": [
+    {
+     "txt": "Tu chamou de *Torto*.",
+     "ini": 45.415
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "ini": 48.002,
+   "fim": 51.546,
+   "pedacos": [
+    {
+     "txt": "Choveu?",
+     "ini": 48.002
+    },
+    {
+     "txt": "Tu desenhou um *sol*.",
+     "ini": 48.793
+    },
+    {
+     "txt": "De *óculos escuros*.",
+     "ini": 50.223
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "ini": 52.546,
+   "fim": 55.7,
+   "pedacos": [
+    {
+     "txt": "Precisava de um *dez*",
+     "ini": 52.546
+    },
+    {
+     "txt": "na prova?",
+     "ini": 53.786
+    },
+    {
+     "txt": "Tu desenhou um.",
+     "ini": 54.584
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "ini": 57.6,
+   "fim": 61.266,
+   "pedacos": [
+    {
+     "txt": "Atrasou?",
+     "ini": 57.6
+    },
+    {
+     "txt": "Desenhou um *carro*.",
+     "ini": 58.557
+    },
+    {
+     "txt": "De roda *quadrada*.",
+     "ini": 59.961
+    }
+   ]
+  },
+  {
+   "id": "e3",
+   "ini": 62.866,
+   "fim": 66.315,
+   "pedacos": [
+    {
+     "txt": "Só que roda quadrada *anda* liso,",
+     "ini": 62.866
+    },
+    {
+     "txt": "se a rua tiver",
+     "ini": 64.701
+    },
+    {
+     "txt": "a *curva* certa.",
+     "ini": 65.601
+    }
+   ]
+  },
+  {
+   "id": "e4",
+   "ini": 66.715,
+   "fim": 69.194,
+   "pedacos": [
+    {
+     "txt": "É matemática.",
+     "ini": 66.715
+    },
+    {
+     "txt": "Pode *pesquisar*.",
+     "ini": 68.001
+    }
+   ]
+  },
+  {
+   "id": "g1",
+   "ini": 69.994,
+   "fim": 71.593,
+   "pedacos": [
+    {
+     "txt": "Aí a cidade *descobriu*.",
+     "ini": 69.994
+    }
+   ]
+  },
+  {
+   "id": "g2",
+   "ini": 72.193,
+   "fim": 76.439,
+   "pedacos": [
+    {
+     "txt": "Um queria um *castelo*.",
+     "ini": 72.193
+    },
+    {
+     "txt": "Outro, um *foguete*.",
+     "ini": 73.687
+    },
+    {
+     "txt": "A vizinha, um *marido*.",
+     "ini": 75.128
+    }
+   ]
+  },
+  {
+   "id": "g3",
+   "ini": 77.839,
+   "fim": 81.09,
+   "pedacos": [
+    {
+     "txt": "Tu desenhou o dia *inteiro*.",
+     "ini": 77.839
+    },
+    {
+     "txt": "E a noite *também*.",
+     "ini": 79.763
+    }
+   ]
+  },
+  {
+   "id": "g4",
+   "ini": 82.19,
+   "fim": 84.511,
+   "pedacos": [
+    {
+     "txt": "Até que tu *cochilou*…",
+     "ini": 82.19
+    },
+    {
+     "txt": "com o lápis no *papel*.",
+     "ini": 83.335
+    }
+   ]
+  },
+  {
+   "id": "r1",
+   "ini": 86.511,
+   "fim": 87.822,
+   "pedacos": [
+    {
+     "txt": "E o risco",
+     "ini": 86.511
+    },
+    {
+     "txt": "não *parou*.",
+     "ini": 87.121
+    }
+   ]
+  },
+  {
+   "id": "r2",
+   "ini": 89.422,
+   "fim": 92.026,
+   "pedacos": [
+    {
+     "txt": "Aquilo não era *nada*.",
+     "ini": 89.422
+    },
+    {
+     "txt": "Só um *rabisco*.",
+     "ini": 90.994
+    }
+   ]
+  },
+  {
+   "id": "r3",
+   "ini": 92.526,
+   "fim": 94.129,
+   "pedacos": [
+    {
+     "txt": "E ele tinha *fome*",
+     "ini": 92.526
+    },
+    {
+     "txt": "de *cor*.",
+     "ini": 93.591
+    }
+   ]
+  },
+  {
+   "id": "r4",
+   "ini": 95.729,
+   "fim": 97.673,
+   "pedacos": [
+    {
+     "txt": "Comeu a *rua*.",
+     "ini": 95.729
+    },
+    {
+     "txt": "Comeu o *céu*.",
+     "ini": 96.82
+    }
+   ]
+  },
+  {
+   "id": "r9",
+   "ini": 98.573,
+   "fim": 100.347,
+   "pedacos": [
+    {
+     "txt": "Ficou do tamanho",
+     "ini": 98.573
+    },
+    {
+     "txt": "de um *prédio*.",
+     "ini": 99.533
+    }
+   ]
+  },
+  {
+   "id": "r5",
+   "ini": 101.247,
+   "fim": 103.584,
+   "pedacos": [
+    {
+     "txt": "Tu desenhou um *muro*.",
+     "ini": 101.247
+    },
+    {
+     "txt": "Ele *comeu*.",
+     "ini": 102.801
+    }
+   ]
+  },
+  {
+   "id": "r6",
+   "ini": 104.484,
+   "fim": 106.13,
+   "pedacos": [
+    {
+     "txt": "Uma *jaula*.",
+     "ini": 104.484
+    },
+    {
+     "txt": "*Comeu*.",
+     "ini": 105.528
+    }
+   ]
+  },
+  {
+   "id": "r7",
+   "ini": 107.03,
+   "fim": 110.156,
+   "pedacos": [
+    {
+     "txt": "Um super-herói *fortão*.",
+     "ini": 107.03
+    },
+    {
+     "txt": "O herói",
+     "ini": 108.684
+    },
+    {
+     "txt": "saiu *correndo*.",
+     "ini": 109.179
+    }
+   ]
+  },
+  {
+   "id": "r8",
+   "ini": 111.456,
+   "fim": 115.705,
+   "pedacos": [
+    {
+     "txt": "Dizem que um lápis",
+     "ini": 111.456
+    },
+    {
+     "txt": "risca *cinquenta* quilômetros.",
+     "ini": 112.521
+    },
+    {
+     "txt": "O teu",
+     "ini": 114.319
+    },
+    {
+     "txt": "tava no *fim*.",
+     "ini": 114.849
+    }
+   ]
+  },
+  {
+   "id": "t1",
+   "ini": 116.505,
+   "fim": 118.276,
+   "pedacos": [
+    {
+     "txt": "E ele veio",
+     "ini": 116.505
+    },
+    {
+     "txt": "pra cima de *ti*.",
+     "ini": 117.265
+    }
+   ]
+  },
+  {
+   "id": "t2",
+   "ini": 119.376,
+   "fim": 121.259,
+   "pedacos": [
+    {
+     "txt": "Só que o Torto",
+     "ini": 119.376
+    },
+    {
+     "txt": "pulou na *frente*.",
+     "ini": 120.216
+    }
+   ]
+  },
+  {
+   "id": "t3",
+   "ini": 123.659,
+   "fim": 125.862,
+   "pedacos": [
+    {
+     "txt": "Dava pra *um* desenho.",
+     "ini": 123.659
+    },
+    {
+     "txt": "O *último*.",
+     "ini": 125.029
+    }
+   ]
+  },
+  {
+   "id": "t4",
+   "ini": 126.462,
+   "fim": 129.266,
+   "pedacos": [
+    {
+     "txt": "Uma *borracha*?",
+     "ini": 126.462
+    },
+    {
+     "txt": "Ia apagar o Torto *junto*.",
+     "ini": 127.648
+    }
+   ]
+  },
+  {
+   "id": "t5",
+   "ini": 130.366,
+   "fim": 131.939,
+   "pedacos": [
+    {
+     "txt": "Foi aí que tu *entendeu*.",
+     "ini": 130.366
+    }
+   ]
+  },
+  {
+   "id": "t6",
+   "ini": 132.939,
+   "fim": 135.132,
+   "pedacos": [
+    {
+     "txt": "Todo desenho",
+     "ini": 132.939
+    },
+    {
+     "txt": "começa como um *rabisco*.",
+     "ini": 133.744
+    }
+   ]
+  },
+  {
+   "id": "t7",
+   "ini": 135.732,
+   "fim": 138.141,
+   "pedacos": [
+    {
+     "txt": "Aquele ali",
+     "ini": 135.732
+    },
+    {
+     "txt": "só não tinha sido *terminado*.",
+     "ini": 136.367
+    }
+   ]
+  },
+  {
+   "id": "u1",
+   "ini": 139.341,
+   "fim": 142.06,
+   "pedacos": [
+    {
+     "txt": "Então tu não *apagou*.",
+     "ini": 139.341
+    },
+    {
+     "txt": "Tu *terminou*.",
+     "ini": 141.069
+    }
+   ]
+  },
+  {
+   "id": "u2",
+   "ini": 144.46,
+   "fim": 146.619,
+   "pedacos": [
+    {
+     "txt": "Dois olhos.",
+     "ini": 144.46
+    },
+    {
+     "txt": "E um *sorriso*.",
+     "ini": 145.533
+    }
+   ]
+  },
+  {
+   "id": "u5",
+   "ini": 148.219,
+   "fim": 150.162,
+   "pedacos": [
+    {
+     "txt": "Ele só queria",
+     "ini": 148.219
+    },
+    {
+     "txt": "ser *alguma coisa*.",
+     "ini": 149.064
+    }
+   ]
+  },
+  {
+   "id": "u3",
+   "ini": 151.762,
+   "fim": 153.143,
+   "pedacos": [
+    {
+     "txt": "E ele devolveu",
+     "ini": 151.762
+    },
+    {
+     "txt": "*tudo*.",
+     "ini": 152.732
+    }
+   ]
+  },
+  {
+   "id": "u4",
+   "ini": 155.343,
+   "fim": 156.353,
+   "pedacos": [
+    {
+     "txt": "Até o *Torto*.",
+     "ini": 155.343
+    }
+   ]
+  },
+  {
+   "id": "u6",
+   "ini": 158.053,
+   "fim": 160.545,
+   "pedacos": [
+    {
+     "txt": "E a cidade voltou",
+     "ini": 158.053
+    },
+    {
+     "txt": "mais *colorida*",
+     "ini": 159.198
+    },
+    {
+     "txt": "do que era.",
+     "ini": 159.988
+    }
+   ]
+  },
+  {
+   "id": "v1",
+   "ini": 161.745,
+   "fim": 163.517,
+   "pedacos": [
+    {
+     "txt": "A professora",
+     "ini": 161.745
+    },
+    {
+     "txt": "mudou a tua *nota*.",
+     "ini": 162.465
+    }
+   ]
+  },
+  {
+   "id": "v2",
+   "ini": 164.017,
+   "fim": 166.114,
+   "pedacos": [
+    {
+     "txt": "*Cinco*.",
+     "ini": 164.017
+    },
+    {
+     "txt": "Uma pra cada *pata*.",
+     "ini": 164.802
+    }
+   ]
+  },
+  {
+   "id": "v3",
+   "ini": 167.614,
+   "fim": 169.643,
+   "pedacos": [
+    {
+     "txt": "De noite,",
+     "ini": 167.614
+    },
+    {
+     "txt": "tu dormiu sem *lápis*.",
+     "ini": 168.329
+    }
+   ]
+  },
+  {
+   "id": "v4",
+   "ini": 170.543,
+   "fim": 172.229,
+   "pedacos": [
+    {
+     "txt": "Porque ele tava",
+     "ini": 170.543
+    },
+    {
+     "txt": "com o *Torto*.",
+     "ini": 171.463
+    }
+   ]
+  },
+  {
+   "id": "z1",
+   "ini": 174.429,
+   "fim": 177.944,
+   "pedacos": [
+    {
+     "txt": "E tu?",
+     "ini": 174.429
+    },
+    {
+     "txt": "O que tu ia *desenhar*?",
+     "ini": 175.183
+    },
+    {
+     "txt": "Comenta *aí*.",
+     "ini": 176.927
+    }
+   ]
+  }
+ ]
+}

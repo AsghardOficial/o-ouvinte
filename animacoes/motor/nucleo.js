@@ -126,10 +126,10 @@ export const POS = {
   t: null, b0: null, b1: null, b2: null, b3: null, b4: null, z: null, bm: null, bn: null, br: null, pi: M4(), tempo: 0, move: 0, kb: 0, raiosF: 0, raiosC: new THREE.Color(1, 1, 1),
   brilho: .9, foco: 6, foca: 0, vin: .55, cinza: 0, clarao: V4(1, 1, 1, 0), escuro: 0, contraste: .42, sat: 1.12, expo: 1, sombra: new THREE.Color('#20123a'), luz: new THREE.Color('#ffe9c4'), tinta: .35, grao: .022, aberra: 0, radial: 0, anam: .22,
   lente: vet(4, () => V4()), onda: vet(4, () => V4()), ondaF: V4(), calor: vet(2, () => V4()), cx: vet(6, () => V4()), cz: vet(6, () => 0), rad: V2(.5, .5), asp: W / H, px: V2(1 / W, 1 / H),
-  imp: V4(), impC: new THREE.Color('#ff8a2a'), impP: V2(.5, .5), lin: V4(), linC: V4(1, 1, 1, 0), linP: V2(.5, .5), borda: V4(),
+  imp: V4(), impC: new THREE.Color('#ff8a2a'), impP: V2(.5, .5), lin: V4(), linC: V4(1, 1, 1, 0), linP: V2(.5, .5), borda: V4(), pb: V4(), pbC: V4(),
 };
 const mFinal = passe(`varying vec2 u;uniform sampler2D t,b0,b1,b2,b3,b4,z,bm,bn,br;uniform mat4 pi;uniform float tempo,move,kb,raiosF,brilho,foco,foca,vin,cinza,escuro,contraste,sat,expo,tinta,grao,aberra,radial,asp,anam;
-uniform vec4 clarao;uniform vec3 sombra,luz,raiosC,impC;uniform vec4 lente[4],onda[4],calor[2],cx[6];uniform float cz[6];uniform vec4 ondaF,imp,lin,linC,borda;uniform vec2 rad,px,impP,linP;${RND}
+uniform vec4 clarao;uniform vec3 sombra,luz,raiosC,impC;uniform vec4 lente[4],onda[4],calor[2],cx[6];uniform float cz[6];uniform vec4 ondaF,imp,lin,linC,borda,pb,pbC;uniform vec2 rad,px,impP,linP;${RND}
 float vz(vec2 p,float m){if(m<.5){float b=1e8;for(int i=0;i<6;i++){vec2 e=abs(p-cx[i].xy)/max(cx[i].zw,vec2(1e-5));if(max(e.x,e.y)<1.)b=min(b,cz[i]);}if(b<1e7)return b;}float d=texture2D(z,p).x;vec4 q=pi*vec4(p*2.-1.,d*2.-1.,1.);return -q.z/q.w;}
 float cunha(vec2 d,float N,float s,float r0,float dens){float a=(atan(d.y,d.x)/6.2831853+.5)*N,r=length(d),i=floor(a),f=fract(a);if(h(vec2(i,s))>dens)return 0.;float q=h(vec2(i+31.,s+7.)),l=clamp((r-r0*(.70+q*1.1))*(.45+q*.9),0.,.48);return l<=0.?0.:smoothstep(l,l*.72,abs(f-.5));}
 void main(){vec2 p=u;float brilha=0.,ab=aberra,fura=1.;
@@ -148,6 +148,8 @@ if(raiosF>0.)c+=texture2D(br,q0).rgb*raiosF*raiosC;c+=brilha*(c*.9+.10);
 c*=expo;float l=dot(c,vec3(.3,.55,.15));c=max(mix(vec3(l),c,sat),0.);{float m=max(c.r,max(c.g,c.b));vec3 pc=c/(1.+max(vec3(0.),c-.66)*.66);float mm=m<.68?m:.68+.44*(1.-exp(-(m-.68)*1.35));vec3 hp=c*(mm/max(m,1e-4));hp=mix(hp,vec3(mm),smoothstep(1.5,5.5,m)*.80);c=mix(pc,hp,.72);}c=pow(c,vec3(1./2.2));l=dot(c,vec3(.3,.55,.15));
 c=mix(c,c*mix(vec3(1.),luz,.55)+luz*.035,smoothstep(.35,1.,l)*tinta*1.6);c=mix(c,c*.80+sombra*.36,(1.-smoothstep(.0,.55,l))*tinta*1.25);
 c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),contraste);vec2 v=u-.5;v.x*=.86;float vi=smoothstep(.30,.90,length(v)*1.12);c=mix(c,c*vec3(.40,.30,.48),vi*vin*1.2);l=dot(c,vec3(.3,.55,.15));c=mix(c,vec3(l*.92),cinza);
+if(pb.w!=0.){vec2 d=u-pb.xy;d.y/=asp;float r=length(d)+(ns(u*vec2(9.,16.)*1.6+3.)-.5)*.10,m=smoothstep(pb.z+.03,pb.z-.03,r);if(pb.w<0.)m=1.-m;float G=m*abs(pb.w);if(pbC.w>0.){vec2 e=u-pbC.xy;e.y/=asp;float q=length(e)+(ns(u*vec2(11.,19.)*1.7+7.)-.5)*.07;G*=1.-pbC.w*smoothstep(pbC.z+.03,pbC.z-.03,q);}
+ if(G>.002){vec2 w=vec2(u.x,u.y/asp)*(1.+.004*floor(mod(tempo*6.,3.)));float tl=pow(clamp(l*1.12,0.,1.),.72),g1=abs(fract((w.x+w.y)*74.+(ns(w*26.)-.5)*.9)-.5)*2.,g2=abs(fract((w.x-w.y)*70.+(ns(w*23.+5.)-.5)*.9)-.5)*2.;vec3 pa=vec3(.945,.930,.885)*mix(.40,1.,smoothstep(.0,.78,tl));pa*=1.-.30*smoothstep(.45,.10,g1)*smoothstep(.72,.40,tl);pa*=1.-.32*smoothstep(.45,.10,g2)*smoothstep(.44,.18,tl);pa*=.955+.09*ns(gl_FragCoord.xy*.42);float bo=exp(-pow((r-pb.z)*26.,2.))*.6;c=mix(c,pa*(1.-bo*.35),G);}}
 if(borda.a>0.){vec2 e=min(u,1.-u);e.x*=1.35;float k=smoothstep(.20,0.,min(e.x,e.y)+(ns(u*vec2(9.,16.)+tempo*1.4)-.5)*.08);c=mix(c,c*.35+borda.rgb,k*borda.a);}
 if(lin.x>0.){vec2 d=u-linP;d.y/=asp;float k=cunha(d,lin.z,floor(tempo*15.),lin.y,lin.w);c=mix(c,linC.rgb,k*lin.x);}
 if(imp.x>0.){vec2 d=u-impP;d.y/=asp;float L=dot(c,vec3(.3,.55,.15)),r=length(d);float ra=cunha(d,110.,imp.z,imp.w,.62),rb=cunha(d,70.,imp.z+3.,imp.w*1.15,.40);L+=(ns(d*vec2(38.,38.)+imp.z*9.)-.5)*.05;
@@ -160,11 +162,13 @@ const ZERO = { aoF: .7, brilho: .9, foco: 6, foca: 0, vin: .55, cinza: 0, escuro
 let A = ZERO;
 /** ajustes de um quadro: comeca sempre do padrao.
  *  lentes [{x,y,r,f,nucleo,cor,inc,rola,disco,raioDisco}] · ondas [{x,y,r,l,f}] · calor [{x,y,r,f}] · raios {x,y,f,cor,dec}
- *  impacto {f,limiar,cor,centro,semente,r0} · linhas {f,r0,n,dens,cor,centro} · borda [r,g,b,a] · clarao [r,g,b,a] */
+ *  impacto {f,limiar,cor,centro,semente,r0} · linhas {f,r0,n,dens,cor,centro} · borda [r,g,b,a] · clarao [r,g,b,a]
+ *  semCor {x,y,r,f} = o mundo vira desenho a lapis dentro do circulo (f negativo: fora dele) · ilha {x,y,r,f} = pedaco que continua colorido */
 export function pos(o = {}) {
   const f = A = { ...ZERO, ...o }; for (const k in f) if (k in U && typeof f[k] === 'number') U[k].value = f[k];
   U.sombra.value.set(f.sombra).convertLinearToSRGB(); U.luz.value.set(f.luz).convertLinearToSRGB(); U.clarao.value.set(...(f.clarao || [1, 1, 1, 0])); U.borda.value.set(...(f.borda || [0, 0, 0, 0]));
   for (let i = 0; i < 4; i++) { const L = f.lentes?.[i], O = f.ondas?.[i]; U.lente.value[i].set(L?.x ?? 0, L?.y ?? 0, L?.r ?? 0, L?.f ?? 1); U.onda.value[i].set(O?.x ?? 0, O?.y ?? 0, O?.r ?? 0, O?.l ?? .05); U.ondaF.value.setComponent(i, O ? O.f ?? 1 : 0); if (i < 2) { const K = f.calor?.[i]; U.calor.value[i].set(K?.x ?? 0, K?.y ?? 0, K?.r ?? 0, K ? K.f ?? 1 : 0); } }
+  { const p = f.semCor, q = f.ilha; U.pb.value.set(p?.x ?? .5, p?.y ?? .5, p?.r ?? 9, p ? (p.f ?? 1) : 0); U.pbC.value.set(q?.x ?? .5, q?.y ?? .5, q?.r ?? .2, q ? (q.f ?? 1) : 0); }
   U.rad.value.set(...(f.centro || [.5, .5])); const I = f.impacto; U.imp.value.set(I ? I.f ?? 1 : 0, I?.limiar ?? .40, I?.semente ?? 1, I?.r0 ?? .22); if (I) { U.impC.value.set(I.cor || '#ff8a2a').convertLinearToSRGB(); U.impP.value.set(...(I.centro || [.5, .5])); }
   const G = f.linhas; U.lin.value.set(G ? G.f ?? 1 : 0, G?.r0 ?? .34, G?.n ?? 90, G?.dens ?? .5); if (G) { const k = new THREE.Color(G.cor || '#ffffff').convertLinearToSRGB(); U.linC.value.set(k.r, k.g, k.b, 1); U.linP.value.set(...(G.centro || [.5, .5])); }
   U.raiosF.value = f.raios ? f.raios.f ?? 1 : 0; if (f.raios) U.raiosC.value.set(f.raios.cor || '#ffffff');
