@@ -32,6 +32,7 @@ aqui. Não mexa no `index.html`, na versão do jogo nem em `assets/`, e não use
    **Narrador combinado: Will** (`Will - Relaxed Optimist`, `bIHbv24MWmeRgasZH58o`, modelo `eleven_v4`): ele pediu pelo nome. Reserva: Vagner De souza
    (`IlrWo5tGgTuxNTHyGhWD`), o mais parecido na medida com o áudio que ele mandou. Fala grave, calma e seca: comece cada bloco com
    `[low-pitched voice, confident deadpan storyteller, Brazilian accent, steady quick pace]` (nas lutas, `intense`) e use poucos "!".
+   Ele pediu o Will um pouco mais grave: depois do encaixe, passe `rubberband=pitch=0.917:formant=shifted` (-1,5 semitom) no `narracao.flac`; o tempo não muda.
    Confira a gravação com um transcritor: "tu empurra" saiu soando como palavrão e virou "tu segura". Evite "tu" antes de "em...".
    Com `excited` a voz sobe demais; baixar o tom depois, por programa, piora. Téo se escreve `/tˈɛʊ/`. História de 2min40 gasta uns 2.200 créditos.
 4. `historias/NN-nome/cenas.js` e `cenas/*.js`: cada plano é `[id, início, () => { monta; return { cena, quadro(t, T, D) } }]`.
