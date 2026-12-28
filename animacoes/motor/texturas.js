@@ -92,6 +92,7 @@ export function simbolo(g, el, c = '#f6edd2') {
   if (el === 'fogo') { g.moveTo(0, -.8); g.bezierCurveTo(.1, -.35, .62, -.2, .55, .3); g.bezierCurveTo(.5, .75, -.5, .78, -.55, .28); g.bezierCurveTo(-.58, 0, -.3, -.1, -.26, -.36); g.bezierCurveTo(-.1, -.25, -.05, -.4, 0, -.8); g.fill(); }
   else if (el === 'gelo') { for (let i = 0; i < 6; i++) { g.save(); g.rotate(i * TAU / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -.78); g.moveTo(0, -.5); g.lineTo(.2, -.68); g.moveTo(0, -.5); g.lineTo(-.2, -.68); g.stroke(); g.restore(); } }
   else if (el === 'raio') { [[.18, -.85], [-.45, .1], [-.05, .1], [-.2, .85], [.45, -.15], [.05, -.15]].forEach(p => g.lineTo(...p)); g.closePath(); g.fill(); }
+  else if (el === 'trovao') { g.beginPath(); g.arc(-.44, -.22, .32, 0, TAU); g.arc(.02, -.46, .42, 0, TAU); g.arc(.48, -.22, .30, 0, TAU); g.rect(-.44, -.26, .92, .36); g.fill(); g.beginPath(); [[.16, .18], [-.34, .62], [-.04, .62], [-.20, 1.02], [.40, .46], [.10, .46], [.28, .18]].forEach(p => g.lineTo(...p)); g.closePath(); g.fill(); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * .52, .30); g.lineTo(s * .62, .66); g.stroke(); } }
   else if (el === 'gravidade') { g.arc(0, 0, .34, 0, TAU); g.fill(); g.lineWidth = .1; g.beginPath(); g.ellipse(0, 0, .82, .3, -.45, 0, TAU); g.stroke(); g.beginPath(); g.arc(.66, -.44, .12, 0, TAU); g.fill(); }
   else if (el === 'agua') { g.moveTo(0, -.8); g.bezierCurveTo(.25, -.3, .55, 0, .52, .3); g.bezierCurveTo(.45, .78, -.45, .78, -.52, .3); g.bezierCurveTo(-.55, 0, -.25, -.3, 0, -.8); g.fill(); }
   else if (el === 'planta') { g.moveTo(-.55, .6); g.bezierCurveTo(-.75, -.3, 0, -.75, .7, -.7); g.bezierCurveTo(.75, .1, .25, .65, -.4, .45); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = .06; g.beginPath(); g.moveTo(-.55, .6); g.quadraticCurveTo(-.1, .1, .5, -.5); g.stroke(); }
@@ -99,7 +100,7 @@ export function simbolo(g, el, c = '#f6edd2') {
   else { g.moveTo(-.7, .55); g.lineTo(-.2, -.6); g.lineTo(.15, .05); g.lineTo(.35, -.2); g.lineTo(.75, .55); g.closePath(); g.fill(); }
   g.restore();
 }
-export const COR_EL = { gravidade: '#7a4dff', fogo: '#ff7a1f', gelo: '#62d8f5', raio: '#ffcf33', agua: '#3f8bff', planta: '#4fc05a', vento: '#cfe0e6', terra: '#c08a50' };
+export const COR_EL = { trovao: '#c04dff', gravidade: '#7a4dff', fogo: '#ff7a1f', gelo: '#62d8f5', raio: '#ffcf33', agua: '#3f8bff', planta: '#4fc05a', vento: '#cfe0e6', terra: '#c08a50' };
 /** estandarte de tecido com o simbolo */
 export const estandarte = el => memo('est' + el, () => {
   const [c, g] = tela(256, 640), k = { gravidade: '#4b2c9c', fogo: '#b3262c', gelo: '#2b8fb5', raio: '#d09a1c', agua: '#2a5fc0', planta: '#2f8a45', vento: '#7d8fa3', terra: '#7a5234' }[el] || '#334';

@@ -46,16 +46,29 @@ aqui. Não mexa no `index.html`, na versão do jogo nem em `assets/`, e não use
    (`B['X1'][0]`, que o motor mede sozinho). `M.corta(a, b)` faz o silêncio curto antes do golpe.
 7. `ferramentas/montar.sh NN-nome pasta` renderiza, mixa e cria o MP4 (uns 30 minutos sem placa de vídeo; se parar, rode de novo que continua).
 
+**Gastar poucos créditos de voz** (feito na história 02, que coube em 537): em `historias/NN-nome/falas.json` cada pedaço diz de onde vem o som.
+`"=n4.0"` reaproveita a fala `n4`, pedaço 0, da história 01 (mesma voz, já gravada); `"nova"` corta a gravação nova pelos tempos `ini`/`fim` (as palavras
+com tempo vêm no resultado do conector). `VOZ_NOVA=voz.mp3 python3 ferramentas/montar_falas.py historias/NN-nome` monta `narracao.flac` e `tempo.json`;
+com `--provisorio` dá para animar tudo antes de gravar. Conta grátis pode responder "busy": nada é cobrado, tente de novo mais tarde.
+
 O `three` vem do npm; aponte `THREE_DIR` para a pasta `three/build`. Quadros, modelos de voz e vídeos prontos não vão para o repositório.
+
+## Histórias prontas
+
+- `01-gravidade`: Will, o menino da gravidade (2 min 40 s).
+- `02-trovao`: Ravi, o menino que nasceu soltando trovões roxos (1 min 52 s). Ideia: o clarão é mudo e o BUM chega atrasado; ele vence o Zeca porque
+  "do som, ninguém desvia". Piadas: abafador de ouvido em todo mundo, a nuvem particular e o Will, o único que não acorda. O fim emenda no começo.
 
 ## Peças prontas (reaproveite)
 
-- `motor/personagem.js`: **Will** (gravidade; ele escolheu o nome, igual ao do narrador; no código continua `teo`), Dante (fogo), Íris (gelo), Zeca (raio), professora e `aluno(semente)`; poses, rostos, andar, sentar
+- `motor/personagem.js`: **Will** (gravidade; ele escolheu o nome, igual ao do narrador; no código continua `teo`), Dante (fogo), Íris (gelo), Zeca (raio), **Ravi** (trovão, `ravi`; abafador no pescoço ou nas orelhas), professora e `aluno(semente)`; poses, rostos, andar, sentar
   (`senta: 1` = sentado de frente). `ator(S, nome, { caixa: [x0, y0, x1, y1] })` desenha só um pedaço do corpo, para closes de mão.
 - `motor/cinema.js`: `golpe` (quadro de impacto), `tremor`, `chicote`, `planoOlho` (close de olho com poder, fogo ou buraco negro), `buraco`,
   `palpebras`, `apaga`, `junta` (soma vários `pos`).
 - `motor/efeitos.js`: `aura`, `pancadao` (chão estoura), `brasas`, `faiscas`, `leves`, `fantasmas`, `eletrico`, `cristais`, `cacosGelo`, `lanca`,
   `pressao`, `cupula`, `grade`, `espiral`, `sol`, `chama`, `raio`, `racha`, `fumaca`, `penas`, `bolha`, `confete`, `nevoa`, `luzFx` e outros.
+- `motor/trovao.js` (`import * as Q`): raio roxo, `chuvaDeRaios`, `tempestade` (teto de nuvem), `frenteDeSom` e `feixeDeSom` (o som visível),
+  `janelasDaCidade` e `alarmes` (a cidade acorda), `contagem` (3, 2, 1), `pesquisa` (barra de busca) e `bum` (letreiro do estrondo).
 - `motor/nucleo.js`: acabamento da imagem. O `pos` de cada quadro aceita foco, vinheta, brilho, tinta, calor, lentes (buraco negro), raios e linhas.
 - `motor/cenarios.js`: quarto, pátio, corredor, sala, refeitório, Coliseu por dentro e por fora, e objetos.
 - `motor/cenarios-cidade.js`: cidade à noite com lua gigante (`cidade`, `lua`, `hospital` que decola), `bercario`, `salaCasa` (móveis soltos para
@@ -68,6 +81,9 @@ O `three` vem do npm; aponte `THREE_DIR` para a pasta `three/build`. Quadros, mo
 - A tela é estreita: meia largura visível = distância × tan(fov/2) × 0,5625. Confira se ninguém ficou cortado.
 - Sobrancelha: `sobr.ang` negativo é bravo, positivo é triste. Lente perto de rosto: `f` até 0,13, senão deforma.
 - Chama fora da `caixa` do ator fica borrada pelo desfoque: aumente a `caixa`. Em close, faísca pequena (`g` .16 a .34) e luz fraca, senão estoura.
+- Anel ou parede de som passando perto da câmera vira faixa branca: `f` baixo (.15 a .4) e câmera de cima.
+- Raio com muitos galhos e `torto` alto esconde o personagem: 2 galhos e `torto` .12 a .16.
+- Mão no abafador: `maoE [-.29, .14]`, `maoD [.29, .14]` (mais para dentro tapa o rosto). Queda dura: girar de lado (`em(..., giro)`), nunca para trás.
 - Identificador de plano não pode repetir na história (o som procura o plano pelo nome).
 - Começo de história: nunca copiar a abertura de vídeo de outra pessoa (ele pediu um começo só dele).
 - Fumaça de `pancadao` perto da câmera vira bola gigante: diminua `fum` e `r`.
