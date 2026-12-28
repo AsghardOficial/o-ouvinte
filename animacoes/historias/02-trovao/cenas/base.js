@@ -1,6 +1,6 @@
 // O que todas as partes usam: o Ravi em cada idade, a turma de abafador e as cores do trovao.
 import { THREE, lim, mix, passo, sai, onda1, acaso, PI, TAU } from '/motor/nucleo.js';
-import * as F from '/motor/efeitos.js'; import { ELENCO, aluno, pose } from '/motor/personagem.js'; import { ator, vivo } from '/motor/direcao.js';
+import * as F from '/motor/efeitos.js'; import * as Q from '/motor/trovao.js'; import { ELENCO, aluno, pose } from '/motor/personagem.js'; import { ator, vivo } from '/motor/direcao.js';
 export const RAVI = ELENCO.ravi, SEM_FONE = { ...RAVI, fone: null };
 export const BEBE = { ...SEM_FONE, altura: .34, cabecao: 1.75, roupa: { tipo: 'pijama', cor: '#fff2c8', manga: 'longa', punho: '#c04dff', calca: '#fff2c8', pes: 'meia', corPes: '#fff2c8' } };
 export const MENINO = { ...SEM_FONE, altura: .62, cabecao: 1.38, roupa: { tipo: 'moletom', cor: '#f2b21e', punho: '#c98a1c', barra: '#c98a1c', calca: '#3a4f86', pes: 'tenis', corPes: '#d65cff' } };
@@ -21,3 +21,23 @@ export function nuvenzinha(S, n = 15) {
 }
 /** o Ravi com o abafador no lugar pedido */
 export const ravi = (S, o = {}) => { const a = ator(S, 'ravi', o); a.fone = onde => { a.c.foneOnde = onde ? 'pescoco' : null; }; return a; };
+
+/** chuva em riscos: caixa cx em volta do ponto pedido */
+export function chuva(S, { n = 260, cx = [26, 22, 18], comp = .9, larg = .03, vel = 20, c = '#a9b4ff', f = .45, vento = .10, s = 1 } = {}) {
+  const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(larg, comp), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: f, depthWrite: false, side: THREE.DoubleSide, fog: false }), n), o = new THREE.Object3D(); m.frustumCulled = false; S.cena.add(m);
+  return (T, em, k = 1) => { m.visible = k > .01; m.material.opacity = f * k; const [X, Y, Z] = Array.isArray(em) ? em : [em.x, em.y, em.z]; for (let i = 0; i < n; i++) { const y = ((acaso(i * 3 + s) * cx[1] - T * vel * (.85 + acaso(i + 40) * .3)) % cx[1] + cx[1]) % cx[1]; o.position.set(X + (acaso(i * 5 + s) - .5) * cx[0] - (y - cx[1] / 2) * vento, Y + y - cx[1] / 2, Z + (acaso(i * 7 + s) - .5) * cx[2]); o.rotation.set(0, 0, -vento); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } m.instanceMatrix.needsUpdate = true; };
+}
+const corA = new THREE.Color();
+/** a rede eletrica da cidade: predio(i, p) diz quanto cada predio esta aceso (0..1); hosp, rua = hospital e postes; roxo pinta a luz */
+export function rede(S) {
+  const cz = S.hosp.userData.cruz.parent, vm = cz.children.find(x => x.material && !x.isSprite).material, vc = vm.color.clone(), pl = S.hosp.children.find(x => Math.abs(x.position.y - 9.95) < .01 && x.position.z > 3); Q.janelasDaCidade(S, 1e5, 0);
+  return ({ predio = () => 1, hosp = 1, rua = 1, roxo = 0, T = 0, hospRoxo = roxo } = {}) => {
+    S.predios.forEach((p, i) => { const k = predio(i, p), m = p.material; m.emissive.set('#ffffff'); if (roxo) m.emissive.lerp(corA.set(Q.ROXO), roxo * .75); m.emissiveIntensity = k * (1 + roxo * .7); m.color.set('#34315f').lerp(corA.set('#ffffff'), k); p.scale.set(1, 1, 1); });
+    S.hosp.userData.vidros.forEach((v, i) => v.material.color.set('#ffd684').lerp(corA.set('#dc9cff'), hospRoxo).multiplyScalar(.05 + 1.75 * (typeof hosp === 'function' ? hosp(i) : hosp))); const h = typeof hosp === 'function' ? hosp(0) : hosp; vm.color.copy(vc).multiplyScalar(.12 + .88 * h); S.hosp.userData.cruz.userData.forca(.5 * h); pl.material.color.setScalar(.16 + 1.1 * h); S.postes.forEach((p, i) => p.userData.forca(typeof rua === 'function' ? rua(i) : rua)); };
+}
+/** letreiro da bateria do bebe. k = carga (0..1) */
+export function bateria(g, k, txt, t, { y = .155, W = 1080, H = 1920 } = {}) {
+  if (t < 0) return; const e = Math.min(1, t / .18), r = k < .35, pi = r ? .65 + .35 * Math.sin(t * 13) : 1, c = r ? '#ff4a5e' : k > .95 ? '#5affa0' : Q.ROXO; g.save(); g.globalAlpha = e; g.translate(W / 2, H * y); g.scale(1.25 - .25 * e, 1.25 - .25 * e); g.fillStyle = 'rgba(16,7,32,.80)'; g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 6; g.beginPath(); g.roundRect(-390, -92, 780, 184, 40); g.fill(); g.stroke();
+  g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = '900 46px Nunito'; g.fillStyle = '#efe2ff'; g.fillText('BATERIA DO BEBÊ', -86, -40); g.font = '900 84px Nunito'; g.fillStyle = c; g.globalAlpha = e * pi; g.fillText(txt, -86, 34); g.globalAlpha = e;
+  g.lineWidth = 11; g.strokeStyle = '#f6efff'; g.beginPath(); g.roundRect(-350, -52, 210, 104, 20); g.stroke(); g.fillStyle = '#f6efff'; g.beginPath(); g.roundRect(-134, -22, 18, 44, 7); g.fill(); g.globalAlpha = e * pi; g.fillStyle = c; g.beginPath(); g.roundRect(-336, -38, Math.max(14, 182 * k), 76, 10); g.fill(); g.restore();
+}

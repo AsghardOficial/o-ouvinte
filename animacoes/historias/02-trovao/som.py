@@ -4,7 +4,7 @@ B['X1'] = golpes do plano, V = chicotes de camera, FIM['X1'] = fim do plano (o m
 from som import *  # noqa: F401,F403
 B, V, FIM = {}, [], {}
 
-LIMPA = [('n2', 1, .45), ('n6', 0, .6), ('l3', 0, .45), ('l3', 1, .32), ('z1', 1, .45), ('z2', 0, .32), ('f1', 1, .45), ('f1', 2, .45), ('f2', 1, .4), ('f2', 2, .4), ('f2', 3, .4), ('f3', 0, .45), ('f3', 1, .40), ('f5', 1, .45), ('e1', 0, .45), ('k1', 3, .5), ('l2', 0, .5), ('l2', 1, .5)]
+LIMPA = [('n2', 1, .45), ('n6', 0, .6), ('x1', 0, .5), ('x3', 0, .42), ('x4', 0, .45), ('x6', 0, .45), ('x7', 0, .5), ('x8', 0, .45), ('x8', 1, .42), ('x9', 0, .42), ('e1', 0, .5)]
 
 
 def clarao(f, t, v=.30, pan=0.):
@@ -66,63 +66,69 @@ def efeitos(M, P, F):
     luz3 = d3 + .34; clarao(f, luz3, .40); f(tique(), luz3 + .42, .16); f(tique(), luz3 + .80, .16); f(subida(1.0, 40, 170), luz3 + .1, .10); g = B['D3'][0]; bum(M, g, .80, 1.8, 12, .16); f(caco(.8, 14), g + .05, .38, -.3); f(entulho(.9, 22, 15), g + .06, .3); [f(pof(.3, 20 + i), g + .15 + i * .1, .26, np.sin(i * 2) * .7) for i in range(4)]
     f(rangido(.6, 9), d4 + .15, .16); f(tique(), d4 + .55, .18); f(bolha(500, .25, .5), d4 + .62, .14)
     # Zeca debocha
-    e1, e2, e3, e4, e5 = (P[f'E{i}'] for i in range(1, 6)); amb(mur, e1, e3, .16, .1, .1); f(risada(7, 1.05), e1 + .15, .26, .1, .2); [f(zap(.10, 30 + i), e1 + .2 + i * .33, .08, .4) for i in range(6)]; f(abafa(grave(.3, 140, 70, .5, 10), 900), F('r1', 1) + .85, .20, .3); f(abafa(risada(3, 1.1), 2400), F('r1', 1) + 1.02, .10, .2)
-    g = B['E3'][0]; f(chupa(.3), g - .3, .3); f(pulso(1.0), g, .45); f(aura(.9, 48), g, .22); clarao(f, g, .22); f(estalo(), e4 + .22, .22, .4); f(vush(.35, 500, 2400), e4 + .20, .26, .5); amb(ronca, e4, P['F1'], [(e4, .16), (e5, .34)], .1, .2); f(grave(1.4, 80, 32, .5, 1.6), e5 + .02, .55); amb(abafa(fes, 700), e5, P['F1'], .20, .2, .05)
+    e1, e2, e3 = (P[f'E{i}'] for i in range(1, 4)); amb(mur, e1, e3, .16, .1, .1); f(risada(7, 1.05), e1 + .15, .26, .1, .2); [f(zap(.10, 30 + i), e1 + .2 + i * .33, .08, .4) for i in range(6)]; f(abafa(grave(.3, 140, 70, .5, 10), 900), F('r1', 1) + .85, .20, .3); f(abafa(risada(3, 1.1), 2400), F('r1', 1) + 1.02, .10, .2)
+    # sozinho no corredor, com a nuvenzinha chovendo nele
+    pinga = passa(ruido(14., 95), 1800, 8500) * .5; g_ = np.random.default_rng(6)
+    for q in g_.uniform(0, 13.6, 420): k = int(q * SR); c = clique(g_.uniform(1500, 3600), .03) * g_.uniform(.3, 1.); pinga[k:k + len(c)] += c * 1.6
+    pinga = norma(pinga); chove = norma(passa(ruido(18., 96), 700, 7000) + .5 * passa(ruido(18., 98), 200, 900))
+    F1 = P['F1']; amb(pinga, e3, F1, .16, .1, .1); [f(abafa(risada(5, k), 2600), e3 + q, .13, u, .5) for q, k, u in ((.05, 1.1, -.5), (.45, .92, .5), (1.05, 1.18, .1))]; [f(passo_(16 + i % 5, 92), e3 + .22 + i * .46, .26, (-1) ** i * .12) for i in range(5)]; clarao(f, e3 + 1.62, .10); f(bolha(300, .3, .6), e3 + 1.9, .10)
 
-    # ---- Coliseu
-    f1, f2, f3 = P['F1'], P['F2'], P['F3']; H = {k: P[k] for k in P}; U = P['I15']; ho = B['H4'][0]
-    amb(fes, f1, U + .10, [(f1, .60), (f2, .36), (f3, .30), (P['G1'], .40), (P['G4'], .12), (P['G5'], .05), (P['G6'], .02), (B['G7'][0], .02), (B['G7'][0] + .5, .25), (P['G8'] + .9, .30), (P['G8'] + 1.2, .72), (P['H1'], .30), (P['H3'], .18), (P['H5'] + 1.2, .10), (P['H7'], .60), (P['I1'], .34), (P['I3'], .42), (P['I5'], .22), (P['I6'], .05), (P['I7'], .20), (P['I10'], .28), (P['I11'], .10), (P['I11'] + 1.0, .02), (U, 0)], .1, .05)
-    amb(ronca, P['I1'], P['I11'] + 1.2, [(P['I1'], .20), (P['I6'], .20), (P['I7'], .60), (P['I8'], .75), (P['I9'], .45), (P['I11'], .16)], .3, .4)
-    for i, q in enumerate((.12, .38, .64)): clarao(f, f2 + q, .22, (-.6, 0, .6)[i])
-    f(gelo(.7, 50, 3), f2 + .14, .24, -.6); f(labareda(.7, 4), f2 + .40, .32); f(zap(.35, 6), f2 + .66, .30, .6); f(pano(.35, 6), f3 + .02, .28); g = B['F3'][0] if B['F3'] else F('k1', 3) + .20; clarao(f, g, .34); f(golpao(.8, 22, .1), g, .45); f(labareda(1.1, 7), g + .05, .55); amb(fg, g, P['G1'], .22, .1, .1)
-    pl = lambda q, n: [f(sino(hz(m), 1.1, 3.2), q + i * .09, .20, 0, .4) for i, m in enumerate((74, 77, 81, 86, 89)[:2 + n])]
-    # luta 1: gelo
-    g1, g2, g3_, g4, g5, g6_, g7, g8 = (P[f'G{i}'] for i in range(1, 9)); f(vush(1.4, 1400, 3200, .5), g1, .24); f(gelo(1.3, 70), g1 + .1, .24, .2); f(cristal(1.3), g1 + 1.36, .60); f(golpao(.8, 36, .1), g1 + 1.36, .45)
-    f(golpao(1.0, 37, .2), B['G2'][0], .68); f(gelo(1.1, 150, 5), g2 + .22, .56); f(vush(.9, 2800, 700, .25), g2 + .22, .34); [(f(gelo(.05, 5, i), g3_ + .10 + i * .042, .24, np.sin(i * 1.3) * .8), f(clique(1500 + i * 70), g3_ + .10 + i * .042, .12)) for i in range(20)]
-    at = B['G3'][0]; f(vush(.6, 700, 3600, .55), at - .05, .66); f(golpao(.7, 38, .1), at, .4); [f(vushp(.45, 1500 + i * 230, i), g4 - .05 + i * .06, .32, .8 - i * .35) for i in range(5)]; f(queda(.5, 700, 180), g4 + .30, .16); f(campo(.8, 40, .8), g4 + .35, .34); f(coracao(), g4 + .55, .55)
-    palma = F('l3') + .62; f(subida(.55, 200, 900), g5 + .02, .12); [f(zap(.07, i + 10), g5 + .1 + i * .10, .08) for i in range(5)]; M.corta(palma - .08, palma, .1); f(estalo(.10, 7), palma, .70); clarao(f, palma, .44)
-    # quase nada: so o ar tremendo e o gelo rangendo
-    M.corta(palma + .25, g6_ + .1, .5); f(sino(1760, 2.0, 1.4), palma + .10, .07, 0, .8); f(campo(1.6, 46, 1.35), g6_ + .05, .26); [f(gelo(.09, 4, 40 + i), g6_ + .55 + i * .085, .10 + i * .012, np.sin(i * 2) * .7) for i in range(12)]; [f(rangido(.35, 50 + i), g6_ + .8 + i * .28, .08 + i * .03, np.sin(i * 3) * .6) for i in range(3)]
-    g = B['G7'][0]; [f(estalo(.06, 20 + i), g7 + .08 + i * .055, .16 + i * .02, np.sin(i * 2) * .5) for i in range(7)]; bum(M, g, .95, 2.2, 15, .10); f(cristal(1.4, 5), g + .01, .62); f(caco(1.2, 21), g + .02, .60, -.4); f(caco(1.2, 22), g + .07, .55, .4); [f(gelo(.4, 26, 60 + i), g + .3 + i * .16, .24 - i * .02, np.sin(i * 2) * .8) for i in range(6)]
-    f(queda(.6, 900, 300), g8 + .05, .16, .4); f(pof(), g8 + .72, .60, .3); f(varre(.6, 2400, 1200, np.linspace(1, .1, int(.6 * SR))), g8 + .15, .26, .3); pl(g8 + .95, 1)
-    # luta 2: fogo
-    h1, h3, h4, h5, h6, h7 = (P[k] for k in ('H1', 'H3', 'H4', 'H5', 'H6', 'H7')); r = B['H1'][0]; [f(passo_(20 + i, 62), h1 + .04 + i * .34, .5) for i in range(3)]; f(chupa(.4), r - .4, .45); M.corta(r - .10, r); f(golpao(1.6, 45, .6), r, .85); f(labareda(1.3, 5), r + .01, .75)
-    bt = B['H3'][0]; f(labareda(.8, 6), h3, .45); f(subida(.7, 90, 520), h3 + .02, .16); f(vush(.7, 200, 1700, .8), bt - .05, .60); f(labareda(1.4, 7), bt, .75); f(golpao(.9, 47, .1), bt, .5)
-    amb(fg, h1, h5 + 1.7, [(h1, .06), (r, .06), (r + .03, .55), (h3, .50), (h4, .80), (ho - .05, .85), (ho + .25, .55), (h5 + .4, .40), (h5 + 1.1, .04)], .05, .1); f(vush(.5, 400, 160, .7), ho - .42, .22)
-    bum(M, ho, .85, 2.0, 18, .10); f(entulho(1.0, 24, 48), ho + .04, .42)
-    # VUUUMM: grave puro batendo em ondas
-    d = 2.3; u = tt(d); vum = np.tanh(2.2 * osc(38, d) * (.55 + .45 * np.sin(TAU * 6.5 * u - 1.2))) * np.minimum(u / .05, 1) * np.exp(-u * .9); f(borda(vum, .01, .3), h5 + .02, .72); f(borda(np.tanh(1.8 * osc(76, d) * (.5 + .5 * np.sin(TAU * 6.5 * u - 1.2))) * np.exp(-u * 1.3), .02, .3), h5 + .02, .26)
-    [f(passa(ruido(.35, 60 + i), 600, 5000) * np.exp(-tt(.35) * 9), h5 + .45 + i * .20, .20, np.sin(i * 2.1) * .7) for i in range(5)]
-    [f(estalo(.06, i), h6 + q, .42, .2) for i, q in enumerate((.22, .80))]; [f(chiado(.5), h6 + q + .02, .16, .2) for q in (.22, .80)]; f(bolha(420, .3, .45), h6 + 1.12, .22)
-    [f(clique(2000 + (i * 397) % 500, .02), h7 + .10 + i * .045, .16) for i in range(15)]; f(sino(1319, .9), h7 + .98, .20); f(sino(1976, 1.0), h7 + 1.06, .20); pl(h7 + 1.76, 2)
-    # final: raio
-    i1, i3, i4, i5, i6, i7, i8, i9, i10 = (P[k] for k in ('I1', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8', 'I9', 'I10')); g = B['I1'][0]; f(zap(.6, 5), g, .60); f(golpao(1.4, 40, .5), g, .72); f(caco(.4, 9), g + .04, .18); zz = zap(1.6, 5) * .5; amb(zz, g + .3, i3, .18)
-    for i in range(11): f(zap(.14, i), i3 + .02 + i * .117, .26, .85 * (-1) ** i); f(vushp(.20, 2200, i), i3 + .02 + i * .117, .32, .85 * (-1) ** i)
-    for i, a in enumerate(B['I4']): f(zap(.36, 20 + i), a, .66); f(golpao(.9 + i * .15, 41 + i, .1), a, .72); f(sino(330 * 1.2 ** i, .5, 8), a, .10)
-    f(pof(.4, 6), i5 + .20, .45); amb(zz, i5, i6, .10); f(risada(5, 1.1), i5 + .22, .20, .5, .2); g = B['I6'][0]; f(chupa(.36), g - .36, .35); f(pulso(1.1), g, .55); f(coracao(), g + .25, .6)
-    # trinta trovoes: os claroes estalam, o ronco fica preso la em cima
-    g = B['I7'][0]; f(chupa(.5), g - .42, .45); f(golpao(1.4, 52, .3), g, .72); f(trovao(1.6, 31), g, .42); f(campo(1.4, 44, 1.6), g, .36); L = [(i7 + .78 + i * .13, .7) for i in range(4)] + [(i8 + .02 + i * .105, 1.) for i in range(24)]
-    for i, (a, v) in enumerate(L): f(zap(.15, 40 + i), a, .42 * v, np.sin(i * 2.3) * .85); f(estalo(.05, i), a, .24 * v, np.sin(i * 2.3) * .85); f(passo_(30 + i % 4, 120), a + .05, .16, -np.sin(i * 2.3) * .4)
-    f(vush(2.6, 500, 2200, .5), i8, .26); f(queda(.5, 1200, 240), i9 - .05, .16); f(campo(1.5, 62, 1.05), i9, .30, 0, .4); [f(avesso(zap(.35, 80 + i)), i9 + .1 + i * .33, .16, (-.8, .8, -.4, .5)[i], .5) for i in range(4)]; f(vush(1.5, 260, 700, .5), i9, .24)
-    [f(pano(.12, 60 + i), i10 + .30 + i * .17, .20, -.2) for i in range(3)]; f(risada(5, 1.05), i10 + 1.02, .24, 0, .2); [f(chiado(.5), i10 + .1 + i * .4, .06, np.sin(i * 2) * .8) for i in range(4)]
-    # ele poe o abafador: o mundo fica abafado; tres, dois, um
-    i11, c, U2 = P['I11'], P['I12a'], P['I14']; pc = P['I12b'] - c; tb = i11 + 1.11; f(pano(.2, 3), i11 + .45, .18); f(junta((pof(.14, 4), 0), (clique(900, .03) * .6, .03)), tb, .55); f(sino(988, 1.6, 2), tb + .06, .08, 0, .6)
-    ab = abafa(ronca, 90); amb(ab, tb, U, [(tb, .12), (c, .20), (P['I13'], .40), (P['I13'] + .1, .22), (U2, .60), (U - .1, .95)], .2, .02)
-    for i in range(3): a = c + i * pc; f(tique(), a, .42); f(tique(1700), a + pc / 2, .16); f(grave(.7, 74, 30, .5, 4), a, .24 + i * .10); f(coracao(), a + .10, .24 + i * .09)
-    [f(clique(900 + (i * 331) % 900, .02), P['I12b'] + .3 + i * .055, .07 + .004 * i, np.sin(i * 2) * .6) for i in range(14)]; f(entulho(.9, 14, 71), P['I12b'] + .3, .14); f(campo(pc * 3, 30, 1.7), c, .30); f(risada(2, 1.), P['I12b'] + .05, .10)
-    # ninguem desvia
-    f(subida(U - U2 + .02, 34, 420), U2, .30); f(vush(U - U2, 90, 1100, .95), U2, .50); f(campo(U - U2 + .02, 40, 2.4), U2, .44); [f(passo_(30 + i % 4, 120), U2 + .05 + i * .12, .18, (-1) ** i * .3) for i in range(11)]; [f(zap(.10, 90 + i), U2 + i * .22, .10, np.sin(i * 2) * .6) for i in range(6)]
-    g = B['I15'][0]; M.corta(U - .06, g, .0); bum(M, g, 1.25, 4.2, 25, 0); f(golpao(2.4, 48, .9), g, 1.); f(explosao(3.6, 8), g + .02, .8); f(trovao(3.0, 44), g + .06, .75); f(aura(1.8, 44), g + .1, .22); f(entulho(2.0, 60, 77), g + .12, .5)
-    i16, i17, i18 = P['I16'], P['I17'], P['I18']; f(vush(1.6, 160, 1400, .40), i16 - .05, .80); f(grave(2.4, 62, 24, .5, 1.1), i16, .70); f(vush(1.3, 2600, 300, .25), i17 - .05, .70); amb(ar, i17 - .1, i18 + .2, [(i17 - .1, 1.), (i18, .35)], .05, .2); f(pano(.6, 71), i17 + .1, .35, .4); f(pano(.6, 72), i17 + .3, .30, -.4)
-    # depois do BUM: so o apito no ouvido, e a queda de tabua
-    ap = 1.35; u = tt(ap); f(borda(osc(3150, ap) * np.exp(-u * .8) * (.8 + .2 * np.sin(TAU * 6 * u)), .15, .3), i18 - .05, .055); f(rangido(.4, 14), i18 + .95, .20, -.1); f(queda(.42, 700, 260), i18 + 1.04, .10); f(golpao(.7, 61, .2), i18 + 1.47, .55, -.3); f(pof(.5, 62), i18 + 1.47, .60, -.3)
-    # ---- campeao, cidade, Will
-    j1, j2, j3, j4, j5, j6, j7 = (P[f'J{i}'] for i in range(1, 8)); amb(fes, i18 + 1.6, j2 - .02, [(i18 + 1.6, 0), (j1, .78), (j2 - .1, .60)], .1, .04); f(shing(1.0, 2100), j1 + .12, .26, 0, .5); pl(j1 + .12, 3); [f(pof(.12, i), j1 + .1 + i * .2, .10, np.sin(i * 2) * .8) for i in range(6)]
-    g = B['J2'][0]; amb(noite, j2, g - .02, .34, .03, .02); f(campo(g - j2, 30, 2.), j2, .30); bum(M, g, .85, 2.4, 33, .14); f(caco(.7, 65), g + .1, .16, .5)
-    for i in range(7): f(alarme((1, 1.12, .9, 1.26, .8, 1.05, .94)[i]), g + .30 + i * .26, .055, (-.7, .6, -.2, .8, -.5, .2, 0)[i])
-    [f(late(i + 3), g + q, .24, .6) for i, q in enumerate((.42, .62, 1.05, 1.5, 1.72, 2.1))]; amb(pan, g + .2, j3, [(g + .2, 0), (g + .8, .20), (j3, .10)], .1, .05)
-    amb(pan, j3, j5, .07, .05, .1); f(ronco(1.4), j3 + .20, .34, .1); f(sino(1047, 1.4, 3), j3 + .1, .08, 0, .6); gp = B['J4'][0]; f(ronco(.7, 62), j4 + .02, .26, .2); M.corta(gp - .06, gp, .1); f(estalo(.10, 7), gp, .62, -.2); f(golpao(.9, 66, .1), gp, .60); f(caco(.4, 67), gp + .05, .12, .5); f(ronco(.9, 60), gp + .30, .34, .2)
-    f(estalo(), j5 + .10, .18, .2); amb(fes, j5, j6, .20, .1, .1); f(campo(1.5, 48, 1.3), j6, .24, 0, .4); [f(shing(.5, 1800 + i * 210, i), j6 + .05 + i * .07, .08, np.sin(i * .9) * .7) for i in range(9)]; f(brilho(1.2, 25, 1700, 10), j6 + .1, .08, 0, .6)
+    # ---- o apagao: o raio de verdade cai la longe e a cidade vai morrendo ate a rua do hospital
+    f1, f2, f3, f4, f5, f6, f7, f8, f9 = (P[f'F{i}'] for i in range(1, 10)); g1, g2, g3, g4, g5, g6, g7, g8, g9, g10 = (P[f'G{i}'] for i in range(1, 11)); raio0, corte = F('x1') - 2.62, F('x1') + 1.245
+    amb(chove, f1, g1 + .3, [(f1, .34), (f2, .26), (f3 - .02, .26), (f3, .05), (f4 - .02, .05), (f4, .26), (f7, .24), (f8, .20), (g1, .08)], .15, .3); amb(ronca, f1, g1, [(f1, .34), (f2, .16), (f3, .07), (f4, .16), (f6, .14), (f7, .40), (f8, .50), (f9, .60)], .2, .3); amb(ar, f1, g1, [(f1, .30), (f3 - .02, .16), (f3, 0), (f4, .14), (f7, .34), (g1, .1)], .2, .3)
+    M.corta(raio0 - .08, raio0, .1); clarao(f, raio0, .55); f(golpao(1.5, 60, .4), raio0 + .03, .62); f(trovao(2.4, 16), raio0 + .04, .62); f(caco(.6, 24), raio0 + .05, .20, .4)
+    # cada bairro que apaga: um disjuntor caindo, cada vez mais perto
+    for i in range(9): q = raio0 + .30 + i * .215; f(junta((clique(700 - i * 30, .03), 0), (grave(.45, 150, 40, .4, 8), .004)), q, .16 + i * .045, np.sin(i * 2.4) * (.8 - i * .06), .45); f(queda(.35, 520 - i * 30, 90), q, .05 + i * .006, np.sin(i * 2.4) * .6)
+    # "o hospital inteiro..." zumbido da luz falhando, e CLACK
+    zumbe = norma(np.tanh(2 * osc(120, 3.) * (1 + .5 * osc(60, 3.))) + .3 * osc(240, 3.)); amb(zumbe, f2, corte, [(f2, .07), (corte - .7, .07), (corte - .1, .16)], .1, .01); [f(estalo(.05, 40 + i), corte - .56 + q, .14) for i, q in enumerate((0, .13, .30, .42))]
+    M.corta(corte - .01, corte + .30, .05); f(golpao(1.0, 62, .1), corte, .80); f(junta((clique(420, .05), 0), (clique(900, .03), .02), (grave(.8, 120, 30, .4, 4), 0)), corte, .75, 0, .5); f(queda(1.0, 420, 40), corte + .02, .30, 0, .4)
+    # la dentro: o apito da bateria acelerando
+    for i in range(7): f(bip(988, .08), f3 + .16 + i * .31, .13, .2, .3); f(tique(), f3 + .16 + i * .31, .12)
+    chora = lambda s, k=1.: voz_(.55, ((0, 430 * k), (.25, 560 * k), (.7, 520 * k), (1, 380 * k)), ((900, 1), (1500, .7), (3100, .5)), s, .3); [f(chora(3 + i, 1 + i * .03), f3 + .56 + i * .62, .15, 0, .35) for i in range(3)]; f(pano(.3, 8), f3 + .20, .14, -.3); f(coracao(), f3 + .35, .26); f(coracao(), f3 + 1.35, .30)
+    # o Zeca: um poste, um segundo
+    [f(zap(.12, 20 + i), f4 + .12 + i * .10, .16 + i * .02, .1) for i in range(4)]; f(zap(.75, 26), f4 + .32, .34, .1); amb(zumbe, f4 + .55, f4 + 1.12, [(f4 + .55, .05), (f4 + 1.05, .22)], .03, .01); f(sino(880, .5, 6), f4 + .80, .08); f(estalo(.10, 6), f4 + 1.12, .46); f(caco(.35, 19), f4 + 1.13, .14); f(queda(.6, 500, 70), f4 + 1.13, .24); f(chiado(.6), f4 + 1.22, .18); f(bolha(420, .3, .45), f4 + 1.62, .18)
+    amb(mur, f5, f6 + .2, [(f5, .14), (f6 - .1, .10), (f6 + .2, .03)], .1, .05); amb(pan, f5, f6, .05, .1, .1)
+    # clarao roxo: todos reconhecem... e PLOC, PLOC, PLOC, abafador
+    vis = f6 + .32; clarao(f, vis, .46); f(aura(1.4, 50), vis + .02, .30); f(junta(*[(ha(1.4 - i * .1, i + 3) * .5, i * .012) for i in range(4)]), vis + .10, .12)
+    for i, a in enumerate((0, .13, .22, .34, .28, .44, .40, .55, .5, .62)): f(junta((pof(.12, 4 + i), 0), (clique(900 + i * 60, .03) * .6, .03)), vis + .62 + a, .34 if i == 0 else .20, np.sin(i * 2.2) * .7)
+    # no telhado
+    f(vush(1.0, 200, 1200, .4), f7, .30); f(trovao(1.8, 27), f7 + .62, .50); clarao(f, f7 + .62, .34); f(golpao(.9, 63, .1), f7 + .62, .42); amb(norma(zap(1.6, 5)) * .5, f7, f8, .09, .1, .05);
+    for i in range(8): f(bip(988, .08), f7 + .10 + i * .31, .10 + i * .006, .2, .3)
+    [f(zap(.2, 33 + i), f7 + 1.1 + i * .37, .14, np.sin(i * 2) * .8) for i in range(4)]; f(coracao(), f7 + 1.5, .30); f(coracao(), f7 + 2.1, .34); f(chupa(.5), F('x3') + .34 - .50, .5)
+    # trinta trovoes: sete com ele em cima da tela, vinte e tres de longe
+    sobe = F('x3') + .34; M.corta(sobe - .06, sobe, .1); f(golpao(1.5, 52, .3), sobe, .80); f(trovao(1.7, 31), sobe, .46); f(aura(1.8, 52), sobe, .26); f(campo(g1 - sobe, 40, 1.8), sobe, .34); D0 = F('x4') - .10 - f9; L = [(sobe + i / 4.6, .8, 0) for i in range(1, 7)] + [(f9 + .02 + i * (D0 - .5) / 23, 1., i) for i in range(23)]
+    for i, (a, v, k) in enumerate(L): f(zap(.15, 40 + i), a, .40 * v, np.sin(i * 2.3) * .7); f(estalo(.05, i), a, .26 * v, np.sin(i * 2.3) * .7); f(passo_(30 + i % 4, 120), a + .02, .18, -np.sin(i * 2.3) * .4); f(grave(.35, 130, 45, .4, 9), a, .20 * v)
+    # e a cidade ligando de volta: uma nota por trovao, subindo
+    esc = (62, 65, 67, 69, 72, 74, 77, 79, 81, 84, 86, 89); [f(sino(hz(esc[i // 2]), .5, 7), a + .03, .07 + i * .003, np.sin(i * 1.7) * .6, .4) for i, (a, v, k) in enumerate(L[6:])]; f(subida(D0 - .3, 50, 420), f9 + .2, .16)
+    # ---- a luz chega antes: silencio de susto, a cidade acesa brilhando
+    M.corta(g1 - .22, g1, .1); f(golpao(.9, 64, .0), g1, .38); f(brilho(1.9, 31, 1900, 26), g1, .22, 0, .8); f(shing(1.4, 1568), g1, .16, 0, .7); [f(sino(hz(m), 1.4, 3), g1 + .04 + i * .07, .12, np.sin(i * 2) * .6, .6) for i, m in enumerate((74, 78, 81, 86, 90))]; amb(zumbe, g1, g2, .03, .05, .1)
+    f(junta((clique(700, .04), 0), (clique(1200, .03), .06)), g2 + .02, .30); f(sino(1318, .7, 5), g2 + .16, .18); f(sino(1760, .9, 4), g2 + .28, .18); amb(fes, g2 + .1, g3 + .1, [(g2 + .1, .10), (g3, .14)], .05, .1); f(ha(1.3, 4), g2 + .3, .10, -.3)
+    [f(clique(2000 + (i * 397) % 500, .02), g3 + .18 + i * .045, .13) for i in range(23)]; f(sino(1319, .9), g3 + 1.30, .16); f(sino(1976, 1.0), g3 + 1.38, .16); amb(fes, g3, g4, .10, .1, .1); [f(zap(.10, 70 + i), g3 + .6 + i * .6, .06, .3) for i in range(4)]
+    # ---- o som vem atras: a parede inteira de trovoes que ja cairam
+    U = F('x9') + 1.77; c0 = F('x7') + .10; pc = (U - c0) / 3; muro = norma(passa(ruido(16., 99), 24, 130) * (1 + .5 * np.sin(TAU * 1.9 * tt(16.)))); amb(muro, g4, U, [(g4, .05), (g4 + 1.2, .34), (g5, .40), (g6 - .02, .46), (g6, .20), (g7 - .02, .28), (g7, .60), (g8, .75), (U - .05, 1.0)], .3, .01); f(campo(g5 - g4, 36, 1.8), g4, .40); [f(entulho(.7, 10, 81 + i), g4 + .9 + i * .5, .12, (-.7, .7, -.3)[i]) for i in range(3)]; f(subida(2.2, 34, 120), g4 + .1, .20)
+    op = F('x7'); M.corta(op - .30, op + .05, .15); f(bolha(500, .25, .45), op + .45, .16); f(vushp(.3, 900, 4), op - .10, .20)
+    for i in range(3): a = c0 + i * pc; f(tique(), a, .42); f(tique(1700), a + pc / 2, .16); f(grave(.7, 74, 30, .5, 4), a, .26 + i * .10); f(coracao(), a + .10, .26 + i * .09)
+    # o abafador vai para o bebe
+    clarao(f, g6 + .02, .28); f(rangido(1.2, 14), g6 + .3, .08, .5); [f(clique(900 + (i * 331) % 900, .02), g6 + .3 + i * .075, .05 + .003 * i, np.sin(i * 2) * .7) for i in range(30)]; f(pano(.2, 3), g6 + .24, .18, -.2); f(vushp(.35, 700, 5), g6 + .68, .14); f(junta((pof(.14, 4), 0), (clique(900, .03) * .6, .03)), g6 + 1.30, .55); f(sino(988, 1.8, 2), g6 + 1.36, .14, 0, .7); f(sino(1319, 1.8, 2), g6 + 1.50, .10, 0, .7)
+    # do som, ninguem desvia
+    f(vush(1.8, 90, 700, .8), g7, .44); f(campo(g8 - g7, 42, 1.8), g7, .36); [f(entulho(.8, 16, 90 + i), g7 + .5 + i * .6, .16 + i * .05, np.sin(i * 2.6) * .7) for i in range(4)]; [f(zap(.10, 90 + i), g7 + .2 + i * .33, .09, np.sin(i * 2) * .6) for i in range(7)]; [f(pof(.16, 40 + i), g7 + .8 + i * .2, .20) for i in range(2)]
+    f(subida(U - g8, 34, 420), g8, .30); f(vush(U - g8, 90, 1100, .95), g8, .50); f(aura(U - g8, 60), g8, .20); f(golpao(.6, 65, .2), g8 + .42, .30)
+    # ele segura
+    M.corta(U - .10, U, .0); bum(M, U, 1.25, 3.4, 25, 0); f(golpao(2.4, 48, .9), U, 1.); f(explosao(3.0, 8), U + .02, .72); f(trovao(2.6, 44), U + .06, .62); f(entulho(1.8, 50, 77), U + .10, .5); f(rangido(1.3, 15), U + .2, .14)
+    # trinta trovoes sendo espremidos: o ronco sobe de tom e vai afinando ate caber na mao
+    fe = U + 4.35; d = fe - U - .3; u = tt(d) / d; esp = np.tanh(2.0 * osc(expo(d, 38, 300, 2.2)) * (.6 + .4 * np.sin(TAU * np.cumsum(5 + 22 * u ** 2) / SR))) * (1 - u) ** .8 * np.minimum(u / .03, 1); f(borda(norma(esp), .02, .1), U + .3, .46); z_ = passa(ruido(d, 101), 200, 1600) * (1 - u) ** 1.6; f(borda(norma(z_), .05, .1), U + .3, .30); f(avesso(brilho(1.8, 18, 2100, 20)), fe - 1.85, .10, 0, .5)
+    f(coracao(), g9 + .10, .55); f(coracao(), g9 + .62, .45); [f(zap(.10, 110 + i), g10 + .1 + i * .19, .15 - i * .012, np.sin(i * 2) * .4) for i in range(9)]
+    M.corta(fe - .25, fe + 1.0, .04); f(pof(.10, 12), fe, .34); f(bolha(240, .16, .4), fe + .02, .10); f(pof(.22, 13), fe + .30, .20, .15, .3)   # "bum." do tamanho de uma bolinha
+    # ---- a rua esperando o estouro que nao vem
+    h1, h2, h3, h4 = (P[f'H{i}'] for i in range(1, 5)); amb(noite, fe + .4, h2, .20, .2, .1); [f(junta((pof(.10, 50 + i), 0), (clique(800 + i * 50, .03) * .5, .02)), h1 + .98 + o * .10, .13, np.sin(i * 2.2) * .7) for i, o in enumerate((2, 3, 1, 5, 4, 7, 6, 8, 9, 10))]; f(rangido(.35, 16), h1 + .5, .05, -.3)
+    ge = FIM['H1'] - 1.62; f(chupa(.25), ge - .25, .16); amb(fes, ge, h3 - .1, [(ge, 0), (ge + .06, .80), (h2, .62), (h2 + 1.6, .40), (h3 - .3, .26)], .02, .15); [f(sino(hz(m), .9, 4), ge + .02 + i * .08, .16, 0, .4) for i, m in enumerate((74, 78, 81, 86))]; [f(pof(.12, i), ge + .1 + i * .17, .12, np.sin(i * 2) * .8) for i in range(8)]
+    [f(late(i + 3), h2 + q, .22, .5) for i, q in enumerate((.35, .55, 1.0, 1.55, 1.78, 2.2))]; [f(alarme((1, 1.12, .9)[i]), h2 + .1 + i * .5, .04, (-.7, .6, .1)[i]) for i in range(3)]; f(trovao(1.8, 71), h2 + 1.4, .10, -.4, .7)
+    # menos um: respiracao de bebe, monitor calmo
+    amb(noite, h3 - .05, h4 + .46, .26, .1, .02); [f(borda(passa(ruido(.7, 120 + i), 300, 1100) * np.sin(np.pi * tt(.7) / .7) ** 2 * .5, .05, .1), h3 + .15 + i * 1.0, .16) for i in range(4)]; [f(bip(784, .07), h3 + .2 + i * .9, .05, .4) for i in range(4)]
+    # o olho abre
+    gg = h4 + .46; M.corta(gg - .14, gg, .05); f(shing(1.4, 2350), gg, .30, 0, .7); f(sino(1175, 2.2, 1.6), gg, .22, 0, .8); f(sino(1661, 2.2, 1.6), gg + .05, .16, 0, .8); f(pulso(1.0), gg, .42); f(brilho(1.2, 14, 2300, 16), gg + .05, .14, 0, .7); f(subida(.5, 200, 900), gg - .5, .10)
+    # e tu?
+    j5, j6, j7 = P['J5'], P['J6'], P['J7']; f(estalo(), j5 + .10, .18, .2); amb(fes, j5, j6, .14, .1, .1); f(campo(1.5, 48, 1.3), j6, .24, 0, .4); [f(shing(.5, 1800 + i * 210, i), j6 + .05 + i * .07, .08, np.sin(i * .9) * .7) for i in range(9)]; f(brilho(1.2, 25, 1700, 10), j6 + .1, .08, 0, .6)
     # ultimo clarao... e o som fica para o recomeco
     luz2 = F('e3', 2) + .42; fim = luz2 + .45 + 1.65; amb(abafa(ronca, 200), j7, fim, .20, .1, .02); clarao(f, luz2, .40)
     for i in range(3): f(tique(), luz2 + .45 + i * .55, .34); f(grave(.45, 70, 34, .5, 6), luz2 + .45 + i * .55, .24 + i * .10)
@@ -167,28 +173,40 @@ def musica(M, P, F):
     a, g = P['B5'], B['B6'][0]; ac('tremulo', (45, 52, 57, 61), a, g - a - .1, .13); [b('taiko', a + (g - a) * k, .2 + k * .4) for k in (0, .35, .6, .78, .9)]; batida(g, Dm, .95, 1.4); [n('metais', m, g + k, d, .16) for k, m, d in ((.0, 62, .28), (.36, 65, .28), (.72, 69, .7))]
     # escola
     a, g = P['C1'], B['C3'][0]; travessa(a, a + (g - a) * .98, 2, (Dm, Gm), .95); q = (g - a) / 8; tema('metais', a, q * .98, .10, -12, 8); travessa(P['D1'], P['D3'], 2, (Dm, A7), .62); a, g = P['D3'], B['D3'][0]; ac('tremulo', (38, 45, 49), a + .45, g - a - .65, .10); ac('metais', (26, 38, 45), g, .7, .15); n('pizz', 50, P['D4'] + .5, .5, .3); n('pizz', 45, P['D4'] + .72, .5, .3)
-    a = P['E1']; travessa(a, P['E3'], 1, (Gm,), .85, False); [n('marimba', 70 - i, P['E2'] + .25 + i * .13, .2, .11) for i in range(8)]; ac('tremulo', (38, 45, 50, 53), P['E3'], P['E4'] - P['E3'] + .6, .13); a = P['E4']; [b('taiko', a + k, v) for k, v in ((.05, .45), (.5, .5))]; a, z = P['E5'], P['F1']; ac('metais', (38, 50, 57, 62), a, z - a - .1, .13); ac('coro', (62, 65, 69), a, z - a - .1, .13, .7); [b('caixa', a + (z - a) * (i / 14) ** .85, .07 + .013 * i, .2) for i in range(14)]
-    # Coliseu
-    a, z = P['F1'], P['G1']; batida(a); guerra(a, z, 2, (Dm, Bb), .85); q = (z - a) / 8; tema('metais', a, q, .15, -12, 8)
-    a, z = P['G1'], P['G4'] + .35; guerra(a, z, 3, (Dm, Gm, A7), .85); [n('caixinha', (86, 89, 93, 98, 93, 89)[i % 6], a + i * (z - a) / 20, .4, .07, np.sin(i * 2) * .7, .8) for i in range(18)]
-    # a palma: a musica some; um fio de corda ate o gelo rachar
-    p, g = F('l3') + .62, B['G7'][0]; ac('tremulo', (74, 75), p + .5, g - p - .7, .05); batida(g, Dm, 1.0, 1.2); a, z = g + .55, P['H1']; guerra(a, z, 1, (Bb,), .7, coro=False); [n('metais', m, P['G8'] + .95 + k, d, .17) for k, m, d in ((0, 69, .16), (.17, 69, .16), (.34, 74, .6))]
-    # Dante
-    a, g = P['H1'], B['H1'][0]; ac('tremulo', (26, 38, 45), a, g - a - .1, .16); batida(g, Dm, 1.0, .9); z = B['H4'][0] - .10; guerra(g, z, 3, (Dm, Bb, A7), .92); a = B['H4'][0]; ac('coro', (26, 38, 45), a + .1, 2.4, .20, .7); [b('taiko', P['H5'] + i * .31, .55 - i * .06) for i in range(6)]
-    n('pizz', 50, P['H6'] + .30, .5, .32); n('pizz', 49, P['H6'] + .88, .5, .30); n('pizz', 45, P['H6'] + 1.16, .5, .28); travessa(P['H7'], P['I1'], 1, (F_,), .85); [n('metais', m, P['H7'] + 1.72 + k, .14, .13) for k, m in ((0, 69), (.13, 74))]
-    # Zeca
-    a, g, z = P['I1'], B['I1'][0], P['I5']; ac('tremulo', (45, 52, 57, 61), a, g - a - .06, .15); batida(g, Dm, .95, .8); guerra(P['I3'] - .5, z, 3, (Dm, C, Bb), .92, True); ac('tremulo', (38, 45, 50), z, P['I6'] - z + .3, .12); n('baixo', 26, z, 1.0, .3)
-    a, z = B['I7'][0], P['I9']; batida(a, Dm, 1.05, 1.2); guerra(a, z, 2, (Dm, Bb), 1.0, True); q = (z - a) / 8; tema('metais', a, q, .16, 0, 8); ac('coro', (62, 65, 69, 74), P['I9'], 1.4, .16, .9); ac('cordas', (50, 57, 62), P['I9'], 1.4, .09); [n('caixinha', m, P['I9'] + .1 + i * .22, .4, .12, np.sin(i) * .6, .9) for i, m in enumerate((86, 93, 89, 98, 93, 86))]
-    n('pizz', 50, P['I10'] + .30, .5, .32); n('pizz', 53, P['I10'] + .47, .5, .28); n('pizz', 57, P['I10'] + .64, .5, .28); n('pizz', 45, P['I10'] + 1.1, .5, .32)
-    # tres, dois, um: quase nada
-    a = P['I11']; ac('cordas', (38, 50, 57), a, 1.3, .07); c, U2, U = P['I12a'], P['I14'], P['I15']; [n('baixo', 26, c + i * (P['I12b'] - c), .9, .26 + i * .05) for i in range(3)]; ac('tremulo', (50, 57, 61), c + .5, P['I13'] - c - .6, .055); n('caixinha', 86, P['I13'] + .25, .5, .18, .2, .9); n('caixinha', 81, P['I13'] + .52, .5, .16, -.2, .9)
-    r = U - U2 - .08; ac('tremulo', (38, 45, 49, 52, 57, 61), U2, r, .17); [b('taiko', U2 + r * (i / 12) ** .8, .22 + i * .05) for i in range(12)]; [n('curto', 50 + i, U2 + r * i / 16, .12, .10 + i * .006) for i in range(16)]
-    g = B['I15'][0]; batida(g, Dm, 1.25, 2.2); ac('coro', (50, 57, 62, 65, 69, 74), g + .1, 2.6, .20, .9); ac('metais', (38, 45, 50, 53, 57, 62), P['I16'] - .05, 1.5, .16); b('taiko', P['I16'], .7); b('prato', P['I16'], .3); n('pizz', 38, P['I18'] + 1.47, .5, .40)
-    # vitoria
-    a, z = P['J1'], P['J2'] - .04; q = (z - a) / 4; b('prato', a, .34); [ac('metais', H, a + k * q, d * q, .15) for k, d, H in ((0, .9, (50, 57, 62, 66)), (1, .45, (50, 57, 62, 66)), (1.5, .45, (52, 57, 64, 69)), (2, 1.8, (50, 57, 66, 74)))]; [b('taiko', a + k * q, .5) for k in (0, 1, 1.5, 2)]; [b('caixa', a + k * q / 2, .2) for k in range(8)]
-    g = B['J2'][0]; ac('metais', (26, 38, 45), g, .9, .15); [n('curto', 50 + (0, 3, 7, 12)[i % 4], g + .4 + i * .13, .12, .12) for i in range(18)]
-    # Will dorme: a cancao de ninar da primeira historia
-    a = P['J3']; [n('caixinha', m, a + .05 + i * .25, .5, .19, np.sin(i) * .3, .8) for i, m in enumerate((74, 81, 79, 78, 76))]; ac('cordas', (62, 66, 69), a, 1.4, .05); g = B['J4'][0]; n('pizz', 38, g + .62, .5, .34); n('caixinha', 74, g + .86, .5, .16, .2, .8)
+    a = P['E1']; travessa(a, P['E3'], 1, (Gm,), .85, False); [n('marimba', 70 - i, P['E2'] + .25 + i * .13, .2, .11) for i in range(8)]
+    # na chuva: o tema dele, devagar e sozinho
+    a, z = P['E3'], P['F1']; [n('caixinha', m, a + .12 + k * .37, .5, .20, np.sin(k) * .3, .9) for k, m in ((0, 74), (1, 77), (2, 81), (4, 79), (5, 77))]; ac('cordas', (50, 57, 62, 65), a, z - a - .1, .07)
+    # apagao: cordas correndo com a escuridao, e tudo morre no CLACK
+    r0, corte = F('x1') - 2.62, F('x1') + 1.245; a = P['F1']; ac('tremulo', (38, 45, 50, 53), a, r0 - a, .10); batida(r0, Dm, .85, 1.0); d = P['F2'] - r0 - .25; k_ = 18; [n('curto', 62 + (12, 10, 7, 3, 0, -2)[i % 6] - 2 * (i // 6), r0 + .25 + i * d / k_, .12, .11 + i * .004, .3 * (-1) ** i) for i in range(k_)]; [b('taiko', r0 + .30 + i * .43, .30 + i * .06) for i in range(5)]
+    ac('tremulo', (50, 56, 57), P['F2'], corte - P['F2'] - .02, .07); n('metais', 26, corte, 1.0, .20)
+    # bateria acabando: relogio de pizzicato
+    a, z = P['F3'], P['F4']; [n('pizz', (62, 69, 65, 69)[i % 4], a + .16 + i * .155, .2, .13 if i % 2 else .19) for i in range(13)]; ac('tremulo', (38, 45, 50), a + .1, z - a - .15, .08)
+    a = P['F4']; [n('marimba', 62 + i, a + .10 + i * .11, .2, .12) for i in range(9)]; [n('pizz', m, a + 1.42 + k, .5, .30) for k, m in ((0, 50), (.28, 49), (.56, 45))]
+    # todo mundo esperava um heroi: coro nobre... e a piada do abafador, seca
+    a, z = P['F5'], P['F6']; ac('coro', (62, 65, 69), a + .05, z - a, .13, .8); ac('cordas', (38, 50, 57), a, z - a + .2, .09); n('metais', 62, F('x2', 1), .25, .11); n('metais', 69, F('x2', 1) + .32, .9, .13)
+    g = P['F6'] + .32; ac('coro', (62, 65, 69, 74), g, .55, .17, .7); [n('pizz', m, g + .62 + k, .4, .26) for k, m in ((0, 57), (.18, 57), (.36, 53), (.55, 50))]; n('pizz', 38, g + 1.30, .5, .34)
+    # telhado: tudo cresce
+    a, z = P['F7'], F('x3') + .34; ac('tremulo', (26, 38, 45, 50), a, z - a - .12, .13); q = (z - a) / 8; [b('taiko', a + k * q, .26 + k * .05) for k in (0, 1, 2, 3, 4, 5, 6, 6.5, 7, 7.33, 7.66)]; ac('coro', (50, 57, 62), a + .3, 1.2, .10, .7); ac('metais', (45, 52, 57), a + 4 * q, 3 * q, .12)
+    # TRINTA TROVOES: o tema inteiro, no maximo, sem parar ate a luz chegar
+    a, z = F('x3') + .34, P['G1'] - .20; batida(a, Dm, 1.1, 1.1); guerra(a, z, 3, (Dm, Bb, C), 1.0, True); q = (z - a) / 13; tema('metais', a, q, .17); [n('caixinha', 74 + (0, 3, 7, 12)[i % 4] + 12 * (i // 8 % 2), P['F9'] + i * .13, .3, .07, np.sin(i * 2) * .7, .7) for i in range(22)]
+    # a luz: re MAIOR, aberto, so corda e coro
+    a, z = P['G1'], P['G3']; ac('coro', (62, 66, 69, 74), a, 2.2, .20, .9); ac('cordas', (38, 50, 57, 66), a, 2.3, .13); ac('metais', (50, 57, 62, 66), a, 1.3, .13); [n('caixinha', m, a + .10 + i * .17, .5, .15, np.sin(i * 1.9) * .6, .9) for i, m in enumerate((86, 90, 93, 98, 93, 90, 86, 90, 93, 98, 102, 98))]
+    a, z = P['G3'], P['G4'] - .05; travessa(a, z, 1, (F_,), 1.0); [n('metais', m, a + 1.32 + k, .14, .13) for k, m in ((0, 69), (.13, 74))]
+    # o som vem atras: uma nota grave que nao para de crescer
+    a, z = P['G4'], F('x7') - .28; ac('tremulo', (26, 38, 39), a + .2, z - a - .2, .13); ac('coro', (38, 45, 50, 51), a + .5, z - a - .5, .12, .8); [b('taiko', a + (z - a) * k, .16 + k * .3) for k in (.2, .5, .72, .88)]
+    g = F('x7'); n('pizz', 50, g + .42, .5, .30); n('pizz', 49, g + .72, .5, .28)
+    U = F('x9') + 1.77; c0 = F('x7') + .10; pc = (U - c0) / 3; [n('baixo', 26, c0 + i * pc, .9, .28 + i * .05) for i in range(3)]; ac('tremulo', (50, 57, 61), P['G6'], P['G7'] - P['G6'] - .1, .06)
+    # o gesto: cancao de ninar em cima do perigo
+    a = P['G6'] + 1.30; [n('caixinha', m, a + i * .27, .5, .21, np.sin(i) * .3, .9) for i, m in enumerate((74, 81, 79, 78, 76))]
+    a, z = P['G7'], U - .10; ac('tremulo', (38, 45, 49, 52, 57), a, P['G8'] - a, .12); ac('coro', (50, 57, 61), a, P['G8'] - a, .10, .7); q = (P['G8'] - a) / 8; [b('taiko', a + k * q, .30 + k * .03) for k in (0, 1.5, 2, 4, 5.5, 6, 7)]
+    a = P['G8']; r = z - a; ac('tremulo', (38, 45, 49, 52, 57, 61), a, r, .17); [b('taiko', a + r * (i / 12) ** .8, .22 + i * .05) for i in range(12)]; [n('curto', 50 + i, a + r * i / 16, .12, .10 + i * .006) for i in range(16)]
+    batida(U, Dm, 1.25, 2.0); ac('coro', (50, 57, 62, 65, 69, 74), U + .1, 2.2, .20, .9); q = 1.42 / 5; [n('metais', m, U + .05 + k * q, d * q, .17) for k, m, d in ((0, 74, 1.), (1, 77, 1.), (2, 81, 2.6))]; [b('taiko', U + .3 + i * .28, .55 - i * .05) for i in range(7)]
+    a, z = P['G9'], U + 4.35; ac('tremulo', (50, 57, 62), a, z - a - 1.0, .09); [n('curto', 62 + i, a + .1 + (z - a - .5) * i / 22, .10, .13 - i * .004) for i in range(22)]; n('caixinha', 86, z + .42, .5, .16, .1, .9)
+    # silencio na rua... e a festa
+    a = P['H1']; [n('pizz', m, a + .95 + i * .22, .4, .17) for i, m in enumerate((50, 53, 57, 53, 50))]; g = FIM['H1'] - 1.62; q = (P['H2'] - g) / 4; b('prato', g, .36); [ac('metais', H, g + k * q, d * q, .16) for k, d, H in ((0, .9, (50, 57, 62, 66)), (1, .45, (50, 57, 62, 66)), (1.5, .45, (52, 57, 64, 69)), (2, 1.8, (50, 57, 66, 74)))]; [b('taiko', g + k * q, .5) for k in (0, 1, 1.5, 2)]; [b('caixa', g + k * q / 2, .2) for k in range(8)]
+    a, z = P['H2'], P['H3'] - .15; ac('cordas', (38, 50, 57, 66), a, z - a, .13); ac('coro', (62, 66, 69), a, z - a, .13, .8); q = (z - a) / 8; [n('metais', m - 12, a + k * q, d * q, .13) for k, m, d in ((0, 74, 1.), (1, 78, 1.), (2, 81, 1.8), (4, 79, 1.), (5, 78, 1.), (6, 74, 1.8))]; [b('ganza', a + k * q / 2, .06 if k % 2 else .03, .3) for k in range(16)]; [b('bumbo', a + k * q, .3) for k in (0, 2, 4, 6)]
+    a = P['H3']; [n('caixinha', m, a + .10 + i * .30, .5, .20, np.sin(i) * .3, .9) for i, m in enumerate((74, 81, 79, 78, 76, 74))]; ac('cordas', (62, 66, 69), a, 2.0, .05)
+    g = P['H4'] + .46; ac('tremulo', (74, 80, 81), g + .05, 1.0, .09); ac('coro', (62, 68, 74), g, 1.1, .16, .9); n('baixo', 32, g, 1.1, .30)
     # e tu?
     a, z = P['J5'], P['J7']; travessa(a, z, 1, (Dm,), 1.0); ac('coro', (62, 65, 69, 74), P['J6'], 1.3, .13, .7); tema('caixinha', P['J6'], .18, .13, 0, 7); a = P['J7']; travessa(a, a + .52, 1, (Gm,), .0); n('pizz', 50, a + .05, .5, .34); n('pizz', 57, a + .27, .5, .30); luz2 = F('e3', 2) + .42; ac('tremulo', (50, 57, 61), luz2 + .5, 1.50, .08); [b('taiko', luz2 + .45 + i * .55, .22 + i * .12) for i in range(3)]
 

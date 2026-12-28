@@ -13,9 +13,10 @@ aqui. Não mexa no `index.html`, na versão do jogo nem em `assets/`, e não use
 - **Câmera de anime**: chicote com borrão, giros, closes de **olho** e de **mão fechando**, soco que enche a tela, próxima cena abrindo por um
   buraco torto. Um plano novo a cada 1 a 3 segundos; câmera nunca parada.
 - Narrador fala com "tu", em frases curtas, com a **voz do ElevenLabs** (pedido dele). História de escola de poderes: apresenta o herói e o
-  elemento, mostra o poder num dia comum (acordar, corredor, aula, almoço), nasce a rixa, e termina em **batalhas no Coliseu**, da mais fácil
-  para a mais absurda.
-- A luta final se ganha com uma ideia, não com mais força. Sempre tem uma piada recorrente (aqui: pudim e travesseiro), um fato
+  elemento, mostra o poder num dia comum (acordar, corredor, aula, almoço) e nasce a rixa.
+- **Cada episódio é diferente do outro** (pedido dele, muito importante): as batalhas no Coliseu são só da Parte 1. Cada parte nova precisa de outro
+  meio e outro fim, tirados do próprio poder (na Parte 2, o apagão no hospital). Não repetir vilões, lugar do final nem jeito de ganhar.
+- O final se ganha com uma ideia, não com mais força. Sempre tem uma piada recorrente (aqui: pudim e travesseiro), um fato
   de ciência de verdade em cada cena, e a pergunta final "Qual elemento tu queria ter?" com um gancho.
 - Legenda grande, em maiúsculas, um pedaço por vez, com a palavra importante em amarelo; altura entre .12 e .75 da tela (abaixo disso o
   nome e a descrição do TikTok cobrem) e nunca em cima de rosto ou número. Números na tela (kg, km/h, g) e faixa do elemento.
@@ -53,11 +54,13 @@ com `--provisorio` dá para animar tudo antes de gravar. Conta grátis pode resp
 
 O `three` vem do npm; aponte `THREE_DIR` para a pasta `three/build`. Quadros, modelos de voz e vídeos prontos não vão para o repositório.
 
-## Histórias prontas
+## Histórias prontas (série "Escola de Poderes", Parte 1, 2, 3…)
 
-- `01-gravidade`: Will, o menino da gravidade (2 min 40 s).
-- `02-trovao`: Ravi, o menino que nasceu soltando trovões roxos (1 min 52 s). Ideia: o clarão é mudo e o BUM chega atrasado; ele vence o Zeca porque
-  "do som, ninguém desvia". Piadas: abafador de ouvido em todo mundo, a nuvem particular e o Will, o único que não acorda. O fim emenda no começo.
+- `01-gravidade`: Parte 1. Will, o menino da gravidade (2 min 40 s). Batalhas no Coliseu.
+- `02-trovao`: Parte 2. Ravi, o menino que nasceu soltando trovões roxos (1 min 38 s). Ideia: o clarão é mudo e o BUM chega atrasado. O Zeca diz que
+  trovão é só barulho; uma tempestade apaga a cidade e o hospital, e o Ravi acende tudo com trinta trovões. O som dos trinta vem atrás: ele dá o próprio
+  abafador ao recém-nascido e segura o estrondo com as mãos, até virar um "bum" de nada. Gancho: o bebê abre um olho verde brilhando (outro poder).
+  Piada: abafador de ouvido em todo mundo. O fim emenda no começo. A primeira versão, com lutas no Coliseu, ele mandou trocar (está no git).
 
 ## Peças prontas (reaproveite)
 
@@ -71,6 +74,7 @@ O `three` vem do npm; aponte `THREE_DIR` para a pasta `three/build`. Quadros, mo
   `janelasDaCidade` e `alarmes` (a cidade acorda), `contagem` (3, 2, 1), `pesquisa` (barra de busca) e `bum` (letreiro do estrondo).
 - `motor/nucleo.js`: acabamento da imagem. O `pos` de cada quadro aceita foco, vinheta, brilho, tinta, calor, lentes (buraco negro), raios e linhas.
 - `motor/cenarios.js`: quarto, pátio, corredor, sala, refeitório, Coliseu por dentro e por fora, e objetos.
+- `historias/02-trovao/cenas/base.js`: `chuva`, `rede` (apaga e acende prédios, janelas e postes da cidade) e `bateria` (letreiro). Para usar em outra história, leve ao `motor/`.
 - `motor/cenarios-cidade.js`: cidade à noite com lua gigante (`cidade`, `lua`, `hospital` que decola), `bercario`, `salaCasa` (móveis soltos para
   virar), `cachorro`, `vazio` e `medalhao`. Criança: `{ ...ELENCO.x, altura: .62, cabecao: 1.38 }`; silhueta: `ator.tinge('#0a0414', .97)`.
 - `motor/legendas.js`: legenda, faixa do elemento, medida, placar, balão de pancada. `motor/som.py`: efeitos e instrumentos sintetizados
@@ -84,6 +88,8 @@ O `three` vem do npm; aponte `THREE_DIR` para a pasta `three/build`. Quadros, mo
 - Anel ou parede de som passando perto da câmera vira faixa branca: `f` baixo (.15 a .4) e câmera de cima.
 - Raio com muitos galhos e `torto` alto esconde o personagem: 2 galhos e `torto` .12 a .16.
 - Mão no abafador: `maoE [-.29, .14]`, `maoD [.29, .14]` (mais para dentro tapa o rosto). Queda dura: girar de lado (`em(..., giro)`), nunca para trás.
+- Nuvem de `tempestade` atrás de alguém: `y` 70 e `z` -62 (mais baixa, tapa a cabeça). Braço levantado perto do rosto passa por trás da cabeça.
+- Dá para montar frases novas com pedaços de voz já gravados (`falas.json` + `ferramentas/montar_falas.py`): não gasta crédito.
 - Identificador de plano não pode repetir na história (o som procura o plano pelo nome).
 - Começo de história: nunca copiar a abertura de vídeo de outra pessoa (ele pediu um começo só dele).
 - Fumaça de `pancadao` perto da câmera vira bola gigante: diminua `fum` e `r`.

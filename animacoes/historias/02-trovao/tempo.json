@@ -1,5 +1,5 @@
 {
- "duracao": 112.41,
+ "duracao": 98.27,
  "falas": [
   {
    "id": "n1",
@@ -130,257 +130,145 @@
    "fim": 36.66
   },
   {
-   "id": "r2",
+   "id": "x1",
    "pedacos": [
     {
-     "txt": "Tu só aponta",
-     "ini": 37.86
-    },
-    {
-     "txt": "pro *Coliseu*.",
-     "ini": 38.555
+     "txt": "O hospital *inteiro*…",
+     "ini": 42.56
     }
    ],
-   "ini": 37.86,
-   "fim": 39.2
+   "ini": 42.56,
+   "fim": 43.765
   },
   {
-   "id": "k1",
+   "id": "x2",
    "pedacos": [
     {
-     "txt": "Três lutas.",
-     "ini": 40.2
+     "txt": "Todo mundo *esperava*",
+     "ini": 48.765
     },
     {
-     "txt": "Quem vencer",
-     "ini": 41.28
-    },
-    {
-     "txt": "fica o ano *inteiro*",
-     "ini": 41.99
-    },
-    {
-     "txt": "sem *prova*.",
-     "ini": 42.985
+     "txt": "um *herói*.",
+     "ini": 49.751
     }
    ],
-   "ini": 40.2,
-   "fim": 43.545
+   "ini": 48.765,
+   "fim": 50.436
   },
   {
-   "id": "l1",
-   "pedacos": [
-    {
-     "txt": "Primeira luta:",
-     "ini": 44.345
-    },
-    {
-     "txt": "*Íris*,",
-     "ini": 45.15
-    },
-    {
-     "txt": "do *gelo*.",
-     "ini": 45.615
-    }
-   ],
-   "ini": 44.345,
-   "fim": 46.17
-  },
-  {
-   "id": "l2",
-   "pedacos": [
-    {
-     "txt": "Ela congela a arena",
-     "ini": 46.67
-    },
-    {
-     "txt": "e atira *vinte* lanças.",
-     "ini": 48.025
-    }
-   ],
-   "ini": 46.67,
-   "fim": 49.225
-  },
-  {
-   "id": "l3",
-   "pedacos": [
-    {
-     "txt": "Tu bate *palma*.",
-     "ini": 50.525
-    },
-    {
-     "txt": "Som forte *racha* gelo.",
-     "ini": 53.505
-    }
-   ],
-   "ini": 50.525,
-   "fim": 55.27
-  },
-  {
-   "id": "z1",
-   "pedacos": [
-    {
-     "txt": "Segunda luta:",
-     "ini": 57.57
-    },
-    {
-     "txt": "*Dante*.",
-     "ini": 58.5
-    },
-    {
-     "txt": "Elemento:",
-     "ini": 59.135
-    },
-    {
-     "txt": "*fogo*.",
-     "ini": 59.885
-    }
-   ],
-   "ini": 57.57,
-   "fim": 60.415
-  },
-  {
-   "id": "z2",
-   "pedacos": [
-    {
-     "txt": "Som grave *apaga* fogo.",
-     "ini": 64.015
-    },
-    {
-     "txt": "*Pode pesquisar*.",
-     "ini": 67.8
-    }
-   ],
-   "ini": 64.015,
-   "fim": 68.56
-  },
-  {
-   "id": "f1",
-   "pedacos": [
-    {
-     "txt": "Final:",
-     "ini": 69.86
-    },
-    {
-     "txt": "*Zeca*,",
-     "ini": 70.685
-    },
-    {
-     "txt": "do *raio*.",
-     "ini": 71.1
-    }
-   ],
-   "ini": 69.86,
-   "fim": 72.01
-  },
-  {
-   "id": "f2",
-   "pedacos": [
-    {
-     "txt": "Esse é rápido *demais*.",
-     "ini": 72.71
-    },
-    {
-     "txt": "Tu apanha uma,",
-     "ini": 74.035
-    },
-    {
-     "txt": "duas,",
-     "ini": 75.135
-    },
-    {
-     "txt": "*três* vezes.",
-     "ini": 75.72
-    }
-   ],
-   "ini": 72.71,
-   "fim": 76.475
-  },
-  {
-   "id": "f3",
+   "id": "x3",
    "pedacos": [
     {
      "txt": "Tu solta *trinta* trovões.",
-     "ini": 78.475
-    },
-    {
-     "txt": "Ele desvia de *todos*.",
-     "ini": 82.76
+     "ini": 55.636
     }
    ],
-   "ini": 78.475,
-   "fim": 84.1
+   "ini": 55.636,
+   "fim": 57.321
   },
   {
-   "id": "f4",
+   "id": "x4",
    "pedacos": [
     {
-     "txt": "Só que ele desviou da *luz*.",
-     "ini": 86.1
+     "txt": "A *luz* chega antes.",
+     "ini": 60.721
     }
    ],
-   "ini": 86.1,
-   "fim": 87.49
+   "ini": 60.721,
+   "fim": 61.921
   },
   {
-   "id": "f5",
+   "id": "x5",
+   "pedacos": [
+    {
+     "txt": "*Pode pesquisar*.",
+     "ini": 63.421
+    }
+   ],
+   "ini": 63.421,
+   "fim": 64.181
+  },
+  {
+   "id": "x6",
+   "pedacos": [
+    {
+     "txt": "O *som* vem atrás.",
+     "ini": 65.881
+    }
+   ],
+   "ini": 65.881,
+   "fim": 67.121
+  },
+  {
+   "id": "x7",
+   "pedacos": [
+    {
+     "txt": "*Opa*.",
+     "ini": 68.271
+    }
+   ],
+   "ini": 68.271,
+   "fim": 68.676
+  },
+  {
+   "id": "x8",
    "pedacos": [
     {
      "txt": "Do *som*,",
-     "ini": 90.99
+     "ini": 72.376
     },
     {
      "txt": "ninguém *desvia*.",
-     "ini": 91.86
+     "ini": 73.246
     }
    ],
-   "ini": 90.99,
-   "fim": 92.89
+   "ini": 72.376,
+   "fim": 74.276
   },
   {
-   "id": "e2",
+   "id": "x9",
    "pedacos": [
     {
-     "txt": "Um ano sem *prova*.",
-     "ini": 99.29
+     "txt": "Tu segura com *tudo*.",
+     "ini": 75.176
     }
    ],
-   "ini": 99.29,
-   "fim": 100.385
+   "ini": 75.176,
+   "fim": 76.646
   },
   {
    "id": "e1",
    "pedacos": [
     {
      "txt": "A cidade *acordou* de novo.",
-     "ini": 101.585
+     "ini": 86.246
     },
     {
      "txt": "Menos *um*.",
-     "ini": 104.61
+     "ini": 89.271
     }
    ],
-   "ini": 101.585,
-   "fim": 105.23
+   "ini": 86.246,
+   "fim": 89.891
   },
   {
    "id": "e3",
    "pedacos": [
     {
      "txt": "E tu?",
-     "ini": 107.33
+     "ini": 93.191
     },
     {
      "txt": "Qual *poder* tu ia querer?",
-     "ini": 107.88
+     "ini": 93.741
     },
     {
      "txt": "*Comenta* aí.",
-     "ini": 109.235
+     "ini": 95.096
     }
    ],
-   "ini": 107.33,
-   "fim": 109.81
+   "ini": 93.191,
+   "fim": 95.671
   }
  ]
 }

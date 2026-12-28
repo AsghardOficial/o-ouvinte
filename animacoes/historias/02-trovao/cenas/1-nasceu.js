@@ -4,14 +4,14 @@ import * as C from '/motor/cenarios.js'; import * as N from '/motor/cenarios-cid
 import { pose, andar, ELENCO, aluno } from '/motor/personagem.js'; import { cam, ator, lente, vai, tela2, vivo } from '/motor/direcao.js'; import { golpe, tremor, chicote, junta, apaga } from '/motor/cinema.js';
 import { BEBE, MENINO, varios, lampejo, pisca } from './base.js';
 
-const ENF = { pele: '#a86a42', iris: '#5a3a22', cilios: true, cabelo: { tipo: 'coque', cor: '#2c1a22', testa: 36 }, elemento: 'x', semente: 61, roupa: { tipo: 'uniforme', cor: '#4fb3ae', punho: '#eafffb', barra: '#eafffb', calca: '#cfe9f0', pes: 'tenis', corPes: '#ffffff', faixa: false, escudo: false } };
-const MED = { ...ENF, pele: '#f3c49c', cabelo: { tipo: 'curto', cor: '#5a5468', testa: 36 }, oculos: true, semente: 62, roupa: { ...ENF.roupa, cor: '#f2f4ff', punho: '#c9d2ee', barra: '#c9d2ee', calca: '#3f4a7a' } };
+export const ENF = { pele: '#a86a42', iris: '#5a3a22', cilios: true, cabelo: { tipo: 'coque', cor: '#2c1a22', testa: 36 }, elemento: 'x', semente: 61, roupa: { tipo: 'uniforme', cor: '#4fb3ae', punho: '#eafffb', barra: '#eafffb', calca: '#cfe9f0', pes: 'tenis', corPes: '#ffffff', faixa: false, escudo: false } };
+export const MED = { ...ENF, pele: '#f3c49c', cabelo: { tipo: 'curto', cor: '#5a5468', testa: 36 }, oculos: true, semente: 62, roupa: { ...ENF.roupa, cor: '#f2f4ff', punho: '#c9d2ee', barra: '#c9d2ee', calca: '#3f4a7a' } };
 const MAE = { pele: '#a8683f', iris: '#5a3a22', cilios: true, cabelo: { tipo: 'longo', cor: '#241a3c', testa: 38 }, elemento: 'x', semente: 31, altura: .98, roupa: { tipo: 'moletom', cor: '#e8506a', punho: '#b83a52', barra: '#b83a52', calca: '#3a3f66', pes: 'tenis', corPes: '#f4f1ea' } };
 const AVO = { pele: '#8a5236', iris: '#4a3020', oculos: true, cabelo: { tipo: 'coque', cor: '#d6d0e2', testa: 36 }, elemento: 'x', semente: 33, altura: .92, roupa: { tipo: 'moletom', cor: '#3f9a7c', punho: '#2c7a60', barra: '#2c7a60', calca: '#5a4a6a', pes: 'pantufa', corPes: '#e8a0b0' } };
 
 /** o quarto do hospital: bebe no berco de manta roxa */
-function berco(S) {
-  const a = ator(S, BEBE, { caixa: [-.75, -.10, .75, 2.05] }), m = C.fofo(.78, .30, .44, C.lam('#7a2ac0'), .35), t = C.travesseiro('#fffaf0', .72, .40), el = Q.eletrico(a, 3); S.cena.add(m, t);
+export function berco(S, quem = BEBE, manta = '#7a2ac0') {
+  const a = ator(S, quem, { caixa: [-.75, -.10, .75, 2.05] }), m = C.fofo(.78, .30, .44, C.lam(manta), .35), t = C.travesseiro('#fffaf0', .72, .40), el = Q.eletrico(a, 3); S.cena.add(m, t);
   return { a, el, poe(T, p) { a.posa(pose({ olho: 'fechado', boca: 'linha', maoE: [-.20, -.12], maoD: [.20, -.12], tipoE: 'punho', tipoD: 'punho', bracoSobre: 1, cab: { incl: 6 } }, p), T); const dy = Math.sin(T * 2) * .003; a.obj.rotation.set(-.42, 0, 0, 'XYZ'); a.obj.position.set(0, .72 + dy, .12); m.position.set(0, .93 + dy, .15); t.position.set(0, 1.0, -.16); t.rotation.x = 1.0; } };
 }
 /** bolo de aniversario com seis velas */
