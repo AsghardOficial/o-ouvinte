@@ -90,6 +90,7 @@ O `three` vem do npm; aponte `THREE_DIR` para a pasta `three/build`. Quadros, mo
 - Mão no abafador: `maoE [-.29, .14]`, `maoD [.29, .14]` (mais para dentro tapa o rosto). Queda dura: girar de lado (`em(..., giro)`), nunca para trás.
 - Nuvem de `tempestade` atrás de alguém: `y` 70 e `z` -62 (mais baixa, tapa a cabeça). Braço levantado perto do rosto passa por trás da cabeça.
 - Dá para montar frases novas com pedaços de voz já gravados (`falas.json` + `ferramentas/montar_falas.py`): não gasta crédito.
+- MP4: use `-c:a aac -aac_coder fast -b:a 256k`. O codificador padrão criou um estalo de +3,4 dB num golpe seco. Meça o pico **no MP4 pronto**, não só no wav.
 - Identificador de plano não pode repetir na história (o som procura o plano pelo nome).
 - Começo de história: nunca copiar a abertura de vídeo de outra pessoa (ele pediu um começo só dele).
 - Fumaça de `pancadao` perto da câmera vira bola gigante: diminua `fum` e `r`.
