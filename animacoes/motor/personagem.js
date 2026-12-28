@@ -247,7 +247,7 @@ function lua(g, x, y, r, c = '#fff3cf') { g.fillStyle = c; g.beginPath(); g.arc(
 /** calcula as juntas da pose, em metros, no plano do personagem */
 export function ossos(P, c, t = 0) {
   const yaw = P.giro * PI / 2, C = cos(yaw), S = sin(yaw), res = sin(t * 2.2 + (c.semente || 0)) * .005, Q = [P.x, D.quadril + (P.y < 0 ? P.y * 1.30 : P.y)], lean = -P.tronco * PI / 180, ct = cos(lean), st = sin(lean), T = (x, y) => [Q[0] + x * ct - y * st, Q[1] + x * st + y * ct], TH = D.tronco * P.estica, o = { yaw, C, S, res, Q, lean, T, TH };
-  const base = T(0, TH + res); o.cab = [base[0] + P.cab.x + S * .012 - st * .02, base[1] + D.pescoco + D.r * .96 + P.cab.y];
+  const base = T(0, TH + res); o.cab = [base[0] + P.cab.x + S * .012 - st * .02, base[1] + D.pescoco + D.r * (.96 + ((c.cabecao || 1) - 1) * .86) + P.cab.y];
   for (const l of ['E', 'D']) {
     const s = l === 'E' ? -1 : 1, m = P['mao' + l], om = T(s * D.lomb * abs(C) * (P.estica > 1 ? 1 : 1), D.ombro * P.estica + res), al = T(m[0] * 1.10, D.ombro + m[1] * (m[1] < 0 ? 1.145 : 1.03)), [k, w] = braco2(om, al, D.braco, D.ante, s, S, P['cot' + l]); o['ombro' + l] = om; o['cot' + l] = k; o['pulso' + l] = w; o['an' + l] = atan2(w[1] - k[1], w[0] - k[0]);
     const pe = P['pe' + l], h = T(s * .072 * abs(C), -.005), dir = (abs(S) > .3 ? (S > 0 ? 1 : -1) : s * .6) * P['joelho' + l], [j, a] = ik(h, [pe[0], pe[1] + D.tornozelo], D.coxa * (1 - .66 * P.senta), D.canela, sign(dir) || 1); o['quadril' + l] = h; o['joelho' + l] = j; o['torn' + l] = a; o['pe' + l] = pe;
@@ -328,7 +328,7 @@ export class Personagem {
     };
     if (P.atras !== 'nada' && (lado || P.atrasLonge)) braco(longe, false);
     { const a = perna(longe, !lado); if (lado) { a(); } const b = perna(perto || 'D', true); p.tinta(pelve); if (!lado) { a(); } g.fillStyle = cc; g.fill(pelve); p.n.fillStyle = p.cil(T(0, -.1), T(0, .1), hbq * 2.05, M.pano); p.n.fill(pelve); b(); if (!lado) { g.strokeStyle = TINTA; g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(...T(0, -.03)); g.lineTo(...T(0, -.094)); g.stroke(); } }
-    const cabF = fase => { if (P.semCabeca === 1) return; p.guarda(); p.move(o.cab[0], o.cab[1]); p.gira(lean * .35 - P.cab.incl * PI / 180); cabeca(p, c, P, t, bal, fase); p.volta(); }, solto = ['longo', 'rabo'].includes(c.cabelo.tipo) && cos(P.cab.giro * PI / 2) > 0;
+    const cabF = fase => { if (P.semCabeca === 1) return; p.guarda(); p.move(o.cab[0], o.cab[1]); p.gira(lean * .35 - P.cab.incl * PI / 180); if (c.cabecao) p.escala(c.cabecao, c.cabecao); cabeca(p, c, P, t, bal, fase); p.volta(); }, solto = ['longo', 'rabo'].includes(c.cabelo.tipo) && cos(P.cab.giro * PI / 2) > 0;
     // ---- tronco (no espaco do quadril inclinado)
     if (solto) cabF(1);
     p.guarda(); p.move(Q[0], Q[1]); p.gira(lean); const sx = S >= 0 ? 1 : -1, hw = .170 * aC + .108 * aS, hb = .160 * aC + .110 * aS, y0 = -.050, y1 = TH + res, fc = S * .072, hem = lim(bal.x * .5 + P.vento * .05, -.06, .06), dentro = R.dentro || '#f1ead8';

@@ -15,13 +15,14 @@ import numpy as np
 from scipy import signal
 from scipy.fft import dct
 
-SR = 24000
+SR = 24000  # so para achar as palavras; o corte e feito em HQ, na gravacao original
+HQ = 48000
 pedaco = lambda p: re.sub(r'^\.\d+\s+', '', p.strip()); silencio = lambda p: float((re.match(r'\.\d+', p.strip()) or ['0'])[0])
 passa = lambda x, f, t='highpass', o=2: signal.sosfiltfilt(signal.butter(o, f, t, fs=SR, output='sos'), x)
 
 
-def ler(arq, extra=()):
-    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', arq, *extra, '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-'], capture_output=True, check=True)
+def ler(arq, extra=(), sr=SR):
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', arq, *extra, '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-'], capture_output=True, check=True)
     return np.frombuffer(r.stdout, '<f4').astype(float)
 
 
@@ -91,6 +92,12 @@ def assentar(voz, ts, corte):
     return r
 
 
+def grava_voz(y, arq):
+    """so tira o ronco abaixo de 60 Hz e acerta o volume: nada de esticar, mudar o tom ou saturar (isso deixa a voz robotizada)"""
+    y = signal.sosfiltfilt(signal.butter(2, 60, 'high', fs=HQ, output='sos'), y); y = y * .15 / np.sqrt((y[np.abs(y) > .01] ** 2).mean()); y *= min(1, .97 / np.abs(y).max())
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(HQ), '-ac', '1', '-i', '-', '-sample_fmt', 's16', arq], input=y.astype('<f4').tobytes(), check=True)
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('pasta'); ap.add_argument('vozes', nargs='*'); ap.add_argument('--guia'); ap.add_argument('--texto', action='store_true'); ap.add_argument('--vel', type=float, default=1.); ap.add_argument('--folga', type=float, default=.30); ap.add_argument('--saida'); o = ap.parse_args()
     rot = json.load(open(os.path.join(o.pasta, 'roteiro.json'), encoding='utf-8')); saida = o.saida or o.pasta; os.makedirs(saida, exist_ok=True)
@@ -98,9 +105,9 @@ def main():
         print('\n\n'.join(' '.join(pedaco(p) for p in x.replace('*', '').split('/')) for _, x, _ in rot['falas'])); return
     guia, tempo = ler(os.path.join(o.guia, 'narracao.flac')), json.load(open(os.path.join(o.guia, 'tempo.json'), encoding='utf-8')); G = {f['id']: f for f in tempo['falas']}
     falas = [(i, [pedaco(p) for p in x.split('/')], pa) for i, x, pa in rot['falas']]; quieto = {(i, k): silencio(p) for i, x, _ in rot['falas'] for k, p in enumerate(x.split('/'))}; todos = [(i, k) for i, ps, _ in falas for k in range(len(ps))]; assert all(len(G[i]['pedacos']) == len(ps) for i, ps, _ in falas), 'a guia e de outro roteiro: rode o narrar.py antes'
-    x = np.concatenate([np.zeros(int(.3 * SR))] + [np.concatenate([ler(v, ['-af', f'atempo={o.vel}'] if o.vel != 1 else []), np.zeros(int(.35 * SR))]) for v in o.vozes]); x = passa(x, 70); x *= .1 / np.sqrt((x[np.abs(x) > .01] ** 2).mean()); e = energia(x); corte = max(np.percentile(e, 3) + 9, np.percentile(e, 80) - 30)
+    junta = lambda sr: np.concatenate([np.zeros(int(.3 * sr))] + [np.concatenate([ler(v, ['-af', f'atempo={o.vel}'] if o.vel != 1 else [], sr), np.zeros(int(.35 * sr))]) for v in o.vozes]); X = junta(HQ); x = junta(SR); x = passa(x, 70); x *= .1 / np.sqrt((x[np.abs(x) > .01] ** 2).mean()); e = energia(x); corte = max(np.percentile(e, 3) + 9, np.percentile(e, 80) - 30)
     ts = achar(x, guia, tempo, [G[i]['pedacos'][k]['ini'] for i, k in todos]); em = assentar(x, ts, corte); em[0] = (0., fala_em(x, 0, len(x) / SR, corte)[0]); n = {q: j for j, q in enumerate(todos)}
-    t, out, novas = .35, [np.zeros(int(.35 * SR))], []; rampa = lambda y, a=.004, b=.012: y * np.minimum(1, np.minimum(np.arange(len(y)) / (a * SR), np.arange(len(y))[::-1] / (b * SR)))
+    t, out, novas = .35, [np.zeros(int(.35 * HQ))], []; rampa = lambda y, a=.004, b=.012: y * np.minimum(1, np.minimum(np.arange(len(y)) / (a * HQ), np.arange(len(y))[::-1] / (b * HQ)))
     ate = 0.
     for q, (i, ps, pausa) in enumerate(falas):
         j0 = n[(i, 0)]; a = em[j0][1] - .015; b = em[j0 + len(ps)][0] + .05 if j0 + len(ps) < len(em) else len(x) / SR; a, b = fala_em(x, max(0, a - .03), b, corte - 4); a = max(0, a - .02); b = min(len(x) / SR, b + .06)
@@ -112,13 +119,12 @@ def main():
             s0, s1 = em[j0 + k]; s0, s1 = max(s0, cortes[-1] + .05), max(s1, cortes[-1] + .06)
             quer = quieto[(i, k)]; tem = s1 - s0
             if tem > max(o.folga, quer) or tem < quer:  # corta o silencio longo demais, ou abre espaco para o golpe
-                v = quer or o.folga; c0, c1 = min(v * .55, tem * .5), min(v * .45, tem * .5); partes.append(np.concatenate([rampa(x[int(cortes[-1] * SR):int((s0 + c0) * SR)]), np.zeros(int(max(0, v - c0 - c1) * SR))])); pos += len(partes[-1]) / SR; cortes.append(s1 - c1); marca.append(pos + c1)
+                v = quer or o.folga; c0, c1 = min(v * .55, tem * .5), min(v * .45, tem * .5); partes.append(np.concatenate([rampa(X[int(cortes[-1] * HQ):int((s0 + c0) * HQ)]), np.zeros(int(max(0, v - c0 - c1) * HQ))])); pos += len(partes[-1]) / HQ; cortes.append(s1 - c1); marca.append(pos + c1)
             else: marca.append(pos + s1 - cortes[-1])
-        partes.append(x[int(cortes[-1] * SR):int(b * SR)]); y = np.concatenate([rampa(p) for p in partes]); d = len(y) / SR
-        novas.append({'id': i, 'ini': round(t, 3), 'fim': round(t + d, 3), 'pedacos': [{'txt': p, 'ini': round(t + m, 3)} for p, m in zip(ps, marca)]}); z = int(pausa * SR); out += [y, np.zeros(z)]; t += d + z / SR
+        partes.append(X[int(cortes[-1] * HQ):int(b * HQ)]); y = np.concatenate([rampa(p) for p in partes]); d = len(y) / HQ
+        novas.append({'id': i, 'ini': round(t, 3), 'fim': round(t + d, 3), 'pedacos': [{'txt': p, 'ini': round(t + m, 3)} for p, m in zip(ps, marca)]}); z = int(pausa * HQ); out += [y, np.zeros(z)]; t += d + z / HQ
         print(f"{i} {novas[-1]['ini']:7.2f} -> {novas[-1]['fim']:7.2f}  " + ' | '.join(f"{p['ini'] - novas[-1]['ini']:.2f} {p['txt']}" for p in novas[-1]['pedacos']))
-    y = np.concatenate(out); y = passa(y, 75); r = np.sqrt((y[np.abs(y) > .01] ** 2).mean()); y *= .15 / r; y = np.tanh(y * 1.05) / 1.05
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-ar', '48000', '-sample_fmt', 's16', os.path.join(saida, 'narracao.flac')], input=(np.clip(y, -1, 1)).astype('<f4').tobytes(), check=True)
+    grava_voz(np.concatenate(out), os.path.join(saida, 'narracao.flac'))
     json.dump({'duracao': round(t, 3), 'falas': novas}, open(os.path.join(saida, 'tempo.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1); print(f'duracao {t:.1f} s; antes {tempo["duracao"]:.1f} s')
     json.dump([[*q, round(u, 3)] for q, u in zip(todos, [w[1] for w in em])], open(os.path.join(saida, 'emendas.json'), 'w')) if o.saida else None
 

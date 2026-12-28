@@ -32,10 +32,12 @@ aqui. Não mexa no `index.html`, na versão do jogo nem em `assets/`, e não use
    **Narrador combinado: Will** (`Will - Relaxed Optimist`, `bIHbv24MWmeRgasZH58o`, modelo `eleven_v4`): ele pediu pelo nome. Reserva: Vagner De souza
    (`IlrWo5tGgTuxNTHyGhWD`), o mais parecido na medida com o áudio que ele mandou. Fala grave, calma e seca: comece cada bloco com
    `[low-pitched voice, confident deadpan storyteller, Brazilian accent, steady quick pace]` (nas lutas, `intense`) e use poucos "!".
-   Ele NÃO quer o Will muito grave: quer o **jeito** do áudio dele (calmo, cheio, poucas pausas). Depois do encaixe rode `ferramentas/acertar_voz.py historias/NN-nome ORIGINAL.flac
-   --tom=-0.5 --calma 1.2 --refs audio_dele.wav` (guarde o original antes): não muda o começo das legendas, então o render continua valendo.
+   Ele NÃO quer o Will muito grave: quer o **jeito** do áudio dele (calmo, cheio, poucas pausas). A etiqueta que ficou mais natural foi
+   `[low-pitched voice, natural conversational storyteller, Brazilian accent, steady pace]`.
+   **Nunca esticar, mudar o tom nem saturar a voz por programa: ele ouviu e achou robotizado.** `encaixar_voz.py` só corta e junta o original (48 kHz).
+   Trocar só o começo sem refazer o resto: `ferramentas/trocar_comeco.py` (os quadros depois do trecho trocado continuam valendo).
    Confira a gravação com um transcritor: "tu empurra" saiu soando como palavrão e virou "tu segura". Evite "tu" antes de "em...".
-   Com `excited` a voz sobe demais; baixar o tom depois, por programa, piora. Téo se escreve `/tˈɛʊ/`. História de 2min40 gasta uns 2.200 créditos.
+   Com `excited` a voz sobe demais. Téo se escreve `/tˈɛʊ/`. História de 2min40 gasta uns 2.200 créditos.
 4. `historias/NN-nome/cenas.js` e `cenas/*.js`: cada plano é `[id, início, () => { monta; return { cena, quadro(t, T, D) } }]`.
    O início vem da fala: `F0('id da fala', pedaço) - .1`. Copie a história 01 como modelo.
 5. Confira antes de renderizar tudo: `node ferramentas/renderizar.mjs NN-nome --saida /tmp/x --amostra plano:A1,A2:5 --folha /tmp/x.jpg --escala .3`.
@@ -56,6 +58,8 @@ O `three` vem do npm; aponte `THREE_DIR` para a pasta `three/build`. Quadros, mo
   `pressao`, `cupula`, `grade`, `espiral`, `sol`, `chama`, `raio`, `racha`, `fumaca`, `penas`, `bolha`, `confete`, `nevoa`, `luzFx` e outros.
 - `motor/nucleo.js`: acabamento da imagem. O `pos` de cada quadro aceita foco, vinheta, brilho, tinta, calor, lentes (buraco negro), raios e linhas.
 - `motor/cenarios.js`: quarto, pátio, corredor, sala, refeitório, Coliseu por dentro e por fora, e objetos.
+- `motor/cenarios-cidade.js`: cidade à noite com lua gigante (`cidade`, `lua`, `hospital` que decola), `bercario`, `salaCasa` (móveis soltos para
+  virar), `cachorro`, `vazio` e `medalhao`. Criança: `{ ...ELENCO.x, altura: .62, cabecao: 1.38 }`; silhueta: `ator.tinge('#0a0414', .97)`.
 - `motor/legendas.js`: legenda, faixa do elemento, medida, placar, balão de pancada. `motor/som.py`: efeitos e instrumentos sintetizados
   (`golpao`, `shing`, `chupa`, `cristal`, `aura`, `entulho`, `garra`…).
 
@@ -64,6 +68,8 @@ O `three` vem do npm; aponte `THREE_DIR` para a pasta `three/build`. Quadros, mo
 - A tela é estreita: meia largura visível = distância × tan(fov/2) × 0,5625. Confira se ninguém ficou cortado.
 - Sobrancelha: `sobr.ang` negativo é bravo, positivo é triste. Lente perto de rosto: `f` até 0,13, senão deforma.
 - Chama fora da `caixa` do ator fica borrada pelo desfoque: aumente a `caixa`. Em close, faísca pequena (`g` .16 a .34) e luz fraca, senão estoura.
+- Identificador de plano não pode repetir na história (o som procura o plano pelo nome).
+- Começo de história: nunca copiar a abertura de vídeo de outra pessoa (ele pediu um começo só dele).
 - Fumaça de `pancadao` perto da câmera vira bola gigante: diminua `fum` e `r`.
 - Voz sempre acima do fundo: `mixar.py` abre espaço sozinho na faixa da fala e deixa todas as frases com a mesma força. Confira com `--partes`.
   Palavra colada num golpe entra em `LIMPA`, no `som.py` da história.

@@ -228,11 +228,11 @@ class Mesa:
             y = y - signal.sosfiltfilt(signal.butter(1, 220, 'high', fs=SR, output='sos'), y, axis=0) * (1 - liso(k, 20))[:, None]
         y = limita(passa(y - signal.sosfiltfilt(signal.butter(1, 180, 'low', fs=SR, output='sos'), y, axis=0) * .30 * env, 38), .74)  # o fundo tem teto proprio: um golpe forte nao empurra a voz para baixo
         v = voz if voz.ndim == 2 else np.stack([voz, voz], 1); v = np.pad(v, ((0, max(0, self.n - len(v))), (0, 0)))[:self.n]; return y + v * vol_voz, y
-def amacia(v, corte=4800, alvo=.34):
+def amacia(v, corte=5200, alvo=.46):
     """amacia o "s" e o "ch" da voz: so o agudo desce, e so no instante em que passa do ponto"""
     alto = signal.sosfiltfilt(signal.butter(2, corte, 'high', fs=SR, output='sos'), v); forca = lambda x, f: np.sqrt(np.maximum(signal.sosfiltfilt(signal.butter(1, f, 'low', fs=SR, output='sos'), x ** 2), 1e-12))
-    return v - alto * (1 - np.clip(forca(v - alto, 1.6) * alvo / np.maximum(forca(alto, 70), 1e-6), .22, 1))
-def nivela(v, alvo=.20, forca=.75, sobe=2.4, desce=.9):
+    return v - alto * (1 - np.clip(forca(v - alto, 1.6) * alvo / np.maximum(forca(alto, 70), 1e-6), .45, 1))
+def nivela(v, alvo=.20, forca=.45, sobe=1.8, desce=.85):
     """deixa todas as frases com a mesma forca: palavra dita baixinho sobe, grito desce um pouco"""
     p = signal.sosfiltfilt(signal.butter(1, 1.6, 'low', fs=SR, output='sos'), v ** 2); a = signal.sosfiltfilt(signal.butter(1, 1.6, 'low', fs=SR, output='sos'), (np.abs(v) > .012).astype(float)); r = np.sqrt(np.maximum(p, 1e-9) / np.clip(a, .15, 1))
     return v * np.clip((alvo / np.maximum(r, 1e-4)) ** forca, desce, sobe)

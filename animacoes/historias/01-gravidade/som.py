@@ -4,7 +4,7 @@ from som import *  # noqa: F401,F403
 B, V, FIM = {}, [], {}
 
 
-LIMPA = [('r4', 2, .32), ('f5', 2, .32), ('f1', 1, .45), ('r5', 0, .5), ('f4', 0, .5)]  # palavras coladas num golpe: (fala, pedaco, quanto sobra do fundo)
+LIMPA = [('n2', 1, .34), ('n4', 3, .34), ('n5', 2, .30), ('n7', 1, .34), ('n7', 3, .5), ('r4', 2, .22), ('r3', 1, .40), ('l1', 1, .5), ('f2', 1, .5), ('f3', 0, .5), ('f5', 2, .32), ('f1', 1, .45), ('r5', 0, .5), ('f4', 0, .5)]  # palavras coladas num golpe: (fala, pedaco, quanto sobra do fundo)
 
 def efeitos(M, P, F):
     f, amb = M.fx, M.ambiente
@@ -13,28 +13,56 @@ def efeitos(M, P, F):
     for _ in range(26):  # passarinhos la fora
         a = g.uniform(0, 22.5); b = g.uniform(2600, 4600)
         for k in range(g.integers(2, 5)): x = osc(expo(.09, b, b * g.uniform(1.1, 1.5))) * np.sin(np.pi * tt(.09) / .09); i = int((a + k * .14) * SR); quarto[i:i + len(x)] += x * .10
-    ar = passa(ruido(20., 91), 90, 480); ar /= np.abs(ar).max(); fg = fogo(12., 92)
+    ar = passa(ruido(20., 91), 90, 480); ar /= np.abs(ar).max(); fg = fogo(12., 92); tn = tt(12.)
+    grilo = lambda f0, r, s: osc(f0, 12.) * np.clip(np.sin(TAU * 31 * tn), 0, 1) * (np.sin(TAU * r * tn + s) > .15) * .10
+    grilos = signal.sosfiltfilt(signal.butter(1, 60, 'low', fs=SR, output='sos'), np.ones_like(tn)) * (grilo(4350, 1.7, 0) + .6 * grilo(3890, 1.3, 2)); noite = grilos + passa(ruido(12., 93), 90, 420) * .22
+    def voz_(d, f0, forma, s=5, sopro=.25):  # vozinha de desenho: bocejo, latido, susto
+        x = signal.sawtooth(TAU * np.cumsum(curva(d, *[(a * d, q) for a, q in f0])) / SR) + ruido(d, s) * sopro; y = sum(passa(x, a * .82, a * 1.2) * v for a, v in forma); u = tt(d) / d; return norma(y * np.sin(np.pi * np.clip(u, 0, 1) ** .7) ** .8)
+    bocejo = lambda d=.95, k=1.: voz_(d, ((0, 330 * k), (.35, 470 * k), (1, 210 * k)), ((620 * k, 1), (1150 * k, .6), (2700, .15)))
+    late = lambda s=1: norma(voz_(.13, ((0, 520), (.3, 640), (1, 300)), ((700, 1), (1500, .8), (2600, .4)), s, .8))
     # cada virada rapida de camera assobia para o lado em que gira
     for a, d, l in V: f(vush(d * 1.9, 420, 3000, .5), a - d * .35, .40, .6 * l)
-    # quarto
-    amb(quarto, 0, 3.4, .5, .4, .3); amb(quarto, P['C1'], P['G1'], .4)
-    a2 = P['A2']; f(garra(.16), .04, .10); f(shing(1.2), .38, .34, 0, .5); f(pulso(1.0), .40, .42); f(campo(.9, 52, 1.5), .35, .38); f(chupa(.46), a2 - .46, .60); f(grave(.7, 120, 30), a2 - .01, .55); f(vush(.4, 260, 1800), a2 + .04, .20)
-    f(pano(.35), P['A2'] + .1, .22); f(vush(.4, 500, 1500), P['A2'] + .1, .10)
-    a3 = P['A3']; f(pulso(1.1), B['A3'][0] - .04, .55); f(aura(1.1, 62), a3 + .2, .20); f(campo(1.3, 48, 1.3), a3 + .1, .42); f(vush(.35, 900, 3200, .8), a3 + .16, .22, .3); f(clique(1500), a3 + .30, .25)
-    # patio
-    amb(mur, P['B1'], P['C1'], .16, .3, .3); f(vush(1.5, 300, 900, .5), P['B1'], .13); f(junta((sino(587, 2.4, 1.8), 0), (sino(440, 2.4, 1.8), .7)), P['B1'] + .1, .20, 0, .5)
-    b2 = B['B2'][0]; f(estalo(), b2, .55); f(labareda(.7), b2 + .01, .55); amb(fg, b2 + .2, P['B3'], .24); f(labareda(.45, 3), P['B2b'] + .74, .42, .2); f(bip(1250, .07), P['B2b'] + .96, .05, .3)
-    f(vush(.3, 900, 2600), P['B3'] + .15, .22, -.5); f(cristal(1.1), B['B3'][0], .55); f(gelo(1.0, 110), P['B3'] + .28, .42); f(gelo(.35, 30, 3), P['B3'] + .85, .32, .4); f(sino(2794, .9), P['B3'] + 1.05, .14, .4)
-    for a in (.35, 1.4): f(ronco(1.5), P['C1'] + a, .20, -.1)
-    # despertador
-    al = despertador(5.); d1b, d2 = P['D1b'], P['D2']; f(al[:int((d1b - P['D1']) * SR)], P['D1'], .52); f(passa(al[:int((d2 - d1b) * SR)], None, 900), d1b, .95); f(garra(.16, 3), d1b + .10, .12); f(coracao(), d1b + .02, .35)
-    f(borda(al[:int(.95 * SR)], .002, .2), d2, .40, .3); f(pulso(.9), d2 + .36, .55, .3); f(vush(.6, 300, 1500), d2 + .55, .3, .4); f(pano(.2), d2 + .06, .2, -.2)
-    d3 = P['D3']; f(borda(al[:int(.62 * SR)], .05, .01), d3, .30); f(pof(), d3 + .62, .55); f(bate('aro'), d3 + .62, .4); f(passa(al[:int(1.72 * SR)], None, 3300), d3 + .64, .34, 0, .3)
-    for i, a in enumerate((.86, 1.10, 1.34)): f(bate('aro'), d3 + a, .22 - i * .05)
-    f(campo(4.2, 55, 1.15), P['E1'], .13); f(pano(.8), P['E1'] + .4, .30); f(vush(1.1, 250, 900), P['E1'] + .45, .20); f(pano(.5, 5), P['E1'] + 1.2, .16, .4)
-    f(rangido(1.0), P['E2'] + .05, .34, .1); f(rangido(.6, 4), P['E2'] + 1.0, .2, .2); f(vush(1.6, 200, 700, .5), P['E2'], .18)
-    for i in range(6): f(bolha(380 + i * 55, .15), P['F1'] + .2 + i * .2, .20, -.2 + i * .1)
-    f(bolha(260, .4, 2.0), P['F1'] + .15, .22); f(bolha(520, .3, 1.8), P['F2'] + .05, .26); f(sino(1568, 1.6, 2.2), P['F2'] + .35, .13, 0, .5); f(brilho(1.2, 9, 1400, 9), P['F2'] + .9, .07, 0, .5)
+    # a noite em que ele nasceu: a lua desce para olhar
+    z = {k: P[f'Z{k}'] for k in range(1, 20)}; gz = {k: B[f'Z{k}'][0] for k in (4, 5, 7, 9, 11, 13, 16, 18)}
+    amb(noite, 0, z[6], [(0, .34), (z[2], .30), (z[2] + 1.2, .10), (z[4], .06)], .02, .1)
+    f(vush(1.5, 1500, 260, .45), .02, .40, 0, .4); f(vushp(.8, 700, 2), .05, .26, -.7); f(vushp(.8, 900, 3), .16, .26, .7); f(brilho(1.4, 9, 1500, 10), .5, .08, 0, .6); f(sino(523, 2.6, 1.6), 1.0, .12, 0, .6)
+    f(campo(1.75, 40, 1.7), z[2] - .05, .42, 0, .3); f(subida(1.5, 70, 420), z[2] + .05, .14); f(vush(1.5, 160, 900, .9), z[2] + .05, .34)
+    for i in range(16): f(tique(2300 + i * 70), z[2] + .08 + 1.40 * (i / 16) ** 1.25, .10)
+    for i in range(3): f(zap(.10, i + 3), z[2] + .75 + i * .24, .10, (-.6, .6, -.3)[i])
+    f(bolha(170, .62, 2.6), z[3] + .04, .34, 0, .3); f(rangido(.5, 7), z[3] + .14, .10, .2); f(tique(1500), z[3] + .74, .16, -.2); f(tique(1500), z[3] + .84, .16, .2); f(brilho(.9, 15, 2100, 7), z[3] + .55, .07, 0, .6)
+    # o hospital sai do chao
+    a = gz[4]; f(chupa(.3), a - .30, .4); f(golpao(1.0, 41, .5), a, .72); f(grave(1.5, 90, 30, .5, 1.8), a, .55); f(entulho(1.2, 30, 42), a + .05, .42); f(campo(1.3, 46, 1.6), a, .40); f(rangido(.9, 12), a + .15, .26, -.3)
+    for i in range(6): f(zap(.12, i + 20), a + .1 + i * .15, .12, np.sin(i * 2.4) * .8)
+    a = gz[5]; f(pulso(1.5), a - .02, .80); f(golpao(1.0, 43, .7), a, .62); f(subida(1.4, 55, 330), a, .26); f(vush(1.5, 140, 800, .4), a, .42); f(entulho(1.4, 34, 44), a + .10, .34); f(campo(1.6, 58, 1.5), a, .36); amb(pan, a, z[6], .16, .05, .02)
+    for i in range(5): f(junta((bip(740, .10), 0), (bip(560, .10), .12)), a + .25 + i * .25, .05, -.5)
+    f(rangido(.8, 15), a + .35, .20, .4)
+    # la dentro, calma: o monitor apita, as coisas boiam e ele boceja
+    a = z[6]; bo = F('n3', 1); f(campo(1.8, 72, 1.1), a, .20, 0, .4); f(brilho(1.5, 21, 1700, 9), a + .05, .08, 0, .6); [f(bip(1180, .07), a + .10 + i * .55, .05, .5) for i in range(3)]; [f(bolha(420 + i * 90, .16), a + .2 + i * .31, .11, np.sin(i * 2) * .6) for i in range(5)]
+    f(bocejo(.95, 1.35), bo - .16, .17, 0, .3); f(pulso(.7), bo + .02, .30); f(nham(4), bo + .74, .14)
+    # ele fecha a boca: tudo cai
+    a = gz[7]; f(queda(.36, 1300, 300), z[7] - .02, .26); f(vush(.36, 1600, 200, .8), z[7], .42); M.corta(a - .05, a); f(golpao(1.6, 45, 1.), a, 1.); f(explosao(1.6, 46), a, .42); f(grave(1.3, 110, 28), a, .7); f(entulho(1.2, 40, 47), a + .06, .5); f(caco(.6, 48), a + .04, .26, .4)
+    for i, q in enumerate((.10, .19, .27, .36)): f(pof(.3, 50 + i), a + q, .34, (-.7, .6, .8, -.3)[i])
+    for i in range(3): f(junta((bip(880, .08), 0), (bip(660, .08), .10)), a + .24 + i * .21, .07, -.6)
+    f(vush(.5, 500, 3000, .6), a + .32, .26, .3)
+    # seis anos: cereal, cachorro e o soluco
+    a = z[8]; amb(quarto, a, z[10], .42, .1, .05); [f(sino(2500 + i * 330, .16, 26), a + .22 + i * .34, .10, -.2) for i in range(4)]; [f(nham(30 + i), a + .30 + i * .30, .16) for i in range(3)]; [f(pano(.10, 60 + i), a + .3 + i * .17, .07, .6) for i in range(5)]
+    a = gz[9]; f(subida(.62, 240, 760), z[9] + .24, .10); f(rangido(.5, 33), z[9] + .30, .08); M.corta(a - .07, a, .1); f(junta((bolha(330, .10, 3.2), 0), (bolha(900, .07, .5) * .6, .10)), a, .80, 0, .3); f(estalo(), a, .34); f(pulso(1.2), a + .02, .72); f(golpao(.6, 34, .1), a + .01, .40); f(caco(.3, 9), a + .05, .12, -.3)
+    a = z[10]; f(campo(1.2, 50, 1.8), a - .05, .46); f(subida(1.1, 90, 700), a, .22); f(vush(1.2, 220, 1900, .75), a, .50); f(rangido(.8, 35), a + .1, .26, .4); f(entulho(1.0, 22, 36), a + .15, .22); [f(late(i + 1), a + q, .24, .6) for i, q in enumerate((.12, .34, .78))]; [f(sino(1700 + i * 260, .3, 16), a + .1 + i * .13, .07, np.sin(i * 2.2) * .8) for i in range(7)]
+    a = gz[11]; f(golpao(1.2, 51, .4), a, .84); f(caco(.7, 52), a + .03, .36, -.4); f(entulho(.8, 20, 53), a + .06, .26); f(bate('taiko'), a, .4); [f(pof(.3, 54 + i), a + q, .30, (.7, -.7, .3)[i]) for i, q in enumerate((.06, .14, .24))]; f(late(7), a + .30, .14, -.5)
+    f(vush(.52, 500, 2100, .5), z[11] + .58, .30, 0, .2); f(tique(), z[11] + 1.06, .2); f(nham(5), z[11] + 1.22, .30); f(nham(6), z[11] + 1.44, .26)
+    # o nome do elemento
+    a = z[12]; f(campo(2.6, 44, 1.4), a, .22, 0, .4)
+    for i, n_ in enumerate((69, 71, 74, 76, 78, 81, 83)): f(shing(.5, 1900 + i * 240, i), a + .16 + i * .045, .09, np.sin(i * .9) * .7); f(sino(hz(n_ + 12), .8, 6), a + .20 + i * .045, .08, np.sin(i * .9) * .7, .5)
+    f(bolha(520, .20, 1.7), a + .62, .26, .3); a = gz[13]; f(chupa(a - z[13] + .06), z[13] - .02, .60); f(subida(a - z[13], 160, 1500), z[13], .16); [f(vushp(.3, 800 + i * 170, i), z[13] + .05 + i * .06, .22, np.sin(i * 2) * .8) for i in range(7)]; M.corta(a - .04, a, .1)
+    f(golpao(1.2, 57, .2), a, .90); f(pulso(1.4), a, .74); f(aura(1.4, 58), a, .26); f(shing(1.2, 1700), a, .18, 0, .5); f(sino(294, 2.4, 1.6), a, .20, 0, .5)
+    # a carta voa ate a Academia
+    a = z[14]; f(vush(2.6, 260, 2200, .55), a, .50, 0, .2); [f(pano(.12, 70 + i), a + .1 + i * .15, .13, np.sin(i * 1.7) * .6) for i in range(16)]; f(brilho(1.8, 25, 1600, 14), a + .1, .09, .2, .5); amb(fes, a + .5, z[15], [(a + .5, .10), (a + 2.2, .34)], .2, .02); f(labareda(.7, 71), a + 1.1, .30, .6); f(zap(.3, 72), a + .85, .22, -.6); f(gelo(.6, 40, 73), a + 1.3, .20, .5); f(junta((sino(587, 2.0, 2), 0), (sino(440, 2.0, 2), .55)), a + .2, .16, -.2, .5)
+    # todo mundo esperava um heroi
+    a = z[15]; amb(fes, a, z[16] + .02, .42, .02, .03); amb(fg, a, z[16], .20); f(gelo(.5, 40, 74), a + .05, .24, .3); [f(zap(.16, 75 + i), a + .2 + i * .22, .12, -.5) for i in range(3)]
+    a = gz[16]; f(golpao(1.2, 78, .3), a, .80); f(grave(1.6, 80, 34, .5, 1.6), a, .5); f(shing(1.6, 1500), a + .02, .26, 0, .6); amb(ar, a, z[17] + .3, .55, .05, .3); [f(pano(.32, 80 + i), a + .15 + i * .26, .24, .4) for i in range(5)]; amb(fes, a + .1, z[17] + .12, .16, .1, .08)
+    a = z[17]; f(queda(.42, 620, 240), a + .10, .12); f(pano(.45, 86), a + .22, .30, .3); f(pof(.35, 87), a + .62, .42, .3); f(bocejo(.95), a + .42, .24, 0, .2); f(estalo(), a + 1.24, .10)
+    a = gz[18]; f(vush(.34, 900, 300, .8), a - .34, .24); f(pof(.5, 88), a, .80, .1); f(pano(.35, 89), a + .02, .30, .1); f(grave(.35, 120, 50), a, .30); f(vush(.4, 300, 900), a + .36, .10)
+    a = z[19]; amb(grilos, a, P['G1'] - .06, .60, .04, .05); f(avesso(labareda(.26, 90)), a + .14, .30, -.5); f(vush(.3, 3000, 900, .3), a + .34, .12, -.5); f(estalo(), a + .55, .10, .3)
     # corredor
     g1, g2, h1 = P['G1'], P['G2'], P['H1']; amb(mur, g1, P['H2'] + .3, [(g1, .26), (g2, .26), (g2 + .1, .10), (h1, .10), (h1 + .4, .22)]); f(sirene_aula(.5), g1, .16, .5)
     for i in range(16): f(passo_(16 + i % 5, 90 + i % 3 * 12), g1 + .05 + i * .115, .20, np.sin(i * 2.1) * .7)
@@ -67,7 +95,7 @@ def efeitos(M, P, F):
     for i, (a, p) in enumerate(((.05, .8), (.40, -.8), (.78, .8), (1.15, -.7))): f(vushp(.5, 800 + i * 160, i), m3 + a, .42, p)
     f(bate('aro'), m3 + 1.74, .4); f(sino(1568, .7), m3 + 1.76, .16); amb(fg, n1 + .8, P['N3'], [(n1 + .8, 0), (n1 + 1.4, .30), (P['N2'] + 1.5, .22), (P['N2'] + 1.7, .75), (P['N3'], .55)])
     f(grave(1.6, 70, 38, .5, 1.5), n1 + .22, .6); f(passo_(16, 60), n1 + .25, .6); f(passo_(17, 60), n1 + .55, .6); f(tique(), n1 + 1.1, .2); n2, n3, n3b = B['N2'][0], P['N3'], B['N3b'][0]; f(labareda(.9, 8), B['N1'][0], .5); f(grave(.9, 100, 34), B['N1'][0], .5)
-    f(chupa(.42), n2 - .42, .55); M.corta(n2 - .10, n2); f(golpao(1.5, 33, .6), n2, .95); f(labareda(1.3), n2 + .01, .85); amb(fg, n3, P['N5'], .34)
+    f(chupa(.42), n2 - .42, .55); M.corta(n2 - .10, n2); f(golpao(1.5, 33, .6), n2, .80); f(labareda(1.3), n2 + .22, .60); amb(fg, n3, P['N5'], .34)
     f(shing(.8, 1500), n3 + .04, .26); f(avesso(labareda(.7, 12)), n3 - .02, .55); f(aura(.7, 60, 5, True), n3, .45); f(garra(.2), n3b - .17, .6); f(labareda(.7, 4), n3b, .8); f(golpao(.8, 34, .1), n3b, .6); f(estalo(), n3b + .02, .3)
     f(vush(.22, 700, 2800, .8), P['N4'], .4); f(estalo(), P['N4'] + .12, .3, .3); f(vush(.32, 500, 3000), P['N5'] - .22, .45, .3)
     # Coliseu
@@ -154,14 +182,23 @@ def musica(M, P, F):
             for k in (1, 3): ac('pizz', H, t + k * q, .3, .12 * v, .3); b('estala', t + k * q, .14 * v)
             for k in range(8): b('ganza', t + k * q / 2, (.07 if k % 2 else .035) * v, .3)
             if mar: [n('marimba', H[(0, 2, 1, 2, 0, 1)[k]] + 12, t + (0, .75, 1.5, 2, 2.75, 3.5)[k] * q, .3, .13 * v, -.25) for k in range(6)]
-    # 0-9,5 abertura sonhadora
-    q = P['C1'] / 16; tema('caixinha', .0, q, .24, 0, 15); [ac('cordas', [x - 12 for x in H] + [H[1]], i * 4 * q, 4 * q, .055) for i, H in enumerate((D, G, Bm, A))]
-    for i in range(6, 16): n('pizz', (38, 38, 43, 43, 47, 45)[min(5, i // 3)] + (0, 7)[i % 2], i * q, .4, .22)
-    leve(P['B1'], P['C1'], 2, (G, A), .8, False); ac('cordas', (50, 57, 62), P['C1'], 2.2, .05)
-    # 12-26,6 acordando sem peso
-    leve(P['D2'] + .95, P['E1'], 1, (D,), .8); a0 = P['E1']; q = (P['G1'] - a0) / 16
-    leve(a0, P['G1'], 4, (G, D, Em, A), .75); [ac('cordas', H, a0 + i * 4 * q, 4 * q, .06) for i, H in enumerate((G, D, Em, A))]
-    for i in range(30): H = (G, D, Em, A)[i // 8]; n('caixinha', (list(H) + [H[0] + 12])[i % 4] + 12, a0 + i * q / 2, .5, .09, np.sin(i) * .4, .6)
+    # a noite: cancao de ninar enquanto a lua desce
+    z = {k: P[f'Z{k}'] for k in range(1, 20)}; gz = {k: B[f'Z{k}'][0] for k in (4, 5, 7, 9, 11, 13, 16, 18)}; q = z[4] / 8.2; tema('caixinha', .05, q, .27, 0, 8, eco=.6); [ac('cordas', H, i * 4 * q, 4 * q, .06) for i, H in enumerate(((50, 57, 62, 66), (43, 55, 62, 67)))]; ac('coro', (50, 57, 62), z[2], z[4] - z[2] - .2, .06, .7)
+    # o hospital sobe: assombro
+    ac('tremulo', (38, 45, 50, 57), z[4], gz[5] - z[4], .15); [b('taiko', gz[4] + i * (gz[5] - gz[4]) / 5, .30 + i * .07) for i in range(5)]; a = gz[5]; b('taiko', a, .75); b('prato', a, .30); ac('metais', (38, 45, 50, 57, 62), a, 1.3, .15); ac('coro', (62, 66, 69, 74), a, 1.4, .16, .8); [n('metais', m, a + k, d, .16) for k, m, d in ((.10, 62, .28), (.42, 69, .28), (.74, 74, .70))]; [n('curto', 50 + (0, 7, 12, 16)[i % 4], a + i * .12, .12, .15) for i in range(11)]
+    # la dentro so a caixinha
+    [n('caixinha', m, z[6] + .12 + i * .30, .5, .17, np.sin(i) * .4, .7) for i, m in enumerate((86, 81, 78, 81, 85))]; ac('cordas', (62, 66, 69), z[6], 1.6, .045)
+    a = gz[7]; b('taiko', a, .85); b('prato', a, .24); ac('metais', (26, 38, 45), a, .5, .20); n('caixinha', 74, a + .62, .5, .14, .2, .7)
+    # seis anos
+    leve(z[8], gz[9], 1, (G,), .95); a = z[10]; r = gz[11] - a; ac('tremulo', (50, 57, 62, 68), a, r, .15); [n('marimba', 62 + i, a + r * i / 14, .2, .17, np.sin(i) * .5) for i in range(14)]; [b('taiko2', a + r * (i / 9) ** .85, .20 + i * .035) for i in range(9)]; a = gz[11]; b('taiko', a, .75); b('prato', a, .24); ac('metais', (38, 45, 50), a, .4, .18); n('pizz', 50, z[11] + 1.10, .5, .34); n('pizz', 57, z[11] + 1.34, .5, .30)
+    # o nome
+    a, c = z[12], gz[13]; ac('coro', (50, 57, 64), a, c - a - .1, .13, .7); ac('tremulo', (45, 52, 57), z[13], c - z[13], .14); [n('caixinha', (74, 81, 86, 88, 93, 90)[i % 6], a + .16 + i * .17, .4, .09, np.sin(i * 1.9) * .6, .8) for i in range(9)]; b('taiko', c, .80); b('prato', c, .30); ac('metais', (38, 45, 50, 53, 62), c, 1.1, .16); ac('coro', (62, 65, 69, 74), c, 1.2, .14, .8)
+    # a carta e a Academia
+    leve(z[14], z[15], 2, (G, A), .9); q = (z[15] - z[14]) / 8; tema('metais', z[14], q, .13, -12, 8); tema('cordas', z[14], q, .09, 0, 8); b('prato', z[14], .16)
+    a, c = z[15], gz[16]; [b('caixa', a + (c - a) * (i / 16) ** .9, .08 + .012 * i, .2) for i in range(16)]; ac('tremulo', (45, 57, 61, 64), a, c - a, .14); [n('metais', m, a + (c - a) * k, .2, .13) for k, m in ((.45, 57), (.7, 61), (.85, 64))]
+    # o heroi... e o travesseiro
+    a = gz[16]; b('taiko', a, .85); b('prato', a, .34); ac('metais', (38, 45, 50, 57), a, 1.2, .16); ac('coro', (62, 66, 69, 74), a, 1.25, .17, .8); [n('metais', m, a + k, d, .20) for k, m, d in ((.0, 62, .28), (.32, 69, .16), (.50, 69, .16), (.68, 74, .55))]; [b('taiko2', a + .32 + i * .18, .30) for i in range(6)]
+    a = z[17]; [n('metais', m, a + .14 + i * .19, .16 if i < 3 else .55, .13) for i, m in enumerate((61, 60, 59, 50))]; n('pizz', 45, a + 1.02, .5, .30); n('pizz', 38, gz[18], .5, .40); n('caixinha', 86, z[19] + .50, .5, .12, .2, .7)
     # corredor
     leve(P['G1'], P['G2'], 1, (Bm,), .9, False); [n('marimba', 78 + (i % 2) * 5, P['G1'] + i * .12, .2, .09) for i in range(15)]; n('pizz', 47, P['G2'] + .1, .5, .3); n('pizz', 42, P['G2'] + .55, .5, .3); n('caixinha', 81, P['G2'] + 1.0, .5, .12); ac('tremulo', (59, 66, 71), P['H1'], 1.7, .07)
     a, z = P['H2'], P['H6'] + .18; q = (z - a) / 16

@@ -2,116 +2,131 @@
  "duracao": 157.06,
  "falas": [
   {
-   "id": "q1",
+   "id": "n1",
    "ini": 0.35,
-   "fim": 3.625,
+   "fim": 4.036,
    "pedacos": [
     {
-     "txt": "Tu é o *Téo*,",
+     "txt": "Na noite em que tu nasceu,",
      "ini": 0.35
     },
     {
-     "txt": "e nasceu com o elemento",
-     "ini": 1.3
+     "txt": "a *lua* chegou mais perto",
+     "ini": 1.833
+    },
+    {
+     "txt": "só pra *olhar*.",
+     "ini": 3.415
+    }
+   ]
+  },
+  {
+   "id": "n2",
+   "ini": 4.955,
+   "fim": 6.742,
+   "pedacos": [
+    {
+     "txt": "O hospital inteiro",
+     "ini": 4.955
+    },
+    {
+     "txt": "saiu do *chão*.",
+     "ini": 6.165
+    }
+   ]
+  },
+  {
+   "id": "n3",
+   "ini": 7.667,
+   "fim": 9.179,
+   "pedacos": [
+    {
+     "txt": "E tu só tinha",
+     "ini": 7.667
+    },
+    {
+     "txt": "*bocejado*.",
+     "ini": 8.538
+    }
+   ]
+  },
+  {
+   "id": "n4",
+   "ini": 10.66,
+   "fim": 14.747,
+   "pedacos": [
+    {
+     "txt": "Aos seis anos,",
+     "ini": 10.66
+    },
+    {
+     "txt": "um *soluço*…",
+     "ini": 11.632
+    },
+    {
+     "txt": "a casa toda",
+     "ini": 12.935
+    },
+    {
+     "txt": "foi parar no *teto*.",
+     "ini": 14.06
+    }
+   ]
+  },
+  {
+   "id": "n5",
+   "ini": 15.694,
+   "fim": 18.308,
+   "pedacos": [
+    {
+     "txt": "Deram um nome pra isso.",
+     "ini": 15.694
+    },
+    {
+     "txt": "Elemento",
+     "ini": 17.034
     },
     {
      "txt": "*gravidade*.",
-     "ini": 2.785
+     "ini": 17.58
     }
    ]
   },
   {
-   "id": "q2",
-   "ini": 4.375,
-   "fim": 9.62,
+   "id": "n6",
+   "ini": 18.979,
+   "fim": 20.952,
    "pedacos": [
     {
-     "txt": "Aqui na *Academia dos Elementos*,",
-     "ini": 4.375
+     "txt": "E te mandaram",
+     "ini": 18.979
     },
     {
-     "txt": "tem gente que acende *fogo* no dedo,",
-     "ini": 5.94
-    },
-    {
-     "txt": "tem gente que congela a *piscina*…",
-     "ini": 7.86
+     "txt": "pra *Academia dos Elementos*.",
+     "ini": 19.597
     }
    ]
   },
   {
-   "id": "q3",
-   "ini": 9.87,
-   "fim": 11.905,
+   "id": "n7",
+   "ini": 21.622,
+   "fim": 26.145,
    "pedacos": [
     {
-     "txt": "e tem tu,",
-     "ini": 9.87
+     "txt": "Todo mundo esperava",
+     "ini": 21.622
     },
     {
-     "txt": "que só queria *dormir*.",
-     "ini": 10.74
-    }
-   ]
-  },
-  {
-   "id": "q4",
-   "ini": 12.605,
-   "fim": 16.545,
-   "pedacos": [
-    {
-     "txt": "O despertador toca.",
-     "ini": 12.605
+     "txt": "um *herói*.",
+     "ini": 22.543
     },
     {
-     "txt": "Tu tira o *peso* dele,",
-     "ini": 13.97
+     "txt": "Veio tu, *Téo*.",
+     "ini": 23.931
     },
     {
-     "txt": "e ele vai tocar lá no *teto*.",
-     "ini": 15.005
-    }
-   ]
-  },
-  {
-   "id": "q5",
-   "ini": 17.345,
-   "fim": 21.655,
-   "pedacos": [
-    {
-     "txt": "Sem peso,",
-     "ini": 17.345
-    },
-    {
-     "txt": "o cobertor sai *sozinho*,",
-     "ini": 18.08
-    },
-    {
-     "txt": "a cama sobe,",
-     "ini": 19.545
-    },
-    {
-     "txt": "e tu vai *junto*.",
-     "ini": 20.595
-    }
-   ]
-  },
-  {
-   "id": "q6",
-   "ini": 22.355,
-   "fim": 26.5,
-   "pedacos": [
-    {
-     "txt": "Até a *baba* vira bolinha.",
-     "ini": 22.355
-    },
-    {
-     "txt": "Sem gravidade,",
-     "ini": 24.155
-    },
-    {
-     "txt": "todo líquido vira *esfera*.",
-     "ini": 25.09
+     "txt": "De *travesseiro*.",
+     "ini": 25.321
     }
    ]
   },
