@@ -4,7 +4,7 @@ from som import *  # noqa: F401,F403
 B, V, FIM = {}, [], {}
 
 
-LIMPA = [('n2', 1, .34), ('n4', 3, .34), ('n5', 2, .30), ('n7', 1, .34), ('n7', 3, .5), ('r4', 2, .22), ('r3', 1, .40), ('l1', 1, .5), ('f2', 1, .5), ('f3', 0, .5), ('f5', 2, .32), ('f1', 1, .45), ('r5', 0, .5), ('f4', 0, .5)]  # palavras coladas num golpe: (fala, pedaco, quanto sobra do fundo)
+LIMPA = [('n2', 1, .34), ('n4', 3, .34), ('n5', 2, .30), ('n7', 1, .34), ('n7', 2, .28), ('n7', 3, .5), ('r4', 2, .22), ('r3', 1, .40), ('l1', 1, .5), ('f2', 1, .5), ('f3', 0, .5), ('f5', 2, .32), ('f1', 1, .45), ('r5', 0, .5), ('f4', 0, .5)]  # palavras coladas num golpe: (fala, pedaco, quanto sobra do fundo)
 
 def efeitos(M, P, F):
     f, amb = M.fx, M.ambiente

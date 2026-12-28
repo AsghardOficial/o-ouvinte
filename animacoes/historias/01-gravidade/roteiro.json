@@ -7,7 +7,7 @@
   ["n4", "Aos seis anos, / um *soluço*… / a casa toda / foi parar no *teto*.", 0.55],
   ["n5", "Deram um nome pra isso. / Elemento / *gravidade*.", 0.35],
   ["n6", "E te mandaram / pra *Academia dos Elementos*.", 0.3],
-  ["n7", "Todo mundo esperava / um *herói*. / Veio tu, *Téo*. / De *travesseiro*.", 0.7],
+  ["n7", "Todo mundo esperava / um *herói*. / Veio tu, *Will*. / De *travesseiro*.", 0.7],
   ["c1", "Faltam *dez segundos* pra aula. / Correr? / Que *preguiça*.", 0.4],
   ["c2", "Tu só muda o *lado* do chão. / O corredor vira um *poço*, / e tu *cai* até a sala.", 0.7],
   ["c3", "Dois segundos caindo: / *setenta* por hora.", 0.6],
@@ -45,7 +45,7 @@
   ["e3", "E volta a *dormir*, / ali mesmo.", 1.1],
   ["e4", "E tu? / Qual *elemento* / tu queria ter? / *Comenta* aí.", 1.8]
  ],
- "pronuncia": {"téo": "tˈɛʊ", "dante": "dˈɐ̃ŋtʃy", "íris": "ˈiɾis", "zeca": "zˈɛkæ", "tu": "tˈu", "tá": "tˈa", "ti": "tʃˈi", "tua": "tˈuæ",
+ "pronuncia": {"will": "wˈiʊ", "dante": "dˈɐ̃ŋtʃy", "íris": "ˈiɾis", "zeca": "zˈɛkæ", "tu": "tˈu", "tá": "tˈa", "ti": "tʃˈi", "tua": "tˈuæ",
   "peso": "pˈezʊ", "sol": "sˈɔʊ", "gelo": "ʒˈelʊ", "fogo": "fˈoɡʊ", "raio": "xˈaɪʊ", "pesada": "pezˈadæ", "provas": "prˈɔvæs", "prova": "prˈɔvæ",
   "peteleco": "petelˈɛkʊ", "tchau": "tʃˈaʊ", "opa": "ˈopæ", "teto": "tˈɛtʊ", "poço": "pˈosʊ", "metade": "metˈadʒy", "corre": "kˈɔxy", "correr": "koxˈer",
   "queria": "keɾˈiæ", "dono": "dˈonʊ", "gramas": "ɡrˈɐ̃mæs", "toneladas": "tonelˈadæs", "entorta": "eɪŋtˈɔɾətæ", "esfera": "esfˈɛɾæ", "bolinha": "bolˈiɲæ",

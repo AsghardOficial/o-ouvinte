@@ -37,7 +37,7 @@ aqui. Não mexa no `index.html`, na versão do jogo nem em `assets/`, e não use
    **Nunca esticar, mudar o tom nem saturar a voz por programa: ele ouviu e achou robotizado.** `encaixar_voz.py` só corta e junta o original (48 kHz).
    Trocar só o começo sem refazer o resto: `ferramentas/trocar_comeco.py` (os quadros depois do trecho trocado continuam valendo).
    Confira a gravação com um transcritor: "tu empurra" saiu soando como palavrão e virou "tu segura". Evite "tu" antes de "em...".
-   Com `excited` a voz sobe demais. Téo se escreve `/tˈɛʊ/`. História de 2min40 gasta uns 2.200 créditos.
+   Com `excited` a voz sobe demais. Trocar só uma frase: gravar a frase inteira (uns 150 créditos por tomada) e pôr nos mesmos tempos. História de 2min40 gasta uns 2.200 créditos.
 4. `historias/NN-nome/cenas.js` e `cenas/*.js`: cada plano é `[id, início, () => { monta; return { cena, quadro(t, T, D) } }]`.
    O início vem da fala: `F0('id da fala', pedaço) - .1`. Copie a história 01 como modelo.
 5. Confira antes de renderizar tudo: `node ferramentas/renderizar.mjs NN-nome --saida /tmp/x --amostra plano:A1,A2:5 --folha /tmp/x.jpg --escala .3`.
@@ -50,7 +50,7 @@ O `three` vem do npm; aponte `THREE_DIR` para a pasta `three/build`. Quadros, mo
 
 ## Peças prontas (reaproveite)
 
-- `motor/personagem.js`: Téo (gravidade), Dante (fogo), Íris (gelo), Zeca (raio), professora e `aluno(semente)`; poses, rostos, andar, sentar
+- `motor/personagem.js`: **Will** (gravidade; ele escolheu o nome, igual ao do narrador; no código continua `teo`), Dante (fogo), Íris (gelo), Zeca (raio), professora e `aluno(semente)`; poses, rostos, andar, sentar
   (`senta: 1` = sentado de frente). `ator(S, nome, { caixa: [x0, y0, x1, y1] })` desenha só um pedaço do corpo, para closes de mão.
 - `motor/cinema.js`: `golpe` (quadro de impacto), `tremor`, `chicote`, `planoOlho` (close de olho com poder, fogo ou buraco negro), `buraco`,
   `palpebras`, `apaga`, `junta` (soma vários `pos`).
