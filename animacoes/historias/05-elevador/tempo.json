@@ -1,0 +1,1160 @@
+{
+ "duracao": 304.07,
+ "falas": [
+  {
+   "id": "a0",
+   "ini": 0.35,
+   "fim": 4.31,
+   "pedacos": [
+    {
+     "txt": "Nesta cidade,",
+     "ini": 0.35
+    },
+    {
+     "txt": "*todo mundo* mora",
+     "ini": 1.505
+    },
+    {
+     "txt": "na altura das coisas *boas* que faz.",
+     "ini": 2.24
+    }
+   ]
+  },
+  {
+   "id": "a1",
+   "ini": 5.21,
+   "fim": 8.075,
+   "pedacos": [
+    {
+     "txt": "Segurou a porta pra alguém?",
+     "ini": 5.21
+    },
+    {
+     "txt": "Tua casa sobe um *palmo*.",
+     "ini": 6.64
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "ini": 8.675,
+   "fim": 10.745,
+   "pedacos": [
+    {
+     "txt": "Carregou uma sacola?",
+     "ini": 8.675
+    },
+    {
+     "txt": "*Dois* palmos.",
+     "ini": 9.885
+    }
+   ]
+  },
+  {
+   "id": "a3",
+   "ini": 11.345,
+   "fim": 15.175,
+   "pedacos": [
+    {
+     "txt": "Salvou um gato?",
+     "ini": 11.345
+    },
+    {
+     "txt": "Um metro *inteiro*.",
+     "ini": 12.45
+    },
+    {
+     "txt": "O gato nem queria *descer*.",
+     "ini": 13.815
+    }
+   ]
+  },
+  {
+   "id": "a4",
+   "ini": 16.175,
+   "fim": 21.21,
+   "pedacos": [
+    {
+     "txt": "E toda noite, às *nove*,",
+     "ini": 16.175
+    },
+    {
+     "txt": "o elevador de cada casa faz uma *pergunta*:",
+     "ini": 17.95
+    },
+    {
+     "txt": "“Pra quem *vai*?”",
+     "ini": 20.595
+    }
+   ]
+  },
+  {
+   "id": "a5",
+   "ini": 22.01,
+   "fim": 25.44,
+   "pedacos": [
+    {
+     "txt": "E a cidade inteira responde",
+     "ini": 22.01
+    },
+    {
+     "txt": "a mesma *coisa*:",
+     "ini": 23.375
+    },
+    {
+     "txt": "“Pra *mim*.”",
+     "ini": 24.915
+    }
+   ]
+  },
+  {
+   "id": "b1",
+   "ini": 26.84,
+   "fim": 28.92,
+   "pedacos": [
+    {
+     "txt": "Tu morava no *chão*.",
+     "ini": 26.84
+    },
+    {
+     "txt": "Do lado da *Bia*.",
+     "ini": 28.015
+    }
+   ]
+  },
+  {
+   "id": "b2",
+   "ini": 29.62,
+   "fim": 35.215,
+   "pedacos": [
+    {
+     "txt": "A casa dela era a mais *baixa* da cidade.",
+     "ini": 29.62
+    },
+    {
+     "txt": "O povo dizia:",
+     "ini": 32.05
+    },
+    {
+     "txt": "“Essa aí nunca fez nada por *ninguém*.”",
+     "ini": 33.1
+    }
+   ]
+  },
+  {
+   "id": "b3",
+   "ini": 36.115,
+   "fim": 39.495,
+   "pedacos": [
+    {
+     "txt": "Toda noite,",
+     "ini": 36.115
+    },
+    {
+     "txt": "vocês dividiam um bolo *torto*,",
+     "ini": 36.85
+    },
+    {
+     "txt": "olhando pra *cima*.",
+     "ini": 38.55
+    }
+   ]
+  },
+  {
+   "id": "b4",
+   "ini": 40.195,
+   "fim": 44.095,
+   "pedacos": [
+    {
+     "txt": "“Um dia eu vou morar lá no *alto*”,",
+     "ini": 40.195
+    },
+    {
+     "txt": "tu disse.",
+     "ini": 41.975
+    },
+    {
+     "txt": "A Bia só *sorriu*.",
+     "ini": 42.775
+    }
+   ]
+  },
+  {
+   "id": "c1",
+   "ini": 45.395,
+   "fim": 48.51,
+   "pedacos": [
+    {
+     "txt": "No dia seguinte,",
+     "ini": 45.395
+    },
+    {
+     "txt": "tu fez uma coisa *boa*.",
+     "ini": 46.385
+    },
+    {
+     "txt": "*Sem querer*.",
+     "ini": 47.89
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "ini": 49.11,
+   "fim": 53.585,
+   "pedacos": [
+    {
+     "txt": "Tu tropeçou,",
+     "ini": 49.11
+    },
+    {
+     "txt": "saiu *rolando*,",
+     "ini": 49.905
+    },
+    {
+     "txt": "e derrubou o padeiro",
+     "ini": 50.755
+    },
+    {
+     "txt": "bem na hora em que caiu um *vaso*.",
+     "ini": 52.05
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "ini": 54.585,
+   "fim": 60.54,
+   "pedacos": [
+    {
+     "txt": "“Ele *salvou* o padeiro!”",
+     "ini": 54.585
+    },
+    {
+     "txt": "Tua casa subiu um *metro*.",
+     "ini": 56.24
+    },
+    {
+     "txt": "Um *metrinho*.",
+     "ini": 58.04
+    },
+    {
+     "txt": "E tu achou o *máximo*.",
+     "ini": 58.97
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "ini": 61.44,
+   "fim": 66.15,
+   "pedacos": [
+    {
+     "txt": "Aí tu começou a *procurar*",
+     "ini": 61.44
+    },
+    {
+     "txt": "gente precisando de ajuda.",
+     "ini": 62.55
+    },
+    {
+     "txt": "Não por *eles*.",
+     "ini": 64.13
+    },
+    {
+     "txt": "Pelos *palmos*.",
+     "ini": 65.09
+    }
+   ]
+  },
+  {
+   "id": "c5",
+   "ini": 66.95,
+   "fim": 71.13,
+   "pedacos": [
+    {
+     "txt": "Tu atravessou a mesma velhinha",
+     "ini": 66.95
+    },
+    {
+     "txt": "*onze* vezes.",
+     "ini": 68.6
+    },
+    {
+     "txt": "Ela só queria ficar *sentada*.",
+     "ini": 69.695
+    }
+   ]
+  },
+  {
+   "id": "c6",
+   "ini": 72.23,
+   "fim": 78.075,
+   "pedacos": [
+    {
+     "txt": "E aí começou uma coisa *estranha*.",
+     "ini": 72.23
+    },
+    {
+     "txt": "Tu dormia com um *palmo* a mais,",
+     "ini": 74.355
+    },
+    {
+     "txt": "e acordava com dois *metros*.",
+     "ini": 76.325
+    }
+   ]
+  },
+  {
+   "id": "c7",
+   "ini": 78.875,
+   "fim": 81.955,
+   "pedacos": [
+    {
+     "txt": "A conta não *fechava*.",
+     "ini": 78.875
+    },
+    {
+     "txt": "Mas quem é que reclama",
+     "ini": 80.335
+    },
+    {
+     "txt": "de *subir*?",
+     "ini": 81.4
+    }
+   ]
+  },
+  {
+   "id": "c8",
+   "ini": 82.955,
+   "fim": 89.3,
+   "pedacos": [
+    {
+     "txt": "De noite, a Bia *gritava* lá de baixo.",
+     "ini": 82.955
+    },
+    {
+     "txt": "No começo, tu *respondia*.",
+     "ini": 85.585
+    },
+    {
+     "txt": "Depois,",
+     "ini": 87.315
+    },
+    {
+     "txt": "ela virou um *pontinho*.",
+     "ini": 88.05
+    }
+   ]
+  },
+  {
+   "id": "c9",
+   "ini": 90.4,
+   "fim": 94.65,
+   "pedacos": [
+    {
+     "txt": "Um dia, te perguntaram *dela*.",
+     "ini": 90.4
+    },
+    {
+     "txt": "E tu disse:",
+     "ini": 92.245
+    },
+    {
+     "txt": "“Ela podia se *esforçar* mais.”",
+     "ini": 93.135
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "ini": 96.45,
+   "fim": 100.43,
+   "pedacos": [
+    {
+     "txt": "Acima das nuvens, a vista é *linda*.",
+     "ini": 96.45
+    },
+    {
+     "txt": "E não tem *barulho* nenhum.",
+     "ini": 99.18
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "ini": 101.53,
+   "fim": 105.78,
+   "pedacos": [
+    {
+     "txt": "Os melhores da cidade moram *ali*.",
+     "ini": 101.53
+    },
+    {
+     "txt": "Cada um na sua janela.",
+     "ini": 103.555
+    },
+    {
+     "txt": "*Sozinho*.",
+     "ini": 105.14
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "ini": 106.78,
+   "fim": 109.07,
+   "pedacos": [
+    {
+     "txt": "Porque lá em cima",
+     "ini": 106.78
+    },
+    {
+     "txt": "não tem *ninguém* pra ajudar.",
+     "ini": 107.69
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "ini": 110.07,
+   "fim": 114.53,
+   "pedacos": [
+    {
+     "txt": "No teu *aniversário*,",
+     "ini": 110.07
+    },
+    {
+     "txt": "tu fez um bolo.",
+     "ini": 111.145
+    },
+    {
+     "txt": "Ficou *reto*.",
+     "ini": 112.2
+    },
+    {
+     "txt": "E não tinha com quem *dividir*.",
+     "ini": 113.175
+    }
+   ]
+  },
+  {
+   "id": "d5",
+   "ini": 115.93,
+   "fim": 122.15,
+   "pedacos": [
+    {
+     "txt": "Tu quis *descer*.",
+     "ini": 115.93
+    },
+    {
+     "txt": "Mas a escada já não chegava no *chão*.",
+     "ini": 116.98
+    },
+    {
+     "txt": "E o elevador só tinha *um* botão:",
+     "ini": 119.05
+    },
+    {
+     "txt": "*subir*.",
+     "ini": 120.595
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "ini": 123.55,
+   "fim": 128.995,
+   "pedacos": [
+    {
+     "txt": "Só faltava bater numa *porta*.",
+     "ini": 123.55
+    },
+    {
+     "txt": "A da casa mais *alta* de todas.",
+     "ini": 125.775
+    },
+    {
+     "txt": "Tu foi pelo *varal*.",
+     "ini": 128.015
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "ini": 130.295,
+   "fim": 135.95,
+   "pedacos": [
+    {
+     "txt": "Quem abriu foi uma senhora",
+     "ini": 130.295
+    },
+    {
+     "txt": "bem *velhinha*.",
+     "ini": 131.63
+    },
+    {
+     "txt": "Foi ela que inventou os elevadores.",
+     "ini": 132.615
+    },
+    {
+     "txt": "Quando tinha *dez* anos.",
+     "ini": 134.645
+    }
+   ]
+  },
+  {
+   "id": "e3",
+   "ini": 136.85,
+   "fim": 141.535,
+   "pedacos": [
+    {
+     "txt": "“Eu só queria que as pessoas fossem *boas*”,",
+     "ini": 136.85
+    },
+    {
+     "txt": "ela disse.",
+     "ini": 138.9
+    },
+    {
+     "txt": "“E acabei ensinando elas a *contar*.”",
+     "ini": 139.765
+    }
+   ]
+  },
+  {
+   "id": "e4",
+   "ini": 142.735,
+   "fim": 146.37,
+   "pedacos": [
+    {
+     "txt": "Ela abriu um *caderno*.",
+     "ini": 142.735
+    },
+    {
+     "txt": "Cada coisa boa da cidade",
+     "ini": 144.02
+    },
+    {
+     "txt": "tava *escrita* ali.",
+     "ini": 145.515
+    }
+   ]
+  },
+  {
+   "id": "e5",
+   "ini": 147.17,
+   "fim": 151.585,
+   "pedacos": [
+    {
+     "txt": "Tu somou as *tuas*.",
+     "ini": 147.17
+    },
+    {
+     "txt": "Dava *nove* metros.",
+     "ini": 148.44
+    },
+    {
+     "txt": "A tua casa tinha *trezentos*.",
+     "ini": 149.875
+    }
+   ]
+  },
+  {
+   "id": "e6",
+   "ini": 152.885,
+   "fim": 154.13,
+   "pedacos": [
+    {
+     "txt": "Então de quem era o *resto*?",
+     "ini": 152.885
+    }
+   ]
+  },
+  {
+   "id": "e7",
+   "ini": 155.23,
+   "fim": 160.4,
+   "pedacos": [
+    {
+     "txt": "“Costurou o casaco do *padeiro*.”",
+     "ini": 155.23
+    },
+    {
+     "txt": "“Achou o *gato* da vizinha.”",
+     "ini": 157.06
+    },
+    {
+     "txt": "“Passou a noite",
+     "ini": 158.585
+    },
+    {
+     "txt": "com quem tava *doente*.”",
+     "ini": 159.33
+    }
+   ]
+  },
+  {
+   "id": "e8",
+   "ini": 161.3,
+   "fim": 165.54,
+   "pedacos": [
+    {
+     "txt": "Todo dia.",
+     "ini": 161.3
+    },
+    {
+     "txt": "Cada *palmo*.",
+     "ini": 162.295
+    },
+    {
+     "txt": "E, do lado, a mesma *resposta*:",
+     "ini": 163.365
+    }
+   ]
+  },
+  {
+   "id": "e9",
+   "ini": 166.24,
+   "fim": 168.09,
+   "pedacos": [
+    {
+     "txt": "“Pra quem *vai*?”",
+     "ini": 166.24
+    },
+    {
+     "txt": "“Pra *ele*.”",
+     "ini": 167.52
+    }
+   ]
+  },
+  {
+   "id": "e10",
+   "ini": 169.09,
+   "fim": 170.74,
+   "pedacos": [
+    {
+     "txt": "Quem assinava",
+     "ini": 169.09
+    },
+    {
+     "txt": "era a *Bia*.",
+     "ini": 170.025
+    }
+   ]
+  },
+  {
+   "id": "f1",
+   "ini": 172.94,
+   "fim": 176.29,
+   "pedacos": [
+    {
+     "txt": "A casa mais *baixa* da cidade",
+     "ini": 172.94
+    },
+    {
+     "txt": "era de quem *mais* tinha feito.",
+     "ini": 174.725
+    }
+   ]
+  },
+  {
+   "id": "f2",
+   "ini": 177.29,
+   "fim": 179.58,
+   "pedacos": [
+    {
+     "txt": "E tu tinha dito",
+     "ini": 177.29
+    },
+    {
+     "txt": "que ela podia se *esforçar* mais.",
+     "ini": 177.98
+    }
+   ]
+  },
+  {
+   "id": "f3",
+   "ini": 181.18,
+   "fim": 185.84,
+   "pedacos": [
+    {
+     "txt": "“Pra descer, é só *dar*”,",
+     "ini": 181.18
+    },
+    {
+     "txt": "disse a velhinha.",
+     "ini": 182.625
+    },
+    {
+     "txt": "“Tu fala um *nome*,",
+     "ini": 183.625
+    },
+    {
+     "txt": "e vai tudo pra *pessoa*.”",
+     "ini": 184.53
+    }
+   ]
+  },
+  {
+   "id": "f4",
+   "ini": 186.74,
+   "fim": 188.49,
+   "pedacos": [
+    {
+     "txt": "“Então por que a senhora",
+     "ini": 186.74
+    },
+    {
+     "txt": "nunca *desceu*?”",
+     "ini": 187.86
+    }
+   ]
+  },
+  {
+   "id": "f5",
+   "ini": 189.49,
+   "fim": 194.87,
+   "pedacos": [
+    {
+     "txt": "Ela te mostrou uma *foto*.",
+     "ini": 189.49
+    },
+    {
+     "txt": "Duas meninas.",
+     "ini": 190.955
+    },
+    {
+     "txt": "Um laço *amarelo*.",
+     "ini": 192.035
+    },
+    {
+     "txt": "“Porque eu esqueci o nome *dela*.”",
+     "ini": 193.285
+    }
+   ]
+  },
+  {
+   "id": "f6",
+   "ini": 196.17,
+   "fim": 198.075,
+   "pedacos": [
+    {
+     "txt": "Tu olhou pro *laço*.",
+     "ini": 196.17
+    },
+    {
+     "txt": "E *gelou*.",
+     "ini": 197.465
+    }
+   ]
+  },
+  {
+   "id": "f7",
+   "ini": 199.275,
+   "fim": 205.46,
+   "pedacos": [
+    {
+     "txt": "Era a velhinha do *banco*.",
+     "ini": 199.275
+    },
+    {
+     "txt": "Ela nunca quis *atravessar*.",
+     "ini": 200.865
+    },
+    {
+     "txt": "Fazia setenta anos",
+     "ini": 202.57
+    },
+    {
+     "txt": "que ela tava *esperando*.",
+     "ini": 203.9
+    }
+   ]
+  },
+  {
+   "id": "f8",
+   "ini": 206.76,
+   "fim": 209.505,
+   "pedacos": [
+    {
+     "txt": "*Onze* vezes.",
+     "ini": 206.76
+    },
+    {
+     "txt": "E tu nunca perguntou o *nome*.",
+     "ini": 207.82
+    }
+   ]
+  },
+  {
+   "id": "g1",
+   "ini": 210.905,
+   "fim": 213.76,
+   "pedacos": [
+    {
+     "txt": "Mas tu conhecia alguém",
+     "ini": 210.905
+    },
+    {
+     "txt": "que sabia o nome de *todo mundo*.",
+     "ini": 212.015
+    }
+   ]
+  },
+  {
+   "id": "g2",
+   "ini": 214.66,
+   "fim": 219.655,
+   "pedacos": [
+    {
+     "txt": "Às *nove* em ponto,",
+     "ini": 214.66
+    },
+    {
+     "txt": "o elevador perguntou:",
+     "ini": 215.79
+    },
+    {
+     "txt": "“Pra quem *vai*?”",
+     "ini": 217.025
+    },
+    {
+     "txt": "E tu disse:",
+     "ini": 218.27
+    },
+    {
+     "txt": "“Pra *Bia*.”",
+     "ini": 219.075
+    }
+   ]
+  },
+  {
+   "id": "g3",
+   "ini": 220.555,
+   "fim": 223.7,
+   "pedacos": [
+    {
+     "txt": "A tua casa *despencou*.",
+     "ini": 220.555
+    },
+    {
+     "txt": "Só que a dela",
+     "ini": 222.23
+    },
+    {
+     "txt": "*disparou*.",
+     "ini": 222.98
+    }
+   ]
+  },
+  {
+   "id": "g4",
+   "ini": 224.7,
+   "fim": 228.62,
+   "pedacos": [
+    {
+     "txt": "Vocês se cruzaram no *meio*,",
+     "ini": 224.7
+    },
+    {
+     "txt": "janela com janela.",
+     "ini": 226.045
+    },
+    {
+     "txt": "“O que é que tu tá *fazendo*?”",
+     "ini": 227.49
+    }
+   ]
+  },
+  {
+   "id": "g5",
+   "ini": 229.42,
+   "fim": 235.31,
+   "pedacos": [
+    {
+     "txt": "Ela te devolveu *tudo*.",
+     "ini": 229.42
+    },
+    {
+     "txt": "Tu deu tudo de *novo*.",
+     "ini": 230.88
+    },
+    {
+     "txt": "Umas *seis* vezes.",
+     "ini": 232.16
+    },
+    {
+     "txt": "O elevador já tava ficando *tonto*.",
+     "ini": 233.49
+    }
+   ]
+  },
+  {
+   "id": "g6",
+   "ini": 236.21,
+   "fim": 238.895,
+   "pedacos": [
+    {
+     "txt": "Até que os dois falaram *juntos*:",
+     "ini": 236.21
+    },
+    {
+     "txt": "“*Metade*!”",
+     "ini": 238.165
+    }
+   ]
+  },
+  {
+   "id": "g7",
+   "ini": 240.095,
+   "fim": 243.73,
+   "pedacos": [
+    {
+     "txt": "E, pela primeira vez em muito tempo,",
+     "ini": 240.095
+    },
+    {
+     "txt": "tu tava do *lado* dela.",
+     "ini": 242.505
+    }
+   ]
+  },
+  {
+   "id": "g8",
+   "ini": 244.63,
+   "fim": 246.85,
+   "pedacos": [
+    {
+     "txt": "“Bia.",
+     "ini": 244.63
+    },
+    {
+     "txt": "Qual é o nome da velhinha do *banco*?”",
+     "ini": 245.27
+    }
+   ]
+  },
+  {
+   "id": "g9",
+   "ini": 247.65,
+   "fim": 248.235,
+   "pedacos": [
+    {
+     "txt": "“*Rosa*.”",
+     "ini": 247.65
+    }
+   ]
+  },
+  {
+   "id": "h1",
+   "ini": 249.435,
+   "fim": 255.67,
+   "pedacos": [
+    {
+     "txt": "Vocês gritaram pra *cima*.",
+     "ini": 249.435
+    },
+    {
+     "txt": "E lá no alto,",
+     "ini": 251.02
+    },
+    {
+     "txt": "setenta anos *depois*,",
+     "ini": 251.925
+    },
+    {
+     "txt": "alguém respondeu:",
+     "ini": 253.535
+    },
+    {
+     "txt": "“Pra *Rosa*.”",
+     "ini": 254.905
+    }
+   ]
+  },
+  {
+   "id": "h2",
+   "ini": 256.87,
+   "fim": 262.42,
+   "pedacos": [
+    {
+     "txt": "A casa mais alta *desceu*.",
+     "ini": 256.87
+    },
+    {
+     "txt": "O banquinho *subiu*.",
+     "ini": 258.72
+    },
+    {
+     "txt": "E as duas pararam,",
+     "ini": 259.95
+    },
+    {
+     "txt": "uma na *frente* da outra.",
+     "ini": 261.16
+    }
+   ]
+  },
+  {
+   "id": "h3",
+   "ini": 263.52,
+   "fim": 265.21,
+   "pedacos": [
+    {
+     "txt": "“Tu *demorou*”,",
+     "ini": 263.52
+    },
+    {
+     "txt": "disse a Rosa.",
+     "ini": 264.415
+    }
+   ]
+  },
+  {
+   "id": "h4",
+   "ini": 267.01,
+   "fim": 271.93,
+   "pedacos": [
+    {
+     "txt": "A cidade inteira *ouviu*.",
+     "ini": 267.01
+    },
+    {
+     "txt": "E, uma por uma,",
+     "ini": 268.705
+    },
+    {
+     "txt": "cada casa começou a dizer um *nome*.",
+     "ini": 269.95
+    }
+   ]
+  },
+  {
+   "id": "h5",
+   "ini": 272.53,
+   "fim": 276.93,
+   "pedacos": [
+    {
+     "txt": "“Pro *padeiro*.”",
+     "ini": 272.53
+    },
+    {
+     "txt": "“Pra *vizinha*.”",
+     "ini": 273.425
+    },
+    {
+     "txt": "“Pra minha *sogra*.",
+     "ini": 274.305
+    },
+    {
+     "txt": "Vai.",
+     "ini": 275.525
+    },
+    {
+     "txt": "*Metade*.”",
+     "ini": 276.28
+    }
+   ]
+  },
+  {
+   "id": "h6",
+   "ini": 277.83,
+   "fim": 282.19,
+   "pedacos": [
+    {
+     "txt": "Casa subindo.",
+     "ini": 277.83
+    },
+    {
+     "txt": "Casa *descendo*.",
+     "ini": 278.915
+    },
+    {
+     "txt": "Até que *todas*",
+     "ini": 279.99
+    },
+    {
+     "txt": "pararam na mesma *altura*.",
+     "ini": 280.84
+    }
+   ]
+  },
+  {
+   "id": "h7",
+   "ini": 283.29,
+   "fim": 287.93,
+   "pedacos": [
+    {
+     "txt": "As varandas *encostaram*.",
+     "ini": 283.29
+    },
+    {
+     "txt": "E onde só tinha casa *sozinha*,",
+     "ini": 284.86
+    },
+    {
+     "txt": "nasceu uma *rua*.",
+     "ini": 286.83
+    }
+   ]
+  },
+  {
+   "id": "h8",
+   "ini": 289.53,
+   "fim": 293.695,
+   "pedacos": [
+    {
+     "txt": "Naquela noite, teve um bolo *só*.",
+     "ini": 289.53
+    },
+    {
+     "txt": "*Enorme*.",
+     "ini": 292.04
+    },
+    {
+     "txt": "E *torto*.",
+     "ini": 292.98
+    }
+   ]
+  },
+  {
+   "id": "i1",
+   "ini": 295.295,
+   "fim": 297.99,
+   "pedacos": [
+    {
+     "txt": "E tu?",
+     "ini": 295.295
+    },
+    {
+     "txt": "Faria o bem",
+     "ini": 295.9
+    },
+    {
+     "txt": "se ninguém tivesse *contando*?",
+     "ini": 296.575
+    }
+   ]
+  },
+  {
+   "id": "i2",
+   "ini": 299.19,
+   "fim": 302.47,
+   "pedacos": [
+    {
+     "txt": "Pensa *rápido*.",
+     "ini": 299.19
+    },
+    {
+     "txt": "São quase *nove* horas.",
+     "ini": 299.97
+    },
+    {
+     "txt": "“Pra quem *vai*?”",
+     "ini": 301.86
+    }
+   ]
+  }
+ ]
+}
