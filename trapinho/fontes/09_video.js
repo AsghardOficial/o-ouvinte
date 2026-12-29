@@ -7,7 +7,7 @@
 let tela = new Uint32Array(N), tela8 = new Uint8Array(tela.buffer), fundo = new Uint32Array(N).fill(0xff3a2c34);
 let LW = 0, LH = 0, eR, eG, eB, eC, lR, lG, lB, lC, bR, bG, bB, luz8, opac;
 const RUI = new Uint8Array(4096); for (let i = 0; i < 4096; i++) RUI[i] = nuvem((i & 63) / 6, (i >> 6) / 6, 21) * 150 + ruido(i & 63, i >> 6, 4) * 105;
-const cam = { x: 240, y: 104, z: 2, tx: 240, ty: 104, tz: 2, larg: 0, alt: 0, dpr: 1, baixo: 0, cima: 0, segue: null };
+const cam = { x: 240, y: 104, z: 2, tx: 240, ty: 104, tz: 2, larg: 0, alt: 0, dpr: 1, baixo: 0, cima: 0, esq: 0, dir: 0, segue: null };
 const video = { gl: null, cx: null, canvas: null, modo: '', perdido: false, qual: 1, bordado: .5, cinza: 0, tinta: [1, 1, 1], ambiente: [.5, .46, .52], lampadas: [], nLuz: 0, tempoGpu: 0 };
 const efeitos = [];   // desenhos dos poderes e engenhocas: {t, dur, passo(dt), desenha()}
 
@@ -197,13 +197,13 @@ function desenhaQuadro() { pintaMundo(); pintaLinhas(); for (const e of efeitos)
 
 /* ---------- camera ---------- */
 function mede() { const cv = video.canvas, r = cv.getBoundingClientRect(); cam.larg = Math.max(1, r.width || innerWidth); cam.alt = Math.max(1, r.height || innerHeight); cam.dpr = Math.min(video.qual > .5 ? 3 : 1.6, window.devicePixelRatio || 1); const w = Math.round(cam.larg * cam.dpr), h = Math.round(cam.alt * cam.dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
-const zoomMin = () => Math.min(cam.larg / (W + 20), (cam.alt - cam.baixo - cam.cima) / (H + 8));
-function enquadra(ja) { // vista de abertura: o mundo inteiro na largura, com o chao logo acima da gaveta
-  const livreA = cam.alt - cam.baixo, z = Math.max(cam.larg / W, Math.min(livreA / H, 2.3)); cam.tz = z; cam.tx = W / 2; cam.ty = H - livreA / z / 2 + (cam.baixo / z) / 2 + 2; const b = bonecos[0]; if (b && cam.larg / z < W * .9) cam.tx = b.corpo().x; prendeCam(); if (ja) { cam.x = cam.tx; cam.y = cam.ty; cam.z = cam.tz; }
+const zoomMin = () => Math.min((cam.larg - cam.esq - cam.dir) / (W + 20), (cam.alt - cam.baixo - cam.cima) / (H + 12));
+function enquadra(ja) { // vista de abertura: o chao logo acima da gaveta e o boneco no meio do espaco livre
+  const L = cam.larg - cam.esq - cam.dir, A = cam.alt - cam.baixo, z = Math.max(Math.min(L / W, A / H), Math.min(A / H, 2.4)); cam.tz = z; cam.tx = W / 2; cam.ty = H; const b = bonecos[0], C = b && b.corpo(); if (C && L / z < W * .95) cam.tx = C.x - (cam.esq - cam.dir) / 2 / z; prendeCam(); if (ja) { cam.x = cam.tx; cam.y = cam.ty; cam.z = cam.tz; }
 }
-function prendeCam() {
-  cam.tz = lim(cam.tz, zoomMin(), 9); const z = cam.tz, mw = cam.larg / z / 2, cima = cam.cima / z, bx = cam.baixo / z, mh = cam.alt / z / 2, m = 14; // m: quanto da moldura pode aparecer
-  cam.tx = mw * 2 >= W + m * 2 ? W / 2 : lim(cam.tx, mw - m, W - mw + m); const y0 = mh - cima - m, y1 = H - mh + bx + 6; cam.ty = y0 >= y1 ? (y0 + y1) / 2 : lim(cam.ty, y0, y1);
+function prendeCam() { // a gaveta e as barras cobrem parte da tela: o mundo cabe no que sobra
+  cam.tz = lim(cam.tz, zoomMin(), 9); const z = cam.tz, mw = cam.larg / z / 2, mh = cam.alt / z / 2, m = 12, eixo = (v, a, b) => a >= b ? (a + b) / 2 : lim(v, a, b); // m: quanto da moldura pode aparecer
+  cam.tx = eixo(cam.tx, mw - cam.esq / z - m, W - mw + cam.dir / z + m); cam.ty = eixo(cam.ty, mh - cam.cima / z - m, H - mh + cam.baixo / z + 6);
 }
 function passoCamera(dt) { if (cam.segue) { const s = cam.segue(); if (s) { cam.tx = s[0]; cam.ty = s[1]; } } prendeCam(); const f = 1 - Math.pow(.0008, dt); cam.x += (cam.tx - cam.x) * f; cam.y += (cam.ty - cam.y) * f; cam.z += (cam.tz - cam.z) * f; }
 const paraTela = (x, y) => [(x - cam.x) * cam.z + cam.larg / 2, (y - cam.y) * cam.z + cam.alt / 2], daTela = (x, y) => [(x - cam.larg / 2) / cam.z + cam.x, (y - cam.alt / 2) / cam.z + cam.y];

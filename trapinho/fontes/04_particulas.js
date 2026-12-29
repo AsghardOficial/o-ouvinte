@@ -19,6 +19,7 @@ const _felpas = ['#ffffff', '#fbf3e2', '#efe4cf'].map(hex);
 
 /* manchas: ficam no papel de parede e no chao ate limpar */
 let manchas = new Uint32Array(N), temMancha = false;
+function limpaManchas() { manchas.fill(0); temMancha = false; }
 function mancha(x, y, cor, forca) {
   x |= 0; y |= 0; if (!dentro(x, y)) return; const i = y * W + x, a = manchas[i], fa = a >>> 24; temMancha = true;
   manchas[i] = ((Math.min(225, fa + forca) << 24) | ((fa ? mix(a, cor, 150) : cor) & 0xffffff)) >>> 0;
@@ -32,12 +33,15 @@ function pousa(p, i, solo) { // a gota vira quadradinho de novo
   if (m === NITRO && Math.abs(pVX[p]) + Math.abs(pVY[p]) > 150) { detona(i % W, (i / W) | 0, EXPLODE[m]); return; }
   let j = i; for (let k = 0; k < 90; k++) { if (j < W) return; const n = mat[j]; if ((n === VAZIO || TIPO[n] >= T_GAS) && corpoEm[j] <= 0) { poe(j, m, pT[p]); if (FLAMA[m] && pT[p] > 400) acende(j); return; } if (TIPO[n] === T_SOLIDO) { if (k) return; } j -= W; }
 }
-function passoParticulas(dt) {
+let _acP = 0; // na camera lenta as particulas duram o mesmo tempo da cena
+function passoParticulas(dt, v = 1) {
+  _acP += v; const um1 = _acP > .999; if (um1) _acP -= 1;
   const g = GRAV * clima.g * dt, ar = clima.ar ? 1 : 0;
   for (let p = pN - 1; p >= 0; p--) {
-    if (--pV[p] <= 0) { tiraParticula(p); continue; }
+    if (um1 && --pV[p] <= 0) { tiraParticula(p); continue; }
     const k = pK[p]; let vx = pVX[p], vy = pVY[p], x = pX[p], y = pY[p];
-    if (k === P_FELPA) { vy += g * .16; const a = ventoX(x, y), b = ventoY(x, y); vx += (a * 60 - vx) * .06 * ar + Math.sin(pV[p] * .13 + p) * 2.2; vy += (b * 60 - vy) * .06 * ar; }
+    if (!um1) { if (k === P_GOTA || k === P_DETRITO || k === P_FAISCA) vy += g; else if (k === P_FELPA) vy += g * .16; }
+    else if (k === P_FELPA) { vy += g * .16; const a = ventoX(x, y), b = ventoY(x, y); vx += (a * 60 - vx) * .06 * ar + Math.sin(pV[p] * .13 + p) * 2.2; vy += (b * 60 - vy) * .06 * ar; }
     else if (k === P_POEIRA) { vx *= .93; vy = vy * .93 - 4 * dt * 10; }
     else if (k === P_BRILHO) { vx *= .97; vy *= .97; }
     else if (k === P_ESTRELA) { vx *= .9; vy *= .9; }

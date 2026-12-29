@@ -13,7 +13,7 @@ const BUM = (id, f) => { // seg: pavio; r: raio; f: forca; ponta: onde fica a fa
       if (p) p(b, dt); if (b.d.t > 0) { b.d.t--; if (f.pavio) { const q = lugarSp(b, f.pavio[0], f.pavio[1]); if (cena.quadro & 1) solta(P_FAISCA, q[0], q[1], rs(60), rs(60) - 40, _fagulhas[ri(3)], 8 + ri(8)); luzeiro(q[0], q[1], hex('#ffb050'), .4, .05); if (b.d.t % 12 === 0) som('pavio', b.x, .25); } if (f.pisca && (b.d.t % Math.max(6, b.d.t / 6 | 0)) === 0) { som('bip', b.x, .4); const q = lugarSp(b, f.pisca[0], f.pisca[1]); luzeiro(q[0], q[1], hex('#ff3030'), .9, .08); solta(P_BRILHO, q[0], q[1], 0, 0, 0x003030ff, 7); } if (b.d.t === 0) f.estoura ? f.estoura(b) : explodeItem(b, f.r || 24, f.forca || 1, f.op); }
       else if (!f.frio && (b.nq > 2 || b.temp > 210)) { f.estoura ? f.estoura(b) : explodeItem(b, f.r || 24, f.forca || 1, f.op); }
     },
-    aoTiro(b) { if (!f.surdo) (f.estoura ? f.estoura(b) : explodeItem(b, f.r || 24, f.forca || 1, f.op)); }, aoExplodir(b, x, y, k) { if (k > .25 && !f.surdo) b.d.t = b.d.t > 0 ? Math.min(b.d.t, 3 + ri(9)) : 3 + ri(9); }, aoChoque(b) { if (!f.surdo && b.d.t < 0) b.d.t = 6; }
+    aoTiro(b) { if (!f.surdo && !b.morto) (f.estoura ? f.estoura(b) : explodeItem(b, f.r || 24, f.forca || 1, f.op)); }, aoExplodir(b, x, y, k) { if (k > .25 && !f.surdo) b.d.t = b.d.t > 0 ? Math.min(b.d.t, 3 + ri(9)) : 3 + ri(9); }, aoChoque(b) { if (!f.surdo && b.d.t < 0) b.d.t = 6; }
   }));
 };
 BUM('bombinha', { nome: 'Bombinha', dica: 'Pequena, mas assusta.', seg: 1.6, r: 11, forca: .7, w: 8, h: 14, pavio: [5, 0], des(q) { q.ret(1, 4, 6, 10, 'tomate', X_PAPEL, { horiz: [3.6, 1] }); q.ret(1, 5, 6, 1.4, 'mostarda', X_PAPEL); q.barra(4, 4, 5, 1, .6, .6, 'papelao', X_LINHA); } });

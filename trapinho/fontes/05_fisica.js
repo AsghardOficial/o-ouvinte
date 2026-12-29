@@ -36,7 +36,7 @@ const pares = new Map();
 let listaPares = [], marcaPar = 0;
 const ponto = () => ({ x: 0, y: 0, rax: 0, ray: 0, rbx: 0, rby: 0, sep: 0, jn: 0, jt: 0, mn: 0, mt: 0, vn0: 0, id: -1 });
 class Par {
-  constructor(a, b, fa, fb) { this.a = a; this.b = b; this.fa = fa; this.fb = fb; this.n = 0; this.nx = 0; this.ny = 0; this.p = [ponto(), ponto()]; this.mu = 0; this.e = 0; this.marca = 0; this.tocava = false; this.forca = 0; this.vel = 0; this.px = 0; this.py = 0; this.desliga = 0; }
+  constructor(a, b, fa, fb) { this.a = a; this.b = b; this.fa = fa; this.fb = fb; this.n = 0; this.nx = 0; this.ny = 0; this.p = [ponto(), ponto()]; this.mu = 0; this.e = 0; this.marca = 0; this.tocava = false; this.forca = 0; this.vel = 0; this.px = 0; this.py = 0; this.desliga = 0; this.nova = 0; this.jx = 1e12; }
 }
 function podeColidir(a, b) {
   if (a.im + b.im === 0) return false;
@@ -53,7 +53,7 @@ function acharPares() {
     for (let j = i + 1; j < n; j++) {
       const b = corpos[j]; if (a.bx1 < b.bx0 || b.bx1 < a.bx0 || a.by1 < b.by0 || b.by1 < a.by0 || !podeColidir(a, b)) continue;
       for (let u = 0; u < a.formas.length; u++) for (let v = 0; v < b.formas.length; v++) {
-        const k = ((a.id * 8 + u) * 1048576) + b.id * 8 + v; let p = pares.get(k); if (!p) { p = new Par(a, b, a.formas[u], b.formas[v]); pares.set(k, p); }
+        const k = ((a.id * 8 + u) * 1048576) + b.id * 8 + v; let p = pares.get(k); if (!p) { p = new Par(a, b, a.formas[u], b.formas[v]); if (a.idade < 2 || b.idade < 2) p.nova = 1; pares.set(k, p); }
         p.fa = a.formas[u]; p.fb = b.formas[v]; p.marca = marcaPar; p.forca = 0; p.vel = 0;
       }
     }
@@ -87,13 +87,15 @@ function colide(P) {
     if (na > 0 && ia === id) { c.jn = j0; c.jt = t0; } else if (na > 1 && ib === id) { c.jn = j1; c.jt = t1; }
   }
 }
+/* uma coisa que nasce em cima de outra se separa devagar, sem dar um tranco */
+function amacia(p, h) { let s = 1; for (let k = 0; k < p.n; k++) s = Math.min(s, p.p[k].sep); if (p.nova === 1) p.nova = s < -1.2 ? 2 : 0; else if (!p.n || s > -.35) p.nova = 0; p.jx = p.nova ? Math.min(p.a.m, p.b.m) * 700 * h : 1e12; }
 function preparaPar(P) {
   const a = P.a, b = P.b, nx = P.nx, ny = P.ny, tx = -ny, ty = nx; let e = a.pula * b.pula > 0 ? Math.max(a.pula, b.pula) : 0; P.e = e; P.mu = Math.sqrt(a.atrito * b.atrito);
   for (let k = 0; k < P.n; k++) {
     const c = P.p[k]; c.rax = c.x - a.x; c.ray = c.y - a.y; c.rbx = c.x - b.x; c.rby = c.y - b.y;
     let ra = c.rax * ny - c.ray * nx, rb = c.rbx * ny - c.rby * nx; c.mn = 1 / (a.im + b.im + a.iI * ra * ra + b.iI * rb * rb); ra = c.rax * ty - c.ray * tx; rb = c.rbx * ty - c.rby * tx; c.mt = 1 / (a.im + b.im + a.iI * ra * ra + b.iI * rb * rb);
     c.vn0 = (b.vx - b.w * c.rby - a.vx + a.w * c.ray) * nx + (b.vy + b.w * c.rbx - a.vy - a.w * c.rax) * ny;
-    if (!P.tocava && -c.vn0 > P.vel) { P.vel = -c.vn0; P.px = c.x; P.py = c.y; }
+    if (!P.tocava && -c.vn0 > P.vel && P.nova < 2) { P.vel = -c.vn0; P.px = c.x; P.py = c.y; }
     if (c.jn || c.jt) { const ix = c.jn * nx + c.jt * tx, iy = c.jn * ny + c.jt * ty; a.vx -= a.im * ix; a.vy -= a.im * iy; a.w -= a.iI * (c.rax * iy - c.ray * ix); b.vx += b.im * ix; b.vy += b.im * iy; b.w += b.iI * (c.rbx * iy - c.rby * ix); }
   }
 }
@@ -104,8 +106,8 @@ function resolvePar(P, bias, ih) {
     let j = -c.mt * (dvx * tx + dvy * ty); const mx = P.mu * c.jn; let nt = c.jt + j; nt = nt > mx ? mx : nt < -mx ? -mx : nt; j = nt - c.jt; c.jt = nt; let ix = j * tx, iy = j * ty;
     a.vx -= a.im * ix; a.vy -= a.im * iy; a.w -= a.iI * (c.rax * iy - c.ray * ix); b.vx += b.im * ix; b.vy += b.im * iy; b.w += b.iI * (c.rbx * iy - c.rby * ix);
     dvx = b.vx - b.w * c.rby - a.vx + a.w * c.ray; dvy = b.vy + b.w * c.rbx - a.vy - a.w * c.rax; const vn = dvx * nx + dvy * ny;
-    let bi = 0, ms = 1, is = 0; const s = c.sep + .12; if (s > 0) bi = s * ih; else if (bias) { bi = Math.max(MC[0] * s, -150); ms = MC[1]; is = MC[2]; }
-    j = -c.mn * ms * (vn + bi) - is * c.jn; let nn = c.jn + j; if (nn < 0) nn = 0; j = nn - c.jn; c.jn = nn; ix = j * nx; iy = j * ny;
+    let bi = 0, ms = 1, is = 0; const s = c.sep + .12; if (s > 0) bi = s * ih; else if (bias) { bi = Math.max(MC[0] * s, P.nova ? -26 : -150); ms = MC[1]; is = MC[2]; }
+    j = -c.mn * ms * (vn + bi) - is * c.jn; let nn = c.jn + j; if (nn < 0) nn = 0; else if (nn > P.jx) nn = P.jx; j = nn - c.jn; c.jn = nn; ix = j * nx; iy = j * ny;
     a.vx -= a.im * ix; a.vy -= a.im * iy; a.w -= a.iI * (c.rax * iy - c.ray * ix); b.vx += b.im * ix; b.vy += b.im * iy; b.w += b.iI * (c.rbx * iy - c.rby * ix);
   }
 }
@@ -235,7 +237,7 @@ function passoFisica(dt) {
       const b = corpos[i]; if (b.im) { b.vx = (b.vx + h * b.im * b.fx) * am; b.vy = (b.vy + h * (b.im * b.fy + g * b.peso)) * am; b.w = (b.w + h * b.iI * b.tq) * aw; const v = b.vx * b.vx + b.vy * b.vy; if (v > VELMAX * VELMAX) { const k = VELMAX / Math.sqrt(v); b.vx *= k; b.vy *= k; } if (b.w > 45) b.w = 45; else if (b.w < -45) b.w = -45; if (!(v < 1e12)) { b.vx = b.vy = b.w = 0; } }
       for (let f = 0; f < b.formas.length; f++) b.formas[f].mover(b);
     }
-    for (let i = 0; i < listaPares.length; i++) { const p = listaPares[i]; if (p.desliga > 0) { p.n = 0; continue; } colide(p); if (p.n) preparaPar(p); }
+    for (let i = 0; i < listaPares.length; i++) { const p = listaPares[i]; if (p.desliga > 0) { p.n = 0; continue; } colide(p); if (p.nova) amacia(p, h); if (p.n) preparaPar(p); }
     _ng = 0; for (let i = 0; i < corpos.length; i++) { const b = corpos[i]; if (b.im && !b.semMundo) contatosGrade(b); }
     for (let i = 0; i < juntas.length; i++) juntas[i].prep(h);
     for (let it = 0; it < 3; it++) { for (let i = 0; i < juntas.length; i++) juntas[i].resolve(true); for (let i = 0; i < listaPares.length; i++) if (listaPares[i].n) resolvePar(listaPares[i], true, ih); resolveGrade(true); }
