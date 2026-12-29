@@ -80,6 +80,11 @@ Começa **sempre** com "Nesta cidade, todo mundo…", prende com um mistério e 
   na chuva e não voltou, então o velho passou a avisar todo mundo de tudo; o herói não escreve a carta: vai junto com ela, de guarda-chuva. Piada: o bolo azul.
   Som: a cidade é um relógio (tique exato a 120 por minuto) que para quando a carta vem em branco; o tema da mãe é o mesmo tema **de trás para a frente**,
   e os dois só tocam juntos quando os rostos aparecem lado a lado e no fim. A última nota do vídeo é resolvida pela primeira (emenda no começo).
+- `05-elevador`: "O Elevador" (5 min). A casa de cada um sobe pelas coisas boas que a pessoa faz (**palmos e metros, subidas pequenas**: ele pediu), e às nove o elevador pergunta
+  "Pra quem vai?". Todo mundo responde "Pra mim". O "tu" sobe rápido demais e, lá em cima, descobre no caderno da inventora que quem dava os metros era a **Bia**, da casa mais baixa.
+  Segunda virada: a menina da foto, de quem a inventora esqueceu o nome, é a **velhinha do banco** que o "tu" atravessou onze vezes sem perguntar o nome (Rosa). Fim: "Metade!", a rua no céu, o bolo torto.
+  Pistas: Bia sempre ajudando alguém ao fundo quando a casa sobe; **amarelo é só do laço da Rosa**; o elevador só tem o botão de subir. Casa nunca desce sozinha: só quando a pessoa dá.
+  Som: SUBIR (sobe) e DAR (desce) só tocam juntas no "metade"; valsa de caixinha da Rosa; a pergunta é sol-si, e só resolve quando a resposta é outra pessoa. O último quadro é igual ao primeiro.
 
 ## Peças prontas (reaproveite)
 
@@ -90,6 +95,10 @@ Começa **sempre** com "Nesta cidade, todo mundo…", prende com um mistério e 
 - `motor/clima.js`: `chuva`, `respingos`. Em `historias/04-carteiro/cenas/`: `elenco.js` (tu, mãe, velho, prefeito, padeiro, vizinha, guardas), `naChuva`, `capaVazia` (capa que cai sem
   ninguém dentro) e `lenco` em `6-chuva.js`. Personagem aceita `manto` + `capuz: 0 a 1` na pose, `barba`, `cachecol`, chapéu, avental e bigode.
 
+- `motor/cenarios-elevador.js` (`import * as L`): `cidade({ hora, alturas: { i: h } })` (casas em mastros com régua; `S.alt(i, h)` sobe e desce, `S.TU`, `S.BIA`, `S.ALTA`, `S.banco`), `altos` (acima das nuvens, varal
+  de zíper), `quarto({ dono })` (painel do elevador: `S.pn.userData.estado({ luz, fala, olho, aperta, tonto })`), `ruaCeu` (as varandas encostam: `S.junta(k)`, `S.acende(k)`), `mastro`, `nuvem`, `caderno`, `bolinho` (bolo torto), `gato`.
+  Em `historias/05-elevador/cenas/`: `base.js` (`monta`, `cm`, `turma`, `na(casa)` = lugar que anda junto com a casa, `X` = braços prontos, `grito`, `etiqueta`), `papel.js` (`folha` escrita à mão, `foto` antiga, `plantaAzul`, `cama`), `elenco.js`.
+  Personagem aceita `laco`, `lacoEm` e `lacoTam`.
 - `motor/personagem.js`: **Will** (gravidade; ele escolheu o nome, igual ao do narrador; no código continua `teo`), Dante (fogo), Íris (gelo), Zeca (raio), **Ravi** (trovão, `ravi`; abafador no pescoço ou nas orelhas), professora e `aluno(semente)`; poses, rostos, andar, sentar
   (`senta: 1` = sentado de frente). `ator(S, nome, { caixa: [x0, y0, x1, y1] })` desenha só um pedaço do corpo, para closes de mão.
 - `motor/cinema.js`: `golpe` (quadro de impacto), `tremor`, `chicote`, `planoOlho` (close de olho com poder, fogo ou buraco negro), `buraco`,
@@ -125,6 +134,9 @@ Começa **sempre** com "Nesta cidade, todo mundo…", prende com um mistério e 
 - Nuvem de `tempestade` atrás de alguém: `y` 70 e `z` -62 (mais baixa, tapa a cabeça). Braço levantado perto do rosto passa por trás da cabeça.
 - Dá para montar frases novas com pedaços de voz já gravados (`falas.json` + `ferramentas/montar_falas.py`): não gasta crédito.
 - MP4: use `-c:a aac -aac_coder fast -b:a 256k`. O codificador padrão criou um estalo de +3,4 dB num golpe seco. Meça o pico **no MP4 pronto**, não só no wav.
+- Câmera que sobe ou desce **junto** com uma casa: `pos.borrao: 0` (senão a casa parada na tela sai borrada e a cabeça de quem está nela vira risco); a velocidade vem dos riscos (`velVert`).
+- Mãos no peito ou na boca: confira em imagem, elas tapam o queixo e a boca. Olho `apertado` é "> <" fechado; para olhar desconfiado use `preguica`. Nunca escreva em `ator.c` (é a configuração do personagem).
+- Antes do render final, veja o **primeiro e o último quadro de cada plano** (tempos em `planos.json`): câmera nascendo dentro de uma parede só aparece aí.
 - Identificador de plano não pode repetir na história (o som procura o plano pelo nome).
 - Desenho de giz em cena clara estoura de branco: use `tomL` cinza (`#a9a5a2`) e `emi` até .30. Rosto do Rabisco precisa de `z` 1.30, senão o risco fura o olho.
 - `fumaca` com `raio` grande e espalhado vira bola solta: use raio .4 a .55 e umas 40 nuvens.
