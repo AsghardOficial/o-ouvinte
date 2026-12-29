@@ -1,9 +1,9 @@
 <!doctype html><meta charset="utf-8"><title>Palco</title>
-<style>@font-face{font-family:"Roboto Condensed";font-weight:800;src:url(/motor/fontes/roboto-condensed-latin-800-normal.woff2)}@font-face{font-family:Nunito;font-weight:900;src:url(/motor/fontes/nunito-latin-900-normal.woff2)}@font-face{font-family:Nunito;font-weight:900;font-style:italic;src:url(/motor/fontes/nunito-latin-900-italic.woff2)}body{margin:0;background:#111;display:grid;place-items:center}canvas{height:100vh}</style>
+<style>@font-face{font-family:"Roboto Condensed";font-weight:800;src:url(/motor/fontes/roboto-condensed-latin-800-normal.woff2)}@font-face{font-family:Nunito;font-weight:900;src:url(/motor/fontes/nunito-latin-900-normal.woff2)}@font-face{font-family:Nunito;font-weight:900;font-style:italic;src:url(/motor/fontes/nunito-latin-900-italic.woff2)}@font-face{font-family:"Patrick Hand";font-weight:400;src:url(/motor/fontes/patrick-hand-latin-400-normal.woff2)}body{margin:0;background:#111;display:grid;place-items:center}canvas{height:100vh}</style>
 <script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script><canvas id="saida"></canvas>
 <script type="module">
 const q = new URLSearchParams(location.search), hist = q.get('historia') || '01-gravidade';
-await Promise.all(['800 40px "Roboto Condensed"', '900 40px Nunito', 'italic 900 40px Nunito'].map(f => document.fonts.load(f, 'ÁãZ9')));
+await Promise.all(['800 40px "Roboto Condensed"', '900 40px Nunito', 'italic 900 40px Nunito', '400 40px "Patrick Hand"'].map(f => document.fonts.load(f, 'ÁãZ9')));
 const N = await import('/motor/nucleo.js'), Lg = await import('/motor/legendas.js'), tempo = await (await fetch(`/historias/${hist}/tempo.json`)).json(), C = await import(`/historias/${hist}/cenas.js`);
 const planos = C.planos(tempo), alturas = C.alturas || {}, dur = tempo.duracao, tela = document.getElementById('saida'); tela.width = N.W; tela.height = N.H; const g = tela.getContext('2d', { alpha: false }); let atual = null, fn = null, antes = -99; const PASSO = 1 / N.FPS;
 const peds = tempo.falas.flatMap(f => f.pedacos.map((p, i) => ({ ...p, id: f.id, i, fim: f.pedacos[i + 1]?.ini ?? f.fim + .28 }))); peds.forEach((p, i) => { if (peds[i + 1]) p.fim = Math.min(p.fim, peds[i + 1].ini); });

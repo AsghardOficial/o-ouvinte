@@ -67,7 +67,7 @@ def main():
     t, saida, falas = INICIO, [np.zeros(int(INICIO * SR))], []
     for fid, texto, pausa in rot['falas']:
         texto = re.sub(r'/\s*\.\d+\s+', '/ ', texto)
-        limpo = texto.replace('*', '')
+        limpo = re.sub('[*“”]', '', texto)  # aspas so aparecem na legenda
         pedacos = [p.strip() for p in limpo.split('/')]
         falado = ' '.join(pedacos)
         diz = lambda s: gn.aparar(K.falar(fonemizar(s, extra), VOZ, VEL), margem=0.02)

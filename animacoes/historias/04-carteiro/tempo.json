@@ -1,0 +1,696 @@
+{
+ "duracao": 180.41,
+ "falas": [
+  {
+   "id": "a0",
+   "ini": 0.35,
+   "fim": 3.675,
+   "pedacos": [
+    {
+     "txt": "Nesta cidade,",
+     "ini": 0.35
+    },
+    {
+     "txt": "*todo mundo* sabe",
+     "ini": 1.56
+    },
+    {
+     "txt": "o que vai acontecer *amanhã*.",
+     "ini": 2.53
+    }
+   ]
+  },
+  {
+   "id": "a1",
+   "ini": 4.675,
+   "fim": 7.705,
+   "pedacos": [
+    {
+     "txt": "Toda manhã chega uma *carta*,",
+     "ini": 4.675
+    },
+    {
+     "txt": "contando o teu dia *inteiro*.",
+     "ini": 6.305
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "ini": 8.305,
+   "fim": 10.8,
+   "pedacos": [
+    {
+     "txt": "“Tu vai *tropeçar* na escada.”",
+     "ini": 8.305
+    },
+    {
+     "txt": "E tu *tropeça*.",
+     "ini": 10.01
+    }
+   ]
+  },
+  {
+   "id": "a3",
+   "ini": 11.9,
+   "fim": 14.555,
+   "pedacos": [
+    {
+     "txt": "“Vai chover às *três*.”",
+     "ini": 11.9
+    },
+    {
+     "txt": "E chove às *três*.",
+     "ini": 13.415
+    }
+   ]
+  },
+  {
+   "id": "a4",
+   "ini": 15.455,
+   "fim": 19.185,
+   "pedacos": [
+    {
+     "txt": "Ninguém leva *susto*.",
+     "ini": 15.455
+    },
+    {
+     "txt": "Ninguém *erra*.",
+     "ini": 16.83
+    },
+    {
+     "txt": "Ninguém *escolhe* nada.",
+     "ini": 17.87
+    }
+   ]
+  },
+  {
+   "id": "a5",
+   "ini": 20.085,
+   "fim": 22.49,
+   "pedacos": [
+    {
+     "txt": "Até o dia em que a tua carta",
+     "ini": 20.085
+    },
+    {
+     "txt": "chegou em *branco*.",
+     "ini": 21.495
+    }
+   ]
+  },
+  {
+   "id": "b1",
+   "ini": 24.29,
+   "fim": 26.235,
+   "pedacos": [
+    {
+     "txt": "Tu virou o papel.",
+     "ini": 24.29
+    },
+    {
+     "txt": "*Nada*.",
+     "ini": 25.71
+    }
+   ]
+  },
+  {
+   "id": "b2",
+   "ini": 27.235,
+   "fim": 29.97,
+   "pedacos": [
+    {
+     "txt": "A vizinha *gritou*.",
+     "ini": 27.235
+    },
+    {
+     "txt": "O padeiro *fechou* a padaria.",
+     "ini": 28.47
+    }
+   ]
+  },
+  {
+   "id": "b3",
+   "ini": 30.77,
+   "fim": 34.015,
+   "pedacos": [
+    {
+     "txt": "“Quem não tem *amanhã*”,",
+     "ini": 30.77
+    },
+    {
+     "txt": "disse o prefeito,",
+     "ini": 32.04
+    },
+    {
+     "txt": "“vai *sumir*.”",
+     "ini": 33.14
+    }
+   ]
+  },
+  {
+   "id": "b4",
+   "ini": 35.215,
+   "fim": 39.025,
+   "pedacos": [
+    {
+     "txt": "A tua mãe leu a carta dela",
+     "ini": 35.215
+    },
+    {
+     "txt": "*três vezes*.",
+     "ini": 36.645
+    },
+    {
+     "txt": "Teu nome",
+     "ini": 37.82
+    },
+    {
+     "txt": "não estava *lá*.",
+     "ini": 38.2
+    }
+   ]
+  },
+  {
+   "id": "b5",
+   "ini": 40.325,
+   "fim": 44.525,
+   "pedacos": [
+    {
+     "txt": "Então tu fez uma coisa",
+     "ini": 40.325
+    },
+    {
+     "txt": "que *ninguém* nunca tinha feito.",
+     "ini": 41.49
+    },
+    {
+     "txt": "Uma coisa sem *avisar*.",
+     "ini": 43.235
+    }
+   ]
+  },
+  {
+   "id": "b6",
+   "ini": 45.125,
+   "fim": 46.495,
+   "pedacos": [
+    {
+     "txt": "Tu saiu pela *janela*.",
+     "ini": 45.125
+    }
+   ]
+  },
+  {
+   "id": "c1",
+   "ini": 48.795,
+   "fim": 52.095,
+   "pedacos": [
+    {
+     "txt": "Tu atravessou a *praça*.",
+     "ini": 48.795
+    },
+    {
+     "txt": "E a carta do padeiro",
+     "ini": 50.335
+    },
+    {
+     "txt": "ficou *errada*.",
+     "ini": 51.435
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "ini": 52.895,
+   "fim": 55.36,
+   "pedacos": [
+    {
+     "txt": "Ele ficou tão perdido",
+     "ini": 52.895
+    },
+    {
+     "txt": "que fez um bolo *azul*.",
+     "ini": 54.21
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "ini": 56.76,
+   "fim": 59.515,
+   "pedacos": [
+    {
+     "txt": "A professora *riu*.",
+     "ini": 56.76
+    },
+    {
+     "txt": "E não estava na carta *dela*.",
+     "ini": 58.07
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "ini": 60.415,
+   "fim": 64.885,
+   "pedacos": [
+    {
+     "txt": "A cidade inteira começou a *errar*.",
+     "ini": 60.415
+    },
+    {
+     "txt": "E, pela primeira vez,",
+     "ini": 62.56
+    },
+    {
+     "txt": "a se *divertir*.",
+     "ini": 64.055
+    }
+   ]
+  },
+  {
+   "id": "c5",
+   "ini": 67.285,
+   "fim": 69.055,
+   "pedacos": [
+    {
+     "txt": "Mas o prefeito",
+     "ini": 67.285
+    },
+    {
+     "txt": "mandou te *pegar*.",
+     "ini": 68.015
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "ini": 73.055,
+   "fim": 75.095,
+   "pedacos": [
+    {
+     "txt": "À meia-noite,",
+     "ini": 73.055
+    },
+    {
+     "txt": "tu viu o *carteiro*.",
+     "ini": 74.09
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "ini": 76.095,
+   "fim": 80.035,
+   "pedacos": [
+    {
+     "txt": "Capa *comprida*.",
+     "ini": 76.095
+    },
+    {
+     "txt": "Passo *lento*.",
+     "ini": 77.575
+    },
+    {
+     "txt": "*Nenhum* rosto.",
+     "ini": 79.06
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "ini": 81.535,
+   "fim": 84.465,
+   "pedacos": [
+    {
+     "txt": "Tu seguiu ele",
+     "ini": 81.535
+    },
+    {
+     "txt": "até o correio *abandonado*.",
+     "ini": 82.36
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "ini": 86.165,
+   "fim": 89.215,
+   "pedacos": [
+    {
+     "txt": "Lá dentro:",
+     "ini": 86.165
+    },
+    {
+     "txt": "uma mesa,",
+     "ini": 86.985
+    },
+    {
+     "txt": "uma vela,",
+     "ini": 87.27
+    },
+    {
+     "txt": "e *milhares* de cartas.",
+     "ini": 87.805
+    }
+   ]
+  },
+  {
+   "id": "d5",
+   "ini": 91.215,
+   "fim": 94.225,
+   "pedacos": [
+    {
+     "txt": "E em todas elas,",
+     "ini": 91.215
+    },
+    {
+     "txt": "a letra *R*",
+     "ini": 92.4
+    },
+    {
+     "txt": "estava ao *contrário*.",
+     "ini": 93.08
+    }
+   ]
+  },
+  {
+   "id": "d6",
+   "ini": 95.225,
+   "fim": 97.435,
+   "pedacos": [
+    {
+     "txt": "Só uma pessoa no mundo",
+     "ini": 95.225
+    },
+    {
+     "txt": "escreve *assim*.",
+     "ini": 96.76
+    }
+   ]
+  },
+  {
+   "id": "d7",
+   "ini": 98.335,
+   "fim": 98.67,
+   "pedacos": [
+    {
+     "txt": "*Tu*.",
+     "ini": 98.335
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "ini": 101.07,
+   "fim": 102.62,
+   "pedacos": [
+    {
+     "txt": "O carteiro tirou o *capuz*.",
+     "ini": 101.07
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "ini": 104.22,
+   "fim": 106.08,
+   "pedacos": [
+    {
+     "txt": "Era *tu*.",
+     "ini": 104.22
+    },
+    {
+     "txt": "Com cabelo *branco*.",
+     "ini": 105.045
+    }
+   ]
+  },
+  {
+   "id": "e3",
+   "ini": 107.58,
+   "fim": 114.08,
+   "pedacos": [
+    {
+     "txt": "“Pra mim, já faz *sessenta anos*”,",
+     "ini": 107.58
+    },
+    {
+     "txt": "ele disse.",
+     "ini": 109.955
+    },
+    {
+     "txt": "“A nossa mãe saiu na *chuva*.",
+     "ini": 111.11
+    },
+    {
+     "txt": "E não *voltou*.”",
+     "ini": 113.29
+    }
+   ]
+  },
+  {
+   "id": "e4",
+   "ini": 116.08,
+   "fim": 117.125,
+   "pedacos": [
+    {
+     "txt": "“E ninguém *avisou*.”",
+     "ini": 116.08
+    }
+   ]
+  },
+  {
+   "id": "e5",
+   "ini": 118.125,
+   "fim": 123.53,
+   "pedacos": [
+    {
+     "txt": "“Então eu *voltei*.",
+     "ini": 118.125
+    },
+    {
+     "txt": "E jurei que ninguém,",
+     "ini": 119.33
+    },
+    {
+     "txt": "nunca mais,",
+     "ini": 120.535
+    },
+    {
+     "txt": "ia ser pego de *surpresa*.”",
+     "ini": 121.485
+    }
+   ]
+  },
+  {
+   "id": "e6",
+   "ini": 124.53,
+   "fim": 127.095,
+   "pedacos": [
+    {
+     "txt": "“Só que, sem surpresa,",
+     "ini": 124.53
+    },
+    {
+     "txt": "ninguém *viveu*.”",
+     "ini": 126.2
+    }
+   ]
+  },
+  {
+   "id": "e7",
+   "ini": 128.095,
+   "fim": 130.035,
+   "pedacos": [
+    {
+     "txt": "“Por isso eu deixei",
+     "ini": 128.095
+    },
+    {
+     "txt": "a tua carta em *branco*.”",
+     "ini": 128.98
+    }
+   ]
+  },
+  {
+   "id": "f1",
+   "ini": 131.335,
+   "fim": 135.175,
+   "pedacos": [
+    {
+     "txt": "“Só que amanhã",
+     "ini": 131.335
+    },
+    {
+     "txt": "é o dia da *chuva*”,",
+     "ini": 132.23
+    },
+    {
+     "txt": "ele disse.",
+     "ini": 133.465
+    },
+    {
+     "txt": "“O dia *dela*.”",
+     "ini": 134.345
+    }
+   ]
+  },
+  {
+   "id": "f2",
+   "ini": 136.175,
+   "fim": 138.915,
+   "pedacos": [
+    {
+     "txt": "Ele te deu a *caneta*.",
+     "ini": 136.175
+    },
+    {
+     "txt": "“Tu *escreve*?",
+     "ini": 137.49
+    },
+    {
+     "txt": "Ou tu *vai*?”",
+     "ini": 138.34
+    }
+   ]
+  },
+  {
+   "id": "f3",
+   "ini": 140.215,
+   "fim": 141.88,
+   "pedacos": [
+    {
+     "txt": "Tu não *escreveu*.",
+     "ini": 140.215
+    },
+    {
+     "txt": "Tu *correu*.",
+     "ini": 141.25
+    }
+   ]
+  },
+  {
+   "id": "f4",
+   "ini": 144.88,
+   "fim": 147.965,
+   "pedacos": [
+    {
+     "txt": "Chegou na porta",
+     "ini": 144.88
+    },
+    {
+     "txt": "com um *guarda-chuva*.",
+     "ini": 145.735
+    },
+    {
+     "txt": "E foi *junto* com ela.",
+     "ini": 146.85
+    }
+   ]
+  },
+  {
+   "id": "f5",
+   "ini": 153.165,
+   "fim": 155.415,
+   "pedacos": [
+    {
+     "txt": "Ela sorriu:",
+     "ini": 153.165
+    },
+    {
+     "txt": "“Que surpresa *boa*.”",
+     "ini": 154.15
+    }
+   ]
+  },
+  {
+   "id": "f6",
+   "ini": 157.015,
+   "fim": 159.68,
+   "pedacos": [
+    {
+     "txt": "E lá no correio,",
+     "ini": 157.015
+    },
+    {
+     "txt": "a capa",
+     "ini": 158.02
+    },
+    {
+     "txt": "caiu *vazia* no chão.",
+     "ini": 158.34
+    }
+   ]
+  },
+  {
+   "id": "g1",
+   "ini": 162.48,
+   "fim": 165.37,
+   "pedacos": [
+    {
+     "txt": "Na manhã seguinte,",
+     "ini": 162.48
+    },
+    {
+     "txt": "todas as cartas",
+     "ini": 163.545
+    },
+    {
+     "txt": "chegaram em *branco*.",
+     "ini": 164.29
+    }
+   ]
+  },
+  {
+   "id": "g2",
+   "ini": 168.37,
+   "fim": 169.895,
+   "pedacos": [
+    {
+     "txt": "Menos *uma*.",
+     "ini": 168.37
+    },
+    {
+     "txt": "A *tua*.",
+     "ini": 169.345
+    }
+   ]
+  },
+  {
+   "id": "g3",
+   "ini": 171.095,
+   "fim": 172.825,
+   "pedacos": [
+    {
+     "txt": "“*Obrigado*.",
+     "ini": 171.095
+    },
+    {
+     "txt": "Aproveita o *dia*.”",
+     "ini": 171.92
+    }
+   ]
+  },
+  {
+   "id": "g4",
+   "ini": 175.025,
+   "fim": 177.21,
+   "pedacos": [
+    {
+     "txt": "E *tu*?",
+     "ini": 175.025
+    },
+    {
+     "txt": "Ia querer saber",
+     "ini": 175.73
+    },
+    {
+     "txt": "o teu *amanhã*?",
+     "ini": 176.595
+    }
+   ]
+  }
+ ]
+}
