@@ -71,7 +71,24 @@ O `three` vem do npm; aponte `THREE_DIR` para a pasta `three/build`. Quadros, mo
   Voz: Will (uma tomada só, `eleven_v4`, 1.084 créditos). Cada frase começa no instante da voz-guia e as pausas entre frases seguem a guia, então a
   história continua com 3 min sem esticar a voz (ele fala mais rápido que a guia: sem isso, daria 2 min 49 s).
 
+## Série "Nesta cidade" (histórias soltas, fora da Escola de Poderes)
+
+Começa **sempre** com "Nesta cidade, todo mundo…", prende com um mistério e termina com um plot twist. Só o formato é popular: a história é nossa.
+
+- `04-carteiro`: "O Carteiro do Amanhã" (3 min). Toda manhã chega uma carta contando o dia de cada um; a do herói (o "tu") vem em branco. O carteiro sem rosto é o próprio herói com
+  sessenta anos a mais, e a pista está escondida desde o primeiro quadro: **todo R das cartas é ao contrário (Я)**, como ele escrevia quando criança. A mãe saiu
+  na chuva e não voltou, então o velho passou a avisar todo mundo de tudo; o herói não escreve a carta: vai junto com ela, de guarda-chuva. Piada: o bolo azul.
+  Som: a cidade é um relógio (tique exato a 120 por minuto) que para quando a carta vem em branco; o tema da mãe é o mesmo tema **de trás para a frente**,
+  e os dois só tocam juntos quando os rostos aparecem lado a lado e no fim. A última nota do vídeo é resolvida pela primeira (emenda no começo).
+
 ## Peças prontas (reaproveite)
+
+- `motor/cartas.js` (`import * as K`): `carta`, `envelope`, `agenda` (a lista do dia escrita à mão), `escreve(g, texto, x, y, tam, { ... })` (letra de mão com o Я sozinho),
+  `revoada` (cartas voando), `redemoinho`, `monte`, `caneta`, `vela`, `caixaCorreio`, `guardaChuva` (`userData.abre(k)`).
+- `motor/cenarios-praca.js` (`import * as P`): `praca({ hora })` (prefeitura com relógio: `S.relogio(horas)`, `S.nubla(k)`, `S.hora(k)`), `entrada` (porta com
+  fenda de carta: `S.fendaK(k)`), `sotao` (quarto com janela que abre), `cozinha`, `padaria`, `bolo`, `correioFora` e `correioDentro` (vela: `S.luzVela(k)`, montes de cartas), `mostrador` (relógio).
+- `motor/clima.js`: `chuva`, `respingos`. Em `historias/04-carteiro/cenas/`: `elenco.js` (tu, mãe, velho, prefeito, padeiro, vizinha, guardas), `naChuva`, `capaVazia` (capa que cai sem
+  ninguém dentro) e `lenco` em `6-chuva.js`. Personagem aceita `manto` + `capuz: 0 a 1` na pose, `barba`, `cachecol`, chapéu, avental e bigode.
 
 - `motor/personagem.js`: **Will** (gravidade; ele escolheu o nome, igual ao do narrador; no código continua `teo`), Dante (fogo), Íris (gelo), Zeca (raio), **Ravi** (trovão, `ravi`; abafador no pescoço ou nas orelhas), professora e `aluno(semente)`; poses, rostos, andar, sentar
   (`senta: 1` = sentado de frente). `ator(S, nome, { caixa: [x0, y0, x1, y1] })` desenha só um pedaço do corpo, para closes de mão.
@@ -99,7 +116,8 @@ O `three` vem do npm; aponte `THREE_DIR` para a pasta `three/build`. Quadros, mo
 ## Cuidados que já deram trabalho
 
 - A tela é estreita: meia largura visível = distância × tan(fov/2) × 0,5625. Confira se ninguém ficou cortado.
-- Sobrancelha: `sobr.ang` negativo é bravo, positivo é triste. Lente perto de rosto: `f` até 0,13, senão deforma.
+- Sobrancelha: `sobr.ang` vai de **-1,2 (bravo) a 1,2 (triste)**. Nunca em graus: com 8 ou 14 a sobrancelha some ou vira risco na testa (aconteceu na história 03).
+- `pos.calor` não é número: passar número quebra a cena. Papel perto de luz forte estoura de branco: baixe o `emi`. Vento forte (`vento` acima de .5) estica rabo de cavalo. Lente perto de rosto: `f` até 0,13, senão deforma.
 - Chama fora da `caixa` do ator fica borrada pelo desfoque: aumente a `caixa`. Em close, faísca pequena (`g` .16 a .34) e luz fraca, senão estoura.
 - Anel ou parede de som passando perto da câmera vira faixa branca: `f` baixo (.15 a .4) e câmera de cima.
 - Raio com muitos galhos e `torto` alto esconde o personagem: 2 galhos e `torto` .12 a .16.
