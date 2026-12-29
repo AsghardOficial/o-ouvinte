@@ -228,7 +228,7 @@ function empurra(b, x, y, ix, iy) { if (!b.im) return; b.vx += b.im * ix; b.vy +
 function passoFisica(dt) {
   if (dt <= 0) return; const sub = Math.max(SUB, Math.ceil(dt * 60 * SUB)), h = dt / sub, ih = 1 / h, g = GRAV * clima.g;
   macio(Math.min(30, .25 / h), 10, h, MC); acharPares();
-  for (const b of corpos) { b.batidaV = 0; b.jmax = 0; } for (const j of juntas) j.forca = 0;
+  for (const b of corpos) { b.batidaV = 0; b.jmax = 0; b.va = Math.abs(b.vx) + Math.abs(b.vy); } for (const j of juntas) j.forca = 0;
   const am = 1 / (1 + h * .12), aw = 1 / (1 + h * .6);
   for (let s = 0; s < sub; s++) {
     for (let i = 0; i < corpos.length; i++) {

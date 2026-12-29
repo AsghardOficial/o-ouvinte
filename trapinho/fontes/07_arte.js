@@ -19,10 +19,10 @@ class Quadro {
   constructor(w, h) { this.w = w; this.h = h; this.pm = new Uint8Array(w * h); this.pc = new Uint32Array(w * h); this.t = [1, 0, 0, 1, 0, 0]; this.esc = 1; }
   p(x, y) { const t = this.t; return [t[0] * x + t[2] * y + t[4], t[1] * x + t[3] * y + t[5]]; }
   _poe(masc, x0, y0, x1, y1, tom, r, mat, op) { // masc(x,y) no pixel; tom(x,y) de 0 a 4
-    const { w, h } = this, T = tons(r); x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(w - 1, Math.ceil(x1)); y1 = Math.min(h - 1, Math.ceil(y1)); const M = new Uint8Array(w * h);
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (masc(x + .5, y + .5)) M[y * w + x] = 1; const g = (x, y) => x >= 0 && y >= 0 && x < w && y < h && M[y * w + x];
+    const { w, h } = this, T = tons(r); x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(w - 1, Math.ceil(x1)); y1 = Math.min(h - 1, Math.ceil(y1)); const mw = x1 - x0 + 1, mh = y1 - y0 + 1; if (mw < 1 || mh < 1) return this; const M = new Uint8Array(mw * mh);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (masc(x + .5, y + .5)) M[(y - y0) * mw + x - x0] = 1; const g = (x, y) => x >= x0 && y >= y0 && x <= x1 && y <= y1 && M[(y - y0) * mw + x - x0];
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const i = y * w + x; if (!M[i] || (op.sobre && !this.pm[i])) continue; let k = tom ? tom(x + .5, y + .5) : 2; if (!op.chapado) { if (!tom) { if (!g(x, y - 1) || !g(x - 1, y)) k++; if (!g(x, y + 1) || !g(x + 1, y)) k--; } }
+      const i = y * w + x; if (!M[(y - y0) * mw + x - x0] || (op.sobre && !this.pm[i])) continue; let k = tom ? tom(x + .5, y + .5) : 2; if (!op.chapado) { if (!tom) { if (!g(x, y - 1) || !g(x - 1, y)) k++; if (!g(x, y + 1) || !g(x + 1, y)) k--; } }
       if (op.ruido) k += (ruido(x, y, 11) - .5) * op.ruido; if (op.tom) k += op.tom; this.pc[i] = op.cor ? hex(op.cor) : T[lim(Math.round(k), 0, 4)]; if (op.brilha) this.pc[i] = brilha(this.pc[i]); if (mat || !op.sobre) this.pm[i] = mat || this.pm[i] || X_MADEIRA;
     }
     return this;
@@ -38,7 +38,7 @@ class Quadro {
   barra(ax, ay, bx, by, ra, rb, r, mat, op = {}) { // cilindro que pode afinar; a luz vem sempre de cima e da esquerda
     const A = this.p(ax, ay), B = this.p(bx, by), s = this.esc, r0 = Math.max(.52, ra * s), r1 = Math.max(.52, rb * s), dx = B[0] - A[0], dy = B[1] - A[1], L = dx * dx + dy * dy || 1e-6, l = Math.sqrt(L); let nx = -dy / l, ny = dx / l; if (nx * -.55 + ny * -.83 < 0) { nx = -nx; ny = -ny; } const m = Math.max(r0, r1) + 1, reto = op.reto;
     const f = (x, y) => { let t = ((x - A[0]) * dx + (y - A[1]) * dy) / L; if (reto && (t < 0 || t > 1)) return 9; t = lim(t, 0, 1); return Math.hypot(x - A[0] - dx * t, y - A[1] - dy * t) / lerp(r0, r1, t); };
-    return this._poe((x, y) => f(x, y) <= 1, Math.min(A[0], B[0]) - m, Math.min(A[1], B[1]) - m, Math.max(A[0], B[0]) + m, Math.max(A[1], B[1]) + m, (x, y) => { let t = lim(((x - A[0]) * dx + (y - A[1]) * dy) / L, 0, 1); const e = ((x - A[0] - dx * t) * nx + (y - A[1] - dy * t) * ny) / lerp(r0, r1, t); return e > .72 ? 3 : e > .1 ? 3.6 : e > -.4 ? 2.2 : e > -.78 ? 1.2 : .4; }, r, mat, op);
+    return this._poe((x, y) => f(x, y) <= 1, Math.min(A[0], B[0]) - m, Math.min(A[1], B[1]) - m, Math.max(A[0], B[0]) + m, Math.max(A[1], B[1]) + m, (x, y) => { let t = lim(((x - A[0]) * dx + (y - A[1]) * dy) / L, 0, 1); const e = ((x - A[0] - dx * t) * nx + (y - A[1] - dy * t) * ny) / lerp(r0, r1, t); if (r0 < 1.3 && r1 < 1.3) return e > -.2 ? 3 : 2; return e > .72 ? 3 : e > .1 ? 3.6 : e > -.4 ? 2.2 : e > -.78 ? 1.2 : .4; }, r, mat, op);
   }
   linha(ax, ay, bx, by, cor, mat, op = {}) { // traco de 1 pixel
     const A = this.p(ax, ay), B = this.p(bx, by), n = Math.max(1, Math.ceil(Math.max(Math.abs(B[0] - A[0]), Math.abs(B[1] - A[1])))); const c = hex(cor); for (let k = 0; k <= n; k++) { if (op.tracejado && (k % op.tracejado) >= op.tracejado / 2) continue; const x = Math.floor(lerp(A[0], B[0], k / n)), y = Math.floor(lerp(A[1], B[1], k / n)); if (x < 0 || y < 0 || x >= this.w || y >= this.h) continue; const i = y * this.w + x; if (!mat && !this.pm[i]) continue; this.pc[i] = op.brilha ? brilha(c) : c; if (mat) this.pm[i] = mat; } return this;

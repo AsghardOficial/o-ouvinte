@@ -7,7 +7,7 @@
 const bonecos = [];
 const PARTES = [ // nome, largura, altura, centro (x, y a partir do chao), ordem de desenho
   ['coxaE', 7, 13, -3.6, -19.5, 1], ['canelaE', 9, 15, -4, -7.5, 2], ['coxaD', 7, 13, 3.6, -19.5, 1], ['canelaD', 9, 15, 4, -7.5, 2],
-  ['quadril', 14, 10, 0, -28, 3], ['peito', 15, 15, 0, -38.5, 4], ['bracoE', 6, 13, -9, -38.5, 6], ['maoE', 7, 14, -9.6, -27, 7], ['bracoD', 6, 13, 9, -38.5, 6], ['maoD', 7, 14, 9.6, -27, 7], ['cabeca', 18, 21, 0, -55, 8]];
+  ['quadril', 14, 10, 0, -28, 3], ['peito', 15, 15, 0, -38.5, 4], ['bracoE', 6, 13, -9, -38.5, 6], ['maoE', 7, 14, -9.6, -27, 7], ['bracoD', 6, 13, 9, -38.5, 6], ['maoD', 7, 14, 9.6, -27, 7], ['cabeca', 22, 24, 0, -56.5, 8]];
 const JUNTAS = [ // nome, pai, filho, x, y, limites, forca do musculo, quanto aguenta antes de arrancar
   ['pescoco', 'peito', 'cabeca', 0, -46, -.7, .7, 1.1, 3.6], ['cintura', 'quadril', 'peito', 0, -32, -.75, .75, 2.4, 3.4],
   ['ombroE', 'peito', 'bracoE', -7.6, -43, -3.3, 3.3, .75, 1.9], ['cotoveloE', 'bracoE', 'maoE', -9.4, -33, -2.6, 2.6, .5, 1.7], ['ombroD', 'peito', 'bracoD', 7.6, -43, -3.3, 3.3, .75, 1.9], ['cotoveloD', 'bracoD', 'maoD', 9.4, -33, -2.6, 2.6, .5, 1.7],
@@ -26,14 +26,14 @@ function formaParte(q, n, T, m, op = {}) { // silhueta comum a todos
   else if (n === 'peito') q.poli([2.4, 0, 12.6, 0, 15, 2.4, 14.6, 6, 14, 15, 1, 15, .4, 6, 0, 2.4], r, m, { horiz: [3.2, 1.1] });
   else if (n.startsWith('braco')) q.poli([1.2, 0, 4.8, 0, 6, 1.4, 5.8, 12, 4.6, 13, 1.4, 13, .2, 12, 0, 1.4], r, m, { horiz: [3, 1] });
   else if (n.startsWith('mao')) { q.poli([1.2, 0, 5.8, 0, 6.2, 1, 6, 9, 1, 9, .8, 1], r, m, { horiz: [3, 1] }); q.poli([1, 8, 6, 8, 7, 9.4, 7, 12.4, 5.4, 14, 1.6, 14, 0, 12.4, 0, 9.4], T.luva, m, { esf: true }); }
-  else if (n === 'cabeca' && !op.semCabeca) q.elip(9, 12.4, 8.7, 8.3, r, m);
+  else if (n === 'cabeca' && !op.semCabeca) q.elip(11, 14.4, 10.4, 9.4, r, m);
 }
 pele('trapinho', {
   nome: 'Trapinho', frase: 'Boneco de pano. Encharca na água e pega fogo fácil.', px: X_PANO, dentro: X_RECHEIO, osso: X_OSSO, sangue: true, som: 'apito',
   des(q, n) {
     formaParte(q, n, { todo: 'pano', pe: n === 'canelaE' ? 'tomate' : 'mostarda', luva: 'pano', quadril: 'verdagua', coxa: 'verdagua', maoE: 'mostarda', bracoD: 'pano', canelaD: 'pano' }, X_PANO);
     if (n === 'peito') { q.bits(2, 3, ['.a.a.', 'abaca', 'abbba', '.aba.', '..a..'], { a: '#9f302d', b: '#ea745c', c: '#f9ab90' }); costura(q, 7.5, 1, 7.5, 14); q.ponto(11, 5, '#46301f'); q.ponto(11, 9, '#46301f'); }
-    if (n === 'cabeca') { for (const [x, y, u, v] of [[9, 5, 3.5, 1.4], [9, 5, 6.6, .4], [9, 5, 9.6, 0.2], [9, 5, 12.4, .8], [9, 5, 14.6, 2.2]]) q.barra(x, y, u, v, 1.3, .8, 'tomate', X_LINHA); costura(q, 9, 5, 9, 9); q.bits(2, 14, ['aa'], { a: '#f3b79a' }); q.bits(14, 14, ['aa'], { a: '#e9a588' }); }
+    if (n === 'cabeca') { for (const [x, y, u, v] of [[7, 7, 2.4, 3.6], [8, 6, 4.8, 1.4], [10, 6, 8, .4], [12, 6, 12, .3], [14, 6, 16, 1.2], [15, 7, 19, 3.4]]) q.barra(x, y, u, v, 1.9, 1, 'tomate', X_LINHA); q.barra(6, 7.4, 16, 7.4, 1.5, 1.5, 'tomate', X_LINHA); costura(q, 19, 11, 19, 19); q.bits(2, 17, ['.aa', 'aaa'], { a: '#f2a98e' }); q.bits(16, 17, ['aa.', 'aaa'], { a: '#e39a80' }); }
     if (n === 'bracoD') for (let y = 2; y < 12; y += 3) q.ret(0, y, 6, 1.2, 'tomate', 0, { sobre: true });
     if (n === 'canelaE') { q.ret(3, 3, 4, 4, 'jeans', 0, { sobre: true }); costura(q, 2, 3, 2, 7, '#5b4632'); costura(q, 3, 2, 7, 2, '#5b4632'); }
     if (n === 'quadril') { costura(q, 1, 8, 13, 8, '#9cdcc8'); q.ret(9, 3, 3, 3, 'mostarda', 0, { sobre: true }); }
@@ -42,38 +42,38 @@ pele('trapinho', {
 });
 pele('toco', {
   nome: 'Toco', frase: 'Marionete de madeira. Boia, racha e vira carvão.', px: X_MADEIRA, dentro: X_MADEIRA, osso: X_MADEIRA, sangue: false, som: 'toc', corDentro: ['#e2b57c', '#d6a467'], resiste: 1.35,
-  des(q, n) { formaParte(q, n, { todo: 'madeira', pe: 'nogueira', luva: 'madeira', quadril: 'tomate', coxa: 'madeira' }, X_MADEIRA); q.muda((s, i, x, y) => { if (s.pm[i] && ruido(x >> (n === 'cabeca' ? 2 : 0), y >> 2, 3) < .16) s.pc[i] = mix(s.pc[i], hex('#5a321c'), 90); }); if (n === 'cabeca') { q.barra(9, 5, 10, 1.4, .8, .7, 'verde', X_LINHA); q.elip(12.6, 1.6, 2.6, 1.4, 'verde', X_LINHA); q.elip(6.8, 2.2, 2, 1.1, 'verde', X_LINHA); } if (n === 'peito') { q.bits(5, 5, ['aaaaa', 'abbba', 'aaaaa'], { a: '#5a321c', b: '#dda036' }); } if (n === 'joelho') q.ponto(3, 0, '#4a2818'); },
+  des(q, n) { formaParte(q, n, { todo: 'madeira', pe: 'nogueira', luva: 'madeira', quadril: 'tomate', coxa: 'madeira' }, X_MADEIRA); q.muda((s, i, x, y) => { if (s.pm[i] && ruido(x >> (n === 'cabeca' ? 2 : 0), y >> 2, 3) < .16) s.pc[i] = mix(s.pc[i], hex('#5a321c'), 90); }); if (n === 'cabeca') { q.barra(11, 6, 12, 2, .9, .8, 'verde', X_LINHA); q.elip(15.4, 2.2, 3.4, 1.8, 'verde', X_LINHA); q.elip(8, 3, 2.8, 1.5, 'verde', X_LINHA); } if (n === 'peito') { q.bits(5, 5, ['aaaaa', 'abbba', 'aaaaa'], { a: '#5a321c', b: '#dda036' }); } if (n === 'joelho') q.ponto(3, 0, '#4a2818'); },
 });
 pele('lata', {
   nome: 'Lata', frase: 'Robô de lata. Pesado, dá curto e enferruja na água.', px: X_METAL, dentro: X_METAL, osso: X_METAL, sangue: 'oleo', som: 'tim', corDentro: ['#474f5c', '#cf9a30', '#d14d3a', '#466ea8'], resiste: 2.4,
   des(q, n) {
     formaParte(q, n, { todo: 'aco', pe: 'ferro', luva: 'laranja', quadril: 'ferro', coxa: 'ferro', braco: 'ferro' }, X_METAL, { semCabeca: true });
-    if (n === 'cabeca') { q.ret(1, 6, 16, 14, 'aco', X_METAL, { vert: [3.4, 1.2] }); q.ret(2.5, 9, 13, 7, 'preto', X_METAL); q.barra(9, 6, 9, 2, .7, .5, 'ferro', X_METAL); q.elip(9, 1.7, 1.7, 1.7, 'tomate', X_METAL); q.ret(0, 11, 1.2, 5, 'laranja', X_METAL); q.ret(16.8, 11, 1.2, 5, 'laranja', X_METAL); }
+    if (n === 'cabeca') { q.ret(1.6, 7, 19, 16.4, 'aco', X_METAL, { vert: [3.6, 1.2] }); q.ret(3, 9.4, 16, 11.4, 'preto', X_METAL, { chapado: true, tom: -1 }); q.barra(11, 7, 11, 3, .7, .6, 'ferro', X_METAL); q.elip(11, 2.2, 2.1, 2.1, 'tomate', X_METAL); q.ret(0, 12, 1.8, 6, 'laranja', X_METAL); q.ret(20.4, 12, 1.6, 6, 'laranja', X_METAL); }
     if (n === 'peito') { q.ret(3, 4, 9, 7, 'ferro', 0, { sobre: true }); q.ponto(4, 5, '#ea745c'); q.ponto(6, 5, '#f0c35c'); q.ponto(8, 5, '#7cc25f'); q.linha(4, 8, 10, 8, '#8fa0ad'); q.linha(4, 9, 8, 9, '#8fa0ad'); } for (const y of [1]) if (n !== 'cabeca') q.ponto(1, y, '#39434f');
   },
 });
 pele('gomo', {
   nome: 'Gomo', frase: 'Boneco de gelatina. Quica e derrete no calor.', px: X_GELATINA, dentro: X_GELATINA, osso: X_GELATINA, sangue: false, som: 'gosma', corDentro: ['#f39dbd', '#fccfe0'], resiste: 1.9, mole: true,
-  des(q, n) { formaParte(q, n, { todo: 'rosa', pe: 'rosa', luva: 'rosa' }, X_GELATINA); q.muda((s, i, x, y) => { if (ruido(x, y, 5) < .05) s.pc[i] = hex('#fccfe0'); }); if (n === 'cabeca') { q.elip(4.4, 4.6, 2.9, 2.9, 'rosa', X_GELATINA); q.elip(13.6, 4.6, 2.9, 2.9, 'rosa', X_GELATINA); q.ret(4, 8, 3, 1.2, 'rosa', 0, { sobre: true, tom: 2 }); } if (n === 'peito') q.ret(3, 2, 2, 5, 'rosa', 0, { sobre: true, tom: 2 }); },
+  des(q, n) { formaParte(q, n, { todo: 'rosa', pe: 'rosa', luva: 'rosa' }, X_GELATINA); q.muda((s, i, x, y) => { if (ruido(x, y, 5) < .05) s.pc[i] = hex('#fccfe0'); }); if (n === 'cabeca') { q.elip(5, 5.4, 3.7, 3.7, 'rosa', X_GELATINA); q.elip(17, 5.4, 3.7, 3.7, 'rosa', X_GELATINA); q.elip(5, 5.6, 1.6, 1.6, 'rosa', X_GELATINA, { tom: 1, chapado: true }); q.elip(17, 5.6, 1.6, 1.6, 'rosa', X_GELATINA, { tom: 1, chapado: true }); q.ret(6, 7.6, 4, 1.2, 'rosa', 0, { sobre: true, tom: 2 }); } if (n === 'peito') q.ret(3, 2, 2, 5, 'rosa', 0, { sobre: true, tom: 2 }); },
 });
 pele('palha', {
   nome: 'Espeto', frase: 'Espantalho de palha. Levinho, mas é só ver fogo que já era.', px: X_PALHA, dentro: X_PALHA, osso: X_MADEIRA, sangue: false, som: 'palha', corDentro: ['#ebcb74', '#d3ab4a', '#f9e7ae'], resiste: .85,
   des(q, n) {
     formaParte(q, n, { todo: 'palha', pe: 'nogueira', luva: 'palha', peito: 'tomate', braco: 'tomate', quadril: 'jeans', coxa: 'jeans', cabeca: 'papelao' }, X_PALHA); q.muda((s, i, x, y) => { const r = ruido(x, y >> 1, 4); if (n.startsWith('mao') || n.startsWith('canela')) { if (r < .3) s.pc[i] = hex('#a9822e'); else if (r > .8) s.pc[i] = hex('#f9e7ae'); } });
-    if (n === 'peito' || n.startsWith('braco')) q.muda((s, i, x, y) => { if (x % 4 === 0 || y % 4 === 0) s.pc[i] = mix(s.pc[i], hex('#3a1414'), 90); }); if (n === 'cabeca') { q.poli([0, 7, 18, 7, 16.6, 5.4, 1.4, 5.4], 'palha', X_PALHA); q.poli([4, 6, 14, 6, 12, 1, 9, 0, 5.4, 1.6], 'palha', X_PALHA, { horiz: [3.4, 1] }); q.ret(4.4, 4.2, 9.4, 1.4, 'tomate', 0, { sobre: true }); }
+    if (n === 'peito' || n.startsWith('braco')) q.muda((s, i, x, y) => { if (x % 4 === 0 || y % 4 === 0) s.pc[i] = mix(s.pc[i], hex('#3a1414'), 90); }); if (n === 'cabeca') { q.poli([0, 9, 22, 9, 20.6, 7, 1.4, 7], 'palha', X_PALHA); q.poli([4.6, 7.6, 17.4, 7.6, 15, 1.4, 10, 0, 6.6, 2], 'palha', X_PALHA, { horiz: [3.6, 1] }); q.ret(5, 5.6, 12, 1.6, 'tomate', 0, { sobre: true }); q.barra(17, 7, 20, 3, .8, .5, 'azul', X_PALHA); }
   },
 });
 pele('floco', {
   nome: 'Floco', frase: 'Boneco de neve. Adora frio e derrete no calor.', px: X_NEVE, dentro: X_NEVE, osso: X_MADEIRA, sangue: false, som: 'neve', corDentro: ['#dcecf5', '#ffffff'], resiste: .9, tempBase: -6, isola: .12,
-  des(q, n) { formaParte(q, n, { todo: 'gelo', pe: 'gelo', luva: 'tomate', braco: 'gelo' }, X_NEVE); q.muda((s, i, x, y) => { if (ruido(x, y, 6) < .1) s.pc[i] = 0xffffffff; }); if (n === 'cabeca') { q.ret(3.6, 4.4, 10.8, 1.6, 'preto', X_PANO); q.ret(5, 0, 8, 5, 'preto', X_PANO); q.ret(5, 3, 8, 1.2, 'tomate', 0, { sobre: true }); } if (n === 'peito') { q.ret(0, 0, 15, 2.4, 'tomate', 0, { sobre: true }); q.ret(9, 2, 3, 6, 'tomate', 0, { sobre: true }); q.ponto(6, 6, '#2f2833'); q.ponto(6, 9, '#2f2833'); q.ponto(6, 12, '#2f2833'); } },
+  des(q, n) { formaParte(q, n, { todo: 'gelo', pe: 'gelo', luva: 'tomate', braco: 'gelo' }, X_NEVE); q.muda((s, i, x, y) => { if (ruido(x, y, 6) < .1) s.pc[i] = 0xffffffff; }); if (n === 'cabeca') { q.ret(3.4, 6, 15, 1.8, 'preto', X_PANO); q.ret(6, 0, 10, 6.4, 'preto', X_PANO, { horiz: [3, 1] }); q.ret(6, 4, 10, 1.6, 'tomate', 0, { sobre: true }); } if (n === 'peito') { q.ret(0, 0, 15, 2.4, 'tomate', 0, { sobre: true }); q.ret(9, 2, 3, 6, 'tomate', 0, { sobre: true }); q.ponto(6, 6, '#2f2833'); q.ponto(6, 9, '#2f2833'); q.ponto(6, 12, '#2f2833'); } },
 });
 pele('louca', {
   nome: 'Louça', frase: 'Boneca de porcelana. Linda, dura e quebra em mil pedaços.', px: X_LOUCA, dentro: X_LOUCA, osso: X_LOUCA, sangue: false, som: 'vidro', corDentro: ['#bab6c0', '#8e8a98'], resiste: .8,
-  des(q, n) { formaParte(q, n, { todo: 'branco', pe: 'azul', luva: 'branco', quadril: 'azul', peito: 'azul', coxa: 'branco' }, X_LOUCA); if (n === 'peito' || n === 'quadril') q.bits(3, 3, ['.a...a..', 'aba.aba.', '.a...a..', '...a....', '..aba...', '...a....'], { a: '#dcf4fd', b: '#f0c35c' }); if (n === 'cabeca') { q.elip(9, 5.4, 7.6, 4.4, 'nogueira', X_LINHA); q.elip(2.4, 8.6, 2.2, 4, 'nogueira', X_LINHA); q.elip(15.6, 8.6, 2.2, 4, 'nogueira', X_LINHA); q.elip(9, 13.6, 6.8, 6.8, 'branco', X_LOUCA); q.ret(4, 7.4, 10, 1.6, 'nogueira', X_LINHA); q.bits(3, 15, ['aa'], { a: '#fccfe0' }); q.bits(13, 15, ['aa'], { a: '#f39dbd' }); } },
+  des(q, n) { formaParte(q, n, { todo: 'branco', pe: 'azul', luva: 'branco', quadril: 'azul', peito: 'azul', coxa: 'branco' }, X_LOUCA); if (n === 'peito' || n === 'quadril') q.bits(3, 3, ['.a...a..', 'aba.aba.', '.a...a..', '...a....', '..aba...', '...a....'], { a: '#dcf4fd', b: '#f0c35c' }); if (n === 'cabeca') { q.elip(11, 7.4, 10, 6.6, 'nogueira', X_LINHA); q.elip(3, 12, 2.8, 6, 'nogueira', X_LINHA); q.elip(19, 12, 2.8, 6, 'nogueira', X_LINHA); q.elip(11, 15.6, 8.4, 8, 'branco', X_LOUCA); q.poli([3.6, 11, 5, 7.6, 17, 7.6, 18.4, 11, 14, 9.6, 11, 11, 8, 9.6], 'nogueira', X_LINHA); q.bits(4, 18, ['aa'], { a: '#fccfe0' }); q.bits(16, 18, ['aa'], { a: '#f39dbd' }); q.elip(16.6, 3.6, 2, 1.6, 'tomate', X_LINHA); q.elip(20, 3.4, 1.8, 1.7, 'tomate', X_LINHA); } },
 });
 
 /* ---------- rosto: olhos de botao e boca costurada ---------- */
-const COR_OLHO = '#241a20', OLHO_A = ['.ee.', 'elee', 'eeee', '.ee.'], OLHO_B = ['ee.', 'ele', '.ee'];
+const COR_OLHO = '#241a20', OLHO_A = ['.eee.', 'elleee'.slice(0, 5), 'eleee', 'eeeee', '.eee.'], OLHO_B = ['.ee.', 'elee', 'eeee', '.ee.'];
 const ROSTOS = { // [olho esquerdo, olho direito, boca, sobrancelha]
   normal: ['b', 'b', ['a...a', '.aaa.'], 0], feliz: ['b', 'b', ['a.....a', '.aaaaa.', '..rrr..'], 1], medo: ['g', 'g', ['.aaa.', 'arrra', '.aaa.'], 3], dor: ['x>', 'x<', ['a.a.a.a', '.a.a.a.'], 2], tonto: ['t', 't', ['.aa..aa', 'a..aa..'], 0], ko: ['f', 'f', ['..aa..'], 0], morto: ['x', 'x', ['.aaaa.', 'a....a'], 0],
   bravo: ['b', 'b', ['.aaaaa.', 'a.....a'], 4], sono: ['f', 'f', ['.a.', 'ara', '.a.'], 0], surpreso: ['g', 'g', ['.aa.', 'arra', 'arra', '.aa.'], 3], frio: ['b', 'b', ['a.a.a.a', 'aaaaaaa', '.a.a.a.'], 3], quente: ['x>', 'x<', ['.aaaa.', 'arrrra', '.arra.', '..rr..'], 3], alivio: ['s', 's', ['a...a', '.aaa.'], 1], lingua: ['b', 's', ['aaaaaaa', '...rrr.', '....r..'], 1],
@@ -82,9 +82,9 @@ function desenhaRosto(b, bo) { // copia da cabeca com o rosto por cima; so em pa
   const { bw, bh, pm, pc } = b, v = b.pcVista && b.pcVista.length === pc.length ? b.pcVista : (b.pcVista = new Uint32Array(pc.length)); v.set(pc); const base = PELES[bo.pele].px, R = ROSTOS[bo.cara] || ROSTOS.normal, lata = bo.pele === 'lata';
   const cor = { e: lata ? '#8fe2ff' : COR_OLHO, l: lata ? '#ffffff' : '#cfc3b4', a: lata ? '#8fe2ff' : '#5a2a22', r: '#d14d3a' }, põe = (x, y, l) => { for (let j = 0; j < l.length; j++) for (let i = 0; i < l[j].length; i++) { const c = cor[l[j][i]]; if (!c) continue; const X = Math.round(x + i), Y = Math.round(y + j); if (X < 0 || Y < 0 || X >= bw || Y >= bh) continue; const k = Y * bw + X; if (pm[k] === base) v[k] = lata && l[j][i] !== 'r' ? brilha(hex(c)) : hex(c); } };
   const ox = Math.round(bo.olharX * 1.6), oy = Math.round(bo.olharY * 1.2), pisca = bo.pisca > 0, q = (cena.quadro >> 4) & 1;
-  const olho = (t, x, dir) => { if (pisca && (t === 'b' || t === 'g')) t = 'f'; if (t === 'b') põe(x + ox, 9 + oy, dir ? OLHO_B : OLHO_A); else if (t === 'g') põe(x + ox, 8 + oy, dir ? ['.ee.', 'elle', 'elee', 'eeee', '.ee.'] : ['.eee.', 'elle.', 'elleee'.slice(0, 5), 'eeeee', '.eee.']); else if (t === 'x') põe(x, 9, ['e..e', '.ee.', '.ee.', 'e..e']); else if (t === 'x>') põe(x, 9, ['ee..', '..ee', 'ee..']); else if (t === 'x<') põe(x, 9, ['..ee', 'ee..', '..ee']); else if (t === 'f') põe(x, 11, ['eeee']); else if (t === 's') põe(x, 10, ['.ee.', 'e..e']); else if (t === 't') põe(x, 9, q ? ['eee.', '..ee', 'e.e.', '.ee.'] : ['.ee.', 'e.e.', 'ee..', '.eee']); };
-  olho(R[0], 3, 0); olho(R[1], 11, 1); const b0 = R[2]; põe(9 - b0[0].length / 2 + ox * .6, 15 + oy * .5, b0);
-  if (R[3] === 2 || R[3] === 4) { põe(3, 7, ['aa..', '..aa']); põe(11, 7, ['..aa', 'aa..']); } else if (R[3] === 3) { põe(3, 6, ['..aa', 'aa..']); põe(11, 6, ['aa..', '..aa']); }
+  const olho = (t, x, dir) => { if (pisca && (t === 'b' || t === 'g')) t = 'f'; if (t === 'b') põe(x + ox, 11 + oy, dir ? OLHO_B : OLHO_A); else if (t === 'g') põe(x + ox, 10 + oy, ['.eee.', 'ellee', 'ellee', 'eeeee', '.eee.']); else if (t === 'x') põe(x, 11, ['e..e', '.ee.', '.ee.', 'e..e']); else if (t === 'x>') põe(x, 11, ['ee..', '..ee', 'ee..']); else if (t === 'x<') põe(x, 11, ['..ee', 'ee..', '..ee']); else if (t === 'f') põe(x, 13, ['eeee']); else if (t === 's') põe(x, 12, ['.ee.', 'e..e']); else if (t === 't') põe(x, 11, q ? ['eee.', '..ee', 'e.e.', '.ee.'] : ['.ee.', 'e.e.', 'ee..', '.eee']); };
+  olho(R[0], 4, 0); olho(R[1], 14, 1); const b0 = R[2]; põe(11 - b0[0].length / 2 + ox * .6, 17 + oy * .5, b0);
+  if (R[3] === 2 || R[3] === 4) { põe(4, 9, ['aa..', '..aa']); põe(14, 9, ['..aa', 'aa..']); } else if (R[3] === 3) { põe(4, 8, ['..aa', 'aa..']); põe(14, 8, ['aa..', '..aa']); }
 }
 
 class Boneco {
@@ -114,14 +114,14 @@ class Boneco {
   morre(porque) { if (this.morto) return; this.morto = true; this.causa = porque || ''; this.cons = 0; this.cara = 'morto'; this.balao = null; som('fim', this.corpo().x, .7); avisar('morreu', this, porque); }
   sente(d, cara, t = 40) { if (this.morto) return; this.dor = Math.min(1, this.dor + d); if (cara) { this.cara = cara; this.tCara = t; } this.tedio = 0; this.sono = 0; if (d > .05 && this.acordado && rnd() < .8) this.grita(d); }
   grita(d) { if (this.agora - (this._gr || -99) < 14) return; this._gr = this.agora; som(this.f.som, this.corpo().x, Math.min(1, .35 + d * 1.6), 1 + rs(.12)); }
-  diz(b, t = 70) { this.balao = { b, t, t0: t }; }
+  diz(b, t = 70) { this.balao = { b, t, t0: t }; avisar('disse', this, b); }
   apanha(b, quem, x, y, nx, ny, J, v) {
-    if (b.solto) return; if (quem && quem.boneco === this) return; const R = (this.f.resiste || 1) * this.esc, dur = quem ? (quem.eletrico ? 1.25 : quem.pula > .5 ? .25 : quem.boneco ? .5 : 1) : .62, F = J * dur * (b.gelo > .6 ? 1.8 : 1) / R; if (F < 3000 || !quem && (this.estado === 'pe' || this.estado === 'levanta') && F < 16000) return;
-    const s = Math.min(3, Math.pow((F - 3000) / 16000, 1.2)), cab = b.parte === 'cabeca'; this.sente(s * .35, s > .12 ? 'dor' : null, 26 + s * 40); this.susto = Math.max(this.susto, 60); this.perde(s * (cab ? 9 : 5), quem ? 'pancada' : 'queda'); if (cab) { this.cons = Math.max(0, this.cons - s * .5); if (s > .5) this.tonto = Math.max(this.tonto, 90 + s * 120); }
+    if (b.solto) return; if (quem && quem.boneco === this) return; const R = (this.f.resiste || 1) * this.esc, dur = quem ? (quem.eletrico ? 1.25 : quem.pula > .5 ? .25 : quem.boneco ? .5 : 1) : .62, F = J * dur * (b.gelo > .6 ? 1.8 : 1) / R * (quem ? 1 : Math.max(1, v / 230) * (this.segurado > 0 ? .5 : 1)); if (F < 3000 || !quem && (this.estado === 'pe' || this.estado === 'levanta') && F < 16000) return; if (quem && quem.va < 80 && (this.estado === 'levanta' || this.estado === 'pe' && v < 230)) return; // ele mesmo esbarrou numa coisa parada
+    const s = Math.min(3, Math.pow((F - 3000) / 16000, 1.2)), cab = b.parte === 'cabeca'; this.sente(s * .35, s > .12 ? 'dor' : null, 26 + s * 40); this.susto = Math.max(this.susto, 60); this.perde(s * (cab ? 7 : 5), quem ? 'pancada' : 'queda'); if (cab) { this.cons = Math.max(0, this.cons - s * .5); if (s > .5) this.tonto = Math.max(this.tonto, 90 + s * 120); }
     for (let k = 0; k < 3 + s * 7; k++) solta(P_ESTRELA, x, y, rs(150) + nx * 60, rs(150) + ny * 60, brilha(hex(um(['#fff0b0', '#ffffff', '#ffd46a']))), 8 + ri(10));
     if (s > .15) { this.derruba(s); this.roxo(b, x, y, 2 + s * 2, s); }
     const fr = PXFRA[this.f.px]; if (fr && F > 9000) { som(this.f.som, x, .9); fura(b, x, y, 1.6 + s * 2.4, nx * 60, ny * 60, { dano: 40 + s * 60 }); if (F > 21000 && b.area > 20) estilhaca(b, x, y, 4 + (s * 3 | 0), 90); return; } if (b.gelo > .75 && F > 9000) { descobre('quebragelo'); estilhaca(b, x, y, 5, 110); som('vidro', x, .9); this.sente(.5, 'dor'); return; }
-    if (s > .55) { fura(b, x, y, .8 + s, nx * 80, ny * 80, { dano: 26 + s * 26 }); if (rnd() < (s - .5) * .4 && !cab) this.quebraOsso(b); }
+    if (s > .55) { fura(b, x, y, .7 + s * .8, nx * 80, ny * 80, { dano: 18 + s * 20 }); if (rnd() < (s - .5) * .4 && !cab) this.quebraOsso(b); }
     if (F > 62000 && quem) { let me = null, md = 200; for (const n in this.j) { const j = this.j[n]; if (!j.viva || (j.a !== b && j.b !== b)) continue; const p = paraMundo(j.a, j.ax, j.ay), d = dist2(p[0], p[1], x, y); if (d < md) { md = d; me = j; } } if (me && rnd() < F / 160000) this.arranca(me); }
   }
   roxo(b, x, y, r, s) { const i0 = pixelPerto(b, x, y, 3); if (i0 < 0 || this.pele === 'lata') return; const ux = i0 % b.bw, uy = (i0 / b.bw) | 0; for (let v = -4; v <= 4; v++) for (let u = -4; u <= 4; u++) { const X = ux + u, Y = uy + v; if (X < 0 || Y < 0 || X >= b.bw || Y >= b.bh || Math.hypot(u, v) > r) continue; const i = Y * b.bw + X; if (b.pm[i]) b.pc[i] = mix(b.pc[i], hex(this.f.sangue ? '#8a4a7a' : '#4a3a3a'), 30 + s * 40); } }
