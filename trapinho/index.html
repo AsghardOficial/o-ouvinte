@@ -283,6 +283,8 @@ const MOLEJO = material('Cama elástica', T_SOLIDO, { cap: 1, cond: .05, duro: 1
 const RESIST = material('Chapa quente', T_SOLIDO, { cap: 3, cond: .9, duro: 1e9, vivo: 1, cores: ['#4b4650', '#5a5460', '#6a6370'], atrito: .5, textura: 'metal' });
 const GELADA = material('Chapa gelada', T_SOLIDO, { cap: 3, cond: .9, duro: 1e9, vivo: 1, cores: ['#7fa9c4', '#94bdd4', '#acd2e4'], atrito: .5, textura: 'metal' });
 const TORNEIRA = material('Copiador', T_SOLIDO, { cap: 2, cond: .02, duro: 90, vivo: 1, cores: ['#c69a2f', '#dbb045', '#efc75e'], textura: 'xadrez' });
+const LOUCA = material('Louça', T_SOLIDO, { cap: 2, cond: .09, duro: 32, acida: .008, cores: ['#cfcad6', '#dedae4', '#eeecf2', '#ffffff'], atrito: .4, textura: 'louca' });
+const ENCERADO = material('Pista encerada', T_SOLIDO, { cap: 2, cond: .05, duro: 1e9, cores: ['#7d8fc0', '#93a6d4', '#acbde6', '#d2def8'], atrito: .02, pula: .12, textura: 'louca' });
 const RALO = material('Ralo sem fim', T_SOLIDO, { cap: 2, cond: .02, duro: 90, vivo: 1, cores: ['#1c1420', '#2a1d30', '#3b2943'], textura: 'xadrez' });
 
 /* ---------- pos ---------- */
@@ -328,6 +330,8 @@ const CERALIQ = material('Cera derretida', T_LIQ, { dens: 880, espalha: 4, escor
 const CHOCOLIQ = material('Chocolate derretido', T_LIQ, { dens: 1200, espalha: 2, escorre: .22, cap: 2.2, cond: .12, t: 42, frio: 26, muda: .02, flama: .01, ign: 330, queima: 120, vivo: 1, acida: .1, cores: ['#5a2f1d', '#693a26', '#7a4731'] });
 const COLA = material('Cola', T_LIQ, { dens: 1100, espalha: 2, escorre: .14, cap: 2, cond: .1, vivo: 1, flama: .05, ign: 300, queima: 100, acida: .1, opaco: 215, cores: ['#ece7da', '#f5f1e6', '#fffdf6'] });
 const CIMOLE = material('Cimento molhado', T_LIQ, { dens: 1950, espalha: 2, escorre: .3, cap: 2.6, cond: .15, vivo: 1, cores: ['#7e7a72', '#89857c', '#948f86'] });
+const LEITE = material('Leite', T_LIQ, { dens: 1031, espalha: 7, cap: 3.9, cond: .45, frio: -1, quente: 101, elet: .984, vivo: 1, opaco: 246, cores: ['#e9e4da', '#f3efe6', '#fbf9f4', '#ffffff'] });
+const COALHO = material('Coalhada', T_PO, { dens: 1090, cap: 3, cond: .2, acida: .2, cores: ['#efe0b6', '#f6ecca', '#fdf6e0'] });
 const LAMA = material('Lama', T_LIQ, { dens: 1700, espalha: 2, escorre: .16, cap: 2.8, cond: .15, quente: 100, muda: .04, vivo: 1, cores: ['#4a3022', '#563929', '#634331'] });
 
 /* ---------- gases e espuma ---------- */
@@ -354,7 +358,7 @@ const vira = (m, frio, quente) => { const f = MAT[m]; if (frio !== null) { FRIO[
 vira(METAL, null, METALIQ); vira(VIDRO, null, VIDROLIQ); vira(PEDRA, null, LAVA); vira(TIJOLO, null, LAVA); vira(GELO, null, AGUA); vira(CERA, null, CERALIQ); vira(CHOCOLATE, null, CHOCOLIQ);
 vira(AREIA, null, VIDROLIQ); vira(NEVE, null, AGUA); vira(CACOS, null, VIDROLIQ); vira(GELOSECO, null, CO2);
 vira(AGUA, GELO, VAPOR); vira(AGUASAL, GELO, VAPOR); vira(ALCOOL, null, GAS); vira(ACIDO, null, VAPOR); vira(LAVA, PEDRA, null); vira(TINTA, GELO, VAPOR); vira(NITROG, null, NEVOA);
-vira(VINAGRE, GELO, VAPOR); vira(REFRI, GELO, VAPOR); vira(SABAO, null, VAPOR); vira(METALIQ, METAL, null); vira(VIDROLIQ, VIDRO, null); vira(CERALIQ, CERA, null); vira(CHOCOLIQ, CHOCOLATE, null); vira(LAMA, null, TERRA);
+vira(VINAGRE, GELO, VAPOR); vira(REFRI, GELO, VAPOR); vira(LEITE, GELO, VAPOR); vira(SABAO, null, VAPOR); vira(METALIQ, METAL, null); vira(VIDROLIQ, VIDRO, null); vira(CERALIQ, CERA, null); vira(CHOCOLIQ, CHOCOLATE, null); vira(LAMA, null, TERRA);
 vira(VAPOR, AGUA, null); vira(NEVOA, null, VAZIO);
 for (const f of MAT) if (f.resto) { RESTO[f.id] = { CINZA }[f.resto]; RESTOP[f.id] = f.restop; }
 for (let m = 0; m < NMAT; m++) CHAMA[m] = FOGO; CHAMA[ALCOOL] = CHAMA[HIDROG] = CHAMA[GAS] = FOGOAZUL; CHAMA[TERMITE] = PLASMA; CHAMA[GAS] = FOGO;
@@ -605,7 +609,8 @@ reacao(AGUAS, GELOSECO, .05, (i, j) => { const u = i - W; if (mat[u] === VAZIO) 
 reacao(AGUAS, CACOS, 0, () => { });
 reacao(AGUA, TINTA, .003, (i, j) => { vira1(j, AGUA); });
 reacao(AGUAS, FELPA, .05, (i, j) => { if (rnd() < .3) tira(i); vid[j] = 0; });
-reacao(NITROG, [AGUA, AGUASAL, VINAGRE, REFRI, TINTA, LAMA], .12, (i, j) => { esquenta(j, -40); descobre('nitrogenio'); });
+reacao([VINAGRE, ACIDO], LEITE, .06, (i, j) => { vira1(j, COALHO); if (rnd() < .4) vira1(i, AGUA); descobre('coalhada'); });
+reacao(NITROG, [AGUA, AGUASAL, VINAGRE, REFRI, LEITE, TINTA, LAMA], .12, (i, j) => { esquenta(j, -40); descobre('nitrogenio'); });
 reacao(OXIG, BRASA, .3, (i, j) => { vira1(i, FOGOAZUL); vid[i] = 24; });
 
 function gastaRefri(i) { for (let k = 0; k < 8; k++) { const j = i + D8[k]; if (mat[j] === REFRI && rnd() < .5) { const x = j % W, y = (j / W) | 0; tira(j); goteja(x, y - 2, rs(30), -160 - rnd() * 280, ESPUMA); } } }
@@ -1053,7 +1058,7 @@ function contatosGrade(b) {
     else { while (d < 9 && firmeXY(Math.floor(px + nx * d), Math.floor(py + ny * d))) d += .34; }
     if (d >= 9) d = 3;
     const g = _gc[_ng] || (_gc[_ng] = { b: null, k: 0, nx: 0, ny: 0, rx: 0, ry: 0, sep: 0, mn: 0, mt: 0, mu: 0, vt: 0, e: 0, vn0: 0, m: 0, px: 0, py: 0 }); _ng++;
-    const i = lim(cy, 0, H - 1) * W + lim(cx, 0, W - 1), m = mat[i]; g.b = b; g.k = k; g.nx = nx; g.ny = ny; g.rx = rx; g.ry = ry; g.sep = -d; g.m = m; g.px = px; g.py = py; g.mu = Math.sqrt(ATRITO[m] * b.atrito); if (m === GELO) g.mu = .03; g.vt = m === ESTEIRA_D && !vid[i] ? 85 : m === ESTEIRA_E && !vid[i] ? -85 : 0; g.e = PULA[m] > 0 ? PULA[m] : b.pula * .85;
+    const i = lim(cy, 0, H - 1) * W + lim(cx, 0, W - 1), m = mat[i]; g.b = b; g.k = k; g.nx = nx; g.ny = ny; g.rx = rx; g.ry = ry; g.sep = -d; g.m = m; g.px = px; g.py = py; g.mu = Math.sqrt(ATRITO[m] * b.atrito); if (m === GELO || m === ENCERADO) g.mu = .03; g.vt = m === ESTEIRA_D && !vid[i] ? 85 : m === ESTEIRA_E && !vid[i] ? -85 : 0; g.e = PULA[m] > 0 ? PULA[m] : b.pula * .85;
     const tx = -ny, ty = nx; let r = rx * ny - ry * nx; g.mn = 1 / (b.im + b.iI * r * r); r = rx * ty - ry * tx; g.mt = 1 / (b.im + b.iI * r * r);
     g.vn0 = (b.vx - b.w * ry) * nx + (b.vy + b.w * rx) * ny; if (ny < -.5) b.noChao = true;
     if (b.gn[k] === 0 && -g.vn0 > b.batidaV) { b.batidaV = -g.vn0; b.batidaX = px; b.batidaY = py; b.batidaM = m; b.batidaNX = nx; b.batidaNY = ny; }
@@ -1320,7 +1325,8 @@ function soltaPixel(b, i, vx, vy, modo) { // o pixel vira particula ou quadradin
   else if (PXVIRA[p] && (PXFRA[p] || p === X_CARVAO) && rnd() < .55) goteja(x, y, vx + rs(60), vy - rnd() * 60, PXVIRA[p]);
   else if (rnd() < .7) solta(P_DETRITO, x, y, vx + rs(70), vy - rnd() * 80, cor, 80 + ri(120));
 }
-function fura(b, x, y, r, vx = 0, vy = 0, op = {}) { // arranca pixels num raio (mundo)
+function fura(b, x, y, r, vx = 0, vy = 0, op = {}) { // arranca pixels num raio (mundo); peca de maquina (blindado) nao quebra
+  if (b.blindado) return 0;
   const dx = x - b.x, dy = y - b.y, u = b.c * dx + b.s * dy + b.ox, v = -b.s * dx + b.c * dy + b.oy; let n = 0;
   for (let yy = Math.max(0, Math.floor(v - r)); yy <= Math.min(b.bh - 1, Math.ceil(v + r)); yy++) for (let xx = Math.max(0, Math.floor(u - r)); xx <= Math.min(b.bw - 1, Math.ceil(u + r)); xx++) {
     const i = yy * b.bw + xx, p = b.pm[i]; if (!p) continue; const d = Math.hypot(xx + .5 - u, yy + .5 - v); if (d > r + .3) continue;
@@ -1330,6 +1336,7 @@ function fura(b, x, y, r, vx = 0, vy = 0, op = {}) { // arranca pixels num raio 
   if (n && b.boneco) b.boneco.feriu(b, x, y, n, vx, vy); return n;
 }
 function cortaLinha(b, x0, y0, x1, y1, op = {}) { // corte fino, em coordenadas do mundo
+  if (b.blindado) return 0;
   const A = paraLocal(b, x0, y0), B = paraLocal(b, x1, y1); let u = A[0] + b.ox, v = A[1] + b.oy; const du = B[0] - A[0], dv = B[1] - A[1], L = Math.hypot(du, dv), n = Math.ceil(L * 2.6) || 1; let forca = op.forca === undefined ? 1e9 : op.forca, k = 0, pu = -9, pv = -9, primeiro = null;
   for (let q = 0; q <= n; q++) {
     const cu = Math.floor(u + du * q / n), cv = Math.floor(v + dv * q / n); if (cu === pu && cv === pv) continue; const l = [[cu, cv]]; if (pu > -9 && cu !== pu && cv !== pv) l.push([pu, cv]); pu = cu; pv = cv;
@@ -1340,6 +1347,7 @@ function cortaLinha(b, x0, y0, x1, y1, op = {}) { // corte fino, em coordenadas 
 }
 /* quebra em cacos: cada pixel vai para o caco mais perto */
 function estilhaca(b, x, y, n, forca = 120) {
+  if (b.blindado) return;
   if (b.area < 14) { for (let i = 0; i < b.pm.length; i++) if (b.pm[i]) soltaPixel(b, i, b.vx, b.vy); b.morto = true; return; }
   const A = paraLocal(b, x, y), pts = [[A[0] + b.ox, A[1] + b.oy]]; while (pts.length < n) pts.push([rnd() * b.bw, rnd() * b.bh]); const rot = new Int16Array(b.pm.length).fill(-1);
   for (let v = 0, i = 0; v < b.bh; v++) for (let u = 0; u < b.bw; u++, i++) { if (!b.pm[i]) continue; let me = 1e9, k = 0, seg = 1e9; for (let q = 0; q < pts.length; q++) { const d = dist2(u, v, pts[q][0], pts[q][1]) + ruido(u, v, q) * 3; if (d < me) { seg = me; me = d; k = q; } else if (d < seg) seg = d; } rot[i] = k; if (Math.sqrt(seg) - Math.sqrt(me) < .45 && rnd() < .5) { rot[i] = -1; soltaPixel(b, i, b.vx, b.vy); } }
@@ -1374,7 +1382,7 @@ function separa(b) { // procura pedacos soltos depois de um estrago
 }
 
 /* ---------- fogo, agua, frio, acido e choque no corpo ---------- */
-function acendePixel(b, i, facil) { if (i < 0 || b.pq[i]) return false; const p = b.pm[i]; if (!PXFLA[p] || b.umid > .45 || !clima.ar || (!facil && rnd() > PXFLA[p] * 1.6)) return false; b.pq[i] = PXQ[p] * rr(.6, 1.3); b.nq++; return true; }
+function acendePixel(b, i, facil) { if (i < 0 || b.pq[i] || b.blindado) return false; const p = b.pm[i]; if (!PXFLA[p] || b.umid > .45 || !clima.ar || (!facil && rnd() > PXFLA[p] * 1.6)) return false; b.pq[i] = PXQ[p] * rr(.6, 1.3); b.nq++; return true; }
 function acendeCorpo(b, n = 6) { for (let k = 0; k < n; k++) acendePixel(b, ri(b.pm.length), true); }
 function apagaCorpo(b) { b.pq.fill(0); b.nq = 0; }
 function queimaCorpo(b) {
@@ -1688,7 +1696,7 @@ class Boneco {
   grita(d) { if (this.agora - (this._gr || -99) < 14) return; this._gr = this.agora; som(this.f.som, this.corpo().x, Math.min(1, .35 + d * 1.6), 1 + rs(.12)); }
   diz(b, t = 70) { this.balao = { b, t, t0: t }; avisar('disse', this, b); }
   apanha(b, quem, x, y, nx, ny, J, v) {
-    if (b.solto) return; if (quem && quem.boneco === this) return; const R = (this.f.resiste || 1) * this.esc, dur = quem ? (quem.eletrico ? 1.25 : quem.pula > .5 ? .25 : quem.boneco ? .5 : 1) : .62, F = J * dur * (b.gelo > .6 ? 1.8 : 1) / R * (quem ? 1 : Math.max(1, v / 230) * (this.segurado > 0 ? .5 : 1)); if (F < 3000 || !quem && (this.estado === 'pe' || this.estado === 'levanta') && F < 16000) return; if (quem && quem.va < 80 && (this.estado === 'levanta' || this.estado === 'pe' && v < 230)) return; // ele mesmo esbarrou numa coisa parada
+    if (b.solto) return; if (quem && quem.boneco === this) return; J *= mapaAtual && mapaAtual.macio || 1; const R = (this.f.resiste || 1) * this.esc, dur = quem ? (quem.eletrico ? 1.25 : quem.pula > .5 ? .25 : quem.boneco ? .5 : 1) : .62, F = J * dur * (b.gelo > .6 ? 1.8 : 1) / R * (quem ? 1 : Math.max(1, v / 230) * (this.segurado > 0 ? .5 : 1)); if (F < 3000 || !quem && (this.estado === 'pe' || this.estado === 'levanta') && F < 16000) return; if (quem && quem.va < 80 && (this.estado === 'levanta' || this.estado === 'pe' && v < 230)) return; // ele mesmo esbarrou numa coisa parada
     const s = Math.min(3, Math.pow((F - 3000) / 16000, 1.2)), cab = b.parte === 'cabeca'; this.sente(s * .35, s > .12 ? 'dor' : null, 26 + s * 40); this.susto = Math.max(this.susto, 60); this.perde(s * (cab ? 7 : 5), quem ? 'pancada' : 'queda'); if (cab) { this.cons = Math.max(0, this.cons - s * .5); if (s > .5) this.tonto = Math.max(this.tonto, 90 + s * 120); }
     for (let k = 0; k < 3 + s * 7; k++) solta(P_ESTRELA, x, y, rs(150) + nx * 60, rs(150) + ny * 60, brilha(hex(um(['#fff0b0', '#ffffff', '#ffd46a']))), 8 + ri(10));
     if (s > .15) { this.derruba(s); this.roxo(b, x, y, 2 + s * 2, s); }
@@ -1742,9 +1750,9 @@ class Boneco {
 
   /* ---------- equilibrio e passos ---------- */
   muda(e) { if (this.estado === e) return; this.estado = e; this.tEst = 0; }
-  achaChao(x, y) { x |= 0; for (let d = 0; d < 70 * this.esc; d++) { const Y = (y + d) | 0; if (!dentro(x, Y)) return y + d; const i = Y * W + x; if (firme(i)) return Y; const k = corpoEm[i]; if (k > 0) { const b = corpos[k - 1]; if (b && b.boneco !== this && b.m > this.massa * .3 && Math.abs(b.vy) < 50) return Y; } } return 1e9; }
+  achaChao(x, y) { x |= 0; for (let d = 0; d < 70 * this.esc; d++) { const Y = (y + d) | 0; if (!dentro(x, Y)) return y + d; const i = Y * W + x; if (firme(i)) { this.vPiso = vid[i] ? 0 : mat[i] === ESTEIRA_D ? 85 : mat[i] === ESTEIRA_E ? -85 : 0; return Y; } const k = corpoEm[i]; if (k > 0) { const b = corpos[k - 1]; if (b && b.boneco !== this && (b.m > this.massa * .3 || b.fixo) && Math.abs(b.vy) < 80) { this.vPiso = b.vx; return Y; } } } this.vPiso = 0; return 1e9; } // vPiso: o chao anda? (esteira, elevador, skate)
   equilibra(dt) {
-    const Q = this.p.quadril, T = this.p.peito, C = this.p.cabeca, e = this.esc, G = clima.g; this.tEst++; const pe = this.perna('E'), pd = this.perna('D'), pernas = (pe ? 1 : 0) + (pd ? 1 : 0), agua = (Q.subm + T.subm) / 2; let fo = 0, prumo = 0, ch = this.achaChao(Q.x, Q.y); this.chao = ch; const alt = 28 * e, vivo = this.acordado && this.choqueT <= 0 && this.gelo < .75, mg = this.peso * Math.max(.25, Math.abs(G));
+    const Q = this.p.quadril, T = this.p.peito, C = this.p.cabeca, e = this.esc, G = clima.g; this.tEst++; const pe = this.perna('E'), pd = this.perna('D'), pernas = (pe ? 1 : 0) + (pd ? 1 : 0), agua = (Q.subm + T.subm) / 2; let fo = 0, prumo = 0, ch = this.achaChao(Q.x, Q.y), vp = this.vPiso; this.chao = ch; if (vp && (this.estado === 'pe' || this.estado === 'levanta')) { const d = vp * dt; this.xAlvo += d; for (const p of this.pes) { p.x += d; p.x0 += d; p.x1 += d; } } const alt = 28 * e, vivo = this.acordado && this.choqueT <= 0 && this.gelo < .75, mg = this.peso * Math.max(.25, Math.abs(G));
     if (this.segurado > 0) this.segurado--; const calmo = Math.abs(Q.vx) + Math.abs(Q.vy) + Math.abs(T.w) * 6 < 46;
     if (!vivo || G < .06 || pernas === 0 && this.estado !== 'chao') { if (this.estado !== 'chao') this.muda('chao'); }
     if (vivo && agua > .45) this.muda('nada'); else if (this.estado === 'nada') this.muda('caindo');
@@ -2598,7 +2606,7 @@ function iconeElem(q, m) { // frasco, montinho, bloco, nuvem ou chama, com a cor
   else { const R = m === FOGO ? ['#a82a14', '#e8501a', '#ff8a24', '#ffc044', '#fffbe0'] : m === FOGOAZUL ? ['#1f3fb0', '#2a78e8', '#48b4ff', '#8fe2ff', '#ffffff'] : m === PLASMA ? ['#7a2ac0', '#c85af0', '#f6a8ff', '#ffe8ff', '#ffffff'] : ['#3a6ad8', '#6fa8ff', '#a8d4ff', '#e0f4ff', '#ffffff']; if (m === FAISCA) q.poli([15, 0, 5, 15, 12, 15, 8, 28, 22, 11, 14, 11, 19, 0], R, X_METAL, { brilha: true, horiz: [3.6, 2] }); else { q.poli([13, 0, 18, 8, 22, 13, 23, 20, 19, 27, 7, 27, 3, 20, 5, 13, 8, 15, 9, 7], R, X_PANO, { brilha: true, tom: -1, chapado: true }); q.poli([13, 9, 17, 15, 18, 21, 15, 26, 10, 26, 7, 21, 10, 17], R, X_PANO, { brilha: true, tom: 1, chapado: true }); q.poli([13, 17, 15, 21, 14, 25, 11, 25, 10, 21], R, X_PANO, { brilha: true, tom: 2, chapado: true }); } }
 }
 ELE(AGUA, 'Líquidos', 'e_agua', 'Água', 'Apaga fogo, congela, ferve e conduz choque.'); ELE(OLEO, 'Líquidos', 'e_oleo', 'Óleo', 'Boia na água. Quente, pega fogo.'); ELE(GASOLINA, 'Líquidos', 'e_gasolina', 'Gasolina', 'Um pingo de fogo e pronto.'); ELE(LAVA, 'Líquidos', 'e_lava', 'Lava', 'Queima tudo. Com água, vira pedra.'); ELE(ACIDO, 'Líquidos', 'e_acido', 'Ácido', 'Come pano, madeira e metal.');
-ELE(AGUASAL, 'Líquidos', 'e_aguasal', 'Água salgada', 'Conduz choque melhor e enferruja.'); ELE(ALCOOL, 'Líquidos', 'e_alcool', 'Álcool', 'Queima com chama azul.'); ELE(MEL, 'Líquidos', 'e_mel', 'Mel', 'Grosso, escorre devagar.'); ELE(MERCURIO, 'Líquidos', 'e_mercurio', 'Mercúrio', 'Tão pesado que o ferro boia nele.'); ELE(NITROG, 'Líquidos', 'e_nitrogenio', 'Nitrogênio', 'Congela na hora.'); ELE(NITRO, 'Líquidos', 'e_nitro', 'Nitro', 'Não deixe cair!'); ELE(VINAGRE, 'Líquidos', 'e_vinagre', 'Vinagre', 'Com bicarbonato, vira vulcão.'); ELE(REFRI, 'Líquidos', 'e_refri', 'Refrigerante', 'Com bala de menta, vira chafariz.'); ELE(SABAO, 'Líquidos', 'e_sabao', 'Detergente', 'Com água faz bolha. Tira gordura.'); ELE(TINTA, 'Líquidos', 'e_recheio', 'Recheio', 'A gosma de dentro do boneco.'); ELE(COLA, 'Líquidos', 'e_cola', 'Cola', 'Gruda e endurece.'); ELE(CHOCOLIQ, 'Líquidos', 'e_choco', 'Chocolate', 'Derretido. Esfriou, endurece.'); ELE(CERALIQ, 'Líquidos', 'e_cera', 'Cera', 'Vira vela quando esfria.'); ELE(METALIQ, 'Líquidos', 'e_metaliq', 'Metal derretido', 'Mais de mil graus.'); ELE(LAMA, 'Líquidos', 'e_lama', 'Lama', 'Terra com água.');
+ELE(AGUASAL, 'Líquidos', 'e_aguasal', 'Água salgada', 'Conduz choque melhor e enferruja.'); ELE(ALCOOL, 'Líquidos', 'e_alcool', 'Álcool', 'Queima com chama azul.'); ELE(MEL, 'Líquidos', 'e_mel', 'Mel', 'Grosso, escorre devagar.'); ELE(MERCURIO, 'Líquidos', 'e_mercurio', 'Mercúrio', 'Tão pesado que o ferro boia nele.'); ELE(NITROG, 'Líquidos', 'e_nitrogenio', 'Nitrogênio', 'Congela na hora.'); ELE(NITRO, 'Líquidos', 'e_nitro', 'Nitro', 'Não deixe cair!'); ELE(VINAGRE, 'Líquidos', 'e_vinagre', 'Vinagre', 'Com bicarbonato, vira vulcão.'); ELE(REFRI, 'Líquidos', 'e_refri', 'Refrigerante', 'Com bala de menta, vira chafariz.'); ELE(LEITE, 'Líquidos', 'e_leite', 'Leite', 'Com vinagre, talha.'); ELE(SABAO, 'Líquidos', 'e_sabao', 'Detergente', 'Com água faz bolha. Tira gordura.'); ELE(TINTA, 'Líquidos', 'e_recheio', 'Recheio', 'A gosma de dentro do boneco.'); ELE(COLA, 'Líquidos', 'e_cola', 'Cola', 'Gruda e endurece.'); ELE(CHOCOLIQ, 'Líquidos', 'e_choco', 'Chocolate', 'Derretido. Esfriou, endurece.'); ELE(CERALIQ, 'Líquidos', 'e_cera', 'Cera', 'Vira vela quando esfria.'); ELE(METALIQ, 'Líquidos', 'e_metaliq', 'Metal derretido', 'Mais de mil graus.'); ELE(LAMA, 'Líquidos', 'e_lama', 'Lama', 'Terra com água.');
 ELE(AREIA, 'Pós', 'e_areia', 'Areia', 'Empilha. Muito quente, vira vidro.'); ELE(TERRA, 'Pós', 'e_terra', 'Terra', 'Plante sementes nela.'); ELE(POLVORA, 'Pós', 'e_polvora', 'Pólvora', 'Queima num piscar.'); ELE(NEVE, 'Pós', 'e_neve', 'Neve', 'Derrete e vira água.'); ELE(SAL, 'Pós', 'e_sal', 'Sal', 'Salga a água e derrete gelo.'); ELE(BICARB, 'Pós', 'e_bicarb', 'Bicarbonato', 'Com vinagre: vulcão!'); ELE(MENTA, 'Pós', 'e_menta', 'Bala de menta', 'Jogue no refrigerante.'); ELE(SODIO, 'Pós', 'e_sodio', 'Sódio', 'Explode na água.'); ELE(TERMITE, 'Pós', 'e_termite', 'Termite', 'Difícil de acender. Derrete ferro.'); ELE(CARVAO, 'Pós', 'e_carvao', 'Carvão', 'Queima por muito tempo.'); ELE(SEMENTE, 'Pós', 'e_semente', 'Sementes', 'Terra + água = planta.'); ELE(CIMENTO, 'Pós', 'e_cimento', 'Cimento', 'Com água, vira concreto.'); ELE(GELOSECO, 'Pós', 'e_geloseco', 'Gelo seco', 'Na água, faz neblina.'); ELE(CACOS, 'Pós', 'e_cacos', 'Cacos de vidro', 'Machucam quem pisa.'); ELE(FELPA, 'Pós', 'e_felpa', 'Algodão', 'Leve e pega fogo fácil.'); ELE(CONFETE, 'Pós', 'e_confete', 'Confete', 'Só alegria.'); ELE(BRASA, 'Pós', 'e_brasa', 'Brasa', 'Põe fogo no que encosta.');
 ELE(MADEIRA, 'Blocos', 'e_madeira', 'Madeira', 'Queima e racha.'); ELE(PEDRA, 'Blocos', 'e_pedra', 'Pedra', 'Resistente.'); ELE(TIJOLO, 'Blocos', 'e_tijolo', 'Tijolo', 'Para construir.'); ELE(METAL, 'Blocos', 'e_metal', 'Metal', 'Conduz choque e calor.'); ELE(VIDRO, 'Blocos', 'e_vidro', 'Vidro', 'Quebra fácil. Aguenta ácido.'); ELE(GELO, 'Blocos', 'e_gelo', 'Gelo', 'Escorrega e derrete.'); ELE(BORRACHA, 'Blocos', 'e_borracha', 'Borracha', 'Tudo quica nela.'); ELE(TECIDO, 'Blocos', 'e_tecido', 'Tecido', 'Pega fogo.'); ELE(ESPONJA, 'Blocos', 'e_esponja', 'Esponja', 'Chupa água.'); ELE(DINAMITE, 'Blocos', 'e_dinamite', 'Bloco explosivo', 'Construa e exploda.'); ELE(PLANTA, 'Blocos', 'e_planta', 'Planta', 'Cresce com água.'); ELE(ESTEIRA_D, 'Blocos', 'e_esteirad', 'Esteira direita', 'Leva tudo para a direita.'); ELE(ESTEIRA_E, 'Blocos', 'e_esteirae', 'Esteira esquerda', 'Leva tudo para a esquerda.'); ELE(RESIST, 'Blocos', 'e_chapa', 'Chapa quente', 'Fica em brasa.'); ELE(GELADA, 'Blocos', 'e_gelada', 'Chapa gelada', 'Congela a água.'); ELE(TORNEIRA, 'Blocos', 'e_copia', 'Bloco fonte', 'Encoste um elemento: ele não acaba mais.'); ELE(RALO, 'Blocos', 'e_ralo', 'Bloco ralo', 'Engole o que cair nele.');
 ELE(GAS, 'Gases', 'e_gas', 'Gás de cozinha', 'Invisível e perigoso.'); ELE(HIDROG, 'Gases', 'e_hidro', 'Hidrogênio', 'Sobe e explode com faísca.'); ELE(OXIG, 'Gases', 'e_oxi', 'Oxigênio', 'Deixa o fogo mais forte.'); ELE(CO2, 'Gases', 'e_co2', 'Gás carbônico', 'Apaga o fogo.'); ELE(VAPOR, 'Gases', 'e_vapor', 'Vapor', 'Esfriou, vira água.'); ELE(FUMACA, 'Gases', 'e_fumaca', 'Fumaça', 'Sufoca.'); ELE(SONO, 'Gases', 'e_sono', 'Gás do sono', 'Boa noite, Trapinho.');
@@ -2836,7 +2844,7 @@ POD('tecido', { nome: 'Troca-tecido', dica: 'Toque no boneco: ele muda de materi
    ========================================================================== */
 const MAPAS = [], MAPA = {};
 function mapa(id, f) { f.id = id; MAPAS.push(f); MAPA[id] = f; }
-let mapaAtual = null;
+let mapaAtual = null, tMapa = 0;
 
 /* ---------- pecas de cenario (so desenho, atras de tudo) ---------- */
 const pal = (...c) => c;
@@ -2870,6 +2878,7 @@ function relogioParede(q, x, y, r) { q.elip(x, y, r, r, 'madeira', 1); q.elip(x,
 function recua(q, cor, t) { const c = hex(cor); for (let i = 0; i < q.pc.length; i++) q.pc[i] = (q.pc[i] >>> 24) < 128 ? q.pc[i] : mix(q.pc[i], c, t); } // empurra o cenario para tras (menos contraste)
 function pintaParede(cores, textura) { const c = cores.map(hex); for (let i = 0; i < 16; i++) COR[PAREDE * 16 + i] = c[Math.min(c.length - 1, (i * c.length / 16) | 0)]; MAT[PAREDE].textura = textura; CORB[PAREDE] = c[c.length >> 1]; }
 TEXTURAS.assoalho = (x, y) => { const t = (y / 5) | 0, d = (t * 41) % 67, j = (x + d) % 58; return y % 5 === 0 ? 10 : j === 0 ? 20 : j === 1 ? 210 : 90 + ((ruido((x + d) >> 3, y, t) * 100) | 0); };
+TEXTURAS.louca = (x, y) => lim(150 + nuvem(x / 16, y / 11, 8) * 90 + (ruido(x, y, 3) < .04 ? 40 : 0), 0, 255) | 0;
 TEXTURAS.azulejo = (x, y) => { const u = x % 12, v = y % 12; return u === 0 || v === 0 ? 10 : u === 1 || v === 1 ? 250 : ((x / 12 | 0) + (y / 12 | 0)) & 1 ? 150 : 210; };
 TEXTURAS.grama = (x, y) => (nuvem(x / 7, y / 7, 5) * 170 + ruido(x, y, 9) * 80) | 0;
 TEXTURAS.chapa = (x, y) => { const u = x % 32, v = y % 12; return u === 0 || v === 0 ? 10 : u === 1 || v === 1 ? 240 : (u === 4 || u === 28) && (v === 4 || v === 8) ? 255 : 110 + ((ruido(x >> 3, y >> 1, 4) * 50) | 0); };
@@ -2910,13 +2919,442 @@ function escrevePapel(q, x, y, s, c) { for (const ch of s) { const l = LETRA[ch]
 
 /* ---------- abrir um mapa ---------- */
 function abreMapa(id, op = {}) {
-  const M = MAPA[id] || MAPAS[0]; mapaAtual = M; while (corpos.length) tiraCorpo(corpos[corpos.length - 1]); juntas.length = 0; bonecos.length = 0; pares.clear(); filaBum.length = 0; video.lampadas.length = 0; video.tinta = [1, 1, 1]; maquinas.length = 0;
+  const M = MAPA[id] || MAPAS[0]; mapaAtual = M; tMapa = cena.tempo; for (const k in Som.quer) Som.quer[k] = 0; while (corpos.length) tiraCorpo(corpos[corpos.length - 1]); juntas.length = 0; bonecos.length = 0; pares.clear(); filaBum.length = 0; video.lampadas.length = 0; video.tinta = [1, 1, 1]; maquinas.length = 0;
+  portais.length = cravadas.length = efeitos.length = rastros.length = coracoes.length = filaDepois.length = 0; toques.clear(); video.buraco = null; cena.parado = 0; cena.clarao = cena.tremor = 0;
   const c = M.clima || {}; clima.g = c.g === undefined ? 1 : c.g; clima.vento = c.vento || 0; clima.temp = c.temp === undefined ? 22 : c.temp; clima.ar = c.ar === undefined ? true : c.ar;
-  novoMundo(M.w || 480, M.h || 208); novaTela(); video.ambiente = M.ambiente || [.6, .56, .6]; pintaParede(...(M.parede || [['#4a2c22', '#5c3829', '#6e4532', '#83553c'], 'assoalho']));
-  M.monta(); const q = new Quadro(W, H); M.fundo(q); fundo.set(q.pc); assaLampadas(); mudaTemperatura(clima.temp); if (!op.vazio) for (const x of M.nasce || [W / 2]) new Boneco(x, M.nasceY || achaPiso(x, 40), op.boneco || 'trapinho'); avisar('mapa', M);
+  novoMundo(M.w || 480, M.h || 208); novaTela(); video.ambiente = (M.ambiente || [.6, .56, .6]).slice(); pintaParede(...(M.parede || [['#4a2c22', '#5c3829', '#6e4532', '#83553c'], 'assoalho']));
+  M.monta(); const q = new Quadro(W, H); M.fundo(q); fundo.set(q.pc); assaLampadas(); mudaTemperatura(clima.temp); if (!op.vazio) for (const x of M.nasce || [W / 2]) new Boneco(x, M.nasceY || achaPiso(x, 40), op.boneco || 'trapinho', { esc: M.escala || 1 }); avisar('mapa', M);
 }
 const maquinas = []; // coisas do mapa que funcionam sozinhas: {passo(dt), desenha()}
 function achaPiso(x, y) { x |= 0; for (let Y = y | 0; Y < H; Y++) if (TIPO[mat[Y * W + x]] === T_SOLIDO) return Y; return H - 12; }
+
+/* ---------- maquinas: pecas chumbadas no mapa que se mexem sozinhas ---------- */
+function peca(f, x, y, op) { const b = corpoDe(fazSprite(f), x, y, Object.assign({ fixo: true, semMundo: true, z: 2 }, op)); b.domapa = b.blindado = true; b.d = {}; return b; } // nada quebra nem move
+function movel(f, x, y, op) { const b = corpoDe(fazSprite(f), x, y, Object.assign({ z: 2 }, op)); b.domapa = true; b.d = {}; return b; }                                                  // solto, mas e do mapa (Limpar nao tira)
+const giraAte = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+function leva(b, x, y, a) { b.vx = (x - b.x) * 60; b.vy = (y - b.y) * 60; if (a !== undefined) b.w = giraAte(b.a, a) * 60; } // leva a peca ate la neste quadro, empurrando quem estiver no caminho
+function maquina(o) { o.t = 0; o.ligada = o.ligada !== false; maquinas.push(o); return o; }
+function botaoMaquina(x, y, r, f) { return (X, Y) => { if (dist2(X, Y, x, y) > (r + 5) * (r + 5)) return false; som('tecla', x, .8); f(); return true; }; }
+function tocaMaquina(x, y, mao) { for (const m of maquinas) if (m.toca && m.toca(x, y, mao)) return true; return false; } // mao: o toque foi com a ferramenta Mao
+function mostraBotoes() { // nos primeiros segundos, um anel pisca em cada botao do mapa
+  const t = cena.tempo - tMapa; if (t > 11 || t < .6) return; const a = t > 9.5 ? (11 - t) / 1.5 : 1; for (const m of maquinas) for (const [x, y] of m.bot || []) for (const d of [0, .5]) { const f = (t * .9 + d) % 1; anel(x, y, 5 + f * 9, 0x00ffffff, (1 - f) * 230 * a | 0); }
+}
+ouvir('ambiente', () => { const M = mapaAtual; if (!M) return; for (const k in Som.quer) if (k !== 'fogo') { let v = M.amb && M.amb[k] || 0; for (const m of maquinas) if (m.ruido && m.ruido[k] > v) v = m.ruido[k]; Som.quer[k] = tempo.vel === 0 ? 0 : v; } });
+/* letras grandes pintadas na parede */
+function letreiroP(q, x, y, s, c, k = 2, sombra) { for (const ch of s.toLowerCase()) { const l = LETRA[ch] || LETRA['?']; for (let v = 0; v < 5; v++) for (let u = 0; u < 3; u++) if ((+l[v] || 0) & (4 >> u)) { if (sombra) q.ret(x + u * k + 1, y + v * k + 1, k, k, [sombra, sombra, sombra, sombra, sombra], 1, { chapado: true }); q.ret(x + u * k, y + v * k, k, k, [c, c, c, c, c], 1, { chapado: true }); } x += 4 * k; } }
+const larguraP = (s, k = 2) => s.length * 4 * k - k;
+/* juntas que pertencem ao mapa (Limpar nao tira) */
+function pinoMapa(a, b, x, y, op) { const j = new Pino(a, b, x, y, op); j.domapa = true; return j; }
+function cordaMapa(a, ax, ay, b, bx, by, op) { const j = new Linha(a, ax, ay, b, bx, by, op); j.domapa = true; return j; }
+function tijolosP(q, x0, y0, x1, y1, a, b, junta, lx = 14, ly = 7) { const A = hex(a), B = hex(b), J = hex(junta); for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const l = ((y - y0) / ly) | 0, X = x + (l & 1) * (lx >> 1), u = X % lx, v = (y - y0) % ly, i = y * q.w + x; let c = mix(A, B, ruido((X / lx) | 0, l, 21) * 256 | 0); if (u === 0 || v === 0) c = J; else { if (v === 1) c = mix(c, 0xffffffff, 22); if (v === ly - 1) c = mix(c, ESCURO, 40); if (ruido(x, y, 6) < .1) c = mix(c, ESCURO, 26); } q.pm[i] = 1; q.pc[i] = c; } }
+/* chao com desenho por profundidade: grama em cima, terra embaixo */
+function relevo(f) { for (let x = 0; x < W; x++) for (let y = Math.max(0, f(x) | 0); y < H; y++) poe(y * W + x, PAREDE); }
+function gramar(grossa = 4) { for (let x = 0; x < W; x++) { let d = 99; for (let y = 1; y < H; y++) { const i = y * W + x; if (mat[i] !== PAREDE) { d = 0; continue; } d++; const g = grossa + ((ruido(x, 7, 3) * 3) | 0); tin[i] = d <= g ? 136 + Math.min(119, (d === 1 ? 84 : 26) + ruido(x, y, 4) * 60) | 0 : lim(96 - (d - g) * 1.6 + ruido(x >> 1, y >> 1, 9) * 34, 0, 126) | 0; } } }
+function luzinha(x, y, cor, acesa) { const c = hex(cor); disco(x, y, 1.6, acesa ? brilha(mix(c, 0xffffffff, 90)) : mix(c, ESCURO, 150)); if (acesa) poeLuz(x, y, c, .25); }
+function levaTudo(L, dx, dy, vx, vy) { for (const b of L) { b.x += dx; b.y += dy; if (vx !== undefined) { b.vx = vx; b.vy = vy; } } }
+function todosDe(b) { return b.boneco && !b.solto ? Object.values(b.boneco.p).filter(q => !q.morto && !q.solto && q.boneco === b.boneco) : [b]; }
+function mudaDeLugar(b, x, y, vx, vy) { const L = todosDe(b), dx = x - b.x, dy = y - b.y; levaTudo(L, dx, dy, vx, vy); if (b.boneco && !b.solto) { const bo = b.boneco; bo.derruba(.4); bo.xAlvo += dx; for (const p of bo.pes) { p.x += dx; p.y += dy; } } for (const [k, p] of pares) if (L.includes(p.a) || L.includes(p.b)) pares.delete(k); }
+/* desenho que se mexe no fundo (engrenagens, nuvens, peixes la longe) */
+function noFundo(x, y, w, h, passo, cada, des) { x |= 0; y |= 0; return { t: 0, base: null, passo(dt) { this.t += dt; if (cena.quadro % cada) return; if (passo) passo(this); if (!this.base) { this.base = new Uint32Array(w * h); for (let v = 0; v < h; v++) for (let u = 0; u < w; u++) if (dentro(x + u, y + v)) this.base[v * w + u] = fundo[(y + v) * W + x + u]; } for (let v = 0; v < h; v++) for (let u = 0; u < w; u++) if (dentro(x + u, y + v)) fundo[(y + v) * W + x + u] = this.base[v * w + u]; des(this, (X, Y, c, a = 256) => { X |= 0; Y |= 0; if (X >= x && Y >= y && X < x + w && Y < y + h && dentro(X, Y)) { const i = Y * W + X; fundo[i] = a >= 256 ? c : mix(fundo[i], c, a); } }); } }; }
+function carimbaSp(poe, sp, cx, cy, a, cor, t) { const c = Math.cos(a), s = Math.sin(a), R = Math.hypot(sp.w, sp.h) / 2 + 1; for (let y = -R | 0; y <= R; y++) for (let x = -R | 0; x <= R; x++) { const u = Math.floor(c * x + s * y + sp.w / 2), v = Math.floor(-s * x + c * y + sp.h / 2); if (u >= 0 && v >= 0 && u < sp.w && v < sp.h && sp.pm[v * sp.w + u]) poe(cx + x, cy + y, t ? mix(sp.pc[v * sp.w + u], cor, t) : sp.pc[v * sp.w + u]); } }
+function engrenagem(x, y, r, tom, vel, a0 = 0, escuro = 120) { const f = { id: '_eng' + r + tom, w: r * 2 + 8, h: r * 2 + 8, des(q) { const c = r + 4, n = Math.max(8, r * .7 | 0); for (let k = 0; k < n; k++) { const a = k / n * TAU; q.barra(c + Math.cos(a) * (r - 2), c + Math.sin(a) * (r - 2), c + Math.cos(a) * (r + 2.4), c + Math.sin(a) * (r + 2.4), 2.1, 1.5, tom, 1); } q.elip(c, c, r, r, tom, 1); q.elip(c, c, r * .72, r * .72, tom, 1, { tom: -1 }); for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + .4; q.barra(c, c, c + Math.cos(a) * r * .75, c + Math.sin(a) * r * .75, 2, 2, tom, 1); } q.elip(c, c, r * .24, r * .24, 'latao', 1); } }, sp = fazSprite(f), m = noFundo(x - r - 4, y - r - 4, r * 2 + 8, r * 2 + 8, null, 3, (m, poe) => carimbaSp(poe, sp, x, y, a0 + m.t * vel, ESCURO, escuro)); maquinas.push(m); return m; }
+function azulejos(q, x0, y0, x1, y1, a, b, n = 14, junta = '#ffffff') { const A = hex(a), B = hex(b), J = hex(junta); for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const u = (x - x0) % n, v = (y - y0) % n, k = (((x - x0) / n | 0) + ((y - y0) / n | 0)) & 1, i = y * q.w + x; let c = k ? A : B; if (!u || !v) c = mix(c, J, 90); else if (u === 1 || v === 1) c = mix(c, 0xffffffff, 60); else if (u === n - 1 || v === n - 1) c = mix(c, ESCURO, 34); else if (u + v > n * .55 && u + v < n * .75) c = mix(c, 0xffffffff, 26); q.pm[i] = 1; q.pc[i] = c; } }
+function ceuDe(q, cores, y0 = 0, y1 = H) { const L = cores.map(hex); for (let y = y0; y < y1; y++) { const t = (y - y0) / (y1 - y0) * (L.length - 1), k = Math.min(L.length - 2, t | 0); for (let x = 0; x < W; x++) { const d = t - k + (BAYER[(y & 3) << 2 | (x & 3)] - .5) * .16; q.pm[y * q.w + x] = 1; q.pc[y * q.w + x] = mix(L[k], L[k + 1], lim(Math.round(d * 10) / 10, 0, 1) * 256 | 0); } } }
+function estrelas(q, n, y1, cor = '#ffffff') { for (let k = 0; k < n; k++) { const x = (ruido(k, 1, 71) * W) | 0, y = (Math.pow(ruido(k, 2, 72), 1.3) * y1) | 0, g = ruido(k, 3, 73); q.pc[y * q.w + x] = mix(q.pc[y * q.w + x], hex(cor), 110 + g * 146 | 0); if (g > .9 && x > 1 && x < W - 1 && y > 1) for (const d of [-1, 1, -W, W]) q.pc[y * q.w + x + d] = mix(q.pc[y * q.w + x + d], hex(cor), 90); } }
+function montes(q, y, alt, larg, cor, s, base = H) { const C = Array.isArray(cor) ? cor.map(hex) : [hex(cor), hex(cor)]; for (let x = 0; x < W; x++) { const t = y - nuvem(x / larg, s, 2, s) * alt; for (let v = Math.max(0, t | 0); v < base; v++) q.pc[v * q.w + x] = v < t + 1.5 ? mix(C[0], 0xffffffff, 50) : mix(C[0], C[1], lim((v - t) / 60, 0, 1) * 256 | 0); } }
+function nuvemP(q, x, y, r, cor = 'branco') { for (const [u, v, s] of [[0, 0, 1], [-1.1, .3, .7], [1.1, .25, .75], [-.5, -.45, .7], [.55, -.4, .62]]) q.elip(x + u * r, y + v * r, r * s, r * s * .72, cor, 1, { tom: 1 }); q.ret(x - r * 1.6, y + r * .42, r * 3.2, r * .3, cor, 1, { tom: 0 }); }
+function arvore(q, x, y, h, copa = 'verde', r = 18) { q.barra(x, y, x, y - h, 3.4, 2.2, 'nogueira', 1); q.barra(x, y - h * .6, x + r * .5, y - h * .95, 1.6, 1.1, 'nogueira', 1); for (const [u, v, s] of [[-.7, -.1, .8], [.75, 0, .75], [0, -.65, .95], [0, .1, .9]]) q.elip(x + u * r, y - h - r * .3 + v * r, r * s, r * s * .86, copa, 1); }
+
+/* ============================================================================
+   14b_mapas_casa: Lavanderia, Cozinha, Banheiro e Aquario.
+   ========================================================================== */
+/* agua que uma maquina poe e tira */
+function enche(x0, y0, x1, y1, m, n, t) { for (let k = 0; k < n; k++) { const i = ((y0 + rnd() * (y1 - y0 + 1)) | 0) * W + ((x0 + rnd() * (x1 - x0 + 1)) | 0); if (mat[i] === VAZIO && corpoEm[i] <= 0) poe(i, m, t); } }
+function contaEm(x0, y0, x1, y1, f) { let n = 0; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (f(mat[y * W + x])) n++; return n; }
+function escoa(x0, y0, x1, y1, n) { for (let y = y1; y >= y0 && n > 0; y--) for (let x = x0; x <= x1 && n > 0; x++) { const i = y * W + x, t = TIPO[mat[i]]; if (t === T_LIQ || t === T_GAS) { tira(i); n--; } } }
+
+/* ---------- 2. lavanderia: a maquina de lavar gigante ---------- */
+mapa('lavanderia', {
+  nome: 'Lavanderia', dica: 'A esteira leva tudo para dentro da máquina gigante. Toque no botão dela.', musica: 'corda', ambiente: [.8, .82, .87], nasce: [44], nasceY: 84,
+  parede: [['#5a6f86', '#a8c0d0', '#dfe9ee', '#f6fafc'], 'azulejo'],
+  fundo(q) {
+    azulejos(q, 0, 0, W, 118, '#8fc4c6', '#a4d2d0', 14, '#d8f0ec'); azulejos(q, 0, 118, W, H, '#5e98a8', '#6aa6b2', 14, '#a8d4d8'); q.ret(0, 114, W, 5, 'tomate', 1, { vert: [3.6, 1.4] });
+    janela(q, 372, 34, 54, 46, ['#7cc4f0', '#d8f0ff'], { madeira: 'branco', cortina: 'mostarda', fora: (Q, x, y, w, h) => { nuvemP(Q, x + 16, y + 13, 7); nuvemP(Q, x + 42, y + 20, 5); for (let u = 0; u < w; u++) for (let v = (h - 9 - nuvem(u / 13, 4, 3) * 8) | 0; v < h; v++) Q.pc[(y + v) * Q.w + x + u] = hex(v % 3 ? '#5aa04e' : '#6cb458'); } });
+    // varal com roupas
+    for (let x = 0; x < 350; x++) q.ponto(x, 22 + Math.sin(x / 350 * PI) * 9, '#e8dcc0', 1); const varal = (x, f) => { const y = 22 + Math.sin(x / 350 * PI) * 9; f(x, y); q.ret(x - 4, y - 2, 2, 5, 'madeira', 1); q.ret(x + 4, y - 2, 2, 5, 'madeira', 1); };
+    for (const [x, c, d] of [[32, 'tomate', 0], [84, 'mostarda', 1], [136, 'lilas', 2], [186, 'jeans', 1], [240, 'rosa', 0], [292, 'verdagua', 2]]) varal(x, (X, Y) => { if (d === 0) { q.poli([X - 9, Y, X + 9, Y, X + 15, Y + 8, X + 9, Y + 11, X + 9, Y + 25, X - 9, Y + 25, X - 9, Y + 11, X - 15, Y + 8], c, 1, { horiz: [3.6, 1.2] }); q.ret(X - 3, Y, 6, 2, c, 1, { tom: -2 }); } else if (d === 1) { q.poli([X - 8, Y, X + 8, Y, X + 9, Y + 26, X + 1.5, Y + 26, X, Y + 9, X - 1.5, Y + 26, X - 9, Y + 26], c, 1, { horiz: [3.4, 1.2] }); } else { q.poli([X - 4, Y, X + 4, Y, X + 4, Y + 14, X + 11, Y + 19, X + 10, Y + 23, X - 4, Y + 22], c, 1, { horiz: [3.6, 1.4] }); q.ret(X - 4, Y + 2, 8, 2, 'branco', 1); } });
+    // maquina pequena, cesto e prateleira
+    q.ret(392, 134, 60, 62, 'branco', 1, { vert: [4, 1.6] }); q.ret(392, 134, 60, 11, 'aco', 1, { vert: [4, 2] }); q.elip(400, 140, 2.6, 2.6, 'tomate', 1); q.ret(410, 137, 20, 5, 'preto', 1, { chapado: true }); escrevePapel(q, 412, 137, '0:42', '#7cf0a0'); q.elip(422, 170, 19, 19, 'aco', 1); q.elip(422, 170, 15, 15, 'azul', 1); q.elip(424, 175, 11, 8, 'tomate', 1); q.elip(417, 171, 6, 6, 'mostarda', 1); q.elip(416, 163, 5, 3, 'branco', 1, { tom: 1 });
+    prateleira(q, 366, 106, 92, 'branco'); for (const [x, c, h] of [[372, 'azul', 19], [387, 'laranja', 15], [401, 'verde', 21], [417, 'rosa', 14]]) { q.poli([x, 106, x + 11, 106, x + 11, 106 - h * .6, x + 7, 106 - h, x + 4, 106 - h, x, 106 - h * .6], c, 1, { horiz: [3.8, 1.2] }); q.ret(x + 2, 106 - h * .5, 7, 5, 'branco', 1); q.ret(x + 3.6, 103 - h, 4, 4, 'tomate', 1); }
+    // corpo da maquina gigante
+    q.ret(176, 72, 142, 124, 'branco', 1, { vert: [4, 1.4] }); q.ret(176, 72, 2, 124, 'branco', 1, { tom: 2 }); q.ret(314, 72, 4, 124, 'branco', 1, { tom: -2 }); q.elip(247, 143, 58, 58, 'aco', 1); q.elip(247, 143, 53, 53, 'ferro', 1); q.elip(247, 143, 49, 49, ['#10202c', '#16303e', '#1e4252', '#28586a', '#3a7080'], 1); for (let k = 0; k < 40; k++) { const a = ruido(k, 1, 9) * TAU, r = ruido(k, 2, 9) * 40; q.ponto(247 + Math.cos(a) * r, 143 + Math.sin(a) * r, '#0a1820', 1); }
+    q.ret(180, 184, 26, 8, 'aco', 1); q.ret(288, 184, 26, 8, 'aco', 1); recua(q, '#6a8aa0', 26); video.lampadas.push({ x: 399, y: 58, r: 210, f: .7, cor: [1, .95, .8] }, { x: 150, y: 4, r: 260, f: .32, cor: [.9, .96, 1] }, { x: 330, y: 4, r: 200, f: .22, cor: [.9, .96, 1] });
+  },
+  monta() {
+    moldeMundo(); const cx = 247, cy = 143, R = 48; for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x, y), a = Math.atan2(y, x); if (d <= R && d > R - 3 && !(a < -PI / 2 + .62 && a > -PI / 2 - .62)) poe((cy + y) * W + cx + x, VIDRO); }
+    bloco(4, 84, 206, 88, ESTEIRA_D); bloco(30, 89, 33, 195, METAL); bloco(150, 89, 153, 195, METAL); bloco(290, 101, 340, 104, METAL); bloco(336, 105, 339, 195, METAL);
+    for (let k = 0; k < 14; k++) bloco(204 + k, 88 + k, 206 + k, 91 + k, METAL); for (let k = 0; k < 14; k++) bloco(288 - k, 91 + k, 290 - k, 94 + k, METAL);
+    const pa = { w: 30, h: 7, des(q) { q.ret(0, 1, 30, 5, 'azul', X_BORRACHA, { vert: [3.8, 1.2] }); for (let x = 3; x < 28; x += 5) q.ponto(x, 3, '#dceeff'); q.ret(26, 0, 4, 7, 'mostarda', X_BORRACHA); } }, eixo = peca({ w: 13, h: 13, des(q) { q.elip(6.5, 6.5, 6.4, 6.4, 'mostarda', X_METAL); q.elip(6.5, 6.5, 2.4, 2.4, 'ferro', X_METAL); } }, cx, cy, { z: 3 });
+    maquina({
+      a: 0, v: 0, fase: 0, tf: 0, dentro: 0, eixo, bot: [[300, 81]], ruido: { motor: 0 }, pas: [0, 1, 2].map(k => peca(pa, cx, cy - 20)), NOMES: ['pare', 'agua', 'lava', 'seca', 'gira'],
+      toca: botaoMaquina(300, 81, 9, () => { const m = maquinas.find(q => q.pas); m.fase = m.fase ? 0 : 1; m.tf = 0; }),
+      passo(dt) {
+        this.tf++; if (this.fase === 0) { const c = bonecos.some(b => { const q = b.corpo(); return q && dist2(q.x, q.y, cx, cy) < 1700; }); this.dentro = c ? this.dentro + 1 : 0; if (this.dentro === 50) this.muda(1); } const f = this.fase, cheia = this.tf % 20 === 0 ? this.nag = contaEm(cx - 44, cy - 44, cx + 44, cy + 44, m => TIPO[m] === T_LIQ) : this.nag || 0; let alvo = 0; if (f === 1) { enche(cx - 4, cy - 40, cx + 4, cy - 34, AGUA, 14); if (this.tf % 40 === 0) enche(cx - 4, cy - 38, cx + 4, cy - 34, SABAO, 12); alvo = .9; if (cheia > 2100 || this.tf > 420) this.muda(2); } else if (f === 2) { alvo = Math.floor(this.tf / 150) & 1 ? -2.6 : 2.6; if (this.tf > 760) this.muda(3); } else if (f === 3) { escoa(cx - 40, cy + 20, cx + 40, cy + 45, 22); alvo = 1; if (cheia < 60 || this.tf > 420) this.muda(4); } else if (f === 4) { escoa(cx - 40, cy + 20, cx + 40, cy + 45, 20); alvo = 9; if (this.tf > 260) this.muda(0); }
+        this.v += (alvo - this.v) * .03; this.a += this.v * dt; this.pas.forEach((p, k) => { const a = this.a + k * TAU / 3; leva(p, cx + Math.cos(a) * 20, cy + Math.sin(a) * 20, a); }); leva(this.eixo, cx, cy, this.a); this.ruido.motor = Math.min(.8, Math.abs(this.v) * .09); if (Math.abs(this.v) > 6 && this.tf % 7 === 0) tremer(.5);
+      },
+      muda(f) { if (f === 0 && this.fase === 4) for (const b of bonecos) { const c = b.corpo(); if (c && dist2(c.x, c.y, cx, cy) < 2200) descobre('lavado'); } this.fase = f; this.tf = 0; som(f ? 'bip' : 'fim', cx, .5); },
+      desenha() { // vidro da porta e painel, por cima de tudo
+        for (let k = 0; k < 90; k++) { const a = -2.5 + k * .011; for (const [r, t] of [[42, 60], [41, 44], [36, 26]]) misturaP(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 0xffffffff, t); } const s = this.NOMES[this.fase]; for (let x = 0; x < 34; x++) for (let y = 0; y < 9; y++) pontoTela(214 + x, 77 + y, 0xff20180f); escreve(217, 79, s, 0x0090f0a0); luzinha(300, 81, this.fase ? '#5ce070' : '#e05040', true); anel(300, 81, 4, 0xff504038, 200);
+      },
+    });
+  },
+});
+const misturaP = (x, y, c, a) => { x |= 0; y |= 0; if (dentro(x, y)) { const i = y * W + x; tela[i] = misturaLuz(tela[i], c, a); } };
+
+/* ---------- 3. cozinha: fogao de verdade, pia e cutelo ---------- */
+mapa('cozinha', {
+  nome: 'Cozinha', dica: 'Panela com água, frigideira com óleo, pia e um cutelo nervoso. Toque nos botões.', musica: 'oficina', ambiente: [.8, .74, .7], nasce: [170],
+  parede: [['#6a4a3a', '#b88a68', '#e0b890', '#f4dcb8'], 'azulejo'],
+  fundo(q) {
+    papel(q, 0, 0, W, 86, '#e8b45e', '#efc274', BORDA_GOTA); azulejos(q, 0, 86, W, H, '#f2e6d2', '#e2cfb4', 10, '#ffffff'); q.ret(0, 83, W, 4, 'tomate', 1, { vert: [3.8, 1.2] });
+    janela(q, 354, 24, 66, 46, ['#8ad0f4', '#e8f6e0'], { madeira: 'branco', cortina: 'tomate', fora: (Q, x, y, w, h) => { nuvemP(Q, x + 18, y + 11, 6); arvore(Q, x + 50, y + h, 16, 'verde', 11); for (let u = 0; u < w; u++) for (let v = (h - 8 - nuvem(u / 11, 9, 3) * 7) | 0; v < h; v++) Q.pc[(y + v) * Q.w + x + u] = hex(v & 1 ? '#6cb04c' : '#7cc05a'); } });
+    // armarios e panelas penduradas
+    for (const x of [16, 62, 108]) { q.ret(x, 18, 44, 46, 'verdagua', 1, { vert: [3.6, 1.8] }); q.ret(x + 3, 21, 38, 40, 'verdagua', 1, { tom: -1 }); q.ret(x + 5, 23, 34, 36, 'verdagua', 1, { vert: [3.8, 2] }); q.elip(x + 36, 44, 1.8, 1.8, 'latao', 1); } q.ret(14, 64, 140, 4, 'madeira', 1);
+    q.barra(176, 34, 330, 34, 1.3, 1.3, 'ferro', 1); for (const [x, c, r] of [[192, 'cobre', 9], [222, 'ferro', 8], [250, 'cobre', 7], [312, 'tomate', 8]]) { q.linha(x, 34, x, 40, '#3a3038', 1); q.barra(x, 40, x, 48, 1.1, 1.1, c, 1); q.elip(x, 48 + r, r, r, c, 1); q.elip(x, 48 + r, r - 3, r - 3, c, 1, { tom: -1 }); } q.barra(280, 36, 276, 56, .9, .9, 'madeira', 1); q.elip(275, 60, 3.4, 5, 'aco', 1);
+    // geladeira
+    q.ret(432, 78, 42, 118, 'branco', 1, { vert: [4, 1.6] }); q.ret(432, 116, 42, 2, 'aco', 1); q.ret(438, 90, 2.6, 18, 'aco', 1); q.ret(438, 124, 2.6, 24, 'aco', 1); q.bits(452, 88, ['.aa.aa.', 'aaaaaaa', '.aaaaa.', '..aaa..', '...a...'], { a: '#d1483a' }); q.ret(456, 98, 12, 10, 'mostarda', 1, { chapado: true });
+    // corpo do fogao (atras) e forno
+    q.ret(196, 152, 120, 44, 'branco', 1, { vert: [3.8, 1.6] }); q.ret(196, 152, 120, 9, 'aco', 1, { vert: [4, 2] }); q.ret(212, 166, 88, 26, 'preto', 1, { vert: [2, 1] }); q.ret(216, 169, 80, 19, ['#3a1808', '#5a240c', '#7e3410', '#a04a18', '#c06a24'], 1, { vert: [1, 3] }); q.ret(214, 163, 84, 2, 'aco', 1);
+    recua(q, '#a06a4a', 34); pendente(q, 172, 22, 'tomate', { f: 1, r: 200 }); pendente(q, 336, 20, 'tomate', { f: .9, r: 190 }); video.lampadas.push({ x: 387, y: 46, r: 130, f: .5, cor: [.9, 1, 1] });
+  },
+  monta() {
+    moldeMundo(); bloco(196, 150, 316, 152, METAL); bloco(196, 153, 199, 195, METAL); bloco(313, 153, 316, 195, METAL);
+    for (const [x, w] of [[214, 40], [268, 38]]) { bloco(x + 3, 144, x + 5, 149, METAL); bloco(x + w - 5, 144, x + w - 3, 149, METAL); } tanque(212, 118, 44, 26, METAL, 2); tanque(268, 134, 38, 10, METAL, 2); bloco(306, 135, 324, 137, MADEIRA);
+    enche2(214, 124, 254, 141, AGUA); enche2(270, 136, 304, 141, OLEO);
+    // pia: torneira e ralo com tampa
+    bloco(340, 146, 424, 148, PEDRA); bloco(340, 149, 343, 195, MADEIRA); bloco(421, 149, 424, 195, MADEIRA); tanque(354, 146, 56, 26, METAL, 2); bloco(356, 146, 408, 169, VAZIO); bloco(380, 170, 384, 195, VAZIO); bloco(378, 172, 379, 195, METAL); bloco(385, 172, 386, 195, METAL); bloco(380, 170, 384, 172, VAZIO); bloco(380, 193, 384, 195, RALO); bloco(398, 118, 400, 145, METAL); bloco(380, 116, 400, 118, METAL); bloco(380, 119, 382, 121, METAL);
+    mesa(20, 156, 116, 39); bloco(44, 152, 112, 155, MADEIRA);
+    maquina({ // dois queimadores com chama azul
+      liga: [true, false], bot: [[226, 157], [286, 157]], toca(x, y) { for (const k of [0, 1]) if (dist2(x, y, 226 + k * 60, 157) < 90) { this.liga[k] = !this.liga[k]; som('tecla', x, .8); som(this.liga[k] ? 'chamas' : 'sopro', x, .4); return true; } return false; },
+      passo() { for (const k of [0, 1]) { if (!this.liga[k]) continue; const x0 = k ? 274 : 220, x1 = k ? 300 : 248, y1 = 143; for (let q = 0; q < 3; q++) { const i = 148 * W + ((x0 + rnd() * (x1 - x0)) | 0); if (mat[i] === VAZIO || mat[i] === FOGOAZUL) { poe(i, FOGOAZUL, 900); vid[i] = 9; } } for (let x = x0 - 4; x <= x1 + 4; x += 1 + ri(3)) { const i = (y1 - ri(2)) * W + x; esquenta(i, 9); } } },
+      desenha() { for (const k of [0, 1]) { luzinha(226 + k * 60, 157, this.liga[k] ? '#5ab0ff' : '#e05040', this.liga[k]); anel(226 + k * 60, 157, 4, 0xff403830, 220); } },
+    });
+    maquina({ ligada: false, bot: [[399, 114]], toca(x, y) { if (dist2(x, y, 399, 114) > 130) return false; this.ligada = !this.ligada; som('tecla', x, .8); return true; }, passo() { if (this.ligada) { enche(380, 123, 382, 124, AGUA, 3, 18); if (cena.quadro % 40 === 0) som('agua', 381, .25); } }, desenha() { disco(399, 114, 3, hex(this.ligada ? '#5a9ae0' : '#c0504a')); pontoTela(398, 113, 0xffffffff); } });
+    const lam = { w: 9, h: 46, des(q) { q.ret(2, 0, 5, 12, 'nogueira', X_CHUMBO, { horiz: [3.6, 1.4] }); q.ponto(4, 3, '#e8c878'); q.ponto(4, 8, '#e8c878'); q.poli([3, 12, 7, 12, 7, 40, 5, 46, 3, 40], 'aco', X_METAL, { horiz: [2, 4] }); } };
+    maquina({ // cutelo automatico
+      y: 92, bot: [[28, 150]], b: peca(lam, 78, 92, { z: 30 }), toca: botaoMaquina(28, 150, 7, () => { const m = maquinas.find(q => q.cut); m.ligada = !m.ligada; }), cut: true,
+      passo() { this.t = (this.t + (this.ligada ? 1 : 0)) % 110; const t = this.t, y = t < 9 ? lerp(92, 129, (t / 9) * (t / 9)) : t < 22 ? 129 : lerp(129, 92, Math.min(1, (t - 22) / 40)); if (t < 10 && t > 1) for (const b of corpos.slice()) if (b !== this.b && !b.morto && !b.blindado && Math.abs(b.x - 78) < b.raio + 3 && b.y + b.raio > y && b.y - b.raio < y + 24) { cortaLinha(b, 78, y - 26, 78, y + 24, { forca: 260, vx: 0, vy: 60 }); } if (t === 9) { som('tesoura', 78, .8); som('toc', 78, .7); tremer(1); poeira(78, 151, 5); } leva(this.b, 78, y, 0); },
+      desenha() { luzinha(28, 150, this.ligada ? '#5ce070' : '#e05040', true); for (let y = 58; y < this.b.y - 22; y++) { pontoTela(77, y, 0xff605850); pontoTela(78, y, 0xffa09890); } },
+    });
+  },
+});
+function enche2(x0, y0, x1, y1, m) { carimba(); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * W + x; if (mat[i] === VAZIO && corpoEm[i] <= 0) poe(i, m); } } // enche em volta do que ja esta la
+
+/* ---------- 4. banheiro: banheira, chuveiro e a descarga que engole tudo ---------- */
+mapa('banheiro', {
+  nome: 'Banheiro', dica: 'Puxe a descarga: ela engole o boneco e devolve pelo cano. Toque também no chuveiro.', musica: 'corda', ambiente: [.8, .76, .83], nasce: [226],
+  parede: [['#6a5a86', '#c8b4d8', '#efe4f4', '#fbf6ff'], 'azulejo'],
+  fundo(q) {
+    papel(q, 0, 0, W, 74, '#f0a8b8', '#f6bcc8', BORDA_X); azulejos(q, 0, 74, W, H, '#fbe8ee', '#f2d2de', 12, '#ffffff'); for (let x = 0; x < W; x += 12) q.ret(x + 1, 75, 11, 8, (x / 12) & 1 ? 'lilas' : 'verdagua', 1, { vert: [3.6, 2] });
+    janela(q, 40, 26, 44, 34, ['#9adcf8', '#e4f8ff'], { madeira: 'branco', fora: (Q, x, y) => { nuvemP(Q, x + 14, y + 12, 6); nuvemP(Q, x + 34, y + 20, 4); } });
+    // espelho, pia e toalha
+    q.elip(240, 58, 25, 30, 'latao', 1); q.elip(240, 58, 21, 26, ['#6a98b0', '#7cacc0', '#90c0d0', '#a8d4e0', '#c4e8f0'], 1); for (let k = 0; k < 7; k++) q.linha(226 + k, 68 - k, 239 + k, 42 - k, '#cfeef4', 1); for (let k = 0; k < 3; k++) q.linha(238 + k, 76 - k, 251 + k, 50 - k, '#cfeef4', 1); q.ret(210, 106, 60, 6, 'branco', 1, { vert: [4, 1.8] }); q.poli([214, 112, 266, 112, 254, 126, 226, 126], 'branco', 1, { vert: [3.6, 1.4] }); q.ret(234, 126, 12, 70, 'branco', 1, { horiz: [3.8, 1.6] }); q.barra(240, 105, 240, 98, 1.6, 1.6, 'latao', 1); q.barra(240, 98, 248, 100, 1.3, 1.3, 'latao', 1); q.ret(216, 98, 8, 8, 'verdagua', 1); q.barra(219, 98, 217, 88, .7, .7, 'tomate', 1); q.barra(221, 98, 224, 89, .7, .7, 'azul', 1);
+    q.barra(290, 86, 334, 86, 1.3, 1.3, 'latao', 1); q.ret(296, 87, 32, 40, 'mostarda', 1, { horiz: [3.4, 1.4] }); for (const y of [112, 116, 121]) q.ret(296, y, 32, 2, 'tomate', 1, { tom: 1 });
+    // caixa da descarga e cano
+    q.ret(388, 74, 46, 32, 'branco', 1, { vert: [4, 1.4] }); q.ret(386, 71, 50, 5, 'branco', 1, { vert: [4, 2] }); q.barra(411, 106, 411, 150, 3, 3, 'branco', 1); q.barra(470, 10, 470, 190, 3.6, 3.6, 'cobre', 1); q.barra(470, 12, 330, 12, 3.6, 3.6, 'cobre', 1); q.barra(330, 12, 330, 20, 4.4, 4.4, 'cobre', 1);
+    q.barra(140, 16, 140, 60, 1.6, 1.6, 'latao', 1); q.barra(140, 16, 100, 16, 1.6, 1.6, 'latao', 1); q.poli([92, 22, 108, 22, 104, 16, 96, 16], 'latao', 1); q.elip(140, 72, 4, 4, 'latao', 1); q.elip(152, 72, 4, 4, 'latao', 1);
+    recua(q, '#a87a98', 26); video.lampadas.push({ x: 62, y: 42, r: 190, f: .34, cor: [.95, 1, 1] }, { x: 240, y: 4, r: 250, f: .42, cor: [1, .93, .84] }, { x: 410, y: 4, r: 200, f: .32, cor: [1, .93, .84] });
+  },
+  monta() {
+    moldeMundo(); // banheira
+    bloco(40, 148, 45, 188, LOUCA); bloco(170, 148, 175, 188, LOUCA); bloco(40, 184, 175, 188, LOUCA); bloco(36, 146, 46, 148, LOUCA); bloco(169, 146, 179, 148, LOUCA); bloco(52, 189, 58, 195, METAL); bloco(157, 189, 163, 195, METAL); movel(PATINHO, 110, 153); enche2(46, 160, 169, 183, AGUA);
+    // vaso sanitario
+    for (let k = 0; k < 20; k++) { bloco(380 + (k * k / 26 | 0), 160 + k, 385 + (k * k / 26 | 0), 160 + k, LOUCA); bloco(434 - (k * k / 26 | 0), 160 + k, 439 - (k * k / 26 | 0), 160 + k, LOUCA); } bloco(376, 156, 387, 159, LOUCA); bloco(432, 156, 443, 159, LOUCA); bloco(396, 180, 423, 183, LOUCA); bloco(398, 184, 421, 195, LOUCA); enche2(388, 168, 430, 179, AGUA);
+    maquina({ // chuveiro
+      ligada: false, bot: [[146, 72]], toca(x, y) { if (Math.min(dist2(x, y, 140, 72), dist2(x, y, 152, 72), dist2(x, y, 100, 19)) > 110) return false; this.ligada = !this.ligada; som('tecla', x, .8); return true; }, passo() { if (this.ligada) { for (let k = 0; k < 2; k++) goteja(94 + rnd() * 13, 24, rs(10), 90, AGUA, 38); if (cena.quadro % 30 === 0) som('agua', 100, .3); if (contaEm(46, 150, 169, 152, m => TIPO[m] === T_LIQ) > 40) escoa(46, 178, 169, 183, 8); } }, desenha() { luzinha(140, 72, '#e05040', this.ligada); luzinha(152, 72, '#4a90e0', this.ligada); },
+    });
+    maquina({ // descarga: rodamoinho, engole e cospe pelo cano
+      fora: [], bot: [[398, 90]], toca(x, y) { if (x < 384 || x > 440 || y < 66 || y > 108) return false; if (this.t <= 0) { this.t = 260; som('mare', 410, .9); som('tecla', 410, .9); } return true; },
+      passo() {
+        if (this.t > 0) { this.t--; const f = this.t > 60 ? 1 : 0; if (f) { for (const b of corpos) { if (!b.im || b.agarrado) continue; const dx = 409 - b.x, dy = 172 - b.y, d = Math.hypot(dx, dy); if (d < 96) { const k = (1 - d / 100) * 2600; b.fx += (dx / d * k - dy / d * k * .35) * b.m; b.fy += (dy / d * k + dx / d * k * .2) * b.m; } if (d < 15 && !this.fora.some(q => q.b === b || b.boneco && !b.solto && q.b.boneco === b.boneco)) this.fora.push({ b, t: 26 }); } if (cena.quadro % 3 === 0) { enche(390, 158, 428, 160, AGUA, 6); escoa(396, 172, 422, 179, 7); } } else enche(390, 164, 428, 178, AGUA, 6); }
+        for (const q of this.fora.slice()) if (--q.t <= 0) { this.fora.splice(this.fora.indexOf(q), 1); if (q.b.morto) continue; mudaDeLugar(q.b, 330, 46, rs(60), 120); if (q.b.boneco) { q.b.boneco.umido = 1; descobre('descarga'); } som('poc', 330, .9); som('mola', 330, .5); for (let k = 0; k < 26; k++) goteja(330 + rs(6), 26, rs(110), rnd() * 160, AGUA, 18); }
+      },
+      desenha() { const c = hex('#d8b050'); disco(396, 88, 3, c); risco(396, 88, this.t > 220 ? 392 : 404, this.t > 220 ? 97 : 90, c, 256, 1); if (this.t > 60) for (let k = 0; k < 40; k++) { const a = k * .5 + cena.quadro * .3, r = 4 + k * .5; misturaP(409 + Math.cos(a) * r, 168 + Math.sin(a) * r * .3, 0xffffffff, 130); } },
+    });
+  },
+});
+const PATINHO = { id: '_patinho', nome: 'Patinho', w: 26, h: 22, des(q) { q.elip(13, 15, 11, 6.4, 'mostarda', X_BORRACHA); q.poli([20, 12, 26, 8, 24, 16], 'mostarda', X_BORRACHA); q.elip(8, 7, 6, 6, 'mostarda', X_BORRACHA); q.poli([3, 7, -1, 9, 3, 10], 'laranja', X_BORRACHA); q.ponto(6, 6, '#1b1016'); q.elip(14, 14, 5, 3, 'mostarda', X_BORRACHA, { tom: -1 }); } };
+
+/* ---------- 5. aquario gigante ---------- */
+const PEIXES = [['laranja', 'branco'], ['azul', 'mostarda'], ['lilas', 'rosa'], ['mostarda', 'preto'], ['verdagua', 'creme']].map(([a, b], k) => ({ id: '_peixe' + k, nome: 'Peixinho', w: 22, h: 14, des(q) { q.poli([15, 7, 22, 1, 20, 7, 22, 13], a, X_BORRACHA); q.elip(9, 7, 8.6, 5.4, a, X_BORRACHA); q.poli([6, 2, 13, 0, 14, 3], a, X_BORRACHA, { tom: -1 }); q.ret(9, 2, 2.6, 10, b, X_BORRACHA, { sobre: true }); q.elip(4, 5.4, 1.5, 1.5, 'branco', X_BORRACHA, { chapado: true }); q.ponto(3, 5, '#1b1016'); q.elip(10, 9, 2.4, 1.6, b, X_BORRACHA); } }));
+mapa('aquario', {
+  nome: 'Aquário gigante', dica: 'O boneco nada, prende o fôlego e o gato fica de olho. Toque no baú.', musica: 'lua', ambiente: [.6, .72, .84], nasce: [96], nasceY: 71,
+  parede: [['#4a6a9c', '#c86a7c', '#e0c060', '#5cb09c'], 'pedrinhas'], clima: { temp: 24 },
+  fundo(q) {
+    // a sala la fora, desfocada pelo vidro
+    ceuDe(q, ['#6a4a5c', '#8a5a5c', '#a8745c', '#7a4e48']); q.ret(300, 20, 120, 84, 'madeira', 1, { vert: [2.4, 1] }); for (let y = 28; y < 100; y += 26) for (let x = 306; x < 414; x += 5) livro(q, x, y + 20, 13 + ruido(x, y, 3) * 7, ['tomate', 'azul', 'mostarda', 'verde', 'lilas'][(ruido(x, y, 8) * 5) | 0], 4); q.ret(24, 18, 78, 66, ['#ffe8b0', '#fff0c4', '#fff6da', '#fffbe8', '#ffffff'], 1, { vert: [2, 1] }); q.ret(61, 18, 4, 66, 'madeira', 1); q.ret(24, 48, 78, 4, 'madeira', 1); q.ret(20, 14, 86, 5, 'madeira', 1); q.ret(20, 84, 86, 5, 'madeira', 1); q.ret(130, 116, 150, 60, 'tomate', 1, { vert: [2.4, 1] }); q.ret(120, 100, 26, 80, 'tomate', 1); q.ret(262, 100, 26, 80, 'tomate', 1);
+    recua(q, '#2c7aa0', 120); for (let y = 82; y < H; y++) for (let x = 0; x < W; x++) { const i = y * q.w + x, r = Math.sin(x * .021 + y * .034) + Math.sin(x * .05 - y * .02) * .6; q.pc[i] = mix(q.pc[i], hex('#1c5a86'), Math.min(150, 40 + (y - 82) * .9) | 0); if (r > .9) q.pc[i] = mix(q.pc[i], hex('#8adcf0'), Math.max(0, 46 - (y - 82) * .3) | 0); }
+    // plantas do fundo
+    for (const [x, h, c] of [[36, 74, 'verde'], [48, 58, 'verde'], [168, 86, 'verdagua'], [180, 60, 'verde'], [330, 90, 'verde'], [344, 66, 'verdagua'], [446, 80, 'verde']]) for (let v = 0; v < h; v++) { const u = Math.sin(v * .13 + x) * 4 * v / h; q.ret(x + u - 1.4, 194 - v, 3, 1, c, 1, { chapado: true, tom: (v >> 2) & 1 ? -1 : -2 }); if (v % 7 < 3) q.ret(x + u + ((v / 7 | 0) & 1 ? 1 : -5), 194 - v, 5, 1, c, 1, { chapado: true, tom: -1 }); }
+    video.lampadas.push({ x: 240, y: 0, r: 330, f: .85, cor: [.75, .98, 1], achata: 1.1 }, { x: 60, y: 40, r: 170, f: .3, cor: [1, .9, .7] });
+  },
+  monta() {
+    moldeMundo(14, 4, 2); bloco(4, 2, 6, H - 14, VIDRO); bloco(W - 7, 2, W - 5, H - 14, VIDRO); bloco(4, 2, W - 5, 26, VAZIO); const y0 = H - 15;
+    for (let x = 7; x < W - 7; x++) { const h = 3 + (nuvem(x / 30, 2, 3) * 9 | 0); for (let v = 0; v < h; v++) poe((y0 - v) * W + x, PAREDE); }
+    // castelo de pedra
+    bloco(222, 128, 232, y0, PEDRA); bloco(262, 128, 272, y0, PEDRA); bloco(222, 122, 272, 134, PEDRA); for (const x of [220, 228, 236, 244, 252, 260, 268]) bloco(x, 117, x + 4, 122, PEDRA); bloco(240, 98, 254, 122, PEDRA); for (const x of [238, 245, 252]) bloco(x, 93, x + 3, 98, PEDRA); bloco(245, 104, 249, 111, VAZIO);
+    { const j = new Prumo(movel(JANGADA, 96, 79), { hz: 1.4, z: .8, tmax: 5e5 }); j.domapa = true; }
+    maquina({ // peixes de verdade: nadam, fogem e viram para o lado que vao
+      L: PEIXES.map((f, k) => { const b = movel(f, 170 + k * 56, 108 + (k * 37) % 56, { z: 5 }); b.d.l = -1; b.d.r = k; return b; }), passo() { for (const b of this.L) { // nadam: a agua sustenta, o rabo empurra
+        if (b.morto || b.pedaco) continue; const i = lim(b.y | 0, 1, H - 2) * W + lim(b.x | 0, 1, W - 2), agua = b.y > 80 && (TIPO[mat[i]] === T_LIQ || corpoEm[i] > 0); if (!agua) { if (cena.quadro % 30 === 0) { b.vy -= 90; b.vx += rs(80); b.w = rs(9); } continue; } const d = b.d, t = cena.tempo + d.r * 2.1; let vx = d.l * 26, vy = Math.sin(t * .8) * 9; if (b.x < 34) d.l = 1; else if (b.x > W - 34) d.l = -1; else if (rnd() < .002) d.l = -d.l; if (b.y < 102) vy += 26; else if (b.y > 166) vy -= 14; for (const q of toques.values()) if (dist2(q.x, q.y, b.x, b.y) < 1600) { d.l = b.x < q.x ? -1 : 1; vx = d.l * 90; } if (!b.agarrado) { b.vx += (vx - b.vx) * .06; b.vy += (vy - b.vy) * .06; b.w += (-b.a * 6 - b.w) * .2; } if ((d.vira || -1) !== d.l) { d.vira = d.l; viraCorpo(b); } } },
+    });
+    const tampa = { w: 34, h: 9, des(q) { q.poli([1, 9, 3, 2, 31, 2, 33, 9], 'nogueira', X_CHUMBO, { vert: [3.8, 1.4] }); q.ret(0, 7, 34, 2, 'latao', X_CHUMBO); q.ret(15, 4, 4, 5, 'latao', X_CHUMBO); } }; bloco(374, y0 - 26, 407, y0 - 12, MADEIRA); bloco(377, y0 - 26, 404, y0 - 15, VAZIO);
+    maquina({ b: peca(tampa, 391, y0 - 31), bot: [[391, y0 - 24]], toca(x, y) { if (Math.abs(x - 391) > 22 || Math.abs(y - y0 + 24) > 18) return false; this.t = 1; return true; }, passo() { this.t++; const c = this.t % 620, ab = c < 30 ? c / 30 : c < 150 ? 1 : c < 180 ? 1 - (c - 150) / 30 : 0, a = -ab * .9, x = 391 - 17, y = y0 - 27; leva(this.b, x + Math.cos(a) * 17 + Math.sin(a) * 4, y + Math.sin(a) * 17 - Math.cos(a) * 4, a); if (ab > .5) { for (let k = 0; k < 3; k++) { const i = (y0 - 27 - ri(3)) * W + 380 + ri(22); if (TIPO[mat[i]] === T_LIQ) poe(i, OXIG); } if (this.t % 8 === 0) som('gole', 391, .3); if (this.t % 5 === 0) solta(P_BRILHO, 380 + rnd() * 22, y0 - 28, rs(10), -20, 0x0060d8ff, 40); for (const b of corpos) if (b.im && !b.fantasma && Math.abs(b.x - 391) < 20 && b.y < y0 - 20) b.fy -= b.m * 620 * lim(1 - (y0 - 20 - b.y) / 130, 0, 1); } } });
+    maquina(GATO()); enche2(7, 82, W - 8, y0, AGUA);
+  },
+});
+const JANGADA = { id: '_jangada', nome: 'Jangada', w: 88, h: 15, des(q) { for (let k = 0; k < 6; k++) { q.elip(8 + k * 14.4, 9, 6.6, 5.6, ['tomate', 'azul', 'mostarda'][k % 3], X_BALAO); } q.ret(0, 0, 88, 5, 'madeira', X_MADEIRA, { vert: [3.8, 1.2] }); for (let x = 7; x < 88; x += 15) q.ret(x, 0, 2, 6, 'palha', X_PANO); } };
+TEXTURAS.pedrinhas = (x, y) => { const v = (y / 5) | 0, u = ((x + (v & 1) * 3) / 6) | 0, dx = (x + (v & 1) * 3) % 6, dy = y % 5; if (dx === 0 || dy === 0) return 20; return 30 + ((ruido(u, v, 3) * 4) | 0) * 64 + (dx < 3 && dy < 3 ? 30 : 0); };
+function GATO() { // o gato que olha pelo vidro e segue o seu dedo
+  const cx = 214, cy = 54, w = 150, h = 118, pelo = ['#8a4a20', '#b0622a', '#cc7a38', '#e0944c', '#f0b070'], sp = fazSprite({ id: '_gato', w, h, des(q) { q.poli([22, 40, 26, 2, 58, 24], pelo, 1); q.poli([128, 40, 124, 2, 92, 24], pelo, 1); q.poli([29, 32, 32, 12, 48, 24], 'rosa', 1); q.poli([121, 32, 118, 12, 102, 24], 'rosa', 1); q.elip(75, 66, 62, 50, pelo, 1); for (const s of [-1, 1]) for (const [u, v] of [[8, 20], [22, 23]]) q.barra(75 + s * u, v, 75 + s * u * .7, v + 14, 2.6, .8, 'nogueira', 1); for (const s of [-1, 1]) for (const v of [64, 76, 88]) q.barra(75 + s * 60, v, 75 + s * 46, v + 1, 2.2, .6, 'nogueira', 1); q.elip(75, 88, 26, 18, 'creme', 1); q.poli([68, 76, 82, 76, 75, 84], 'rosa', 1); q.barra(75, 84, 75, 90, .8, .8, 'nogueira', 1); q.barra(75, 90, 66, 95, .8, .8, 'nogueira', 1); q.barra(75, 90, 84, 95, .8, .8, 'nogueira', 1); } });
+  const m = noFundo(cx - w / 2, cy - h / 2, w, h, null, 2, (m, poe) => { const c = m.t % 46, s = c < 12 ? 0 : c < 14 ? (c - 12) / 2 : c < 38 ? 1 : c < 40 ? 1 - (c - 38) / 2 : 0; if (s <= 0) return; if (s === 1) descobre('gato'); const Y = cy + (1 - s) * 120, longe = hex('#2c7aa0'); carimbaSp((x, y, q) => poe(x, y, mix(q, longe, 120), 225), sp, cx, Y, 0, 0, 0); const pisca = (m.t % 5) < .16; for (const l of [-1, 1]) { const ex = cx + l * 27, ey = Y + 1, ox = lim((foco.x - ex) * .06, -5, 5), oy = lim((foco.y - ey) * .05, -3, 3); for (let v = -12; v <= 12; v++) for (let u = -13; u <= 13; u++) { const d = u * u / 169 + v * v / 144; if (d > 1) continue; let q = d > .82 ? 0xff20303c : 0xff70e8c8; if (pisca) q = Math.abs(v) < 2 ? 0xff20303c : hex('#a86a34'); else if (Math.abs(u - ox) < 3.4 * Math.sqrt(Math.max(0, 1 - (v - oy) * (v - oy) / 90))) q = 0xff18100c; else if (u - ox > 2 && u - ox < 5 && v - oy < -3 && v - oy > -7) q = 0xffffffff; poe(ex + u, ey + v, mix(q, longe, 70), 235); } } }); return m;
+}
+
+/* ============================================================================
+   14c_mapas_fora: Fabrica, Vulcao, Tempestade, Geladeira, Parquinho, Lua,
+   Pinball e Folha em branco.
+   ========================================================================== */
+const liquidoEm = (x0, y0, x1, y1) => contaEm(x0, y0, x1, y1, m => TIPO[m] === T_LIQ);
+/* serra presa na maquina: corta o que encostar nela */
+function serraMapa(x, y, r) {
+  const b = peca({ w: r * 2 + 2, h: r * 2 + 2, des(q) { const c = r + 1, n = Math.round(r * .9); for (let k = 0; k < n; k++) { const a = k / n * TAU, e = a + TAU / n * .8; q.poli([c + Math.cos(a) * (r - 4), c + Math.sin(a) * (r - 4), c + Math.cos(e) * r, c + Math.sin(e) * r, c + Math.cos(e) * (r - 4), c + Math.sin(e) * (r - 4)], 'aco', X_METAL, { tom: -.6 }); } q.elip(c, c, r - 3, r - 3, 'aco', X_METAL); q.elip(c, c, r * .72, r * .72, 'aco', X_METAL, { tom: -.5 }); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; q.elip(c + Math.cos(a) * r * .5, c + Math.sin(a) * r * .5, r * .09, r * .09, 'ferro', X_METAL, { chapado: true }); } q.elip(c, c, r * .3, r * .3, 'tomate', X_METAL); q.elip(c, c, r * .1, r * .1, 'preto', X_METAL); } }, x, y, { z: 4 });
+  return maquina({
+    b, v: 0, ruido: { motor: 0 }, passo(dt) {
+      this.v += ((this.ligada ? 19 : 0) - this.v) * .03; leva(b, x, y, b.a + this.v * dt); this.ruido.motor = this.v * .012; if (this.v < 4) return;
+      for (let k = 0; k < 10; k++) { const a = rnd() * TAU, X = x + Math.cos(a) * (r + .6), Y = y + Math.sin(a) * (r + .6); if (!dentro(X | 0, Y | 0)) continue; const i = (Y | 0) * W + (X | 0), c = corpoEm[i]; if (c > 0) { const o = corpos[c - 1]; if (!o || o === b || o.blindado) continue; fura(o, X, Y, 1.7, -Math.sin(a) * 250, Math.cos(a) * 250, { dano: 60 }); empurra(o, X, Y, -Math.sin(a) * Math.min(o.m, 60) * 10, Math.cos(a) * Math.min(o.m, 60) * 10); if (o.eletrico) fagulhas(X, Y, 2); if (rnd() < .16) som('serra', x, .8); if (o.boneco && !o.solto) { o.boneco.sente(.05, 'dor', 20); o.boneco.segurado = 3; } } }
+    },
+  });
+}
+
+/* ---------- 6. fabrica de brinquedos ---------- */
+const BRINQUEDOS = [
+  { id: '_robozinho', nome: 'Robozinho', w: 17, h: 21, des(q) { q.barra(8.5, 0, 8.5, 3, .8, .8, 'aco', X_PLAST); q.ret(3, 2, 11, 8, 'verdagua', X_PLAST, { vert: [3.8, 1.4] }); q.ret(5, 4, 3, 3, 'latao', X_PLAST, { brilha: true, tom: 1, chapado: true }); q.ret(9, 4, 3, 3, 'latao', X_PLAST, { brilha: true, tom: 1, chapado: true }); q.ret(1, 10, 15, 8, 'tomate', X_PLAST, { vert: [3.8, 1.2] }); q.elip(8.5, 14, 2.4, 2.4, 'mostarda', X_PLAST); q.ret(3, 18, 4, 3, 'preto', X_PLAST); q.ret(10, 18, 4, 3, 'preto', X_PLAST); } },
+  { id: '_cubinho', nome: 'Cubo de letra', w: 15, h: 15, des(q) { q.ret(0, 0, 15, 15, 'mostarda', X_MADEIRA, { vert: [3.6, 1.8] }); q.ret(2, 2, 11, 11, 'creme', X_MADEIRA, { chapado: true }); q.bits(5, 4, ['.aaa.', 'a...a', 'aaaaa', 'a...a', 'a...a', 'a...a'], { a: '#c8402e' }); } },
+  { id: '_bolalist', nome: 'Bola listrada', w: 16, h: 16, corpo: { verts: 12 }, des(q) { q.elip(8, 8, 7.8, 7.8, 'azul', X_BORRACHA); q.poli([5, 0, 8, 0, 6, 8, 8, 16, 5, 16, 2, 8], 'branco', X_BORRACHA, { sobre: true }); q.poli([10, 0, 12, 1, 14, 8, 12, 15, 10, 16, 12, 8], 'branco', X_BORRACHA, { sobre: true }); } },
+  { id: '_piaozinho', nome: 'Pião', w: 17, h: 18, des(q) { q.barra(8.5, 0, 8.5, 5, 1.2, 1.2, 'madeira', X_MADEIRA); q.poli([1, 6, 5, 4, 12, 4, 16, 6, 14, 11, 8.5, 18, 3, 11], 'lilas', X_MADEIRA, { horiz: [3.8, 1] }); q.ret(1, 7, 15, 2, 'mostarda', X_MADEIRA, { sobre: true }); q.ret(4, 11, 9, 2, 'tomate', X_MADEIRA, { sobre: true }); } },
+];
+const PRESENTES = ['tomate', 'azul', 'verdagua'].map((c, k) => ({ id: '_presente' + k, nome: 'Presente', w: 24, h: 24, des(q) { q.ret(0, 5, 24, 19, c, X_PAPEL, { vert: [3.4, 1.4] }); q.ret(0, 4, 24, 4, c, X_PAPEL, { tom: 1 }); q.ret(10, 4, 4, 20, ['mostarda', 'tomate', 'branco'][k], X_PANO); q.poli([12, 5, 4, 0, 6, 5], ['mostarda', 'tomate', 'branco'][k], X_PANO); q.poli([12, 5, 20, 0, 18, 5], ['mostarda', 'tomate', 'branco'][k], X_PANO); } }));
+mapa('fabrica', {
+  nome: 'Fábrica de brinquedos', dica: 'Puxe a alavanca vermelha: esteira, prensa, serra e um forno no final!', musica: 'fabrica', ambiente: [.5, .5, .57], nasce: [70], nasceY: 66, amb: { motor: .16 },
+  parede: [['#23262e', '#343944', '#4a515e', '#69717f'], 'chapa'],
+  fundo(q) {
+    tijolosP(q, 0, 0, W, 116, '#7a4a3c', '#8c5746', '#5a362e'); for (let y = 116; y < H; y++) for (let x = 0; x < W; x++) { const u = x % 40, v = (y - 116) % 26, i = y * W + x; let c = hex('#4c5a66'); c = mix(c, hex('#39444f'), v * 9); if (!u || !v) c = hex('#28303a'); else if (u === 1 || v === 1) c = mix(c, 0xffffffff, 40); if ((u === 4 || u === 36) && (v === 4 || v === 22)) c = hex('#93a4b0'); q.pm[i] = 1; q.pc[i] = c; }
+    for (let x = -8; x < W; x += 12) q.poli([x, 118, x + 6, 118, x + 12, 112, x + 6, 112], 'mostarda', 1, { chapado: true }); for (let x = -2; x < W; x += 12) q.poli([x, 118, x + 6, 118, x + 12, 112, x + 6, 112], 'preto', 1, { chapado: true });
+    for (const [x, w] of [[158, 54], [404, 62]]) { q.ret(x - 3, 14, w + 6, 62, 'ferro', 1); for (let v = 0; v < 56; v++) for (let u = 0; u < w; u++) { const c = mix(hex('#2c4a78'), hex('#e08a5a'), Math.min(256, v * 4.6) | 0); q.pc[(17 + v) * W + x + u] = (u % 14 === 0 || v % 14 === 0) ? hex('#1c2028') : (u + v) % 14 < 3 ? mix(c, 0xffffffff, 30) : c; } }
+    letreiroP(q, 246, 12, 'brinquedos', '#ffd46a', 3, '#3a1c14'); for (const x of [132, 306]) for (let y = 0; y < 124; y += 4) { q.ret(x, y, 3, 3, 'aco', 1, { tom: -1 }); q.ponto(x + 1, y + 1, '#1c2028', 1); }
+    q.ret(196, 0, 48, 12, 'ferro', 1, { vert: [3.6, 1] }); q.ret(12, 0, 26, 18, 'aco', 1, { horiz: [3.8, 1] }); q.ret(9, 15, 32, 6, 'mostarda', 1, { horiz: [3.8, 1.2] }); q.barra(0, 100, 126, 100, 3, 3, 'cobre', 1); q.barra(126, 100, 126, 170, 3, 3, 'cobre', 1); q.barra(38, 100, 38, 78, 2.4, 2.4, 'cobre', 1); q.elip(80, 100, 6, 6, 'branco', 1); q.linha(80, 100, 83, 97, '#c03828', 1);
+    q.ret(420, 90, 44, 40, 'aco', 1, { vert: [3.8, 1.6] }); q.ret(423, 93, 38, 34, 'ferro', 1); for (let k = 0; k < 3; k++) q.elip(428 + k * 6, 98, 1.8, 1.8, ['tomate', 'mostarda', 'verde'][k], 1); q.ret(448, 96, 10, 7, 'preto', 1); q.linha(449, 101, 452, 98, '#7cf0a0', 1); q.linha(452, 98, 456, 100, '#7cf0a0', 1);
+    recua(q, '#3a3444', 60); for (const x of [108, 392]) pendente(q, x, 26, 'verdagua', { f: 1, r: 210, cor: [1, .86, .62] }); video.lampadas.push({ x: 432, y: 44, r: 150, f: .45, cor: [1, .7, .5] }, { x: 184, y: 44, r: 130, f: .35, cor: [1, .7, .5] });
+  },
+  monta() {
+    moldeMundo(24); const p0 = H - 24; bloco(4, 66, 142, 70, ESTEIRA_D); bloco(120, 124, 316, 128, ESTEIRA_D); bloco(62, 174, 402, 178, ESTEIRA_E); for (const x of [96, 240, 392]) bloco(x, 179, x + 4, p0 - 1, METAL);
+    bloco(5, 178, 60, 205, TIJOLO); bloco(9, 176, 56, 202, VAZIO); bloco(57, 176, 60, 180, TIJOLO); for (let y = 188; y <= 202; y++) for (let x = 9; x <= 56; x++) poe(y * W + x, LAVA, 1180);
+    movel(PRESENTES[0], 424, p0 - 12); movel(PRESENTES[1], 450, p0 - 12); movel(PRESENTES[2], 436, p0 - 36);
+    engrenagem(292, 62, 19, 'latao', .7, 0, 70); engrenagem(324, 82, 13, 'aco', -1.02, .2, 60); engrenagem(346, 58, 15, 'cobre', .88, 0, 70); engrenagem(370, 84, 11, 'latao', -1.2, .1, 60);
+    const fab = maquina({ // esteiras, prensa e o cano que solta brinquedos
+      fab: true, ligada: false, bot: [[442, 112]], prensa: peca({ w: 46, h: 26, des(q) { q.ret(6, 0, 34, 18, 'aco', X_METAL, { horiz: [3.8, 1.2] }); q.ret(0, 14, 46, 12, 'ferro', X_CHUMBO, { vert: [3.6, 1] }); for (let x = 0; x < 46; x += 8) q.poli([x, 18, x + 4, 18, x + 8, 14, x + 4, 14], 'mostarda', X_METAL, { chapado: true }); } }, 220, 44, { z: 3 }), tp: 0, tb: 180, fogo: new Map(),
+      toca: botaoMaquina(442, 112, 11, () => { const m = maquinas.find(q => q.fab); m.ligada = !m.ligada; for (let i = 0; i < N; i++) if (mat[i] === ESTEIRA_D || mat[i] === ESTEIRA_E) { vid[i] = m.ligada ? 0 : 1; acorda(i); } for (const o of maquinas) if (o.serra) o.ligada = m.ligada; som(m.ligada ? 'fagulha' : 'erro', 442, .6); som('metal', 442, .7); }),
+      passo() {
+        if (this.ligada) { this.tp = (this.tp + 1) % 168; this.tb++; } const t = this.tp, y = t < 96 ? 44 : t < 104 ? lerp(44, 102, (t - 96) / 8) : t < 122 ? 102 : lerp(102, 44, (t - 122) / 46); leva(this.prensa, 220, y, 0); if (t === 104 && this.ligada) { som('bum', 220, .5); som('metal', 220, .9); tremer(1.8); for (let k = 0; k < 16; k++) solta(P_POEIRA, 220 + rs(26), 121, rs(110), -rnd() * 30, hex('#b8b0b8'), 24); }
+        if (t === 126 && this.ligada) { som('sopro', 220, .4); for (let k = 0; k < 10; k++) solta(P_POEIRA, 198 + rnd() * 44, 60, rs(60), -30, 0xffe8e4e4, 30); }
+        if (this.tb > 330) { this.tb = 0; let n = 0; for (const b of corpos) if (b.item && BRINQUEDOS.includes(b.item) && !b.pedaco) n++; if (n < 6 && corpos.length < 150) { const b = poeItem(um(BRINQUEDOS), 25 + rs(3), 26, {}); b.w = rs(4); som('poc', 25, .5); } }
+        for (let k = 0; k < 14; k++) { const i = (188 + ri(15)) * W + 9 + ri(48), m = mat[i]; if (m === LAVA || m === PEDRA) { if (m === PEDRA) poe(i, LAVA, 1180); tem[i] = 1180; } else if (m === VAZIO && corpoEm[i] <= 0 && rnd() < .2) poe(i, LAVA, 1180); }
+        for (const b of corpos) if (b.pedaco || b.item && BRINQUEDOS.includes(b.item)) { if (b.x < 58 && b.y > 184) { descobre('forno'); const n = (this.fogo.get(b) || 0) + 1; this.fogo.set(b, n); if (n > 200) { b.morto = true; this.fogo.delete(b); som('chiado', b.x, .4); for (let k = 0; k < 8; k++) solta(P_POEIRA, b.x + rs(6), b.y, rs(20), -40, hex('#4b4350'), 50); } } }
+      },
+      desenha() { const a = this.ligada ? -.6 : .6, x = 442 + Math.sin(a) * 12, y = 116 - Math.cos(a) * 12; for (let k = 0; k <= 12; k++) for (const s of [0, 1]) pontoTela(lerp(442, x, k / 12) + s, lerp(116, y, k / 12), s ? 0xff505860 : 0xffb8c4cc); disco(x, y, 3, hex('#d8402e')); pontoTela(x - 1, y - 1, 0xffc0b0ff); for (let v = 12; v < this.prensa.y - 12; v++) for (let u = -5; u <= 5; u++) pontoTela(220 + u, v, u < -3 ? 0xff788088 : u < 0 ? 0xffd8d4d0 : u < 3 ? 0xffa09890 : 0xff585050); luzinha(428, 98, '#e84a38', !this.ligada); luzinha(440, 98, '#5ce070', this.ligada); },
+    }); const s = serraMapa(345, 146, 20); s.serra = true; s.ligada = false; for (let i = 0; i < N; i++) if (mat[i] === ESTEIRA_D || mat[i] === ESTEIRA_E) vid[i] = 1; return fab;
+  },
+});
+
+/* ---------- 7. vulcao ---------- */
+const PEDRAFOGO = { id: '_pedrafogo', nome: 'Pedra em brasa', cat: 'oculto', w: 14, h: 13, corpo: { verts: 9 }, des(q) { q.poli([4, 0, 10, 1, 14, 6, 11, 12, 4, 13, 0, 7], ['#1c1216', '#3a2226', '#5c3830', '#8a5038', '#c07040'], X_PEDRA, { esf: true, ruido: 1.4 }); q.linha(3, 6, 7, 8, '#ff9a34', X_PEDRA); q.linha(7, 8, 11, 5, '#ffd46a', X_PEDRA); q.linha(7, 8, 8, 11, '#ff6420', X_PEDRA); }, passo(b) { const d = b.d; d.n = (d.n || 0) + 1; if (d.n < 260) { luzeiro(b.x, b.y, hex('#ff8a30'), .8 * (1 - d.n / 260), .04); if (Math.abs(b.vy) > 60) { solta(P_FAISCA, b.x + rs(5), b.y + rs(5), rs(30), rs(30), um(_fagulhas), 22); solta(P_POEIRA, b.x + rs(4), b.y - 5, rs(12), -14, hex('#4b4350'), 44); } } if (!d.foi && d.n > 8 && (b.noChao || b.batidaV > 60)) { d.foi = 1; for (let k = 0; k < 7; k++) goteja(b.x, b.y - 4, rs(150), -rnd() * 160, rnd() < .5 ? LAVA : BRASA, 1100); som('pedra', b.x, .8); som('bum', b.x, .25); tremer(1); } if (d.n > 900) { b.morto = true; poeira(b.x, b.y, 6); } } };
+ITEM._pedrafogo = PEDRAFOGO;
+mapa('vulcao', {
+  nome: 'Vulcão', dica: 'Uma ponte de corda em cima da lava. Toque na boca do vulcão com a Mão para acordar ele.', musica: 'tensao', ambiente: [.46, .34, .38], nasce: [96], amb: { vento: .12 }, clima: { temp: 30 },
+  parede: [['#241a20', '#33252b', '#463238', '#5c4246'], 'pedra'],
+  fundo(q) {
+    ceuDe(q, ['#160c1e', '#38162a', '#7a2430', '#c2502e', '#f0903c'], 0, 150); estrelas(q, 60, 60, '#ffc8a0'); q.elip(66, 34, 13, 13, ['#c86a4a', '#dc8658', '#eaa06a', '#f4b880', '#fcd09a'], 1); for (const [x, y, r] of [[62, 31, 2.4], [70, 37, 3], [68, 28, 1.6]]) q.elip(x, y, r, r, ['#c06a48', '#c06a48', '#c87450', '#c87450', '#c87450'], 1, { chapado: true });
+    montes(q, 122, 40, 46, ['#3c1c30', '#5a2432'], 3); for (let y = 42; y < 170; y++) { const t = (y - 42) / 128, l = 22 + t * t * 60 + t * 62; for (let x = -l | 0; x <= l; x++) { const n = nuvem((x + 240) / 9, y / 13, 4), k = x / l; let c = mix(hex('#4a2630'), hex('#241420'), lim((k + .7) * 150 + n * 70, 0, 256) | 0); if (Math.abs(x) > l - 1.5) c = mix(c, hex('#8a4438'), 110); if (n > .62) c = mix(c, hex('#7a3a34'), 70); q.pc[y * W + 240 + x] = c; } }
+    q.poli([219, 42, 261, 42, 252, 50, 228, 50], ['#ff7a1e', '#ff9a34', '#ffc64c', '#ffe88a', '#fff6c8'], 1, { vert: [4, .5] }); montes(q, 150, 20, 28, ['#2c1622', '#401c28'], 8); recua(q, '#5a2230', 20); video.lampadas.push({ x: 240, y: 46, r: 180, f: .6, cor: [1, .45, .2] }, { x: 66, y: 34, r: 170, f: .3, cor: [1, .7, .5] });
+  },
+  monta() {
+    moldeMundo(8, 3, 3); const alt = x => x < 140 ? 133 + nuvem(x / 21, 1, 6) * 12 : x < 156 ? lerp(139, 192, (x - 140) / 16) : x < 326 ? 190 + nuvem(x / 12, 5, 2) * 6 : x < 342 ? lerp(192, 132, (x - 326) / 16) : 126 + nuvem(x / 19, 3, 6) * 12;
+    for (let x = 3; x < W - 3; x++) for (let y = alt(x) | 0; y < H - 8; y++) poe(y * W + x, PEDRA); for (let y = 160; y < 199; y++) for (let x = 142; x < 340; x++) { const i = y * W + x; if (mat[i] === VAZIO) poe(i, LAVA, 1150); }
+    const chamine = [[42, 0], [434, 0]].map(([x]) => { const y = achaPiso(x, 60); for (let k = 0; k < 9; k++) bloco(x - 5 - (k >> 1), y - 8 + k, x + 5 + (k >> 1), y - 8 + k, PEDRA); bloco(x - 2, y - 9, x + 2, y + 12, VAZIO); return [x, y - 9]; });
+    const n = 15, x0 = 133, y0 = Math.min(achaPiso(134, 60), achaPiso(346, 60)) - 3, x1 = 347, L = (x1 - x0) / n, tab = { w: 15, h: 4, des(q) { q.ret(0, 0, 15, 4, 'madeira', X_MADEIRA, { vert: [3.8, 1.2] }); q.ponto(1, 1, '#e2c07c'); q.ponto(13, 1, '#e2c07c'); } }; let ant = null; const T = []; for (let k = 0; k < n; k++) { const b = movel(tab, x0 + L * (k + .5), y0 + Math.sin((k + .5) / n * PI) * 7, { grupo: 7001 }); b.a = Math.cos((k + .5) / n * PI) * 7 * PI / (x1 - x0); T.push(b); } for (let k = 0; k <= n; k++) { const x = x0 + L * k, y = y0 + Math.sin(k / n * PI) * 7; pinoMapa(T[k - 1] || MUNDO, T[k] || MUNDO, x, y, { quebra: 3.4e6 }); ant = T[k]; } void ant;
+    for (const s of [0, 1]) { const x = s ? x1 + 2 : x0 - 4, y = achaPiso(x, 60); bloco(x, y - 15, x + 2, y - 1, MADEIRA); }
+    maquina({ // a lava borbulha e nunca vira pedra de vez
+      passo() { for (let k = 0; k < 40; k++) { const i = (160 + ri(38)) * W + 142 + ri(198), m = mat[i]; if (m === LAVA) tem[i] = Math.max(tem[i], 1150); else if (m === PEDRA && tem[i] > 300 && mat[i - W] !== PEDRA) poe(i, LAVA, 1150); } if (cena.quadro % 9 === 0) { const x = 156 + ri(170); for (let y = 150; y < 190; y++) { const i = y * W + x; if (mat[i] === LAVA) { if (mat[i - W] === VAZIO) { tira(i); goteja(x, y - 1, rs(26), -rr(50, 130), LAVA, 1150); if (rnd() < .3) som('gosma', x, .18); } break; } } } },
+    });
+    for (const [x, y] of chamine) maquina({ t0: x * 3, passo() { this.t = (this.t || this.t0) + 1; const c = this.t % 460; if (c > 96) return; if (c === 1) som('foguete', x, .35); if (cena.quadro % 2 === 0) for (let k = -1; k <= 1; k++) { const i = (y - 1) * W + x + k; if (mat[i] === VAZIO) poe(i, VAPOR, 112); } solta(P_POEIRA, x + rs(2), y - 2, rs(26), -rr(120, 260), 0xffece8e4, 34); sopra(x, y - 16, 0, -230, 12); for (const b of corpos) if (b.im && !b.agarrado && Math.abs(b.x - x) < 13 && b.y < y + 4 && b.y > y - 100) { b.fy -= b.m * GRAV * clima.g * 2.7 * (1 - (y - b.y) / 112); if (b.boneco && !b.solto) { b.boneco.segurado = 3; if (b.vy < -60) descobre('geiser'); } } } });
+    maquina({ // erupcao: sozinha de tempos em tempos, ou quando mexem com ele
+      te: 0, bot: [[240, 47]], toca(x, y, mao) { if (!mao || Math.abs(x - 240) > 26 || y > 66 || y < 26) return false; this.acorda(); return true; }, acorda() { if (this.te > 0) return; this.te = 300; som('bumzao', 240, .9); som('treme', 240, 1); tremer(5); clarear(.3, hex('#ffb060')); }, brilho: noFundo(214, 8, 54, 64, null, 5, (m, poe) => { const F = m.dono.te > 0 ? 1 : .3; for (let k = 0; k < 3; k++) { const x0 = 230 + k * 9; for (let v = 0; v < 24; v++) { const x = x0 + Math.sin(v * .5 + k * 2) * 2 + (k - 1) * v * .4; if (((v + (m.t * 14 | 0) * (1 + k % 2)) >> 1) % 5 < 3) { poe(x, 48 + v, hex(v % 3 ? '#ff7a1e' : '#ffc64c'), 230 * F + 26); poe(x + 1, 48 + v, hex('#d23a12'), 160 * F); } } } }),
+      passo(dt) { this.brilho.dono = this; this.brilho.passo(dt); this.t++; if (this.t % 2100 === 2099) this.acorda(); if (this.te <= 0) return; this.te--; if (this.te % 40 === 0) tremer(2.6); for (let k = 0; k < 3; k++) solta(P_FAISCA, 240 + rs(9), 42, rs(80), -rr(90, 250), um(_fagulhas), 60); if (this.te % 3 === 0) solta(P_POEIRA, 240 + rs(12), 36, rs(16), -rr(20, 60), hex('#3c3036'), 90); if (this.te % 19 === 0 && corpos.length < 160) { const b = poeItem(PEDRAFOGO, 14 + rnd() * (W - 28), 6, { vx: rs(70), vy: 160, z: 12, temp: 700 }); b.w = rs(7); b.naoPega = false; } },
+    });
+  },
+});
+
+/* ---------- 8. tempestade ---------- */
+mapa('tempestade', {
+  nome: 'Noite de tempestade', dica: 'O raio procura o lugar mais alto. O para-raios protege a casa... a árvore, não.', musica: 'tensao', ambiente: [.4, .46, .6], nasce: [236], amb: { chuva: .8, vento: .4 }, clima: { temp: 14, vento: .2 },
+  parede: [['#2a1e1c', '#38282a', '#463434', '#544040', '#23482c', '#2f5e36', '#3f7a42', '#5c9a52'], 'grama'],
+  fundo(q) {
+    ceuDe(q, ['#0c1222', '#1a2438', '#2c3c52', '#40566a', '#546e7c'], 0, 180); montes(q, 158, 46, 60, ['#1c2a3a', '#28394a'], 5); montes(q, 172, 26, 34, ['#16242e', '#22343c'], 11); for (let k = 0; k < 16; k++) { const x = (ruido(k, 3, 50) * W) | 0, h = 16 + ruido(k, 4, 50) * 20, y = 176 - nuvem(x / 34, 11, 2, 11) * 10; q.barra(x, y, x, y - h * .4, 1.4, 1, 'preto', 1); for (let j = 0; j < 4; j++) q.poli([x - 9 + j * 1.8, y - h * .2 - j * h * .24, x + 9 - j * 1.8, y - h * .2 - j * h * .24, x, y - h * .62 - j * h * .24], ['#0e1c20', '#12242a', '#182e34', '#1e383c', '#264448'], 1, { chapado: true }); }
+    q.ret(324, 110, 124, 76, ['#3a2a2c', '#4a3432', '#5c403a', '#6e4c42', '#80584a'], 1, { vert: [2.4, 1.4] }); for (let y = 116; y < 184; y += 8) q.ret(324, y, 124, 1, ['#2c2022', '#2c2022', '#3a2a2a', '#3a2a2a', '#3a2a2a'], 1, { chapado: true }); moldura(q, 356, 120, 26, 20, 'latao'); q.bits(364, 126, ['.aa.aa.', 'aaaaaaa', '.aaaaa.', '..aaa..', '...a...'], { a: '#c9553f' }); prateleira(q, 398, 134, 40, 'madeira'); for (const [x, c, h] of [[401, 'tomate', 12], [406, 'azul', 10], [411, 'mostarda', 13], [417, 'verde', 11]]) livro(q, x, 134, h, c, 4); pote(q, 424, 134, ['tomate', 'azul', 'mostarda'], 10, 12);
+  },
+  monta() {
+    relevo(x => 184 - 28 * Math.exp(-Math.pow((x - 112) / 62, 2)) + (x > 300 ? 0 : Math.sin(x * .09) * 1.4) + (x < 18 ? 6 : 0) + (x > 462 ? 7 : 0) + (Math.abs(x - 268) < 26 ? 6 * (1 - Math.pow((x - 268) / 26, 2)) : 0)); gramar(); bloco(0, 0, 3, H - 1, PAREDE); bloco(W - 4, 0, W - 1, H - 1, PAREDE); bloco(4, 188, 9, 190, RALO); bloco(W - 10, 189, W - 5, 191, RALO); const yc = 184;
+    // casa: paredes, telhado, chamine e para-raios de metal que desce ate a terra
+    bloco(318, 108, 323, 122, TIJOLO); bloco(447, 108, 452, yc - 1, TIJOLO); bloco(447, 134, 452, 156, VIDRO); bloco(311, 104, 459, 107, MADEIRA); for (let k = 0; k < 76; k++) { const y = 103 - (k * .58 | 0); bloco(309 + k, y - 3, 310 + k, y, TIJOLO); bloco(461 - k, y - 3, 462 - k, y, TIJOLO); } bloco(384, 32, 386, 58, METAL); bloco(382, 38, 388, 39, METAL); bloco(385, 58, 386, 103, METAL); bloco(387, 101, 455, 102, METAL); bloco(454, 102, 455, yc + 3, METAL); bloco(414, 54, 424, 84, TIJOLO); bloco(417, 54, 421, 82, VAZIO); bloco(324, yc, 446, yc + 2, MADEIRA);
+    // arvore
+    for (let y = 98; y < 160; y++) { const l = 3 + (y > 148 ? (y - 148) * .5 : 0); bloco(112 - l, y, 113 + l, y, MADEIRA); } for (let k = 0; k < 22; k++) { bloco(114 + k, 118 - (k * .8 | 0), 117 + k, 120 - (k * .8 | 0), MADEIRA); bloco(107 - k, 112 - (k * .7 | 0), 110 - k, 114 - (k * .7 | 0), MADEIRA); } for (const [x, y, r] of [[112, 74, 23], [90, 84, 17], [136, 84, 18], [100, 62, 15], [126, 62, 15]]) for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) if (u * u + v * v * 1.25 < r * r - ruido(u + x, v + y, 3) * 60 && y + v > 4) { const i = (y + v) * W + x + u; if (mat[i] === VAZIO) poe(i, PLANTA); }
+    for (const [id, x] of [['sofa', 412], ['vela', 340]]) { const f = ITEM[id]; if (id === 'vela') { bloco(330, yc - 14, 350, yc - 12, MADEIRA); bloco(333, yc - 11, 335, yc - 1, MADEIRA); bloco(345, yc - 11, 347, yc - 1, MADEIRA); } const b = poeItem(id, x, yc - (id === 'vela' ? 14 : 0) - f.h / 2 - 1, {}); b.domapa = true; }
+    const nuv = Array.from({ length: 11 }, (_, k) => [k * 54 + rs(10), 10 + (k * 7 % 5) * 3, 19 + (k * 5 % 4) * 4, 6 + k % 3 * 3]);
+    maquina({ // nuvens andando
+      f: noFundo(4, 0, W - 8, 48, null, 6, (m, poe) => { for (const [x0, y0, r, v] of nuv) { const X = ((x0 + m.t * v) % (W + 90)) - 45; for (const [u, w, s] of [[0, 0, 1], [-1.1, .2, .75], [1.1, .2, .75], [-.5, -.35, .7], [.55, -.3, .66]]) { const R = r * s, cx = X + u * r, cy = y0 + w * r; for (let b = -R * .7 | 0; b <= R * .7; b++) { const L = Math.sqrt(Math.max(0, R * R - b * b * 2.04)) | 0; for (let a = -L; a <= L; a += 1) poe(cx + a, cy + b, b < -R * .3 ? 0xff685a50 : b < R * .25 ? 0xff52443a : 0xff3e322a, 200); } } } }), passo(dt) { this.f.passo(dt); }, bot: [[60, 16]], toca(x, y, mao) { if (!mao || y > 34) return false; caiRaio(x); descobre('raiochamado'); return true; },
+    });
+    maquina({ // chuva, vento e raio
+      prox: 420, teto: new Int16Array(W), raj: 0, passo() {
+        const t = this.t++; this.raj = lerp(this.raj, Math.max(0, Math.sin(t * .0041) + Math.sin(t * .0113 + 1) * .6 - .5), .02); clima.vento = .16 + this.raj * .5; for (let k = 0; k < 2; k++) goteja(6 + rnd() * (W - 12), 5, clima.vento * 150, 330, AGUA, 12); if (t % 24 === 0) for (let x = 0; x < W; x++) { let y = 4; while (y < H - 1 && TIPO[mat[y * W + x]] !== T_SOLIDO) y++; this.teto[x] = y; }
+        if (--this.prox <= 0) { this.prox = 420 + ri(560); let me = 1e9, X = 240; for (let k = 0; k < 40; k++) { const x = 10 + ri(W - 20); let y = 5; while (y < H - 2 && !(TIPO[mat[y * W + x]] === T_SOLIDO || corpoEm[y * W + x] > 0)) y++; const c = corpoEm[y * W + x], met = ELET[mat[y * W + x]] || c > 0 && corpos[c - 1] && corpos[c - 1].eletrico, n = y - (met ? 34 : 0) + rs(16); if (n < me) { me = n; X = x; } } caiRaio(X); if (Math.abs(X - 385) < 6 && mat[36 * W + 385] === METAL) descobre('pararaio'); } if (rnd() < .03 + this.raj * .1) solta(P_FELPA, 96 + rs(36), 60 + rnd() * 30, clima.vento * 200, rnd() * 30, hex(um(['#3c9446', '#74c365', '#2f7d3a'])), 160);
+      },
+      desenha() { const v = clima.vento * .5; for (let k = 0; k < 120; k++) { const p = (ruido(k, 1, 90) + cena.tempo * (1.5 + ruido(k, 2, 90))) % 1, y = p * H, x = ((ruido(k, 3, 90) * W + y * v + ((cena.tempo * 1.5 + k) | 0) * 37) % (W - 8)) + 4, T = this.teto[x | 0]; for (let q = 0; q < 7; q++) { const Y = y - q; if (Y < T && Y > 4) pontoTela(x - q * v, Y, 0xffe8d4c0, 74 - q * 7); } } },
+    });
+  },
+});
+
+/* ---------- 9. geladeira ---------- */
+const COISAS = {
+  ovo: { id: '_ovo', nome: 'Ovo', w: 12, h: 15, corpo: { verts: 10 }, des(q) { q.poli([6, 0, 9, 3, 12, 8.5, 10, 13, 6, 15, 2, 13, 0, 8.5, 3, 3], ['#c8a88c', '#e0c4a8', '#f2dcc4', '#fbeede', '#ffffff'], X_LOUCA, { esf: true }); }, aoQuebrar(b) { if (b.d.foi) return; b.d.foi = 1; for (let k = 0; k < 26; k++) goteja(b.x + rs(3), b.y + rs(3), rs(60), -rnd() * 60, MEL, 6); som('gosma', b.x, .6); } },
+  gelatina: { id: '_gelatina', nome: 'Gelatina', w: 46, h: 32, corpo: { pula: .95 }, des(q) { q.poli([6, 3, 14, 0, 32, 0, 40, 3, 46, 30, 42, 32, 4, 32, 0, 30], ['#1c7a3a', '#2c9c4a', '#4cc060', '#84e080', '#d0ffc0'], X_GELATINA, { esf: true }); for (const [x, y, c] of [[14, 14, 'tomate'], [28, 10, 'mostarda'], [32, 22, 'tomate'], [18, 24, 'laranja']]) q.elip(x, y, 3.4, 3, c, X_GELATINA); q.elip(12, 6, 4, 1.6, 'branco', X_GELATINA, { chapado: true, tom: 1 }); } },
+  leite: { id: '_leite', nome: 'Caixa de leite', w: 26, h: 48, des(q) { q.poli([0, 12, 6, 3, 20, 3, 26, 12], 'branco', X_PAPEL, { vert: [3.8, 1.6] }); q.ret(5, 0, 16, 4, 'azul', X_PAPEL); q.ret(0, 12, 26, 36, 'branco', X_PAPEL, { horiz: [3.8, 1.8] }); q.ret(0, 30, 26, 18, 'azul', X_PAPEL, { horiz: [3.6, 1.2] }); q.bits(3, 17, ['a..aaa.aaa.aaa.aaa', 'a..a....a...a..a..', 'a..aa...a...a..aa.', 'a..a....a...a..a..', 'aa.aaa.aaa..a..aaa'], { a: '#2f5c9a' }); q.elip(13, 38, 7, 6, 'branco', X_PAPEL, { sobre: true }); q.elip(10, 36, 2, 2, 'preto', X_PAPEL, { chapado: true }); q.elip(16, 40, 2.4, 2, 'preto', X_PAPEL, { chapado: true }); }, vaza(b) { if (b.area < b.d.a0 * .985 && b.d.leite > 0) { b.d.leite--; const p = paraMundo(b, 13 * (b.d.leite & 1 ? 1 : -1), 6); goteja(p[0], p[1], rs(20), 10, LEITE, 5); } }, passo(b) { if (!b.d.a0) { b.d.a0 = b.area; b.d.leite = 700; } this.vaza(b); } },
+  queijo: { id: '_queijo', nome: 'Queijo', w: 38, h: 22, corpo: { atrito: 1 }, des(q) { q.poli([0, 10, 36, 0, 38, 4, 38, 22, 0, 22], 'mostarda', X_CERA, { vert: [3.8, 1.8] }); q.poli([0, 10, 36, 0, 38, 4, 2, 13], 'mostarda', X_CERA, { tom: 1 }); for (const [x, y, r] of [[10, 17, 2.6], [22, 13, 3], [32, 18, 2.2], [29, 9, 1.6]]) q.elip(x, y, r, r, 'mostarda', X_CERA, { chapado: true, tom: -1 }); } },
+  sorvete: { id: '_picole', nome: 'Picolé', w: 16, h: 36, des(q) { q.ret(6, 24, 4, 12, 'madeira', X_MADEIRA); q.poli([0, 6, 3, 1, 13, 1, 16, 6, 16, 27, 0, 27], 'rosa', X_NEVE, { horiz: [3.8, 1.4] }); q.ret(4, 5, 2, 18, 'rosa', X_NEVE, { tom: -1 }); q.ret(10, 5, 2, 18, 'rosa', X_NEVE, { tom: -1 }); q.ret(0, 1, 16, 9, 'nogueira', X_NEVE, { sobre: true }); } },
+  tomate: { id: '_tomatao', nome: 'Tomate', w: 24, h: 22, corpo: { verts: 12 }, des(q) { q.elip(12, 12, 11.6, 9.8, 'tomate', X_GELATINA); q.poli([12, 6, 5, 2, 9, 4, 11, 0, 13, 0, 15, 4, 19, 2], 'verde', X_GELATINA); } },
+};
+mapa('geladeira', {
+  nome: 'Dentro da geladeira', dica: 'O frio congela a água de verdade. Mexa no botão do frio e na luz.', musica: 'oficina', ambiente: [.78, .84, .94], nasce: [270], nasceY: 198, clima: { temp: -7 }, amb: { motor: .12 },
+  parede: [['#a8bccc', '#c0d2de', '#d8e6ee', '#f0f8fc'], 'louca'],
+  fundo(q) {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = x % 60, i = y * W + x; let c = mix(hex('#dcecf4'), hex('#a8c4d6'), lim(y * .9 + nuvem(x / 40, y / 30, 2) * 50, 0, 256) | 0); if (u === 0) c = mix(c, hex('#6a8aa4'), 90); else if (u === 1) c = mix(c, 0xffffffff, 120); q.pm[i] = 1; q.pc[i] = c; }
+    q.ret(254, 0, 226, 58, ['#7ea6c4', '#94bad4', '#aacde2', '#c4e0f0', '#e0f2fc'], 1, { vert: [2.4, 1] }); for (let k = 0; k < 7; k++) q.ret(262 + k * 30, 16, 20, 2, 'gelo', 1, { tom: -1 }); q.ret(0, 60, W, 2, 'aco', 1); for (let k = 0; k < 60; k++) { const x = (ruido(k, 1, 33) * W) | 0, y = (ruido(k, 2, 33) * H) | 0; q.bits(x, y, k % 3 ? ['a'] : ['.a.', 'aaa', '.a.'], { a: '#f4fcff' }); }
+    q.ret(212, 4, 34, 26, 'branco', 1, { vert: [4, 1.8] }); q.ret(215, 7, 28, 20, 'verdagua', 1, { tom: -1 }); q.elip(280, 90, 15, 15, 'branco', 1); q.elip(280, 90, 12, 12, 'aco', 1); for (let k = 0; k < 9; k++) { const a = -2.4 + k * .6; q.linha(280 + Math.cos(a) * 17, 90 + Math.sin(a) * 17, 280 + Math.cos(a) * 19, 90 + Math.sin(a) * 19, k < 3 ? '#2f84cc' : k < 6 ? '#58b8a2' : '#d14d3a', 1); } letreiroP(q, 306, 78, 'frio', '#4a7ca0', 2); q.ret(340, 164, 3, 34, 'gelo', 1);
+    // o que ficou no fundo da prateleira
+    for (const [x, y, c, w, h] of [[20, 94, 'verde', 14, 26], [38, 94, 'tomate', 12, 20], [132, 94, 'laranja', 16, 30]]) { q.ret(x, y - h + 6, w, h - 6, c, 1, { horiz: [3.4, 1] }); q.ret(x + w / 2 - 2.5, y - h, 5, 7, c, 1); q.ret(x + 2, y - h / 2, w - 4, 7, 'creme', 1, { chapado: true }); } recua(q, '#b8d4e4', 70); video.lampadas.push({ x: 228, y: 26, r: 330, f: .8, cor: [1, .98, .86], cone: 1.5 });
+  },
+  monta() {
+    moldeMundo(10, 4, 3); const p0 = H - 10; bloco(4, 95, 206, 97, VIDRO); bloco(4, 98, 206, 99, METAL); bloco(204, 90, 206, 97, METAL); bloco(254, 56, 475, 59, GELO); bloco(254, 40, 257, 56, GELO); for (let x = 262; x < 474; x++) { const h = 4 + (nuvem(x / 14, 2, 5) * 16 | 0); for (let y = 0; y < h; y++) poe((55 - y) * W + x, NEVE, -9); } for (let k = 0; k < 9; k++) { const x = 270 + k * 23 + ri(8), h = 8 + ri(15); for (let y = 0; y < h; y++) bloco(x - ((h - y) >> 3), 60 + y, x + ((h - y) >> 3), 60 + y, GELO); }
+    bloco(352, 128, 475, 131, VIDRO); bloco(352, 118, 354, 131, METAL); tanque(372, 84, 24, 44, VIDRO, 2); bloco(388, 78, 0, 0, VAZIO); enche2(374, 92, 394, 125, AGUA); tanque(414, 92, 22, 36, VIDRO, 2); enche2(416, 100, 434, 125, REFRI);
+    for (let i = 0; i < N; i++) if (mat[i] === AGUA || mat[i] === REFRI) tem[i] = 4;
+    for (let k = 0; k < 4; k++) movel(COISAS.ovo, 34 + k * 15, 86); bloco(26, 92, 28, 94, TECIDO); bloco(87, 92, 89, 94, TECIDO); movel(COISAS.gelatina, 130, 78); movel(COISAS.tomate, 176, 83); movel(COISAS.leite, 40, p0 - 25); movel(COISAS.queijo, 82, p0 - 12); movel(COISAS.sorvete, 448, 108); movel(COISAS.tomate, 196, p0 - 12); movel(COISAS.sorvete, 128, p0 - 19);
+    maquina({ // luz, frio e nevoa
+      luz: true, g: 1, T: [-18, -7, 6, 24], bot: [[280, 90], [462, 150]], toca(x, y) { if (dist2(x, y, 280, 90) < 420) { this.g = (this.g + 1) % 4; clima.temp = this.T[this.g]; mudaTemperatura(clima.temp); som('tecla', x, .8); return true; } if (dist2(x, y, 462, 150) < 130) { this.luz = !this.luz; som('tecla', x, .9); video.ambiente = this.luz ? [.78, .84, .94] : [.1, .13, .24]; video.lampadas.length = 0; if (this.luz) video.lampadas.push({ x: 228, y: 26, r: 330, f: .8, cor: [1, .98, .86], cone: 1.5 }); assaLampadas(); return true; } return false; },
+      passo() { if (clima.temp < 2 && cena.quadro % 3 === 0) { const i = 62 * W + 262 + ri(208); if (mat[i] === VAZIO) poe(i, NEVOA, clima.temp - 4); } },
+      desenha() { const a = -1.9 + this.g * 1.15; for (let k = 2; k < 11; k++) { pontoTela(280 + Math.cos(a) * k, 90 + Math.sin(a) * k, hex('#d14d3a')); pontoTela(281 + Math.cos(a) * k, 90 + Math.sin(a) * k, hex('#9f302d')); } const s = Math.round(clima.temp) + 'c'; for (let x = 0; x < 26; x++) for (let y = 0; y < 9; y++) pontoTela(306 + x, 92 + y, 0xff30241c); escreve(309, 94, s, 0x00ffd890); for (let y = -5; y <= 5; y++) for (let x = -4; x <= 4; x++) pontoTela(462 + x, 150 + y, Math.abs(x) === 4 || Math.abs(y) === 5 ? 0xff8a9098 : (y < 0) === this.luz ? 0xffffffff : 0xffc8ccd4); },
+    });
+  },
+});
+
+/* ---------- 10. parquinho ---------- */
+mapa('parquinho', {
+  nome: 'Parquinho', dica: 'Balanço, gangorra, escorregador e roda-gigante. Toque no miolo da roda para girar mais rápido.', musica: 'parque', ambiente: [.86, .86, .84], nasce: [246], amb: { vento: .06 },
+  parede: [['#5a3a26', '#6e4a30', '#82583a', '#946646', '#3f8a3a', '#55a548', '#74c05a', '#a0dc78'], 'grama'],
+  fundo(q) {
+    ceuDe(q, ['#4aa8ea', '#7cc6f4', '#b4e2fa', '#e8f6f0'], 0, 170); q.elip(58, 32, 15, 15, ['#ffd84a', '#ffe06a', '#ffe88a', '#fff2b4', '#fffbe0'], 1); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; q.barra(58 + Math.cos(a) * 19, 32 + Math.sin(a) * 19, 58 + Math.cos(a) * 24, 32 + Math.sin(a) * 24, 1.2, .8, ['#ffd84a', '#ffd84a', '#ffe06a', '#ffe88a', '#ffe88a'], 1); } nuvemP(q, 150, 30, 14); nuvemP(q, 262, 20, 11); nuvemP(q, 330, 44, 9); nuvemP(q, 24, 62, 8);
+    montes(q, 142, 40, 70, ['#6cbc70', '#8cd080'], 2); montes(q, 166, 30, 44, ['#4aa054', '#66b85e'], 9); for (const [x, h, r, c] of [[16, 60, 21, 'verde'], [132, 44, 15, 'verdagua'], [330, 54, 18, 'verde']]) arvore(q, x, 192, h, c, r); for (let x = 0; x < W; x += 11) { q.ret(x, 170, 7, 24, 'branco', 1, { horiz: [3.6, 2] }); q.poli([x, 170, x + 3.5, 166, x + 7, 170], 'branco', 1); } q.ret(0, 175, W, 3, 'branco', 1, { tom: -.6 }); q.ret(0, 186, W, 3, 'branco', 1, { tom: -.6 }); recua(q, '#a8dcf0', 46);
+    for (const s of [0, 1]) { const x = s ? 234 : 146; q.barra(x, 119, x - 9, 194, 1.8, 1.8, 'tomate', 1); q.barra(x, 119, x + 9, 194, 1.8, 1.8, 'tomate', 1); q.barra(x - 5, 158, x + 5, 158, 1.2, 1.2, 'tomate', 1); } for (const x of [-1, 1]) q.barra(407, 102, 407 + x * 38, 195, 3, 3, 'azul', 1); q.barra(392, 142, 422, 142, 1.6, 1.6, 'azul', 1);
+    for (let y = 134; y < 194; y += 9) q.ret(28, y, 14, 2, 'azul', 1); q.ret(27, 128, 2, 66, 'azul', 1); q.ret(41, 128, 2, 66, 'azul', 1); for (let k = 0; k < 30; k++) { const x = (ruido(k, 5, 60) * W) | 0; q.bits(x, 189, ['.a.', 'aba', '.a.'], { a: ['#f39dbd', '#fbe29a', '#ffffff', '#b0dcfa'][k % 4], b: '#f0c35c' }); } video.lampadas.push({ x: 58, y: 32, r: 300, f: .34, cor: [1, .94, .7] });
+  },
+  monta() {
+    relevo(x => 194 + (Math.abs(x - 126) < 16 ? 6 : 0)); gramar(3); bloco(0, 0, 3, H - 1, PAREDE); bloco(W - 4, 0, W - 1, H - 1, PAREDE); bloco(0, 0, W - 1, 2, PAREDE); bloco(110, 191, 112, 199, MADEIRA); bloco(140, 191, 142, 199, MADEIRA); for (let y = 194; y < 200; y++) for (let x = 113; x < 140; x++) poe(y * W + x, AREIA);
+    bloco(22, 126, 46, 129, MADEIRA); bloco(22, 130, 24, 193, METAL); for (let k = 0; k < 56; k++) bloco(47 + k, 126 + (k * 1.02 | 0), 49 + k, 129 + (k * 1.02 | 0), ENCERADO); bloco(102, 183, 111, 186, ENCERADO); bloco(20, 112, 22, 129, METAL);
+    bloco(143, 117, 237, 120, METAL); const assento = { w: 22, h: 5, des(q) { q.ret(0, 0, 22, 5, 'mostarda', X_MADEIRA, { vert: [3.8, 1.2] }); } }; for (const x of [170, 210]) { const b = movel(assento, x, 170, {}); cordaMapa(MUNDO, x - 9, 120, b, x - 9, 168, { cor: hex('#e8dcc0') }); cordaMapa(MUNDO, x + 9, 120, b, x + 9, 168, { cor: hex('#e8dcc0') }); b.vx = 60; }
+    const pr = movel({ w: 88, h: 9, des(q) { q.ret(0, 4, 88, 5, 'tomate', X_MADEIRA, { vert: [3.8, 1.2] }); q.ret(8, 0, 3, 5, 'latao', X_MADEIRA); q.ret(77, 0, 3, 5, 'latao', X_MADEIRA); q.ret(0, 3, 14, 3, 'mostarda', X_MADEIRA); q.ret(74, 3, 14, 3, 'mostarda', X_MADEIRA); } }, 292, 176, { z: 3 }); peca({ w: 22, h: 18, des(q) { q.poli([11, 0, 22, 18, 0, 18], 'azul', X_METAL, { horiz: [3.8, 1] }); q.elip(11, 3.5, 3, 3, 'latao', X_METAL); } }, 292, 185, { z: 1, fantasma: true }); pinoMapa(MUNDO, pr, 292, 178, { lo: -.34, hi: .34 });
+    // roda-gigante: gondolas penduradas de verdade
+    const cx = 407, cy = 102, R = 60, roda = peca({ w: 132, h: 132, des(q) { const c = 66; for (let k = 0; k < 6; k++) { const a = k / 6 * TAU, b = (k + 1) / 6 * TAU; q.barra(c, c, c + Math.cos(a) * 60, c + Math.sin(a) * 60, 1.5, 1.2, 'branco', X_METAL); q.barra(c + Math.cos(a) * 34, c + Math.sin(a) * 34, c + Math.cos(b) * 34, c + Math.sin(b) * 34, .9, .9, 'aco', X_METAL); } for (let k = 0; k < 48; k++) { const a = k / 48 * TAU, b = (k + 1.1) / 48 * TAU; q.barra(c + Math.cos(a) * 60, c + Math.sin(a) * 60, c + Math.cos(b) * 60, c + Math.sin(b) * 60, 2, 2, (k >> 2) & 1 ? 'tomate' : 'mostarda', X_METAL); } q.elip(c, c, 9, 9, 'azul', X_METAL); q.elip(c, c, 5, 5, 'latao', X_METAL); } }, cx, cy, { fantasma: true, z: -8 });
+    const gond = c => ({ w: 28, h: 26, des(q) { q.barra(14, 1.5, 3, 13, .9, .9, 'aco', X_METAL); q.barra(14, 1.5, 25, 13, .9, .9, 'aco', X_METAL); q.poli([0, 12, 3, 12, 4, 21, 24, 21, 25, 12, 28, 12, 26, 26, 2, 26], c, X_PLAST, { vert: [3.8, 1.2] }); q.ret(2, 17, 1.6, 6, 'branco', X_PLAST, { sobre: true }); q.elip(14, 23.4, 2, 2, 'branco', X_PLAST, { sobre: true, chapado: true, tom: 1 }); } });
+    const G = ['tomate', 'azul', 'mostarda', 'verdagua', 'lilas', 'laranja'].map((c, k) => { const a = k / 6 * TAU, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R, b = movel(gond(c), x, y + 13, { niveis: 3, z: 4, grupo: 7100 }); pinoMapa(roda, b, x, y, { hz: .6, z: 1.2, tmax: 9e4, ref: 0 }); return b; });
+    maquina({ roda, G, v: 0, g: 1, V: [0, .32, 1.1, 5.2], bot: [[cx, cy]], toca(x, y) { if (dist2(x, y, cx, cy) > 240) return false; this.g = (this.g + 1) % 4; if (this.g === 3) descobre('rodamaluca'); som('tecla', x, .8); som('sino', x, .4); return true; }, passo(dt) { this.v += (this.V[this.g] - this.v) * .02; leva(roda, cx, cy, roda.a + this.v * dt); for (const j of juntas) if (j.a === roda && j.domapa) j.ref = -roda.a; }, desenha() { const n = 18; for (let k = 0; k < n; k++) { const a = k / n * TAU + roda.a, on = ((k + (cena.tempo * 4 | 0)) % 3) === 0; pontoTela(cx + Math.cos(a) * 60, cy + Math.sin(a) * 60, on ? 0x00a0ffff : 0xffd0f0f8); } } });
+  },
+});
+
+/* ---------- 11. lua ---------- */
+mapa('lua', {
+  nome: 'Lua', dica: 'Gravidade fraquinha e sem ar: nada pega fogo aqui. Toque no foguete!', musica: 'lua', ambiente: [.52, .54, .66], nasce: [150], clima: { g: .165, temp: 8, ar: false },
+  parede: [['#5a5a68', '#6e6e7c', '#848492', '#9c9ca8', '#b4b4be', '#c8c8d0', '#dcdce2', '#f0f0f4'], 'poeira'],
+  fundo(q) {
+    ceuDe(q, ['#05060e', '#080a18', '#0e1226', '#161c36'], 0, H); estrelas(q, 210, 170); for (let k = 0; k < 900; k++) { const x = ruido(k, 1, 81) * W, y = 40 + x * .16 + (ruido(k, 2, 81) + ruido(k, 3, 81) - 1) * 46, i = (y | 0) * W + (x | 0); if (y > 0 && y < H) q.pc[i] = mix(q.pc[i], hex('#8a90d8'), 40 + ruido(k, 4, 81) * 60 | 0); }
+    const r = 31, cx = 372, cy = 50; for (let y = -r - 5; y <= r + 5; y++) for (let x = -r - 5; x <= r + 5; x++) { const d = Math.hypot(x, y), i = (cy + y) * W + cx + x; if (d > r + 5) continue; if (d > r) { q.pc[i] = mix(q.pc[i], hex('#6ac0ff'), ((r + 5 - d) / 5 * 110) | 0); continue; } const n = nuvem((x + 90) / 13, (y + 40) / 10, 6), nv = nuvem((x + 20) / 10, (y + 9) / 4.5, 12); let c = n > .52 ? mix(hex('#3c9446'), hex('#c8b070'), lim((n - .52) * 900, 0, 200) | 0) : mix(hex('#1d5a98'), hex('#2f84cc'), n * 400 | 0); if (nv > .58) c = mix(c, 0xffffffff, 190); const l = (-x * .7 - y * .5) / r + Math.sqrt(Math.max(0, 1 - d * d / r / r)) * .55; c = mix(c, hex('#04060e'), lim((.42 - l) * 300, 0, 236) | 0); q.pc[i] = c; }
+    montes(q, 160, 40, 52, ['#3a3a4c', '#4a4a5c'], 6); montes(q, 176, 22, 30, ['#4c4c5e', '#5c5c6e'], 14); for (const [x, y, w] of [[60, 178, 20], [230, 176, 26], [420, 180, 18]]) { q.elip(x, y, w, 4, ['#30303e', '#30303e', '#3a3a4a', '#3a3a4a', '#3a3a4a'], 1, { chapado: true }); q.elip(x, y - 1, w - 2, 2.6, ['#26262f', '#26262f', '#2c2c38', '#2c2c38', '#2c2c38'], 1, { chapado: true }); } video.lampadas.push({ x: 30, y: 0, r: 420, f: .55, cor: [1, 1, .96] }, { x: 372, y: 50, r: 140, f: .3, cor: [.6, .8, 1] });
+  },
+  monta() {
+    const crat = [[84, 34, 13], [250, 40, 16], [330, 18, 7]]; relevo(x => { let y = 184 + nuvem(x / 26, 4, 7) * 7; for (const [c, r, p] of crat) { const d = Math.abs(x - c) / r; if (d < 1) y += p * (1 - d * d); else if (d < 1.35) y -= 4 * (1 - Math.abs(d - 1.16) / .19); } return y; }); for (let i = 0; i < N; i++) if (mat[i] === PAREDE) { const x = i % W, y = i / W | 0; let d = 0; while (d < 9 && y - d - 1 >= 0 && mat[i - (d + 1) * W] === PAREDE) d++; tin[i] = lim(190 - d * 14 + ruido(x, y, 3) * 50 - nuvem(x / 8, y / 6, 4) * 40, 0, 255) | 0; } bloco(0, 0, 3, H - 1, PAREDE); bloco(W - 4, 0, W - 1, H - 1, PAREDE);
+    for (let x = 4; x < W - 4; x++) { const y = achaPiso(x, 20); for (let k = 1; k <= 2; k++) poe((y - k) * W + x, CINZA); } const bx = 196, by = achaPiso(bx, 20); bloco(bx, by - 44, bx + 1, by - 1, METAL);
+    movel({ w: 30, h: 19, des(q) { for (let k = 0; k < 5; k++) q.ret(0, k * 4, 30, 4, k & 1 ? 'branco' : 'tomate', X_PANO, { chapado: true }); q.ret(0, 0, 13, 11, 'verdagua', X_PANO, { chapado: true }); q.bits(3, 2, ['.a.a.', 'aaaaa', 'aaaaa', '.aaa.', '..a..'], { a: '#fff6d0' }); } }, bx + 17, by - 34, { peso: .2, z: -1 }); const band = corpos[corpos.length - 1]; pinoMapa(MUNDO, band, bx + 2, by - 43, { hz: 2, z: 1, tmax: 6e4 }); pinoMapa(MUNDO, band, bx + 2, by - 26, { hz: 2, z: 1, tmax: 6e4 });
+    // jipe lunar: duas rodas com motor
+    const jx = 292, jy = achaPiso(292, 20) - 22, ch = movel({ w: 46, h: 18, des(q) { q.ret(0, 9, 46, 7, 'latao', X_PLAST, { vert: [3.8, 1.2] }); q.ret(6, 3, 12, 7, 'branco', X_PLAST); q.ret(4, 0, 3, 10, 'branco', X_PLAST); q.barra(36, 9, 40, 0, .9, .9, 'aco', X_METAL); q.elip(40, 1.6, 4.4, 1.8, 'branco', X_PLAST); q.ret(26, 5, 8, 5, 'aco', X_METAL); } }, jx, jy, { grupo: 7200, z: 3 }), pneu = { w: 17, h: 17, des(q) { q.elip(8.5, 8.5, 8.4, 8.4, 'ferro', X_BORRACHA); q.elip(8.5, 8.5, 5, 5, 'aco', X_PLAST); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; q.barra(8.5, 8.5, 8.5 + Math.cos(a) * 7, 8.5 + Math.sin(a) * 7, .7, .7, 'preto', X_BORRACHA); } } }, mot = [-15, 15].map(d => { const r = movel(pneu, jx + d, jy + 10, { grupo: 7200, z: 4, atrito: 1.4 }); return pinoMapa(ch, r, jx + d, jy + 10, { motor: 0, tmax: 2.4e5 }); });
+    maquina({ l: 1, bot: [], ch, mot, tm: 0, anda: true, toca(x, y) { if (ch.morto || dist2(x, y, ch.x, ch.y) > 200) return false; this.anda = !this.anda; som('tecla', x, .8); return true; }, passo() { if (ch.morto) return; if (ch.x < 48) this.l = 1; else if (ch.x > 432) this.l = -1; if (Math.abs(ch.vx) < 5 && this.anda) { if (++this.tm > 130) { this.tm = 0; this.l = -this.l; } } else this.tm = 0; for (const j of mot) j.motor = this.anda ? this.l * 4.4 : 0; if (this.anda && cena.quadro % 5 === 0) solta(P_POEIRA, ch.x - this.l * 22, ch.y + 16, -this.l * 24, -14, hex('#a8a8b4'), 60); } });
+    // foguete: sobe com o empuxo de verdade e pousa sozinho
+    const fx = 424, fy = achaPiso(424, 20) - 32, fog = movel({ w: 42, h: 62, des(q) { q.barra(8, 42, 2, 61, 1.6, 1.6, 'aco', X_METAL); q.barra(34, 42, 40, 61, 1.6, 1.6, 'aco', X_METAL); q.ret(0, 60, 6, 2, 'aco', X_METAL); q.ret(36, 60, 6, 2, 'aco', X_METAL); q.poli([21, 0, 30, 10, 33, 24, 32, 46, 10, 46, 9, 24, 12, 10], 'branco', X_PLAST, { horiz: [4, 1.2] }); q.poli([21, 0, 28, 8, 14, 8], 'tomate', X_PLAST, { horiz: [3.8, 1] }); q.ret(9, 34, 24, 4, 'tomate', X_PLAST, { horiz: [3.8, 1], sobre: true }); q.elip(21, 20, 6, 6, 'latao', X_PLAST); q.elip(21, 20, 4.2, 4.2, 'azul', X_PLAST); q.elip(19.6, 18.4, 1.4, 1.4, 'branco', X_PLAST, { chapado: true, tom: 1 }); q.poli([16, 46, 26, 46, 29, 53, 13, 53], 'ferro', X_METAL, { horiz: [3.6, 1] }); } }, fx, fy, { z: 3 });
+    maquina({ fog, tv: 0, bot: [[fx, fy]], pr: null, toca(x, y) { if (fog.morto || this.tv > 0 || Math.abs(x - fog.x) > 24 || Math.abs(y - fog.y) > 34) return false; this.tv = 620; som('foguete', x, .9); descobre('lancamento'); return true; }, passo() { if (this.tv <= 0 || fog.morto) return; this.tv--; const t = this.tv, alvo = t > 300 ? 66 : fy, dy = alvo - fog.y, vq = lim(dy * 1.1, -58, t > 300 ? 40 : 26), P = lim(GRAV * clima.g + (fog.vy - vq) * 5, 0, 320), p = paraMundo(fog, 0, 24); fog.fx += (fx - fog.x) * fog.m * 1.4 - fog.vx * fog.m * 2 + Math.sin(fog.a) * P * fog.m * .2; fog.fy -= P * fog.m; fog.tq -= (fog.a * 26 + fog.w * 8) * fog.I; if (t < 40 && dy < 4) return; for (let k = 0; k < 4; k++) solta(P_FAISCA, p[0] + rs(4), p[1], rs(26), rr(90, 220), um(_fagulhas), 24); const i = (p[1] + 3 | 0) * W + (p[0] | 0) + ri(7) - 3; if (i > 0 && i < N && mat[i] === VAZIO && corpoEm[i] <= 0) { poe(i, PLASMA, 1400); vid[i] = 9; vel[i] = 0; } luzeiro(p[0], p[1] + 8, hex('#ffb060'), 1.6, .05); sopra(p[0], p[1] + 14, 0, 220, 14); if (t % 36 === 0) som('foguete', p[0], .5); for (const b of corpos) if (b !== fog && b.im && Math.abs(b.x - p[0]) < 16 && b.y > p[1] && b.y < p[1] + 70) b.fy += b.m * 260; } });
+    maquina({ prox: 500, passo() { if (--this.prox > 0) return; this.prox = 420 + ri(500); const x = 30 + rnd() * (W - 60), b = poeItem({ id: '_pedralua', nome: 'Meteorito', cat: 'oculto', w: 11, h: 10, des(q) { q.poli([3, 0, 8, 1, 11, 5, 8, 10, 3, 9, 0, 5], 'pedra', X_PEDRA, { esf: true, ruido: 1.4 }); } }, x, 6, { vx: rs(90), vy: 270, z: 10 }); b.w = rs(8); b.pedaco = true; som('assobio', x, .4); } });
+  },
+});
+TEXTURAS.poeira = (x, y) => (nuvem(x / 9, y / 7, 3) * 160 + ruido(x, y, 9) * 70) | 0;
+
+/* ---------- 12. pinball ---------- */
+mapa('pinball', {
+  nome: 'Pinball', dica: 'O boneco é a bolinha! Toque embaixo, na esquerda e na direita, para bater as palhetas.', musica: 'pinball', ambiente: [.5, .46, .62], nasce: [240], nasceY: 60, escala: .72, macio: .3, w: 480, h: 232,
+  parede: [['#241446', '#321c5e', '#44287c', '#5c3aa0'], 'louca'],
+  fundo(q) {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const d = Math.hypot((x - 240) * .62, y - 120), a = Math.atan2(y - 120, (x - 240) * .62), r = ((a / TAU * 24 + 24) | 0) & 1, i = y * W + x; let c = mix(hex(r ? '#2a1658' : '#341c6c'), hex('#0e0824'), lim(d * 1.5, 0, 230) | 0); if (Math.abs(d - 96) < 1.4 || Math.abs(d - 60) < 1) c = mix(c, hex('#8a5cf0'), 120); q.pm[i] = 1; q.pc[i] = c; }
+    estrelas(q, 90, H, '#c8a8ff'); q.elip(240, 122, 40, 40, 'tomate', 1, { tom: -.6 }); q.elip(240, 122, 33, 33, 'creme', 1, { chapado: true, tom: -1 }); q.elip(228, 116, 6, 6.6, 'preto', 1); q.elip(253, 115, 6.6, 6.6, 'preto', 1); q.barra(228, 134, 240, 139, 1.4, 1.4, 'tomate', 1); q.barra(240, 139, 254, 133, 1.4, 1.4, 'tomate', 1); for (const x of [224, 226, 249, 251]) q.ponto(x, 113, '#ffffff', 1); q.barra(214, 96, 266, 96, 2.6, 2.6, 'tomate', 1);
+    for (const s of [-1, 1]) for (let k = 0; k < 4; k++) q.poli([240 + s * (66 + k * 17), 172 - k * 9, 240 + s * (78 + k * 17), 165 - k * 9, 240 + s * (72 + k * 17), 178 - k * 9], ['tomate', 'mostarda', 'verde', 'azul'][k], 1, { chapado: true }); letreiroP(q, 30, 20, 'trapinho', '#ff7ac8', 3, '#3a0c4a'); recua(q, '#180c38', 40); video.lampadas.push({ x: 240, y: 10, r: 300, f: .5, cor: [.9, .8, 1] });
+  },
+  monta() {
+    moldeMundo(5, 5, 5); const cor = (x0, y0, x1, y1, m, e = 5) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let k = 0; k <= n; k++) { const x = lerp(x0, x1, k / n) | 0, y = lerp(y0, y1, k / n) | 0; bloco(x, y, x + 1, y + e, m); } }; cor(5, 150, 176, 208, ENCERADO); cor(474, 150, 303, 208, ENCERADO); for (let x = 5; x < 176; x++) for (let y = (156 + (x - 5) * .34) | 0; y < H - 5; y++) { poe(y * W + x, PAREDE); poe(y * W + W - 1 - x, PAREDE); } cor(5, 40, 40, 5, MOLEJO); cor(474, 40, 439, 5, MOLEJO); bloco(5, 60, 8, 148, MOLEJO); bloco(471, 60, 474, 148, MOLEJO); bloco(177, 226, 302, 231, RALO);
+    const RB = (c, r) => ({ id: '_bate' + c, w: r * 2, h: r * 2, des(q) { q.elip(r, r, r, r, 'branco', X_BORRACHA); q.elip(r, r, r - 2.4, r - 2.4, c, X_BORRACHA); q.elip(r, r, r * .5, r * .5, 'branco', X_BORRACHA, { tom: -.4 }); }, aoBater(b, quem, J, v) { if (!quem || !quem.im || b.d.t > 8) return; b.d.t = 14; const m = maquinas.find(o => o.pontos !== undefined), dx = quem.x - b.x, dy = quem.y - b.y, L = Math.hypot(dx, dy) || 1; for (const q of todosDe(quem)) { q.vx += dx / L * 190; q.vy += dy / L * 190 - 40; } som('sino', b.x, .5, 1 + rnd() * .3); som('mola', b.x, .5); m.marca(100, b.x, b.y - 18); } });
+    const BB = [[132, 82, 'tomate', 16], [240, 62, 'mostarda', 17], [348, 82, 'verdagua', 16], [186, 124, 'azul', 11], [294, 124, 'lilas', 11]].map(([x, y, c, r]) => { const b = peca(RB(c, r), x, y, { verts: 14 }); b.item = RB(c, r); b.d = { t: 0, x, y, r, c }; return b; });
+    const pal = d => { const b = peca({ w: 50, h: 11, des(q) { if (d > 0) q.barra(5.5, 5.5, 46, 5.5, 5.2, 3, 'tomate', X_BORRACHA); else q.barra(44.5, 5.5, 4, 5.5, 5.2, 3, 'tomate', X_BORRACHA); q.elip(d > 0 ? 5.5 : 44.5, 5.5, 2.4, 2.4, 'branco', X_BORRACHA); } }, d > 0 ? 180 : 300, 205, { z: 6 }), px = d > 0 ? 178 : 302, py = 206, L = paraLocal(b, b.x + (d > 0 ? -19.5 : 19.5), b.y); return { b, d, px, py, L, a: .44 * d, t: 0 }; }, P = [pal(1), pal(-1)];
+    maquina({
+      pontos: 0, rec: 0, P, BB, txt: [], tv: 0, fora: [], bot: [[196, 206], [284, 206]], marca(n, x, y) { this.pontos += n; this.txt.push([x, y, n, 40]); if (this.pontos > this.rec) this.rec = this.pontos; if (this.pontos >= 3000) descobre('recorde'); }, toca(x, y, mao) { if (y < 172 || !mao && y < 196) return false; const p = P[x < 240 ? 0 : 1]; p.t = 13; som('mola', x, .6); som('toc', x, .6); return true; },
+      passo() {
+        for (const p of P) { if (p.t > 0) p.t--; const al = (p.t > 4 ? -.52 : .44) * p.d, da = lim(al - p.a, -.2, p.t > 4 ? .2 : .1), a = p.a += da, c = Math.cos(a), s = Math.sin(a); leva(p.b, p.px - (c * p.L[0] - s * p.L[1]), p.py - (s * p.L[0] + c * p.L[1]), a); if (p.t <= 0 && cena.quadro % 50 === 0) { for (const b of corpos) if (b.im && !b.agarrado && Math.abs(b.x - (p.px + p.d * 24)) < 26 && b.y > 184 && b.y < 214) { p.t = 13; som('mola', p.px, .6); break; } } }
+        for (const b of BB) { if (b.d.t > 0) { b.d.t--; poeLuz(b.x, b.y, hex('#fff0c0'), 1.6); } } for (const b of corpos.slice()) if (b.im && !b.morto && b.y > 214 && b.x > 176 && b.x < 304) { if (b.boneco && !b.solto || !b.pedaco) { mudaDeLugar(b, 240 + rs(90), 30, rs(160), 60); som('fim', 240, .4); som('poc', 240, .7); this.txt.push([240, 176, 'de novo', 70]); } else b.morto = true; } for (const t of this.txt) t[3]--; if (this.txt.length && this.txt[0][3] <= 0) this.txt.shift(); if (cena.quadro % 30 === 0) escoa(178, 212, 302, 226, 40);
+      },
+      desenha() {
+        for (const b of BB) { const f = b.d.t / 14; if (f > 0) { anel(b.x, b.y, b.d.r + 2 + (1 - f) * 10, 0x00c0f0ff, 256 * f | 0, 2); disco(b.x, b.y, b.d.r * .5, 0x00ffffff, 200 * f | 0); } } for (let k = 0; k < 26; k++) { const on = ((k + (cena.tempo * 7 | 0)) % 4) === 0, x = 14 + k * 18, c = hex(['#ff5a8a', '#ffd84a', '#5affc0', '#6ab0ff'][k % 4]); pontoTela(x, 8, on ? brilha(c) : mix(c, ESCURO, 150)); pontoTela(x + 1, 8, on ? brilha(c) : mix(c, ESCURO, 150)); if (on) poeLuz(x, 10, c, .4); }
+        const s = String(this.pontos).padStart(6, '0'); for (let y = 0; y < 17; y++) for (let x = 0; x < 72; x++) pontoTela(384 + x, 17 + y, x % 71 === 0 || y % 16 === 0 ? 0xff80a0b0 : 0xff180c10); for (let k = 0; k < 6; k++) { const l = LETRA[s[k]]; for (let v = 0; v < 5; v++) for (let u = 0; u < 3; u++) if (+l[v] & (4 >> u)) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) pontoTela(391 + k * 10 + u * 2 + a, 20 + v * 2 + b, 0x0050c0ff); } for (const [x, y, n, t] of this.txt) escreve(x - String(n).length * 2, y - (40 - t) * .4, String(n), 0x0060e8ff, Math.min(256, t * 12));
+      },
+    });
+  },
+});
+
+/* ---------- 13. folha em branco ---------- */
+mapa('folha', {
+  nome: 'Folha em branco', dica: 'Um caderno vazio para você construir o que quiser.', musica: 'corda', ambiente: [.97, .97, .97], nasce: [240],
+  parede: [['#a87818', '#c8962c', '#e4b444', '#f6d06a'], 'regua'],
+  fundo(q) {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; let c = mix(hex('#fbf6e6'), hex('#f0e8d0'), (nuvem(x / 40, y / 40, 3) * 200) | 0); if (y > 20 && (y - 20) % 12 === 0) c = mix(c, hex('#8ab8e0'), 120); if (x === 46 || x === 47) c = mix(c, hex('#e07a80'), 150); if (ruido(x, y, 4) < .05) c = mix(c, hex('#d8caa8'), 60); q.pm[i] = 1; q.pc[i] = c; }
+    for (let y = 22; y < 190; y += 34) { q.elip(24, y, 6, 6, ['#b8ac90', '#b8ac90', '#c8bca0', '#c8bca0', '#c8bca0'], 1, { chapado: true }); q.elip(24.6, y + .8, 5, 5, ['#6e5a48', '#6e5a48', '#7c6652', '#7c6652', '#7c6652'], 1, { chapado: true }); }
+    const L = '#6a7088', t = (...p) => { for (let k = 0; k + 3 < p.length; k += 2) q.linha(p[k], p[k + 1], p[k + 2], p[k + 3], L, 1); }, roda = (x, y, r, v = 1) => { for (let k = 0; k < 40 * v; k++) q.ponto(x + Math.cos(k / 40 * TAU) * r * (v > 1 ? k / 40 / v : 1), y + Math.sin(k / 40 * TAU) * r * (v > 1 ? k / 40 / v : 1), L, 1); };
+    roda(430, 34, 12); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; t(430 + Math.cos(a) * 15, 34 + Math.sin(a) * 15, 430 + Math.cos(a) * 21, 34 + Math.sin(a) * 21); } q.ponto(426, 32, L, 1); q.ponto(434, 32, L, 1); t(426, 37, 430, 39, 434, 37); t(80, 88, 80, 66, 98, 52, 116, 66, 116, 88, 80, 88); t(76, 69, 98, 50, 120, 69); t(92, 88, 92, 75, 101, 75, 101, 88); t(106, 62, 106, 52, 110, 52, 110, 66); roda(158, 62, 14, 3); t(330, 60, 330, 96); t(342, 60, 342, 96); t(318, 72, 354, 72); t(318, 84, 354, 84); t(321, 63, 327, 69); t(327, 63, 321, 69); roda(336, 78, 3.6); t(345, 87, 351, 93); t(351, 87, 345, 93); roda(336, 66, 3.6);
+    t(384, 118, 388, 106, 394, 114, 406, 114, 412, 106, 416, 118); roda(400, 122, 15); q.ponto(394, 120, L, 1); q.ponto(406, 120, L, 1); t(398, 125, 402, 125, 400, 127, 398, 125); t(376, 122, 384, 123); t(376, 127, 384, 126); t(416, 123, 424, 122); t(416, 126, 424, 127); letreiroP(q, 172, 24, 'faça aqui'.replace('ç', 'c'), '#5a6ab0', 2); t(172, 37, 240, 38); for (const [x, y] of [[262, 26], [276, 46], [60, 130], [450, 80]]) q.bits(x, y, ['..a..', '..a..', 'aaaaa', '.aaa.', '.a.a.'], { a: '#e0a93c' });
+    q.elip(300, 150, 26, 20, ['#d8b890', '#d8b890', '#e0c4a0', '#e0c4a0', '#e0c4a0'], 1, { chapado: true }); q.elip(300, 150, 23, 17, ['#f4ecd8', '#f4ecd8', '#f6f0de', '#f6f0de', '#f6f0de'], 1, { chapado: true });
+  },
+  monta() { moldeMundo(14, 3, 3); bloco(0, 0, 2, H - 15, VAZIO); bloco(0, 0, 2, H - 15, PAREDE); },
+});
+TEXTURAS.regua = (x, y) => { const v = y - (H - 14); if (v < 0) return 30; if (v === 0) return 250; const c = x % 10; if (x % 2 === 0 && v < (c === 0 ? 6 : c === 4 || c === 6 ? 2 : 3) && c % 2 === 0) return 0; return v > 11 ? 70 : 150 + ((nuvem(x / 30, y / 3, 5) * 70) | 0); };
 
 /* ============================================================================
    15_bichos: brinquedos de corda. Cada um tem uma chave nas costas: quando a
@@ -3083,6 +3521,8 @@ pag('Misturas', 'esponja', 'e_esponja', 'Esponja cheia', 'Encoste uma esponja na
 pag('Misturas', 'planta', 'e_semente', 'Brotou!', 'Semente, terra e água.', 'A semente só acorda quando bebe água. As plantas crescem bebendo mais.');
 pag('Misturas', 'ferrugem', 'e_metal', 'Ferrugem', 'Deixe o metal na água salgada.', 'O sal ajuda a ferrugem a comer o ferro muito mais depressa.');
 
+pag('Misturas', 'coalhada', 'e_leite', 'Leite talhado', 'Ponha vinagre no leite.', 'O azedo junta a proteína do leite em gruminhos. A ricota começa assim.');
+
 /* ---------- laboratorio ---------- */
 pag('Laboratório', 'vulcao', 'e_vinagre', 'Vulcão de feira', 'Vinagre com bicarbonato.', 'Os dois reagem e soltam gás carbônico: a espuma sobe e transborda.');
 pag('Laboratório', 'menta', 'e_menta', 'Chafariz de refrigerante', 'Bala de menta no refrigerante.', 'A bala é cheia de furinhos: todo o gás do refrigerante sai de uma vez.');
@@ -3138,6 +3578,18 @@ pag('Oficina', 'quebragelo', 'marreta', 'Em caquinhos', 'Bata num boneco congela
 pag('Oficina', 'banana', 'banana', 'Escorregão', 'Deixe uma casca no caminho dele.', 'Sem atrito o pé foge, e o resto do corpo fica para trás.');
 pag('Oficina', 'grampo', 'grampeador', 'Quadro na parede', 'Grampeie o boneco.', 'Um grampo só não segura muito. Vários seguram.');
 pag('Oficina', 'abelha', 'colmeia', 'Fumaça acalma', 'Solte fumaça perto das abelhas.', 'Os apicultores fazem isso: com fumaça elas não sentem o cheiro de alarme.');
+
+/* ---------- lugares ---------- */
+pag('Lugares', 'lavado', 'e_sabao', 'Ciclo completo', 'Na Lavanderia, deixe o boneco na máquina até o fim.', 'Na centrifugação a máquina gira tão rápido que a água escapa das roupas.');
+pag('Lugares', 'descarga', 'e_agua', 'Cano abaixo', 'No Banheiro, puxe a descarga com o boneco no vaso.', 'A água cai de uma vez, enche a curva do cano e puxa todo o resto junto.');
+pag('Lugares', 'gato', 'peixe', 'Olha quem veio', 'Espere um pouco no Aquário.', 'No escuro, a pupila do gato abre quase o olho inteiro para caçar luz.');
+pag('Lugares', 'forno', 'e_lava', 'Fim da linha', 'Na Fábrica, siga a esteira até o fim.', 'O aço só derrete perto dos 1.500 graus.');
+pag('Lugares', 'geiser', 'e_vapor', 'Elevador de vapor', 'No Vulcão, fique em cima da chaminé.', 'Um gêiser é água fervendo embaixo da terra, empurrada pelo próprio vapor.');
+pag('Lugares', 'pararaio', 'e_metal', 'Para-raios', 'Na Noite de tempestade, espere um raio cair na casa.', 'O metal dá ao raio um caminho fácil até o chão. Assim a casa fica inteira.');
+pag('Lugares', 'raiochamado', 'raio', 'Raio na hora', 'Na Noite de tempestade, toque nas nuvens com a Mão.', 'O raio procura o caminho mais curto. Nunca se esconda debaixo de árvore.');
+pag('Lugares', 'rodamaluca', 'boliche', 'Roda maluca', 'No Parquinho, ponha a roda-gigante na velocidade máxima.', 'Quanto mais rápido ela gira, mais tudo quer escapar para fora.');
+pag('Lugares', 'lancamento', 'foguete', 'Três, dois, um…', 'Toque no foguete da Lua.', 'Sair da Lua gasta muito menos combustível do que sair da Terra.');
+pag('Lugares', 'recorde', 'rolha', 'Bolinha de pano', 'Faça 3.000 pontos no Pinball.', 'O pinball só ganhou palhetas em 1947. Antes, era só torcer.');
 
 /* ---------- poderes ---------- */
 pag('Poderes', 'solar', 'solar', 'Sol inteiro', 'Solte o Canhão Solar com a carga cheia.', 'O Sol manda para a Terra, em uma hora, mais energia do que usamos em um ano.');
@@ -3426,7 +3878,7 @@ const jogo = { rodando: false, ult: 0, sobra: 0, n: 0, media: 16.7, ruins: 0 };
 
 /* ---------- dedos na cena ---------- */
 function usaDedo(D, id) { // o dedo comeca a usar a ferramenta escolhida
-  clearTimeout(D.r); const [x, y] = daTela(D.x0, D.y0); let f = item1; if (f.tipo === 'mao' && !corpoNoPonto(x, y, 6 + 6 / cam.z, PEGAVEL)) { D.modo = 'camera'; return; } if (x < -6 || y < -6 || x > W + 6 || y > H + 6) { D.modo = 'camera'; return; }
+  clearTimeout(D.r); const [x, y] = daTela(D.x0, D.y0); let f = item1; if (tocaMaquina(x, y, f.tipo === 'mao')) { D.modo = 'nada'; return; } if (f.tipo === 'mao' && !corpoNoPonto(x, y, 6 + 6 / cam.z, PEGAVEL)) { D.modo = 'camera'; return; } if (x < -6 || y < -6 || x > W + 6 || y > H + 6) { D.modo = 'camera'; return; }
   fotografa(); D.modo = 'usa'; const p = corpoNoPonto(x, y, 10, b => b.boneco && !b.solto); if (p) bonecoVisto = p.b.boneco; poeToque(id, lim(x, 1, W - 2), lim(y, 1, H - 2), f); const [a, b] = daTela(D.x, D.y); moveToque(id, a, b);
 }
 function comecaPinca() { const l = [...dedos.values()].filter(d => d.modo !== 'usa'); if (l.length < 2) return; const [a, b] = l; for (const d of [a, b]) { clearTimeout(d.r); d.modo = 'pinca'; } const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; pinca = { a, b, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), z: cam.z, p: daTela(mx, my) }; _panMao = jogo.n; }
@@ -3472,7 +3924,7 @@ function volta(t) {
   const g = performance.now() - a; jogo.media += (g - jogo.media) * .03; if (cfg.bonito && jogo.n > 240 && !folhaAberta) { jogo.ruins = ms > 27 && jogo.media > 9 ? jogo.ruins + 1 : Math.max(0, jogo.ruins - .5); if (jogo.ruins > 150) { jogo.ruins = -1e6; video.qual = 0; mede(); } } // aparelho lento: tira o brilho extra sozinho
 }
 function medeAmbiente() { let f = 0; for (let i = 0; i < lC.length; i += 3) f += lC[i]; Som.quer.fogo = folhaAberta || tempo.vel === 0 ? 0 : Math.min(1, f / 60); if (!folhaAberta) avisar('ambiente'); }
-ouvir('sobreTela', () => { for (const m of maquinas) if (m.desenha) m.desenha(); for (const t of toques.values()) { const T = TIPOS[t.f.tipo]; if (T && T.desenha) T.desenha(t); } pintaPregos(); pintaRastros(); pintaCoracoes(); pintaCravadas(); pintaBichos(); pintaAbelhas(); });
+ouvir('sobreTela', () => { for (const m of maquinas) if (m.desenha) m.desenha(); mostraBotoes(); for (const t of toques.values()) { const T = TIPOS[t.f.tipo]; if (T && T.desenha) T.desenha(t); } pintaPregos(); pintaRastros(); pintaCoracoes(); pintaCravadas(); pintaBichos(); pintaAbelhas(); });
 
 /* ---------- partida ---------- */
 function comeca() { if (jogo.rodando) return; jogo.rodando = true; Som.liga(); Som.musica(mapaAtual.musica || 'oficina'); som('descoberta', undefined, .5); const a = document.getElementById('abertura'); a.classList.add('sai'); setTimeout(() => a.remove(), 600); if (!cfg.viu) { cfg.viu = true; salvaOp(); setTimeout(() => aviso('Bem-vindo à oficina!', 'Escolha algo na gaveta e toque na cena. Com a Mão, segure e arraste o boneco.', MAO, null, 6500), 700); } }

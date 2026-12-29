@@ -21,6 +21,8 @@ pag('Misturas', 'esponja', 'e_esponja', 'Esponja cheia', 'Encoste uma esponja na
 pag('Misturas', 'planta', 'e_semente', 'Brotou!', 'Semente, terra e água.', 'A semente só acorda quando bebe água. As plantas crescem bebendo mais.');
 pag('Misturas', 'ferrugem', 'e_metal', 'Ferrugem', 'Deixe o metal na água salgada.', 'O sal ajuda a ferrugem a comer o ferro muito mais depressa.');
 
+pag('Misturas', 'coalhada', 'e_leite', 'Leite talhado', 'Ponha vinagre no leite.', 'O azedo junta a proteína do leite em gruminhos. A ricota começa assim.');
+
 /* ---------- laboratorio ---------- */
 pag('Laboratório', 'vulcao', 'e_vinagre', 'Vulcão de feira', 'Vinagre com bicarbonato.', 'Os dois reagem e soltam gás carbônico: a espuma sobe e transborda.');
 pag('Laboratório', 'menta', 'e_menta', 'Chafariz de refrigerante', 'Bala de menta no refrigerante.', 'A bala é cheia de furinhos: todo o gás do refrigerante sai de uma vez.');
@@ -76,6 +78,18 @@ pag('Oficina', 'quebragelo', 'marreta', 'Em caquinhos', 'Bata num boneco congela
 pag('Oficina', 'banana', 'banana', 'Escorregão', 'Deixe uma casca no caminho dele.', 'Sem atrito o pé foge, e o resto do corpo fica para trás.');
 pag('Oficina', 'grampo', 'grampeador', 'Quadro na parede', 'Grampeie o boneco.', 'Um grampo só não segura muito. Vários seguram.');
 pag('Oficina', 'abelha', 'colmeia', 'Fumaça acalma', 'Solte fumaça perto das abelhas.', 'Os apicultores fazem isso: com fumaça elas não sentem o cheiro de alarme.');
+
+/* ---------- lugares ---------- */
+pag('Lugares', 'lavado', 'e_sabao', 'Ciclo completo', 'Na Lavanderia, deixe o boneco na máquina até o fim.', 'Na centrifugação a máquina gira tão rápido que a água escapa das roupas.');
+pag('Lugares', 'descarga', 'e_agua', 'Cano abaixo', 'No Banheiro, puxe a descarga com o boneco no vaso.', 'A água cai de uma vez, enche a curva do cano e puxa todo o resto junto.');
+pag('Lugares', 'gato', 'peixe', 'Olha quem veio', 'Espere um pouco no Aquário.', 'No escuro, a pupila do gato abre quase o olho inteiro para caçar luz.');
+pag('Lugares', 'forno', 'e_lava', 'Fim da linha', 'Na Fábrica, siga a esteira até o fim.', 'O aço só derrete perto dos 1.500 graus.');
+pag('Lugares', 'geiser', 'e_vapor', 'Elevador de vapor', 'No Vulcão, fique em cima da chaminé.', 'Um gêiser é água fervendo embaixo da terra, empurrada pelo próprio vapor.');
+pag('Lugares', 'pararaio', 'e_metal', 'Para-raios', 'Na Noite de tempestade, espere um raio cair na casa.', 'O metal dá ao raio um caminho fácil até o chão. Assim a casa fica inteira.');
+pag('Lugares', 'raiochamado', 'raio', 'Raio na hora', 'Na Noite de tempestade, toque nas nuvens com a Mão.', 'O raio procura o caminho mais curto. Nunca se esconda debaixo de árvore.');
+pag('Lugares', 'rodamaluca', 'boliche', 'Roda maluca', 'No Parquinho, ponha a roda-gigante na velocidade máxima.', 'Quanto mais rápido ela gira, mais tudo quer escapar para fora.');
+pag('Lugares', 'lancamento', 'foguete', 'Três, dois, um…', 'Toque no foguete da Lua.', 'Sair da Lua gasta muito menos combustível do que sair da Terra.');
+pag('Lugares', 'recorde', 'rolha', 'Bolinha de pano', 'Faça 3.000 pontos no Pinball.', 'O pinball só ganhou palhetas em 1947. Antes, era só torcer.');
 
 /* ---------- poderes ---------- */
 pag('Poderes', 'solar', 'solar', 'Sol inteiro', 'Solte o Canhão Solar com a carga cheia.', 'O Sol manda para a Terra, em uma hora, mais energia do que usamos em um ano.');

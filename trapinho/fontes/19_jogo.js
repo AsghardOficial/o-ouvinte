@@ -6,7 +6,7 @@ const jogo = { rodando: false, ult: 0, sobra: 0, n: 0, media: 16.7, ruins: 0 };
 
 /* ---------- dedos na cena ---------- */
 function usaDedo(D, id) { // o dedo comeca a usar a ferramenta escolhida
-  clearTimeout(D.r); const [x, y] = daTela(D.x0, D.y0); let f = item1; if (f.tipo === 'mao' && !corpoNoPonto(x, y, 6 + 6 / cam.z, PEGAVEL)) { D.modo = 'camera'; return; } if (x < -6 || y < -6 || x > W + 6 || y > H + 6) { D.modo = 'camera'; return; }
+  clearTimeout(D.r); const [x, y] = daTela(D.x0, D.y0); let f = item1; if (tocaMaquina(x, y, f.tipo === 'mao')) { D.modo = 'nada'; return; } if (f.tipo === 'mao' && !corpoNoPonto(x, y, 6 + 6 / cam.z, PEGAVEL)) { D.modo = 'camera'; return; } if (x < -6 || y < -6 || x > W + 6 || y > H + 6) { D.modo = 'camera'; return; }
   fotografa(); D.modo = 'usa'; const p = corpoNoPonto(x, y, 10, b => b.boneco && !b.solto); if (p) bonecoVisto = p.b.boneco; poeToque(id, lim(x, 1, W - 2), lim(y, 1, H - 2), f); const [a, b] = daTela(D.x, D.y); moveToque(id, a, b);
 }
 function comecaPinca() { const l = [...dedos.values()].filter(d => d.modo !== 'usa'); if (l.length < 2) return; const [a, b] = l; for (const d of [a, b]) { clearTimeout(d.r); d.modo = 'pinca'; } const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; pinca = { a, b, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), z: cam.z, p: daTela(mx, my) }; _panMao = jogo.n; }
@@ -52,7 +52,7 @@ function volta(t) {
   const g = performance.now() - a; jogo.media += (g - jogo.media) * .03; if (cfg.bonito && jogo.n > 240 && !folhaAberta) { jogo.ruins = ms > 27 && jogo.media > 9 ? jogo.ruins + 1 : Math.max(0, jogo.ruins - .5); if (jogo.ruins > 150) { jogo.ruins = -1e6; video.qual = 0; mede(); } } // aparelho lento: tira o brilho extra sozinho
 }
 function medeAmbiente() { let f = 0; for (let i = 0; i < lC.length; i += 3) f += lC[i]; Som.quer.fogo = folhaAberta || tempo.vel === 0 ? 0 : Math.min(1, f / 60); if (!folhaAberta) avisar('ambiente'); }
-ouvir('sobreTela', () => { for (const m of maquinas) if (m.desenha) m.desenha(); for (const t of toques.values()) { const T = TIPOS[t.f.tipo]; if (T && T.desenha) T.desenha(t); } pintaPregos(); pintaRastros(); pintaCoracoes(); pintaCravadas(); pintaBichos(); pintaAbelhas(); });
+ouvir('sobreTela', () => { for (const m of maquinas) if (m.desenha) m.desenha(); mostraBotoes(); for (const t of toques.values()) { const T = TIPOS[t.f.tipo]; if (T && T.desenha) T.desenha(t); } pintaPregos(); pintaRastros(); pintaCoracoes(); pintaCravadas(); pintaBichos(); pintaAbelhas(); });
 
 /* ---------- partida ---------- */
 function comeca() { if (jogo.rodando) return; jogo.rodando = true; Som.liga(); Som.musica(mapaAtual.musica || 'oficina'); som('descoberta', undefined, .5); const a = document.getElementById('abertura'); a.classList.add('sai'); setTimeout(() => a.remove(), 600); if (!cfg.viu) { cfg.viu = true; salvaOp(); setTimeout(() => aviso('Bem-vindo à oficina!', 'Escolha algo na gaveta e toque na cena. Com a Mão, segure e arraste o boneco.', MAO, null, 6500), 700); } }

@@ -55,6 +55,8 @@ const MOLEJO = material('Cama elástica', T_SOLIDO, { cap: 1, cond: .05, duro: 1
 const RESIST = material('Chapa quente', T_SOLIDO, { cap: 3, cond: .9, duro: 1e9, vivo: 1, cores: ['#4b4650', '#5a5460', '#6a6370'], atrito: .5, textura: 'metal' });
 const GELADA = material('Chapa gelada', T_SOLIDO, { cap: 3, cond: .9, duro: 1e9, vivo: 1, cores: ['#7fa9c4', '#94bdd4', '#acd2e4'], atrito: .5, textura: 'metal' });
 const TORNEIRA = material('Copiador', T_SOLIDO, { cap: 2, cond: .02, duro: 90, vivo: 1, cores: ['#c69a2f', '#dbb045', '#efc75e'], textura: 'xadrez' });
+const LOUCA = material('Louça', T_SOLIDO, { cap: 2, cond: .09, duro: 32, acida: .008, cores: ['#cfcad6', '#dedae4', '#eeecf2', '#ffffff'], atrito: .4, textura: 'louca' });
+const ENCERADO = material('Pista encerada', T_SOLIDO, { cap: 2, cond: .05, duro: 1e9, cores: ['#7d8fc0', '#93a6d4', '#acbde6', '#d2def8'], atrito: .02, pula: .12, textura: 'louca' });
 const RALO = material('Ralo sem fim', T_SOLIDO, { cap: 2, cond: .02, duro: 90, vivo: 1, cores: ['#1c1420', '#2a1d30', '#3b2943'], textura: 'xadrez' });
 
 /* ---------- pos ---------- */
@@ -100,6 +102,8 @@ const CERALIQ = material('Cera derretida', T_LIQ, { dens: 880, espalha: 4, escor
 const CHOCOLIQ = material('Chocolate derretido', T_LIQ, { dens: 1200, espalha: 2, escorre: .22, cap: 2.2, cond: .12, t: 42, frio: 26, muda: .02, flama: .01, ign: 330, queima: 120, vivo: 1, acida: .1, cores: ['#5a2f1d', '#693a26', '#7a4731'] });
 const COLA = material('Cola', T_LIQ, { dens: 1100, espalha: 2, escorre: .14, cap: 2, cond: .1, vivo: 1, flama: .05, ign: 300, queima: 100, acida: .1, opaco: 215, cores: ['#ece7da', '#f5f1e6', '#fffdf6'] });
 const CIMOLE = material('Cimento molhado', T_LIQ, { dens: 1950, espalha: 2, escorre: .3, cap: 2.6, cond: .15, vivo: 1, cores: ['#7e7a72', '#89857c', '#948f86'] });
+const LEITE = material('Leite', T_LIQ, { dens: 1031, espalha: 7, cap: 3.9, cond: .45, frio: -1, quente: 101, elet: .984, vivo: 1, opaco: 246, cores: ['#e9e4da', '#f3efe6', '#fbf9f4', '#ffffff'] });
+const COALHO = material('Coalhada', T_PO, { dens: 1090, cap: 3, cond: .2, acida: .2, cores: ['#efe0b6', '#f6ecca', '#fdf6e0'] });
 const LAMA = material('Lama', T_LIQ, { dens: 1700, espalha: 2, escorre: .16, cap: 2.8, cond: .15, quente: 100, muda: .04, vivo: 1, cores: ['#4a3022', '#563929', '#634331'] });
 
 /* ---------- gases e espuma ---------- */
@@ -126,7 +130,7 @@ const vira = (m, frio, quente) => { const f = MAT[m]; if (frio !== null) { FRIO[
 vira(METAL, null, METALIQ); vira(VIDRO, null, VIDROLIQ); vira(PEDRA, null, LAVA); vira(TIJOLO, null, LAVA); vira(GELO, null, AGUA); vira(CERA, null, CERALIQ); vira(CHOCOLATE, null, CHOCOLIQ);
 vira(AREIA, null, VIDROLIQ); vira(NEVE, null, AGUA); vira(CACOS, null, VIDROLIQ); vira(GELOSECO, null, CO2);
 vira(AGUA, GELO, VAPOR); vira(AGUASAL, GELO, VAPOR); vira(ALCOOL, null, GAS); vira(ACIDO, null, VAPOR); vira(LAVA, PEDRA, null); vira(TINTA, GELO, VAPOR); vira(NITROG, null, NEVOA);
-vira(VINAGRE, GELO, VAPOR); vira(REFRI, GELO, VAPOR); vira(SABAO, null, VAPOR); vira(METALIQ, METAL, null); vira(VIDROLIQ, VIDRO, null); vira(CERALIQ, CERA, null); vira(CHOCOLIQ, CHOCOLATE, null); vira(LAMA, null, TERRA);
+vira(VINAGRE, GELO, VAPOR); vira(REFRI, GELO, VAPOR); vira(LEITE, GELO, VAPOR); vira(SABAO, null, VAPOR); vira(METALIQ, METAL, null); vira(VIDROLIQ, VIDRO, null); vira(CERALIQ, CERA, null); vira(CHOCOLIQ, CHOCOLATE, null); vira(LAMA, null, TERRA);
 vira(VAPOR, AGUA, null); vira(NEVOA, null, VAZIO);
 for (const f of MAT) if (f.resto) { RESTO[f.id] = { CINZA }[f.resto]; RESTOP[f.id] = f.restop; }
 for (let m = 0; m < NMAT; m++) CHAMA[m] = FOGO; CHAMA[ALCOOL] = CHAMA[HIDROG] = CHAMA[GAS] = FOGOAZUL; CHAMA[TERMITE] = PLASMA; CHAMA[GAS] = FOGO;

@@ -144,7 +144,8 @@ function soltaPixel(b, i, vx, vy, modo) { // o pixel vira particula ou quadradin
   else if (PXVIRA[p] && (PXFRA[p] || p === X_CARVAO) && rnd() < .55) goteja(x, y, vx + rs(60), vy - rnd() * 60, PXVIRA[p]);
   else if (rnd() < .7) solta(P_DETRITO, x, y, vx + rs(70), vy - rnd() * 80, cor, 80 + ri(120));
 }
-function fura(b, x, y, r, vx = 0, vy = 0, op = {}) { // arranca pixels num raio (mundo)
+function fura(b, x, y, r, vx = 0, vy = 0, op = {}) { // arranca pixels num raio (mundo); peca de maquina (blindado) nao quebra
+  if (b.blindado) return 0;
   const dx = x - b.x, dy = y - b.y, u = b.c * dx + b.s * dy + b.ox, v = -b.s * dx + b.c * dy + b.oy; let n = 0;
   for (let yy = Math.max(0, Math.floor(v - r)); yy <= Math.min(b.bh - 1, Math.ceil(v + r)); yy++) for (let xx = Math.max(0, Math.floor(u - r)); xx <= Math.min(b.bw - 1, Math.ceil(u + r)); xx++) {
     const i = yy * b.bw + xx, p = b.pm[i]; if (!p) continue; const d = Math.hypot(xx + .5 - u, yy + .5 - v); if (d > r + .3) continue;
@@ -154,6 +155,7 @@ function fura(b, x, y, r, vx = 0, vy = 0, op = {}) { // arranca pixels num raio 
   if (n && b.boneco) b.boneco.feriu(b, x, y, n, vx, vy); return n;
 }
 function cortaLinha(b, x0, y0, x1, y1, op = {}) { // corte fino, em coordenadas do mundo
+  if (b.blindado) return 0;
   const A = paraLocal(b, x0, y0), B = paraLocal(b, x1, y1); let u = A[0] + b.ox, v = A[1] + b.oy; const du = B[0] - A[0], dv = B[1] - A[1], L = Math.hypot(du, dv), n = Math.ceil(L * 2.6) || 1; let forca = op.forca === undefined ? 1e9 : op.forca, k = 0, pu = -9, pv = -9, primeiro = null;
   for (let q = 0; q <= n; q++) {
     const cu = Math.floor(u + du * q / n), cv = Math.floor(v + dv * q / n); if (cu === pu && cv === pv) continue; const l = [[cu, cv]]; if (pu > -9 && cu !== pu && cv !== pv) l.push([pu, cv]); pu = cu; pv = cv;
@@ -164,6 +166,7 @@ function cortaLinha(b, x0, y0, x1, y1, op = {}) { // corte fino, em coordenadas 
 }
 /* quebra em cacos: cada pixel vai para o caco mais perto */
 function estilhaca(b, x, y, n, forca = 120) {
+  if (b.blindado) return;
   if (b.area < 14) { for (let i = 0; i < b.pm.length; i++) if (b.pm[i]) soltaPixel(b, i, b.vx, b.vy); b.morto = true; return; }
   const A = paraLocal(b, x, y), pts = [[A[0] + b.ox, A[1] + b.oy]]; while (pts.length < n) pts.push([rnd() * b.bw, rnd() * b.bh]); const rot = new Int16Array(b.pm.length).fill(-1);
   for (let v = 0, i = 0; v < b.bh; v++) for (let u = 0; u < b.bw; u++, i++) { if (!b.pm[i]) continue; let me = 1e9, k = 0, seg = 1e9; for (let q = 0; q < pts.length; q++) { const d = dist2(u, v, pts[q][0], pts[q][1]) + ruido(u, v, q) * 3; if (d < me) { seg = me; me = d; k = q; } else if (d < seg) seg = d; } rot[i] = k; if (Math.sqrt(seg) - Math.sqrt(me) < .45 && rnd() < .5) { rot[i] = -1; soltaPixel(b, i, b.vx, b.vy); } }
@@ -198,7 +201,7 @@ function separa(b) { // procura pedacos soltos depois de um estrago
 }
 
 /* ---------- fogo, agua, frio, acido e choque no corpo ---------- */
-function acendePixel(b, i, facil) { if (i < 0 || b.pq[i]) return false; const p = b.pm[i]; if (!PXFLA[p] || b.umid > .45 || !clima.ar || (!facil && rnd() > PXFLA[p] * 1.6)) return false; b.pq[i] = PXQ[p] * rr(.6, 1.3); b.nq++; return true; }
+function acendePixel(b, i, facil) { if (i < 0 || b.pq[i] || b.blindado) return false; const p = b.pm[i]; if (!PXFLA[p] || b.umid > .45 || !clima.ar || (!facil && rnd() > PXFLA[p] * 1.6)) return false; b.pq[i] = PXQ[p] * rr(.6, 1.3); b.nq++; return true; }
 function acendeCorpo(b, n = 6) { for (let k = 0; k < n; k++) acendePixel(b, ri(b.pm.length), true); }
 function apagaCorpo(b) { b.pq.fill(0); b.nq = 0; }
 function queimaCorpo(b) {

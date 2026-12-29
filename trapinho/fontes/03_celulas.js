@@ -216,7 +216,8 @@ reacao(AGUAS, GELOSECO, .05, (i, j) => { const u = i - W; if (mat[u] === VAZIO) 
 reacao(AGUAS, CACOS, 0, () => { });
 reacao(AGUA, TINTA, .003, (i, j) => { vira1(j, AGUA); });
 reacao(AGUAS, FELPA, .05, (i, j) => { if (rnd() < .3) tira(i); vid[j] = 0; });
-reacao(NITROG, [AGUA, AGUASAL, VINAGRE, REFRI, TINTA, LAMA], .12, (i, j) => { esquenta(j, -40); descobre('nitrogenio'); });
+reacao([VINAGRE, ACIDO], LEITE, .06, (i, j) => { vira1(j, COALHO); if (rnd() < .4) vira1(i, AGUA); descobre('coalhada'); });
+reacao(NITROG, [AGUA, AGUASAL, VINAGRE, REFRI, LEITE, TINTA, LAMA], .12, (i, j) => { esquenta(j, -40); descobre('nitrogenio'); });
 reacao(OXIG, BRASA, .3, (i, j) => { vira1(i, FOGOAZUL); vid[i] = 24; });
 
 function gastaRefri(i) { for (let k = 0; k < 8; k++) { const j = i + D8[k]; if (mat[j] === REFRI && rnd() < .5) { const x = j % W, y = (j / W) | 0; tira(j); goteja(x, y - 2, rs(30), -160 - rnd() * 280, ESPUMA); } } }

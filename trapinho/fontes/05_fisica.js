@@ -133,7 +133,7 @@ function contatosGrade(b) {
     else { while (d < 9 && firmeXY(Math.floor(px + nx * d), Math.floor(py + ny * d))) d += .34; }
     if (d >= 9) d = 3;
     const g = _gc[_ng] || (_gc[_ng] = { b: null, k: 0, nx: 0, ny: 0, rx: 0, ry: 0, sep: 0, mn: 0, mt: 0, mu: 0, vt: 0, e: 0, vn0: 0, m: 0, px: 0, py: 0 }); _ng++;
-    const i = lim(cy, 0, H - 1) * W + lim(cx, 0, W - 1), m = mat[i]; g.b = b; g.k = k; g.nx = nx; g.ny = ny; g.rx = rx; g.ry = ry; g.sep = -d; g.m = m; g.px = px; g.py = py; g.mu = Math.sqrt(ATRITO[m] * b.atrito); if (m === GELO) g.mu = .03; g.vt = m === ESTEIRA_D && !vid[i] ? 85 : m === ESTEIRA_E && !vid[i] ? -85 : 0; g.e = PULA[m] > 0 ? PULA[m] : b.pula * .85;
+    const i = lim(cy, 0, H - 1) * W + lim(cx, 0, W - 1), m = mat[i]; g.b = b; g.k = k; g.nx = nx; g.ny = ny; g.rx = rx; g.ry = ry; g.sep = -d; g.m = m; g.px = px; g.py = py; g.mu = Math.sqrt(ATRITO[m] * b.atrito); if (m === GELO || m === ENCERADO) g.mu = .03; g.vt = m === ESTEIRA_D && !vid[i] ? 85 : m === ESTEIRA_E && !vid[i] ? -85 : 0; g.e = PULA[m] > 0 ? PULA[m] : b.pula * .85;
     const tx = -ny, ty = nx; let r = rx * ny - ry * nx; g.mn = 1 / (b.im + b.iI * r * r); r = rx * ty - ry * tx; g.mt = 1 / (b.im + b.iI * r * r);
     g.vn0 = (b.vx - b.w * ry) * nx + (b.vy + b.w * rx) * ny; if (ny < -.5) b.noChao = true;
     if (b.gn[k] === 0 && -g.vn0 > b.batidaV) { b.batidaV = -g.vn0; b.batidaX = px; b.batidaY = py; b.batidaM = m; b.batidaNX = nx; b.batidaNY = ny; }

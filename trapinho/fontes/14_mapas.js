@@ -5,7 +5,7 @@
    ========================================================================== */
 const MAPAS = [], MAPA = {};
 function mapa(id, f) { f.id = id; MAPAS.push(f); MAPA[id] = f; }
-let mapaAtual = null;
+let mapaAtual = null, tMapa = 0;
 
 /* ---------- pecas de cenario (so desenho, atras de tudo) ---------- */
 const pal = (...c) => c;
@@ -39,6 +39,7 @@ function relogioParede(q, x, y, r) { q.elip(x, y, r, r, 'madeira', 1); q.elip(x,
 function recua(q, cor, t) { const c = hex(cor); for (let i = 0; i < q.pc.length; i++) q.pc[i] = (q.pc[i] >>> 24) < 128 ? q.pc[i] : mix(q.pc[i], c, t); } // empurra o cenario para tras (menos contraste)
 function pintaParede(cores, textura) { const c = cores.map(hex); for (let i = 0; i < 16; i++) COR[PAREDE * 16 + i] = c[Math.min(c.length - 1, (i * c.length / 16) | 0)]; MAT[PAREDE].textura = textura; CORB[PAREDE] = c[c.length >> 1]; }
 TEXTURAS.assoalho = (x, y) => { const t = (y / 5) | 0, d = (t * 41) % 67, j = (x + d) % 58; return y % 5 === 0 ? 10 : j === 0 ? 20 : j === 1 ? 210 : 90 + ((ruido((x + d) >> 3, y, t) * 100) | 0); };
+TEXTURAS.louca = (x, y) => lim(150 + nuvem(x / 16, y / 11, 8) * 90 + (ruido(x, y, 3) < .04 ? 40 : 0), 0, 255) | 0;
 TEXTURAS.azulejo = (x, y) => { const u = x % 12, v = y % 12; return u === 0 || v === 0 ? 10 : u === 1 || v === 1 ? 250 : ((x / 12 | 0) + (y / 12 | 0)) & 1 ? 150 : 210; };
 TEXTURAS.grama = (x, y) => (nuvem(x / 7, y / 7, 5) * 170 + ruido(x, y, 9) * 80) | 0;
 TEXTURAS.chapa = (x, y) => { const u = x % 32, v = y % 12; return u === 0 || v === 0 ? 10 : u === 1 || v === 1 ? 240 : (u === 4 || u === 28) && (v === 4 || v === 8) ? 255 : 110 + ((ruido(x >> 3, y >> 1, 4) * 50) | 0); };
@@ -79,10 +80,48 @@ function escrevePapel(q, x, y, s, c) { for (const ch of s) { const l = LETRA[ch]
 
 /* ---------- abrir um mapa ---------- */
 function abreMapa(id, op = {}) {
-  const M = MAPA[id] || MAPAS[0]; mapaAtual = M; while (corpos.length) tiraCorpo(corpos[corpos.length - 1]); juntas.length = 0; bonecos.length = 0; pares.clear(); filaBum.length = 0; video.lampadas.length = 0; video.tinta = [1, 1, 1]; maquinas.length = 0;
+  const M = MAPA[id] || MAPAS[0]; mapaAtual = M; tMapa = cena.tempo; for (const k in Som.quer) Som.quer[k] = 0; while (corpos.length) tiraCorpo(corpos[corpos.length - 1]); juntas.length = 0; bonecos.length = 0; pares.clear(); filaBum.length = 0; video.lampadas.length = 0; video.tinta = [1, 1, 1]; maquinas.length = 0;
+  portais.length = cravadas.length = efeitos.length = rastros.length = coracoes.length = filaDepois.length = 0; toques.clear(); video.buraco = null; cena.parado = 0; cena.clarao = cena.tremor = 0;
   const c = M.clima || {}; clima.g = c.g === undefined ? 1 : c.g; clima.vento = c.vento || 0; clima.temp = c.temp === undefined ? 22 : c.temp; clima.ar = c.ar === undefined ? true : c.ar;
-  novoMundo(M.w || 480, M.h || 208); novaTela(); video.ambiente = M.ambiente || [.6, .56, .6]; pintaParede(...(M.parede || [['#4a2c22', '#5c3829', '#6e4532', '#83553c'], 'assoalho']));
-  M.monta(); const q = new Quadro(W, H); M.fundo(q); fundo.set(q.pc); assaLampadas(); mudaTemperatura(clima.temp); if (!op.vazio) for (const x of M.nasce || [W / 2]) new Boneco(x, M.nasceY || achaPiso(x, 40), op.boneco || 'trapinho'); avisar('mapa', M);
+  novoMundo(M.w || 480, M.h || 208); novaTela(); video.ambiente = (M.ambiente || [.6, .56, .6]).slice(); pintaParede(...(M.parede || [['#4a2c22', '#5c3829', '#6e4532', '#83553c'], 'assoalho']));
+  M.monta(); const q = new Quadro(W, H); M.fundo(q); fundo.set(q.pc); assaLampadas(); mudaTemperatura(clima.temp); if (!op.vazio) for (const x of M.nasce || [W / 2]) new Boneco(x, M.nasceY || achaPiso(x, 40), op.boneco || 'trapinho', { esc: M.escala || 1 }); avisar('mapa', M);
 }
 const maquinas = []; // coisas do mapa que funcionam sozinhas: {passo(dt), desenha()}
 function achaPiso(x, y) { x |= 0; for (let Y = y | 0; Y < H; Y++) if (TIPO[mat[Y * W + x]] === T_SOLIDO) return Y; return H - 12; }
+
+/* ---------- maquinas: pecas chumbadas no mapa que se mexem sozinhas ---------- */
+function peca(f, x, y, op) { const b = corpoDe(fazSprite(f), x, y, Object.assign({ fixo: true, semMundo: true, z: 2 }, op)); b.domapa = b.blindado = true; b.d = {}; return b; } // nada quebra nem move
+function movel(f, x, y, op) { const b = corpoDe(fazSprite(f), x, y, Object.assign({ z: 2 }, op)); b.domapa = true; b.d = {}; return b; }                                                  // solto, mas e do mapa (Limpar nao tira)
+const giraAte = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+function leva(b, x, y, a) { b.vx = (x - b.x) * 60; b.vy = (y - b.y) * 60; if (a !== undefined) b.w = giraAte(b.a, a) * 60; } // leva a peca ate la neste quadro, empurrando quem estiver no caminho
+function maquina(o) { o.t = 0; o.ligada = o.ligada !== false; maquinas.push(o); return o; }
+function botaoMaquina(x, y, r, f) { return (X, Y) => { if (dist2(X, Y, x, y) > (r + 5) * (r + 5)) return false; som('tecla', x, .8); f(); return true; }; }
+function tocaMaquina(x, y, mao) { for (const m of maquinas) if (m.toca && m.toca(x, y, mao)) return true; return false; } // mao: o toque foi com a ferramenta Mao
+function mostraBotoes() { // nos primeiros segundos, um anel pisca em cada botao do mapa
+  const t = cena.tempo - tMapa; if (t > 11 || t < .6) return; const a = t > 9.5 ? (11 - t) / 1.5 : 1; for (const m of maquinas) for (const [x, y] of m.bot || []) for (const d of [0, .5]) { const f = (t * .9 + d) % 1; anel(x, y, 5 + f * 9, 0x00ffffff, (1 - f) * 230 * a | 0); }
+}
+ouvir('ambiente', () => { const M = mapaAtual; if (!M) return; for (const k in Som.quer) if (k !== 'fogo') { let v = M.amb && M.amb[k] || 0; for (const m of maquinas) if (m.ruido && m.ruido[k] > v) v = m.ruido[k]; Som.quer[k] = tempo.vel === 0 ? 0 : v; } });
+/* letras grandes pintadas na parede */
+function letreiroP(q, x, y, s, c, k = 2, sombra) { for (const ch of s.toLowerCase()) { const l = LETRA[ch] || LETRA['?']; for (let v = 0; v < 5; v++) for (let u = 0; u < 3; u++) if ((+l[v] || 0) & (4 >> u)) { if (sombra) q.ret(x + u * k + 1, y + v * k + 1, k, k, [sombra, sombra, sombra, sombra, sombra], 1, { chapado: true }); q.ret(x + u * k, y + v * k, k, k, [c, c, c, c, c], 1, { chapado: true }); } x += 4 * k; } }
+const larguraP = (s, k = 2) => s.length * 4 * k - k;
+/* juntas que pertencem ao mapa (Limpar nao tira) */
+function pinoMapa(a, b, x, y, op) { const j = new Pino(a, b, x, y, op); j.domapa = true; return j; }
+function cordaMapa(a, ax, ay, b, bx, by, op) { const j = new Linha(a, ax, ay, b, bx, by, op); j.domapa = true; return j; }
+function tijolosP(q, x0, y0, x1, y1, a, b, junta, lx = 14, ly = 7) { const A = hex(a), B = hex(b), J = hex(junta); for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const l = ((y - y0) / ly) | 0, X = x + (l & 1) * (lx >> 1), u = X % lx, v = (y - y0) % ly, i = y * q.w + x; let c = mix(A, B, ruido((X / lx) | 0, l, 21) * 256 | 0); if (u === 0 || v === 0) c = J; else { if (v === 1) c = mix(c, 0xffffffff, 22); if (v === ly - 1) c = mix(c, ESCURO, 40); if (ruido(x, y, 6) < .1) c = mix(c, ESCURO, 26); } q.pm[i] = 1; q.pc[i] = c; } }
+/* chao com desenho por profundidade: grama em cima, terra embaixo */
+function relevo(f) { for (let x = 0; x < W; x++) for (let y = Math.max(0, f(x) | 0); y < H; y++) poe(y * W + x, PAREDE); }
+function gramar(grossa = 4) { for (let x = 0; x < W; x++) { let d = 99; for (let y = 1; y < H; y++) { const i = y * W + x; if (mat[i] !== PAREDE) { d = 0; continue; } d++; const g = grossa + ((ruido(x, 7, 3) * 3) | 0); tin[i] = d <= g ? 136 + Math.min(119, (d === 1 ? 84 : 26) + ruido(x, y, 4) * 60) | 0 : lim(96 - (d - g) * 1.6 + ruido(x >> 1, y >> 1, 9) * 34, 0, 126) | 0; } } }
+function luzinha(x, y, cor, acesa) { const c = hex(cor); disco(x, y, 1.6, acesa ? brilha(mix(c, 0xffffffff, 90)) : mix(c, ESCURO, 150)); if (acesa) poeLuz(x, y, c, .25); }
+function levaTudo(L, dx, dy, vx, vy) { for (const b of L) { b.x += dx; b.y += dy; if (vx !== undefined) { b.vx = vx; b.vy = vy; } } }
+function todosDe(b) { return b.boneco && !b.solto ? Object.values(b.boneco.p).filter(q => !q.morto && !q.solto && q.boneco === b.boneco) : [b]; }
+function mudaDeLugar(b, x, y, vx, vy) { const L = todosDe(b), dx = x - b.x, dy = y - b.y; levaTudo(L, dx, dy, vx, vy); if (b.boneco && !b.solto) { const bo = b.boneco; bo.derruba(.4); bo.xAlvo += dx; for (const p of bo.pes) { p.x += dx; p.y += dy; } } for (const [k, p] of pares) if (L.includes(p.a) || L.includes(p.b)) pares.delete(k); }
+/* desenho que se mexe no fundo (engrenagens, nuvens, peixes la longe) */
+function noFundo(x, y, w, h, passo, cada, des) { x |= 0; y |= 0; return { t: 0, base: null, passo(dt) { this.t += dt; if (cena.quadro % cada) return; if (passo) passo(this); if (!this.base) { this.base = new Uint32Array(w * h); for (let v = 0; v < h; v++) for (let u = 0; u < w; u++) if (dentro(x + u, y + v)) this.base[v * w + u] = fundo[(y + v) * W + x + u]; } for (let v = 0; v < h; v++) for (let u = 0; u < w; u++) if (dentro(x + u, y + v)) fundo[(y + v) * W + x + u] = this.base[v * w + u]; des(this, (X, Y, c, a = 256) => { X |= 0; Y |= 0; if (X >= x && Y >= y && X < x + w && Y < y + h && dentro(X, Y)) { const i = Y * W + X; fundo[i] = a >= 256 ? c : mix(fundo[i], c, a); } }); } }; }
+function carimbaSp(poe, sp, cx, cy, a, cor, t) { const c = Math.cos(a), s = Math.sin(a), R = Math.hypot(sp.w, sp.h) / 2 + 1; for (let y = -R | 0; y <= R; y++) for (let x = -R | 0; x <= R; x++) { const u = Math.floor(c * x + s * y + sp.w / 2), v = Math.floor(-s * x + c * y + sp.h / 2); if (u >= 0 && v >= 0 && u < sp.w && v < sp.h && sp.pm[v * sp.w + u]) poe(cx + x, cy + y, t ? mix(sp.pc[v * sp.w + u], cor, t) : sp.pc[v * sp.w + u]); } }
+function engrenagem(x, y, r, tom, vel, a0 = 0, escuro = 120) { const f = { id: '_eng' + r + tom, w: r * 2 + 8, h: r * 2 + 8, des(q) { const c = r + 4, n = Math.max(8, r * .7 | 0); for (let k = 0; k < n; k++) { const a = k / n * TAU; q.barra(c + Math.cos(a) * (r - 2), c + Math.sin(a) * (r - 2), c + Math.cos(a) * (r + 2.4), c + Math.sin(a) * (r + 2.4), 2.1, 1.5, tom, 1); } q.elip(c, c, r, r, tom, 1); q.elip(c, c, r * .72, r * .72, tom, 1, { tom: -1 }); for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + .4; q.barra(c, c, c + Math.cos(a) * r * .75, c + Math.sin(a) * r * .75, 2, 2, tom, 1); } q.elip(c, c, r * .24, r * .24, 'latao', 1); } }, sp = fazSprite(f), m = noFundo(x - r - 4, y - r - 4, r * 2 + 8, r * 2 + 8, null, 3, (m, poe) => carimbaSp(poe, sp, x, y, a0 + m.t * vel, ESCURO, escuro)); maquinas.push(m); return m; }
+function azulejos(q, x0, y0, x1, y1, a, b, n = 14, junta = '#ffffff') { const A = hex(a), B = hex(b), J = hex(junta); for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const u = (x - x0) % n, v = (y - y0) % n, k = (((x - x0) / n | 0) + ((y - y0) / n | 0)) & 1, i = y * q.w + x; let c = k ? A : B; if (!u || !v) c = mix(c, J, 90); else if (u === 1 || v === 1) c = mix(c, 0xffffffff, 60); else if (u === n - 1 || v === n - 1) c = mix(c, ESCURO, 34); else if (u + v > n * .55 && u + v < n * .75) c = mix(c, 0xffffffff, 26); q.pm[i] = 1; q.pc[i] = c; } }
+function ceuDe(q, cores, y0 = 0, y1 = H) { const L = cores.map(hex); for (let y = y0; y < y1; y++) { const t = (y - y0) / (y1 - y0) * (L.length - 1), k = Math.min(L.length - 2, t | 0); for (let x = 0; x < W; x++) { const d = t - k + (BAYER[(y & 3) << 2 | (x & 3)] - .5) * .16; q.pm[y * q.w + x] = 1; q.pc[y * q.w + x] = mix(L[k], L[k + 1], lim(Math.round(d * 10) / 10, 0, 1) * 256 | 0); } } }
+function estrelas(q, n, y1, cor = '#ffffff') { for (let k = 0; k < n; k++) { const x = (ruido(k, 1, 71) * W) | 0, y = (Math.pow(ruido(k, 2, 72), 1.3) * y1) | 0, g = ruido(k, 3, 73); q.pc[y * q.w + x] = mix(q.pc[y * q.w + x], hex(cor), 110 + g * 146 | 0); if (g > .9 && x > 1 && x < W - 1 && y > 1) for (const d of [-1, 1, -W, W]) q.pc[y * q.w + x + d] = mix(q.pc[y * q.w + x + d], hex(cor), 90); } }
+function montes(q, y, alt, larg, cor, s, base = H) { const C = Array.isArray(cor) ? cor.map(hex) : [hex(cor), hex(cor)]; for (let x = 0; x < W; x++) { const t = y - nuvem(x / larg, s, 2, s) * alt; for (let v = Math.max(0, t | 0); v < base; v++) q.pc[v * q.w + x] = v < t + 1.5 ? mix(C[0], 0xffffffff, 50) : mix(C[0], C[1], lim((v - t) / 60, 0, 1) * 256 | 0); } }
+function nuvemP(q, x, y, r, cor = 'branco') { for (const [u, v, s] of [[0, 0, 1], [-1.1, .3, .7], [1.1, .25, .75], [-.5, -.45, .7], [.55, -.4, .62]]) q.elip(x + u * r, y + v * r, r * s, r * s * .72, cor, 1, { tom: 1 }); q.ret(x - r * 1.6, y + r * .42, r * 3.2, r * .3, cor, 1, { tom: 0 }); }
+function arvore(q, x, y, h, copa = 'verde', r = 18) { q.barra(x, y, x, y - h, 3.4, 2.2, 'nogueira', 1); q.barra(x, y - h * .6, x + r * .5, y - h * .95, 1.6, 1.1, 'nogueira', 1); for (const [u, v, s] of [[-.7, -.1, .8], [.75, 0, .75], [0, -.65, .95], [0, .1, .9]]) q.elip(x + u * r, y - h - r * .3 + v * r, r * s, r * s * .86, copa, 1); }
