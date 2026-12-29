@@ -225,6 +225,7 @@ function avisar(nome, a, b, c, d) { const l = _ouvintes[nome]; if (l) for (let i
 const cena = { tremor: 0, clarao: 0, corClarao: hex('#fff2d0'), tempo: 0, quadro: 0 };
 function tremer(f) { cena.tremor = Math.min(14, cena.tremor + f); }
 function clarear(f, c) { cena.clarao = Math.min(1, Math.max(cena.clarao, f)); if (c !== undefined) cena.corClarao = c; }
+let mapaAtual = null;                             // o mapa aberto (o boneco consulta se ele e macio)
 
 /* ============================================================================
    02_materiais: tudo que pode existir num quadradinho do mundo
@@ -1309,8 +1310,8 @@ function deslocaCelulas() {
   for (let q = 0; q < _desloca.length; q++) {
     const i = _desloca[q], m = mat[i], t = TIPO[m]; if (t !== T_LIQ && t !== T_PO) continue; const id = corpoEm[i]; if (id <= 0) continue; const b = corpos[id - 1], x = i % W, y = (i / W) | 0, ve = velEm(b, x, y), v = Math.abs(ve[0]) + Math.abs(ve[1]); acorda(i);
     const s = x < b.x ? -1 : 1; let achou = -1;
-    for (let lado = 0; lado < 2 && achou < 0; lado++) { const d = lado ? -s : s; let j = i, longe = t === T_LIQ ? ri(26) : 0, bom = -1; // o volume empurrado se espalha pela superficie, nao vira uma ponta so
-      for (let k = 0; k < 60; k++) { j += d; if (TIPO[mat[j]] === T_SOLIDO) { if (bom < 0) break; j = bom; longe = 0; } else if (corpoEm[j] > 0) { if (bom < 0) { if (k > 34) break; continue; } j = bom; longe = 0; } else if (livre(j)) { achou = j; break; } if (TIPO[mat[j]] === T_LIQ || (t === T_PO && k < 10)) { bom = j; if (longe-- > 0) continue; let u = j, n = t === T_LIQ ? 90 : 12; while (n-- > 0 && u > W) { u -= W; if (livre(u)) { achou = u; break; } if (TIPO[mat[u]] === T_SOLIDO || corpoEm[u] > 0) break; } break; } } }
+    for (let lado = 0; lado < 2 && achou < 0; lado++) { const d = lado ? -s : s; let j = i, longe = m === LAVA ? ri(26) : 0, bom = -1; // a lava empurrada se espalha pela superficie (na agua isso atrapalha o empuxo)
+      for (let k = 0; k < 60; k++) { j += d; if (TIPO[mat[j]] === T_SOLIDO) { if (bom < 0) break; j = bom; longe = 0; } else if (corpoEm[j] > 0) { if (bom < 0) { if (k > 34) break; continue; } j = bom; longe = 0; } else if (livre(j)) { achou = j; break; } if (TIPO[mat[j]] === T_LIQ || (t === T_PO && k < 10)) { bom = j; if (longe-- > 0) continue; let u = j, n = t === T_LIQ ? 90 : 12; while (n-- > 0 && u > W) { u -= W; if (livre(u)) { achou = u; break; } if (TIPO[mat[u]] === T_SOLIDO || corpoEm[u] > 0) break; } if (achou >= 0) break; } } }
     if (achou < 0) continue;
     if (v > 95 && rnd() < .5 && pN < PMAX - 200) { // entrou depressa: espirra a partir da superficie
       const ax = achou % W, ay = (achou / W) | 0, l = Math.hypot(ax - b.x, ay - b.y) || 1; goteja(ax, ay, ve[0] * .3 + (ax - b.x) / l * v * .4 + rs(26), -v * rr(.15, .55), m, tem[i]); tira(i);
@@ -2853,7 +2854,7 @@ POD('tecido', { nome: 'Troca-tecido', dica: 'Toque no boneco: ele muda de materi
    ========================================================================== */
 const MAPAS = [], MAPA = {};
 function mapa(id, f) { f.id = id; MAPAS.push(f); MAPA[id] = f; }
-let mapaAtual = null, tMapa = 0;
+let tMapa = 0;
 
 /* ---------- pecas de cenario (so desenho, atras de tudo) ---------- */
 const pal = (...c) => c;

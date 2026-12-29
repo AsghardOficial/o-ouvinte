@@ -5,7 +5,7 @@
    ========================================================================== */
 const MAPAS = [], MAPA = {};
 function mapa(id, f) { f.id = id; MAPAS.push(f); MAPA[id] = f; }
-let mapaAtual = null, tMapa = 0;
+let tMapa = 0;
 
 /* ---------- pecas de cenario (so desenho, atras de tudo) ---------- */
 const pal = (...c) => c;

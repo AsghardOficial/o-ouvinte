@@ -67,3 +67,4 @@ function avisar(nome, a, b, c, d) { const l = _ouvintes[nome]; if (l) for (let i
 const cena = { tremor: 0, clarao: 0, corClarao: hex('#fff2d0'), tempo: 0, quadro: 0 };
 function tremer(f) { cena.tremor = Math.min(14, cena.tremor + f); }
 function clarear(f, c) { cena.clarao = Math.min(1, Math.max(cena.clarao, f)); if (c !== undefined) cena.corClarao = c; }
+let mapaAtual = null;                             // o mapa aberto (o boneco consulta se ele e macio)
