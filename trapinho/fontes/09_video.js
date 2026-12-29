@@ -87,7 +87,7 @@ function pintaMundo() {
         const T = tem[i]; if (T > 430) { const g = lim((T - 430) / 900, 0, 1); c = meiaLuz(mix(c, COR_BRASA[(g * 63) | 0], (70 + g * 186) | 0), 255 - ((g * 245) | 0)); const l = ll + (x >> 2); eR[l] += g * .12; eG[l] += g * .05; eB[l] += g * .012; eC[l] += g * .06; } else if (T < -18) c = mix(c, 0xfffff0dc, Math.min(110, -T) | 0);
         if (eletT[i] && ((tiqueE - eletT[i]) & 0xffff) < 9 && (i * 7 + q) % 3 === 0) { c = 0x00fff4d8; eB[ll + (x >> 2)] += .1; eG[ll + (x >> 2)] += .05; }
       } else {
-        c = fundo[i]; const mc = temMancha ? manchas[i] : 0; if (mc) c = mix(c, mc, mc >>> 24); // papel de parede com as manchas
+        c = k < 0 ? camada[i] : fundo[i]; if (k === 0 && !borda && x && (corpoEm[i - 1] < 0 || corpoEm[i + 1] < 0 || corpoEm[i - W] < 0 || corpoEm[i + W] < 0)) c = mix(c, ESCURO, 130); const mc = temMancha ? manchas[i] : 0; if (mc) c = mix(c, mc, mc >>> 24); // papel de parede com as manchas
         if (i > SO) { const s = i - SO; if (corpoEm[s] > 0) c = mix(c, ESCURO, 76); else if (TIPO[mat[s]] === T_SOLIDO) c = mix(c, ESCURO, 92); }
         if (!borda && x && (corpoEm[i - 1] > 0 || corpoEm[i + 1] > 0 || corpoEm[i - W] > 0 || corpoEm[i + W] > 0)) { const f = contornoDe(i); if (f) c = mix(c, ESCURO, f); }
         if (m === VAZIO) fund[x] = 0;

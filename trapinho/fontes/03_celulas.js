@@ -369,21 +369,25 @@ function passoEletrico() {
 }
 
 /* ---------- ar: pressao e vento numa grade mais larga ---------- */
+let _abrigo = new Float32Array(0);
 function passoAr() {
-  const vento = clima.vento, amb = clima.temp;
+  const vento = clima.vento, amb = clima.temp; if (_abrigo.length !== AW) _abrigo = new Float32Array(AW);
   for (let y = 1; y < AH - 1; y++) for (let x = 1, a = y * AW + 1; x < AW - 1; x++, a++) {
     const cx = Math.min(W - 2, (x << 2) + ri(4)), cy = Math.min(H - 2, (y << 2) + ri(4)), c = cy * W + cx;
     arMuro[a] = TIPO[mat[c]] === T_SOLIDO ? 1 : 0;
     arP[a] = arP[a] * .985 + (arX[a - 1] - arX[a] + arY[a - AW] - arY[a]) * .32;
     const dt = tem[c] - amb; if (dt > 25 && GY) arY[a] -= Math.min(.05, dt * .00005) * (GY > 0 ? 1 : -1);
   }
-  for (let y = 1; y < AH - 1; y++) for (let x = 1, a = y * AW + 1; x < AW - 1; x++, a++) {
+  for (let y = 1; y < AH - 1; y++) {
+   if (vento) { let f = 1; for (let k = 1; k < AW - 1; k++) { const x = vento > 0 ? k : AW - 1 - k; f = arMuro[y * AW + x] ? 0 : Math.min(1, f + .012); _abrigo[x] = f; } } // atras de um muro quase nao venta
+   for (let x = 1, a = y * AW + 1; x < AW - 1; x++, a++) {
     if (arMuro[a]) { arX2[a] = arY2[a] = 0; continue; }
     let vx = arX[a] * .955 + (arP[a] - arP[a + 1]) * .4, vy = arY[a] * .955 + (arP[a] - arP[a + AW]) * .4;
     vx += (arX[a - 1] + arX[a + 1] + arX[a - AW] + arX[a + AW] - 4 * arX[a]) * .06; vy += (arY[a - 1] + arY[a + 1] + arY[a - AW] + arY[a + AW] - 4 * arY[a]) * .06;
-    if (vento) vx += (vento - vx) * .03;
+    if (vento) vx += (vento * _abrigo[x] - vx) * .03;
     if (arMuro[a + 1] && vx > 0 || arMuro[a - 1] && vx < 0) vx *= .2; if (arMuro[a + AW] && vy > 0 || arMuro[a - AW] && vy < 0) vy *= .2;
     arX2[a] = vx > 3 ? 3 : vx < -3 ? -3 : vx; arY2[a] = vy > 3 ? 3 : vy < -3 ? -3 : vy;
+   }
   }
   let t = arX; arX = arX2; arX2 = t; t = arY; arY = arY2; arY2 = t;
 }
