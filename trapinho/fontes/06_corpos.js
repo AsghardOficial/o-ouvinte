@@ -91,8 +91,9 @@ function lugarDoPixel(b, i) { const u = i % b.bw + .5 - b.ox, v = ((i / b.bw) | 
 
 /* ---------- carimbo: marca onde cada corpo esta e desenha na camada ---------- */
 let camada = new Uint32Array(N); const _desloca = []; let ordem = [];
+const queimam = []; // onde ha pixel de corpo pegando fogo (vira labareda na tela)
 function carimba() {
-  corpoEm.fill(0); _desloca.length = 0; ordem.length = 0; for (let i = 0; i < corpos.length; i++) ordem.push(i); ordem.sort((p, q) => corpos[p].z - corpos[q].z || p - q);
+  corpoEm.fill(0); queimam.length = 0; _desloca.length = 0; ordem.length = 0; for (let i = 0; i < corpos.length; i++) ordem.push(i); ordem.sort((p, q) => corpos[p].z - corpos[q].z || p - q);
   for (const idx of ordem) {
     const b = corpos[idx]; if (b.escondido) continue; const { c, s, bw, bh, pm } = b, pc = b.pcVista || b.pc, X = b.x, Y = b.y, ox = b.ox, oy = b.oy;
     const ax = -ox, bx = bw - ox, ay = -oy, by = bh - oy; const ya = Math.min(s * ax + c * ay, s * bx + c * ay, s * ax + c * by, s * bx + c * by) + Y, yb = Math.max(s * ax + c * ay, s * bx + c * ay, s * ax + c * by, s * bx + c * by) + Y, xa = Math.min(c * ax - s * ay, c * bx - s * ay, c * ax - s * by, c * bx - s * by) + X, xb = Math.max(c * ax - s * ay, c * bx - s * ay, c * ax - s * by, c * bx - s * by) + X;
@@ -112,7 +113,7 @@ function carimba() {
             if (y > b.nivelAgua && b.corAgua) cor = mix(cor, b.corAgua, 72); if (b.brilho) cor = meiaLuz(cor, 255 - b.brilho);
           }
         }
-        if (b.pq[q]) cor = ((cena.quadro >> 1) + q) % 5 < 2 ? COR_FOGO[34 + ((q * 7 + cena.quadro) & 15)] : mix(cor, 0xff141a2a, 150);
+        if (b.pq[q]) { cor = ((cena.quadro >> 3) + q * 3) % 7 < 2 ? COR_FOGO[18 + ((q * 7 + (cena.quadro >> 1)) & 15)] : mix(cor, 0xff141a2a, 120); queimam.push(i); }
         camada[i] = cor; if (sombra) { corpoEm[i] = idx + 1; const m = mat[i]; if (m && !b.semMundo) { const t = TIPO[m]; if (t === T_LIQ || t === T_PO) _desloca.push(i); } } else if (!corpoEm[i]) corpoEm[i] = -1 - idx;
       }
     }

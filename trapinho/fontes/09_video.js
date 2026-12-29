@@ -14,6 +14,7 @@ const efeitos = [];   // desenhos dos poderes e engenhocas: {t, dur, passo(dt), 
 function novaTela() { // o mundo mudou de tamanho: refaz tudo que depende dele
   tela = new Uint32Array(N); tela8 = new Uint8Array(tela.buffer); fundo = new Uint32Array(N).fill(0xff3a2c34); camada = new Uint32Array(N); manchas = new Uint32Array(N); temMancha = false; pN = 0; ondas.length = luzes.length = efeitos.length = 0;
   LW = Math.ceil(W / 4); LH = Math.ceil(H / 4); const n = LW * LH, f = () => new Float32Array(n); eR = f(); eG = f(); eB = f(); eC = f(); lR = f(); lG = f(); lB = f(); lC = f(); bR = f(); bG = f(); bB = f(); opac = f(); luz8 = new Uint8Array(n * 4); video.refaz = true;
+  cha = new Uint8Array(N); fon = new Uint8Array(N); caixaZ(chaC); caixaZ(gasC); GW = (W >> 1) + 1; GH = (H >> 1) + 1; const g = () => new Float32Array(GW * GH); gA = g(); gR = g(); gG = g(); gB = g(); sA = g(); sR = g(); sG = g(); sB = g(); _gt = g();
 }
 
 /* ---------- pincel direto na tela pequena ---------- */
@@ -32,6 +33,37 @@ function escreve(x, y, s, c, a = 256) { for (const ch of String(s).toLowerCase()
 
 /* ---------- pintura do mundo ---------- */
 const ESCURO = 0xff140c12;
+/* ---------- labaredas e fumaca: campos macios que as celulas alimentam ---------- */
+const caixaZ = c => { c.x0 = c.y0 = 1e9; c.x1 = c.y1 = -1; }, chaC = { x0: 1e9, y0: 1e9, x1: -1, y1: -1 }, gasC = { x0: 1e9, y0: 1e9, x1: -1, y1: -1 }, cabe1 = (c, x, y) => { if (x < c.x0) c.x0 = x; if (x > c.x1) c.x1 = x; if (y < c.y0) c.y0 = y; if (y > c.y1) c.y1 = y; };
+let cha = new Uint8Array(0), fon = new Uint8Array(0), GW = 0, GH = 0, gA, gR, gG, gB, sA, sR, sG, sB, _gt, _chQ = 0, _chT = 0, _chA = 0; // cha: forca da chama; os 2 bits de baixo dizem a cor
+const CORCHA = new Uint32Array(32); [['#5e1610', '#8e2210', '#c63c12', '#f06a1c', '#ff9a2e', '#ffc64c', '#ffe88a', '#fffbe2'], ['#101e5e', '#173a9c', '#245fd8', '#3f8ef6', '#6ab8ff', '#a2dcff', '#d8f4ff', '#ffffff'], ['#45145e', '#76249a', '#a83cd0', '#dc64f0', '#f796f6', '#ffbef4', '#ffe2fb', '#ffffff']].forEach((l, k) => l.forEach((c, n) => { CORCHA[k * 8 + n] = brilha(hex(c)); }));
+const COMECHA = new Uint8Array(256); COMECHA[FOGOAZUL] = 1; COMECHA[PLASMA] = 2;
+const BAYER = new Float32Array([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16)), VEU = new Float32Array(256).map((_, k) => 1 - Math.exp(-k / 64 * 2.3));
+function fonte(i, v, t) { if (i < W || i >= N - W) return; if ((fon[i] & 252) < v) fon[i] = (v & 252) | t; cabe1(chaC, i % W, (i / W) | 0); }
+function passoChama() {
+  _chT += Math.min(3, (cena.tempo - _chA) * 60); if (cena.tempo < _chA) _chT = 1; _chA = cena.tempo; if (chaC.y1 < 0) return; let voltas = Math.min(2, Math.floor(_chT + .05)); _chT -= voltas; if (!voltas) return; const x0 = Math.max(2, chaC.x0 - 3), x1 = Math.min(W - 3, chaC.x1 + 3), y0 = Math.max(1, chaC.y0 - 3), y1 = Math.min(H - 2, chaC.y1 + 1), ve = clima.vento * 60;
+  while (voltas--) {
+    _chQ++; caixaZ(chaC); for (let y = y0; y <= y1; y++) for (let x = x0, i = y * W + x0; x <= x1; x++, i++) {
+      const f = fon[i]; let v = 0, t = 0; if (TIPO[mat[i]] !== T_SOLIDO) { const r = RUI[((y + (_chQ << 1)) & 63) << 6 | (x & 63)], j = i + W + (r < 66 - ve ? -1 : r > 190 - ve ? 1 : 0), c = cha[j]; t = c & 3; v = ((cha[j - 1] + c * 2 + cha[j + 1]) >> 2) - 3 - (r & 3) - (RUI[(((_chQ >> 1) + (y >> 2)) & 63) << 6 | (((x + (_chQ >> 3)) >> 1) & 63)] >> 4); }
+      if ((f & 252) > v) { v = f; t = f & 3; } if (!voltas) fon[i] = 0; if (v > 8) { cha[i] = (v & 252) | t; cabe1(chaC, x, y); } else cha[i] = 0;
+    }
+  }
+}
+function pintaChama() {
+  if (chaC.y1 < 0) return; for (let y = Math.max(0, chaC.y0); y <= chaC.y1; y++) for (let x = Math.max(0, chaC.x0), i = y * W + x; x <= chaC.x1; x++, i++) {
+    const v = cha[i]; if (v < 26) continue; const n = Math.min(7, (v - 26) / 29 | 0), c = CORCHA[(v & 3) * 8 + n]; tela[i] = n < 1 ? misturaLuz(tela[i], c, 110) : corpoEm[i] > 0 ? misturaLuz(tela[i], c, n < 3 ? 80 : 150) : n < 2 ? misturaLuz(tela[i], c, 210) : c; if (n > 3 && !((x | y) & 1)) { const l = (y >> 2) * LW + (x >> 2), k = v & 3; brilhaEm(l, k === 1 ? FOGOAZUL : k ? PLASMA : FOGO, .1); eC[l] += .05; }
+  }
+}
+function borraGas(a) { for (let y = 0; y < GH; y++) for (let x = 0, i = y * GW; x < GW; x++, i++) _gt[i] = (a[i] * 2 + (x ? a[i - 1] : 0) + (x < GW - 1 ? a[i + 1] : 0)) * .25; for (let i = 0, n = GW * GH; i < n; i++) a[i] = (_gt[i] * 2 + (i >= GW ? _gt[i - GW] : 0) + (i < n - GW ? _gt[i + GW] : 0)) * .25; }
+function pintaGases() { // fumaca, vapor e gases: nuvem macia com pontilhado de pixel
+  if (gasC.y1 < 0) return; for (const a of [gA, gR, gG, gB]) { borraGas(a); borraGas(a); } const n = GW * GH; let some = true; for (let i = 0; i < n; i++) { sA[i] += (gA[i] - sA[i]) * .22; sR[i] += (gR[i] - sR[i]) * .22; sG[i] += (gG[i] - sG[i]) * .22; sB[i] += (gB[i] - sB[i]) * .22; }
+  let nx0 = 1e9, nx1 = -1, ny0 = 1e9, ny1 = -1; const X0 = Math.max(1, gasC.x0 - 8), X1 = Math.min(W - 2, gasC.x1 + 8), Y0 = Math.max(1, gasC.y0 - 8), Y1 = Math.min(H - 2, gasC.y1 + 8);
+  for (let y = Y0; y <= Y1; y++) for (let x = X0, i = y * W + X0; x <= X1; x++, i++) {
+    const d = BAYER[(y & 3) << 2 | (x & 3)], g = ((y + (d > .5 ? 1 : 0)) >> 1) * GW + ((x + (((d * 16) | 0) & 1)) >> 1), A = sA[g]; if (A < .012) continue; some = false; if (x < nx0) nx0 = x; if (x > nx1) nx1 = x; if (y < ny0) ny0 = y; ny1 = y; if (TIPO[mat[i]] === T_SOLIDO) continue;
+    const a = Math.floor(VEU[Math.min(255, A * 64) | 0] * 9 + d) / 9; if (a <= 0) continue; const k = 1 / A, c = (0xff000000 | Math.min(255, sB[g] * k) << 16 | Math.min(255, sG[g] * k) << 8 | Math.min(255, sR[g] * k)) >>> 0; tela[i] = misturaLuz(tela[i], c, (a * 236) | 0);
+  }
+  for (const a of [gA, gR, gG, gB]) a.fill(0); if (some) { caixaZ(gasC); for (const a of [sA, sR, sG, sB]) a.fill(0); } else { gasC.x0 = nx0; gasC.x1 = nx1; gasC.y0 = ny0; gasC.y1 = ny1; }
+}
 function pintaMundo() {
   const q = cena.quadro, t1 = q >> 2, t2 = q >> 3, SO = 2 + 3 * W, fund = _fundoCol; if (fund.length !== W) { _fundoCol = new Uint8Array(W); return pintaMundo(); } fund.fill(0); eR.fill(0); eG.fill(0); eB.fill(0); eC.fill(0);
   for (let y = 0, i = 0; y < H; y++) {
@@ -42,7 +74,7 @@ function pintaMundo() {
         c = camada[i]; fund[x] = 0;
         if (!borda && x) { const a = corpoEm[i - 1], b = corpoEm[i + 1], d = corpoEm[i - W], e = corpoEm[i + W]; if ((a > 0 && a !== k && zDe(a) < zDe(k)) || (b > 0 && b !== k && zDe(b) < zDe(k)) || (d > 0 && d !== k && zDe(d) < zDe(k)) || (e > 0 && e !== k && zDe(e) < zDe(k))) c = mix(c, ESCURO, 74); }
         const A = c >>> 24; if (A < 200) { const l = ll + (x >> 2), f = (1 - A / 255) * .34; eR[l] += (c & 255) / 255 * f; eG[l] += ((c >> 8) & 255) / 255 * f; eB[l] += ((c >> 16) & 255) / 255 * f; }
-        if (t === T_FOGO && (q + x + y) & 1) { c = corFogo(i, m, x, y, q); brilhaEm(ll + (x >> 2), m, .5); }
+        if (t === T_FOGO) { if (m === FAISCA) c = corFogo(i, m, x, y, q); else fonte(i, 150, COMECHA[m]); brilhaEm(ll + (x >> 2), m, .2); }
         else if (t === T_LIQ && OPACO[m] < 250) c = mix(c, CORB[m], 70);
         tela[i] = c; continue;
       }
@@ -51,7 +83,7 @@ function pintaMundo() {
         if (y && TIPO[mat[i - W]] !== T_SOLIDO) c = mix(c, 0xffffffff, 46); else if (y < H - 1 && TIPO[mat[i + W]] !== T_SOLIDO) c = mix(c, ESCURO, 90); if (x && TIPO[mat[i - 1]] !== T_SOLIDO) c = mix(c, 0xffffffff, 22); else if (x < W - 1 && TIPO[mat[i + 1]] !== T_SOLIDO) c = mix(c, ESCURO, 56);
         if (OPACO[m] < 250) c = mix(fundo[i], c, OPACO[m]);
         if (m === ESTEIRA_D || m === ESTEIRA_E) { if (!vid[i]) { const s = m === ESTEIRA_D ? -(q >> 1) : q >> 1; if (((x + s) & 7) < 2) c = mix(c, 0xffb0a8b8, 80); } }
-        else if (vid[i] && FLAMA[m]) { c = ((q >> 1) + x + y * 3) % 5 < 2 ? COR_FOGO[30 + (RUI[((y - q) & 63) << 6 | (x & 63)] >> 3)] : mix(c, ESCURO, 130); brilhaEm(ll + (x >> 2), FOGO, .16); }
+        else if (vid[i] && FLAMA[m]) { c = ((q >> 1) + x + y * 3) % 5 < 2 ? COR_FOGO[30 + (RUI[((y - q) & 63) << 6 | (x & 63)] >> 3)] : mix(c, ESCURO, 130); brilhaEm(ll + (x >> 2), FOGO, .1); if (TIPO[mat[i - W]] !== T_SOLIDO) fonte(i - W, 216, COMECHA[CHAMA[m]]); else if (TIPO[mat[i - 1]] !== T_SOLIDO) fonte(i - 1, 150, 0); else if (TIPO[mat[i + 1]] !== T_SOLIDO) fonte(i + 1, 150, 0); }
         const T = tem[i]; if (T > 430) { const g = lim((T - 430) / 900, 0, 1); c = meiaLuz(mix(c, COR_BRASA[(g * 63) | 0], (70 + g * 186) | 0), 255 - ((g * 245) | 0)); const l = ll + (x >> 2); eR[l] += g * .12; eG[l] += g * .05; eB[l] += g * .012; eC[l] += g * .06; } else if (T < -18) c = mix(c, 0xfffff0dc, Math.min(110, -T) | 0);
         if (eletT[i] && ((tiqueE - eletT[i]) & 0xffff) < 9 && (i * 7 + q) % 3 === 0) { c = 0x00fff4d8; eB[ll + (x >> 2)] += .1; eG[ll + (x >> 2)] += .05; }
       } else {
@@ -64,14 +96,14 @@ function pintaMundo() {
           if (m === LAVA) { const n = RUI[((y * 2 - t2) & 63) << 6 | ((x + (RUI[((y + t2) & 63) << 6 | (x & 63)] >> 4)) & 63)], g = lim((tem[i] - 680) / 520, 0, 1); l = COR_FOGO[lim(20 + g * 18 + (n >> 4) + (sup ? 12 : 0), 8, 60) | 0]; if (n < 60 && !sup) l = mix(l, 0x001a1040, 90); brilhaEm(ll + (x >> 2), m, .16 + g * .1); c = l; }
           else {
             l = COR[m * 16 + (tin[i] >> 4)]; const onda = RUI[((y * 3 + t1) & 63) << 6 | ((x + t1) & 63)]; if (sup) l = mix(l, 0xffffffff, 96 + (onda >> 3)); else { l = mix(l, ESCURO, Math.min(92, f * 1.7) | 0); if (onda > 196) l = mix(l, 0xffffffff, 26); if (f === 1) l = mix(l, 0xffffffff, 34); }
-            c = OPACO[m] < 250 ? mix(c, l, Math.min(250, OPACO[m] + Math.min(56, f))) : l; if (l >>> 24 !== 255) c = meiaLuz(c, l >>> 24); if (LUZ_R[m] + LUZ_G[m] > 0) brilhaEm(ll + (x >> 2), m, .1); if (vid[i] && FLAMA[m]) { c = COR_FOGO[(26 + (onda >> 3)) & 63]; brilhaEm(ll + (x >> 2), FOGO, .2); }
+            c = OPACO[m] < 250 ? mix(c, l, Math.min(250, OPACO[m] + Math.min(56, f))) : l; if (l >>> 24 !== 255) c = meiaLuz(c, l >>> 24); if (LUZ_R[m] + LUZ_G[m] > 0) brilhaEm(ll + (x >> 2), m, .1); if (vid[i] && FLAMA[m]) { const k = COMECHA[CHAMA[m]]; c = k === 1 ? mix(c, 0x00ff9040, 140) : COR_FOGO[(26 + (onda >> 3)) & 63]; brilhaEm(ll + (x >> 2), CHAMA[m], .12); if (sup) fonte(i - W, 244, k); }
             if (eletT[i] && ((tiqueE - eletT[i]) & 0xffff) < 12 && (i * 13 + q) % 5 === 0) { c = 0x00fff6e0; eB[ll + (x >> 2)] += .06; eG[ll + (x >> 2)] += .03; }
           }
         } else if (t === T_PO) {
-          fund[x] = 0; let l = m === BRASA ? COR_FOGO[(22 + ((RUI[((y + t1) & 63) << 6 | (x & 63)]) >> 3)) & 63] : COR[m * 16 + (tin[i] >> 4)]; if (m !== BRASA) { if (TIPO[mat[i - W]] !== T_PO && TIPO[mat[i - W]] !== T_SOLIDO) l = mix(l, 0xffffffff, 40); if (vid[i] && FLAMA[m]) { l = COR_FOGO[(30 + (RUI[((y + q) & 63) << 6 | (x & 63)] >> 3)) & 63]; brilhaEm(ll + (x >> 2), m === TERMITE ? PLASMA : FOGO, .3); } const T = tem[i]; if (T > 430) { const g = lim((T - 430) / 900, 0, 1); l = meiaLuz(mix(l, COR_BRASA[(g * 63) | 0], (60 + g * 196) | 0), 255 - ((g * 245) | 0)); eR[ll + (x >> 2)] += g * .1; eG[ll + (x >> 2)] += g * .04; } } else brilhaEm(ll + (x >> 2), m, .14);
+          fund[x] = 0; let l = m === BRASA ? COR_FOGO[(22 + ((RUI[((y + t1) & 63) << 6 | (x & 63)]) >> 3)) & 63] : COR[m * 16 + (tin[i] >> 4)]; if (m !== BRASA) { if (TIPO[mat[i - W]] !== T_PO && TIPO[mat[i - W]] !== T_SOLIDO) l = mix(l, 0xffffffff, 40); if (vid[i] && FLAMA[m]) { l = COR_FOGO[(30 + (RUI[((y + q) & 63) << 6 | (x & 63)] >> 3)) & 63]; brilhaEm(ll + (x >> 2), m === TERMITE ? PLASMA : FOGO, .2); fonte(i - W, 226, COMECHA[CHAMA[m]]); } const T = tem[i]; if (T > 430) { const g = lim((T - 430) / 900, 0, 1); l = meiaLuz(mix(l, COR_BRASA[(g * 63) | 0], (60 + g * 196) | 0), 255 - ((g * 245) | 0)); eR[ll + (x >> 2)] += g * .1; eG[ll + (x >> 2)] += g * .04; } } else brilhaEm(ll + (x >> 2), m, .14);
           c = OPACO[m] < 250 ? mix(c, l, OPACO[m]) : l; if (l >>> 24 !== 255) c = meiaLuz(c, l >>> 24);
-        } else if (t === T_GAS) { fund[x] = 0; const v = RUI[((y + t1) & 63) << 6 | ((x + t2) & 63)]; c = mix(c, COR[m * 16 + (tin[i] >> 4)], Math.min(250, OPACO[m] * (.7 + v / 420)) | 0); if (tem[i] > 300) c = meiaLuz(c, 150); }
-        else { fund[x] = 0; c = corFogo(i, m, x, y, q); brilhaEm(ll + (x >> 2), m, m === FAISCA ? .5 : .3); eC[ll + (x >> 2)] += .09; }
+        } else if (t === T_GAS) { fund[x] = 0; const g = (y >> 1) * GW + (x >> 1), o = OPACO[m] / 255, k = COR[m * 16 + (tin[i] >> 4)]; gA[g] += o; gR[g] += (k & 255) * o; gG[g] += ((k >> 8) & 255) * o; gB[g] += ((k >> 16) & 255) * o; cabe1(gasC, x, y); }
+        else { fund[x] = 0; if (m === FAISCA) { c = corFogo(i, m, x, y, q); brilhaEm(ll + (x >> 2), m, .5); } else { fonte(i, 96 + Math.min(116, vid[i] * 4), COMECHA[m]); brilhaEm(ll + (x >> 2), m, .16); } eC[ll + (x >> 2)] += .06; }
       }
       tela[i] = c;
     }
@@ -124,7 +156,7 @@ function assaLampadas() { // luz fixa do mapa (lampadas e janelas), calculada um
 function passoLuz() {
   if (_tmpL.length < LW * LH) _tmpL = new Float32Array(LW * LH); if ((cena.quadro & 15) === 0 || video.refaz) medeParedes(); const n = LW * LH, am = video.ambiente;
   for (const l of luzes) { const x = lim(l.x >> 2, 1, LW - 2), y = lim(l.y >> 2, 1, LH - 2), i = y * LW + x, f = l.forca * (1 - l.t / l.dur); eR[i] += l.r * f; eG[i] += l.g * f; eB[i] += l.b * f; }
-  for (let i = 0; i < n; i++) { const a = eR[i], b = eG[i], c = eB[i], s = Math.max(a, b, c); if (s > .9) { const k = (.9 + (1 - Math.exp(-(s - .9) * .55)) * 1.5) / s; eR[i] = a * k; eG[i] = b * k; eB[i] = c * k; } if (eC[i] > 1) eC[i] = 1; }
+  for (let i = 0; i < n; i++) { const a = eR[i], b = eG[i], c = eB[i], s = Math.max(a, b, c); if (s > .9) { const k = (.9 + (1 - Math.exp(-(s - .9) * .55)) * 1.12) / s; eR[i] = a * k; eG[i] = b * k; eB[i] = c * k; } if (eC[i] > 1) eC[i] = 1; }
   espalhaLuz(_vR && _vR.length === n ? _vR : (_vR = new Float32Array(n)), eR, 2); const vr = _vR; espalhaLuz(_vG && _vG.length === n ? _vG : (_vG = new Float32Array(n)), eG, 2); espalhaLuz(_vB && _vB.length === n ? _vB : (_vB = new Float32Array(n)), eB, 2);
   for (let i = 0, p = 0; i < n; i++, p += 4) {
     lR[i] += (vr[i] - lR[i]) * .5; lG[i] += (_vG[i] - lG[i]) * .5; lB[i] += (_vB[i] - lB[i]) * .5; const q = eC[i] > lC[i] ? .4 : .06; lC[i] += (eC[i] - lC[i]) * q;
@@ -193,13 +225,13 @@ function mostra() { // manda a tela pequena para a placa de video
   const d = video.im32; for (let y = 0, i = 0; y < H; y++) { const l0 = (y >> 2) * LW; for (let x = 0; x < W; x++, i++) { const c = tela[i], A = c >>> 24, p = (l0 + (x >> 2)) * 4, k = 255 - A; let r = (c & 255) * (luz8[p] * A * .0091 + k) / 255, g = ((c >> 8) & 255) * (luz8[p + 1] * A * .0091 + k) / 255, b = ((c >> 16) & 255) * (luz8[p + 2] * A * .0091 + k) / 255; d[i] = 0xff000000 | (b > 255 ? 255 : b) << 16 | (g > 255 ? 255 : g) << 8 | (r > 255 ? 255 : r); } }
   video.pcx.putImageData(video.im, 0, 0); const Z = cam.z * cam.dpr; cx.imageSmoothingEnabled = false; cx.fillStyle = '#2a1a28'; cx.fillRect(0, 0, cv.width, cv.height); const X = Math.round(cv.width / 2 - (cam.x + sx) * Z), Y = Math.round(cv.height / 2 - (cam.y + sy) * Z); cx.fillStyle = '#7a4c2e'; cx.fillRect(X - 6 * Z, Y - 6 * Z, (W + 12) * Z, (H + 12) * Z); cx.drawImage(video.peq, X, Y, W * Z, H * Z); if (cena.clarao > .02) { cx.globalAlpha = cena.clarao * .7; cx.fillStyle = paraHex(cena.corClarao); cx.fillRect(0, 0, cv.width, cv.height); cx.globalAlpha = 1; }
 }
-function desenhaQuadro() { pintaMundo(); pintaLinhas(); for (const e of efeitos) if (e.desenha) e.desenha(e); pintaParticulas(); pintaBaloes(); avisar('sobreTela'); passoLuz(); mostra(); }
+function desenhaQuadro() { pintaMundo(); for (const i of queimam) fonte(i, 176, 0); passoChama(); pintaLinhas(); pintaGases(); pintaChama(); for (const e of efeitos) if (e.desenha) e.desenha(e); pintaParticulas(); pintaBaloes(); avisar('sobreTela'); passoLuz(); mostra(); }
 
 /* ---------- camera ---------- */
 function mede() { const cv = video.canvas, r = cv.getBoundingClientRect(); cam.larg = Math.max(1, r.width || innerWidth); cam.alt = Math.max(1, r.height || innerHeight); cam.dpr = Math.min(video.qual > .5 ? 3 : 1.6, window.devicePixelRatio || 1); const w = Math.round(cam.larg * cam.dpr), h = Math.round(cam.alt * cam.dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
 const zoomMin = () => Math.min((cam.larg - cam.esq - cam.dir) / (W + 20), (cam.alt - cam.baixo - cam.cima) / (H + 12));
 function enquadra(ja) { // vista de abertura: o chao logo acima da gaveta e o boneco no meio do espaco livre
-  const L = cam.larg - cam.esq - cam.dir, A = cam.alt - cam.baixo, z = Math.max(Math.min(L / W, A / H), Math.min(A / H, 2.4)); cam.tz = z; cam.tx = W / 2; cam.ty = H; const b = bonecos[0], C = b && b.corpo(); if (C && L / z < W * .95) cam.tx = C.x - (cam.esq - cam.dir) / 2 / z; prendeCam(); if (ja) { cam.x = cam.tx; cam.y = cam.ty; cam.z = cam.tz; }
+  const L = cam.larg - cam.esq - cam.dir, A = cam.alt - cam.baixo, z = Math.max(Math.min(A / H, 2.4), Math.min(L / W, A / H * 1.45)); cam.tz = z; cam.tx = W / 2; cam.ty = H; const b = bonecos[0], C = b && b.corpo(); if (C && L / z < W * .95) cam.tx = C.x - (cam.esq - cam.dir) / 2 / z; prendeCam(); if (ja) { cam.x = cam.tx; cam.y = cam.ty; cam.z = cam.tz; }
 }
 function prendeCam() { // a gaveta e as barras cobrem parte da tela: o mundo cabe no que sobra
   cam.tz = lim(cam.tz, zoomMin(), 9); const z = cam.tz, mw = cam.larg / z / 2, mh = cam.alt / z / 2, m = 12, eixo = (v, a, b) => a >= b ? (a + b) / 2 : lim(v, a, b); // m: quanto da moldura pode aparecer

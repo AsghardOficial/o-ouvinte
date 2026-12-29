@@ -115,7 +115,7 @@ const ESPUMA = material('Espuma', T_PO, { dens: 60, cap: .5, cond: .02, duro: 1,
 const BOLHA = material('Bolha de sabão', T_GAS, { cap: .1, cond: .02, sobe: .3, some: .006, opaco: 120, cores: ['#a8e6ff', '#ffd0f0', '#d8ffd8', '#fff2b8'] });
 
 /* ---------- energia ---------- */
-const FOGO = material('Fogo', T_FOGO, { t: 900, cap: .3, cond: .6, luz: [.85, .42, .12], brilha: 0, cores: ['#ff8a1e'] });
+const FOGO = material('Fogo', T_FOGO, { t: 900, cap: .3, cond: .6, luz: [.82, .45, .17], brilha: 0, cores: ['#ff8a1e'] });
 const FOGOAZUL = material('Fogo azul', T_FOGO, { t: 1700, cap: .5, cond: .8, luz: [.18, .5, 1.1], brilha: 0, cores: ['#38a0ff'] });
 const PLASMA = material('Plasma', T_FOGO, { t: 5200, cap: .7, cond: .9, luz: [1, .5, 1.2], brilha: 0, cores: ['#f0a8ff'] });
 const FAISCA = material('Faísca elétrica', T_FOGO, { t: 300, cap: .1, cond: .1, luz: [.5, .7, 1.3], brilha: 0, cores: ['#d8f2ff'] });
