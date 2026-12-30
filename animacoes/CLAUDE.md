@@ -84,6 +84,9 @@ Começa **sempre** com "Nesta cidade, todo mundo…", prende com um mistério e 
   "Pra quem vai?". Todo mundo responde "Pra mim". O "tu" sobe rápido demais e, lá em cima, descobre no caderno da inventora que quem dava os metros era a **Bia**, da casa mais baixa.
   Segunda virada: a menina da foto, de quem a inventora esqueceu o nome, é a **velhinha do banco** que o "tu" atravessou onze vezes sem perguntar o nome (Rosa). Fim: "Metade!", a rua no céu, o bolo torto.
   Pistas: Bia sempre ajudando alguém ao fundo quando a casa sobe; **amarelo é só do laço da Rosa**; o elevador só tem o botão de subir. Casa nunca desce sozinha: só quando a pessoa dá.
+- `06-arvore`: "A Árvore" (3 min, 109 planos). Cada um planta uma árvore no dia em que nasce, e a tua é só um montinho de terra… porque ela cresceu para baixo e segura a cidade inteira por cima de um
+  buraco sem fim. O prefeito manda arrancar, a cidade começa a cair, e todo mundo rega um chão onde não se vê nada. No fim nasce uma folha de 3 cm. **O último quadro é igual ao primeiro** (a folhinha), para o vídeo emendar.
+  Pistas: gato no montinho quente, poço que encheu, terremotos que pararam no dia do nascimento; um **coração grave** toca baixinho nessas cenas e cresce até a árvore. A música é uma melodia só, que desce (raiz) e vira no espelho (copa) quando a câmera gira.
   Som: SUBIR (sobe) e DAR (desce) só tocam juntas no "metade"; valsa de caixinha da Rosa; a pergunta é sol-si, e só resolve quando a resposta é outra pessoa. O último quadro é igual ao primeiro.
 
 ## Peças prontas (reaproveite)
@@ -98,6 +101,10 @@ Começa **sempre** com "Nesta cidade, todo mundo…", prende com um mistério e 
 - `motor/cenarios-elevador.js` (`import * as L`): `cidade({ hora, alturas: { i: h } })` (casas em mastros com régua; `S.alt(i, h)` sobe e desce, `S.TU`, `S.BIA`, `S.ALTA`, `S.banco`), `altos` (acima das nuvens, varal
   de zíper), `quarto({ dono })` (painel do elevador: `S.pn.userData.estado({ luz, fala, olho, aperta, tonto })`), `ruaCeu` (as varandas encostam: `S.junta(k)`, `S.acende(k)`), `mastro`, `nuvem`, `caderno`, `bolinho` (bolo torto), `gato`.
   Em `historias/05-elevador/cenas/`: `base.js` (`monta`, `cm`, `turma`, `na(casa)` = lugar que anda junto com a casa, `X` = braços prontos, `grito`, `etiqueta`), `papel.js` (`folha` escrita à mão, `foto` antiga, `plantaAzul`, `cama`), `elenco.js`.
+- `motor/cenarios-arvore.js` (`import * as A`): `cidade({ hora, area, alvo })` (rua, igreja com torre, árvores com jeito de dono; `S.racha(k, brilho, t)`, `S.tomba(a, b)`, `S.afunda(m)`, `S.monte`, `S.placa`), `monteAberto`, `recreio`, `regador`,
+  `esguicho` (**jato de água contínuo**, `userData.poe(T, f, p0, v0, vT)`), `queda` (cachoeira), `balde`, `machado`, `lanterna`, `velinha`, `ukulele`, `fitaMetro`, `broto`, `poco`, `neve`. O montinho usa a escala `MONTE` (.80): maior tapa os personagens.
+- `motor/cenarios-raiz.js` (`import * as R`): `mundo` (a árvore de cabeça para baixo e a cidade em cima; `S.sobre(u, dx)` = ponto onde pisar na raiz, `S.cresce`, `S.acende`), `camara` (tronco cortado; `S.rasga`, `S.abraca`, `S.agua`), `tunel`, `descida`. Plano bem aberto: `pos: { tracoLonge: 190, traco: .8 }`.
+- `F.enxame(..., { forma: 'folha' })`: folhas soltas de verdade. `F.pedregulho(s)`: pedra lascada (bolinha redonda parece ovo). Personagem: chapéu `palha` e `bigode: 2`.
   Personagem aceita `laco`, `lacoEm` e `lacoTam`.
 - `motor/personagem.js`: **Will** (gravidade; ele escolheu o nome, igual ao do narrador; no código continua `teo`), Dante (fogo), Íris (gelo), Zeca (raio), **Ravi** (trovão, `ravi`; abafador no pescoço ou nas orelhas), professora e `aluno(semente)`; poses, rostos, andar, sentar
   (`senta: 1` = sentado de frente). `ator(S, nome, { caixa: [x0, y0, x1, y1] })` desenha só um pedaço do corpo, para closes de mão.
@@ -124,6 +131,8 @@ Começa **sempre** com "Nesta cidade, todo mundo…", prende com um mistério e 
 
 ## Cuidados que já deram trabalho
 
+- Personagem de chapéu: `cab.sobe` acima de .2 esconde os olhos embaixo da aba. Quem segura regador ou balde: mãos em `y` perto de -.17, senão o punho tapa a boca.
+- `F.fumaca` com `tam` menor que .3 perto da câmera vira bola branca: para terra e pedra use `F.cacos`. Folhas atrás do rosto precisam de `renderOrder = -3`.
 - A tela é estreita: meia largura visível = distância × tan(fov/2) × 0,5625. Confira se ninguém ficou cortado.
 - Sobrancelha: `sobr.ang` vai de **-1,2 (bravo) a 1,2 (triste)**. Nunca em graus: com 8 ou 14 a sobrancelha some ou vira risco na testa (aconteceu na história 03).
 - `pos.calor` não é número: passar número quebra a cena. Papel perto de luz forte estoura de branco: baixe o `emi`. Vento forte (`vento` acima de .5) estica rabo de cavalo. Lente perto de rosto: `f` até 0,13, senão deforma.
