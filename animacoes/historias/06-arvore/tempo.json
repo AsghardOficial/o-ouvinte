@@ -1,0 +1,799 @@
+{
+ "duracao": 185.28,
+ "falas": [
+  {
+   "id": "a0",
+   "ini": 0.35,
+   "fim": 4.03,
+   "pedacos": [
+    {
+     "txt": "Nesta cidade,",
+     "ini": 0.35
+    },
+    {
+     "txt": "*todo mundo* planta uma árvore",
+     "ini": 1.54
+    },
+    {
+     "txt": "no dia em que *nasce*.",
+     "ini": 2.895
+    }
+   ]
+  },
+  {
+   "id": "a1",
+   "ini": 4.63,
+   "fim": 7.47,
+   "pedacos": [
+    {
+     "txt": "Ela cresce *junto* contigo.",
+     "ini": 4.63
+    },
+    {
+     "txt": "E fica do teu *jeito*.",
+     "ini": 6.24
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "ini": 7.97,
+   "fim": 9.175,
+   "pedacos": [
+    {
+     "txt": "A do padeiro",
+     "ini": 7.97
+    },
+    {
+     "txt": "dá *pão*.",
+     "ini": 8.835
+    }
+   ]
+  },
+  {
+   "id": "a3",
+   "ini": 9.575,
+   "fim": 11.035,
+   "pedacos": [
+    {
+     "txt": "A da costureira",
+     "ini": 9.575
+    },
+    {
+     "txt": "dá *botão*.",
+     "ini": 10.39
+    }
+   ]
+  },
+  {
+   "id": "a4",
+   "ini": 11.635,
+   "fim": 15.47,
+   "pedacos": [
+    {
+     "txt": "A do prefeito",
+     "ini": 11.635
+    },
+    {
+     "txt": "passa da torre da *igreja*.",
+     "ini": 12.435
+    },
+    {
+     "txt": "Ele mede toda *semana*.",
+     "ini": 13.985
+    }
+   ]
+  },
+  {
+   "id": "a5",
+   "ini": 16.17,
+   "fim": 18.36,
+   "pedacos": [
+    {
+     "txt": "E a *tua*…",
+     "ini": 16.17
+    },
+    {
+     "txt": "é um montinho de *terra*.",
+     "ini": 17.085
+    }
+   ]
+  },
+  {
+   "id": "b1",
+   "ini": 19.46,
+   "fim": 23.27,
+   "pedacos": [
+    {
+     "txt": "Tu regou todo *dia*.",
+     "ini": 19.46
+    },
+    {
+     "txt": "Cantou pra *ela*.",
+     "ini": 20.99
+    },
+    {
+     "txt": "Botou até *cobertor*.",
+     "ini": 22.1
+    }
+   ]
+  },
+  {
+   "id": "b2",
+   "ini": 23.87,
+   "fim": 27.12,
+   "pedacos": [
+    {
+     "txt": "No aniversário,",
+     "ini": 23.87
+    },
+    {
+     "txt": "acendeu uma *velinha*.",
+     "ini": 24.825
+    },
+    {
+     "txt": "*Nada*.",
+     "ini": 26.585
+    }
+   ]
+  },
+  {
+   "id": "b3",
+   "ini": 28.12,
+   "fim": 33.05,
+   "pedacos": [
+    {
+     "txt": "Na escola, todo mundo",
+     "ini": 28.12
+    },
+    {
+     "txt": "brincava na própria *sombra*.",
+     "ini": 29.445
+    },
+    {
+     "txt": "E te chamavam",
+     "ini": 31.18
+    },
+    {
+     "txt": "de *Sem Sombra*.",
+     "ini": 31.92
+    }
+   ]
+  },
+  {
+   "id": "b4",
+   "ini": 33.95,
+   "fim": 37.8,
+   "pedacos": [
+    {
+     "txt": "Mas a tua mãe dizia:",
+     "ini": 33.95
+    },
+    {
+     "txt": "“Tem coisa que cresce",
+     "ini": 35.355
+    },
+    {
+     "txt": "pra um lado que a gente não *vê*.”",
+     "ini": 36.39
+    }
+   ]
+  },
+  {
+   "id": "b5",
+   "ini": 38.7,
+   "fim": 40.28,
+   "pedacos": [
+    {
+     "txt": "Tu achava que era só *pena*.",
+     "ini": 38.7
+    }
+   ]
+  },
+  {
+   "id": "c1",
+   "ini": 41.28,
+   "fim": 45.785,
+   "pedacos": [
+    {
+     "txt": "Por isso tu nem *reparou*",
+     "ini": 41.28
+    },
+    {
+     "txt": "que o gato só dormia *ali*.",
+     "ini": 42.695
+    },
+    {
+     "txt": "Porque a terra era *quente*.",
+     "ini": 44.475
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "ini": 46.285,
+   "fim": 48.855,
+   "pedacos": [
+    {
+     "txt": "Nem que o poço, que vivia *seco*,",
+     "ini": 46.285
+    },
+    {
+     "txt": "tinha *enchido*.",
+     "ini": 47.94
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "ini": 49.355,
+   "fim": 52.88,
+   "pedacos": [
+    {
+     "txt": "Nem que a cidade,",
+     "ini": 49.355
+    },
+    {
+     "txt": "que *tremia* todo mês,",
+     "ini": 50.275
+    },
+    {
+     "txt": "nunca mais *tremeu*.",
+     "ini": 51.655
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "ini": 53.68,
+   "fim": 55.23,
+   "pedacos": [
+    {
+     "txt": "Desde o dia",
+     "ini": 53.68
+    },
+    {
+     "txt": "em que tu *nasceu*.",
+     "ini": 54.52
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "ini": 56.53,
+   "fim": 59.605,
+   "pedacos": [
+    {
+     "txt": "No dia dos teus *quinze* anos,",
+     "ini": 56.53
+    },
+    {
+     "txt": "o prefeito bateu na tua *porta*.",
+     "ini": 57.975
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "ini": 60.105,
+   "fim": 63.2,
+   "pedacos": [
+    {
+     "txt": "“Quintal sem árvore",
+     "ini": 60.105
+    },
+    {
+     "txt": "deixa a cidade *feia*.",
+     "ini": 61.205
+    },
+    {
+     "txt": "Vou *arrancar*.”",
+     "ini": 62.465
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "ini": 64.0,
+   "fim": 66.71,
+   "pedacos": [
+    {
+     "txt": "Tu olhou pro *montinho*.",
+     "ini": 64.0
+    },
+    {
+     "txt": "Quinze anos *regando*.",
+     "ini": 65.38
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "ini": 67.41,
+   "fim": 68.995,
+   "pedacos": [
+    {
+     "txt": "E a rua inteira, *rindo*.",
+     "ini": 67.41
+    }
+   ]
+  },
+  {
+   "id": "d5",
+   "ini": 69.795,
+   "fim": 70.585,
+   "pedacos": [
+    {
+     "txt": "“Pode *arrancar*.”",
+     "ini": 69.795
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "ini": 71.885,
+   "fim": 73.965,
+   "pedacos": [
+    {
+     "txt": "O machado desceu",
+     "ini": 71.885
+    },
+    {
+     "txt": "*uma* vez.",
+     "ini": 73.24
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "ini": 74.965,
+   "fim": 76.025,
+   "pedacos": [
+    {
+     "txt": "E o chão *gritou*.",
+     "ini": 74.965
+    }
+   ]
+  },
+  {
+   "id": "e3",
+   "ini": 77.025,
+   "fim": 82.095,
+   "pedacos": [
+    {
+     "txt": "A torre *entortou*.",
+     "ini": 77.025
+    },
+    {
+     "txt": "A rua rachou no *meio*.",
+     "ini": 78.425
+    },
+    {
+     "txt": "E a árvore do prefeito",
+     "ini": 79.915
+    },
+    {
+     "txt": "começou a *afundar*.",
+     "ini": 80.93
+    }
+   ]
+  },
+  {
+   "id": "e4",
+   "ini": 82.995,
+   "fim": 85.71,
+   "pedacos": [
+    {
+     "txt": "E de dentro do teu montinho,",
+     "ini": 82.995
+    },
+    {
+     "txt": "saiu *luz*.",
+     "ini": 84.78
+    }
+   ]
+  },
+  {
+   "id": "f1",
+   "ini": 86.91,
+   "fim": 88.885,
+   "pedacos": [
+    {
+     "txt": "Tu pegou uma *lanterna*.",
+     "ini": 86.91
+    },
+    {
+     "txt": "E *desceu*.",
+     "ini": 88.27
+    }
+   ]
+  },
+  {
+   "id": "f2",
+   "ini": 89.685,
+   "fim": 91.84,
+   "pedacos": [
+    {
+     "txt": "Achou uma raiz",
+     "ini": 89.685
+    },
+    {
+     "txt": "da grossura de um *braço*.",
+     "ini": 90.51
+    }
+   ]
+  },
+  {
+   "id": "f3",
+   "ini": 92.24,
+   "fim": 93.775,
+   "pedacos": [
+    {
+     "txt": "Depois, de uma *casa*.",
+     "ini": 92.24
+    }
+   ]
+  },
+  {
+   "id": "f4",
+   "ini": 94.175,
+   "fim": 95.67,
+   "pedacos": [
+    {
+     "txt": "Depois, de uma *rua*.",
+     "ini": 94.175
+    }
+   ]
+  },
+  {
+   "id": "f5",
+   "ini": 96.47,
+   "fim": 100.015,
+   "pedacos": [
+    {
+     "txt": "E aí tu sentiu *vento*.",
+     "ini": 96.47
+    },
+    {
+     "txt": "Vento,",
+     "ini": 98.36
+    },
+    {
+     "txt": "embaixo da *terra*.",
+     "ini": 98.795
+    }
+   ]
+  },
+  {
+   "id": "g1",
+   "ini": 101.115,
+   "fim": 103.285,
+   "pedacos": [
+    {
+     "txt": "Porque embaixo da cidade",
+     "ini": 101.115
+    },
+    {
+     "txt": "não tinha *chão*.",
+     "ini": 102.25
+    }
+   ]
+  },
+  {
+   "id": "g2",
+   "ini": 104.385,
+   "fim": 105.955,
+   "pedacos": [
+    {
+     "txt": "Tinha um buraco sem *fim*.",
+     "ini": 104.385
+    }
+   ]
+  },
+  {
+   "id": "g3",
+   "ini": 107.255,
+   "fim": 112.315,
+   "pedacos": [
+    {
+     "txt": "E, segurando todo *mundo*,",
+     "ini": 107.255
+    },
+    {
+     "txt": "de cabeça pra *baixo*,",
+     "ini": 108.75
+    },
+    {
+     "txt": "estava a tua *árvore*.",
+     "ini": 110.175
+    }
+   ]
+  },
+  {
+   "id": "g4",
+   "ini": 115.315,
+   "fim": 118.88,
+   "pedacos": [
+    {
+     "txt": "Ela nunca parou de *crescer*.",
+     "ini": 115.315
+    },
+    {
+     "txt": "Só cresceu pro lado",
+     "ini": 116.535
+    },
+    {
+     "txt": "que a cidade *precisava*.",
+     "ini": 117.605
+    }
+   ]
+  },
+  {
+   "id": "h1",
+   "ini": 120.08,
+   "fim": 122.685,
+   "pedacos": [
+    {
+     "txt": "Mas no lugar do *machado*,",
+     "ini": 120.08
+    },
+    {
+     "txt": "ela estava *rasgando*.",
+     "ini": 121.52
+    }
+   ]
+  },
+  {
+   "id": "h2",
+   "ini": 123.385,
+   "fim": 124.925,
+   "pedacos": [
+    {
+     "txt": "E a cidade começou a *cair*.",
+     "ini": 123.385
+    }
+   ]
+  },
+  {
+   "id": "h3",
+   "ini": 125.825,
+   "fim": 130.135,
+   "pedacos": [
+    {
+     "txt": "Tu não tinha *corda*.",
+     "ini": 125.825
+    },
+    {
+     "txt": "Não tinha *prego*.",
+     "ini": 126.97
+    },
+    {
+     "txt": "Então tu *abraçou*.",
+     "ini": 128.0
+    }
+   ]
+  },
+  {
+   "id": "h4",
+   "ini": 131.335,
+   "fim": 133.5,
+   "pedacos": [
+    {
+     "txt": "“Desculpa”, tu disse.",
+     "ini": 131.335
+    },
+    {
+     "txt": "“Eu tive *vergonha* de ti.”",
+     "ini": 132.12
+    }
+   ]
+  },
+  {
+   "id": "i1",
+   "ini": 135.1,
+   "fim": 137.385,
+   "pedacos": [
+    {
+     "txt": "Lá em cima,",
+     "ini": 135.1
+    },
+    {
+     "txt": "a tua mãe pegou o *regador*.",
+     "ini": 135.945
+    }
+   ]
+  },
+  {
+   "id": "i2",
+   "ini": 137.885,
+   "fim": 140.91,
+   "pedacos": [
+    {
+     "txt": "Ela não sabia o que tinha *embaixo*.",
+     "ini": 137.885
+    },
+    {
+     "txt": "Ela só *acreditava*.",
+     "ini": 139.62
+    }
+   ]
+  },
+  {
+   "id": "i3",
+   "ini": 141.71,
+   "fim": 143.155,
+   "pedacos": [
+    {
+     "txt": "E o chão tremeu *menos*.",
+     "ini": 141.71
+    }
+   ]
+  },
+  {
+   "id": "i4",
+   "ini": 143.955,
+   "fim": 147.16,
+   "pedacos": [
+    {
+     "txt": "Aí veio o *padeiro*.",
+     "ini": 143.955
+    },
+    {
+     "txt": "Veio a *costureira*.",
+     "ini": 145.195
+    },
+    {
+     "txt": "Veio quem *ria*.",
+     "ini": 146.25
+    }
+   ]
+  },
+  {
+   "id": "i5",
+   "ini": 147.66,
+   "fim": 150.97,
+   "pedacos": [
+    {
+     "txt": "E, por último,",
+     "ini": 147.66
+    },
+    {
+     "txt": "com um baldinho desse *tamanho*,",
+     "ini": 148.485
+    },
+    {
+     "txt": "o *prefeito*.",
+     "ini": 150.235
+    }
+   ]
+  },
+  {
+   "id": "i6",
+   "ini": 151.77,
+   "fim": 155.21,
+   "pedacos": [
+    {
+     "txt": "A cidade *inteira*",
+     "ini": 151.77
+    },
+    {
+     "txt": "regando um chão",
+     "ini": 153.01
+    },
+    {
+     "txt": "onde não se via *nada*.",
+     "ini": 153.69
+    }
+   ]
+  },
+  {
+   "id": "j1",
+   "ini": 156.81,
+   "fim": 157.76,
+   "pedacos": [
+    {
+     "txt": "E a água *chegou*.",
+     "ini": 156.81
+    }
+   ]
+  },
+  {
+   "id": "j2",
+   "ini": 159.76,
+   "fim": 161.95,
+   "pedacos": [
+    {
+     "txt": "O corte *fechou*.",
+     "ini": 159.76
+    },
+    {
+     "txt": "A cidade *parou*.",
+     "ini": 160.955
+    }
+   ]
+  },
+  {
+   "id": "j3",
+   "ini": 163.05,
+   "fim": 167.385,
+   "pedacos": [
+    {
+     "txt": "E no teu montinho de *terra*,",
+     "ini": 163.05
+    },
+    {
+     "txt": "pela primeira vez,",
+     "ini": 164.765
+    },
+    {
+     "txt": "nasceu uma *folha*.",
+     "ini": 166.185
+    }
+   ]
+  },
+  {
+   "id": "j4",
+   "ini": 168.885,
+   "fim": 171.88,
+   "pedacos": [
+    {
+     "txt": "*Uma*.",
+     "ini": 168.885
+    },
+    {
+     "txt": "O prefeito mediu.",
+     "ini": 169.575
+    },
+    {
+     "txt": "Três *centímetros*.",
+     "ini": 170.75
+    }
+   ]
+  },
+  {
+   "id": "j5",
+   "ini": 172.88,
+   "fim": 173.775,
+   "pedacos": [
+    {
+     "txt": "E ninguém *riu*.",
+     "ini": 172.88
+    }
+   ]
+  },
+  {
+   "id": "j6",
+   "ini": 175.075,
+   "fim": 179.345,
+   "pedacos": [
+    {
+     "txt": "Hoje, é a menor *sombra* da cidade.",
+     "ini": 175.075
+    },
+    {
+     "txt": "E é onde todo mundo quer *sentar*.",
+     "ini": 177.5
+    }
+   ]
+  },
+  {
+   "id": "k1",
+   "ini": 180.845,
+   "fim": 183.68,
+   "pedacos": [
+    {
+     "txt": "E *tu*?",
+     "ini": 180.845
+    },
+    {
+     "txt": "Quem é que tá te *segurando*,",
+     "ini": 181.53
+    },
+    {
+     "txt": "sem *aparecer*?",
+     "ini": 182.82
+    }
+   ]
+  }
+ ]
+}
