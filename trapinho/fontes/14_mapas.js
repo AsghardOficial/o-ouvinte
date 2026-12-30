@@ -58,7 +58,8 @@ function abreMapa(id, op = {}) {
   portais.length = cravadas.length = efeitos.length = rastros.length = coracoes.length = filaDepois.length = 0; toques.clear(); video.buraco = null; cena.parado = 0; cena.clarao = cena.tremor = 0;
   const c = M.clima || {}; clima.g = c.g === undefined ? 1 : c.g; clima.vento = c.vento || 0; clima.temp = c.temp === undefined ? 22 : c.temp; clima.ar = c.ar === undefined ? true : c.ar;
   novoMundo(M.w || 480, M.h || 208); novaTela(); video.ambiente = (M.ambiente || [.6, .56, .6]).slice(); pintaParede(...(M.parede || [['#4a2c22', '#5c3829', '#6e4532', '#83553c'], 'assoalho']));
-  M.monta(); const q = new Quadro(W, H); M.fundo(q); fundo.set(q.pc); assaLampadas(); mudaTemperatura(clima.temp); if (!op.vazio) for (const x of M.nasce || [W / 2]) new Boneco(x, M.nasceY || achaPiso(x, 40), op.boneco || 'boneco', { esc: M.escala || 1 }); avisar('mapa', M);
+  const lz = M.luzLava || 1; LUZ_R[LAVA] = 1.25 * lz; LUZ_G[LAVA] = .46 * lz; LUZ_B[LAVA] = .08 * lz;
+  video.lavaCalma = !!M.luzLava; M.monta(); const q = new Quadro(W, H); M.fundo(q); fundo.set(q.pc); assaLampadas(); mudaTemperatura(clima.temp); if (!op.vazio) for (const x of M.nasce || [W / 2]) new Boneco(x, M.nasceY || achaPiso(x, 40), op.boneco || 'boneco', { esc: M.escala || 1 }); avisar('mapa', M);
 }
 const maquinas = []; // coisas do mapa que funcionam sozinhas: {passo(dt), desenha()}
 function achaPiso(x, y) { x |= 0; for (let Y = y | 0; Y < H; Y++) if (TIPO[mat[Y * W + x]] === T_SOLIDO) return Y; return H - 12; }

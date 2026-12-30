@@ -23,7 +23,7 @@ const BRINQUEDOS = [
 ];
 const PRESENTES = ['tomate', 'azul', 'verdagua'].map((c, k) => ({ id: '_presente' + k, nome: 'Presente', w: 24, h: 24, des(q) { q.ret(0, 5, 24, 19, c, X_PAPEL, { vert: [3.4, 1.4] }); q.ret(0, 4, 24, 4, c, X_PAPEL, { tom: 1 }); q.ret(10, 4, 4, 20, ['mostarda', 'tomate', 'branco'][k], X_PANO); q.poli([12, 5, 4, 0, 6, 5], ['mostarda', 'tomate', 'branco'][k], X_PANO); q.poli([12, 5, 20, 0, 18, 5], ['mostarda', 'tomate', 'branco'][k], X_PANO); } }));
 mapa('fabrica', {
-  nome: 'Fábrica de brinquedos', dica: 'Puxe a alavanca vermelha: esteira, prensa, serra e um forno no final!', musica: 'fabrica', ambiente: [.5, .5, .57], nasce: [70], nasceY: 66, amb: { motor: .16 },
+  nome: 'Fábrica', dica: 'Puxe a alavanca vermelha: esteira, prensa, serra e um forno no final!', musica: 'fabrica', ambiente: [.5, .5, .57], nasce: [70], nasceY: 66, amb: { motor: .16 },
   parede: [['#23262e', '#343944', '#4a515e', '#69717f'], 'chapa'],
   fundo(q) {
     tijolosP(q, 0, 0, W, 116, '#7a4a3c', '#8c5746', '#5a362e'); for (let y = 116; y < H; y++) for (let x = 0; x < W; x++) { const u = x % 40, v = (y - 116) % 26, i = y * W + x; let c = hex('#4c5a66'); c = mix(c, hex('#39444f'), v * 9); if (!u || !v) c = hex('#28303a'); else if (u === 1 || v === 1) c = mix(c, 0xffffffff, 40); if ((u === 4 || u === 36) && (v === 4 || v === 22)) c = hex('#93a4b0'); q.pm[i] = 1; q.pc[i] = c; }

@@ -22,7 +22,7 @@ const CENA = {
 let h = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8'); const k = h.lastIndexOf('})();'); h = h.slice(0, k) + ';window.__e=s=>eval(s);\n' + h.slice(k); fs.writeFileSync(path.join(TMP, 'jogo.html'), h);
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), pg = await (await nav.newContext({ viewport: { width: 1000, height: 520 }, deviceScaleFactor: 1 })).newPage(), e = s => pg.evaluate(s => window.__e(s), s);
 await pg.goto('file://' + path.join(TMP, 'jogo.html')); await pg.waitForTimeout(700); await pg.evaluate(() => document.getElementById('jogar').click()); await pg.waitForTimeout(500);
-await e("folhaAberta='x';ui.raiz.style.display='none';tMapa=-99;0"); const ids = (await e('MAPAS.map(m=>m.id).join()')).split(',');
+await e("cfg.viu=true;ui.raiz.style.display='none';tMapa=-99;0"); const ids = (await e('MAPAS.filter(m=>!m.mini).map(m=>m.id).join()')).split(',');
 for (const id of ids) {
   await e(`semear(7);abreMapa('${id}',{});tMapa=-99;0`); const c = CENA[id] || ['', 60];
   for (let i = 0; i < c.length; i += 2) await e(`${c[i] || '0'};for(let i=0;i<${c[i + 1]};i++){umQuadro();if(i%3===0)desenhaQuadro()};0`);

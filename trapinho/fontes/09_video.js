@@ -96,7 +96,7 @@ function pintaMundo() {
         if (m === VAZIO) fund[x] = 0;
         else if (t === T_LIQ) {
           const acima = mat[i - W], sup = TIPO[acima] !== T_LIQ && corpoEm[i - W] <= 0; if (sup) fund[x] = 0; else if (fund[x] < 250) fund[x]++; const f = fund[x]; let l;
-          if (m === LAVA) { const n = RUI[((y * 2 - t2) & 63) << 6 | ((x + (RUI[((y + t2) & 63) << 6 | (x & 63)] >> 4)) & 63)], g = lim((tem[i] - 680) / 520, 0, 1); l = COR_FOGO[lim(20 + g * 18 + (n >> 4) + (sup ? 12 : 0), 8, 60) | 0]; if (n < 60 && !sup) l = mix(l, 0x001a1040, 90); brilhaEm(ll + (x >> 2), m, .16 + g * .1); c = l; }
+          if (m === LAVA) { const n = RUI[((y * 2 - t2) & 63) << 6 | ((x + (RUI[((y + t2) & 63) << 6 | (x & 63)] >> 4)) & 63)], g = lim((tem[i] - 680) / 520, 0, 1); l = COR_FOGO[lim(20 + g * 18 + (n >> 4) + (sup ? 12 : 0), 8, 60) | 0]; if (n < 60 && !sup) l = mix(l, 0x001a1040, 90); brilhaEm(ll + (x >> 2), m, .16 + g * .1); c = video.lavaCalma ? mix(l, sup ? 0xff3fd2ff : 0xff1450dc, sup ? 220 : 178) : l; }
           else {
             l = COR[m * 16 + (tin[i] >> 4)]; const onda = RUI[((y * 3 + t1) & 63) << 6 | ((x + t1) & 63)]; if (sup) l = mix(l, 0xffffffff, 96 + (onda >> 3)); else { l = mix(l, ESCURO, Math.min(92, f * 1.7) | 0); if (onda > 196) l = mix(l, 0xffffffff, 26); if (f === 1) l = mix(l, 0xffffffff, 34); }
             c = OPACO[m] < 250 ? mix(c, l, Math.min(250, OPACO[m] + Math.min(56, f))) : l; if (l >>> 24 !== 255) c = meiaLuz(c, l >>> 24); if (LUZ_R[m] + LUZ_G[m] > 0) brilhaEm(ll + (x >> 2), m, .1); if (vid[i] && FLAMA[m]) { const k = COMECHA[CHAMA[m]]; c = k === 1 ? mix(c, 0x00ff9040, 140) : COR_FOGO[(26 + (onda >> 3)) & 63]; brilhaEm(ll + (x >> 2), CHAMA[m], .12); if (sup) fonte(i - W, 244, k); }

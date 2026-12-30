@@ -54,7 +54,9 @@ const mapaLab = (id, f) => mapa(id, Object.assign({}, LABB, f));
 
 /* ---------- 1. laboratorio ---------- */
 mapaLab('lab', {
-  nome: 'Laboratório', dica: 'A sala de teste. Espaço livre para tudo.', musica: 'lab',
-  fundo(q) { paredeLab(q); lampadaLab(q, 66); lampadaLab(q, 192, 8, true); lampadaLab(q, 318); relogioLab(q, 122, 34); reguaLab(q, 162, 130, 194); placaSaida(q, 343, 121); portaLab(q, 340, 132); concretoLab(q); },
-  monta() { sala(); },
+  num: 3, mini: {}, nome: 'Laboratório', dica: 'A sala de teste. Toque numa lâmpada para apagar.', musica: 'lab',
+  luz: [1, 1, 1], X: [66, 192, 318],
+  fundo(q) { const L = this.X.filter((x, k) => this.luz[k]); paredeLab(q, { lamp: L }); this.X.forEach((x, k) => { lampadaLab(q, x, 8, k === 1); if (!this.luz[k]) caixaP(q, x - 13, 9, 27, 2, '#4a4e58'); }); relogioLab(q, 122, 34); reguaLab(q, 162, 130, 194); placaSaida(q, 343, 121); portaLab(q, 340, 132); concretoLab(q); },
+  monta() { sala(); this.luz = [1, 1, 1]; const M = this; maquina({ bot: [[192, 14]], toca(x, y) { // toque numa lampada: apaga ou acende
+    if (y > 24) return false; const k = M.X.findIndex(a => Math.abs(a - x) < 18); if (k < 0) return false; M.luz[k] ^= 1; som('tecla', x, .8); const q = new Quadro(W, H), n = M.luz[0] + M.luz[1] + M.luz[2]; M.fundo(q); fundo.set(q.pc); for (let c = 0; c < 3; c++) video.ambiente[c] = [.4, .62, .82, 1][n]; return true; } }); },
 });

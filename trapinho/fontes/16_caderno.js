@@ -69,15 +69,15 @@ pag('Eletricidade', 'choqueagua', 'e_faisca', 'Choque na água', 'Eletricidade n
 pag('Eletricidade', 'correnteraio', 'tesla', 'Raio que pula', 'Use a Arma de choque com várias coisas juntas.', 'A eletricidade procura o caminho mais fácil e pula de uma coisa para outra.');
 
 /* ---------- boneco ---------- */
-pag('Oficina', 'osso', 'marreta', 'Palito quebrado', 'Uma pancada forte num braço ou perna.', 'Por dentro o Trapinho tem palitos de madeira. Costurar conserta.');
-pag('Oficina', 'membro', 'tesoura', 'Desmontado', 'Arranque um braço ou uma perna.', 'As costuras aguentam bastante, mas não tudo.');
-pag('Oficina', 'cabeca', 'machado', 'Perdeu a cabeça', 'Imagine…', 'Ele ainda dá uns passos antes de perceber.');
-pag('Oficina', 'reviveu', 'desfib', 'De volta!', 'Use o Choque no peito em quem parou.', 'Um choque na hora certa faz o coração voltar ao ritmo.');
-pag('Oficina', 'congelou', 'gelo', 'Boneco picolé', 'Congele o boneco inteiro.', 'Congelado ele não se mexe e fica duro como vidro.');
-pag('Oficina', 'quebragelo', 'marreta', 'Em caquinhos', 'Bata num boneco congelado.', 'Muito frio deixa tudo quebradiço, até borracha.');
-pag('Oficina', 'banana', 'banana', 'Escorregão', 'Deixe uma casca no caminho dele.', 'Sem atrito o pé foge, e o resto do corpo fica para trás.');
-pag('Oficina', 'grampo', 'grampeador', 'Quadro na parede', 'Grampeie o boneco.', 'Um grampo só não segura muito. Vários seguram.');
-pag('Oficina', 'abelha', 'colmeia', 'Fumaça acalma', 'Solte fumaça perto das abelhas.', 'Os apicultores fazem isso: com fumaça elas não sentem o cheiro de alarme.');
+pag('Boneco', 'osso', 'marreta', 'Osso quebrado', 'Uma pancada forte num braço ou perna.', 'Por dentro o boneco tem ossinhos. Consertar põe tudo no lugar.');
+pag('Boneco', 'membro', 'tesoura', 'Desmontado', 'Arranque um braço ou uma perna.', 'As juntas aguentam bastante, mas não tudo.');
+pag('Boneco', 'cabeca', 'machado', 'Perdeu a cabeça', 'Imagine…', 'Ele ainda dá uns passos antes de perceber.');
+pag('Boneco', 'reviveu', 'desfib', 'De volta!', 'Use o Choque no peito em quem parou.', 'Um choque na hora certa faz o coração voltar ao ritmo.');
+pag('Boneco', 'congelou', 'gelo', 'Boneco picolé', 'Congele o boneco inteiro.', 'Congelado ele não se mexe e fica duro como vidro.');
+pag('Boneco', 'quebragelo', 'marreta', 'Em caquinhos', 'Bata num boneco congelado.', 'Muito frio deixa tudo quebradiço, até borracha.');
+pag('Boneco', 'banana', 'banana', 'Escorregão', 'Deixe uma casca no caminho dele.', 'Sem atrito o pé foge, e o resto do corpo fica para trás.');
+pag('Boneco', 'grampo', 'grampeador', 'Quadro na parede', 'Grampeie o boneco.', 'Um grampo só não segura muito. Vários seguram.');
+pag('Boneco', 'abelha', 'colmeia', 'Fumaça acalma', 'Solte fumaça perto das abelhas.', 'Os apicultores fazem isso: com fumaça elas não sentem o cheiro de alarme.');
 
 /* ---------- lugares ---------- */
 pag('Lugares', 'lavado', 'e_sabao', 'Ciclo completo', 'Na Lavanderia, deixe o boneco na máquina até o fim.', 'Na centrifugação a máquina gira tão rápido que a água escapa das roupas.');

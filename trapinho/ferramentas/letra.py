@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Desenha a letra do Trapinho (feita de quadradinhos, com todos os acentos do portugues)
-e grava fontes/letra.css, com a fonte embutida.   Precisa: pip install fonttools brotli"""
+"""Desenha as duas letras do jogo (feitas de quadradinhos, com todos os acentos do portugues):
+"Lab", fina, e "LabN", grossa. Grava fontes/letra.css com as fontes embutidas.   Precisa: pip install fonttools brotli"""
 import base64, io, os, sys
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -22,9 +22,9 @@ H #...# #...# #...# ##### #...# #...# #...#
 I ### .#. .#. .#. .#. .#. ###
 J ..### ...#. ...#. ...#. ...#. #..#. .##..
 K #...# #..#. #.#.. ##... #.#.. #..#. #...#
-L #... #... #... #... #... #... ####
+L #.... #.... #.... #.... #.... #.... #####
 M #...# ##.## #.#.# #.#.# #...# #...# #...#
-N #...# ##..# ##..# #.#.# #..## #..## #...#
+N #...# #...# ##..# #.#.# #..## #...# #...#
 O .###. #...# #...# #...# #...# #...# .###.
 P ####. #...# #...# ####. #.... #.... #....
 Q .###. #...# #...# #...# #.#.# #..#. .##.#
@@ -39,14 +39,14 @@ Y #...# #...# .#.#. ..#.. ..#.. ..#.. ..#..
 Z ##### ....# ...#. ..#.. .#... #.... #####
 0 .###. #...# #...# #.#.# #...# #...# .###.
 1 .#. ##. .#. .#. .#. .#. ###
-2 .###. #...# ....# ..##. .#... #.... #####
-3 .###. #...# ....# ..##. ....# #...# .###.
+2 .###. #...# ....# ...#. ..#.. .#... #####
+3 ##### ...#. ..#.. ...#. ....# #...# .###.
 4 ...#. ..##. .#.#. #..#. ##### ...#. ...#.
 5 ##### #.... ####. ....# ....# #...# .###.
-6 .###. #.... #.... ####. #...# #...# .###.
+6 ..##. .#... #.... ####. #...# #...# .###.
 7 ##### ....# ...#. ..#.. ..#.. ..#.. ..#..
 8 .###. #...# #...# .###. #...# #...# .###.
-9 .###. #...# #...# .#### ....# ....# .###.
+9 .###. #...# #...# .#### ....# ...#. .##..
 b #.... #.... ####. #...# #...# #...# ####.
 d ....# ....# .#### #...# #...# #...# .####
 f ..# .#. ### .#. .#. .#. .#.
@@ -104,12 +104,66 @@ m('- ###', 4); m('– ####', 4); m('— #####', 4); m('= #### .... ####', 3); m(
 m("' # #"); m('" #.# #.#'); m('* #.# .#. #.#', 1); m('° .#. #.# .#.'); m('º .#. #.# .#. ... ###'); m('ª .## #.# .## ... ###'); m('“ #.# #.#'); m('” #.# #.#'); m('‘ # #'); m('’ # #')
 m('♥ .#.#. ##### ##### .###. ..#..', 1); m('★ ..#.. ..#.. ##### .###. .#.#.', 1)
 G['ı'] = (2, ['#'] * 5)
+FINA = G; G = {}                                                    # daqui para baixo, a letra grossa (tracos de 2)
+m('''
+A .####. ##..## ##..## ###### ##..## ##..## ##..##
+B #####. ##..## ##..## #####. ##..## ##..## #####.
+C .####. ##..## ##.... ##.... ##.... ##..## .####.
+D #####. ##..## ##..## ##..## ##..## ##..## #####.
+E ###### ##.... ##.... #####. ##.... ##.... ######
+F ###### ##.... ##.... #####. ##.... ##.... ##....
+G .####. ##..## ##.... ##.### ##..## ##..## .#####
+H ##..## ##..## ##..## ###### ##..## ##..## ##..##
+I #### .##. .##. .##. .##. .##. ####
+J ...### ....## ....## ....## ##..## ##..## .####.
+K ##..## ##.##. ####.. ###... ####.. ##.##. ##..##
+L ##.... ##.... ##.... ##.... ##.... ##.... ######
+M ##...## ###.### ####### ##.#.## ##...## ##...## ##...##
+N ##..## ###.## ###### ##.### ##..## ##..## ##..##
+O .####. ##..## ##..## ##..## ##..## ##..## .####.
+P #####. ##..## ##..## #####. ##.... ##.... ##....
+Q .####. ##..## ##..## ##..## ##.### ##..## .###.#
+R #####. ##..## ##..## #####. ####.. ##.##. ##..##
+S .####. ##..## ##.... .####. ....## ##..## .####.
+T ###### ..##.. ..##.. ..##.. ..##.. ..##.. ..##..
+U ##..## ##..## ##..## ##..## ##..## ##..## .####.
+V ##..## ##..## ##..## ##..## ##..## .####. ..##..
+W ##...## ##...## ##...## ##.#.## ####### ###.### ##...##
+X ##..## ##..## .####. ..##.. .####. ##..## ##..##
+Y ##..## ##..## ##..## .####. ..##.. ..##.. ..##..
+Z ###### ....## ...##. ..##.. .##... ##.... ######
+0 .####. ##..## ##.### ###.## ##..## ##..## .####.
+1 .##. ###. .##. .##. .##. .##. ####
+2 .####. ##..## ....## ...##. ..##.. .##... ######
+3 ###### ...##. ..##.. ...##. ....## ##..## .####.
+4 ...##. ..###. .####. ##.##. ###### ...##. ...##.
+5 ###### ##.... #####. ....## ....## ##..## .####.
+6 ..###. .##... ##.... #####. ##..## ##..## .####.
+7 ###### ##..## ....## ...##. ..##.. ..##.. ..##..
+8 .####. ##..## ##..## .####. ##..## ##..## .####.
+9 .####. ##..## ##..## .##### ....## ...##. .###..
+! ## ## ## ## ## .. ##
+? .####. ##..## ....## ...##. ..##.. ...... ..##..
+/ ....## ....## ...##. ..##.. .##... ##.... ##....
+% ##..# ##..# ...#. ..#.. .#... #..## #..##
+''')
+m('+ ..##.. ..##.. ###### ..##.. ..##..', 1); m('- ####', 3); m('. ## ##', 5); m(', .## .## ##.', 5); m(': ## ## .. ## ##', 1); m('× ##..## .####. ..##.. .####. ##..##', 1); m("' ## ##"); m('° .##. #..# .##.')
+GROSSA = G; G = FINA
 ACENTO = {'´': ['.#', '#.'], '`': ['#.', '.#'], '^': ['.#.', '#.#'], '~': ['.#.#', '#.#.'], '¨': ['#.#']}
 def junta(base, ac):
     t, l = G[base]; a = ACENTO[ac]; w = max(len(l[0]), len(a[0])); pad = lambda s, W: '.' * ((W - len(s) + (ac == '´')) // 2) + s + '.' * (W - len(s) - (W - len(s) + (ac == '´')) // 2)
     return (t - len(a) - 1, [pad(s, w) for s in a] + ['.' * w] + [pad(s, w) for s in l])
-for novo, (b, a) in {'á': 'a´', 'à': 'a`', 'â': 'a^', 'ã': 'a~', 'é': 'e´', 'ê': 'e^', 'í': 'ı´', 'ó': 'o´', 'ô': 'o^', 'õ': 'o~', 'ú': 'u´', 'ü': 'u¨', 'Á': 'A´', 'À': 'A`', 'Â': 'A^', 'Ã': 'A~', 'É': 'E´', 'Ê': 'E^', 'Í': 'I´', 'Ó': 'O´', 'Ô': 'O^', 'Õ': 'O~', 'Ú': 'U´', 'Ü': 'U¨', 'ñ': 'n~'}.items(): G[novo] = junta(b, a)
-for novo, b in (('ç', 'c'), ('Ç', 'C')): t, l = G[b]; w = len(l[0]); G[novo] = (t, l + ['..#' + '.' * (w - 3), '.#.' + '.' * (w - 3)])
+def acentua(Q, minusculas):
+    global G
+    G = Q; T = {'á': 'a´', 'à': 'a`', 'â': 'a^', 'ã': 'a~', 'é': 'e´', 'ê': 'e^', 'í': 'ı´', 'ó': 'o´', 'ô': 'o^', 'õ': 'o~', 'ú': 'u´', 'ü': 'u¨', 'Á': 'A´', 'À': 'A`', 'Â': 'A^', 'Ã': 'A~', 'É': 'E´', 'Ê': 'E^', 'Í': 'I´', 'Ó': 'O´', 'Ô': 'O^', 'Õ': 'O~', 'Ú': 'U´', 'Ü': 'U¨', 'ñ': 'n~', 'Ñ': 'N~'}
+    for novo, (b, a) in T.items():
+        if b in G: G[novo] = junta(b, a)
+    for novo, b in (('ç', 'c'), ('Ç', 'C')):
+        if b in G: t, l = G[b]; w = len(l[0]); G[novo] = (t, l + (['..#' + '.' * (w - 3), '.#.' + '.' * (w - 3)] if minusculas else ['..##..', '.##...']))
+acentua(FINA, True)
+ACENTO = {'´': ['..##', '.##.'], '`': ['##..', '.##.'], '^': ['.##.', '##.##'[:4]], '~': ['.##.#', '#.##.'], '¨': ['##.##']}; ACENTO['^'] = ['.##.', '#..#']
+acentua(GROSSA, False)
+for k in 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁÀÂÃÉÊÍÓÔÕÚÜÑÇ': GROSSA[k.lower()] = GROSSA[k]  # na grossa tudo e maiusculo
 
 def contornos(topo, linhas):
     """bordas do desenho em voltas fechadas (por fora num sentido, furos no outro)"""
@@ -131,21 +185,21 @@ def contornos(topo, linhas):
         n = len(v); voltas.append([v[i] for i in range(n) if (v[i][0] - v[i - 1][0], v[i][1] - v[i - 1][1]) != (v[(i + 1) % n][0] - v[i][0], v[(i + 1) % n][1] - v[i][1])])
     return voltas
 
-nomes = ['.notdef', 'space']; cmap = {32: 'space', 0xA0: 'space'}; desenhos = {}; larg = {'.notdef': (600, 0), 'space': (400, 0)}
 def pena(topo, l):
     p = TTGlyphPen(None)
     for v in contornos(topo, l):
         for i, (x, y) in enumerate(v): (p.lineTo if i else p.moveTo)((x * C, (7 - y) * C))
         p.closePath()
     return p.glyph()
-desenhos['.notdef'] = pena(0, ['####', '#..#', '#..#', '#..#', '#..#', '#..#', '####']); desenhos['space'] = TTGlyphPen(None).glyph()
-for ch, (t, l) in G.items():
-    n = 'u%04X' % ord(ch); nomes.append(n); cmap[ord(ch)] = n; desenhos[n] = pena(t, l); larg[n] = ((len(l[0]) + 1) * C, 0)
-cmap[0x2212] = cmap[0x2010] = cmap[0xAD] = cmap[ord('-')]
-fb = FontBuilder(8 * C, isTTF=True); fb.setupGlyphOrder(nomes); fb.setupCharacterMap(cmap); fb.setupGlyf(desenhos)
-fb.setupHorizontalMetrics({n: (larg[n][0], desenhos[n].xMin if getattr(desenhos[n], 'numberOfContours', 0) else 0) for n in nomes}); fb.setupHorizontalHeader(ascent=900, descent=-200)
-fb.setupNameTable({'familyName': 'Trapinho', 'styleName': 'Regular'}); fb.setupOS2(sTypoAscender=900, sTypoDescender=-200, sTypoLineGap=0, usWinAscent=1000, usWinDescent=200, sxHeight=500, sCapHeight=700); fb.setupPost()
-fb.font.flavor = 'woff2'; b = io.BytesIO(); fb.save(b); d = b.getvalue()
+def fonte(Q, familia, espaco):
+    nomes = ['.notdef', 'space']; cmap = {32: 'space', 0xA0: 'space'}; larg = {'.notdef': (600, 0), 'space': (espaco, 0)}
+    desenhos = {'.notdef': pena(0, ['####', '#..#', '#..#', '#..#', '#..#', '#..#', '####']), 'space': TTGlyphPen(None).glyph()}
+    for ch, (t, l) in Q.items(): n = 'u%04X' % ord(ch); nomes.append(n); cmap[ord(ch)] = n; desenhos[n] = pena(t, l); larg[n] = ((len(l[0]) + 1) * C, 0)
+    cmap[0x2212] = cmap[0x2010] = cmap[0xAD] = cmap[ord('-')]
+    fb = FontBuilder(8 * C, isTTF=True); fb.setupGlyphOrder(nomes); fb.setupCharacterMap(cmap); fb.setupGlyf(desenhos)
+    fb.setupHorizontalMetrics({n: (larg[n][0], desenhos[n].xMin if getattr(desenhos[n], 'numberOfContours', 0) else 0) for n in nomes}); fb.setupHorizontalHeader(ascent=900, descent=-200)
+    fb.setupNameTable({'familyName': familia, 'styleName': 'Regular'}); fb.setupOS2(sTypoAscender=900, sTypoDescender=-200, sTypoLineGap=0, usWinAscent=1000, usWinDescent=200, sxHeight=500, sCapHeight=700); fb.setupPost()
+    fb.font.flavor = 'woff2'; b = io.BytesIO(); fb.save(b); d = b.getvalue(); print(f'{familia}: {len(nomes)} letras, {len(d)} bytes')
+    return '@font-face{font-family:"%s";src:url(data:font/woff2;base64,%s) format("woff2");font-display:block}\n' % (familia, base64.b64encode(d).decode())
 with open(os.path.join(AQUI, '..', 'fontes', 'letra.css'), 'w', encoding='utf8') as f:
-    f.write('/* feito por ferramentas/letra.py: nao mexa aqui */\n@font-face{font-family:"Trapinho";src:url(data:font/woff2;base64,%s) format("woff2");font-display:block}\n' % base64.b64encode(d).decode())
-print(f'{len(nomes)} letras, {len(d)} bytes'); 
+    f.write('/* feito por ferramentas/letra.py: nao mexa aqui */\n' + fonte(FINA, 'Lab', 400) + fonte(GROSSA, 'LabN', 400))

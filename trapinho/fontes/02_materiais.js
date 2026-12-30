@@ -81,9 +81,9 @@ const BRASA = material('Brasa', T_PO, { dens: 700, cap: 1.2, cond: .4, t: 720, d
 const FELPA = material('Algodão', T_PO, { dens: 130, cap: .5, cond: .02, flama: .5, ign: 210, queima: 26, fumaca: .05, duro: 1, vivo: 1, acida: .25, cores: ['#efe4cf', '#fbf3e2', '#ffffff', '#e0d2b8'], escorre: .12 });
 
 /* ---------- liquidos ---------- */
-const AGUA = material('Água', T_LIQ, { dens: 1000, espalha: 8, cap: 4, cond: .5, t: 21, frio: 0, quente: 100, elet: .986, vivo: 1, opaco: 150, cores: ['#3a9fd0', '#42a9d8', '#4bb3df'] });
-const AGUASAL = material('Água salgada', T_LIQ, { dens: 1030, espalha: 8, cap: 3.8, cond: .5, t: 21, frio: -14, quente: 104, elet: .998, vivo: 1, opaco: 160, cores: ['#4fb1c9', '#5abccf', '#66c6d6'] });
-const OLEO = material('Óleo', T_LIQ, { dens: 920, espalha: 5, escorre: .7, cap: 2, cond: .16, flama: .05, ign: 340, queima: 190, fumaca: .16, vivo: 1, acida: .05, opaco: 200, cores: ['#c89a24', '#d5a930', '#e0b640'] });
+const AGUA = material('Água', T_LIQ, { dens: 1000, espalha: 8, cap: 4, cond: .5, t: 21, frio: 0, quente: 100, elet: .986, vivo: 1, opaco: 150, cores: ['#3a84dc', '#4492e6', '#52a4f0'] });
+const AGUASAL = material('Água salgada', T_LIQ, { dens: 1030, espalha: 8, cap: 3.8, cond: .5, t: 21, frio: -14, quente: 104, elet: .998, vivo: 1, opaco: 160, cores: ['#4a9ed0', '#56acd8', '#66bae2'] });
+const OLEO = material('Óleo', T_LIQ, { dens: 920, espalha: 5, escorre: .7, cap: 2, cond: .16, flama: .05, ign: 340, queima: 190, fumaca: .16, vivo: 1, acida: .05, opaco: 226, cores: ['#3c2c20', '#4a382a', '#5c4738'] });
 const GASOLINA = material('Gasolina', T_LIQ, { dens: 740, espalha: 9, cap: 1.8, cond: .12, flama: .85, ign: 260, queima: 46, fumaca: .1, vivo: 1, acida: .05, opaco: 160, cores: ['#e8a0a8', '#efabb2', '#f4b8bc'] });
 const ALCOOL = material('Álcool', T_LIQ, { dens: 789, espalha: 9, cap: 2, cond: .14, flama: .6, ign: 360, queima: 60, vivo: 1, quente: 79, muda: .03, opaco: 90, cores: ['#d7e6f2', '#e1edf6', '#ebf4fa'] });
 const ACIDO = material('Ácido', T_LIQ, { dens: 1220, espalha: 7, cap: 3, cond: .4, elet: .996, quente: 180, vivo: 1, luz: [.12, .3, .04], brilha: 150, opaco: 190, cores: ['#8fd02e', '#9edb3a', '#b2e84e'] });
