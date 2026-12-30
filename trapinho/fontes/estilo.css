@@ -20,10 +20,6 @@ button:focus-visible{box-shadow:0 0 0 1u #5fcfff}
 .bt.lig{--f:rgba(58,46,36,.92);--l:rgba(255,171,92,.35)}
 .bt.apaga{opacity:.45}
 
-/* ---------- pilula do canto ---------- */
-#pilula{position:absolute;left:calc(var(--e) + 8u);top:calc(var(--c) + 6u);width:70u;height:22u;border-radius:11u;background:rgba(18,18,21,.93);display:flex;align-items:center;justify-content:space-around;padding:0 4u;z-index:9}
-#pilula button{width:20u;height:22u;display:flex;align-items:center;justify-content:center}
-#pilula button:active{opacity:.55}
 
 /* ---------- barra de cima ---------- */
 #cima{position:absolute;right:calc(var(--d) + 96u);top:calc(var(--c) + 4.5u);display:flex;gap:2u;z-index:3}
@@ -34,7 +30,7 @@ button:focus-visible{box-shadow:0 0 0 1u #5fcfff}
 #caos canvas+canvas{position:absolute;right:3u;top:21.5u}
 #caos:active canvas:first-child{transform:translateY(1u)}
 #caos.espera canvas:first-child{filter:brightness(.72) saturate(.8)}
-#gente{position:absolute;left:calc(var(--e) + 13u);top:calc(var(--c) + 40u);width:24u;z-index:6}
+#gente{position:absolute;left:calc(var(--e) + 8u);top:calc(var(--c) + 6u);width:24u;z-index:6}
 #gente b{position:absolute;left:21u;top:-2u;min-width:8u;height:8u;padding:0 1u 0 1u;background:#45487a;font:7u/8u LabN;text-align:center;text-shadow:1u 0 #111320,-1u 0 #111320,0 1u #111320,0 -1u #111320,1u 1u #111320}
 
 /* ---------- painel do boneco ---------- */
@@ -79,8 +75,8 @@ button:focus-visible{box-shadow:0 0 0 1u #5fcfff}
 #sombra{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity .14s,visibility 0s .14s;z-index:4}
 .aberta #sombra{opacity:1;visibility:visible;transition:opacity .14s}
 .aberta #cima,.aberta #caos,.aberta #cinto,.aberta #dica{display:none}
-.aberta #gente{left:calc(var(--e) + 172u);top:calc(var(--c) + 31u)}
-#gaveta{position:absolute;left:var(--e);top:calc(var(--c) + 29u);bottom:0;width:168u;background:var(--pontos,none) 0 0/2w 2w #0f111b;transform:translateX(calc(-100% - 20u - var(--e)));visibility:hidden;transition:transform .16s steps(5),visibility 0s .16s;z-index:5;font:8w/1 Lab,monospace;image-rendering:pixelated}
+.aberta #gente{left:calc(var(--e) + 172u);top:calc(var(--c) + 6u)}
+#gaveta{position:absolute;left:var(--e);top:var(--c);bottom:0;width:168u;background:var(--pontos,none) 0 0/2w 2w #0f111b;transform:translateX(calc(-100% - 20u - var(--e)));visibility:hidden;transition:transform .16s steps(5),visibility 0s .16s;z-index:5;font:8w/1 Lab,monospace;image-rendering:pixelated}
 .aberta #gaveta{transform:none;visibility:visible;transition:transform .16s steps(5)}
 #gaveta::before{content:"";position:absolute;left:0;top:0;right:0;height:1w;background:linear-gradient(90deg,var(--cor1,#ffab5c) 30%,rgba(15,17,27,0) 96%)}
 #gaveta::after{content:"";position:absolute;right:0;top:0;bottom:0;width:1w;background:#2c324c}
@@ -186,7 +182,7 @@ button:focus-visible{box-shadow:0 0 0 1u #5fcfff}
 
 /* ---------- celular em pe ---------- */
 .pe #cima{right:auto;left:50%;transform:translateX(-50%);top:calc(var(--c) + 34u)}
-.pe #gente{left:calc(var(--e) + 5u);top:calc(var(--c) + 60u)}
+.pe #gente{left:calc(var(--e) + 8u);top:calc(var(--c) + 6u)}
 .pe #painel,.pe #esconde{top:calc(var(--c) + 60u)}
 .pe #giro,.pe #tam{bottom:calc(var(--b) + 39u)}
 .pe #detona{bottom:calc(var(--b) + 67u)}

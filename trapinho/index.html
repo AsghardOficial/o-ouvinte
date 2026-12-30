@@ -36,10 +36,6 @@ button:focus-visible{box-shadow:0 0 0 calc(var(--u)*1) #5fcfff}
 .bt.lig{--f:rgba(58,46,36,.92);--l:rgba(255,171,92,.35)}
 .bt.apaga{opacity:.45}
 
-/* ---------- pilula do canto ---------- */
-#pilula{position:absolute;left:calc(var(--e) + calc(var(--u)*8));top:calc(var(--c) + calc(var(--u)*6));width:calc(var(--u)*70);height:calc(var(--u)*22);border-radius:calc(var(--u)*11);background:rgba(18,18,21,.93);display:flex;align-items:center;justify-content:space-around;padding:0 calc(var(--u)*4);z-index:9}
-#pilula button{width:calc(var(--u)*20);height:calc(var(--u)*22);display:flex;align-items:center;justify-content:center}
-#pilula button:active{opacity:.55}
 
 /* ---------- barra de cima ---------- */
 #cima{position:absolute;right:calc(var(--d) + calc(var(--u)*96));top:calc(var(--c) + calc(var(--u)*4.5));display:flex;gap:calc(var(--u)*2);z-index:3}
@@ -50,7 +46,7 @@ button:focus-visible{box-shadow:0 0 0 calc(var(--u)*1) #5fcfff}
 #caos canvas+canvas{position:absolute;right:calc(var(--u)*3);top:calc(var(--u)*21.5)}
 #caos:active canvas:first-child{transform:translateY(calc(var(--u)*1))}
 #caos.espera canvas:first-child{filter:brightness(.72) saturate(.8)}
-#gente{position:absolute;left:calc(var(--e) + calc(var(--u)*13));top:calc(var(--c) + calc(var(--u)*40));width:calc(var(--u)*24);z-index:6}
+#gente{position:absolute;left:calc(var(--e) + calc(var(--u)*8));top:calc(var(--c) + calc(var(--u)*6));width:calc(var(--u)*24);z-index:6}
 #gente b{position:absolute;left:calc(var(--u)*21);top:calc(var(--u)*-2);min-width:calc(var(--u)*8);height:calc(var(--u)*8);padding:0 calc(var(--u)*1) 0 calc(var(--u)*1);background:#45487a;font:calc(var(--u)*7)/calc(var(--u)*8) LabN;text-align:center;text-shadow:calc(var(--u)*1) 0 #111320,calc(var(--u)*-1) 0 #111320,0 calc(var(--u)*1) #111320,0 calc(var(--u)*-1) #111320,calc(var(--u)*1) calc(var(--u)*1) #111320}
 
 /* ---------- painel do boneco ---------- */
@@ -95,8 +91,8 @@ button:focus-visible{box-shadow:0 0 0 calc(var(--u)*1) #5fcfff}
 #sombra{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity .14s,visibility 0s .14s;z-index:4}
 .aberta #sombra{opacity:1;visibility:visible;transition:opacity .14s}
 .aberta #cima,.aberta #caos,.aberta #cinto,.aberta #dica{display:none}
-.aberta #gente{left:calc(var(--e) + calc(var(--u)*172));top:calc(var(--c) + calc(var(--u)*31))}
-#gaveta{position:absolute;left:var(--e);top:calc(var(--c) + calc(var(--u)*29));bottom:0;width:calc(var(--u)*168);background:var(--pontos,none) 0 0/calc(var(--w)*2) calc(var(--w)*2) #0f111b;transform:translateX(calc(-100% - calc(var(--u)*20) - var(--e)));visibility:hidden;transition:transform .16s steps(5),visibility 0s .16s;z-index:5;font:calc(var(--w)*8)/1 Lab,monospace;image-rendering:pixelated}
+.aberta #gente{left:calc(var(--e) + calc(var(--u)*172));top:calc(var(--c) + calc(var(--u)*6))}
+#gaveta{position:absolute;left:var(--e);top:var(--c);bottom:0;width:calc(var(--u)*168);background:var(--pontos,none) 0 0/calc(var(--w)*2) calc(var(--w)*2) #0f111b;transform:translateX(calc(-100% - calc(var(--u)*20) - var(--e)));visibility:hidden;transition:transform .16s steps(5),visibility 0s .16s;z-index:5;font:calc(var(--w)*8)/1 Lab,monospace;image-rendering:pixelated}
 .aberta #gaveta{transform:none;visibility:visible;transition:transform .16s steps(5)}
 #gaveta::before{content:"";position:absolute;left:0;top:0;right:0;height:calc(var(--w)*1);background:linear-gradient(90deg,var(--cor1,#ffab5c) 30%,rgba(15,17,27,0) 96%)}
 #gaveta::after{content:"";position:absolute;right:0;top:0;bottom:0;width:calc(var(--w)*1);background:#2c324c}
@@ -202,7 +198,7 @@ button:focus-visible{box-shadow:0 0 0 calc(var(--u)*1) #5fcfff}
 
 /* ---------- celular em pe ---------- */
 .pe #cima{right:auto;left:50%;transform:translateX(-50%);top:calc(var(--c) + calc(var(--u)*34))}
-.pe #gente{left:calc(var(--e) + calc(var(--u)*5));top:calc(var(--c) + calc(var(--u)*60))}
+.pe #gente{left:calc(var(--e) + calc(var(--u)*8));top:calc(var(--c) + calc(var(--u)*6))}
 .pe #painel,.pe #esconde{top:calc(var(--c) + calc(var(--u)*60))}
 .pe #giro,.pe #tam{bottom:calc(var(--b) + calc(var(--u)*39))}
 .pe #detona{bottom:calc(var(--b) + calc(var(--u)*67))}
@@ -4495,8 +4491,7 @@ function passoCaos(n) {
 /* ---------- montar a tela ---------- */
 function montaUi() {
   const R = ui.raiz = document.getElementById('ui'); { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.fillStyle = '#151720'; x.fillRect(1, 1, 1, 1); document.documentElement.style.setProperty('--pontos', `url(${c.toDataURL()})`); }
-  // pilula do canto: ajuda, caderno e som
-  ui.som = toqueEm('', 'Som', () => { cfg.mudo = !cfg.mudo; aplicaOp(); som('tecla', undefined, .6); }, FIG.som(cfg.mudo)); ui.pilula = el('div', '', toqueEm('', 'Como jogar', () => abreGaveta('opcoes', null, 'ajuda'), FIG.duvida()), toqueEm('', 'Caderno', () => abreGaveta('opcoes', null, 'caderno'), FIG.livro()), ui.som); ui.pilula.id = 'pilula';
+  
   // barra de cima
   ui.pausa = bota('', 'Pausar', () => { som('tecla', undefined, .5); pausa(tempo.vel !== 0); }, FIG.pausa()); ui.vel = bota('', 'Velocidade', () => { mudaVeloc((tempo.k || 0) + 1); som('tempo', undefined, .3, lim(tempo.x, .6, 1.5)); }, el('span', '', '1x')); ui.cura = bota('cura', 'Curar', costuraTodos, el('span', '', 'CURAR')); ui.limpa = bota('limpa', 'Limpar', () => { limpa('tudo'); }, el('span', '', 'LIMPAR'));
   ui.desfaz = bota('', 'Desfazer', () => { if (desfaz()) som('rasga', undefined, .3, 1.5); else { som('erro', undefined, .4); aviso('Nada para desfazer', '', null, null, 1300); } }, FIG.desfaz()); ui.menu = bota('', 'Menu', () => abreGaveta(), FIG.menu()); ui.cima = el('div', '', ui.pausa, ui.vel, ui.cura, ui.limpa, ui.desfaz, ui.menu); ui.cima.id = 'cima';
@@ -4510,7 +4505,7 @@ function montaUi() {
   ui.giro = el('div', '', roda('Girar para a esquerda', FIG.giraE(), -1), roda('Girar para a direita', FIG.giraD(), 1)); ui.giro.id = 'giro'; ui.numTam = el('b', '', '3'); ui.tam = el('div', '', bota('', 'Diminuir', () => mudaTamanho(-1), FIG.menos()), el('div', 'bt num', el('span', '', 'TAM'), ui.numTam), bota('', 'Aumentar', () => mudaTamanho(1), FIG.mais())); ui.tam.id = 'tam';
   ui.detona = bota('', 'Detonar', () => detonaTudo(), 'DETONAR'); ui.detona.id = 'detona'; ui.detona.style.display = 'none';
   ui.dica = el('div'); ui.dica.id = 'dica'; ui.avisos = el('div'); ui.avisos.id = 'avisos'; ui.faixa = el('div'); ui.faixa.id = 'faixa'; ui.sombra = el('div'); ui.sombra.id = 'sombra'; ui.sombra.addEventListener('pointerdown', e => { e.preventDefault(); fechaGaveta(); });
-  const painel = montaPainel(); R.append(painel, ui.esconde, ui.cinto, ui.dica, ui.faixa, ui.cima, ui.caos, ui.sombra, ui.gente, montaGaveta(), ui.giro, ui.tam, ui.detona, ui.avisos, ui.pilula); poePainel(cfg.painel); tamanho = lim(cfg.tam | 0 || 3, 1, 5); mudaTamanho(0); mudaVeloc(0); pintaCinto(); marcaEscolhido(); passoCaos(0);
+  const painel = montaPainel(); R.append(painel, ui.esconde, ui.cinto, ui.dica, ui.faixa, ui.cima, ui.caos, ui.sombra, ui.gente, montaGaveta(), ui.giro, ui.tam, ui.detona, ui.avisos); poePainel(cfg.painel); tamanho = lim(cfg.tam | 0 || 3, 1, 5); mudaTamanho(0); mudaVeloc(0); pintaCinto(); marcaEscolhido(); passoCaos(0);
 }
 function passoUi(n) {
   if (!ui.raiz) return; passoPainel(n); passoCaos(n); if (n % 12) return; const g = String(bonecos.length); poeTexto(ui.numGente, g); const d = corpos.some(b => b.item && b.item.id === 'controle' && !b.pedaco); if (ui._d !== d) { ui._d = d; ui.detona.style.display = d ? '' : 'none'; }
@@ -4526,7 +4521,7 @@ function ajeita(ja) { cam.cima = cam.esq = cam.dir = 0; cam.baixo = 0; enquadra(
 const GOSMAS = { azul: null, verde: ['#1f8a3c', '#3cc25a', '#8af09a'], vermelha: ['#8e1f24', '#b42c2c', '#cf4038'], rosa: ['#c2347e', '#f05aa8', '#ffa8d4'], arcoiris: ['#e0483e', '#f0a03a', '#f4dc4a', '#5cc46a', '#4a9ae0', '#a060d8'] };
 let _corRech = null;
 function mudaGosma(id) { const o = TINTA * 16; if (!_corRech) _corRech = [COR.slice(o, o + 16), CORB[TINTA]]; tinta.liga = id !== 'nada'; const c = GOSMAS[id]; if (!c) { COR.set(_corRech[0], o); CORB[TINTA] = _corRech[1]; return; } for (let k = 0; k < 16; k++) COR[o + k] = c.length > 3 ? hex(c[(k / 16 * c.length) | 0]) : mix(hex(c[0]), hex(c[2]), k * 16); CORB[TINTA] = hex(c[1]); }
-function aplicaOp() { Som.volume(cfg.mudo ? 0 : cfg.som / 10); Som.volMusica(cfg.mudo ? 0 : cfg.musica / 10 * .8); if (ui.som) ui.som.replaceChildren(FIG.som(cfg.mudo)); ajustes.passeia = cfg.passeia; ajustes.larga = cfg.larga; const q = cfg.bonito ? 1 : 0; if (video.qual !== q) { video.qual = q; mede(); } mudaGosma(cfg.gosma); salvaOp(); }
+function aplicaOp() { Som.volume(cfg.mudo ? 0 : cfg.som / 10); Som.volMusica(cfg.mudo ? 0 : cfg.musica / 10 * .8); ajustes.passeia = cfg.passeia; ajustes.larga = cfg.larga; const q = cfg.bonito ? 1 : 0; if (video.qual !== q) { video.qual = q; mede(); } mudaGosma(cfg.gosma); salvaOp(); }
 
 /* ---------- o que o jogo avisa ---------- */
 ouvir('descoberta', p => { som('descoberta', undefined, .8); if (ui.avisos) aviso('Descoberta: ' + p.nome, p.fato, ITEM[p.icone] || FIG.livro, () => abreGaveta('opcoes', null, 'pag_' + p.id), 4800, 'nova'); });
@@ -4587,7 +4582,7 @@ const titulo = (nome, n) => el('div', 'secao', nome, n === undefined ? null : el
 const escolhas = (lista, atual, muda) => { const d = el('div', 'escolhas deg'); for (const [v, n] of lista) { const b = toqueEm('deg' + (v === atual ? ' sel' : ''), n, () => { for (const q of d.children) q.classList.remove('sel'); b.classList.add('sel'); som('tecla', undefined, .5); muda(v); }, n); d.append(b); } return d; };
 const linhaOp = (nome, sub, larga, ...x) => el('div', 'linha' + (larga ? ' larga' : ''), el('span', '', nome, sub ? el('small', '', sub) : null), x);
 const simNao = (nome, sub, k, muda) => linhaOp(nome, sub, false, escolhas([[true, 'Sim'], [false, 'Não']], !!cfg[k], v => { cfg[k] = v; if (muda) muda(v); aplicaOp(); }));
-const volumeOp = (nome, k) => { const n = el('b', '', String(cfg[k])), m = d => { cfg[k] = lim(cfg[k] + d, 0, 10); cfg.mudo = false; n.textContent = cfg[k]; aplicaOp(); som('tecla', undefined, .6); }; return linhaOp(nome, null, false, el('div', 'escolhas deg', toqueEm('', nome + ' mais baixo', () => m(-1), '-'), n, toqueEm('', nome + ' mais alto', () => m(1), '+'))); };
+const volumeOp = (nome, k) => { const n = el('b', '', String(cfg[k])), m = d => { cfg[k] = lim(cfg[k] + d, 0, 10); n.textContent = cfg[k]; aplicaOp(); som('tecla', undefined, .6); }; return linhaOp(nome, null, false, el('div', 'escolhas deg', toqueEm('', nome + ' mais baixo', () => m(-1), '-'), n, toqueEm('', nome + ' mais alto', () => m(1), '+'))); };
 const acao = (nome, f, c = '') => toqueEm('acao ' + c, nome, f, nome);
 const folha = (f, nome, texto, c = '') => { const q = el('div', 'quadro'), p = el('div', 'pag ' + c, q, el('div', '', el('b', '', nome), texto)); if (typeof f === 'string') q.textContent = f; else preguica(p, () => q.append(figura(f, 16))); return p; };
 
@@ -4601,7 +4596,7 @@ function listaMundo() {
 }
 function listaOpcoes() {
   const no = el('div'), marca = (id, e) => { e.dataset.p = id; return e; }; let tel = null; if (document.fullscreenEnabled && document.documentElement.requestFullscreen) tel = linhaOp('Tela cheia', null, false, escolhas([[true, 'Sim'], [false, 'Não']], !!document.fullscreenElement, v => { const p = v ? document.documentElement.requestFullscreen({ navigationUI: 'hide' }) : document.fullscreenElement && document.exitFullscreen(); if (p && p.catch) p.catch(() => { }); }));
-  no.append(titulo('SOM'), volumeOp('Som', 'som'), volumeOp('Música', 'musica'), titulo('JOGO'), linhaOp('Cor da gosma', null, true, escolhas([['azul', 'Azul'], ['verde', 'Verde'], ['rosa', 'Rosa'], ['arcoiris', 'Cores'], ['nada', 'Sem']], cfg.gosma, v => { cfg.gosma = v; aplicaOp(); })), simNao('Boneco passeia', 'Anda sozinho quando está bem.', 'passeia'), simNao('Largar a arma', 'Ao soltar o dedo, ela cai no chão.', 'larga'), simNao('Fechar o menu', 'Fecha sozinho quando você escolhe.', 'fecha'), simNao('Nome do poder', 'Aparece grande na tela.', 'faixa'),
+  no.append(titulo('SOM'), volumeOp('Som', 'som'), volumeOp('Música', 'musica'), simNao('Sem som', 'Cala tudo de uma vez.', 'mudo'), titulo('JOGO'), linhaOp('Cor da gosma', null, true, escolhas([['azul', 'Azul'], ['verde', 'Verde'], ['rosa', 'Rosa'], ['arcoiris', 'Cores'], ['nada', 'Sem']], cfg.gosma, v => { cfg.gosma = v; aplicaOp(); })), simNao('Boneco passeia', 'Anda sozinho quando está bem.', 'passeia'), simNao('Largar a arma', 'Ao soltar o dedo, ela cai no chão.', 'larga'), simNao('Fechar o menu', 'Fecha sozinho quando você escolhe.', 'fecha'), simNao('Nome do poder', 'Aparece grande na tela.', 'faixa'),
     titulo('TELA'), simNao('Câmera segue', 'Quando a tela está de perto.', 'segue'), simNao('Luz bonita', 'Escolha Não se o aparelho esquentar.', 'bonito'), tel || '', marca('caderno', titulo('CADERNO', `${_sabe.size}/${CADERNO.length}`)));
   for (const p of CADERNO) { const tem = sabe(p.id); no.append(marca('pag_' + p.id, folha(tem ? ITEM[p.icone] || FIG.livro : '?', tem ? p.nome : '? ? ?', tem ? p.fato : p.pista, tem ? '' : 'falta'))); }
   no.append(el('div', 'acoes', acao('Apagar caderno', b => { if (b._c) { esqueceTudo(); b.textContent = 'Apagado'; } else { b._c = true; b.textContent = 'Toque de novo'; } }, 'verm')), marca('ajuda', titulo('COMO JOGAR')));

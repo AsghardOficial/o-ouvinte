@@ -124,8 +124,7 @@ function passoCaos(n) {
 /* ---------- montar a tela ---------- */
 function montaUi() {
   const R = ui.raiz = document.getElementById('ui'); { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.fillStyle = '#151720'; x.fillRect(1, 1, 1, 1); document.documentElement.style.setProperty('--pontos', `url(${c.toDataURL()})`); }
-  // pilula do canto: ajuda, caderno e som
-  ui.som = toqueEm('', 'Som', () => { cfg.mudo = !cfg.mudo; aplicaOp(); som('tecla', undefined, .6); }, FIG.som(cfg.mudo)); ui.pilula = el('div', '', toqueEm('', 'Como jogar', () => abreGaveta('opcoes', null, 'ajuda'), FIG.duvida()), toqueEm('', 'Caderno', () => abreGaveta('opcoes', null, 'caderno'), FIG.livro()), ui.som); ui.pilula.id = 'pilula';
+  
   // barra de cima
   ui.pausa = bota('', 'Pausar', () => { som('tecla', undefined, .5); pausa(tempo.vel !== 0); }, FIG.pausa()); ui.vel = bota('', 'Velocidade', () => { mudaVeloc((tempo.k || 0) + 1); som('tempo', undefined, .3, lim(tempo.x, .6, 1.5)); }, el('span', '', '1x')); ui.cura = bota('cura', 'Curar', costuraTodos, el('span', '', 'CURAR')); ui.limpa = bota('limpa', 'Limpar', () => { limpa('tudo'); }, el('span', '', 'LIMPAR'));
   ui.desfaz = bota('', 'Desfazer', () => { if (desfaz()) som('rasga', undefined, .3, 1.5); else { som('erro', undefined, .4); aviso('Nada para desfazer', '', null, null, 1300); } }, FIG.desfaz()); ui.menu = bota('', 'Menu', () => abreGaveta(), FIG.menu()); ui.cima = el('div', '', ui.pausa, ui.vel, ui.cura, ui.limpa, ui.desfaz, ui.menu); ui.cima.id = 'cima';
@@ -139,7 +138,7 @@ function montaUi() {
   ui.giro = el('div', '', roda('Girar para a esquerda', FIG.giraE(), -1), roda('Girar para a direita', FIG.giraD(), 1)); ui.giro.id = 'giro'; ui.numTam = el('b', '', '3'); ui.tam = el('div', '', bota('', 'Diminuir', () => mudaTamanho(-1), FIG.menos()), el('div', 'bt num', el('span', '', 'TAM'), ui.numTam), bota('', 'Aumentar', () => mudaTamanho(1), FIG.mais())); ui.tam.id = 'tam';
   ui.detona = bota('', 'Detonar', () => detonaTudo(), 'DETONAR'); ui.detona.id = 'detona'; ui.detona.style.display = 'none';
   ui.dica = el('div'); ui.dica.id = 'dica'; ui.avisos = el('div'); ui.avisos.id = 'avisos'; ui.faixa = el('div'); ui.faixa.id = 'faixa'; ui.sombra = el('div'); ui.sombra.id = 'sombra'; ui.sombra.addEventListener('pointerdown', e => { e.preventDefault(); fechaGaveta(); });
-  const painel = montaPainel(); R.append(painel, ui.esconde, ui.cinto, ui.dica, ui.faixa, ui.cima, ui.caos, ui.sombra, ui.gente, montaGaveta(), ui.giro, ui.tam, ui.detona, ui.avisos, ui.pilula); poePainel(cfg.painel); tamanho = lim(cfg.tam | 0 || 3, 1, 5); mudaTamanho(0); mudaVeloc(0); pintaCinto(); marcaEscolhido(); passoCaos(0);
+  const painel = montaPainel(); R.append(painel, ui.esconde, ui.cinto, ui.dica, ui.faixa, ui.cima, ui.caos, ui.sombra, ui.gente, montaGaveta(), ui.giro, ui.tam, ui.detona, ui.avisos); poePainel(cfg.painel); tamanho = lim(cfg.tam | 0 || 3, 1, 5); mudaTamanho(0); mudaVeloc(0); pintaCinto(); marcaEscolhido(); passoCaos(0);
 }
 function passoUi(n) {
   if (!ui.raiz) return; passoPainel(n); passoCaos(n); if (n % 12) return; const g = String(bonecos.length); poeTexto(ui.numGente, g); const d = corpos.some(b => b.item && b.item.id === 'controle' && !b.pedaco); if (ui._d !== d) { ui._d = d; ui.detona.style.display = d ? '' : 'none'; }
@@ -155,7 +154,7 @@ function ajeita(ja) { cam.cima = cam.esq = cam.dir = 0; cam.baixo = 0; enquadra(
 const GOSMAS = { azul: null, verde: ['#1f8a3c', '#3cc25a', '#8af09a'], vermelha: ['#8e1f24', '#b42c2c', '#cf4038'], rosa: ['#c2347e', '#f05aa8', '#ffa8d4'], arcoiris: ['#e0483e', '#f0a03a', '#f4dc4a', '#5cc46a', '#4a9ae0', '#a060d8'] };
 let _corRech = null;
 function mudaGosma(id) { const o = TINTA * 16; if (!_corRech) _corRech = [COR.slice(o, o + 16), CORB[TINTA]]; tinta.liga = id !== 'nada'; const c = GOSMAS[id]; if (!c) { COR.set(_corRech[0], o); CORB[TINTA] = _corRech[1]; return; } for (let k = 0; k < 16; k++) COR[o + k] = c.length > 3 ? hex(c[(k / 16 * c.length) | 0]) : mix(hex(c[0]), hex(c[2]), k * 16); CORB[TINTA] = hex(c[1]); }
-function aplicaOp() { Som.volume(cfg.mudo ? 0 : cfg.som / 10); Som.volMusica(cfg.mudo ? 0 : cfg.musica / 10 * .8); if (ui.som) ui.som.replaceChildren(FIG.som(cfg.mudo)); ajustes.passeia = cfg.passeia; ajustes.larga = cfg.larga; const q = cfg.bonito ? 1 : 0; if (video.qual !== q) { video.qual = q; mede(); } mudaGosma(cfg.gosma); salvaOp(); }
+function aplicaOp() { Som.volume(cfg.mudo ? 0 : cfg.som / 10); Som.volMusica(cfg.mudo ? 0 : cfg.musica / 10 * .8); ajustes.passeia = cfg.passeia; ajustes.larga = cfg.larga; const q = cfg.bonito ? 1 : 0; if (video.qual !== q) { video.qual = q; mede(); } mudaGosma(cfg.gosma); salvaOp(); }
 
 /* ---------- o que o jogo avisa ---------- */
 ouvir('descoberta', p => { som('descoberta', undefined, .8); if (ui.avisos) aviso('Descoberta: ' + p.nome, p.fato, ITEM[p.icone] || FIG.livro, () => abreGaveta('opcoes', null, 'pag_' + p.id), 4800, 'nova'); });
