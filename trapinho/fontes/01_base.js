@@ -46,6 +46,7 @@ function hex(s) {
 const paraHex = c => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map(v => v.toString(16).padStart(2, '0')).join('');
 /* mistura a com b; t vai de 0 a 256. mantem o A de a */
 function mix(a, b, t) {
+  t |= 0; // sem isto a fracao vaza de uma cor para a outra
   const rb = a & 0xff00ff, g = a & 0x00ff00;
   return ((a & 0xff000000) | ((rb + ((((b & 0xff00ff) - rb) * t) >> 8)) & 0xff00ff) | ((g + ((((b & 0x00ff00) - g) * t) >> 8)) & 0x00ff00)) >>> 0;
 }

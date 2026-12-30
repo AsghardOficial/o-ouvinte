@@ -1,6 +1,32 @@
 /* ============================================================================
    14b_mapas_casa: Lavanderia, Cozinha, Banheiro e Aquario.
    ========================================================================== */
+/* ---------- a oficina ---------- */
+mapa('oficina', {
+  nome: 'Oficina', dica: 'Um ateliê com mesa de madeira e luz quente.', w: 480, h: 208, ambiente: [.74, .69, .74], nasce: [214],
+  parede: [['#4a2c22', '#5c3829', '#6e4532', '#83553c'], 'assoalho'],
+  fundo(q) {
+    papel(q, 0, 0, W, 144, '#3a6268', '#437076', BORDA_FLOR); tabuasV(q, 0, 144, W, H, 'madeira', 15); rodape(q, 0, 141, W, 'madeira');
+    janela(q, 54, 40, 58, 66, ['#1c2350', '#6a4a7c'], { estrelas: 26, lua: [.72, .25, 7], cortina: 'tomate', fora: (Q, x, y, w, h) => { for (let k = 0; k < 7; k++) { const u = x + k * 9 - 2, a = 12 + ((ruido(k, 2, 9) * 16) | 0); for (let v = 0; v < a; v++) for (let s = 0; s < 9; s++) if (u + s >= x && u + s < x + w) { const tel = v < 4 && Math.abs(s - 4) > v + 1; if (!tel) Q.pc[(y + h - a + v) * Q.w + u + s] = hex((s === 3 || s === 6) && v > 6 && v % 5 < 2 && ruido(k, v, s) < .6 ? '#f3c25a' : '#1d1a38'); } } } });
+    // quadro de ferramentas
+    q.ret(136, 46, 74, 50, 'papelao', 1, { vert: [2.6, 1.6] }); q.ret(136, 46, 74, 2, 'madeira', 1); q.ret(136, 94, 74, 2, 'madeira', 1, { tom: -1 }); for (let y = 52; y < 92; y += 6) for (let x = 141; x < 208; x += 6) q.ponto(x, y, '#6a4a2c', 1);
+    q.barra(150, 56, 156, 80, 1.6, .8, 'aco', 1); q.barra(158, 56, 151, 80, 1.6, .8, 'aco', 1); q.elip(149, 55, 3.6, 3.6, 'tomate', 1); q.elip(159, 55, 3.6, 3.6, 'tomate', 1); q.elip(149, 55, 1.7, 1.7, 'papelao', 1); q.elip(159, 55, 1.7, 1.7, 'papelao', 1); // tesoura
+    q.ret(170, 54, 5, 36, 'mostarda', 1, { horiz: [3.4, 1.6] }); for (let v = 56; v < 90; v += 3) q.linha(170, v, v % 2 ? 171 : 172, v, '#7a4a14', 1); // regua
+    q.elip(191, 63, 8, 8, 'azul', 1); q.elip(191, 63, 4.6, 4.6, 'branco', 1); q.elip(191, 63, 1.6, 1.6, 'ferro', 1); q.ret(191, 69, 15, 3, 'mostarda', 1); // fita metrica
+    q.barra(184, 80, 202, 86, .7, .7, 'aco', 1); q.elip(184, 80, 1.8, 1.8, 'tomate', 1); q.barra(186, 89, 203, 78, .7, .7, 'aco', 1); q.elip(203, 78, 1.8, 1.8, 'mostarda', 1);
+    // prateleiras com linhas, botoes e bichinhos
+    prateleira(q, 246, 58, 104); carretel(q, 250, 58, 'tomate'); carretel(q, 261, 58, 'mostarda', 14); carretel(q, 272, 58, 'verdagua'); pote(q, 286, 58, ['tomate', 'azul', 'mostarda', 'verde']); pote(q, 301, 58, ['lilas', 'rosa', 'creme'], 10, 12); livro(q, 318, 58, 16, 'azul'); livro(q, 322, 58, 14, 'tomate'); livro(q, 326, 58, 17, 'verde', 5); livro(q, 332, 58, 15, 'mostarda');
+    prateleira(q, 262, 92, 88); q.elip(276, 83, 7, 8, 'lilas', 1); q.elip(271, 74, 2.6, 4, 'lilas', 1); q.elip(281, 74, 2.6, 4, 'lilas', 1); q.ponto(273, 81, '#1b1016', 1); q.ponto(278, 81, '#1b1016', 1); q.ponto(276, 84, '#fccfe0', 1); // coelho
+    carretel(q, 292, 92, 'azul', 13); carretel(q, 302, 92, 'laranja'); carretel(q, 313, 92, 'rosa', 15); q.elip(332, 85, 7, 7, 'verdagua', 1); q.barra(325, 88, 339, 81, .6, .6, 'verdagua', 1, { tom: 1 }); q.barra(328, 79, 337, 90, .6, .6, 'verdagua', 1, { tom: 1 });
+    relogioParede(q, 228, 34, 13); moldura(q, 366, 34, 34, 30); q.bits(374, 40, ['.aa.aa.', 'aaaaaaa', 'aaaaaaa', '.aaaaa.', '..aaa..', '...a...'], { a: '#c9553f' }); escrevePapel(q, 372, 52, 'pano', '#5a3a2a');
+    // manequim
+    q.barra(432, 128, 432, 194, 1.5, 1.5, 'madeira', 1); q.barra(420, 195, 444, 195, 1.6, 1.6, 'madeira', 1); q.poli([420, 74, 444, 74, 450, 84, 445, 104, 451, 128, 413, 128, 419, 104, 414, 84], 'papelao', 1, { horiz: [3.8, .8] }); q.elip(432, 71, 5, 5, 'madeira', 1); for (let v = 78; v < 128; v += 3) q.ponto(432, v, '#7a5a38', 1); q.linha(414, 104, 450, 104, '#7a5a38', 1); q.ret(414, 82, 36, 3, 'tomate', 1);
+    recua(q, '#2a1c34', 84); pendente(q, 170, 30, 'verdagua', { f: 1.3, r: 230 }); pendente(q, 356, 24, 'verdagua', { f: 1.3, r: 230 }); video.lampadas.push({ x: 84, y: 74, r: 120, f: .35, cor: [.45, .55, 1] });
+  },
+  monta() {
+    moldeMundo(); const c = chaoY(); mesa(330, c - 40, 96, 39); bloco(4, c - 74, 46, c - 71, MADEIRA); bloco(4, c - 70, 6, c - 60, MADEIRA); bloco(20, c - 70, 22, c - 64, MADEIRA);
+  },
+});
 /* agua que uma maquina poe e tira */
 function enche(x0, y0, x1, y1, m, n, t) { for (let k = 0; k < n; k++) { const i = ((y0 + rnd() * (y1 - y0 + 1)) | 0) * W + ((x0 + rnd() * (x1 - x0 + 1)) | 0); if (mat[i] === VAZIO && corpoEm[i] <= 0) poe(i, m, t); } }
 function contaEm(x0, y0, x1, y1, f) { let n = 0; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (f(mat[y * W + x])) n++; return n; }

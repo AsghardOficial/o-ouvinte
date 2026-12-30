@@ -4,6 +4,7 @@
    e o icone da gaveta, sempre em pixel limpo.
    ========================================================================== */
 const TONS = {
+  boneco: ['#8c8d91', '#b9bac0', '#d7d9df', '#e9ebf0', '#f9fbff'], tabua: ['#6b4526', '#93643a', '#bd8a55', '#d6a874', '#f0cf9e'], chapa: ['#414a56', '#67727f', '#8f9cab', '#b4c0cc', '#e4edf4'], feno: ['#8a6820', '#b98f38', '#dfbd62', '#f0d587', '#fbedb8'], saco: ['#7a5a36', '#a07c50', '#c8a474', '#dcbd92', '#f0dab8'],
   pano: ['#a3764c', '#cda577', '#e9cea2', '#f7e8c9', '#fffaf0'], tomate: ['#6e1f24', '#9f302d', '#d14d3a', '#ea745c', '#f9ab90'], mostarda: ['#7a4a14', '#ad7320', '#dda036', '#f0c35c', '#fbe29a'], verdagua: ['#124843', '#1f6a60', '#2f9482', '#58b8a2', '#9cdcc8'],
   jeans: ['#22345c', '#314d80', '#466ea8', '#6f98cc', '#a9c8ea'], lilas: ['#40285e', '#5f4088', '#8562b0', '#ab8bd0', '#d5bfec'], madeira: ['#4a2818', '#6e3f24', '#98603a', '#bf8652', '#e2b57c'], nogueira: ['#2c1810', '#452818', '#653c25', '#875637', '#ab7850'],
   aco: ['#39434f', '#5f6e7c', '#8fa0ad', '#bfccd5', '#f4f9fb'], ferro: ['#1c2028', '#2e343f', '#474f5c', '#687280', '#98a3ae'], latao: ['#6b4410', '#9c6a1a', '#cf9a30', '#efc659', '#fdeba6'], cobre: ['#5e2614', '#8c3f20', '#bd6236', '#df8d5a', '#f8c296'],

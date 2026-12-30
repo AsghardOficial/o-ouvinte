@@ -50,32 +50,6 @@ const chaoY = () => H - 12;
 function mesa(x, y, w, h, m = MADEIRA) { bloco(x, y, x + w, y + 3, m); bloco(x + 4, y + 4, x + 7, y + h, m); bloco(x + w - 7, y + 4, x + w - 4, y + h, m); }
 function tanque(x, y, w, h, m = VIDRO, esp = 2) { bloco(x, y, x + esp, y + h, m); bloco(x + w - esp, y, x + w, y + h, m); bloco(x, y + h - esp, x + w, y + h, m); }
 
-/* ---------- 1. a oficina ---------- */
-mapa('oficina', {
-  nome: 'Oficina', dica: 'A casa do Trapinho. Espaço livre, mesa de costura e luz quente.', w: 480, h: 208, ambiente: [.74, .69, .74], nasce: [214],
-  parede: [['#4a2c22', '#5c3829', '#6e4532', '#83553c'], 'assoalho'],
-  fundo(q) {
-    papel(q, 0, 0, W, 144, '#3a6268', '#437076', BORDA_FLOR); tabuasV(q, 0, 144, W, H, 'madeira', 15); rodape(q, 0, 141, W, 'madeira');
-    janela(q, 54, 40, 58, 66, ['#1c2350', '#6a4a7c'], { estrelas: 26, lua: [.72, .25, 7], cortina: 'tomate', fora: (Q, x, y, w, h) => { for (let k = 0; k < 7; k++) { const u = x + k * 9 - 2, a = 12 + ((ruido(k, 2, 9) * 16) | 0); for (let v = 0; v < a; v++) for (let s = 0; s < 9; s++) if (u + s >= x && u + s < x + w) { const tel = v < 4 && Math.abs(s - 4) > v + 1; if (!tel) Q.pc[(y + h - a + v) * Q.w + u + s] = hex((s === 3 || s === 6) && v > 6 && v % 5 < 2 && ruido(k, v, s) < .6 ? '#f3c25a' : '#1d1a38'); } } } });
-    // quadro de ferramentas
-    q.ret(136, 46, 74, 50, 'papelao', 1, { vert: [2.6, 1.6] }); q.ret(136, 46, 74, 2, 'madeira', 1); q.ret(136, 94, 74, 2, 'madeira', 1, { tom: -1 }); for (let y = 52; y < 92; y += 6) for (let x = 141; x < 208; x += 6) q.ponto(x, y, '#6a4a2c', 1);
-    q.barra(150, 56, 156, 80, 1.6, .8, 'aco', 1); q.barra(158, 56, 151, 80, 1.6, .8, 'aco', 1); q.elip(149, 55, 3.6, 3.6, 'tomate', 1); q.elip(159, 55, 3.6, 3.6, 'tomate', 1); q.elip(149, 55, 1.7, 1.7, 'papelao', 1); q.elip(159, 55, 1.7, 1.7, 'papelao', 1); // tesoura
-    q.ret(170, 54, 5, 36, 'mostarda', 1, { horiz: [3.4, 1.6] }); for (let v = 56; v < 90; v += 3) q.linha(170, v, v % 2 ? 171 : 172, v, '#7a4a14', 1); // regua
-    q.elip(191, 63, 8, 8, 'azul', 1); q.elip(191, 63, 4.6, 4.6, 'branco', 1); q.elip(191, 63, 1.6, 1.6, 'ferro', 1); q.ret(191, 69, 15, 3, 'mostarda', 1); // fita metrica
-    q.barra(184, 80, 202, 86, .7, .7, 'aco', 1); q.elip(184, 80, 1.8, 1.8, 'tomate', 1); q.barra(186, 89, 203, 78, .7, .7, 'aco', 1); q.elip(203, 78, 1.8, 1.8, 'mostarda', 1);
-    // prateleiras com linhas, botoes e bichinhos
-    prateleira(q, 246, 58, 104); carretel(q, 250, 58, 'tomate'); carretel(q, 261, 58, 'mostarda', 14); carretel(q, 272, 58, 'verdagua'); pote(q, 286, 58, ['tomate', 'azul', 'mostarda', 'verde']); pote(q, 301, 58, ['lilas', 'rosa', 'creme'], 10, 12); livro(q, 318, 58, 16, 'azul'); livro(q, 322, 58, 14, 'tomate'); livro(q, 326, 58, 17, 'verde', 5); livro(q, 332, 58, 15, 'mostarda');
-    prateleira(q, 262, 92, 88); q.elip(276, 83, 7, 8, 'lilas', 1); q.elip(271, 74, 2.6, 4, 'lilas', 1); q.elip(281, 74, 2.6, 4, 'lilas', 1); q.ponto(273, 81, '#1b1016', 1); q.ponto(278, 81, '#1b1016', 1); q.ponto(276, 84, '#fccfe0', 1); // coelho
-    carretel(q, 292, 92, 'azul', 13); carretel(q, 302, 92, 'laranja'); carretel(q, 313, 92, 'rosa', 15); q.elip(332, 85, 7, 7, 'verdagua', 1); q.barra(325, 88, 339, 81, .6, .6, 'verdagua', 1, { tom: 1 }); q.barra(328, 79, 337, 90, .6, .6, 'verdagua', 1, { tom: 1 });
-    relogioParede(q, 228, 34, 13); moldura(q, 366, 34, 34, 30); q.bits(374, 40, ['.aa.aa.', 'aaaaaaa', 'aaaaaaa', '.aaaaa.', '..aaa..', '...a...'], { a: '#c9553f' }); escrevePapel(q, 372, 52, 'pano', '#5a3a2a');
-    // manequim
-    q.barra(432, 128, 432, 194, 1.5, 1.5, 'madeira', 1); q.barra(420, 195, 444, 195, 1.6, 1.6, 'madeira', 1); q.poli([420, 74, 444, 74, 450, 84, 445, 104, 451, 128, 413, 128, 419, 104, 414, 84], 'papelao', 1, { horiz: [3.8, .8] }); q.elip(432, 71, 5, 5, 'madeira', 1); for (let v = 78; v < 128; v += 3) q.ponto(432, v, '#7a5a38', 1); q.linha(414, 104, 450, 104, '#7a5a38', 1); q.ret(414, 82, 36, 3, 'tomate', 1);
-    recua(q, '#2a1c34', 84); pendente(q, 170, 30, 'verdagua', { f: 1.3, r: 230 }); pendente(q, 356, 24, 'verdagua', { f: 1.3, r: 230 }); video.lampadas.push({ x: 84, y: 74, r: 120, f: .35, cor: [.45, .55, 1] });
-  },
-  monta() {
-    moldeMundo(); const c = chaoY(); mesa(330, c - 40, 96, 39); bloco(4, c - 74, 46, c - 71, MADEIRA); bloco(4, c - 70, 6, c - 60, MADEIRA); bloco(20, c - 70, 22, c - 64, MADEIRA);
-  },
-});
 function escrevePapel(q, x, y, s, c) { for (const ch of s) { const l = LETRA[ch] || LETRA['?']; for (let v = 0; v < 5; v++) for (let u = 0; u < 3; u++) if (+l[v] & (4 >> u)) q.ponto(x + u, y + v, c, 1); x += 4; } }
 
 /* ---------- abrir um mapa ---------- */
@@ -84,7 +58,7 @@ function abreMapa(id, op = {}) {
   portais.length = cravadas.length = efeitos.length = rastros.length = coracoes.length = filaDepois.length = 0; toques.clear(); video.buraco = null; cena.parado = 0; cena.clarao = cena.tremor = 0;
   const c = M.clima || {}; clima.g = c.g === undefined ? 1 : c.g; clima.vento = c.vento || 0; clima.temp = c.temp === undefined ? 22 : c.temp; clima.ar = c.ar === undefined ? true : c.ar;
   novoMundo(M.w || 480, M.h || 208); novaTela(); video.ambiente = (M.ambiente || [.6, .56, .6]).slice(); pintaParede(...(M.parede || [['#4a2c22', '#5c3829', '#6e4532', '#83553c'], 'assoalho']));
-  M.monta(); const q = new Quadro(W, H); M.fundo(q); fundo.set(q.pc); assaLampadas(); mudaTemperatura(clima.temp); if (!op.vazio) for (const x of M.nasce || [W / 2]) new Boneco(x, M.nasceY || achaPiso(x, 40), op.boneco || 'trapinho', { esc: M.escala || 1 }); avisar('mapa', M);
+  M.monta(); const q = new Quadro(W, H); M.fundo(q); fundo.set(q.pc); assaLampadas(); mudaTemperatura(clima.temp); if (!op.vazio) for (const x of M.nasce || [W / 2]) new Boneco(x, M.nasceY || achaPiso(x, 40), op.boneco || 'boneco', { esc: M.escala || 1 }); avisar('mapa', M);
 }
 const maquinas = []; // coisas do mapa que funcionam sozinhas: {passo(dt), desenha()}
 function achaPiso(x, y) { x |= 0; for (let Y = y | 0; Y < H; Y++) if (TIPO[mat[Y * W + x]] === T_SOLIDO) return Y; return H - 12; }

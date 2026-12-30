@@ -28,7 +28,9 @@ const X_PANO = px({ d: .42, vida: 34, fla: .3, ig: 235, q: 90, ac: .3, chupa: 1,
   X_CARVAO = px({ d: .3, vida: 5, vira: CINZA, ac: .1, at: .8, som: 'pano' }),
   X_CHUMBO = px({ d: 8, vida: 900, el: 1, cd: .3, fun: 1500, vira: METALIQ, ac: .01, at: .6, pu: .03, som: 'metal' }),
   X_BOTAO = px({ d: 1.1, vida: 120, ac: .02, at: .5, pu: .3, som: 'plastico' }),
-  X_GESSO = px({ d: 1.6, vida: 60, fra: 1, ac: .1, at: .8, som: 'pedra' });
+  X_GESSO = px({ d: 1.6, vida: 60, fra: 1, ac: .1, at: .8, som: 'pedra' }),
+  X_PELE = px({ d: .7, vida: 34, fla: .24, ig: 240, q: 120, ac: .3, chupa: .3, at: .85, pu: .03, som: 'pano' }),
+  X_MIOLO = px({ d: .74, vida: 18, fla: .1, ig: 260, q: 60, ac: .4, chupa: .2, at: .9, som: 'gosma' });
 
 /* casca convexa de um retangulo do desenho; devolve [pontos, area, quantos pixels] */
 function casca(pm, bw, x0, y0, x1, y1, maxV) {
@@ -108,7 +110,7 @@ function carimba() {
         const u = Math.floor(u0), v = Math.floor(v0); if (u < 0 || v < 0 || u >= bw || v >= bh) continue; const q = v * bw + u, p = pm[q]; if (!p) continue;
         let cor = pc[q];
         if (tinge) {
-          if (raioX && b.boneco) cor = p === X_OSSO || p === X_METAL || p === X_BOTAO ? 0x00ffffff : 0x00301018; else {
+          if (raioX && b.boneco) cor = p === X_OSSO || p === X_METAL || b.di && b.di[q] === X_OSSO ? 0x00ffffff : 0x00301018; else {
             if (frio) cor = mix(cor, 0xfff8dcae, (frio * 170) | 0); if (molha) cor = mix(cor, 0xff4a3020, molha | 0); if (quente) cor = meiaLuz(mix(cor, COR_BRASA[(quente * 63) | 0], 60 + ((quente * 190) | 0)), 255 - ((quente * 235) | 0));
             if (y > b.nivelAgua && b.corAgua) cor = mix(cor, b.corAgua, 72); if (b.brilho) cor = meiaLuz(cor, 255 - b.brilho);
           }
@@ -141,6 +143,7 @@ function soltaPixel(b, i, vx, vy, modo) { // o pixel vira particula ou quadradin
   if (b.di && b.di[i] && modo !== 'tudo' && modo !== 'some') { abrePixel(b, i); if (rnd() < .3) solta(P_DETRITO, x, y, vx * .6 + rs(60), vy * .6 - rnd() * 60, cor, 50 + ri(70)); return; }
   if (b.di) b.di[i] = 0; b.pm[i] = 0; if (b.pq[i]) { b.pq[i] = 0; b.nq--; } b.sujo = true;
   if (modo === 'some') return;
+  if (p === X_MIOLO) { if (rnd() < .5) goteja(x, y, vx * .6 + rs(60), vy * .6 - rnd() * 70, TINTA); return; }
   if (p === X_RECHEIO || ((p === X_PANO || p === X_LINHA) && rnd() < .35)) { if (rnd() < .6) solta(P_FELPA, x, y, vx * .5 + rs(50), vy * .5 - rnd() * 50, p === X_RECHEIO ? um(_felpas) : cor, 100 + ri(120)); }
   else if (PXVIRA[p] && (PXFRA[p] || p === X_CARVAO) && rnd() < .55) goteja(x, y, vx + rs(60), vy - rnd() * 60, PXVIRA[p]);
   else if (rnd() < .7) solta(P_DETRITO, x, y, vx + rs(70), vy - rnd() * 80, cor, 80 + ri(120));
@@ -214,7 +217,7 @@ function queimaCorpo(b) {
     if (rnd() < .05) { const l = lugarDoPixel(b, i), q = (l[1] | 0) * W + (l[0] | 0) - W * ri(3); if (q > W && q < N - W) { if (mat[q] === VAZIO) { mat[q] = FOGO; vid[q] = 10 + ri(18); tem[q] = 850; acorda(q); chQuente[CHI[q]] = 3; } else if (FLAMA[mat[q]] && rnd() < FLAMA[mat[q]]) acende(q); } }
     if (rnd() < .03) pc[i] = mix(pc[i], 0xff101218, 70);
     if (pq[i] < 1) {
-      b.nq--; const p = pm[i]; if (b.di) b.di[i] = 0; if (p === X_PANO && rnd() < .5 || p === X_MADEIRA || p === X_OSSO || p === X_COURO || p === X_PLAST) { pm[i] = X_CARVAO; pc[i] = um(_queimado); b.pv[i] = 5; b.sujo2 = b.chamuscado = true; } else soltaPixel(b, i, 0, -20, rnd() < .7 ? 'some' : '');
+      b.nq--; const p = pm[i]; if (b.di) b.di[i] = 0; if ((p === X_PANO || p === X_PELE) && rnd() < .5 || p === X_MADEIRA || p === X_OSSO || p === X_COURO || p === X_PLAST) { pm[i] = X_CARVAO; pc[i] = um(_queimado); b.pv[i] = 5; b.sujo2 = b.chamuscado = true; } else soltaPixel(b, i, 0, -20, rnd() < .7 ? 'some' : '');
       if (rnd() < .3 && b.boneco) b.boneco.perdeu(b, .25);
     }
   }
