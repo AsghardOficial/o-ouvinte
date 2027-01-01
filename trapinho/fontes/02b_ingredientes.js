@@ -160,6 +160,7 @@ const CLORO = material('Gás tóxico', T_GAS, { cap: .1, cond: .04, sobe: -.35, 
 const ENXOGAS = material('Gás de enxofre', T_GAS, { cap: .1, cond: .04, sobe: .2, some: .005, opaco: 70, cores: ['#d8d4a0', '#e2deb0', '#ecead0'] });
 const FOGOVERDE = material('Fogo verde', T_FOGO, { t: 1000, cap: .3, cond: .6, luz: [.2, .9, .25], brilha: 0, cores: ['#4cf06a'] });
 const NMAT2 = _prox;
+for (const m of [MILHO, OVO, OVOFRITO, MASSA, PAO, MASSABOLO, BOLO]) COND[m] = .6; // assa por igual, sem levar a vida toda
 for (const f of MAT) if (f.id >= NMAT && f.tipo === T_SOLIDO && ![ISOPOR, COBRE, CRISAZUL, CRISSAL, PENEIRA, FOGAO, FREEZER, MANTEIGA, OVOFRITO].includes(f.id)) ACEITA[f.id] = 1;
 for (const m of [GELO, CERA, BORRACHA, CONCRETO, AREIA, SAL, ACUCAR, FARINHA]) ACEITA[m] = 1; PEGACOR[PAO] = .6; PEGACOR[BOLO] = .8; for (let m = 0; m < NMAT2; m++) if (MIS[m]) VIVO[m] = 1;
 

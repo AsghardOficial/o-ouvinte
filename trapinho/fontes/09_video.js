@@ -87,6 +87,7 @@ function pintaMundo() {
           if (OPACO[m] < 250) c = mix(fundo[i], c, OPACO[m]);
         }
         if (y > 3 && y < H - 1) { if (corpoEm[i - W] > 0) c = mix(c, ESCURO, 96); else if (corpoEm[i - W * 2] > 0) c = mix(c, ESCURO, 64); else if (corpoEm[i - W * 3] > 0) c = mix(c, ESCURO, 34); } const mt = temMancha && pintado ? manchas[i] : 0; if (mt) c = mix(c, mt, (mt >>> 24) * .8 | 0); // sombra de quem esta em cima, e as manchas
+        if (m === FOGAO && y && TIPO[mat[i - W]] !== T_SOLIDO && corpoEm[i - W] <= 0) { c = mix(c, hex('#ff7a1e'), 150); if (x % 5 !== 0) fonte(i - W, 150 + (RUI[((x >> 1) + q & 63) << 6 | (x & 63)] >> 2), 0); brilhaEm(ll + (x >> 2), FOGO, .09); }
         if (m === ESTEIRA_D || m === ESTEIRA_E) { if (!vid[i]) { const s = m === ESTEIRA_D ? -(q >> 1) : q >> 1; if (((x + s) & 7) < 2) c = mix(c, 0xffb0a8b8, 80); } }
         else if (vid[i] && FLAMA[m]) { c = ((q >> 1) + x + y * 3) % 5 < 2 ? COR_FOGO[30 + (RUI[((y - q) & 63) << 6 | (x & 63)] >> 3)] : mix(c, ESCURO, 130); brilhaEm(ll + (x >> 2), FOGO, .1); if (TIPO[mat[i - W]] !== T_SOLIDO) fonte(i - W, 216, COMECHA[CHAMA[m]]); else if (TIPO[mat[i - 1]] !== T_SOLIDO) fonte(i - 1, 150, 0); else if (TIPO[mat[i + 1]] !== T_SOLIDO) fonte(i + 1, 150, 0); }
         const T = tem[i]; if (T > 430) { const g = lim((T - 430) / 900, 0, 1); c = meiaLuz(mix(c, COR_BRASA[(g * 63) | 0], (70 + g * 186) | 0), 255 - ((g * 245) | 0)); const l = ll + (x >> 2); eR[l] += g * .12; eG[l] += g * .05; eB[l] += g * .012; eC[l] += g * .06; } else if (T < -18) c = mix(c, 0xfffff0dc, Math.min(110, -T) | 0);

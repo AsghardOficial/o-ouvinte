@@ -6,7 +6,7 @@ mapaLab('misturas', {
   num: 3, mini: { boneco: [38, 34], frente(q, c) { q.r(6, c - 11, 10, 11, '#a9dcd6').r(8, c - 11, 6, 9, '#2f86ee').r(8, c - 6, 6, 4, '#3fc06a'); q.r(21, c - 9, 9, 9, '#a9dcd6').r(23, c - 9, 5, 7, '#ff6ab8'); q.r(47, c - 8, 12, 6, '#9dafba').r(49, c - 8, 8, 4, '#8d5940').r(47, c - 2, 12, 2, '#e8501a'); q.r(63, c - 7, 9, 5, '#9dafba').r(65, c - 7, 5, 3, '#ffc05a').r(63, c - 2, 9, 2, '#74a0c0'); } },
   nome: 'Misturas', dica: 'Encha os potes, mexa com a Colher e veja no que dá. O botão lava tudo.', musica: 'lab', nasce: [192],
   monta() {
-    sala(); bloco(18, 168, 166, 193, PAREDE); bloco(218, 168, 366, 193, PAREDE); const t0 = tamanho; tamanho = 3; fazPote(40, 120, v => 10 + v * 3, 34, VIDRO); fazPote(78, 120, v => 10 + v * 3, 34, VIDRO); fazPote(130, 120, () => 29, 42, VIDRO); ITEM.v_balao.toca(246, 120); ITEM.v_fogao.toca(298, 120); ITEM.v_forma.toca(341, 120); tamanho = t0;
+    sala(); bloco(18, 168, 166, 193, PAREDE); bloco(218, 168, 366, 193, PAREDE); const t0 = tamanho; tamanho = 3; fazPote(40, 120, v => 10 + v * 3, 34, VIDRO); fazPote(78, 120, v => 10 + v * 3, 34, VIDRO); fazPote(130, 120, () => 29, 42, VIDRO); ITEM.v_balao.toca(246, 120); ITEM.v_forma.toca(341, 120); ITEM.v_fogao.toca(298, 120); tamanho = t0;
     maquina({ bot: [[192, 92]], toca(x, y) { if (!noBotao(x, y, 192, 92)) return false; for (let i = 0; i < N; i++) { const t = TIPO[mat[i]], m = mat[i]; if (m && m !== PAREDE && ![VIDRO, METAL, FOGAO, FREEZER].includes(m) && t !== T_VAZIO) { tira(i); tem[i] = clima.temp; } } limpaManchas(); som('agua', x, .8); som('tecla', x, .8); return true; }, desenha() { botaoLuz(192, 92, '#5cb8ff'); } });
   },
   fundo(q) {
