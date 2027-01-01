@@ -329,7 +329,7 @@ const VAZIO = material('Ar', T_VAZIO, { cap: .06, cond: .3 });
 const PAREDE = material('Parede', T_SOLIDO, { cap: 3, cond: .015, duro: 1e9, cores: ['#5a3c34', '#6b483c', '#7a5444', '#8a614e'], atrito: .8 });
 const MADEIRA = material('Madeira', T_SOLIDO, { cap: 1.6, cond: .06, duro: 26, flama: .09, ign: 300, queima: 60, resto: 'CINZA', restop: .35, fumaca: .05, acida: .06, vivo: 1, cores: ['#6e3f24', '#82502d', '#925d34', '#a56d3e', '#b57d49'], atrito: .7, textura: 'madeira' });
 const METAL = material('Metal', T_SOLIDO, { cap: 2.4, cond: .95, duro: 110, elet: 1, quente: 1500, acida: .025, vivo: 1, cores: ['#5d6b78', '#738492', '#8798a5', '#9dafba', '#bccbd3'], atrito: .45, textura: 'metal' });
-const VIDRO = material('Vidro', T_SOLIDO, { cap: 1.8, cond: .14, duro: 7, quente: 1200, muda: .05, vivo: 1, cores: ['#a9dcd6', '#bfe8e0', '#d9f5ee'], atrito: .35, opaco: 110, textura: 'vidro' });
+const VIDRO = material('Vidro', T_SOLIDO, { cap: 1.8, cond: .14, duro: 7, quente: 1200, muda: .05, vivo: 1, cores: ['#a9dcd6', '#bfe8e0', '#d9f5ee'], atrito: .35, opaco: 146, textura: 'vidro' });
 const PEDRA = material('Pedra', T_SOLIDO, { cap: 2.4, cond: .22, duro: 60, quente: 1250, muda: .04, acida: .03, cores: ['#54505a', '#67626c', '#77727b', '#8a858c'], atrito: .85, textura: 'pedra' });
 const TIJOLO = material('Tijolo', T_SOLIDO, { cap: 2, cond: .08, duro: 42, quente: 1600, acida: .03, cores: ['#d9c6a5', '#93412f', '#a64c36', '#b85a40', '#c76c4e'], atrito: .85, textura: 'tijolo' });
 const CONCRETO = material('Concreto', T_SOLIDO, { cap: 2.2, cond: .1, duro: 85, acida: .03, cores: ['#8f8a80', '#9c978c', '#a8a397', '#b5b0a3'], atrito: .85, textura: 'pedra' });
@@ -456,12 +456,207 @@ const TEXTURAS = {
 function tomDe(m, x, y) { const t = MAT[m].textura; return t ? lim(TEXTURAS[t](x, y), 0, 255) : ri(256); }
 
 /* ============================================================================
+   02b_ingredientes: os liquidos, pos e massas das misturas. Cozinha, doces,
+   slime, cores e experiencias. Densidades e temperaturas perto das reais.
+   ACEITA: deixa o corante entrar. MIS: liquidos que se misturam entre si
+   (os outros ficam em camadas, como oleo e agua).
+   ========================================================================== */
+const ACEITA = new Uint8Array(256), MIS = new Uint8Array(256), PEGACOR = new Float32Array(256).fill(1), AMOLECE = new Uint8Array(256), LEVEV = new Uint8Array(256), POEIRA = new Uint8Array(256), CINTILA = new Uint8Array(256), FICA = new Uint8Array(256), FICAP = new Float32Array(256);
+/* liquido a base de agua: ferve, congela e aceita corante */
+const aguado = (nome, cores, f) => { const m = material(nome, T_LIQ, Object.assign({ dens: 1010, espalha: 8, cap: 3.9, cond: .48, frio: -2, quente: 101, elet: .98, vivo: 1, opaco: 210, cores }, f)); ACEITA[m] = MIS[m] = 1; if (!f || !f.semgelo) vira(m, GELO, VAPOR); return m; };
+/* creme ou massa mole: escorre devagar e amolece no calor */
+const grosso = (nome, cores, f) => { const m = material(nome, T_LIQ, Object.assign({ dens: 1200, espalha: 2, escorre: .14, cap: 2.6, cond: .2, vivo: 1, acida: .08, opaco: 255, cores }, f)); ACEITA[m] = MIS[m] = 1; return m; };
+const pozinho = (nome, cores, f) => { const m = material(nome, T_PO, Object.assign({ dens: 1400, cap: 1.2, cond: .07, duro: 2, vivo: 1, acida: .1, escorre: .55, cores }, f)); if (f && f.leve) LEVEV[m] = f.leve; if (f && f.poeira) POEIRA[m] = 1; return m; };
+const firmeza = (nome, cores, f) => material(nome, T_SOLIDO, Object.assign({ cap: 1.8, cond: .1, duro: 7, vivo: 1, acida: .08, atrito: .8, textura: 'liso', cores }, f));
+for (const m of [AGUA, AGUASAL, VINAGRE, LEITE, REFRI, SABAO, ALCOOL, MEL, COLA]) MIS[m] = ACEITA[m] = 1; ACEITA[NEVE] = ACEITA[ESPUMA] = ACEITA[COALHO] = ACEITA[CIMOLE] = ACEITA[CERALIQ] = 1; AMOLECE[MEL] = AMOLECE[CHOCOLIQ] = AMOLECE[CERALIQ] = 1; PEGACOR[REFRI] = .3; PEGACOR[LAMA] = .2;
+LEVEV[FELPA] = LEVEV[ESPUMA] = LEVEV[CONFETE] = 9; LEVEV[NEVE] = 14; LEVEV[CINZA] = 22;
+
+/* ---------- cozinha: pos ---------- */
+const ACUCAR = pozinho('Açúcar', ['#e9e6ea', '#f6f3f6', '#ffffff', '#dcd8de'], { dens: 1590, quente: 165, muda: .08, escorre: .7, flama: .25, ign: 420, queima: 24, poeira: 1 });
+const CACAU = pozinho('Chocolate em pó', ['#4b2a1a', '#5a3421', '#69402a', '#7a4c33'], { dens: 1300, leve: 30, flama: .25, ign: 400, queima: 24, resto: 'CINZA', restop: .3, poeira: 1 });
+const LEITEPO = pozinho('Leite em pó', ['#efe8d2', '#f7f1de', '#fffaea'], { dens: 1280, leve: 30, flama: .25, ign: 400, queima: 20, poeira: 1 });
+const CAFEPO = pozinho('Café em pó', ['#2c1a12', '#38221a', '#452c20', '#553828'], { dens: 1150, flama: .05, ign: 380, queima: 60 });
+const FARINHA = pozinho('Farinha', ['#ece3d0', '#f5eddc', '#fdf7ea'], { dens: 1250, leve: 20, escorre: .4, flama: .5, ign: 380, queima: 18, resto: 'CINZA', restop: .3, poeira: 1 });
+const AMIDO = pozinho('Amido de milho', ['#f1eee4', '#f9f7ef', '#ffffff'], { dens: 1260, leve: 18, escorre: .42, flama: .5, ign: 380, queima: 16, poeira: 1 });
+const FERMENTO = pozinho('Fermento de pão', ['#a98a5c', '#b9996a', '#c8a97b'], { dens: 1200 });
+const GELPO = pozinho('Gelatina em pó', ['#ffd6dc', '#ffe4e8', '#fff2f4'], { dens: 1270 }); ACEITA[GELPO] = 1;
+const MILHO = pozinho('Milho de pipoca', ['#d98f1c', '#eeab2c', '#f7c244', '#ffd868'], { dens: 1300, quente: 178, muda: .05, flama: .02, ign: 420, queima: 80 });
+const PIPOCA = pozinho('Pipoca', ['#f4e6c0', '#fff6dc', '#ffffff', '#f0cf86'], { dens: 90, leve: 34, escorre: .3, flama: .3, ign: 260, queima: 30 });
+const PIPDOCE = pozinho('Pipoca doce', ['#c86a1c', '#dd8428', '#eea040', '#fff0c8'], { dens: 160, leve: 40, escorre: .16, flama: .3, ign: 260, queima: 30 });
+const SUCOPO = pozinho('Suco em pó', ['#f6e6dc', '#fcf0e8', '#fffaf4'], { dens: 1500 }); ACEITA[SUCOPO] = 1;
+const EFERV = pozinho('Vitamina C', ['#ff9a3a', '#ffae52', '#ffc57a'], { dens: 1550, escorre: .4 });
+const ERVA = pozinho('Chá em folhas', ['#3c4a22', '#4c5a2c', '#5e6c38', '#33401e'], { dens: 1060, flama: .2, ign: 260, queima: 40, resto: 'CINZA', restop: .4 });
+
+/* ---------- cozinha: liquidos ---------- */
+const CAFE = aguado('Café', ['#2a160e', '#341d13', '#402619'], { t: 70, opaco: 244 }); PEGACOR[CAFE] = .2;
+const CHA = aguado('Chá', ['#a85a1c', '#b86a26', '#c97c34'], { t: 65, opaco: 170 });
+const CAFELEITE = aguado('Café com leite', ['#a8754c', '#b6845a', '#c4946a'], { t: 50, opaco: 250 }); PEGACOR[CAFELEITE] = .6;
+const ACHOCO = aguado('Achocolatado', ['#7e4c33', '#8d5940', '#9c684d'], { dens: 1060, opaco: 252 }); PEGACOR[ACHOCO] = .5;
+const CAPUCCINO = aguado('Cappuccino', ['#8a5a3c', '#9a6a4a', '#d9b48c'], { dens: 1050, opaco: 252 }); PEGACOR[CAPUCCINO] = .5;
+const SUCO = aguado('Suco', ['#f0e0d4', '#f6eae0', '#fcf4ee'], { dens: 1040, opaco: 215 });
+const LIMAO = aguado('Suco de limão', ['#cfe06a', '#dbe97c', '#e6f092'], { dens: 1030, opaco: 190 });
+const LIMAGUA = aguado('Limonada azeda', ['#dfeaa0', '#e6efae', '#edf4bc'], { dens: 1015, opaco: 165 });
+const LIMONADA = aguado('Limonada', ['#eaf08a', '#f0f59a', '#f6faae'], { dens: 1035, opaco: 185 });
+const AGUADOCE = aguado('Água com açúcar', ['#5c9ae0', '#68a6ea', '#7ab4f2'], { dens: 1060, opaco: 160, elet: .9 });
+const AGUAGAS = aguado('Água com gás', ['#68a8ec', '#7ab6f4', '#9accff'], { dens: 1002, opaco: 150 });
+const XAROPE = grosso('Calda de açúcar', ['#e4c88a', '#eed49a', '#f7e0ac'], { dens: 1330, opaco: 150, escorre: .25, quente: 140, muda: .03 }); AMOLECE[XAROPE] = 1;
+const CARALIQ = grosso('Caramelo quente', ['#b85a10', '#cc6c18', '#e08428'], { dens: 1450, opaco: 205, t: 160, escorre: .2, frio: 105, quente: 250, muda: .03, flama: .01, ign: 420, queima: 60 }); AMOLECE[CARALIQ] = 1;
+const LEITEMOR = aguado('Milk-shake', ['#f2e2dc', '#f8ece8', '#fff6f4'], { dens: 1070, espalha: 4, escorre: .5, t: 4, opaco: 252 });
+const LEITEDOCE = aguado('Leite com açúcar', ['#efe8d8', '#f6f0e4', '#fdf9f0'], { dens: 1070, opaco: 250, semgelo: 1, frio: -4, muda: .1 });
+const LEITECON = grosso('Leite condensado', ['#f0dfb0', '#f6e8c0', '#fcf1d2'], { dens: 1300, quente: 100, muda: .01 }); AMOLECE[LEITECON] = 1;
+const CREME = grosso('Creme de leite', ['#f4ecdc', '#faf4e8', '#fffcf4'], { dens: 1000, escorre: .3, espalha: 4 });
+const CHANTILLY = pozinho('Chantilly', ['#f8f2ea', '#fffaf4', '#ffffff'], { dens: 320, escorre: .06 }); ACEITA[CHANTILLY] = 1;
+const MASSABRI = grosso('Massa de brigadeiro', ['#7a4a30', '#8a583c', '#9a6848'], { dens: 1290, quente: 92, muda: .012 }); PEGACOR[MASSABRI] = .4;
+const BRIGA = grosso('Brigadeiro', ['#40210f', '#4e2b18', '#5d3823'], { dens: 1320, escorre: .05, espalha: 1 }); PEGACOR[BRIGA] = .2; AMOLECE[BRIGA] = 1;
+const MOUSSE = grosso('Mousse de limão', ['#f0eeb0', '#f6f4c0', '#fcfad2'], { dens: 760, escorre: .05, espalha: 1 });
+const DOCELEITE = grosso('Doce de leite', ['#a8632a', '#b87236', '#c98444'], { dens: 1340, escorre: .07, espalha: 1 }); AMOLECE[DOCELEITE] = 1; PEGACOR[DOCELEITE] = .4;
+const IOGURTE = grosso('Iogurte', ['#f2eee8', '#f9f6f1', '#ffffff'], { dens: 1040, escorre: .25, espalha: 3 });
+const OVO = grosso('Ovo cru', ['#f2b834', '#f6c244', '#f9cc56', '#fcd66a'], { dens: 1060, escorre: .3, espalha: 3, quente: 66, muda: .05, opaco: 225 });
+const MASSA = grosso('Massa de pão', ['#e0cda4', '#e9d8b4', '#f1e3c6'], { dens: 1180, escorre: .03, espalha: 1, quente: 125, muda: .02 });
+const MASSABOLO = grosso('Massa de bolo', ['#e8c878', '#f0d48a', '#f7e09e'], { dens: 1150, escorre: .12, quente: 108, muda: .02 });
+const GELALIQ = aguado('Gelatina mole', ['#e8b8c0', '#f0c8ce', '#f8d8dc'], { dens: 1020, t: 60, escorre: .6, opaco: 170, semgelo: 1, frio: 27, muda: .012 });
+const OOBLECK = grosso('Oobleck', ['#dfe6e2', '#e9efeb', '#f4f8f5'], { dens: 1250, escorre: .22, espalha: 2, quente: 74, muda: .03 });
+const MINGAU = grosso('Mingau', ['#eadfc4', '#f1e8d2', '#f8f1e0'], { dens: 1100, escorre: .07, espalha: 1 });
+const MANTLIQ = grosso('Manteiga derretida', ['#e8b820', '#f2c634', '#fad650'], { dens: 911, escorre: .6, espalha: 5, t: 45, frio: 28, muda: .02, flama: .03, ign: 330, queima: 150, opaco: 210 }); MIS[MANTLIQ] = ACEITA[MANTLIQ] = 0;
+const MAIONESE = grosso('Maionese', ['#f4e6a8', '#f9eebc', '#fef6d0'], { dens: 950, escorre: .04, espalha: 1 });
+const KETCHUP = grosso('Ketchup', ['#b01c14', '#c4261c', '#d83426'], { dens: 1140, escorre: .1 });
+const ROSE = grosso('Molho rosé', ['#ee9a78', '#f4ac8a', '#fabe9e'], { dens: 1040, escorre: .07 });
+const MOLHOSAL = grosso('Molho de salada', ['#c0a040', '#ccae50', '#d8be64'], { dens: 960, escorre: .5, espalha: 5, opaco: 200 });
+
+/* ---------- cozinha: o que fica firme ---------- */
+const BALA = firmeza('Bala de caramelo', ['#a8500c', '#c0661a', '#d8802c', '#f0a850'], { quente: 138, muda: .05, duro: 9, opaco: 205, textura: 'vidro', atrito: .5 });
+const MANTEIGA = firmeza('Manteiga', ['#f0cc50', '#f6d868', '#fce488'], { quente: 34, muda: .04, duro: 3, atrito: .1 });
+const GELATINA = firmeza('Gelatina', ['#e6b0ba', '#f0c2ca', '#fbd8de'], { quente: 38, muda: .03, duro: 3, opaco: 170, pula: .8, textura: 'vidro' });
+const PAO = firmeza('Pão', ['#a8662a', '#c48040', '#dca05c', '#eec48c'], { quente: 270, muda: .01, flama: .08, ign: 330, queima: 90, duro: 6, textura: 'pedra' });
+const BOLO = firmeza('Bolo', ['#c88838', '#dca04e', '#ecb868', '#f6cc84'], { quente: 260, muda: .01, flama: .08, ign: 330, queima: 90, duro: 4, textura: 'pedra' });
+const OVOFRITO = firmeza('Ovo mexido', ['#eebc48', '#f6cc5c', '#fbda78', '#ffeaa4'], { quente: 260, muda: .01, duro: 3, textura: 'pedra' });
+const SORVETE = pozinho('Sorvete', ['#f0e6d6', '#f8f0e4', '#fffaf2'], { dens: 620, t: -10, quente: 3, muda: .01, cap: 3, escorre: .05 }); ACEITA[SORVETE] = 1;
+const PICOLE = firmeza('Picolé', ['#eadccf', '#f4e9de', '#fdf6ef'], { t: -12, quente: 1, muda: .1, cap: 2.6, duro: 10, opaco: 215, textura: 'vidro', atrito: .05 });
+
+/* ---------- cores ---------- */
+const CORANTE = aguado('Corante', ['#eceef4', '#f4f6fa', '#ffffff'], { dens: 1008, opaco: 235 });
+const POCOR = pozinho('Pó colorido', ['#e4e4ea', '#f2f2f6', '#ffffff'], { dens: 900, leve: 22, escorre: .4 }); ACEITA[POCOR] = 1;
+const GUACHE = grosso('Tinta guache', ['#e8e8ee', '#f2f2f6', '#ffffff'], { dens: 1150, escorre: .35, espalha: 4 });
+const GLITTER = pozinho('Glitter', ['#ffd24a', '#ff6ab8', '#5ad0ff', '#b8ff8a', '#ffffff', '#c89aff'], { dens: 1350, leve: 26, escorre: .5 }); CINTILA[GLITTER] = 1;
+const INDIC = aguado('Repolho roxo', ['#7a4ab0', '#8656bc', '#9464c8'], { dens: 1012, opaco: 205 });
+
+/* ---------- slime ---------- */
+const melequento = (nome, cores, f) => { const m = grosso(nome, cores, Object.assign({ dens: 1090, escorre: .09, espalha: 1, quente: 190, muda: .02 }, f)); return m; };
+const BORICADA = aguado('Água boricada', ['#8ab4e4', '#9ac2ee', '#acd0f6'], { dens: 1004, opaco: 110 });
+const BORICO = pozinho('Pó bórico', ['#e4eef0', '#f0f8fa', '#ffffff'], { dens: 1430 });
+const SLIME = melequento('Slime', ['#dfeede', '#eaf6ea', '#f8fff8'], { opaco: 236 });
+const SLIMEFOFO = melequento('Slime fofo', ['#f0eef4', '#f8f6fa', '#ffffff'], { dens: 520, escorre: .035 });
+const SLIMEGL = melequento('Slime com glitter', ['#dce6f2', '#e8f0fa', '#f6faff'], { opaco: 225 }); CINTILA[SLIMEGL] = 2;
+const SLIMEMAG = melequento('Slime magnético', ['#2c2e38', '#383a46', '#484a58'], { dens: 1600 }); PEGACOR[SLIMEMAG] = .25; ELET[SLIMEMAG] = .95;
+const SLIMECROC = melequento('Slime crocante', ['#e0eef4', '#ffffff', '#eef6fa', '#d0e2ec'], { dens: 600, escorre: .04 });
+const SLIMENEON = melequento('Slime que brilha', ['#7cf05a', '#92fa70', '#b0ff90'], { luz: [.16, .36, .1], brilha: 20 });
+const ESPBARB = pozinho('Espuma de barbear', ['#eef4f6', '#f8fcfd', '#ffffff'], { dens: 90, escorre: .08 }); ACEITA[ESPBARB] = 1;
+const AREIACIN = pozinho('Areia de modelar', ['#d8b070', '#e2bc80', '#ecca92'], { dens: 1500, escorre: .02 }); ACEITA[AREIACIN] = 1;
+
+/* ---------- experiencias: liquidos ---------- */
+const PEROX = aguado('Água oxigenada', ['#9cc8ee', '#aad4f6', '#bce0fc'], { dens: 1110, opaco: 120 });
+const PEROXSAB = aguado('Oxigenada com detergente', ['#8ad0c8', '#98dad2', '#a8e6de'], { dens: 1090, opaco: 170 });
+const SANITARIA = aguado('Água sanitária', ['#dce6a8', '#e4ecb6', '#ecf2c6'], { dens: 1080, opaco: 130 });
+const IODO = aguado('Tintura de iodo', ['#6a2a0c', '#7a3614', '#8c441e'], { dens: 1020, opaco: 215 }); PEGACOR[IODO] = .3;
+const AZULIODO = aguado('Amido com iodo', ['#14163c', '#1c1e4c', '#26285c'], { dens: 1060, opaco: 250 }); PEGACOR[AZULIODO] = .1;
+const SOLCOBRE = aguado('Água azul de cobre', ['#1a78d8', '#2488e6', '#3a9cf4'], { dens: 1100, opaco: 200, elet: .994 });
+const SOLFERRO = aguado('Água verde de ferro', ['#7cb088', '#8abc96', '#9ac8a4'], { dens: 1080, opaco: 170, elet: .99 });
+const AGUACAL = aguado('Água de cal', ['#cfe0e8', '#dae8ee', '#e6f0f4'], { dens: 1010, opaco: 100 });
+const CALTURVA = aguado('Água de cal turva', ['#e2e6e8', '#eceff0', '#f6f8f8'], { dens: 1030, opaco: 245 });
+const AGUASODA = aguado('Água com soda', ['#b8d0e0', '#c4dae8', '#d2e4f0'], { dens: 1120, opaco: 130, elet: .996, acida: 0 });
+const AGUACLO = aguado('Água com cálcio', ['#a0c4e4', '#aed0ec', '#bedcf4'], { dens: 1120, opaco: 120, elet: .996 });
+const ACETONA = material('Acetona', T_LIQ, { dens: 784, espalha: 9, cap: 2, cond: .14, flama: .7, ign: 400, queima: 40, vivo: 1, quente: 57, muda: .02, opaco: 80, cores: ['#dfe8f4', '#e8eff8', '#f2f6fc'] });
+const GLICERINA = grosso('Glicerina', ['#cfe2ec', '#dcebf3', '#eaf4f9'], { dens: 1260, escorre: .2, opaco: 110 });
+const SABAOFORTE = aguado('Sabão de bolha gigante', ['#8ad8e0', '#9ae2ea', '#aceef4'], { dens: 1040, escorre: .6, opaco: 160 });
+const LATEX = grosso('Látex', ['#eceade', '#f4f2e8', '#fcfbf4'], { dens: 950, escorre: .5, espalha: 5 });
+const ALGINATO = grosso('Alginato', ['#e8dcc0', '#f0e6ce', '#f8f0de'], { dens: 1030, escorre: .25, espalha: 3, opaco: 160 });
+const LUMIA = aguado('Líquido de pulseira', ['#c0d878', '#cce288', '#d8ec9a'], { dens: 1040, opaco: 140, elet: 0 });
+const NEON = aguado('Líquido brilhante', ['#5cf03c', '#74fa50', '#a0ff7c'], { dens: 1050, opaco: 235, luz: [.16, .4, .1], brilha: 0, elet: 0 });
+const GELOQUENTE = aguado('Gelo quente', ['#b0d8f0', '#bee2f6', '#ceecfc'], { dens: 1280, opaco: 120, semgelo: 1 });
+const ALCVERDE = material('Álcool com boro', T_LIQ, { dens: 800, espalha: 9, cap: 2, cond: .14, flama: .6, ign: 360, queima: 70, vivo: 1, quente: 79, muda: .03, opaco: 100, cores: ['#d2efdc', '#def5e6', '#eafaf0'] });
+const FERROFLU = material('Ferrofluido', T_LIQ, { dens: 1300, espalha: 5, escorre: .5, cap: 1.8, cond: .4, vivo: 1, elet: .9, cores: ['#0e0e14', '#181820', '#3a3a48'] });
+
+/* ---------- experiencias: pos ---------- */
+const IODETO = pozinho('Iodeto de potássio', ['#dfe2ea', '#eceef4', '#fafbff'], { dens: 2600, escorre: .7 });
+const SULFATO = pozinho('Sulfato de cobre', ['#1258b8', '#1a6ccc', '#2a82e0', '#56a4f2'], { dens: 2280, escorre: .6 });
+const FERRO = pozinho('Limalha de ferro', ['#3c3e46', '#4c4e58', '#5e606c', '#8a8c98'], { dens: 5000, elet: 1, cond: .6, flama: .06, ign: 620, queima: 20, quente: 1520, resto: 'FERRUGEM', restop: .7, acida: .06 });
+const COBREPO = pozinho('Cobre em pó', ['#a44c24', '#b85a2e', '#cc6e3e', '#e08a58'], { dens: 6000, elet: 1, cond: .8, acida: 0 });
+const MAGNESIO = pozinho('Magnésio', ['#a8aab2', '#bcbec6', '#d2d4dc'], { dens: 1740, cond: .6, elet: 1, flama: .12, ign: 480, queima: 90, resto: 'CINZA', restop: .8 });
+const ENXOFRE = pozinho('Enxofre', ['#d8c020', '#e6d02e', '#f2e04a'], { dens: 2000, flama: .1, ign: 240, queima: 120 });
+const SULFETO = pozinho('Sulfeto de ferro', ['#26221e', '#322c26', '#40382e'], { dens: 4800, escorre: .3 });
+const CALVIVA = pozinho('Cal viva', ['#dedcd4', '#eae8e2', '#f6f5f0'], { dens: 2500 });
+const GIZ = pozinho('Giz em pó', ['#e6e8ec', '#f2f4f6', '#ffffff'], { dens: 2400, leve: 30 }); ACEITA[GIZ] = 1;
+const GESSOPO = pozinho('Gesso em pó', ['#dcd8d2', '#e8e4de', '#f4f1ec'], { dens: 2300, leve: 34 });
+const SODA = pozinho('Soda cáustica', ['#e8eef4', '#f4f8fc', '#ffffff'], { dens: 2130 });
+const CLORETO = pozinho('Cloreto de cálcio', ['#dce6ea', '#eaf0f4', '#f8fcfe'], { dens: 2150 });
+const UREIA = pozinho('Ureia', ['#e4ecf4', '#f0f6fc', '#ffffff'], { dens: 1320, escorre: .8 });
+const ALUMEN = pozinho('Pedra-ume', ['#dfeae8', '#ecf4f2', '#fbffff'], { dens: 1720 });
+const POLIMERO = pozinho('Pó de fralda', ['#e6e6ea', '#f2f2f5', '#ffffff'], { dens: 1200 });
+const NEVEFALSA = pozinho('Neve de mentira', ['#e6eef8', '#f2f7fd', '#ffffff'], { dens: 420, cap: 3.6, cond: .3, leve: 30, escorre: .3, quente: 110, muda: .01 }); ACEITA[NEVEFALSA] = 1;
+const BOLINHA = pozinho('Bolinhas de gelatina', ['#e8c8a0', '#f2d8b4', '#fff0d8'], { dens: 1060, cap: 3.4, cond: .3, escorre: .9, opaco: 205 }); ACEITA[BOLINHA] = 1;
+const ISOBOL = pozinho('Bolinhas de isopor', ['#e6eaee', '#f4f6f8', '#ffffff'], { dens: 40, leve: 12, escorre: .8, flama: .2, ign: 300, queima: 24, fumaca: .3 });
+const AREIAMOL = pozinho('Areia molhada', ['#a87e42', '#b48a4c', '#c09658'], { dens: 1900, cap: 2.4, cond: .2, escorre: .03, quente: 100, muda: .03 });
+const AREIAMAG = pozinho('Areia mágica', ['#3a78e0', '#4a8af0', '#6aa4ff'], { dens: 1620, escorre: .7 }); ACEITA[AREIAMAG] = 0;
+const PAPELAO = firmeza('Papel', ['#e8e2d4', '#f2ede2', '#fbf8f0'], { duro: 2, flama: .35, ign: 230, queima: 40, resto: 'CINZA', restop: .5 });
+const FOGAO = material('Fogão', T_SOLIDO, { cap: 3, cond: .95, duro: 60, vivo: 1, cores: ['#3c3038', '#4c3a40', '#5e444a'], atrito: .6, textura: 'metal' });
+const FREEZER = material('Placa de gelar', T_SOLIDO, { cap: 3, cond: .95, duro: 60, vivo: 1, cores: ['#5c86a8', '#74a0c0', '#90bad6'], atrito: .3, textura: 'metal' });
+const ESPEL = grosso('Pasta de elefante', ['#f0f2f4', '#fafbfc', '#ffffff', '#e2e6ea'], { dens: 45, t: 62, cap: .7, cond: .04, escorre: .6, espalha: 4, acida: 0 }); ACEITA[ESPEL] = 1;
+
+/* ---------- experiencias: blocos e cristais ---------- */
+const ISOPOR = firmeza('Isopor', ['#e4e8ec', '#f0f3f5', '#ffffff'], { duro: 4, cond: .01, flama: .2, ign: 300, queima: 40, fumaca: .4, acida: 0 });
+const GESSO = firmeza('Gesso', ['#d4d0ca', '#e2deda', '#f0eeea'], { duro: 18, textura: 'pedra' });
+const SABAODURO = firmeza('Sabão em barra', ['#c8d878', '#d4e28a', '#e2ec9e'], { duro: 9, atrito: .06 });
+const COBRE = firmeza('Cobre', ['#9c4a24', '#b45c30', '#cc7444', '#e69a6a'], { duro: 90, cap: 2.4, cond: .98, elet: 1, acida: 0, atrito: .45, textura: 'metal' });
+const CRISAZUL = firmeza('Cristal azul', ['#0c4cc0', '#1a66dc', '#3c8cf6', '#8cc4ff'], { duro: 12, opaco: 215, textura: 'vidro' });
+const CRISSAL = firmeza('Cristal de gelo quente', ['#c8e4f2', '#dcf0fa', '#f4fcff', '#ffffff'], { duro: 8, quente: 62, muda: .03, textura: 'vidro' });
+const PENEIRA = firmeza('Peneira', ['#8a8f9a', '#a4a9b4', '#c4c8d2'], { duro: 40, acida: 0, textura: 'xadrez' });
+const GESSOMOLE = grosso('Gesso molhado', ['#d6d2cc', '#e0dcd6', '#eae7e2'], { dens: 1700, escorre: .3 });
+
+/* ---------- gases e chama nova ---------- */
+const CLORO = material('Gás tóxico', T_GAS, { cap: .1, cond: .04, sobe: -.35, some: .0016, vivo: 1, opaco: 84, cores: ['#a8c83c', '#b6d44c', '#c6e062'] });
+const ENXOGAS = material('Gás de enxofre', T_GAS, { cap: .1, cond: .04, sobe: .2, some: .005, opaco: 70, cores: ['#d8d4a0', '#e2deb0', '#ecead0'] });
+const FOGOVERDE = material('Fogo verde', T_FOGO, { t: 1000, cap: .3, cond: .6, luz: [.2, .9, .25], brilha: 0, cores: ['#4cf06a'] });
+const NMAT2 = _prox;
+for (const f of MAT) if (f.id >= NMAT && f.tipo === T_SOLIDO && ![ISOPOR, COBRE, CRISAZUL, CRISSAL, PENEIRA, FOGAO, FREEZER, MANTEIGA, OVOFRITO].includes(f.id)) ACEITA[f.id] = 1;
+for (const m of [GELO, CERA, BORRACHA, CONCRETO, AREIA, SAL, ACUCAR, FARINHA]) ACEITA[m] = 1; PEGACOR[PAO] = .6; PEGACOR[BOLO] = .8; for (let m = 0; m < NMAT2; m++) if (MIS[m]) VIVO[m] = 1;
+
+/* ---------- mudancas de estado ---------- */
+vira(ACUCAR, null, CARALIQ); vira(CARALIQ, BALA, CARVAO); vira(BALA, null, CARALIQ); vira(XAROPE, null, CARALIQ); vira(LEITEDOCE, SORVETE, VAPOR); vira(SORVETE, null, LEITEMOR); vira(LEITEMOR, SORVETE, VAPOR); vira(LEITECON, null, DOCELEITE); vira(MASSABRI, null, BRIGA); vira(OVO, null, OVOFRITO); vira(MASSA, null, PAO); vira(MASSABOLO, null, BOLO);
+vira(PAO, null, CARVAO); vira(BOLO, null, CARVAO); vira(OVOFRITO, null, CARVAO); vira(GELALIQ, GELATINA, VAPOR); vira(GELATINA, null, GELALIQ); vira(OOBLECK, null, MINGAU); vira(MANTLIQ, MANTEIGA, null); vira(MANTEIGA, null, MANTLIQ); vira(PICOLE, null, SUCO); vira(MILHO, null, PIPOCA);
+for (const m of [SUCO, LIMONADA, LIMAGUA, LIMAO, AGUADOCE, ACHOCO]) { FRIO[m] = -5; FRIOV[m] = PICOLE; } vira(AREIAMOL, null, AREIA); vira(NEVEFALSA, null, POLIMERO); vira(CRISSAL, null, GELOQUENTE); vira(ACETONA, null, GAS); vira(ALCVERDE, null, GAS); vira(FERRO, null, METALIQ);
+for (const m of [SLIME, SLIMEFOFO, SLIMEGL, SLIMEMAG, SLIMECROC, SLIMENEON]) vira(m, null, BORRACHA);
+/* o que sobra no fundo quando a agua ferve */
+for (const [m, r, p] of [[AGUADOCE, XAROPE, .4], [SOLCOBRE, CRISAZUL, .35], [SUCO, XAROPE, .2], [LIMONADA, XAROPE, .2], [LEITE, LEITEPO, .12], [LEITEDOCE, DOCELEITE, .5], [LEITEMOR, DOCELEITE, .4], [CALTURVA, GIZ, .2], [AGUASODA, SODA, .2], [AGUACLO, CLORETO, .2], [BORICADA, BORICO, .15], [CAFE, CAFEPO, .08]]) { FICA[m] = r; FICAP[m] = p; }
+for (const f of MAT) if (f.resto && f.id >= NMAT) { RESTO[f.id] = { CINZA, FERRUGEM }[f.resto]; RESTOP[f.id] = f.restop; }
+for (let m = NMAT; m < NMAT2; m++) CHAMA[m] = FOGO; CHAMA[ACETONA] = CHAMA[ENXOFRE] = FOGOAZUL; CHAMA[ALCVERDE] = FOGOVERDE; CHAMA[MAGNESIO] = PLASMA;
+const SLIMES = [SLIME, SLIMEFOFO, SLIMEGL, SLIMEMAG, SLIMECROC, SLIMENEON], AGUADOS = []; for (let m = 0; m < NMAT2; m++) if (MIS[m] && QUENTEV[m] === VAPOR) AGUADOS.push(m);
+
+/* ---------- corante: cada quadradinho guarda quanto tem de vermelho, amarelo, azul e rosa (0 a 255 cada).
+   Ao misturar, as quantidades se repartem e nada some: azul com amarelo da verde, tudo junto da marrom escuro. ---------- */
+const TINTAS = { vermelho: [255, 16, 0, 0], amarelo: [0, 255, 0, 0], azul: [0, 0, 255, 0], verde: [0, 210, 150, 0], rosa: [0, 0, 0, 255], roxo: [180, 0, 200, 0], laranja: [200, 220, 0, 0], preto: [255, 255, 255, 0], laranjada: [26, 70, 0, 0], uva: [70, 0, 70, 0], morango: [60, 0, 0, 40], marrom: [110, 90, 46, 0], limao: [0, 60, 12, 0] };
+const pigDe = a => { a = TINTAS[a] || a; return (a[0] | a[1] << 8 | a[2] << 16 | a[3] << 24) >>> 0; };
+const TABP = new Uint32Array(65536), _pq = new Uint32Array(256); // cor pronta de cada mistura; o A diz o quanto ela cobre
+(() => {
+  for (let v = 0; v < 256; v++) _pq[v] = v ? Math.max(1, Math.round(15 * Math.sqrt(v / 255))) : 0;
+  const C = ['#ffffff', '#ff1c2c', '#ffe208', '#ff8a0a', '#1468ff', '#8a2ce0', '#1cba48', '#241a1c'].map(h => { const c = hex(h); return [c & 255, (c >> 8) & 255, (c >> 16) & 255]; }), rosa = [255, 62, 178]; // vertices: bit 1 vermelho, bit 2 amarelo, bit 4 azul
+  for (let q = 1; q < 65536; q++) {
+    const n = [q & 15, (q >> 4) & 15, (q >> 8) & 15, q >> 12].map(l => l * l / 225), mx = Math.max(n[0], n[1], n[2]), c = [0, 0, 0];
+    if (mx > 0) for (let k = 0; k < 8; k++) { let w = 1; for (let e = 0; e < 3; e++) { const u = n[e] / mx; w *= k & (1 << e) ? u : 1 - u; } for (let e = 0; e < 3; e++) c[e] += C[k][e] * w; }
+    const f = n[3] / (n[3] + mx), a = 1 - Math.exp(-(mx + n[3]) * 13); TABP[q] = ((rgb(...c.map((v, e) => v + (rosa[e] - v) * f)) & 0xffffff) | (Math.round(a * 255) << 24)) >>> 0;
+  }
+})();
+const corPig = p => TABP[_pq[p & 255] | _pq[(p >> 8) & 255] << 4 | _pq[(p >> 16) & 255] << 8 | _pq[p >>> 24] << 12];
+const pinte = (c, m, p) => { const t = corPig(p); return mix(c, t, (t >>> 24) * PEGACOR[m]); };
+const maisPig = (p, q, f = 1) => { let r = 0; for (let e = 0; e < 32; e += 8) r |= Math.min(255, ((p >>> e) & 255) + (((q >>> e) & 255) * f | 0)) << e; return r >>> 0; };
+const EAGUA = new Uint8Array(256); for (const m of AGUADOS) EAGUA[m] = 1;
+
+/* ============================================================================
    03_celulas: o mundo em quadradinhos. Cada um tem material, temperatura, tempo
    de vida, tom e velocidade de queda. Aqui a agua corre, a areia empilha, o oleo
    boia, o calor passa de um para o outro, o gelo derrete e a eletricidade corre.
    ========================================================================== */
 let W = 480, H = 208, N = W * H;
-let mat, tem, vid, tin, vel, vis, corpoEm, eletT, eletP;       // por quadradinho
+let mat, tem, vid, tin, pig, vel, vis, corpoEm, eletT, eletP;       // por quadradinho
 let CW, CH, NC, CHI, chAtivo, chProx, chQuente, chQAgora;      // blocos de 16x16: so o que mexe e calculado
 let AW, AH, arX, arY, arP, arX2, arY2, arMuro;                 // ar: grade 4x4 com pressao e vento
 let D4, D8;
@@ -471,7 +666,7 @@ let GY = 0, QUEDA = 2;                                          // direcao e for
 
 function novoMundo(w, h) {
   W = w; H = h; N = W * H;
-  mat = new Uint8Array(N); tem = new Float32Array(N).fill(clima.temp); vid = new Uint16Array(N); tin = new Uint8Array(N); vel = new Uint8Array(N); vis = new Uint8Array(N);
+  mat = new Uint8Array(N); tem = new Float32Array(N).fill(clima.temp); vid = new Uint16Array(N); tin = new Uint8Array(N); pig = new Uint32Array(N); vel = new Uint8Array(N); vis = new Uint8Array(N);
   corpoEm = new Int16Array(N); eletT = new Uint16Array(N); eletP = new Uint8Array(N);
   CW = Math.ceil(W / 16); CH = Math.ceil(H / 16); NC = CW * CH; CHI = new Uint16Array(N);
   for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) CHI[i] = (y >> 4) * CW + (x >> 4);
@@ -488,13 +683,13 @@ function acordaArea(x0, y0, x1, y1) {
   for (let y = c; y <= d; y++) for (let x = a; x <= b; x++) chProx[y * CW + x] = 3;
 }
 function poe(i, m, t) {
-  mat[i] = m; vid[i] = 0; vel[i] = 0; tin[i] = tomDe(m, i % W, (i / W) | 0);
+  mat[i] = m; vid[i] = 0; vel[i] = 0; pig[i] = 0; tin[i] = tomDe(m, i % W, (i / W) | 0);
   const q = t !== undefined ? t : TINI[m] === TINI[m] ? TINI[m] : clima.temp; tem[i] = q;
   const c = CHI[i]; chProx[c] = 3; if (q > clima.temp + 1.5 || q < clima.temp - 1.5 || q >= QUENTE[m] || q <= FRIO[m]) chQuente[c] = 3;
   if (TIPO[m] === T_FOGO) vid[i] = 22 + ri(26); if (m === BRASA) vid[i] = 160 + ri(200);
 }
-function vira1(i, m) { mat[i] = m; vid[i] = 0; tin[i] = tomDe(m, i % W, (i / W) | 0); acorda(i); }   // troca o material e guarda o calor
-function tira(i) { mat[i] = VAZIO; vid[i] = 0; vel[i] = 0; acorda(i); }
+function vira1(i, m) { if (!ACEITA[m] || !ACEITA[mat[i]]) pig[i] = 0; mat[i] = m; vid[i] = 0; tin[i] = tomDe(m, i % W, (i / W) | 0); acorda(i); }   // troca o material e guarda o calor e o corante
+function tira(i) { mat[i] = VAZIO; pig[i] = 0; vid[i] = 0; vel[i] = 0; acorda(i); }
 function esquenta(i, t) { tem[i] += t; chQuente[CHI[i]] = 3; }
 const dentro = (x, y) => x > 0 && y > 0 && x < W - 1 && y < H - 1;
 const livre = j => { const m = mat[j]; return (m === 0 || TIPO[m] >= T_GAS) && corpoEm[j] === 0; };
@@ -502,7 +697,7 @@ const firme = j => { const t = TIPO[mat[j]]; return t === T_SOLIDO || (t === T_P
 
 function troca(i, j) {
   let a = mat[i]; mat[i] = mat[j]; mat[j] = a; const t = tem[i]; tem[i] = tem[j]; tem[j] = t;
-  a = vid[i]; vid[i] = vid[j]; vid[j] = a; a = tin[i]; tin[i] = tin[j]; tin[j] = a; a = vel[i]; vel[i] = vel[j]; vel[j] = a;
+  a = vid[i]; vid[i] = vid[j]; vid[j] = a; a = tin[i]; tin[i] = tin[j]; tin[j] = a; a = pig[i]; pig[i] = pig[j]; pig[j] = a; a = vel[i]; vel[i] = vel[j]; vel[j] = a;
   const c = CHI[i], d = CHI[j]; chProx[c] = 3; chProx[d] = 3;
   if (chQuente[c] > chQuente[d]) chQuente[d] = chQuente[c]; else chQuente[c] = chQuente[d];
 }
@@ -517,11 +712,12 @@ function acende(i, forca) {
   }
   if (m !== POLVORA && m !== TERMITE && !EXPLODE[m] && !temAr(i)) return false; // sem ar nao pega fogo: queima de fora para dentro
   vid[i] = Math.max(2, QUEIMA[m] * (.7 + rnd() * .6)); tem[i] = Math.max(tem[i], 420); chQuente[CHI[i]] = 3; acorda(i);
-  if (m === GASOLINA) descobre('gasolina'); else if (m === POLVORA) descobre('polvora'); else if (m === TERMITE) descobre('termite'); else if (m === OLEO) descobre('oleofogo'); else if (m === ALCOOL) descobre('alcool');
+  if (ACENDEU[m]) descobre(ACENDEU[m]); else if (m === GASOLINA) descobre('gasolina'); else if (m === POLVORA) descobre('polvora'); else if (m === TERMITE) descobre('termite'); else if (m === OLEO) descobre('oleofogo'); else if (m === ALCOOL) descobre('alcool');
   return true;
 }
 function arde(i, x, y, m) {
   const tp = TIPO[m]; acorda(i);
+  if ((m === FERRO || m === MAGNESIO) && rnd() < .1) solta(P_FAISCA, x, y, rs(130), -rnd() * 170, hex(m === FERRO ? '#ffb040' : '#ffffff'), 18 + ri(24));
   if (EXPLODE[m]) { if (--vid[i] <= 1) { mat[i] = VAZIO; vid[i] = 0; detona(x, y, EXPLODE[m]); } return; }
   if (m === POLVORA) {
     if (--vid[i] <= 1) { mat[i] = FOGO; vid[i] = 8 + ri(16); tem[i] = 1300; arP[(y >> 2) * AW + (x >> 2)] += 1.6; if (rnd() < .1) solta(P_FAISCA, x, y, rs(150), -rnd() * 160, hex('#ffd27a'), 20 + ri(25)); }
@@ -534,10 +730,10 @@ function arde(i, x, y, m) {
     vid[i]--;
   } else if (TIPO[n] === T_FOGO || n === FUMACA) vid[i]--;
   else if (FLAMA[n] && !vid[j]) { if (rnd() < FLAMA[n] * (tp === T_SOLIDO ? 1.6 : 1)) acende(j); }
-  else if ((n === AGUA || n === AGUASAL || n === ESPUMA || n === CO2 || n === BICARB || n === LAMA || n === NEVE) && m !== TERMITE && m !== SODIO) {
-    if (tp === T_LIQ && (n === AGUA || n === AGUASAL)) { // agua em oleo pegando fogo: respinga
+  else if ((EAGUA[n] || n === ESPEL || n === ESPUMA || n === CO2 || n === BICARB || n === LAMA || n === NEVE) && m !== TERMITE && m !== SODIO) {
+    if (tp === T_LIQ && EAGUA[n] && m !== ALCOOL && m !== ALCVERDE && m !== ACETONA) { // agua em oleo pegando fogo: respinga
       if (m === OLEO && rnd() < .12) { descobre('oleoagua'); vira1(j, VAPOR); tem[j] = 130; respinga(i, x, y, m); }
-    } else { vid[i] = 0; tem[i] = Math.min(tem[i], 90); if (n === AGUA || n === AGUASAL) { if (rnd() < .5) { mat[j] = VAPOR; tem[j] = 112; } descobre('apagar'); } return; }
+    } else { vid[i] = 0; tem[i] = Math.min(tem[i], 90); if (EAGUA[n]) { if (rnd() < .5) { mat[j] = VAPOR; tem[j] = 112; } descobre('apagar'); } return; }
   }
   else if (rnd() < .03 && m !== TERMITE && !temAr(i)) { vid[i] = 0; return; }
   if (tem[i] < (m === TERMITE ? 2500 : 560)) tem[i] += m === TERMITE ? 300 : 60; chQuente[CHI[i]] = 3;
@@ -547,7 +743,7 @@ function arde(i, x, y, m) {
     else { mat[i] = rnd() < .4 ? FUMACA : VAZIO; vid[i] = 0; }
   } else if (FUMAR[m] && rnd() < FUMAR[m] * .3) { const u = i - W; if (mat[u] === VAZIO) { mat[u] = FUMACA; vid[u] = 0; acorda(u); } }
 }
-function respinga(i, x, y, m) { mat[i] = FOGO; vid[i] = 20; for (let k = 0; k < 2; k++) goteja(x, y - 1, rs(120), -60 - rnd() * 190, m, 420); arP[(y >> 2) * AW + (x >> 2)] += .8; }
+function respinga(i, x, y, m) { mat[i] = FOGO; vid[i] = 20; for (let k = 0; k < 2; k++) goteja(x, y - 1, rs(120), -60 - rnd() * 190, m, 420, pig[i]); arP[(y >> 2) * AW + (x >> 2)] += .8; }
 
 function chamas(i, x, y, m) {
   const v = vid[i]; acorda(i); chQuente[CHI[i]] = 3;
@@ -555,8 +751,10 @@ function chamas(i, x, y, m) {
   vid[i] = v - 1; tem[i] = Math.max(tem[i], TINI[m] * .92);
   for (let k = 0; k < 2; k++) {
     const j = i + D8[ri(8)], n = mat[j]; if (n === VAZIO || n === m) continue;
+    if (POEIRA[n] && vel[j] && rnd() < .7) { let ar = 0; for (let e = 0; e < 8; e++) if (livre(j + D8[e])) ar++; if (ar > 3) { mat[j] = FOGO; vid[j] = 9 + ri(14); tem[j] = 1000; arP[(y >> 2) * AW + (x >> 2)] += .5; acorda(j); descobre('poeira'); continue; } } // po solto no ar queima de uma vez
+    if (VERDEIA[n] && m === FOGO) { mat[i] = FOGOVERDE; vid[i] = 18 + ri(16); if (rnd() < .01) tira(j); descobre('chamaverde'); return; }
     if (FLAMA[n]) { if (!vid[j] && rnd() < FLAMA[n] * (m === FOGO ? 1 : 2.5)) acende(j); }
-    else if (n === AGUA || n === AGUASAL || n === LAMA) { mat[i] = VAPOR; vid[i] = 0; tem[i] = 108; esquenta(j, 14); descobre('apagar'); return; }
+    else if (EAGUA[n] || n === LAMA) { mat[i] = VAPOR; vid[i] = 0; tem[i] = 108; esquenta(j, 14); descobre('apagar'); return; }
     else if (n === CO2 || n === ESPUMA || n === BICARB) { vid[i] = Math.min(vid[i], 2); if (n !== CO2 && rnd() < .05) vira1(j, CO2); descobre('co2'); }
     else if (n === OXIG) { mat[j] = FOGOAZUL; vid[j] = 18 + ri(20); tem[j] = 1700; acorda(j); descobre('oxigenio'); }
     else if (n === NEVE || n === GELO) esquenta(j, 26);
@@ -579,8 +777,8 @@ function cai(i, v, b) {   // desce varios quadradinhos de uma vez, ganhando velo
 function po(i, x, y, m) {
   if (!GY) { if (rnd() < .05) flutua(i); return; }
   const b = i + GY; let v = vel[i] + QUEDA; if (v > VMAX) v = VMAX;
-  if (m === FELPA || m === ESPUMA || m === CONFETE || m === NEVE || m === CINZA) { // leves: caem devagar e o vento leva
-    const lento = m === CINZA ? 22 : m === NEVE ? 14 : 9; if (v > lento) v = lento;
+  const lento = LEVEV[m]; if (lento) { // leves: caem devagar e o vento leva
+    if (v > lento) v = lento;
     const a = (y >> 2) * AW + (x >> 2), vx = arX[a], vy = arY[a];
     if (rnd() < Math.abs(vx) * 1.4 || (livre(b) && rnd() < .18)) { const s = Math.abs(vx) > .08 ? (vx > 0 ? 1 : -1) : rnd() < .5 ? 1 : -1, j = i + s; if (livre(j)) { troca(i, j); vis[j] = tique; return; } }
     if (vy < -.25 && rnd() < -vy) { const j = i - W; if (livre(j)) { troca(i, j); vis[j] = tique; return; } }
@@ -613,8 +811,8 @@ function liquido(i, x, y, m) {
   if (livre(b)) { vid[i] = FLAMA[m] ? vid[i] : 0; cai(i, v, b); return; }
   if (m === NITRO && vel[i] > 46) { mat[i] = VAZIO; detona(x, y, EXPLODE[m]); descobre('nitro'); return; }
   const mb = mat[b], d = DENS[m]; vel[i] = 0;
-  if (TIPO[mb] === T_LIQ && !corpoEm[b] && DENS[mb] < d) {
-    if (rnd() < .55 * Math.min(ESCORRE[m], ESCORRE[mb]) + .02) { troca(i, b); vis[b] = tique; if (mb === OLEO && (m === AGUA || m === AGUASAL)) descobre('oleo'); else if (m === MERCURIO) descobre('mercurio'); } else acorda(i); return;
+  if (TIPO[mb] === T_LIQ && !corpoEm[b] && DENS[mb] < d && !seJunta(m, mb)) {
+    if (rnd() < .55 * Math.min(ESCORRE[m], ESCORRE[mb]) + .02) { troca(i, b); vis[b] = tique; if (mb === OLEO && EAGUA[m]) descobre('oleo'); else if (m === MERCURIO) descobre('mercurio'); } else acorda(i); return;
   }
   if (ESCORRE[m] < 1 && rnd() > ESCORRE[m]) { acorda(i); return; }
   if (mb === ESTEIRA_D || mb === ESTEIRA_E) { const s = mb === ESTEIRA_D ? 1 : -1; if (vid[b] === 0 && livre(i + s)) { troca(i, i + s); vis[i + s] = tique; return; } }
@@ -627,12 +825,13 @@ function liquido(i, x, y, m) {
   while (n-- > 0) { const q = j + s; if (!livre(q)) break; j = q; if (livre(q + GY)) { j = q + GY; achou = true; break; } }
   if (j !== i) { if (!FLAMA[m]) vid[i] = achou ? 0 : vid[i] + 1; troca(i, j); vis[j] = tique; return; }
   tin[i] ^= 1;
-  if (!leve(i + s, d)) return; // do lado tem liquido mais leve: o pesado escorrega por baixo dele
+  if (!leve(i + s, d, m)) return; // do lado tem liquido mais leve: o pesado escorrega por baixo dele
   acorda(i); if (rnd() > ESCORRE[mat[i + s]] * .8) return;
-  j = i; n = ESPALHA[m]; achou = false; while (n-- > 0) { const q = j + s; if (!leve(q, d)) break; j = q; if (leve(q + GY, d)) { j = q + GY; achou = true; break; } }
+  j = i; n = ESPALHA[m]; achou = false; while (n-- > 0) { const q = j + s; if (!leve(q, d, m)) break; j = q; if (leve(q + GY, d, m)) { j = q + GY; achou = true; break; } }
   if (achou || rnd() < .22) { if (mat[j] === OLEO && (m === AGUA || m === AGUASAL)) descobre('oleo'); troca(i, j); vis[j] = tique; }
 }
-const leve = (j, d) => { const m = mat[j]; return TIPO[m] === T_LIQ && DENS[m] < d && !corpoEm[j]; };
+const seJunta = (a, b) => MIS[a] && MIS[b] && Math.abs(DENS[a] - DENS[b]) < 111; // leite com agua se mistura; oleo nao
+const leve = (j, d, de) => { const m = mat[j]; return TIPO[m] === T_LIQ && DENS[m] < d && !corpoEm[j] && !seJunta(de, m); };
 function gasoso(i, x, y, m) {
   acorda(i);
   if (SOME[m] && rnd() < SOME[m]) { if (m === BOLHA && rnd() < .5) solta(P_BRILHO, x, y, 0, 0, COR[m * 16 + (tin[i] >> 4)], 8); mat[i] = VAZIO; return; }
@@ -649,7 +848,7 @@ function gasoso(i, x, y, m) {
 }
 
 /* ---------- reacoes entre vizinhos ---------- */
-const RX = new Uint8Array(65536), RXP = [0], RXF = [null];
+const RX = new Uint16Array(65536), RXP = [0], RXF = [null];
 function reacao(a, b, p, f) { RXP.push(p); RXF.push(f); for (const m of [].concat(a)) for (const n of [].concat(b)) RX[(m << 8) | n] = RXP.length - 1; }
 const AGUAS = [AGUA, AGUASAL];
 reacao(AGUA, SAL, .06, (i, j) => { vira1(i, AGUASAL); tira(j); descobre('salgada'); });
@@ -670,7 +869,6 @@ reacao(SAL, [GELO, NEVE], .02, (i, j) => { vira1(j, AGUASAL); tem[j] = Math.max(
 reacao(AGUASAL, METAL, .0004, (i, j) => { vira1(j, FERRUGEM); descobre('ferrugem'); });
 reacao(AGUAS, ESPONJA, .3, (i, j) => { if (vid[j] < 6) { vid[j]++; tira(i); descobre('esponja'); } });
 reacao(AGUAS, GELOSECO, .05, (i, j) => { const u = i - W; if (mat[u] === VAZIO) poe(u, NEVOA); esquenta(j, 4); esquenta(i, -1.5); descobre('geloseco'); });
-reacao(AGUAS, CACOS, 0, () => { });
 reacao(AGUA, TINTA, .003, (i, j) => { vira1(j, AGUA); });
 reacao(AGUAS, FELPA, .05, (i, j) => { if (rnd() < .3) tira(i); vid[j] = 0; });
 reacao([VINAGRE, ACIDO], LEITE, .06, (i, j) => { vira1(j, COALHO); if (rnd() < .4) vira1(i, AGUA); descobre('coalhada'); });
@@ -684,39 +882,45 @@ function cresce(i) {
   return false;
 }
 function reage(i, m) {
-  const j = i + D8[ri(8)], n = mat[j]; if (n === m || n === VAZIO) return false;
+  const j = i + D8[ri(8)], n = mat[j]; if (n === VAZIO) return false;
+  if (pig[i] !== pig[j] && ACEITA[m] && ACEITA[n]) espalhaCor(i, j, m, n); if (n === m) return false;
   if (m === ACIDO && ACIDA[n] > 0) { acorda(i); if (rnd() < ACIDA[n]) { const metal = n === METAL || n === FERRUGEM; descobre(metal ? 'acidometal' : 'acido'); vira1(j, metal && rnd() < .5 ? HIDROG : rnd() < .12 ? FUMACA : VAZIO); if (rnd() < .28) { mat[i] = VAZIO; return true; } } return false; }
   if ((m === LAVA || m === METALIQ || m === VIDROLIQ) && FLAMA[n] && !vid[j]) { acorda(i); if (rnd() < .2 + FLAMA[n]) acende(j); return false; }
-  const r = RX[(m << 8) | n]; if (!r) return false; acorda(i);
-  if (rnd() < RXP[r]) { RXF[r](i, j); return mat[i] !== m; } return false;
+  const r = RX[(m << 8) | n]; if (!r) return MIS[m] && MIS[n] ? seMistura(i, j, m, n) : false; acorda(i);
+  if (rnd() < RXP[r]) { RXF[r](i, j); return mat[i] !== m; } return MIS[m] && MIS[n] ? seMistura(i, j, m, n) : false;
 }
 
 /* solidos que fazem alguma coisa */
 function solidoVivo(i, x, y, m) {
   if (m === TORNEIRA) {
     acorda(i); const j = i + D8[ri(8)], n = mat[j];
-    if (!vid[i]) { if (n && TIPO[n] >= T_PO && TIPO[n] <= T_GAS) vid[i] = n; } else if (n === VAZIO && !corpoEm[j] && rnd() < .3) poe(j, vid[i]); return;
+    if (!vid[i]) { if (n && TIPO[n] >= T_PO && TIPO[n] <= T_GAS) { vid[i] = n; pig[i] = pig[j]; } } else if (n === VAZIO && !corpoEm[j] && rnd() < .3) { poe(j, vid[i]); pig[j] = pig[i]; } return;
   }
   if (m === RALO) { for (let k = 0; k < 8; k++) { const j = i + D8[k], t = TIPO[mat[j]]; if (t > T_SOLIDO) { tira(j); } } acorda(i); return; }
   if (m === RESIST) { if (!vid[i]) { tem[i] = Math.min(640, tem[i] + 24); chQuente[CHI[i]] = 3; } return; }
   if (m === GELADA) { if (!vid[i]) { tem[i] = -70; chQuente[CHI[i]] = 3; } return; }
   if (m === ESPONJA && vid[i] && rnd() < .002) { const j = i + W; if (mat[j] === VAZIO) { poe(j, AGUA); vid[i]--; } return; }
   if (m === ESPONJA) return;
+  if (m === FOGAO) { if (tem[i] < 235) { tem[i] = Math.min(235, tem[i] + 30); acorda(i); } chQuente[CHI[i]] = 3; return; }
+  if (m === FREEZER) { if (tem[i] > -30) { tem[i] = Math.max(-30, tem[i] - 20); acorda(i); } chQuente[CHI[i]] = 3; return; }
+  if (m === PENEIRA) { coa(i); return; }
   if (vid[i] && FLAMA[m]) arde(i, x, y, m);
 }
+const IDADE = []; // IDADE[material] = o que o tempo faz com ele (arquivo das misturas)
 /* liquidos que endurecem, brasas que apagam, espuma que murcha... */
 function tempoPassa(i, x, y, m) {
   if (m === CIMOLE) { acorda(i); if (rnd() < .002) { vira1(i, CONCRETO); descobre('concreto'); return true; } }
-  else if (m === COLA) { acorda(i); if (rnd() < .0007) { vira1(i, CERA); return true; } }
+  else if (m === COLA) { acorda(i); if (rnd() < .0003 && temAr(i)) { vira1(i, CERA); return true; } }
   else if (m === ESPUMA) { acorda(i); if (rnd() < .0035) { if (rnd() < .06) vira1(i, AGUA); else tira(i); return true; } }
   else if (m === BRASA) {
     acorda(i); chQuente[CHI[i]] = 3; tem[i] = Math.max(tem[i], 640); const j = i + D8[ri(8)], n = mat[j];
-    if (FLAMA[n] && !vid[j] && rnd() < FLAMA[n]) acende(j); else if (n === AGUA || n === AGUASAL) { vira1(i, CARVAO); vira1(j, VAPOR); tem[j] = 112; tem[i] = 80; return true; } else if (n === VAZIO && rnd() < .012) { poe(j, FOGO); vid[j] = 8 + ri(12); }
+    if (FLAMA[n] && !vid[j] && rnd() < FLAMA[n]) acende(j); else if (EAGUA[n]) { vira1(i, CARVAO); vira1(j, VAPOR); tem[j] = 112; tem[i] = 80; return true; } else if (n === VAZIO && rnd() < .012) { poe(j, FOGO); vid[j] = 8 + ri(12); }
     if (vid[i] <= 1) { vira1(i, CINZA); return true; } vid[i]--;
   } else if (m === TINTA) {
     if (rnd() < .0012 && livre(i - W) && TIPO[mat[i + W]] === T_SOLIDO) { mancha(x, y + 1, CORB[TINTA], 150); tira(i); return true; } // seca e vira mancha
   } else if (m === NITROG) { acorda(i); if (rnd() < .01) { const u = i - W; if (mat[u] === VAZIO) poe(u, NEVOA); } if (rnd() < .0012) { vira1(i, NEVOA); return true; } }
   else if (m === GELOSECO) { acorda(i); if (rnd() < .02) { const u = i + D4[ri(4)]; if (mat[u] === VAZIO) { poe(u, CO2); if (rnd() < .03) { tira(i); return true; } } } }
+  else if (IDADE[m]) return IDADE[m](i, x, y);
   return false;
 }
 
@@ -788,14 +992,16 @@ function esquentou(i, x, y, m) {
   const n = QUENTEV[m];
   if (n === VAPOR) {
     if (m === AGUASAL && rnd() < .2) { vira1(i, SAL); descobre('evapora'); return; }
+    if (FICA[m] && rnd() < FICAP[m]) { const r = FICA[m]; vira1(i, r); if (r === CRISAZUL) descobre('cristalazul'); return; } // a agua vai embora, o que estava dissolvido fica
     vira1(i, VAPOR); tem[i] = 114; arP[(y >> 2) * AW + (x >> 2)] += .12; const u = i - W; if (mat[u] === VAZIO && rnd() < .4) { mat[u] = VAPOR; vid[u] = 1; tin[u] = ri(256); tem[u] = 112; acorda(u); } descobre('ferve'); return;
   }
   if (m === GELO || m === NEVE) descobre('derrete'); else if (m === AREIA) descobre('vidro'); else if (m === METAL) descobre('fundir'); else if (m === CHOCOLATE) descobre('chocolate');
+  if (MUDOU[m] && MUDOU[m](i, n)) return;
   vira1(i, n); if (n === LAVA || n === METALIQ || n === VIDROLIQ) tem[i] = Math.max(tem[i], QUENTE[m] + 40);
 }
-function esfriou(i, m) { const n = FRIOV[m]; if (m === VAPOR && vid[i]) { tira(i); return; } vira1(i, n); if (m === LAVA) descobre('lava'); else if (n === GELO) descobre('congela'); else if (n === AGUA) tem[i] = 60; }
-function aguaNoOleo(i, x, y) { const j = i + D4[ri(4)], n = mat[j]; if ((n === AGUA || n === AGUASAL || n === GELO || n === NEVE) && rnd() < .35) { descobre('oleoagua'); vira1(j, VAPOR); tem[j] = 130; goteja(x, y - 1, rs(110), -70 - rnd() * 170, OLEO, tem[i]); tira(i); arP[(y >> 2) * AW + (x >> 2)] += .7; } }
-function choqueTermico(i) { const j = i + D4[ri(4)], n = mat[j]; if (n === AGUA || n === AGUASAL || n === NEVE || n === NITROG) { vira1(i, CACOS); tem[i] = 60; descobre('choquetermico'); for (let k = 0; k < 8; k++) if (mat[i + D8[k]] === VIDRO && rnd() < .6) vira1(i + D8[k], CACOS); som('vidro', i % W, .5); } }
+function esfriou(i, m) { const n = FRIOV[m]; if (m === VAPOR && vid[i]) { tira(i); return; } if (ESFRIA[m]) descobre(ESFRIA[m]); vira1(i, n); if (m === LAVA) descobre('lava'); else if (n === GELO) descobre('congela'); else if (n === AGUA) tem[i] = 60; }
+function aguaNoOleo(i, x, y) { const j = i + D4[ri(4)], n = mat[j]; if ((EAGUA[n] || n === GELO || n === NEVE) && rnd() < .35) { descobre('oleoagua'); vira1(j, VAPOR); tem[j] = 130; goteja(x, y - 1, rs(110), -70 - rnd() * 170, OLEO, tem[i]); tira(i); arP[(y >> 2) * AW + (x >> 2)] += .7; } }
+function choqueTermico(i) { const j = i + D4[ri(4)], n = mat[j]; if (EAGUA[n] && tem[j] < 60 || n === NEVE || n === NITROG) { vira1(i, CACOS); tem[i] = 60; descobre('choquetermico'); for (let k = 0; k < 8; k++) if (mat[i + D8[k]] === VIDRO && rnd() < .6) vira1(i + D8[k], CACOS); som('vidro', i % W, .5); } }
 
 /* ---------- eletricidade: corre por metal, agua (melhor ainda com sal) e recheio ---------- */
 let filaE = [];
@@ -804,7 +1010,7 @@ function choque(i, p) {
   if (i < W || i >= N - W) return;
   const m = mat[i];
   if (corpoEm[i]) choqueCorpo(corpoEm[i] - 1, p);
-  if (ELET[m] > 0 && ((tiqueE - eletT[i]) & 0xffff) > 16) { eletT[i] = tiqueE; eletP[i] = p; filaE.push(i); if (m === AGUA || m === AGUASAL) descobre('choqueagua'); }
+  if (ELET[m] > 0 && ((tiqueE - eletT[i]) & 0xffff) > 16) { eletT[i] = tiqueE; eletP[i] = p; filaE.push(i); if (EAGUA[m]) descobre('choqueagua'); }
   else if (FLAMA[m] > .3 && !vid[i]) acende(i);
 }
 function passoEletrico() {
@@ -813,7 +1019,7 @@ function passoEletrico() {
     const f = filaE; filaE = [];
     for (let q = 0; q < f.length; q++) {
       const i = f[q], m = mat[i], p = eletP[i] * ELET[m]; acorda(i); if (p < 8 || i < W || i >= N - W) continue;
-      if (ELET[m] < 1 && rnd() < .0015) { vira1(i, HIDROG); descobre('eletrolise'); }
+      if (ELET[m] < 1 && rnd() < .0015) { if (m === SOLCOBRE) { vira1(i, COBREPO); descobre('galvaniza'); } else if (TIPO[m] === T_LIQ && EAGUA[m]) { vira1(i, HIDROG); descobre('eletrolise'); } }
       for (let k = 0; k < 8; k++) {
         const j = i + D8[k], n = mat[j];
         if (corpoEm[j]) choqueCorpo(corpoEm[j] - 1, p);
@@ -855,18 +1061,20 @@ function sopra(x, y, vx, vy, r) { // vento feito por ventilador, poder, explosao
 const ventoX = (x, y) => arX[lim(y >> 2, 0, AH - 1) * AW + lim(x >> 2, 0, AW - 1)], ventoY = (x, y) => arY[lim(y >> 2, 0, AH - 1) * AW + lim(x >> 2, 0, AW - 1)];
 
 /* ---------- desenhar com material ---------- */
-function pinta(x0, y0, r, m, chance = 1, apaga = false) {
+function pinta(x0, y0, r, m, chance = 1, apaga = false, cor = 0) {
   x0 |= 0; y0 |= 0; const r2 = (r + .4) * (r + .4); let n = 0;
   for (let y = Math.max(1, Math.floor(y0 - r)); y <= Math.min(H - 2, Math.ceil(y0 + r)); y++) for (let x = Math.max(1, Math.floor(x0 - r)); x <= Math.min(W - 2, Math.ceil(x0 + r)); x++) {
     if ((x - x0) * (x - x0) + (y - y0) * (y - y0) > r2) continue; const i = y * W + x, a = mat[i];
     if (apaga) { if (a && DURO[a] < 1e8) { tira(i); tem[i] = clima.temp; n++; } continue; }
     if (rnd() > chance) continue;
-    if (a === VAZIO || (TIPO[a] >= T_GAS && TIPO[m] < T_GAS)) { if (corpoEm[i] && TIPO[m] !== T_FOGO && TIPO[m] !== T_GAS) continue; poe(i, m); n++; }
+    if (a === VAZIO || (TIPO[a] >= T_GAS && TIPO[m] < T_GAS)) { if (corpoEm[i] && TIPO[m] !== T_FOGO && TIPO[m] !== T_GAS) continue; poe(i, m); if (cor) pig[i] = cor; n++; }
+    else if (m === CORANTE && cor && ACEITA[a] && a !== CORANTE) { pig[i] = maisPig(pig[i], cor, .2); acorda(i); n++; } // corante pingado dentro do pote
+    else if (TIPO[a] === T_LIQ && a !== m && (TIPO[m] === T_PO || TIPO[m] === T_LIQ) && !corpoEm[i] && rnd() < .08) { const q = topoDe(i); if (q > 0) { poe(q, m); if (cor) pig[q] = cor; n++; } } // dedo dentro do liquido: cai por cima
     else if (TIPO[m] === T_FOGO) { if (FLAMA[a] && !vid[i]) acende(i); else if (ELET[a] && m === FAISCA) choque(i, 230); }
   }
   return n;
 }
-function bloco(x0, y0, x1, y1, m) { for (let y = Math.max(0, y0 | 0); y <= Math.min(H - 1, y1 | 0); y++) for (let x = Math.max(0, x0 | 0); x <= Math.min(W - 1, x1 | 0); x++) poe(y * W + x, m); }
+function bloco(x0, y0, x1, y1, m, cor = 0) { for (let y = Math.max(0, y0 | 0); y <= Math.min(H - 1, y1 | 0); y++) for (let x = Math.max(0, x0 | 0); x <= Math.min(W - 1, x1 | 0); x++) { poe(y * W + x, m); if (cor) pig[y * W + x] = cor; } }
 function conta(m) { let n = 0; for (let i = 0; i < N; i++) if (mat[i] === m) n++; return n; }
 
 /* explosao: raios saem do centro e perdem forca no que atravessam (parede protege) */
@@ -883,7 +1091,7 @@ function explodeCelulas(x0, y0, r, forca, op) {
       if (FLAMA[m] > .2 && !op.frio && rnd() < .7) { if (!vid[i]) acende(i); e -= DURO[m] * .6 + .5; if (t !== T_SOLIDO) continue; }
       tem[i] += quente * f * .5; e -= DURO[m] + .8; if (e <= 0) { if (t === T_SOLIDO) tin[i] = tin[i] >> 1; break; }
       if (t === T_SOLIDO) { if (m === VIDRO) { mat[i] = CACOS; } else mat[i] = VAZIO; if (rnd() < .5) solta(P_DETRITO, x, y, cx * rr(60, 300) * f * forca, cy * rr(60, 300) * f * forca - 40, COR[m * 16 + (tin[i] >> 4)], 60 + ri(90)); vid[i] = 0; }
-      else if (f > .12) { goteja(x, y, cx * rr(90, 420) * f * forca + rs(30), cy * rr(90, 420) * f * forca - 50, m, tem[i]); mat[i] = VAZIO; vid[i] = 0; }
+      else if (f > .12) { goteja(x, y, cx * rr(90, 420) * f * forca + rs(30), cy * rr(90, 420) * f * forca - 50, m, tem[i], pig[i]); mat[i] = VAZIO; vid[i] = 0; }
     }
   }
   arP[lim((y0 | 0) >> 2, 1, AH - 2) * AW + lim((x0 | 0) >> 2, 1, AW - 2)] += 9 * forca;
@@ -894,12 +1102,192 @@ function detona(x, y, r) { for (const b of filaBum) if (dist2(b.x, b.y, x, y) < 
 function passoBum() { if (!filaBum.length) return; const l = filaBum.splice(0, 4); for (const b of l) explode(b.x, b.y, b.r, .7 + b.r / 40); }
 
 /* ============================================================================
+   03b_misturas: o que acontece quando um ingrediente encosta no outro.
+   junta(a, b, chance, f): reacao que vale dos dois lados; em f, i e sempre quem
+   esta em "a" e j quem esta em "b". A maioria segue o que acontece de verdade.
+   ========================================================================== */
+const MUDOU = [], ESFRIA = [], AGITA = [], ACENDEU = [];
+const junta = (a, b, p, f) => { reacao(a, b, p, f); reacao([].concat(b).filter(m => VIVO[m]), a, p, (i, j) => f(j, i)); };
+const lugarX = i => i % W, lugarY = i => (i / W) | 0;
+const topoDe = i => { let j = i; for (let k = 0; k < 120 && j > W * 2; k++) { if (livre(j)) return j; if (TIPO[mat[j]] === T_SOLIDO) return -1; j -= W; } return -1; };
+/* espuma e respingo que saem por cima do pote */
+function jorra(i, m, n, v, cor = 0, t, abre = 26) { const j = topoDe(i); if (j < 0) return; const x = lugarX(j), y = lugarY(j), q = j + W * 9; if (q < N - W && livre(q - 7) && livre(q + 7)) { abre += 130; v *= .5; } for (let k = 0; k < n; k++) goteja(x, y, rs(abre), -v * (.25 + rnd() * .75), m, t, cor); }
+
+/* ---------- cor: reparte o corante entre dois vizinhos ---------- */
+const _dona = p => { const r = p & 255, y = (p >> 8) & 255, b = (p >> 16) & 255; if ((p >>> 24) > 20) return ''; return r > 24 && r > 4 * (y + b) ? 'r' : y > 24 && y > 4 * (r + b) ? 'y' : b > 24 && b > 4 * (r + y) ? 'b' : ''; };
+const _par = { ry: 'corlaranja', yr: 'corlaranja', yb: 'corverde', by: 'corverde', rb: 'corroxo', br: 'corroxo' };
+function espalhaCor(i, j, m, n) {
+  if (TIPO[m] === T_SOLIDO || TIPO[n] === T_SOLIDO || (TIPO[m] !== T_LIQ && TIPO[n] !== T_LIQ) || rnd() > Math.max(.14, Math.min(ESCORRE[m], ESCORRE[n]))) return;
+  const a = pig[i], b = pig[j]; let c = 0, d = 0, df = 0;
+  for (let e = 0; e < 32; e += 8) { const u = (a >>> e) & 255, v = (b >>> e) & 255, s = u + v, h = s >> 1; df = Math.max(df, Math.abs(u - v)); c |= (u >= v ? s - h : h) << e; d |= (u >= v ? h : s - h) << e; }
+  if (df < 2) return; pig[i] = c >>> 0; pig[j] = d >>> 0; acorda(i); acorda(j);
+  if (df > 24 && rnd() < .3) { const q = _par[_dona(a) + _dona(b)]; if (q) descobre(q); }
+}
+/* liquidos parecidos vao se embaralhando ate ficar tudo igual */
+function seMistura(i, j, m, n) {
+  if (!seJunta(m, n) || corpoEm[i] || corpoEm[j] || rnd() > .3 * Math.max(.16, Math.min(ESCORRE[m], ESCORRE[n]))) return false;
+  let s = 0; for (let k = 0; k < 8; k++) if (mat[i + D8[k]] === m) s++; if (s < 4) return false; // ja esta bem misturado
+  troca(i, j); vis[j] = tique; return true;
+}
+/* quem ja virou mistura puxa o resto, se for a maioria em volta */
+const puxa = (a, b, p = .1, q = 5) => reacao(a, b, p, (i, j) => { let s = 0; for (let k = 0; k < 8; k++) if (mat[j + D8[k]] !== mat[j] && TIPO[mat[j + D8[k]]] === T_LIQ) s++; if (s >= q) vira1(j, mat[i]); });
+/* po que se dissolve: o liquido vira outro; gasta = quanto do po some a cada quadradinho */
+const some = (liq, pos, novo, p, id, gasta = .25, cor = 0, se) => junta(liq, pos, p, (i, j) => { if (se && !se(i, j)) return; const c = ACEITA[mat[j]] ? pig[j] : 0; vira1(i, novo); if (c || cor) pig[i] = maisPig(pig[i], maisPig(c, cor)); if (rnd() < gasta) tira(j); if (id) descobre(id); });
+/* dois liquidos que viram outra coisa; sobra = chance de os dois virarem */
+const vira2 = (a, b, novo, p, id, sobra = .8, f) => junta(a, b, p, (i, j) => { const c = maisPig(pig[i], pig[j]); vira1(i, novo); pig[i] = ACEITA[novo] ? c : 0; if (rnd() < sobra) { const d = pig[j]; vira1(j, novo); pig[j] = ACEITA[novo] ? d : 0; } else tira(j); if (f) f(i, j); if (id) descobre(id); });
+const quente = g => (i, j) => tem[i] > g || tem[j] > g;
+
+/* ---------- cores ---------- */
+const MISTURAM = []; for (let m = 0; m < NMAT2; m++) if (MIS[m] && m !== CORANTE) MISTURAM.push(m);
+junta(CORANTE, MISTURAM, .3, (i, j) => { vira1(i, mat[j]); descobre('corante'); });
+junta(MISTURAM, POCOR, .3, (i, j) => { pig[i] = maisPig(pig[i], pig[j]); if (rnd() < .3) tira(j); descobre('corante'); });
+reacao(AGUADOS, CARVAO, .3, (i, j) => { if (mat[i] === CORANTE) vira1(i, AGUA); if (pig[i]) { pig[i] = 0; descobre('carvaofiltro'); } });
+reacao(AGUADOS, PAPELAO, .05, (i, j) => { if (pig[i]) { pig[j] = maisPig(pig[j], pig[i], .4); descobre('papelcor'); } });
+reacao([LIMAO, LEITE, VINAGRE], PAPELAO, .2, (i, j) => { if (!pig[j]) pig[j] = 2 << 8; });
+QUENTE[PAPELAO] = 105; QUENTEV[PAPELAO] = PAPELAO; MUDA[PAPELAO] = .05; MUDOU[PAPELAO] = i => { if (pig[i] === 2 << 8) { pig[i] = pigDe([130, 120, 60, 0]); descobre('tintainvisivel'); } return true; };
+junta(SANITARIA, MISTURAM.filter(m => m !== SANITARIA), .1, (i, j) => { if (mat[j] === CORANTE) vira1(j, AGUA); if (pig[j]) { pig[j] = 0; descobre('descora'); } });
+/* detergente corta a tensao do leite e as cores saem correndo */
+junta(SABAO, LEITE, .25, (i, j) => {
+  let cor = false; const x = lugarX(i), y = lugarY(i); for (let k = 0; k < 12; k++) { const a = rnd() * TAU, d = 2 + rnd() * 9, X = x + Math.cos(a) * d | 0, Y = y + Math.sin(a) * d * .6 | 0, X2 = x + Math.cos(a) * (d + 4) | 0, Y2 = y + Math.sin(a) * (d + 4) * .6 | 0; if (!dentro(X, Y) || !dentro(X2, Y2)) continue; const p = Y * W + X, q = Y2 * W + X2; if (mat[p] === LEITE && mat[q] === LEITE) { if (pig[p] !== pig[q]) cor = true; const c = pig[p]; pig[p] = pig[q]; pig[q] = c; acorda(p); } }
+  if (cor) descobre('leitecolorido'); if (rnd() < .03) vira1(i, LEITE);
+});
+/* repolho roxo mostra o que e azedo e o que e basico */
+const AZEDOS = [VINAGRE, LIMAO, LIMAGUA, ACIDO], BASICOS = [AGUASODA, SANITARIA, AGUACAL, CALTURVA];
+junta(INDIC, AZEDOS, .3, (i, j) => { pig[i] = pigDe([90, 0, 0, 160]); if (rnd() < .2) vira1(j, INDIC); descobre('phacido'); });
+junta(INDIC, BASICOS, .3, (i, j) => { pig[i] = pigDe([0, 255, 90, 0]); if (rnd() < .2) vira1(j, INDIC); descobre('phbase'); });
+junta(INDIC, [BICARB, SODA, CALVIVA], .2, (i, j) => { pig[i] = pigDe(mat[j] === BICARB ? [0, 70, 220, 0] : [0, 255, 90, 0]); if (rnd() < .06) tira(j); descobre('phbase'); });
+IDADE[GUACHE] = (i, x, y) => { if (rnd() < .0015 && livre(i - W) && TIPO[mat[i + W]] === T_SOLIDO) { mancha(x, y + 1, pinte(CORB[GUACHE], GUACHE, pig[i]), 210); tira(i); return true; } return false; };
+
+/* ---------- leite, chocolate e cafe ---------- */
+some([LEITE, LEITEDOCE], CACAU, ACHOCO, .16, 'achocolatado', .22); some(AGUA, CACAU, ACHOCO, .08, 'chocoagua', .3);
+junta([LEITE, LEITEDOCE], CHOCOLIQ, .08, (i, j) => { vira1(i, ACHOCO); if (rnd() < .2) vira1(j, ACHOCO); descobre('achocolatado'); });
+some(AGUA, LEITEPO, LEITE, .16, 'leitepo', .2); puxa(LEITE, AGUA, .05, 6);
+some(AGUA, CAFEPO, CAFE, .2, 'cafe', .12, 0, quente(55)); some(AGUA, ERVA, CHA, .16, 'cha', .05, 0, quente(50));
+vira2(CAFE, [LEITE, LEITEDOCE], CAFELEITE, .1, 'cafeleite', 1); some(CAFELEITE, CACAU, CAPUCCINO, .14, 'capuccino', .2); vira2(CAFE, ACHOCO, CAPUCCINO, .1, 'capuccino', 1);
+junta(CHA, LIMAO, .12, (i, j) => { pig[i] = maisPig(pig[i], pigDe([0, 40, 0, 0])); vira1(j, CHA); descobre('chalimao'); });
+puxa(ACHOCO, [LEITE, AGUA, LEITEDOCE]); puxa([CAFE, CHA], AGUA); puxa(CAFELEITE, [LEITE, CAFE]); puxa(CAPUCCINO, [CAFELEITE, CAFE, ACHOCO]);
+
+/* ---------- acucar, doces e gelados ---------- */
+some(AGUA, ACUCAR, AGUADOCE, .1, 'aguadoce', .3); some(AGUADOCE, ACUCAR, XAROPE, .03, 'calda', .5); some(LEITE, ACUCAR, LEITEDOCE, .1, 'leitedoce', .3); puxa(AGUADOCE, AGUA); puxa(LEITEDOCE, LEITE);
+some(LEITEDOCE, LEITEPO, LEITECON, .1, 'leitecondensado', .5); some(LEITECON, CACAU, MASSABRI, .14, 'massabrigadeiro', .25); puxa(MASSABRI, LEITECON, .05);
+vira2(LEITECON, LIMAO, MOUSSE, .12, 'mousse', .9); puxa(MOUSSE, LEITECON, .05); some(CREME, ACUCAR, CHANTILLY, .12, 'chantilly', .5); vira2(CREME, CHOCOLIQ, BRIGA, .1, 'ganache', 1);
+some(AGUA, SUCOPO, SUCO, .16, 'suco', .16); some([AGUADOCE, AGUAGAS], SUCOPO, SUCO, .16, 'suco', .16); puxa(SUCO, [AGUA, AGUADOCE]);
+vira2(AGUA, LIMAO, LIMAGUA, .08, '', 1); some([LIMAGUA, LIMAO], ACUCAR, LIMONADA, .14, 'limonada', .3); vira2([LIMAGUA, LIMAO], AGUADOCE, LIMONADA, .1, 'limonada', 1); puxa(LIMONADA, [LIMAGUA, AGUA, LIMAO]);
+some(AGUAGAS, ACUCAR, REFRI, .1, 'refricaseiro', .3); vira2(AGUAGAS, XAROPE, REFRI, .1, 'refricaseiro', 1);
+junta(SORVETE, [LEITE, LEITEDOCE], .05, (i, j) => { vira1(i, LEITEMOR); vira1(j, LEITEMOR); descobre('milkshake'); });
+junta(SORVETE, REFRI, .1, (i, j) => { jorra(j, ESPUMA, 2, 60); if (rnd() < .3) vira1(i, LEITEMOR); if (rnd() < .3) tira(j); descobre('vacapreta'); });
+junta(CARALIQ, PIPOCA, .12, (i, j) => { vira1(j, PIPDOCE); if (rnd() < .3) tira(i); descobre('pipocadoce'); });
+junta(CARALIQ, [LEITE, CREME], .1, (i, j) => { vira1(i, DOCELEITE); if (rnd() < .5) vira1(j, DOCELEITE); else vira1(j, VAPOR); descobre('doceleite'); });
+junta([CARALIQ, CHOCOLIQ], AGUADOS.filter(m => ![LEITE, LEITEDOCE, ACHOCO, CAFE, CORANTE].includes(m)), .04, (i, j) => { esquenta(j, Math.max(0, tem[i] - tem[j]) * .3); });
+MUDOU[ACUCAR] = () => { descobre('caramelo'); }; ESFRIA[CARALIQ] = 'bala'; ESFRIA[LEITEDOCE] = ESFRIA[LEITEMOR] = 'sorvete'; MUDOU[LEITECON] = () => { descobre('doceleite'); }; MUDOU[MASSABRI] = () => { descobre('brigadeiro'); };
+for (const m of [SUCO, LIMONADA, LIMAGUA, LIMAO, AGUADOCE, ACHOCO]) ESFRIA[m] = 'picole';
+reacao(NITROG, [CREME, LEITEDOCE, LEITEMOR, LEITECON], .3, (i, j) => { esquenta(j, -30); if (tem[j] < 2) { vira1(j, SORVETE); descobre('sorvetenitro'); } });
+junta(AGUADOCE, SAL, .1, (i, j) => { if (rnd() < .6) tira(j); descobre('soro'); });
+
+/* ---------- forno e fogao ---------- */
+some(AGUA, FARINHA, MASSA, .14, 'massa', .45); some(MASSA, FARINHA, MASSA, .05, '', .4); some([LEITE, OVO, LEITEDOCE], FARINHA, MASSABOLO, .14, 'massabolo', .4); some(MASSABOLO, [FARINHA, ACUCAR], MASSABOLO, .05, '', .4); puxa(MASSABOLO, [OVO, LEITE], .06, 4);
+junta([MASSA, MASSABOLO], FERMENTO, .05, (i, j) => { const q = topoDe(i), m = mat[i], c = pig[i]; if (q > 0) { poe(q, m, tem[i]); pig[q] = c; } if (rnd() < .07) tira(j); descobre('cresce'); });
+junta(MASSABOLO, CACAU, .12, (i, j) => { pig[i] = pigDe('marrom'); if (rnd() < .25) tira(j); descobre('bolochoco'); });
+MUDOU[MASSA] = () => { descobre('pao'); }; MUDOU[MASSABOLO] = () => { descobre('bolo'); }; MUDOU[OVO] = () => { descobre('ovofrito'); }; MUDOU[MANTEIGA] = () => { descobre('manteigaderrete'); }; MUDOU[OOBLECK] = () => { descobre('mingau'); };
+MUDOU[MILHO] = i => { const x = lugarX(i), y = lugarY(i), j = topoDe(i); tira(i); goteja(x, j > 0 ? lugarY(j) : y - 1, rs(70), -110 - rnd() * 170, PIPOCA, 90); if (rnd() < .5) som('pop', x, .35); descobre('pipoca'); return true; };
+some(AGUA, AMIDO, OOBLECK, .14, 'oobleck', .5); some(OOBLECK, AMIDO, OOBLECK, .04, '', .4); some([LEITE, LEITEDOCE], AMIDO, MINGAU, .12, 'mingau', .2, 0, quente(60)); puxa(OOBLECK, AGUA, .06, 5);
+some(AGUA, GELPO, GELALIQ, .14, 'gelatinamole', .1, 0, quente(40)); puxa(GELALIQ, AGUA, .08); ESFRIA[GELALIQ] = 'gelatina';
+junta(OVO, [OLEO, MANTLIQ], .03, (i, j) => { if (tem[i] > 45) return; vira1(j, MAIONESE); if (rnd() < .12) vira1(i, MAIONESE); descobre('maionese'); }); puxa(MAIONESE, OVO, .05);
+vira2(KETCHUP, MAIONESE, ROSE, .08, 'rose', 1); puxa(ROSE, [KETCHUP, MAIONESE], .05);
+junta(IOGURTE, LEITE, .03, (i, j) => { if (tem[j] > 30 && tem[j] < 55) { vira1(j, IOGURTE); descobre('iogurte'); } });
+junta(FERMENTO, [AGUADOCE, LEITEDOCE, XAROPE, SUCO], .05, (i, j) => { const q = topoDe(i); if (rnd() < .06) vira1(j, CO2); else if (q > 0 && rnd() < .5) poe(q, ESPUMA); if (rnd() < .05) tira(i); descobre('fermenta'); });
+reacao([VINAGRE, ACIDO, LIMAO], [LEITE, LEITEDOCE], .06, (i, j) => { vira1(j, COALHO); if (rnd() < .4) vira1(i, AGUA); descobre('coalhada'); });
+reacao(BICARB, COALHO, .08, (i, j) => { vira1(j, COLA); if (rnd() < .2) tira(i); descobre('colacaseira'); });
+
+/* ---------- mexer com a colher (ou com o que passar depressa) ---------- */
+AGITA[CREME] = i => { if (rnd() < .012) { vira1(i, MANTEIGA); descobre('manteiga'); } };
+AGITA[OLEO] = i => { const j = i + D8[ri(8)]; if (AZEDOS.includes(mat[j]) && mat[j] !== ACIDO) { vira1(i, MOLHOSAL); vira1(j, MOLHOSAL); descobre('molho'); } };
+AGITA[SABAO] = AGITA[SABAOFORTE] = AGITA[PEROXSAB] = i => { if (rnd() < .05) { const q = topoDe(i); if (q > 0) { poe(q, rnd() < .4 ? BOLHA : ESPUMA); if (rnd() < .05) tira(i); descobre('espumar'); } } };
+AGITA[REFRI] = AGITA[AGUAGAS] = i => { if (rnd() < .05) { jorra(i, rnd() < .6 ? ESPUMA : mat[i], 2, 190); if (mat[i] === AGUAGAS) vira1(i, AGUA); else if (rnd() < .3) tira(i); descobre('sacudir'); } };
+AGITA[GELOQUENTE] = i => { if (rnd() < .03) cristaliza(i); };
+IDADE[MOLHOSAL] = i => { acorda(i); if (rnd() < .0016) { vira1(i, rnd() < .6 ? OLEO : VINAGRE); return true; } return false; };
+function agita(i, longe = 3) {
+  const m = mat[i], t = TIPO[m]; if ((t !== T_LIQ && t !== T_PO) || corpoEm[i]) return; if (AGITA[m]) AGITA[m](i); const j = i + ri(longe * 2 + 1) - longe + (ri(longe * 2 + 1) - longe) * W; if (j < W || j >= N - W) return;
+  const n = TIPO[mat[j]]; if ((n === T_LIQ || n === T_PO) && !corpoEm[j] && m !== LAVA && mat[j] !== LAVA) { troca(i, j); acorda(i); acorda(j); }
+}
+
+/* ---------- slime ---------- */
+some(AGUA, BORICO, BORICADA, .14, 'boricada', .2); puxa(BORICADA, AGUA, .05);
+junta(COLA, BORICADA, .16, (i, j) => { const c = maisPig(pig[i], pig[j]), cheio = c !== 0; vira1(i, SLIME); pig[i] = c; if (rnd() < .2) tira(j); else vira1(j, SLIME); descobre('slime'); if (cheio) descobre('slimecor'); });
+junta(COLA, BORICO, .05, (i, j) => { vira1(i, SLIME); if (rnd() < .15) tira(j); descobre('slime'); });
+reacao(SLIMES, COLA, .2, (i, j) => { for (let k = 0; k < 8; k++) if (mat[i + D8[k]] === BORICADA || mat[j + D8[k]] === BORICADA) { vira1(j, mat[i]); return; } }); reacao(SLIMES, BORICADA, .3, (i, j) => { pig[i] = maisPig(pig[i], pig[j], .25); if (rnd() < .06) tira(j); else troca(i, j); });
+const noSlime = (b, novo, id, gasta = .5) => junta(SLIME, b, .1, (i, j) => { const c = pig[i]; vira1(i, novo); pig[i] = c; if (rnd() < gasta) tira(j); descobre(id); });
+noSlime(ESPBARB, SLIMEFOFO, 'slimefofo', .4); noSlime(GLITTER, SLIMEGL, 'slimeglitter', .25); noSlime(FERRO, SLIMEMAG, 'slimemag', .4); noSlime(ISOBOL, SLIMECROC, 'slimecroc', .3); noSlime(NEON, SLIMENEON, 'slimeneon', .3);
+for (const [a, b] of [[SLIMEFOFO, ESPBARB], [SLIMEGL, GLITTER], [SLIMEMAG, FERRO], [SLIMECROC, ISOBOL], [SLIMENEON, NEON]]) puxa(a, SLIME, .03, 5);
+junta(SLIMES, [VINAGRE, LIMAO], .04, (i, j) => { const c = pig[i]; vira1(i, COLA); pig[i] = c; if (rnd() < .25) tira(j); descobre('slimederrete'); });
+reacao(GLICERINA, AREIA, .1, (i, j) => { vira1(j, AREIACIN); if (rnd() < .25) tira(i); descobre('areiamodelar'); });
+
+/* ---------- espumas e gases ---------- */
+vira2(PEROX, SABAO, PEROXSAB, .16, 'oxisabao', 1); puxa(PEROXSAB, [PEROX, SABAO], .12, 4);
+junta(PEROXSAB, [FERMENTO, IODETO], .4, (i, j) => { const c = pig[i], forte = mat[j] === IODETO; jorra(i, ESPEL, forte ? 9 : 6, forte ? 250 : 120, c, 70, 20); tira(i); if (rnd() < (forte ? .05 : .08)) tira(j); arP[(lugarY(i) >> 2) * AW + (lugarX(i) >> 2)] += .12; descobre('elefante'); if (c) descobre('elefantecor'); });
+junta(PEROX, [FERMENTO, IODETO], .16, (i, j) => { const c = pig[i]; if (rnd() < .5) vira1(i, OXIG); else { vira1(i, AGUA); pig[i] = c; } esquenta(i, 34); if (rnd() < .05) tira(j); descobre('oxigenada'); });
+IDADE[ESPEL] = i => { acorda(i); if (rnd() < .0006) { if (rnd() < .05) vira1(i, AGUA); else tira(i); return true; } return false; };
+IDADE[ESPBARB] = i => { acorda(i); if (rnd() < .0005) { tira(i); return true; } return false; };
+junta([VINAGRE, LIMAO, LIMAGUA], BICARB, .24, (i, j) => { const c = pig[i], az = mat[i]; jorra(i, ESPUMA, 2, 170, c); vira1(i, rnd() < .5 ? CO2 : AGUA); if (rnd() < .5) tira(j); arP[(lugarY(i) >> 2) * AW + (lugarX(i) >> 2)] += .2; descobre(az === VINAGRE ? 'vulcao' : 'limaobicarb'); if (az === VINAGRE && c) descobre('vulcaocor'); });
+junta([VINAGRE, LIMAO, ACIDO], [GIZ, CALTURVA], .14, (i, j) => { vira1(j, CO2); if (rnd() < .5) vira1(i, AGUA); descobre('giz'); });
+junta([AGUA, AGUASAL, AGUADOCE, SUCO], EFERV, .14, (i, j) => { const c = pig[i]; if (rnd() < .5) { if (rnd() < .1) vira1(i, CO2); const o = topoDe(j); if (o > 0) poe(o, rnd() < .3 ? ESPUMA : CO2); } else pig[i] = maisPig(c, pigDe('laranjada'), .2); if (rnd() < .05) tira(j); descobre('efervescente'); let q = j; for (let k = 0; k < 70 && q > W; k++) { q -= W; if (mat[q] === OLEO) { descobre('lampada'); break; } } });
+reacao(CO2, AGUA, .02, (i, j) => { vira1(j, AGUAGAS); tira(i); descobre('aguagas'); });
+IDADE[AGUAGAS] = i => { if (rnd() < .0016) { const u = i - W; if (mat[u] === VAZIO) { poe(u, CO2); vira1(i, AGUA); return true; } } return false; };
+junta(AGUAGAS, MENTA, .3, (i, j) => { jorra(i, ESPUMA, 2, 260); tira(i); if (rnd() < .05) tira(j); descobre('menta'); });
+reacao(CO2, AGUACAL, .3, (i, j) => { vira1(j, CALTURVA); tira(i); descobre('calturva'); }); puxa(CALTURVA, AGUACAL, .04, 4);
+vira2(SABAO, GLICERINA, SABAOFORTE, .12, 'bolhona', 1); puxa(SABAOFORTE, [SABAO, GLICERINA]);
+reacao(SABAOFORTE, AGUAS, .06, i => { const q = topoDe(i); if (q > 0) { poe(q, BOLHA); descobre('bolha'); } });
+junta(SANITARIA, AZEDOS, .12, (i, j) => { vira1(i, CLORO); if (rnd() < .5) vira1(j, AGUASAL); descobre('toxico'); });
+
+/* ---------- experiencias ---------- */
+junta(IODO, [AMIDO, FARINHA, OOBLECK, MINGAU, MASSA], .2, (i, j) => { vira1(i, AZULIODO); if (MIS[mat[j]] && rnd() < .5) vira1(j, AZULIODO); descobre('iodoamido'); });
+reacao([IODO, AZULIODO], [PAO, BOLO, PIPOCA], .2, (i, j) => { pig[j] = pigDe([255, 200, 255, 0]); descobre('iodoamido'); }); ACEITA[PIPOCA] = 1;
+junta([IODO, AZULIODO], [EFERV, LIMAO], .2, (i, j) => { vira1(i, AGUA); if (mat[j] === EFERV && rnd() < .1) tira(j); descobre('iodovitamina'); }); puxa(AZULIODO, IODO, .1, 3);
+some(AGUA, SULFATO, SOLCOBRE, .1, 'aguaazul', .16); puxa(SOLCOBRE, AGUA, .06);
+junta(SOLCOBRE, FERRO, .12, (i, j) => { vira1(j, COBREPO); vira1(i, SOLFERRO); descobre('cobre'); });
+reacao(SOLCOBRE, METAL, .02, (i, j) => { vira1(j, COBRE); vira1(i, SOLFERRO); descobre('cobre'); });
+junta(FERRO, ENXOFRE, .4, (i, j) => { if (tem[i] < 140 && tem[j] < 140) return; vira1(i, SULFETO); vira1(j, SULFETO); esquenta(i, 260); esquenta(j, 260); vid[i] = vid[j] = 0; descobre('sulfeto'); });
+junta([VINAGRE, ACIDO, LIMAO], [MAGNESIO, FERRO], .05, (i, j) => { const mg = mat[j] === MAGNESIO; if (!mg && rnd() < .8) return; vira1(i, HIDROG); esquenta(i, 20); if (rnd() < .4) tira(j); descobre('magacido'); });
+junta([AGUASAL, AGUA], FERRO, .0008, (i, j) => { vira1(j, FERRUGEM); descobre('ferrugem'); });
+reacao([VINAGRE, LIMAO], FERRUGEM, .05, (i, j) => { vira1(j, FERRO); if (rnd() < .5) vira1(i, SOLFERRO); descobre('limpaferrugem'); });
+some(ALCOOL, [BORICO, SULFATO], ALCVERDE, .14, 'alcoolverde', .12); puxa(ALCVERDE, ALCOOL, .08);
+some(AGUA, CALVIVA, AGUACAL, .14, 'cal', .2, 0, i => { esquenta(i, 74); return true; }); puxa(AGUACAL, AGUA, .06);
+some(AGUA, GESSOPO, GESSOMOLE, .16, '', .5); some(GESSOMOLE, GESSOPO, GESSOMOLE, .05, '', .4); IDADE[GESSOMOLE] = i => { acorda(i); if (rnd() < .0022) { vira1(i, GESSO); tem[i] += 12; descobre('gesso'); return true; } return false; };
+some(AGUA, SODA, AGUASODA, .14, 'soda', .14, 0, i => { esquenta(i, 46); return true; }); puxa(AGUASODA, AGUA, .06);
+junta(AGUASODA, [OLEO, MANTLIQ], .03, (i, j) => { vira1(j, SABAODURO); if (rnd() < .5) vira1(i, GLICERINA); descobre('sabao'); });
+junta(ACIDO, [AGUASODA, SODA, AGUACAL, CALVIVA], .2, (i, j) => { vira1(i, AGUASAL); if (TIPO[mat[j]] === T_LIQ) vira1(j, AGUASAL); else if (rnd() < .5) tira(j); esquenta(i, 40); descobre('neutro'); });
+junta(ACIDO, ACUCAR, .2, (i, j) => { vira1(j, CARVAO); if (rnd() < .4) vira1(i, VAPOR); tem[i] = 130; const q = topoDe(j); if (q > 0 && rnd() < .5) poe(q, CARVAO, 120); descobre('cobracarvao'); });
+some(AGUA, CLORETO, AGUACLO, .14, 'calorquimico', .14, 0, i => { esquenta(i, 42); return true; }); puxa(AGUACLO, AGUA, .06);
+junta(AGUAS, UREIA, .12, (i, j) => { esquenta(i, -26); if (rnd() < .16) tira(j); descobre('frioquimico'); });
+junta(ALGINATO, AGUACLO, .3, (i, j) => { const c = maisPig(pig[i], pig[j]); vira1(i, BOLINHA); pig[i] = c; if (rnd() < .1) vira1(j, AGUA); descobre('esferas'); });
+junta(LATEX, [VINAGRE, LIMAO, ACIDO], .1, (i, j) => { const c = pig[i]; vira1(i, BORRACHA); pig[i] = c; if (rnd() < .4) vira1(j, AGUA); descobre('borracha'); });
+junta(LAMA, ALUMEN, .1, (i, j) => { vira1(i, rnd() < .25 ? TERRA : AGUA); if (rnd() < .05) tira(j); descobre('limpaagua'); });
+junta(AGUADOS, POLIMERO, .2, (i, j) => { const c = pig[i]; vira1(i, NEVEFALSA); pig[i] = c; for (let k = 0; k < 2; k++) { const q = topoDe(j); if (q > 0) { poe(q, NEVEFALSA); pig[q] = c; } } if (rnd() < .3) vira1(j, NEVEFALSA); descobre('nevefalsa'); });
+reacao(SAL, NEVEFALSA, .1, (i, j) => { vira1(j, AGUASAL); if (rnd() < .2) tira(i); descobre('nevesal'); });
+reacao([ACETONA, GASOLINA], [ISOPOR, ISOBOL], .35, (i, j) => { if (mat[i] === ACETONA || rnd() < .3) { if (rnd() < .06) vira1(j, COLA); else tira(j); if (rnd() < .02) tira(i); descobre('isopor'); } });
+IDADE[ACETONA] = i => { if (rnd() < .0008 && livre(i - W)) { tira(i); return true; } return false; };
+function cristaliza(i) { vira1(i, CRISSAL); tem[i] = Math.max(tem[i], 50); chQuente[CHI[i]] = 3; descobre('geloquente'); }
+reacao(GELOQUENTE, CRISSAL, .4, i => cristaliza(i)); reacao(GELOQUENTE, [SAL, ACUCAR, BICARB, AREIA, GELO, CRISAZUL], .03, i => cristaliza(i));
+vira2(LUMIA, PEROX, NEON, .14, 'pulseira', 1); puxa(NEON, [LUMIA, PEROX], .08, 4); IDADE[NEON] = i => { if (rnd() < .00012) { vira1(i, AGUA); return true; } return false; };
+junta(OLEO, FERRO, .08, (i, j) => { vira1(i, FERROFLU); if (rnd() < .25) tira(j); descobre('ferrofluido'); });
+reacao(AGUAS, AREIA, .03, (i, j) => { let p = 0; for (let k = 0; k < 8; k++) if (mat[j + D8[k]] === AREIA) p++; if (p < 3) return; vira1(j, AREIAMOL); if (rnd() < .5) tira(i); descobre('castelo'); });
+reacao(AGUAS, AREIAMAG, .1, () => { descobre('areiamagica'); });
+
+/* peneira: o liquido passa, o po fica */
+function coa(i) { const u = i - W; if (TIPO[mat[u]] !== T_LIQ || corpoEm[u]) return; acorda(i); let j = i + W, k = 0; while (mat[j] === PENEIRA && k++ < 9 && j < N - W) j += W; if (!livre(j)) return; for (const d of [-1, 1, -W, -W - 1, -W + 1]) if (TIPO[mat[u + d]] === T_PO) descobre('filtro'); troca(u, j); vis[j] = tique; }
+
+/* ---------- pegar fogo ---------- */
+ACENDEU[MAGNESIO] = 'magnesio'; ACENDEU[ENXOFRE] = 'enxofre'; ACENDEU[FERRO] = 'fagulha'; ACENDEU[ALCVERDE] = 'fogoverde'; RESTO[ENXOFRE] = ENXOGAS; RESTOP[ENXOFRE] = .9;
+const VERDEIA = new Uint8Array(256); VERDEIA[BORICO] = VERDEIA[SULFATO] = VERDEIA[COBREPO] = 1;
+reacao(NITROG, AGUADOS, .12, (i, j) => { esquenta(j, -40); descobre('nitrogenio'); if (mat[j] === LEITEDOCE && tem[j] < 0) descobre('sorvetenitro'); });
+
+/* ============================================================================
    04_particulas: gotas, faiscas, poeira, algodao voando, manchas, clarões e
    ondas de choque. Gota que pousa volta a ser quadradinho (nada some a toa).
    ========================================================================== */
 const P_GOTA = 1, P_FAISCA = 2, P_DETRITO = 3, P_FELPA = 4, P_POEIRA = 5, P_BRILHO = 6, P_ESTRELA = 7;
 const PMAX = 5200;
-const pX = new Float32Array(PMAX), pY = new Float32Array(PMAX), pVX = new Float32Array(PMAX), pVY = new Float32Array(PMAX), pT = new Float32Array(PMAX), pK = new Uint8Array(PMAX), pM = new Uint8Array(PMAX), pC = new Uint32Array(PMAX), pV = new Int16Array(PMAX), pV0 = new Int16Array(PMAX);
+const pX = new Float32Array(PMAX), pY = new Float32Array(PMAX), pVX = new Float32Array(PMAX), pVY = new Float32Array(PMAX), pT = new Float32Array(PMAX), pK = new Uint8Array(PMAX), pM = new Uint8Array(PMAX), pC = new Uint32Array(PMAX), pG = new Uint32Array(PMAX), pV = new Int16Array(PMAX), pV0 = new Int16Array(PMAX);
 let pN = 0;
 const GRAV = 420;   // pixels por segundo ao quadrado (o Trapinho tem 64 pixels de altura)
 
@@ -907,7 +1295,7 @@ function solta(k, x, y, vx, vy, cor, vida) {
   if (pN >= PMAX) { if (k !== P_GOTA) return -1; pN--; }
   const p = pN++; pK[p] = k; pX[p] = x + .5; pY[p] = y + .5; pVX[p] = vx; pVY[p] = vy; pC[p] = cor === undefined ? 0xffffffff : cor; pV[p] = pV0[p] = vida || 60; pM[p] = 0; pT[p] = clima.temp; return p;
 }
-function goteja(x, y, vx, vy, m, t) { const p = solta(P_GOTA, x, y, vx, vy, COR[m * 16 + ri(16)], 600); if (p >= 0) { pM[p] = m; pT[p] = t !== undefined ? t : TINI[m] === TINI[m] ? TINI[m] : clima.temp; } return p; }
+function goteja(x, y, vx, vy, m, t, cor = 0) { const c = COR[m * 16 + ri(16)], p = solta(P_GOTA, x, y, vx, vy, cor ? pinte(c, m, cor) : c, 600); if (p >= 0) { pM[p] = m; pG[p] = cor; pT[p] = t !== undefined ? t : TINI[m] === TINI[m] ? TINI[m] : clima.temp; } return p; }
 function esguicha(x, y, dx, dy, n, m, abre = .5) { for (let k = 0; k < n; k++) { const f = rr(.35, 1), a = Math.atan2(dy, dx) + rs(abre), v = Math.hypot(dx, dy) * f; goteja(x, y, Math.cos(a) * v, Math.sin(a) * v, m); } }
 function estouraFelpa(x, y, n, vx = 0, vy = 0) { for (let k = 0; k < n; k++) solta(P_FELPA, x + rs(2), y + rs(2), vx * rr(.2, .8) + rs(70), vy * rr(.2, .8) + rs(60) - 30, um(_felpas), 130 + ri(140)); }
 const _felpas = ['#ffffff', '#fbf3e2', '#efe4cf'].map(hex);
@@ -921,12 +1309,12 @@ function mancha(x, y, cor, forca) {
 }
 function borrao(x, y, r, cor, forca) { for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) { const d = Math.sqrt(xx * xx + yy * yy) / (r + .3); if (d < 1 && rnd() < 1.1 - d * .8) mancha(x + xx, y + yy, cor, forca * (1 - d * .6)); } }
 
-function tiraParticula(p) { const q = --pN; if (p === q) return; pX[p] = pX[q]; pY[p] = pY[q]; pVX[p] = pVX[q]; pVY[p] = pVY[q]; pT[p] = pT[q]; pK[p] = pK[q]; pM[p] = pM[q]; pC[p] = pC[q]; pV[p] = pV[q]; pV0[p] = pV0[q]; }
+function tiraParticula(p) { const q = --pN; if (p === q) return; pX[p] = pX[q]; pY[p] = pY[q]; pVX[p] = pVX[q]; pVY[p] = pVY[q]; pT[p] = pT[q]; pK[p] = pK[q]; pM[p] = pM[q]; pC[p] = pC[q]; pG[p] = pG[q]; pV[p] = pV[q]; pV0[p] = pV0[q]; }
 
 function pousa(p, i, solo) { // a gota vira quadradinho de novo
   const m = pM[p]; if (m === TINTA) { const x = i % W, y = (i / W) | 0; if (TIPO[mat[solo]] === T_SOLIDO) { mancha(solo % W, (solo / W) | 0, pC[p], 150); if (rnd() < .3) return; } if (rnd() < .25) return; }
   if (m === NITRO && Math.abs(pVX[p]) + Math.abs(pVY[p]) > 150) { detona(i % W, (i / W) | 0, EXPLODE[m]); return; }
-  let j = i; for (let k = 0; k < 90; k++) { if (j < W) return; const n = mat[j]; if ((n === VAZIO || TIPO[n] >= T_GAS) && corpoEm[j] <= 0) { poe(j, m, pT[p]); if (FLAMA[m] && pT[p] > 400) acende(j); return; } if (TIPO[n] === T_SOLIDO) { if (k) return; } j -= W; }
+  let j = i; for (let k = 0; k < 90; k++) { if (j < W) return; const n = mat[j]; if ((n === VAZIO || TIPO[n] >= T_GAS) && corpoEm[j] <= 0) { poe(j, m, pT[p]); if (pG[p]) pig[j] = pG[p]; if (FLAMA[m] && pT[p] > 400) acende(j); return; } if (TIPO[n] === T_SOLIDO) { if (k) return; } j -= W; }
 }
 let _acP = 0; // na camera lenta as particulas duram o mesmo tempo da cena
 function passoParticulas(dt, v = 1) {
@@ -949,7 +1337,7 @@ function passoParticulas(dt, v = 1) {
       if (cx < 1 || cy < 1 || cx >= W - 1 || cy >= H - 1) { morto = true; break; }
       const i = cy * W + cx, m = mat[i], t = TIPO[m];
       if (k === P_GOTA) {
-        if (corpoEm[i] && rnd() < .16 && manchaCorpo(corpoEm[i] - 1, nx, ny, pM[p], pC[p], vx, vy)) { morto = true; break; }
+        if (corpoEm[i] && rnd() < .16 && manchaCorpo(corpoEm[i] - 1, nx, ny, pM[p], pC[p], vx, vy, pG[p])) { morto = true; break; }
         if (t === T_SOLIDO || t === T_PO || t === T_LIQ) { pousa(p, (by | 0) * W + (bx | 0), i); morto = true; break; }
         if (t === T_FOGO && FLAMA[pM[p]] > .2 && pT[p] < 400) { pT[p] = 500; pC[p] = COR_FOGO[44]; }
         if (pM[p] === TINTA && rnd() < .035) mancha(cx, cy, pC[p], 70 + ri(80));
@@ -1379,7 +1767,7 @@ function deslocaCelulas() {
       for (let k = 0; k < 60; k++) { j += d; if (TIPO[mat[j]] === T_SOLIDO) { if (bom < 0) break; j = bom; longe = 0; } else if (corpoEm[j] > 0) { if (bom < 0) { if (k > 34) break; continue; } j = bom; longe = 0; } else if (livre(j)) { achou = j; break; } if (TIPO[mat[j]] === T_LIQ || (t === T_PO && k < 10)) { bom = j; if (longe-- > 0) continue; let u = j, n = t === T_LIQ ? 90 : 12; while (n-- > 0 && u > W) { u -= W; if (livre(u)) { achou = u; break; } if (TIPO[mat[u]] === T_SOLIDO || corpoEm[u] > 0) break; } if (achou >= 0) break; } } }
     if (achou < 0) continue;
     if (v > 95 && rnd() < .5 && pN < PMAX - 200) { // entrou depressa: espirra a partir da superficie
-      const ax = achou % W, ay = (achou / W) | 0, l = Math.hypot(ax - b.x, ay - b.y) || 1; goteja(ax, ay, ve[0] * .3 + (ax - b.x) / l * v * .4 + rs(26), -v * rr(.15, .55), m, tem[i]); tira(i);
+      const ax = achou % W, ay = (achou / W) | 0, l = Math.hypot(ax - b.x, ay - b.y) || 1; goteja(ax, ay, ve[0] * .3 + (ax - b.x) / l * v * .4 + rs(26), -v * rr(.15, .55), m, tem[i], pig[i]); tira(i);
     } else { vel[i] = 0; troca(i, achou); }
   }
 }
@@ -1473,7 +1861,7 @@ function queimaCorpo(b) {
   b.temp = Math.max(b.temp, 130 + Math.min(500, b.nq * 4)); if (b.boneco) b.boneco.queimando(b);
 }
 const _queimado = ['#1d181f', '#28212a', '#342b35'].map(hex);
-const RESISTE = new Float32Array(256).fill(3); RESISTE[OLEO] = 5; RESISTE[MEL] = 26; RESISTE[LAMA] = 20; RESISTE[LAVA] = 13; RESISTE[COLA] = 40; RESISTE[MERCURIO] = 6; RESISTE[CIMOLE] = 24; RESISTE[CHOCOLIQ] = 16; RESISTE[METALIQ] = 9; RESISTE[VIDROLIQ] = 18;
+const RESISTE = new Float32Array(256).fill(3); RESISTE[OLEO] = 5; RESISTE[MEL] = 26; RESISTE[LAMA] = 20; RESISTE[LAVA] = 13; RESISTE[COLA] = 40; RESISTE[MERCURIO] = 6; RESISTE[CIMOLE] = 24; RESISTE[CHOCOLIQ] = 16; RESISTE[METALIQ] = 9; RESISTE[VIDROLIQ] = 18; for (let m = NMAT; m < NMAT2; m++) if (TIPO[m] === T_LIQ) RESISTE[m] = ESCORRE[m] >= 1 ? 3 : Math.min(46, 3 + 3.2 / (ESCORRE[m] + .03));
 function ambiente(b, dt) {
   const P = b.per, NO = b.pern, n = P.length >> 1; if (!n) return; const parte = b.area / (b.nval || n), gv = GRAV * clima.g, mp = b.m / (b.nval || n); let molh = 0, soma = 0, nv = 0, lq = 0, topo = 1e9, cor = 0, fogo = 0; b.idade++;
   for (let k = 0; k < n; k++) {
@@ -1481,11 +1869,12 @@ function ambiente(b, dt) {
     const i = cy * W + cx, m = mat[i], t = TIPO[m], T = tem[i]; soma += T; if (b.grupo) { const k2 = corpoEm[i]; if (k2 > 0) { const o = corpos[k2 - 1]; if (o && o !== b && o.grupo === b.grupo) continue; } } nv++; if (m === 0 && !clima.vento && T < 60 && T > -20) { continue; }
     const vx = b.vx - b.w * (y - b.y), vy = b.vy + b.w * (x - b.x);
     if (t === T_LIQ) {
-      lq++; const dn = DENS[m] / 1000, F = dn * gv * parte; b.fy -= F; b.tq -= (x - b.x) * F; const kd = Math.min(RESISTE[m], .5 / dt) * mp * Math.min(3, .6 + dn * .5), fx = -vx * kd, fy = -vy * kd; b.fx += fx; b.fy += fy; b.tq += (x - b.x) * fy - (y - b.y) * fx; if (y < topo) { topo = y; cor = CORB[m]; }
+      lq++; const dn = DENS[m] / 1000, F = dn * gv * parte; b.fy -= F; b.tq -= (x - b.x) * F; const corre = Math.abs(vx) + Math.abs(vy), kd = Math.min(m === OOBLECK ? corre > 90 ? 60 : 8 : RESISTE[m], .5 / dt) * mp * Math.min(3, .6 + dn * .5), fx = -vx * kd, fy = -vy * kd; b.fx += fx; b.fy += fy; b.tq += (x - b.x) * fy - (y - b.y) * fx; if (y < topo) { topo = y; cor = pig[i] ? pinte(CORB[m], m, pig[i]) : CORB[m]; }
+      if (corre > 50 && rnd() < .12) { const q = i + D8[ri(8)] * 2; if (q > W && q < N - W) agita(q, 2); } if (m === OOBLECK && corre > 130) descobre('oobleckduro'); if (m === GELOQUENTE && rnd() < .01) { const q = i + D8[ri(8)] * 2; if (q > 0 && q < N && mat[q] === GELOQUENTE && !corpoEm[q]) cristaliza(q); }
       if (m !== OLEO && m !== GASOLINA && m !== MERCURIO && m !== LAVA && m !== METALIQ && m !== NITROG) molh++;
       if ((m === GASOLINA || m === OLEO || m === ALCOOL) && b.chupa > .3) b.encharcado = Math.min(1, (b.encharcado || 0) + .004);
       if (m === ACIDO && rnd() < .16) { const q = pixelPerto(b, x, y); if (q >= 0 && rnd() < PXAC[b.pm[q]]) { const f = fura(b, x - NO[k * 2] * 0, y, 1.2, 0, -10, {}); if (!f) soltaPixel(b, q, 0, 0, 'some'); if (rnd() < .25) tira(i); if (rnd() < .3) { const u = i - W; if (mat[u] === VAZIO) poe(u, FUMACA); } } }
-      if (Math.abs(vx) + Math.abs(vy) > 140 && rnd() < .05) goteja(cx, cy - 1, vx * .4 + rs(40), -Math.abs(vy) * .4 - 30, m, T);
+      if (Math.abs(vx) + Math.abs(vy) > 140 && rnd() < .05) goteja(cx, cy - 1, vx * .4 + rs(40), -Math.abs(vy) * .4 - 30, m, T, pig[i]);
     }
     if (t === T_FOGO || m === LAVA || m === BRASA || m === METALIQ || T > 330) { fogo++; const ch = m === LAVA || m === METALIQ ? .9 : .32; if (rnd() < ch) { const q = pixelPerto(b, x, y); if (q >= 0) { if (acendePixel(b, q)) { if (b.boneco) descobre('fogopano'); } if (PXFUN[b.pm[q]] < 100) { derretePixel(b, q); } } } }
     else if (T > 60) { const q = rnd() < .1 ? pixelPerto(b, x, y) : -1; if (q >= 0 && PXFUN[b.pm[q]] < T) derretePixel(b, q); }
@@ -1508,11 +1897,11 @@ function choqueCorpo(k, p) {
   if (k < 0) k = -k - 2; const b = corpos[k]; if (!b) return; const novo = b.choq <= 0; b.choq = Math.max(b.choq, 5); if (b.boneco) b.boneco.choque(b, p); else if (b.item && b.item.aoChoque) b.item.aoChoque(b, p);
   if (novo && b.eletrico) { const P = b.per, n = P.length >> 1; for (let q = 0; q < 5; q++) { const k2 = ri(n), x = b.x + b.c * P[k2 * 2] - b.s * P[k2 * 2 + 1], y = b.y + b.s * P[k2 * 2] + b.c * P[k2 * 2 + 1]; if (dentro(x | 0, y | 0)) choque((y | 0) * W + (x | 0), p * .9); } }
 }
-function manchaCorpo(k, x, y, m, cor, vx, vy) {
+function manchaCorpo(k, x, y, m, cor, vx, vy, cg = 0) {
   if (k < 0) return false; const b = corpos[k]; if (!b) return false; const i = pixelEm(b, x, y); if (i < 0 || !b.pm[i]) return false; if (m === TINTA && b.boneco && b.boneco.agora < 4) return false;
-  if (m === AGUA || m === AGUASAL) { if (b.nq) { const r = 3; for (let q = 0; q < 24; q++) { const j = i + (ri(r * 2 + 1) - r) + (ri(r * 2 + 1) - r) * b.bw; if (j >= 0 && j < b.pq.length && b.pq[j]) { b.pq[j] = 0; b.nq--; } } if (rnd() < .3) { const q = (y | 0) * W + (x | 0); if (mat[q] === VAZIO) poe(q, VAPOR); } } b.umid = Math.min(1, b.umid + .003 * b.chupa); return rnd() < .4; }
+  if (EAGUA[m]) { if (b.nq) { const r = 3; for (let q = 0; q < 24; q++) { const j = i + (ri(r * 2 + 1) - r) + (ri(r * 2 + 1) - r) * b.bw; if (j >= 0 && j < b.pq.length && b.pq[j]) { b.pq[j] = 0; b.nq--; } } if (rnd() < .3) { const q = (y | 0) * W + (x | 0); if (mat[q] === VAZIO) poe(q, VAPOR); } } b.umid = Math.min(1, b.umid + .003 * b.chupa); if (OPACO[m] < 180 && !cg) return rnd() < .4; b.pc[i] = mix(b.pc[i], cor, 120); return rnd() < .45; }
   if (m === ACIDO) { if (rnd() < PXAC[b.pm[i]]) fura(b, x, y, 1); return true; }
-  if (m === GASOLINA || m === OLEO || m === ALCOOL) { b.encharcado = Math.min(1, (b.encharcado || 0) + .01); if (b.nq) acendePixel(b, i, true); }
+  if (m === GASOLINA || m === OLEO || m === ALCOOL || m === ALCVERDE || m === ACETONA) { b.encharcado = Math.min(1, (b.encharcado || 0) + .01); if (b.nq) acendePixel(b, i, true); }
   if (m === LAVA || m === METALIQ) { acendePixel(b, i, true); return false; } if (m === NITROG) { b.temp -= 3; return false; }
   b.pc[i] = mix(b.pc[i], cor, 170); return rnd() < .5;
 }
@@ -1812,7 +2201,7 @@ class Boneco {
     if (this.semCabeca) { this.cons -= .01; if (this.cons <= 0) this.morre('cabeca'); } // ainda da uns passos sem cabeca
     else if (C.area < C.area0 * .5) this.morre('cabeca'); if (T.area < T.area0 * .34) this.morre('desmontado'); if (this.rech <= .1) this.morre('recheio');
     // folego: agua, espuma ou falta de ar no rosto
-    let ab = 0, bom = clima.ar ? 1 : 0; if (this.tem('cabeca')) { for (let k = 0; k < 6; k++) { const x = (C.x + rs(7)) | 0, y = (C.y - 3 + rs(7)) | 0; if (!dentro(x, y)) continue; const m = mat[y * W + x], t = TIPO[m]; if (t === T_LIQ || t === T_PO) ab++; if (m === FUMACA || m === CO2 || m === GAS) ab += .5; if (m === SONO) { this.sono += .02; if (this.sono > 1) { this.cons = Math.max(0, this.cons - .012); this.cara = 'sono'; this.tCara = 30; } } } }
+    let ab = 0, bom = clima.ar ? 1 : 0; if (this.tem('cabeca')) { for (let k = 0; k < 6; k++) { const x = (C.x + rs(7)) | 0, y = (C.y - 3 + rs(7)) | 0; if (!dentro(x, y)) continue; const m = mat[y * W + x], t = TIPO[m]; if (t === T_LIQ || t === T_PO) ab++; if (m === FUMACA || m === CO2 || m === GAS || m === CLORO || m === ENXOGAS) ab += m === CLORO ? 1 : .5; if (m === SONO) { this.sono += .02; if (this.sono > 1) { this.cons = Math.max(0, this.cons - .012); this.cara = 'sono'; this.tCara = 30; } } } }
     const semAr = f.px === X_PELE || f.px === X_PALHA || f.px === X_GELATINA; if (C.subm > .55 || ab > 3 || !bom && !this.capacete) { this.ar = Math.max(0, this.ar - (semAr ? .0011 : .0006)); if (this.ar < .5 && this.agora % 24 === 0 && C.subm > .3) { const i = ((C.y - 8) | 0) * W + (C.x | 0); if (mat[i] && TIPO[mat[i]] === T_LIQ) vira1(i, CO2); } if (this.ar <= 0) { this.cons = Math.max(0, this.cons - .003); this.perde(.1, 'afogado'); } } else this.ar = Math.min(1, this.ar + .012);
     if (this.temp > 75 && f.px !== X_METAL) this.perde((this.temp - 75) * .0016, 'fogo'); if (this.temp < -8 && f.tempBase === undefined && f.px !== X_METAL) { this.perde(.025, 'frio'); if (this.gelo > .8) this.cons = Math.max(0, this.cons - .002); } if (this.gelo > .92 && this.vida < 30) this.morre('frio');
     this.dor = Math.max(0, this.dor - .0022); this.sono = Math.max(0, this.sono - .0015); const al = this.dor > .85 ? .25 : 1, teto = this.semCabeca ? 0 : Math.min(1, .3 + this.rech); if (this.sono < 1 && this.ar > .1 && this.gelo < .8) this.cons = Math.min(teto, this.cons + (this.cons < .3 ? .0011 : .003) * al);
@@ -1942,8 +2331,9 @@ const ESCURO = 0xff140c12;
 /* ---------- labaredas e fumaca: campos macios que as celulas alimentam ---------- */
 const caixaZ = c => { c.x0 = c.y0 = 1e9; c.x1 = c.y1 = -1; }, chaC = { x0: 1e9, y0: 1e9, x1: -1, y1: -1 }, gasC = { x0: 1e9, y0: 1e9, x1: -1, y1: -1 }, cabe1 = (c, x, y) => { if (x < c.x0) c.x0 = x; if (x > c.x1) c.x1 = x; if (y < c.y0) c.y0 = y; if (y > c.y1) c.y1 = y; };
 let cha = new Uint8Array(0), fon = new Uint8Array(0), GW = 0, GH = 0, gA, gR, gG, gB, sA, sR, sG, sB, _gt, _chQ = 0, _chT = 0, _chA = 0; // cha: forca da chama; os 2 bits de baixo dizem a cor
-const CORCHA = new Uint32Array(32); [['#5e1610', '#8e2210', '#c63c12', '#f06a1c', '#ff9a2e', '#ffc64c', '#ffe88a', '#fffbe2'], ['#101e5e', '#173a9c', '#245fd8', '#3f8ef6', '#6ab8ff', '#a2dcff', '#d8f4ff', '#ffffff'], ['#45145e', '#76249a', '#a83cd0', '#dc64f0', '#f796f6', '#ffbef4', '#ffe2fb', '#ffffff']].forEach((l, k) => l.forEach((c, n) => { CORCHA[k * 8 + n] = brilha(hex(c)); }));
-const COMECHA = new Uint8Array(256); COMECHA[FOGOAZUL] = 1; COMECHA[PLASMA] = 2;
+const CORCHA = new Uint32Array(32); [['#5e1610', '#8e2210', '#c63c12', '#f06a1c', '#ff9a2e', '#ffc64c', '#ffe88a', '#fffbe2'], ['#101e5e', '#173a9c', '#245fd8', '#3f8ef6', '#6ab8ff', '#a2dcff', '#d8f4ff', '#ffffff'], ['#45145e', '#76249a', '#a83cd0', '#dc64f0', '#f796f6', '#ffbef4', '#ffe2fb', '#ffffff'], ['#0e4a1a', '#157a2a', '#20b03c', '#3fe05a', '#78f884', '#aeffb0', '#deffdc', '#ffffff']].forEach((l, k) => l.forEach((c, n) => { CORCHA[k * 8 + n] = brilha(hex(c)); }));
+const COMECHA = new Uint8Array(256); COMECHA[FOGOAZUL] = 1; COMECHA[PLASMA] = 2; COMECHA[FOGOVERDE] = 3;
+const corCel = i => { const m = mat[i], c = COR[m * 16 + (tin[i] >> 4)]; return pig[i] && ACEITA[m] ? pinte(c, m, pig[i]) : c; }, mesclaVe = (m, j) => { const n = mat[j]; return n !== m && MIS[n] && TIPO[n] === T_LIQ; };
 const BAYER = new Float32Array([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16)), VEU = new Float32Array(256).map((_, k) => 1 - Math.exp(-k / 64 * 2.3));
 function fonte(i, v, t) { if (i < W || i >= N - W) return; if ((fon[i] & 252) < v) fon[i] = (v & 252) | t; cabe1(chaC, i % W, (i / W) | 0); }
 function passoChama() {
@@ -1957,7 +2347,7 @@ function passoChama() {
 }
 function pintaChama() {
   if (chaC.y1 < 0) return; for (let y = Math.max(0, chaC.y0); y <= chaC.y1; y++) for (let x = Math.max(0, chaC.x0), i = y * W + x; x <= chaC.x1; x++, i++) {
-    const v = cha[i]; if (v < 26) continue; const n = Math.min(7, (v - 26) / 29 | 0), c = CORCHA[(v & 3) * 8 + n]; tela[i] = n < 1 ? misturaLuz(tela[i], c, 110) : corpoEm[i] > 0 ? misturaLuz(tela[i], c, n < 3 ? 80 : 150) : n < 2 ? misturaLuz(tela[i], c, 210) : c; if (n > 3 && !((x | y) & 1)) { const l = (y >> 2) * LW + (x >> 2), k = v & 3; brilhaEm(l, k === 1 ? FOGOAZUL : k ? PLASMA : FOGO, .1); eC[l] += .05; }
+    const v = cha[i]; if (v < 26) continue; const n = Math.min(7, (v - 26) / 29 | 0), c = CORCHA[(v & 3) * 8 + n]; tela[i] = n < 1 ? misturaLuz(tela[i], c, 110) : corpoEm[i] > 0 ? misturaLuz(tela[i], c, n < 3 ? 80 : 150) : n < 2 ? misturaLuz(tela[i], c, 210) : c; if (n > 3 && !((x | y) & 1)) { const l = (y >> 2) * LW + (x >> 2), k = v & 3; brilhaEm(l, k === 1 ? FOGOAZUL : k === 3 ? FOGOVERDE : k ? PLASMA : FOGO, .1); eC[l] += .05; }
   }
 }
 function borraGas(a) { for (let y = 0; y < GH; y++) for (let x = 0, i = y * GW; x < GW; x++, i++) _gt[i] = (a[i] * 2 + (x ? a[i - 1] : 0) + (x < GW - 1 ? a[i + 1] : 0)) * .25; for (let i = 0, n = GW * GH; i < n; i++) a[i] = (_gt[i] * 2 + (i >= GW ? _gt[i - GW] : 0) + (i < n - GW ? _gt[i + GW] : 0)) * .25; }
@@ -1982,13 +2372,13 @@ function pintaMundo() {
         c = camada[i]; fund[x] = 0;
         const A = c >>> 24; if (A < 200) { const l = ll + (x >> 2), f = (1 - A / 255) * .34; eR[l] += (c & 255) / 255 * f; eG[l] += ((c >> 8) & 255) / 255 * f; eB[l] += ((c >> 16) & 255) / 255 * f; }
         if (t === T_FOGO) { if (m === FAISCA) c = corFogo(i, m, x, y, q); else fonte(i, 150, COMECHA[m]); brilhaEm(ll + (x >> 2), m, .2); }
-        else if (t === T_LIQ && OPACO[m] < 250) c = mix(c, CORB[m], 70);
+        else if (t === T_LIQ && OPACO[m] < 250) c = mix(c, pig[i] ? corCel(i) : CORB[m], 70);
         tela[i] = c; continue;
       }
       if (t === T_SOLIDO) {
         fund[x] = 0; if (pintado && m === PAREDE) c = fundo[i]; // no laboratorio a parede ja vem pintada
         else {
-          c = COR[m * 16 + (tin[i] >> 4)]; if (y && TIPO[mat[i - W]] !== T_SOLIDO) c = mix(c, 0xffffffff, 46); else if (y < H - 1 && TIPO[mat[i + W]] !== T_SOLIDO) c = mix(c, ESCURO, 90); if (x && TIPO[mat[i - 1]] !== T_SOLIDO) c = mix(c, 0xffffffff, 22); else if (x < W - 1 && TIPO[mat[i + 1]] !== T_SOLIDO) c = mix(c, ESCURO, 56);
+          c = corCel(i); if (y && TIPO[mat[i - W]] !== T_SOLIDO) c = mix(c, 0xffffffff, 46); else if (y < H - 1 && TIPO[mat[i + W]] !== T_SOLIDO) c = mix(c, ESCURO, 90); if (x && TIPO[mat[i - 1]] !== T_SOLIDO) c = mix(c, 0xffffffff, 22); else if (x < W - 1 && TIPO[mat[i + 1]] !== T_SOLIDO) c = mix(c, ESCURO, 56);
           if (OPACO[m] < 250) c = mix(fundo[i], c, OPACO[m]);
         }
         if (y > 3 && y < H - 1) { if (corpoEm[i - W] > 0) c = mix(c, ESCURO, 96); else if (corpoEm[i - W * 2] > 0) c = mix(c, ESCURO, 64); else if (corpoEm[i - W * 3] > 0) c = mix(c, ESCURO, 34); } const mt = temMancha && pintado ? manchas[i] : 0; if (mt) c = mix(c, mt, (mt >>> 24) * .8 | 0); // sombra de quem esta em cima, e as manchas
@@ -2004,12 +2394,13 @@ function pintaMundo() {
           const acima = mat[i - W], sup = TIPO[acima] !== T_LIQ && corpoEm[i - W] <= 0; if (sup) fund[x] = 0; else if (fund[x] < 250) fund[x]++; const f = fund[x]; let l;
           if (m === LAVA) { const n = RUI[((y * 2 - t2) & 63) << 6 | ((x + (RUI[((y + t2) & 63) << 6 | (x & 63)] >> 4)) & 63)], g = lim((tem[i] - 680) / 520, 0, 1); l = COR_FOGO[lim(20 + g * 18 + (n >> 4) + (sup ? 12 : 0), 8, 60) | 0]; if (n < 60 && !sup) l = mix(l, 0x001a1040, 90); brilhaEm(ll + (x >> 2), m, .16 + g * .1); c = video.lavaCalma ? mix(l, sup ? 0xff3fd2ff : 0xff1450dc, sup ? 220 : 178) : l; }
           else {
-            l = COR[m * 16 + (tin[i] >> 4)]; const onda = RUI[((y * 3 + t1) & 63) << 6 | ((x + t1) & 63)]; if (sup) l = mix(l, 0xffffffff, 96 + (onda >> 3)); else { l = mix(l, ESCURO, Math.min(92, f * 1.7) | 0); if (onda > 196) l = mix(l, 0xffffffff, 26); if (f === 1) l = mix(l, 0xffffffff, 34); }
-            c = OPACO[m] < 250 ? mix(c, l, Math.min(250, OPACO[m] + Math.min(56, f))) : l; if (l >>> 24 !== 255) c = meiaLuz(c, l >>> 24); if (LUZ_R[m] + LUZ_G[m] > 0) brilhaEm(ll + (x >> 2), m, .1); if (vid[i] && FLAMA[m]) { const k = COMECHA[CHAMA[m]]; c = k === 1 ? mix(c, 0x00ff9040, 140) : COR_FOGO[(26 + (onda >> 3)) & 63]; brilhaEm(ll + (x >> 2), CHAMA[m], .12); if (sup) fonte(i - W, 244, k); }
+            l = corCel(i); let op = OPACO[m]; if (MIS[m] && i < N - W) { if (mesclaVe(m, i + 1)) { l = mix(l, corCel(i + 1), 112); op = (op + OPACO[mat[i + 1]]) >> 1; } if (mesclaVe(m, i + W)) { l = mix(l, corCel(i + W), 90); op = (op + OPACO[mat[i + W]]) >> 1; } } if (pig[i] && ACEITA[m]) op = Math.max(op, (corPig(pig[i]) >>> 24) * .86 | 0); const onda = RUI[((y * 3 + t1) & 63) << 6 | ((x + t1) & 63)]; if (sup) l = mix(l, 0xffffffff, 96 + (onda >> 3)); else { l = mix(l, ESCURO, Math.min(92, f * 1.7) | 0); if (onda > 196) l = mix(l, 0xffffffff, 26); if (f === 1) l = mix(l, 0xffffffff, 34); }
+            if (CINTILA[m] && (i * 31 + (q >> 2) * 7 + tin[i]) % 23 === 0) l = mix(l, brilha(COR[GLITTER * 16 + ((i * 7 + (q >> 3)) & 15)]), 220);
+            c = op < 250 ? mix(c, l, Math.min(250, op + Math.min(56, f))) : l; if (l >>> 24 !== 255) c = meiaLuz(c, l >>> 24); if (LUZ_R[m] + LUZ_G[m] > 0) brilhaEm(ll + (x >> 2), m, .1); if (vid[i] && FLAMA[m]) { const k = COMECHA[CHAMA[m]]; c = k === 1 ? mix(c, 0x00ff9040, 140) : k === 3 ? mix(c, 0x0050e040, 150) : COR_FOGO[(26 + (onda >> 3)) & 63]; brilhaEm(ll + (x >> 2), CHAMA[m], .12); if (sup) fonte(i - W, 244, k); }
             if (eletT[i] && ((tiqueE - eletT[i]) & 0xffff) < 12 && (i * 13 + q) % 5 === 0) { c = 0x00fff6e0; eB[ll + (x >> 2)] += .06; eG[ll + (x >> 2)] += .03; }
           }
         } else if (t === T_PO) {
-          fund[x] = 0; let l = m === BRASA ? COR_FOGO[(22 + ((RUI[((y + t1) & 63) << 6 | (x & 63)]) >> 3)) & 63] : COR[m * 16 + (tin[i] >> 4)]; if (m !== BRASA) { if (TIPO[mat[i - W]] !== T_PO && TIPO[mat[i - W]] !== T_SOLIDO) l = mix(l, 0xffffffff, 40); if (vid[i] && FLAMA[m]) { l = COR_FOGO[(30 + (RUI[((y + q) & 63) << 6 | (x & 63)] >> 3)) & 63]; brilhaEm(ll + (x >> 2), m === TERMITE ? PLASMA : FOGO, .2); fonte(i - W, 226, COMECHA[CHAMA[m]]); } const T = tem[i]; if (T > 430) { const g = lim((T - 430) / 900, 0, 1); l = meiaLuz(mix(l, COR_BRASA[(g * 63) | 0], (60 + g * 196) | 0), 255 - ((g * 245) | 0)); eR[ll + (x >> 2)] += g * .1; eG[ll + (x >> 2)] += g * .04; } } else brilhaEm(ll + (x >> 2), m, .14);
+          fund[x] = 0; let l = m === BRASA ? COR_FOGO[(22 + ((RUI[((y + t1) & 63) << 6 | (x & 63)]) >> 3)) & 63] : corCel(i); if (m !== BRASA) { if (CINTILA[m] && (i * 13 + (q >> 2) * 5) % 11 === 0) l = 0xffffffff; if (TIPO[mat[i - W]] !== T_PO && TIPO[mat[i - W]] !== T_SOLIDO) l = mix(l, 0xffffffff, 40); if (vid[i] && FLAMA[m]) { l = COR_FOGO[(30 + (RUI[((y + q) & 63) << 6 | (x & 63)] >> 3)) & 63]; brilhaEm(ll + (x >> 2), m === TERMITE ? PLASMA : FOGO, .2); fonte(i - W, 226, COMECHA[CHAMA[m]]); } const T = tem[i]; if (T > 430) { const g = lim((T - 430) / 900, 0, 1); l = meiaLuz(mix(l, COR_BRASA[(g * 63) | 0], (60 + g * 196) | 0), 255 - ((g * 245) | 0)); eR[ll + (x >> 2)] += g * .1; eG[ll + (x >> 2)] += g * .04; } } else brilhaEm(ll + (x >> 2), m, .14);
           c = OPACO[m] < 250 ? mix(c, l, OPACO[m]) : l; if (l >>> 24 !== 255) c = meiaLuz(c, l >>> 24);
         } else if (t === T_GAS) { fund[x] = 0; const g = (y >> 1) * GW + (x >> 1), o = OPACO[m] / 255, k = COR[m * 16 + (tin[i] >> 4)]; gA[g] += o; gR[g] += (k & 255) * o; gG[g] += ((k >> 8) & 255) * o; gB[g] += ((k >> 16) & 255) * o; cabe1(gasC, x, y); }
         else { fund[x] = 0; if (m === FAISCA) { c = corFogo(i, m, x, y, q); brilhaEm(ll + (x >> 2), m, .5); } else { fonte(i, 96 + Math.min(116, vid[i] * 4), COMECHA[m]); brilhaEm(ll + (x >> 2), m, .16); } eC[ll + (x >> 2)] += .06; }
@@ -2475,7 +2866,7 @@ const TIPOS = {
     desce() { }, sobe() { },
     segura(t) {
       const f = t.f, r = RAIOPINCEL[tamanho], m = f.mat, L = Math.hypot(t.x - t.ax, t.y - t.ay), n = Math.max(1, Math.ceil(L / Math.max(1, r * .7))), tp = TIPO[m], ch = f.chance || (tp === T_SOLIDO ? 1 : tp === T_LIQ ? .34 : tp === T_PO ? .22 : tp === T_GAS ? .16 : .3); if (r > 7) aviseiArma(t.x, t.y);
-      for (let k = 1; k <= n; k++) { const x = lerp(t.ax, t.x, k / n), y = lerp(t.ay, t.y, k / n); if (f.usa) f.usa(x, y, r, t); else pinta(x, y, r, m, ch); } if ((t.t & 7) === 0) som(tp === T_LIQ ? 'agua' : tp === T_FOGO ? 'fogo' : tp === T_GAS ? 'sopro' : tp === T_SOLIDO ? 'bloco' : 'areia', t.x, .22);
+      for (let k = 1; k <= n; k++) { const x = lerp(t.ax, t.x, k / n), y = lerp(t.ay, t.y, k / n); if (f.usa) f.usa(x, y, r, t); else pinta(x, y, r, m, ch, false, f.cor); } if ((t.t & 7) === 0) som(tp === T_LIQ ? 'agua' : tp === T_FOGO ? 'fogo' : tp === T_GAS ? 'sopro' : tp === T_SOLIDO ? 'bloco' : 'areia', t.x, .22);
     },
     desenha(t) { const r = RAIOPINCEL[tamanho] + 1; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU + cena.quadro * .02; pontoTela(t.x + Math.cos(a) * r, t.y + Math.sin(a) * r, 0x00ffffff, 170); } },
   },
@@ -2696,9 +3087,9 @@ ENG('pausador', { nome: 'Bolha sem peso', dica: 'Dentro da bolha não existe gra
 item('copiar', 'enge', { nome: 'Copiador', dica: 'Toque numa coisa para fazer outra igual.', tipo: 'toque', w: 28, h: 26, des(q) { q.ret(0, 6, 18, 18, 'azul', X_PLAST, { vert: [3.6, 1.4] }); q.ret(9, 1, 18, 18, 'mostarda', X_PLAST, { vert: [3.8, 1.4] }); q.barra(18, 6, 18, 14, 1.3, 1.3, 'branco', X_PLAST); q.barra(14, 10, 22, 10, 1.3, 1.3, 'branco', X_PLAST); }, toca(x, y) { const p = corpoNoPonto(x, y, 5, PEGAVEL); if (!p) { som('erro', x, .3); return; } if (p.b.boneco && !p.b.solto) { const b = p.b.boneco; new Boneco(lim(b.corpo().x + 40, 20, W - 20), achaPiso(lim(b.corpo().x + 40, 20, W - 20), b.corpo().y - 20), b.pele, { esc: b.esc }); } else { const b = p.b, f = new Corpo(b.bw, b.bh, b.pm.slice(), b.pc.slice(), { x: b.x + b.raio * 1.4 + 4, y: b.y - 6, a: b.a, item: b.item, z: b.z, peso: b.peso, atrito: b.atrFixo, pula: b.pulaFixo, verts: b.verts, niveis: b.niveis }); f.d = Object.assign({}, b.d); if (b.di) { f.di = b.di.slice(); f.dc = b.dc.slice(); } f.aquecido = b.aquecido; f.temp = b.temp; f.solta0 = cena.quadro; if (b.item && b.item.nasce && !b.pedaco && b.item.cat !== 'treco') b.item.nasce(f); } som('pop', x, .7); brilhos(x, y, 10); } });
 
 /* ======================= ELEMENTOS ======================= */
-const ELE = (m, gr, id, nome, dica, op) => item(id, 'elem', Object.assign({ tipo: 'pincel', mat: m, gr, nome, dica, w: 26, h: 28, des(q) { iconeElem(q, m); } }, op));
-function iconeElem(q, m) { // frasco, montinho, bloco, nuvem ou chama, com a cor do proprio material
-  const c = [3, 6, 9, 13].map(k => paraHex(COR[m * 16 + k] | 0xff000000)), base = hex(c[1]), r = [paraHex(mix(base, 0xff1a0c14, 120)), paraHex(mix(base, 0xff1a0c14, 56)), c[1], c[3], paraHex(mix(hex(c[3]), 0xffffffff, 110))], t = TIPO[m], L = LUZ_R[m] > 0 ? { brilha: true } : {};
+const ELE = (m, gr, id, nome, dica, op) => item(id, 'elem', Object.assign({ tipo: 'pincel', mat: m, gr, nome, dica, w: 26, h: 28, des(q) { iconeElem(q, m, this.cor); } }, op));
+function iconeElem(q, m, cor = 0) { // frasco, montinho, bloco, nuvem ou chama, com a cor do proprio material
+  const c = [3, 6, 9, 13].map(k => paraHex((cor ? pinte(COR[m * 16 + k], m, cor) : COR[m * 16 + k]) | 0xff000000)), base = hex(c[1]), r = [paraHex(mix(base, 0xff1a0c14, 120)), paraHex(mix(base, 0xff1a0c14, 56)), c[1], c[3], paraHex(mix(hex(c[3]), 0xffffffff, 110))], t = TIPO[m], L = LUZ_R[m] > 0 ? { brilha: true } : {};
   if (t === T_LIQ) { q.poli([9, 2, 17, 2, 17, 9, 25, 24, 23, 28, 3, 28, 1, 24, 9, 9], 'vidro', X_VIDRO, { horiz: [3.4, 1.4] }); q.poli([7.4, 15, 18.6, 15, 23, 24.4, 21.6, 26, 4.4, 26, 3, 24.4], r, X_GELATINA, Object.assign({ vert: [3.6, 1.2] }, L)); q.ret(8, 14.6, 10.4, 1.6, r, X_GELATINA, Object.assign({ tom: 2, chapado: true }, L)); q.ret(8, 0, 10, 3, 'papelao', X_MADEIRA); q.elip(9, 21, 1.4, 1.4, r, X_GELATINA, Object.assign({ tom: 2, chapado: true }, L)); q.elip(16, 23, 1.2, 1.2, r, X_GELATINA, Object.assign({ tom: 2, chapado: true }, L)); }
   else if (t === T_PO) { q.poli([13, 5, 18, 11, 23, 19, 26, 27, 0, 27, 3, 19, 8, 11], r, X_PEDRA, Object.assign({ horiz: [3.8, .9], ruido: 1.6 }, L)); q.muda((s, i, x, y) => { if (ruido(x, y, 3) < .16) s.pc[i] = COR[m * 16 + ri(16)]; }); }
   else if (t === T_SOLIDO) { for (let y = 3; y < 25; y++) for (let x = 2; x < 24; x++) q.ponto(x, y, paraHex(COR[m * 16 + (tomDe(m, x + 4, y + 2) >> 4)] | 0xff000000), X_PEDRA); q.ret(2, 3, 22, 1, 'branco', 0, { chapado: true, sobre: true }); q.muda((s, i, x, y) => { if (y === 3 || x === 2) s.pc[i] = mix(COR[m * 16 + 12] | 0xff000000, 0xffffffff, 90); if (y === 24 || x === 23) s.pc[i] = mix(COR[m * 16 + 3] | 0xff000000, 0xff140c12, 120); }); }
@@ -2714,6 +3105,55 @@ ELE(FOGO, 'Energia', 'e_fogo', 'Fogo', 'Um pingo já basta.', { usa(x, y, r, t) 
 item('calor', 'elem', { nome: 'Esquentar', gr: 'Energia', dica: 'Aumenta a temperatura de tudo.', tipo: 'pincel', mat: FOGO, w: 26, h: 28, des(q) { q.barra(9, 4, 9, 18, 3, 3, 'branco', X_VIDRO); q.elip(9, 21, 6, 6, 'tomate', X_VIDRO, { brilha: true }); q.barra(9, 9, 9, 20, 1.4, 1.4, 'tomate', X_VIDRO, { brilha: true }); q.poli([20, 3, 25, 10, 15, 10], 'brasa', X_VIDRO, { brilha: true }); q.ret(18.5, 10, 3, 9, 'brasa', X_VIDRO, { brilha: true }); }, usa(x, y, r) { mudaCalor(x, y, r + 1, 30); } });
 item('frio', 'elem', { nome: 'Congelar', gr: 'Energia', dica: 'Diminui a temperatura de tudo.', tipo: 'pincel', mat: FOGO, w: 26, h: 28, des(q) { q.barra(9, 4, 9, 18, 3, 3, 'branco', X_VIDRO); q.elip(9, 21, 6, 6, 'azul', X_VIDRO, { brilha: true }); q.barra(9, 16, 9, 20, 1.4, 1.4, 'azul', X_VIDRO, { brilha: true }); q.poli([20, 19, 25, 12, 15, 12], 'gelo', X_VIDRO, { brilha: true }); q.ret(18.5, 3, 3, 9, 'gelo', X_VIDRO, { brilha: true }); }, usa(x, y, r) { mudaCalor(x, y, r + 1, -24); } });
 function mudaCalor(x, y, r, q) { for (let v = -r | 0; v <= r; v++) for (let u = -r | 0; u <= r; u++) { if (u * u + v * v > r * r) continue; const X = (x + u) | 0, Y = (y + v) | 0; if (dentro(X, Y)) { const i = Y * W + X; if (tem[i] < 1800 && tem[i] > -200) esquenta(i, q); } } for (const b of corposPerto(x, y, r)) { b.temp += q * .12 * Math.min(1, 300 / b.m); } if (rnd() < .6) solta(P_BRILHO, x + rs(r), y + rs(r), 0, q > 0 ? -30 : 30, brilha(hex(q > 0 ? '#ff9a4a' : '#9be0ff')), 18); }
+
+/* ============================================================================
+   12b_ingredientes_itens: os ingredientes no menu (liquidos, pos e cores), os
+   potes para misturar e a colher.
+   ========================================================================== */
+const cor1 = (id, nome, tinta, dica, m = CORANTE) => ELE(m, 'Cores', id, nome, dica, { cor: pigDe(tinta) });
+const liq = (m, id, nome, dica, op) => ELE(m, 'Líquidos', id, nome, dica, op), pó = (m, id, nome, dica, op) => ELE(m, 'Pós', id, nome, dica, op), blo = (m, id, nome, dica) => ELE(m, 'Blocos', id, nome, dica);
+
+/* cozinha */
+liq(CAFE, 'e_cafe', 'Café', 'Com leite, vira café com leite.'); liq(CHA, 'e_cha', 'Chá', 'Limão deixa o chá mais claro.'); liq(SUCO, 'e_laranja', 'Suco de laranja', 'No frio, vira picolé.', { cor: pigDe('laranjada') }); liq(SUCO, 'e_uva', 'Suco de uva', 'No frio, vira picolé.', { cor: pigDe('uva') }); liq(SUCO, 'e_morango', 'Suco de morango', 'No frio, vira picolé.', { cor: pigDe('morango') });
+liq(LIMAO, 'e_limao', 'Suco de limão', 'Azedo: talha leite e faz limonada.'); liq(AGUAGAS, 'e_gasosa', 'Água com gás', 'Com açúcar, vira refrigerante.'); liq(CREME, 'e_creme', 'Creme de leite', 'Com açúcar: chantilly. Bata: manteiga.'); liq(LEITECON, 'e_leitecon', 'Leite condensado', 'Com chocolate em pó e fogo: brigadeiro.'); liq(IOGURTE, 'e_iogurte', 'Iogurte', 'Transforma leite morno em mais iogurte.');
+liq(OVO, 'e_ovo', 'Ovo', 'Endurece no calor. Com óleo, vira maionese.'); liq(MANTLIQ, 'e_mantliq', 'Manteiga mole', 'Endurece no frio e boia na água.'); liq(CARALIQ, 'e_caramelo', 'Caramelo', 'Esfriou, vira bala.'); liq(KETCHUP, 'e_ketchup', 'Ketchup', 'Com maionese: molho rosé.'); liq(MAIONESE, 'e_maionese', 'Maionese', 'Com ketchup: molho rosé.');
+/* experiencias */
+liq(BORICADA, 'e_boricada', 'Água boricada', 'Com cola, vira slime!'); liq(PEROX, 'e_perox', 'Água oxigenada', 'Com detergente e fermento: pasta de elefante!'); liq(SANITARIA, 'e_sanitaria', 'Água sanitária', 'Tira a cor das coisas. Nunca misture em casa!'); liq(IODO, 'e_iodo', 'Iodo', 'Fica azul-escuro onde tem amido.'); liq(INDIC, 'e_repolho', 'Repolho roxo', 'Muda de cor com azedo e com sabão.'); liq(GLICERINA, 'e_glicerina', 'Glicerina', 'Deixa a bolha forte e a areia modelável.'); liq(ACETONA, 'e_acetona', 'Acetona', 'Faz o isopor sumir.');
+liq(LATEX, 'e_latex', 'Látex', 'Com vinagre, vira borracha.'); liq(ALGINATO, 'e_alginato', 'Alginato', 'Na água com cálcio, vira bolinhas.'); liq(LUMIA, 'e_lumia', 'Líquido de pulseira', 'Com água oxigenada, acende no escuro.'); liq(GELOQUENTE, 'e_geloquente', 'Gelo quente', 'Encoste uma pitada de sal: congela esquentando!'); liq(FERROFLU, 'e_ferroflu', 'Ferrofluido', 'Líquido preto cheio de ferro.'); liq(SLIME, 'e_slime', 'Slime pronto', 'Pingue corante, glitter ou espuma.'); liq(OOBLECK, 'e_oobleck', 'Oobleck', 'Mole devagar, duro na pancada.');
+/* pos */
+pó(CACAU, 'e_cacau', 'Chocolate em pó', 'No leite: achocolatado!'); pó(ACUCAR, 'e_acucar', 'Açúcar', 'Derrete em caramelo.'); pó(LEITEPO, 'e_leitepo', 'Leite em pó', 'Na água, vira leite.'); pó(CAFEPO, 'e_cafepo', 'Café em pó', 'Na água quente: café.'); pó(ERVA, 'e_erva', 'Chá em folhas', 'Na água quente: chá.'); pó(FARINHA, 'e_farinha', 'Farinha', 'Com água: massa de pão. Com ovo: bolo.'); pó(AMIDO, 'e_amido', 'Amido de milho', 'Com água: oobleck.'); pó(FERMENTO, 'e_fermento', 'Fermento', 'Faz a massa crescer.'); pó(GELPO, 'e_gelpo', 'Gelatina em pó', 'Água quente, depois frio.'); pó(SUCOPO, 'e_sucopo', 'Suco em pó', 'Na água: suco.', { cor: pigDe('laranjada') }); pó(MILHO, 'e_milho', 'Milho de pipoca', 'Esquente e corra!'); pó(EFERV, 'e_eferv', 'Vitamina C', 'Borbulha na água.'); pó(SORVETE, 'e_sorvete', 'Sorvete', 'Com leite: milk-shake.'); pó(CHANTILLY, 'e_chantilly', 'Chantilly', 'Leve e fofinho.');
+pó(BORICO, 'e_borico', 'Pó bórico', 'Na água: água boricada.'); pó(IODETO, 'e_iodeto', 'Iodeto de potássio', 'A pasta de elefante sai voando!'); pó(SULFATO, 'e_sulfato', 'Sulfato de cobre', 'Deixa a água azul e faz cristal.'); pó(FERRO, 'e_ferro', 'Limalha de ferro', 'Solta faísca no fogo.'); pó(COBREPO, 'e_cobrepo', 'Cobre em pó', 'Deixa o fogo verde.'); pó(MAGNESIO, 'e_magnesio', 'Magnésio', 'Queima com luz branca.'); pó(ENXOFRE, 'e_enxofre', 'Enxofre', 'Chama azul e cheiro ruim.'); pó(CALVIVA, 'e_cal', 'Cal viva', 'Esquenta muito na água.'); pó(GIZ, 'e_giz', 'Giz em pó', 'Borbulha no vinagre.'); pó(GESSOPO, 'e_gessopo', 'Gesso em pó', 'Molhou, endurece.'); pó(SODA, 'e_soda', 'Soda cáustica', 'Com óleo, vira sabão. Perigosa!'); pó(CLORETO, 'e_cloreto', 'Cloreto de cálcio', 'Esquenta a água.'); pó(UREIA, 'e_ureia', 'Ureia', 'Esfria a água.'); pó(ALUMEN, 'e_alumen', 'Pedra-ume', 'Limpa água suja.'); pó(POLIMERO, 'e_fralda', 'Pó de fralda', 'Bebe água e vira neve.');
+pó(AREIAMAG, 'e_areiamag', 'Areia mágica', 'Não molha nunca.'); pó(ISOBOL, 'e_isobol', 'Bolinhas de isopor', 'Boiam em tudo.'); pó(ESPBARB, 'e_barbear', 'Espuma de barbear', 'Deixa o slime fofo.');
+/* cores */
+cor1('c_vermelho', 'Corante vermelho', 'vermelho', 'Com azul faz roxo.'); cor1('c_amarelo', 'Corante amarelo', 'amarelo', 'Com azul faz verde.'); cor1('c_azul', 'Corante azul', 'azul', 'Com amarelo faz verde.'); cor1('c_verde', 'Corante verde', 'verde', 'Pinte qualquer líquido.'); cor1('c_rosa', 'Corante rosa', 'rosa', 'Slime rosa!'); cor1('c_roxo', 'Corante roxo', 'roxo', 'Pinte qualquer líquido.'); cor1('c_laranja', 'Corante laranja', 'laranja', 'Pinte qualquer líquido.'); cor1('c_preto', 'Corante preto', 'preto', 'Todas as cores juntas.');
+ELE(GLITTER, 'Cores', 'e_glitter', 'Glitter', 'Brilha em tudo, até no slime.'); ELE(NEON, 'Cores', 'e_neon', 'Líquido brilhante', 'Acende no escuro.'); for (const [id, n, c] of [['po_rosa', 'Pó rosa', 'rosa'], ['po_azul', 'Pó azul', 'azul'], ['po_amarelo', 'Pó amarelo', 'amarelo'], ['po_verde', 'Pó verde', 'verde']]) cor1(id, n, c, 'Festa das cores: jogue para o alto.', POCOR);
+cor1('g_vermelho', 'Guache vermelho', 'vermelho', 'Seca e mancha o chão.', GUACHE); cor1('g_amarelo', 'Guache amarelo', 'amarelo', 'Seca e mancha o chão.', GUACHE); cor1('g_azul', 'Guache azul', 'azul', 'Seca e mancha o chão.', GUACHE); ELE(GUACHE, 'Cores', 'g_branco', 'Guache branco', 'Seca e mancha o chão.');
+/* blocos */
+blo(ISOPOR, 'e_isopor', 'Isopor', 'Leve. A acetona come.'); blo(PAPELAO, 'e_papel', 'Papel', 'Escreva com limão e esquente.'); blo(MANTEIGA, 'e_manteiga', 'Manteiga', 'Derrete a 34 graus.'); blo(GELATINA, 'e_gelatina', 'Gelatina', 'Tudo quica. Derrete no calor.'); blo(COBRE, 'e_cobre', 'Cobre', 'Ótimo para eletricidade.'); blo(PENEIRA, 'e_peneira', 'Peneira', 'Passa água, segura pó.'); blo(FOGAO, 'e_fogao', 'Fogão', 'Sempre a 235 graus.'); blo(FREEZER, 'e_freezer', 'Placa de gelar', 'Sempre a 30 graus abaixo de zero.'); blo(CERA, 'e_cerab', 'Cera dura', 'Derrete e pega fogo devagar.');
+
+/* ---------- potes: nascem em pe no chao, embaixo do dedo. O tamanho e o do seletor ---------- */
+const TAMPOTE = [0, .62, .8, 1, 1.35, 1.8];
+function paredePote(x, y, m) { x |= 0; y |= 0; if (!dentro(x, y)) return; const i = y * W + x; if (mat[i] === PAREDE || DURO[mat[i]] >= 1e8 || corpoEm[i] > 0) return; poe(i, m); }
+/* lado(v): meia largura por dentro na altura v (0 = fundo, 1 = boca) */
+function fazPote(x, y, lado, h, m, op = {}) {
+  const e = TAMPOTE[tamanho], alto = Math.round(h * e), chao = achaPiso(x, y) - 1 - (op.pe ? Math.round(op.pe * e) : 0), f = v => lado(lim(v, 0, 1)) * e, esp = op.esp || 2;
+  for (let v = -esp; v <= alto; v++) { const a = f(v / alto), b = f((v - 1) / alto), c = f((v + 1) / alto), fora = Math.max(a, b, c) + esp, dentro1 = v < 0 ? -1 : Math.min(a, v ? a : a); for (let u = 0; u <= Math.ceil(fora); u++) { if (v >= 0 && u < dentro1) { for (const s of [-1, 1]) { const X = (x + u * s) | 0, Y = chao - esp + 1 - v; if (dentro(X, Y)) { const i = Y * W + X, t = TIPO[mat[i]]; if (t === T_SOLIDO && DURO[mat[i]] < 1e8) tira(i); } } continue; } for (const s of [-1, 1]) paredePote(x + u * s, chao - esp + 1 - v, m); } }
+  return { chao: chao - esp + 1, alto, e, meio: f(0) };
+}
+const POTE = (id, nome, dica, icElem, faz) => item(id, 'elem', { gr: 'Potes', tipo: 'toque', tam: true, nome, dica, w: 44, h: 46, des: icElem, icElem, toca(x, y) { faz(x | 0, y | 0); som('prende', x, .6); } });
+const LISOP = { chapado: true }, VID = ['#3f7f88', '#7fc0c4', '#bfe8e4', '#e4fbf6', '#ffffff'], ACO = ['#2c323c', '#565f6c', '#8a95a4', '#bcc5d0', '#f2f6fb'], LOU = ['#5a5668', '#a8a4b6', '#dcd8e4', '#f2f0f6', '#ffffff'];
+POTE('v_copo', 'Copo', 'Um copo de vidro para misturar.', q => { q.poli([7, 4, 37, 4, 33, 44, 11, 44], VID, 1, { horiz: [3.6, 1.2] }); q.poli([10, 6, 34, 6, 30.6, 41, 13.4, 41], VID, 0, { sobre: true, chapado: true, tom: -2 }); q.poli([11.4, 22, 32.6, 22, 30.6, 41, 13.4, 41], ['#0f3f8a', '#1a66cc', '#3a92f0', '#86c4ff', '#d8efff'], 0, { sobre: true, chapado: true }); q.ret(13, 8, 2, 30, VID, 0, { sobre: true, chapado: true, tom: 2 }); }, (x, y) => fazPote(x, y, v => 10 + v * 3, 34, VIDRO));
+POTE('v_jarra', 'Pote grande', 'Cabe muita mistura.', q => { q.ret(2, 8, 40, 36, VID, 1, { horiz: [3.6, 1.2] }); q.ret(5, 8, 34, 33, VID, 0, { sobre: true, chapado: true, tom: -2 }); q.ret(5, 20, 34, 21, ['#0f5a34', '#1f9a4c', '#3fdc74', '#9cffb0', '#eafff0'], 0, { sobre: true, chapado: true }); q.ret(8, 11, 2, 27, VID, 0, { sobre: true, chapado: true, tom: 2 }); }, (x, y) => fazPote(x, y, () => 31, 44, VIDRO));
+POTE('v_balao', 'Frasco de ciência', 'Boca fina: a espuma sai voando!', q => { q.poli([17, 3, 27, 3, 27, 17, 42, 41, 39, 45, 5, 45, 2, 41, 17, 17], VID, 1, { horiz: [3.6, 1.2] }); q.poli([12.6, 28, 31.4, 28, 38.6, 41, 37, 42.4, 7, 42.4, 5.4, 41], ['#5a1690', '#a836e8', '#e870ff', '#ffb8ff', '#ffffff'], 0, { sobre: true, chapado: true }); q.ret(14, 1, 16, 3.4, VID, 1, { chapado: true, tom: 1 }); q.ret(19, 6, 2, 12, VID, 0, { sobre: true, chapado: true, tom: 2 }); }, (x, y) => fazPote(x, y, v => v < .6 ? 24 - v / .6 * 18.5 : 5.5, 56, VIDRO));
+POTE('v_tigela', 'Tigela', 'Boa para massa e oobleck.', q => { q.poli([1, 15, 43, 15, 39, 30, 31, 40, 13, 40, 5, 30], LOU, 1, { horiz: [3.6, 1.2] }); q.ret(15, 40, 14, 4, LOU, 1, { tom: -1, chapado: true }); q.elip(22, 15, 21, 4.4, LOU, 1, { chapado: true, tom: 1 }); q.elip(22, 15.6, 18, 3, ['#8a6a30', '#c8a050', '#f0d48a', '#fbe8b0', '#fff8e0'], 0, { sobre: true, chapado: true }); }, (x, y) => fazPote(x, y, v => 13 + Math.sqrt(v) * 20, 24, LOUCA));
+POTE('v_panela', 'Panela', 'Metal: esquenta rápido.', q => { q.ret(5, 15, 34, 26, ACO, 1, { horiz: [3.8, 1] }); q.ret(3, 12, 38, 4, ACO, 1, { tom: 1, chapado: true }); q.ret(0, 20, 6, 4, ACO, 1, { tom: -1, chapado: true }); q.ret(38, 20, 6, 4, ACO, 1, { tom: -1, chapado: true }); }, (x, y) => fazPote(x, y, () => 22, 24, METAL));
+POTE('v_fogao', 'Panela no fogão', 'Já vem com fogo embaixo: ferve e cozinha.', q => { q.ret(7, 8, 30, 22, ACO, 1, { horiz: [3.8, 1] }); q.ret(5, 6, 34, 3.4, ACO, 1, { tom: 1, chapado: true }); q.ret(1, 21, 0, 0, ACO, 1); for (const x of [11, 19, 27]) q.poli([x, 38, x + 3, 30, x + 6, 38], ['#a82a14', '#e8501a', '#ff8a24', '#ffc044', '#fffbe0'], 1, LISOP); q.ret(3, 38, 38, 7, ['#1c1a22', '#302c38', '#4c4654', '#6c6474', '#a09aa8'], 1, { vert: [3.6, 1] }); }, (x, y) => { const p = fazPote(x, y, () => 22, 24, METAL, { pe: 5 }), l = Math.round(22 * p.e) + 2; for (let v = 0; v < Math.round(5 * p.e); v++) for (let u = -l; u <= l; u++) paredePote(x + u, p.chao + 2 + v, FOGAO); });
+POTE('v_forma', 'Forma gelada', 'Vira picolé, sorvete e gelatina.', q => { q.poli([3, 12, 41, 12, 37, 30, 7, 30], ACO, 1, { horiz: [3.6, 1.2] }); q.ret(1, 9, 42, 4, ACO, 1, { tom: 1, chapado: true }); q.ret(4, 32, 36, 11, ['#1f5f94', '#3f9ad0', '#7cc8f0', '#b8e6ff', '#ffffff'], 1, { vert: [3.6, 1] }); for (const x of [10, 20, 30]) q.ret(x, 35, 4, 4, VID, 0, { sobre: true, chapado: true, tom: 2 }); }, (x, y) => { const p = fazPote(x, y, v => 22 + v * 2, 15, METAL, { pe: 5 }), l = Math.round(22 * p.e) + 2; for (let v = 0; v < Math.round(5 * p.e); v++) for (let u = -l; u <= l; u++) paredePote(x + u, p.chao + 2 + v, FREEZER); });
+POTE('v_coador', 'Coador', 'Jogue por cima: o pó fica e o líquido cai.', q => { q.ret(5, 20, 34, 24, VID, 1, { horiz: [3.6, 1.2] }); q.ret(8, 20, 28, 21, VID, 0, { sobre: true, chapado: true, tom: -2 }); q.ret(8, 32, 28, 9, ['#0f3f8a', '#1a66cc', '#3a92f0', '#86c4ff', '#d8efff'], 0, { sobre: true, chapado: true }); q.poli([2, 6, 42, 6, 38, 18, 6, 18], ACO, 1, { chapado: true }); for (let x = 7; x < 39; x += 4) q.ret(x, 9, 1.6, 7, ACO, 0, { sobre: true, chapado: true, tom: -2 }); }, (x, y) => { const p = fazPote(x, y, () => 20, 46, VIDRO), l = Math.round(20 * p.e), Y = p.chao - Math.round(26 * p.e); for (let u = -l; u <= l; u++) { paredePote(x + u, Y, PENEIRA); paredePote(x + u, Y - 1, PENEIRA); } });
+
+/* a colher: esfregue em cima da mistura */
+item('v_colher', 'elem', { gr: 'Potes', tipo: 'pincel', mat: AGUA, nome: 'Colher', dica: 'Esfregue em cima para misturar tudo.', w: 44, h: 46, des(q) { this.icElem(q); }, icElem(q) { q.elip(13, 11, 9.6, 10.6, ACO, 1); q.elip(12, 10, 5.6, 6.6, ACO, 0, { sobre: true, chapado: true, tom: 1 }); q.barra(19, 18, 38, 42, 2.6, 3.2, ACO, 1); },
+  usa(x, y, r, t) { const R = r + 4, n = 30 + R * R * 1.6, dx = lim(t.x - t.ax, -9, 9), dy = lim(t.y - t.ay, -6, 6); for (let k = 0; k < n; k++) { const a = rnd() * TAU, d = Math.sqrt(rnd()) * R, X = (x + Math.cos(a) * d) | 0, Y = (y + Math.sin(a) * d) | 0; if (!dentro(X, Y)) continue; const i = Y * W + X; agita(i, 3); if ((dx || dy) && rnd() < .4) { const q = i + (dx * rnd() | 0) + (dy * rnd() | 0) * W; if (q > W && q < N - W && !corpoEm[i] && !corpoEm[q] && TIPO[mat[i]] === T_LIQ && TIPO[mat[q]] === T_LIQ) { troca(i, q); acorda(i); } } } } });
 
 /* ============================================================================
    13_poderes: os poderes de anime (todos inventados para este jogo).
@@ -2820,7 +3260,7 @@ POD('buraco', {
     d.x = lerp(d.x, t.x, .12); d.y = lerp(d.y, t.y, .12); d.r = Math.min(14, d.r + .1); const { x, y, r } = d, R = 34 + r * 8; video.buraco = { x, y, r, f: Math.min(1, r / 5) }; if (t.t % 112 === 111) som('buraco', x, .9); if (r > 13) tremer(.2);
     for (const b of corpos.slice()) { if (!soltos(b)) continue; const dx = x - b.x, dy = y - b.y, D = Math.hypot(dx, dy) || 1; if (D > R) continue; const g = (420 + 1900 * Math.min(1, r / 9)) * Math.pow(1 - D / R, .8), ux = dx / D, uy = dy / D; b.fx += b.m * (ux * g - uy * g * .4 - b.vx * 1.4); b.fy += b.m * (uy * g + ux * g * .4 - b.vy * 1.4); if (b.boneco && !b.solto) { b.boneco.derruba(1); b.boneco.segurado = 4; if (D < r + 12) { b.boneco.perde(.22, 'esmagado'); b.boneco.sente(.012, 'dor', 8); } } if (D < r + 7 && rnd() < .6) { const p = pixelPerto(b, x + rs(r), y + rs(r), 3); if (p >= 0) { d.g.push(-1); soltaPixel(b, p, 0, 0, 'some'); } } }
     for (let p = 0; p < pN; p++) { const dx = x - pX[p], dy = y - pY[p], D = Math.hypot(dx, dy) || 1; if (D > R) continue; const g = 26 * (1.2 - D / R); pVX[p] += dx / D * g - dy / D * g * .5; pVY[p] += dy / D * g + dx / D * g * .5 - GRAV * clima.g / 60; if (D < r + 2) { if (pK[p] === P_GOTA && d.g.length < 1400) d.g.push(pM[p]); pV[p] = 1; } }
-    for (let k = 0; k < 150 + r * 14; k++) { const a = rnd() * TAU, D = Math.sqrt(rnd()) * R, X = (x + Math.cos(a) * D) | 0, Y = (y + Math.sin(a) * D) | 0; if (!dentro(X, Y)) continue; const i = Y * W + X, m = mat[i], q = TIPO[m]; if (!m || DURO[m] >= 1e8) continue; if (q === T_SOLIDO) { if (rnd() > (1 - D / R) * 22 / (DURO[m] + 6) * (r / 14)) continue; solta(P_DETRITO, X, Y, -Math.cos(a) * 90, -Math.sin(a) * 90, COR[m * 16 + 8], 50); if (d.g.length < 1400 && rnd() < .4) d.g.push(-1); tira(i); } else if (rnd() < .55) { goteja(X, Y, -Math.cos(a) * 110 + Math.sin(a) * 60, -Math.sin(a) * 110 - Math.cos(a) * 60, m, tem[i]); tira(i); } }
+    for (let k = 0; k < 150 + r * 14; k++) { const a = rnd() * TAU, D = Math.sqrt(rnd()) * R, X = (x + Math.cos(a) * D) | 0, Y = (y + Math.sin(a) * D) | 0; if (!dentro(X, Y)) continue; const i = Y * W + X, m = mat[i], q = TIPO[m]; if (!m || DURO[m] >= 1e8) continue; if (q === T_SOLIDO) { if (rnd() > (1 - D / R) * 22 / (DURO[m] + 6) * (r / 14)) continue; solta(P_DETRITO, X, Y, -Math.cos(a) * 90, -Math.sin(a) * 90, COR[m * 16 + 8], 50); if (d.g.length < 1400 && rnd() < .4) d.g.push(-1); tira(i); } else if (rnd() < .55) { goteja(X, Y, -Math.cos(a) * 110 + Math.sin(a) * 60, -Math.sin(a) * 110 - Math.cos(a) * 60, m, tem[i], pig[i]); tira(i); } }
     if (rnd() < .7) { const a = rnd() * TAU; solta(P_FAISCA, x + Math.cos(a) * R * .8, y + Math.sin(a) * R * .8, Math.sin(a) * 90, -Math.cos(a) * 90, rnd() < .5 ? LROXO : LLAR, 40); }
   },
   sobe(t, d) { video.buraco = null; const { x, y, r, g } = d; if (g.length > 240) descobre('buraco'); explode(x, y, 9 + r * 1.5, .8, { cor: hex('#c07aff'), fogo: 0, calor: 0, semDano: true, empurra: 1.7, mudo: r < 5 }); for (const m of g) { const a = rnd() * TAU, v = rr(60, 380); if (m < 0) solta(P_DETRITO, x, y, Math.cos(a) * v, Math.sin(a) * v, hex(um(['#5a5060', '#8a6a4a', '#a43a34'])), 90); else goteja(x, y, Math.cos(a) * v, Math.sin(a) * v, m); } },
@@ -2896,7 +3336,7 @@ POD('meteoro', { nome: 'Meteoro', dica: 'Toque onde ele deve cair. Segure para c
 POD('redemoinho', { nome: 'Redemoinho', dica: 'Um tornado que anda com o seu dedo. Com fogo, vira tornado de fogo!', des(q) { for (let k = 0; k < 7; k++) { const w = 16 - k * 2.1, y = 3 + k * 4.4, x = 17 + Math.sin(k * 1.1) * 2; q.elip(x, y, w, 2.8, 'verdagua', X_VIDRO, { tom: k & 1 ? .4 : -.4 }); q.elip(x - w * .2, y - .6, w * .6, 1, 'branco', X_VIDRO, { chapado: true, tom: 1 }); } }, desce(t, d) { d.x = t.x; d.q = 0; d.f = 0; }, segura(t, d) {
   d.x = lerp(d.x, t.x, .06); d.q = Math.min(1, d.q + .02); const x = d.x, c = achaPiso(x, Math.min(t.y, H - 20)), A = Math.min(150, c - 8) * d.q; d.c = c; d.A = A; const fase = cena.quadro * .16; if (t.t % 18 === 0) som('vento', x, 1, .7); aviseiArma(x, c - 30);
   for (const b of corpos) { if (!soltos(b)) continue; const h = c - b.y, dx = b.x - x; if (h > A + 30 || h < -10 || Math.abs(dx) > 70 + h * .2) continue; const R = 9 + Math.max(0, h) * .24, al = x + Math.cos(fase + b.id * 1.7) * R, m = b.m, P = d.q * Math.min(1, 2600 / m + .25); b.fx += m * ((al - b.x) * 30 - b.vx * 4) * P; b.fy -= m * GRAV * clima.g * (h < A ? 1.75 : .6) * P; b.fy -= m * b.vy * .8 * P; b.tq += b.I * 26 * P; if (b.boneco && !b.solto) { b.boneco.derruba(.8); b.boneco.segurado = 4; b.boneco.tonto = Math.max(b.boneco.tonto, 60); } }
-  for (let k = 0; k < 34; k++) { const X = (x + rs(20)) | 0, Y = (c - 1 - Math.pow(rnd(), 2) * 16) | 0; if (!dentro(X, Y)) continue; const i = Y * W + X, m = mat[i], q = TIPO[m]; if (q === T_LIQ || q === T_PO) { goteja(X, Y, Math.sin(fase + k) * 150, -rr(150, 380), m, tem[i]); tira(i); } else if (q === T_FOGO || vid[i] && FLAMA[m] || m === LAVA) d.f = Math.min(1, d.f + .1); } d.f = Math.max(0, d.f - .006); if (d.f > .5) descobre('fogonado');
+  for (let k = 0; k < 34; k++) { const X = (x + rs(20)) | 0, Y = (c - 1 - Math.pow(rnd(), 2) * 16) | 0; if (!dentro(X, Y)) continue; const i = Y * W + X, m = mat[i], q = TIPO[m]; if (q === T_LIQ || q === T_PO) { goteja(X, Y, Math.sin(fase + k) * 150, -rr(150, 380), m, tem[i], pig[i]); tira(i); } else if (q === T_FOGO || vid[i] && FLAMA[m] || m === LAVA) d.f = Math.min(1, d.f + .1); } d.f = Math.max(0, d.f - .006); if (d.f > .5) descobre('fogonado');
   for (let p = 0; p < pN; p++) { const h = c - pY[p]; if (h < 0 || h > A + 10 || Math.abs(pX[p] - x) > 16 + h * .3) continue; const R = 5 + h * .24; pVX[p] += ((x + Math.cos(fase * 1.6 + p) * R) - pX[p]) * 1.6 - pVX[p] * .08; pVY[p] -= 9; } for (let k = 0; k < 3; k++) { const h = rnd() * A; sopra(x + rs(6), c - h, Math.sin(fase + h * .05) * 1.4, -1.3, 8); if (d.f > .15 && rnd() < d.f) { const X = (x + Math.cos(fase * 1.6 + k * 2 + h * .1) * (4 + h * .2)) | 0, Y = (c - h) | 0; if (dentro(X, Y) && mat[Y * W + X] === VAZIO) { const i = Y * W + X; mat[i] = FOGO; vid[i] = 10 + ri(20); tem[i] = 950; acorda(i); } } } if (rnd() < .6) solta(P_POEIRA, x + rs(20), c - 2, rs(90), -30, hex('#cbb9a4'), 40);
 }, desenha(t, d) { if (!d.A) return; const f = cena.quadro * .3; for (let h = 0; h < d.A; h += 1.5) { const R = 5 + h * .25 + Math.sin(h * .15 + f) * 2, X = d.x + Math.sin(h * .035 + f * .22) * (3 + h * .06); for (let k = 0; k < 5; k++) { const a = f * (1.5 - h * .003) + k * 1.257 + h * .12, z = Math.sin(a); if (z < -.2) continue; pontoTela(X + Math.cos(a) * R, d.c - h, d.f > .3 && k < 3 ? COR_FOGO[(34 + z * 24) | 0] : k & 1 ? hex('#dcefee') : hex('#a9c4c8'), (90 + z * 130) | 0); pontoTela(X + Math.cos(a + .12) * R, d.c - h, hex('#ffffff'), 60 + z * 60 | 0); } } if (d.f > .3) for (let h = 0; h < d.A; h += 12) poeLuz(d.x, d.c - h, LLAR, d.f); } });
 
@@ -2917,7 +3357,7 @@ POD('onda', { nome: 'Onda Gigante', dica: 'Uma onda enorme varre o mapa e deixa 
   }); descobre('onda'); } });
 
 /* ---------- 19. terremoto ---------- */
-POD('terremoto', { nome: 'Terremoto', dica: 'Segure: o chão pula, racha e derruba tudo.', des(q) { q.poli([0, 14, 12, 15, 15, 20, 12, 25, 16, 34, 0, 34], 'nogueira', X_PEDRA, { vert: [4, 1] }); q.poli([34, 10, 21, 13, 19, 19, 23, 24, 20, 34, 34, 34], 'nogueira', X_PEDRA, { vert: [4, 1] }); q.poli([15, 20, 19, 19, 23, 24, 20, 34, 16, 34, 12, 25], 'brasa', X_PEDRA, { brilha: true }); q.ret(4, 5, 9, 9, 'tomate', X_PEDRA); q.ret(23, 2, 8, 8, 'madeira', X_PEDRA); }, desce(t, d) { som('treme', t.x, 1); }, segura(t, d) { const F = Math.min(1, t.t / 40); cena.tremor = Math.max(cena.tremor, 2 + F * 4); if (t.t % 100 === 99) som('treme', t.x, 1); if (t.t % 7 === 0) for (const b of corpos) if (soltos(b) && (b.noChao || rnd() < .15)) { b.vy -= rr(30, 190) * F; b.vx += rs(80) * F; b.w += rs(3) * F; if (b.boneco && !b.solto) { b.boneco.derruba(.5); b.boneco.sente(.01, 'medo', 20); } } for (let k = 0; k < 5; k++) { const X = 6 + ri(W - 12), Y = 6 + ri(H - 12), i = Y * W + X, m = mat[i]; if (TIPO[m] === T_SOLIDO && DURO[m] < 60 && rnd() < .3 * F) quebraMundo(X, Y, 9e4 + rnd() * 3e5); else if (TIPO[m] === T_PO || TIPO[m] === T_LIQ) { goteja(X, Y, rs(60), -rnd() * 120, m, tem[i]); tira(i); } } if (rnd() < .5) solta(P_POEIRA, 6 + ri(W - 12), 6, rs(10), 60, hex('#cbb9a4'), 70); if (rnd() < .2) solta(P_DETRITO, 6 + ri(W - 12), 6, rs(20), 40, hex('#9a8878'), 120); if (t.t === 150) descobre('terremoto'); } });
+POD('terremoto', { nome: 'Terremoto', dica: 'Segure: o chão pula, racha e derruba tudo.', des(q) { q.poli([0, 14, 12, 15, 15, 20, 12, 25, 16, 34, 0, 34], 'nogueira', X_PEDRA, { vert: [4, 1] }); q.poli([34, 10, 21, 13, 19, 19, 23, 24, 20, 34, 34, 34], 'nogueira', X_PEDRA, { vert: [4, 1] }); q.poli([15, 20, 19, 19, 23, 24, 20, 34, 16, 34, 12, 25], 'brasa', X_PEDRA, { brilha: true }); q.ret(4, 5, 9, 9, 'tomate', X_PEDRA); q.ret(23, 2, 8, 8, 'madeira', X_PEDRA); }, desce(t, d) { som('treme', t.x, 1); }, segura(t, d) { const F = Math.min(1, t.t / 40); cena.tremor = Math.max(cena.tremor, 2 + F * 4); if (t.t % 100 === 99) som('treme', t.x, 1); if (t.t % 7 === 0) for (const b of corpos) if (soltos(b) && (b.noChao || rnd() < .15)) { b.vy -= rr(30, 190) * F; b.vx += rs(80) * F; b.w += rs(3) * F; if (b.boneco && !b.solto) { b.boneco.derruba(.5); b.boneco.sente(.01, 'medo', 20); } } for (let k = 0; k < 5; k++) { const X = 6 + ri(W - 12), Y = 6 + ri(H - 12), i = Y * W + X, m = mat[i]; if (TIPO[m] === T_SOLIDO && DURO[m] < 60 && rnd() < .3 * F) quebraMundo(X, Y, 9e4 + rnd() * 3e5); else if (TIPO[m] === T_PO || TIPO[m] === T_LIQ) { goteja(X, Y, rs(60), -rnd() * 120, m, tem[i], pig[i]); tira(i); } } if (rnd() < .5) solta(P_POEIRA, 6 + ri(W - 12), 6, rs(10), 60, hex('#cbb9a4'), 70); if (rnd() < .2) solta(P_DETRITO, 6 + ri(W - 12), 6, rs(20), 40, hex('#9a8878'), 120); if (t.t === 150) descobre('terremoto'); } });
 
 /* ---------- 20. raio ---------- */
 const ceuY = (x = W / 2) => { x = lim(x, 8, W - 9) | 0; let y = 1; while (y < 40 && mat[y * W + x] === PAREDE) y++; return y + 1; }; // primeira linha livre embaixo do teto da sala
@@ -3276,6 +3716,26 @@ mapaLab('lab', {
   fundo(q) { const L = this.X.filter((x, k) => this.luz[k]); paredeLab(q, { lamp: L }); this.X.forEach((x, k) => { lampadaLab(q, x, 8, k === 1); if (!this.luz[k]) caixaP(q, x - 13, 9, 27, 2, '#4a4e58'); }); relogioLab(q, 122, 34); reguaLab(q, 162, 130, 194); placaSaida(q, 343, 121); portaLab(q, 340, 132); concretoLab(q); },
   monta() { sala(); this.luz = [1, 1, 1]; const M = this; maquina({ bot: [[192, 14]], toca(x, y) { // toque numa lampada: apaga ou acende
     if (y > 24) return false; const k = M.X.findIndex(a => Math.abs(a - x) < 18); if (k < 0) return false; M.luz[k] ^= 1; som('tecla', x, .8); const q = new Quadro(W, H), n = M.luz[0] + M.luz[1] + M.luz[2]; M.fundo(q); fundo.set(q.pc); for (let c = 0; c < 3; c++) video.ambiente[c] = [.4, .62, .82, 1][n]; return true; } }); },
+});
+
+/* ============================================================================
+   14a_misturas: a sala das misturas. Copos, frasco, tigela, panela no fogao e
+   forma gelada, todos vazios, esperando os ingredientes. O botao lava tudo.
+   ========================================================================== */
+mapaLab('misturas', {
+  num: 3, mini: { boneco: [38, 34], frente(q, c) { q.r(6, c - 11, 10, 11, '#a9dcd6').r(8, c - 11, 6, 9, '#2f86ee').r(8, c - 6, 6, 4, '#3fc06a'); q.r(21, c - 9, 9, 9, '#a9dcd6').r(23, c - 9, 5, 7, '#ff6ab8'); q.r(47, c - 8, 12, 6, '#9dafba').r(49, c - 8, 8, 4, '#8d5940').r(47, c - 2, 12, 2, '#e8501a'); q.r(63, c - 7, 9, 5, '#9dafba').r(65, c - 7, 5, 3, '#ffc05a').r(63, c - 2, 9, 2, '#74a0c0'); } },
+  nome: 'Misturas', dica: 'Encha os potes, mexa com a Colher e veja no que dá. O botão lava tudo.', musica: 'lab', nasce: [192],
+  monta() {
+    sala(); bloco(18, 168, 166, 193, PAREDE); bloco(218, 168, 366, 193, PAREDE); const t0 = tamanho; tamanho = 3; fazPote(40, 120, v => 10 + v * 3, 34, VIDRO); fazPote(78, 120, v => 10 + v * 3, 34, VIDRO); fazPote(130, 120, () => 29, 42, VIDRO); ITEM.v_balao.toca(246, 120); ITEM.v_fogao.toca(298, 120); ITEM.v_forma.toca(341, 120); tamanho = t0;
+    maquina({ bot: [[192, 92]], toca(x, y) { if (!noBotao(x, y, 192, 92)) return false; for (let i = 0; i < N; i++) { const t = TIPO[mat[i]], m = mat[i]; if (m && m !== PAREDE && ![VIDRO, METAL, FOGAO, FREEZER].includes(m) && t !== T_VAZIO) { tira(i); tem[i] = clima.temp; } } limpaManchas(); som('agua', x, .8); som('tecla', x, .8); return true; }, desenha() { botaoLuz(192, 92, '#5cb8ff'); } });
+  },
+  fundo(q) {
+    paredeLab(q, {}); for (const x of [66, 192, 318]) lampadaLab(q, x); painelLab(q, 192, 92, true); relogioLab(q, 192, 52);
+    const pote = (x, y, w, h, c) => { caixaP(q, x, y - h, w, h, '#2a3a52'); caixaP(q, x + 1, y - h + 3, w - 2, h - 4, c); caixaP(q, x + 1, y - h + 3, 1, h - 4, vezes(hex(c), 1.3)); caixaP(q, x + 1, y - h - 2, w - 2, 2, '#8a6a48'); };
+    for (const [x, y, w] of [[24, 74, 118], [24, 104, 118], [244, 74, 118], [244, 104, 118]]) { caixaP(q, x, y, w, 3, '#5a4636'); caixaP(q, x, y, w, 1, '#7d644c'); caixaP(q, x + 8, y + 3, 2, 4, '#3a2e26'); caixaP(q, x + w - 10, y + 3, 2, 4, '#3a2e26'); }
+    const C = ['#a83a44', '#b88a2c', '#2f62a8', '#3a8a50', '#a8508a', '#6a4496', '#b06a2c', '#c8c4bc', '#5a3a28', '#3a8a90']; let k = 0; for (const [x0, y] of [[28, 74], [28, 104], [248, 74], [248, 104]]) for (let x = x0; x < x0 + 104;) { const w = 8 + (k * 5) % 6, h = 12 + (k * 7) % 9; pote(x, y, w, h, C[(k * 3) % 10]); x += w + 3 + k % 3; k++; }
+    concretoLab(q); for (const x0 of [18, 218]) { for (let x = x0 + 5; x < x0 + 140; x += 48) { caixaP(q, x, 176, 43, 17, '#4a4f58'); caixaP(q, x + 1, 177, 41, 15, '#5f656f'); caixaP(q, x + 1, 177, 41, 1, '#7c838e'); caixaP(q, x + 17, 181, 9, 2, '#2e3238'); } caixaP(q, x0, 168, 149, 2, '#c9ccd2'); caixaP(q, x0, 170, 149, 2, '#3c4048'); }
+  },
 });
 
 /* ============================================================================
@@ -4033,6 +4493,136 @@ pag('Laboratório', 'eletrolise', 'e_faisca', 'Água vira gás', 'Dê muito choq
 pag('Laboratório', 'co2', 'e_co2', 'Fogo sufocado', 'Gás carbônico ou bicarbonato no fogo.', 'O gás carbônico é pesado e afasta o ar. Sem oxigênio a chama morre.');
 pag('Laboratório', 'oxigenio', 'e_oxi', 'Oxigênio no fogo', 'Solte oxigênio perto da chama.', 'O oxigênio não queima, mas faz tudo queimar com muito mais força.');
 
+/* ---------- cozinha ---------- */
+pag('Cozinha', 'achocolatado', 'e_cacau', 'Achocolatado', 'Leite com chocolate em pó.', 'O pó se espalha em grãozinhos tão pequenos que o leite inteiro muda de cor e de gosto.');
+pag('Cozinha', 'chocoagua', 'e_cacau', 'Chocolate sem leite', 'Chocolate em pó na água.', 'Era assim que os povos maias e astecas bebiam: com água, e sem açúcar.');
+pag('Cozinha', 'leitepo', 'e_leitepo', 'Leite de volta', 'Leite em pó na água.', 'Leite em pó é leite que perdeu a água. É só devolver.');
+pag('Cozinha', 'cafe', 'e_cafepo', 'Cafezinho', 'Café em pó na água quente.', 'A água quente arranca a cor, o cheiro e a cafeína do pó.');
+pag('Cozinha', 'cha', 'e_erva', 'Chá', 'Chá em folhas na água quente.', 'Chá preto e chá verde vêm da mesma planta.');
+pag('Cozinha', 'cafeleite', 'e_cafe', 'Café com leite', 'Café e leite no mesmo copo.', 'A gordura do leite deixa o café menos amargo.');
+pag('Cozinha', 'capuccino', 'e_cacau', 'Cappuccino', 'Café com leite e chocolate.', 'O nome vem da cor da roupa dos frades capuchinhos.');
+pag('Cozinha', 'chalimao', 'e_limao', 'O chá clareou', 'Pingue limão no chá.', 'O azedo muda a cor natural do chá.');
+pag('Cozinha', 'aguadoce', 'e_acucar', 'Água doce', 'Açúcar na água.', 'O açúcar some da vista, mas cada pedacinho continua ali.');
+pag('Cozinha', 'calda', 'e_acucar', 'Calda grossa', 'Mais açúcar na água com açúcar.', 'Cabem quase duas xícaras de açúcar em uma de água.');
+pag('Cozinha', 'caramelo', 'e_acucar', 'Caramelo', 'Esquente o açúcar.', 'Perto de 170 graus ele derrete, escurece e ganha outro gosto.');
+pag('Cozinha', 'bala', 'e_caramelo', 'Bala dura', 'Deixe o caramelo esfriar.', 'Bala é como vidro de açúcar: endurece sem virar cristal.');
+pag('Cozinha', 'leitedoce', 'e_leite', 'Leite docinho', 'Açúcar no leite.', 'É a base do sorvete. Agora esfrie!');
+pag('Cozinha', 'sorvete', 'e_sorvete', 'Sorvete', 'Congele leite com açúcar.', 'O açúcar não deixa congelar tudo, e por isso ele fica macio.');
+pag('Cozinha', 'picole', 'e_laranja', 'Picolé', 'Congele um suco.', 'Um menino de 11 anos inventou o picolé ao esquecer um copo de suco no frio.');
+pag('Cozinha', 'sorvetenitro', 'e_nitrogenio', 'Sorvete instantâneo', 'Nitrogênio líquido no leite com açúcar.', 'Gela tão rápido que o sorvete fica lisinho. Só adulto treinado faz.');
+pag('Cozinha', 'milkshake', 'e_sorvete', 'Milk-shake', 'Sorvete com leite.', 'Bater põe ar na mistura, e ela cresce.');
+pag('Cozinha', 'vacapreta', 'e_refri', 'Vaca-preta', 'Sorvete no refrigerante.', 'O gás agarra na gordura do sorvete e sobe em espuma.');
+pag('Cozinha', 'leitecondensado', 'e_leitecon', 'Leite condensado', 'Leite em pó no leite com açúcar.', 'É leite com pouca água e muito açúcar. Assim ele dura mais.');
+pag('Cozinha', 'doceleite', 'e_leitecon', 'Doce de leite', 'Esquente o leite condensado.', 'O açúcar e a proteína do leite reagem no calor e ficam marrons.');
+pag('Cozinha', 'massabrigadeiro', 'e_cacau', 'Massa de brigadeiro', 'Chocolate em pó no leite condensado.', 'Falta só o fogo.');
+pag('Cozinha', 'brigadeiro', 'e_leitecon', 'Brigadeiro', 'Esquente a massa de brigadeiro.', 'Nasceu no Brasil nos anos 1940. A água evapora e ele desgruda da panela.');
+pag('Cozinha', 'mousse', 'e_limao', 'Mousse de limão', 'Limão no leite condensado.', 'O azedo engrossa a proteína do leite. Nem precisa de fogo.');
+pag('Cozinha', 'chantilly', 'e_creme', 'Chantilly', 'Açúcar no creme de leite.', 'A gordura do creme segura bolhas de ar.');
+pag('Cozinha', 'manteiga', 'v_colher', 'Manteiga', 'Bata o creme de leite com a Colher.', 'De tanto bater, a gordura se junta e solta a água.');
+pag('Cozinha', 'manteigaderrete', 'e_manteiga', 'Manteiga derretida', 'Esquente a manteiga.', 'Ela amolece perto de 34 graus.');
+pag('Cozinha', 'ganache', 'e_choco', 'Ganache', 'Chocolate derretido no creme de leite.', 'É o recheio das trufas.');
+pag('Cozinha', 'suco', 'e_sucopo', 'Suco', 'Suco em pó na água.', 'O pó leva cor, açúcar e um azedinho.');
+pag('Cozinha', 'limonada', 'e_limao', 'Limonada', 'Limão, água e açúcar.', 'O açúcar não tira o azedo: ele engana a língua.');
+pag('Cozinha', 'soro', 'e_sal', 'Soro caseiro', 'Uma pitada de sal na água com açúcar.', 'O açúcar ajuda o corpo a puxar o sal e a água. Essa mistura salva muitas vidas.');
+pag('Cozinha', 'aguagas', 'e_gasosa', 'Água com gás', 'Faça gás carbônico passar pela água.', 'Parte do gás se dissolve. É ele que faz cócegas na língua.');
+pag('Cozinha', 'refricaseiro', 'e_refri', 'Refrigerante caseiro', 'Açúcar na água com gás.', 'Refrigerante é isso, mais cor e aroma.');
+pag('Cozinha', 'sacudir', 'e_refri', 'Não sacuda!', 'Mexa o refrigerante com a Colher.', 'Sacudir cria bolhinhas, e o gás foge por elas de uma vez.');
+pag('Cozinha', 'pipoca', 'e_milho', 'Pipoca', 'Esquente o milho.', 'A água dentro do grão vira vapor e estoura a casca, perto de 180 graus.');
+pag('Cozinha', 'pipocadoce', 'e_caramelo', 'Pipoca doce', 'Pipoca no caramelo.', 'O caramelo quente gruda e vira uma casquinha quando esfria.');
+pag('Cozinha', 'massa', 'e_farinha', 'Massa de pão', 'Farinha com água.', 'As proteínas da farinha formam uma rede elástica: o glúten.');
+pag('Cozinha', 'cresce', 'e_fermento', 'A massa cresceu', 'Fermento na massa.', 'O fermento é vivo! Ele come o açúcar e solta gás, que estufa a massa.');
+pag('Cozinha', 'fermenta', 'e_fermento', 'Fermento com fome', 'Fermento na água com açúcar.', 'As bolhas são o gás que ele solta enquanto come.');
+pag('Cozinha', 'pao', 'e_farinha', 'Pão quentinho', 'Esquente a massa de pão.', 'O calor endurece a rede de glúten com as bolhas dentro.');
+pag('Cozinha', 'massabolo', 'e_ovo', 'Massa de bolo', 'Farinha com ovo ou com leite.', 'O ovo segura tudo junto quando o bolo assa.');
+pag('Cozinha', 'bolochoco', 'e_cacau', 'Bolo de chocolate', 'Chocolate em pó na massa de bolo.', 'O chocolate em pó vem da semente torrada do cacau.');
+pag('Cozinha', 'bolo', 'e_ovo', 'Bolo', 'Esquente a massa de bolo.', 'A massa firma de fora para dentro. Abrir o forno cedo faz murchar.');
+pag('Cozinha', 'ovofrito', 'e_ovo', 'Ovo mexido', 'Esquente o ovo.', 'No calor a proteína se desenrola e se prende: o ovo endurece e não volta mais.');
+pag('Cozinha', 'maionese', 'e_ovo', 'Maionese', 'Ovo com óleo.', 'A gema faz o óleo e a água ficarem juntos.');
+pag('Cozinha', 'rose', 'e_ketchup', 'Molho rosé', 'Ketchup com maionese.', 'Vermelho com branco dá rosa.');
+pag('Cozinha', 'molho', 'v_colher', 'Molho de salada', 'Bata óleo com vinagre usando a Colher.', 'Eles se juntam por pouco tempo. Parou de bater, separa de novo.');
+pag('Cozinha', 'gelatinamole', 'e_gelpo', 'Gelatina mole', 'Gelatina em pó na água quente.', 'O calor solta os fios de colágeno.');
+pag('Cozinha', 'gelatina', 'e_gelatina', 'Gelatina', 'Esfrie a gelatina mole.', 'No frio os fios formam uma rede que prende a água.');
+pag('Cozinha', 'mingau', 'e_amido', 'Mingau', 'Amido com leite quente.', 'No calor o amido incha, estoura e engrossa tudo.');
+pag('Cozinha', 'iogurte', 'e_iogurte', 'Iogurte', 'Um pouco de iogurte em leite morno.', 'As bactérias boas comem o açúcar do leite e o deixam azedinho e firme.');
+pag('Cozinha', 'filtro', 'e_peneira', 'Coado', 'Passe uma mistura pelo Coador.', 'O buraquinho deixa a água passar e segura o pó.');
+
+/* ---------- cores ---------- */
+pag('Cores', 'corante', 'c_azul', 'Cor na água', 'Pingue corante em um líquido.', 'As partículas se espalham sozinhas até ficar tudo igual.');
+pag('Cores', 'corverde', 'c_verde', 'Azul + amarelo = verde', 'Junte corante azul e amarelo.', 'Cada cor engole uma parte da luz. Sobra o verde.');
+pag('Cores', 'corlaranja', 'c_laranja', 'Vermelho + amarelo = laranja', 'Junte corante vermelho e amarelo.', 'Mude a quantidade e saem muitos tons de laranja.');
+pag('Cores', 'corroxo', 'c_roxo', 'Azul + vermelho = roxo', 'Junte corante azul e vermelho.', 'O roxo já foi tão caro que só reis usavam.');
+pag('Cores', 'leitecolorido', 'e_leite', 'Leite mágico', 'Corantes no leite e uma gota de detergente.', 'O detergente corre atrás da gordura do leite e arrasta as cores.');
+pag('Cores', 'descora', 'e_sanitaria', 'Sumiu a cor', 'Água sanitária em algo colorido.', 'Ela quebra a parte do corante que dá cor. Por isso mancha roupa.');
+pag('Cores', 'carvaofiltro', 'e_carvao', 'Filtro de carvão', 'Carvão na água colorida.', 'O carvão é cheio de buraquinhos que prendem o corante. Filtros de água usam isso.');
+pag('Cores', 'papelcor', 'e_papel', 'Papel pintado', 'Água colorida no papel.', 'O papel puxa a água pelos seus fiapos.');
+pag('Cores', 'tintainvisivel', 'e_limao', 'Tinta invisível', 'Molhe o Papel com limão e depois esquente.', 'O limão queima antes do papel e aparece marrom. Espiões já usaram!');
+pag('Cores', 'phacido', 'e_repolho', 'Ficou rosa!', 'Repolho roxo com vinagre ou limão.', 'O suco do repolho muda de cor com coisas azedas (ácidas).');
+pag('Cores', 'phbase', 'e_repolho', 'Ficou verde!', 'Repolho roxo com bicarbonato.', 'Coisas básicas puxam a cor para o azul e o verde.');
+pag('Cores', 'iodoamido', 'e_iodo', 'Detetive de amido', 'Iodo no amido, na farinha ou no pão.', 'O iodo entra nas espirais do amido e fica azul bem escuro.');
+pag('Cores', 'iodovitamina', 'e_eferv', 'Mancha some', 'Vitamina C no iodo.', 'A vitamina C transforma o iodo em algo sem cor.');
+
+/* ---------- slime ---------- */
+pag('Slime', 'boricada', 'e_borico', 'Água boricada', 'Pó bórico na água.', 'É usada em alguns slimes caseiros. Não é de beber!');
+pag('Slime', 'slime', 'e_slime', 'Slime!', 'Cola com água boricada.', 'O boro prende os fios da cola uns nos outros. Vira uma rede que estica.');
+pag('Slime', 'slimecor', 'c_rosa', 'Slime colorido', 'Cola, corante e água boricada.', 'O corante fica preso dentro da rede.');
+pag('Slime', 'slimefofo', 'e_barbear', 'Slime fofo', 'Slime com espuma de barbear.', 'São milhares de bolhinhas de ar presas.');
+pag('Slime', 'slimeglitter', 'e_glitter', 'Slime de glitter', 'Slime com glitter.', 'Glitter é plástico cortado bem fininho, com brilho de espelho.');
+pag('Slime', 'slimemag', 'e_ferro', 'Slime de ferro', 'Slime com limalha de ferro.', 'Um ímã forte consegue puxar esse slime.');
+pag('Slime', 'slimecroc', 'e_isobol', 'Slime crocante', 'Slime com bolinhas de isopor.', 'O barulhinho é das bolinhas se esfregando.');
+pag('Slime', 'slimeneon', 'e_neon', 'Slime que brilha', 'Slime com líquido brilhante.', 'Apague a Luz em MUNDO para ver melhor.');
+pag('Slime', 'slimederrete', 'e_vinagre', 'Slime derretido', 'Vinagre no slime.', 'O azedo solta os fios. É o truque para tirar slime da roupa.');
+pag('Slime', 'colacaseira', 'e_cola', 'Cola de leite', 'Bicarbonato no leite talhado.', 'A proteína do leite vira cola de verdade. Já foi usada em móveis.');
+pag('Slime', 'oobleck', 'e_amido', 'Oobleck', 'Amido de milho com água.', 'Parece líquido, mas aperte depressa e ele endurece.');
+pag('Slime', 'oobleckduro', 'e_oobleck', 'Bateu, endureceu', 'Jogue algo com força no oobleck.', 'Na pancada os grãos se travam. Dá até para correr em cima!');
+pag('Slime', 'areiamodelar', 'e_glicerina', 'Areia de modelar', 'Glicerina na areia.', 'Uma película grudenta segura os grãos juntos.');
+pag('Slime', 'nevefalsa', 'e_fralda', 'Neve de mentira', 'Pó de fralda na água.', 'Esse pó segura centenas de vezes o próprio peso em água.');
+pag('Slime', 'nevesal', 'e_sal', 'A neve virou água', 'Sal na neve de mentira.', 'O sal puxa a água de volta para fora.');
+pag('Slime', 'esferas', 'e_alginato', 'Bolinhas moles', 'Alginato na água com cálcio.', 'Forma uma pele na hora. Cozinheiros fazem bolinhas de suco assim.');
+pag('Slime', 'borracha', 'e_latex', 'Borracha', 'Vinagre no látex.', 'O látex sai da seringueira, árvore da Amazônia.');
+
+/* ---------- experiencias ---------- */
+pag('Experiências', 'oxisabao', 'e_perox', 'Quase pronta', 'Água oxigenada com detergente.', 'Agora falta quem solte o oxigênio: fermento ou iodeto.');
+pag('Experiências', 'elefante', 'e_iodeto', 'Pasta de elefante', 'Fermento ou iodeto na água oxigenada com detergente.', 'O oxigênio sai todo de uma vez e o detergente prende em espuma. Ela sai quente!');
+pag('Experiências', 'elefantecor', 'c_laranja', 'Pasta colorida', 'Ponha corante antes de fazer a pasta de elefante.', 'O nome vem da brincadeira: parece pasta de dente para elefante.');
+pag('Experiências', 'oxigenada', 'e_perox', 'Oxigênio escondido', 'Fermento na água oxigenada.', 'Ela se quebra em água e oxigênio. No machucado, é o sangue que faz isso.');
+pag('Experiências', 'vulcaocor', 'c_vermelho', 'Vulcão vermelho', 'Corante no vinagre, depois bicarbonato.', 'O vulcão da feira de ciências fica igualzinho a lava.');
+pag('Experiências', 'limaobicarb', 'e_limao', 'Limão que ferve', 'Bicarbonato no limão.', 'Não está quente: as bolhas são gás carbônico.');
+pag('Experiências', 'efervescente', 'e_eferv', 'Efervescente', 'Vitamina C na água.', 'Dentro dela há um ácido seco e bicarbonato. Só reagem molhados.');
+pag('Experiências', 'lampada', 'e_eferv', 'Lâmpada de lava', 'Água, óleo por cima e vitamina C.', 'O gás carrega gotas de água para cima. Ele escapa e elas caem.');
+pag('Experiências', 'espumar', 'v_colher', 'Espuma', 'Mexa o detergente com a Colher.', 'Mexer prende ar na pele do sabão.');
+pag('Experiências', 'bolhona', 'e_glicerina', 'Bolha gigante', 'Glicerina no detergente.', 'A glicerina não deixa a água secar, e a bolha dura mais.');
+pag('Experiências', 'giz', 'e_giz', 'Giz que borbulha', 'Giz em pó no vinagre.', 'Giz e casca de ovo são feitos de cálcio. O azedo solta gás deles.');
+pag('Experiências', 'toxico', 'e_sanitaria', 'Nunca misture!', 'Água sanitária com vinagre.', 'Solta um gás venenoso. Em casa, nunca misture produtos de limpeza.');
+pag('Experiências', 'aguaazul', 'e_sulfato', 'Água azul', 'Sulfato de cobre na água.', 'O azul vem do cobre dissolvido.');
+pag('Experiências', 'cristalazul', 'e_sulfato', 'Cristal azul', 'Ferva a água azul até secar.', 'Sem água, os pedacinhos se arrumam em cristal.');
+pag('Experiências', 'cobre', 'e_ferro', 'Ferro vira cobre?', 'Ferro na água azul.', 'O ferro entra na água e o cobre sai dela. Eles trocam de lugar.');
+pag('Experiências', 'galvaniza', 'e_faisca', 'Cobre com eletricidade', 'Dê choque na água azul.', 'É assim que se cobre uma peça com metal.');
+pag('Experiências', 'sulfeto', 'e_enxofre', 'Ferro com enxofre', 'Junte os dois pós e esquente.', 'Depois de reagir, o ímã já não puxa: virou outra coisa.');
+pag('Experiências', 'magacido', 'e_magnesio', 'Metal que borbulha', 'Magnésio no vinagre.', 'As bolhas são hidrogênio.');
+pag('Experiências', 'limpaferrugem', 'e_vinagre', 'Adeus, ferrugem', 'Vinagre na ferrugem.', 'O azedo dissolve a ferrugem e deixa o ferro.');
+pag('Experiências', 'magnesio', 'e_magnesio', 'Luz branca', 'Fogo no magnésio.', 'As primeiras fotos com flash usavam isso. Não olhe direto!');
+pag('Experiências', 'enxofre', 'e_enxofre', 'Fogo azul do enxofre', 'Fogo no enxofre.', 'Solta um gás que irrita muito. Alguns vulcões têm esse fogo azul.');
+pag('Experiências', 'fagulha', 'e_ferro', 'Chuva de faíscas', 'Fogo na limalha de ferro.', 'Em pó, o ferro queima. Estrelinha de festa é feita assim.');
+pag('Experiências', 'poeira', 'e_farinha', 'Poeira perigosa', 'Farinha caindo perto do fogo.', 'Solta no ar, a farinha queima toda de uma vez. Moinhos já explodiram.');
+pag('Experiências', 'alcoolverde', 'e_borico', 'Álcool diferente', 'Pó bórico no álcool.', 'Agora ponha fogo.');
+pag('Experiências', 'fogoverde', 'e_borico', 'Fogo verde', 'Acenda o álcool com pó bórico.', 'Cada elemento tem a sua cor no fogo. A do boro é verde.');
+pag('Experiências', 'chamaverde', 'e_cobrepo', 'Fogo que muda de cor', 'Cobre em pó no fogo.', 'Cobre pinta a chama de verde e azul. Os fogos de artifício usam metais.');
+pag('Experiências', 'cal', 'e_cal', 'Cal que ferve', 'Cal viva na água.', 'Ela reage com a água e solta muito calor. Queima a pele.');
+pag('Experiências', 'calturva', 'e_co2', 'Gás que aparece', 'Gás carbônico na água de cal.', 'A água fica branca. É o teste para achar esse gás, até no seu sopro.');
+pag('Experiências', 'gesso', 'e_gessopo', 'Gesso', 'Gesso em pó na água. Espere.', 'Os cristais crescem e se agarram. Ele esquenta enquanto endurece.');
+pag('Experiências', 'soda', 'e_soda', 'Água que queima', 'Soda cáustica na água.', 'Esquenta sozinha e fere a pele. Só adulto com proteção mexe.');
+pag('Experiências', 'sabao', 'e_soda', 'Sabão em barra', 'Óleo na água com soda.', 'Gordura com soda vira sabão. Dá para reciclar óleo de fritura assim.');
+pag('Experiências', 'cobracarvao', 'e_acido', 'Cobra de carvão', 'Ácido no açúcar.', 'O ácido arranca a água do açúcar e sobra carvão.');
+pag('Experiências', 'calorquimico', 'e_cloreto', 'Calor na água', 'Cloreto de cálcio na água.', 'Bolsas que esquentam sozinhas usam truques assim.');
+pag('Experiências', 'frioquimico', 'e_ureia', 'Frio na água', 'Ureia na água.', 'Dissolver rouba calor. Bolsas de gelo instantâneo funcionam assim.');
+pag('Experiências', 'limpaagua', 'e_alumen', 'Água limpa de novo', 'Pedra-ume na lama. Mexa.', 'A sujeira se junta em flocos e desce. Estações de água fazem isso.');
+pag('Experiências', 'isopor', 'e_acetona', 'Isopor sumindo', 'Acetona no isopor.', 'O isopor é quase todo ar. Ele murcha e vira uma gosma.');
+pag('Experiências', 'geloquente', 'e_geloquente', 'Gelo quente', 'Uma pitada de sal no gelo quente.', 'Ele estava só esperando um empurrão para virar cristal. Chega a uns 50 graus.');
+pag('Experiências', 'pulseira', 'e_lumia', 'Luz fria', 'Líquido de pulseira com água oxigenada.', 'A reação solta luz em vez de calor. Os vaga-lumes fazem parecido.');
+pag('Experiências', 'ferrofluido', 'e_ferroflu', 'Ferrofluido', 'Limalha de ferro no óleo.', 'O de verdade usa grãos minúsculos. Foi criado para foguetes.');
+pag('Experiências', 'castelo', 'e_areia', 'Castelo de areia', 'Água na areia.', 'Um pouco de água gruda os grãos. Água demais derruba tudo.');
+pag('Experiências', 'areiamagica', 'e_areiamag', 'Areia que não molha', 'Areia mágica na água.', 'Cada grão tem uma capa que foge da água.');
+
 /* ---------- fogo ---------- */
 pag('Fogo', 'gasolina', 'e_gasolina', 'Gasolina em chamas', 'Gasolina e um pinguinho de fogo.', 'Quem queima é o vapor que sai dela. Por isso o fogo corre tão rápido.');
 pag('Fogo', 'alcool', 'e_alcool', 'Chama azul', 'Ponha fogo no álcool.', 'A chama do álcool é azul e difícil de ver. Na vida real, isso é perigoso.');
@@ -4296,7 +4886,7 @@ function curva(p, n = 6) {
   for (let i = 0; i < L; i++) { const a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2); for (let k = 0; k < n; k++) { const t = k / n, u = t * t, v = u * t; for (const q of [0, 1]) r.push(.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * v)); } } return r;
 }
 const LISO = { chapado: true }, SOBRE = { chapado: true, sobre: true };
-const tonsDe = m => { const c = [2, 5, 9, 14].map(k => COR[m * 16 + k] | 0xff000000), b = mix(c[1], c[2], 128), claro = ((b & 255) * .3 + ((b >> 8) & 255) * .59 + ((b >> 16) & 255) * .11), esc = claro < 60 ? 70 : 0; return [mix(b, 0xff140c10, 150), mix(b, 0xff140c10, 74), mix(b, 0xffffffff, esc * .3), mix(c[3], 0xffffffff, 70 + esc * .3), mix(c[3], 0xffffffff, 170)].map(v => paraHex(v >>> 0)); };
+const tonsDe = (m, cor = 0) => { const c = [2, 5, 9, 14].map(k => ((cor ? pinte(COR[m * 16 + k], m, cor) : COR[m * 16 + k]) | 0xff000000) >>> 0), b = mix(c[1], c[2], 128), claro = ((b & 255) * .3 + ((b >> 8) & 255) * .59 + ((b >> 16) & 255) * .11), esc = claro < 60 ? 70 : 0; return [mix(b, 0xff140c10, 150), mix(b, 0xff140c10, 74), mix(b, 0xffffffff, esc * .3), mix(c[3], 0xffffffff, 70 + esc * .3), mix(c[3], 0xffffffff, 170)].map(v => paraHex(v >>> 0)); };
 
 /* ---------- formas dos elementos (numa folha de 44 x 46) ---------- */
 function icGota(q, r, det = '') {
@@ -4318,7 +4908,7 @@ function icChama(q, R) {
   q.ret(7, 4.6, 2.4, 2.4, R, 1, LISO); q.ret(37, 1.4, 2.4, 2.4, R, 1, Object.assign({ tom: 1 }, LISO));
 }
 function icFloco(q) { const r = ['#1f5f94', '#3f9ad0', '#7cc8f0', '#b8e6ff', '#ffffff']; for (let k = 0; k < 6; k++) { const a = k * PI / 3 + PI / 2, c = Math.cos(a), s = Math.sin(a), P = (d, g) => [22 + Math.cos(a + g) * d, 23 + Math.sin(a + g) * d]; q.barra(22, 23, 22 + c * 21, 23 + s * 21, 1.9, 1.3, r, 1); for (const [d, l] of [[9, 8], [15, 6]]) for (const g of [-1, 1]) { const b = P(d, 0); q.barra(b[0], b[1], b[0] + Math.cos(a + g * .95) * l, b[1] + Math.sin(a + g * .95) * l, 1.3, 1, r, 1); } } q.elip(22, 23, 3, 3, r, 1); }
-function icMonte(q, m, r) { const B = curva([22, 13, 28, 19, 35, 30, 42, 40, 44, 45, 44, 45, 0, 45, 0, 45, 2, 40, 9, 30, 16, 19]); q.poli(B, r, 1, LISO); const L = LUZ_R[m] > 0; q.muda((s, i, x, y) => { const u = x / s.w, v = y / s.h, t = (u * .9 + v * .45 - .62) * 9 + (ruido(x, y, 5) - .5) * 9, k = lim(Math.round(9 - t), 0, 15); let c = (COR[m * 16 + k] | 0xff000000) >>> 0; if (u + v * .3 > .78) c = mix(c, 0xff140c10, 70); else if (u + v * .2 < .42) c = mix(c, 0xffffffff, 36); s.pc[i] = L ? brilha(c) : c; }); for (const [x, y] of [[20, 5], [25, 8], [17, 9.4], [23, 1]]) q.ret(x, y, 1.9, 1.9, r, 1, Object.assign({ tom: 1 }, LISO)); }
+function icMonte(q, m, r, cor = 0) { const B = curva([22, 13, 28, 19, 35, 30, 42, 40, 44, 45, 44, 45, 0, 45, 0, 45, 2, 40, 9, 30, 16, 19]); q.poli(B, r, 1, LISO); const L = LUZ_R[m] > 0; q.muda((s, i, x, y) => { const u = x / s.w, v = y / s.h, t = (u * .9 + v * .45 - .62) * 9 + (ruido(x, y, 5) - .5) * 9, k = lim(Math.round(9 - t), 0, 15); let c = ((cor ? pinte(COR[m * 16 + k], m, cor) : COR[m * 16 + k]) | 0xff000000) >>> 0; if (u + v * .3 > .78) c = mix(c, 0xff140c10, 70); else if (u + v * .2 < .42) c = mix(c, 0xffffffff, 36); s.pc[i] = L ? brilha(c) : c; }); for (const [x, y] of [[20, 5], [25, 8], [17, 9.4], [23, 1]]) q.ret(x, y, 1.9, 1.9, r, 1, Object.assign({ tom: 1 }, LISO)); }
 function icBloco(q, m) { // um cubo: frente com a textura do material, tampa clara e lado escuro
   const t = q.t, e = q.esc; for (let Y = 0, i = 0; Y < q.h; Y++) for (let X = 0; X < q.w; X++, i++) {
     const x = (X + .5 - t[4]) / e, y = (Y + .5 - t[5]) / e; let c; const tx = (a, b) => (COR[m * 16 + (tomDe(m, (a * .8 + 40) | 0, (b * .8 + 40) | 0) >> 4)] | 0xff000000) >>> 0, d = 9; if (x >= 3 && x < 33 && y >= 14 && y < 44) { c = tx(x, y); if (y < 15.2 || x < 4.2) c = mix(c, 0xffffffff, 90); else if (y > 42.6 || x > 31.8) c = mix(c, 0xff140c10, 100); }
@@ -4327,11 +4917,11 @@ function icBloco(q, m) { // um cubo: frente com a textura do material, tampa cla
 function icNuvem(q, r) { for (const [x, y, k] of [[11, 29, 9.5], [33, 30, 10], [22, 31, 11], [16, 19, 9], [28, 18, 10], [22, 11, 7]]) q.elip(x, y, k, k * .94, r, 1); for (const [x, y, k] of [[15, 27, 4.6], [28, 20, 5], [27, 33, 4]]) for (let a = -2.6; a < 1.6; a += .1) q.ponto(x + Math.cos(a) * k, y + Math.sin(a) * k, r[1], 0); }
 const RCHAMA = { [FOGO]: ['#7a1420', '#ea501c', '#ff9628', '#ffd24c', '#fff6cc'], [FOGOAZUL]: ['#1a1890', '#2054f0', '#2a94ff', '#54d4ff', '#d4fbff'], [PLASMA]: ['#5a1690', '#a836e8', '#e870ff', '#ffb8ff', '#ffffff'] };
 const AMARELO = ['#8a4a10', '#d98a1c', '#ffc72e', '#ffe778', '#ffffff'];
-const DETALHE = { e_gasolina: 'f', e_oleo: 'a', e_acido: 'bs', e_aguasal: 'g', e_nitro: '!', e_refri: 'b', e_sabao: 'bs', e_nitrogenio: 's', e_mercurio: 's', e_metaliq: 's', e_vinagre: 'b' };
+const DETALHE = { e_gasolina: 'f', e_oleo: 'a', e_acido: 'bs', e_aguasal: 'g', e_nitro: '!', e_refri: 'b', e_sabao: 'bs', e_nitrogenio: 's', e_mercurio: 's', e_metaliq: 's', e_vinagre: 'b', e_gasosa: 'b', e_perox: 'bs', e_boricada: 's', e_sanitaria: '!', e_acetona: 'f', e_lumia: 's', e_neon: 's', e_slime: 's', e_geloquente: 's' };
 function icElemento(q, f) {
-  const m = f.mat, t = TIPO[m]; if (f.id === 'frio') return icFloco(q); if (f.id === 'calor') { const r = ['#7a1a10', '#d23a18', '#ff7a2a', '#ffb84a', '#fff0c0']; q.elip(22, 23, 11, 11, r, 1); for (let k = 0; k < 8; k++) { const a = k * PI / 4; q.poli([22 + Math.cos(a - .24) * 13.4, 23 + Math.sin(a - .24) * 13.4, 22 + Math.cos(a) * 21.6, 23 + Math.sin(a) * 21.6, 22 + Math.cos(a + .24) * 13.4, 23 + Math.sin(a + .24) * 13.4], r, 1, Object.assign({ tom: k > 0 && k < 5 ? -.6 : .6 }, LISO)); } return; }
+  if (f.icElem) return f.icElem(q); const m = f.mat, t = TIPO[m]; if (f.id === 'frio') return icFloco(q); if (f.id === 'calor') { const r = ['#7a1a10', '#d23a18', '#ff7a2a', '#ffb84a', '#fff0c0']; q.elip(22, 23, 11, 11, r, 1); for (let k = 0; k < 8; k++) { const a = k * PI / 4; q.poli([22 + Math.cos(a - .24) * 13.4, 23 + Math.sin(a - .24) * 13.4, 22 + Math.cos(a) * 21.6, 23 + Math.sin(a) * 21.6, 22 + Math.cos(a + .24) * 13.4, 23 + Math.sin(a + .24) * 13.4], r, 1, Object.assign({ tom: k > 0 && k < 5 ? -.6 : .6 }, LISO)); } return; }
   if (m === FAISCA) { q.poli([28, 0, 9, 25, 19.6, 25, 13, 46, 37, 18, 25.4, 18, 34, 0], AMARELO, 1, LISO); q.poli([28, 0, 9, 25, 13, 25, 30, 2], AMARELO, 0, Object.assign({ tom: 2 }, SOBRE)); q.poli([34, 0, 25.4, 18, 28, 18, 36, 1], AMARELO, 0, Object.assign({ tom: -1 }, SOBRE)); q.poli([37, 18, 13, 46, 17, 36, 31, 18], AMARELO, 0, Object.assign({ tom: -1 }, SOBRE)); icBrilho(q, 7, 9, 3.4, '#ffe778'); icBrilho(q, 38, 36, 3, '#ffe778'); return; }
-  if (RCHAMA[m]) return icChama(q, RCHAMA[m]); if (t === T_LIQ) return icGota(q, tonsDe(m), DETALHE[f.id]); if (t === T_PO) return icMonte(q, m, tonsDe(m)); if (t === T_GAS) return icNuvem(q, tonsDe(m)); return icBloco(q, m);
+  if (RCHAMA[m]) return icChama(q, RCHAMA[m]); if (t === T_LIQ) return icGota(q, tonsDe(m, f.cor), DETALHE[f.id]); if (t === T_PO) return icMonte(q, m, tonsDe(m, f.cor), f.cor); if (t === T_GAS) return icNuvem(q, tonsDe(m)); return icBloco(q, m);
 }
 
 /* ---------- retrato do boneco: o corpo inteiro, com a mesma luz da cena ---------- */
@@ -4544,12 +5134,12 @@ const CORES = { itens: '#ffab5c', objetos: '#ffab5c', poderes: '#b48cff', boneco
 const SUBS = [['objetos', 'OBJETOS'], ['poderes', 'PODERES'], ['bonecos', 'BONECOS']];
 const SECOES = { // cada categoria: codigo, nome e o desenho da faixa da esquerda
   objetos: [['corpo', 'CORPO A CORPO', 'machado'], ['armas', 'ARMAS', 'fuzil'], ['bum', 'EXPLOSIVOS', 'granada'], ['pesado', 'PESADOS', 'bigorna'], ['cura', 'CURA', 'pocao'], ['enge', 'ENGENHOCAS', 'motor']],
-  poderes: [['elem', 'ELEMENTOS', 'e_fogo'], ['obra', 'CONSTRUÇÃO', 'obra'], ['energia', 'ENERGIA', 'e_faisca'], ['impacto', 'IMPACTO', 'bombeiro'], ['anime', 'ANIME', 'galaxia'], ['cosmico', 'CÓSMICO', 'planeta']],
+  poderes: [['elem', 'ELEMENTOS', 'e_fogo'], ['liquidos', 'LÍQUIDOS', 'e_agua'], ['pos', 'PÓS', 'e_areia'], ['cores', 'CORES', 'c_rosa'], ['potes', 'POTES', 'v_balao'], ['obra', 'CONSTRUÇÃO', 'obra'], ['energia', 'ENERGIA', 'e_faisca'], ['impacto', 'IMPACTO', 'bombeiro'], ['anime', 'ANIME', 'galaxia'], ['cosmico', 'CÓSMICO', 'planeta']],
   bonecos: [['boneco', 'BONECOS', 'b_boneco'], ['bicho', 'BICHOS', 'tubarao']],
 };
-const POSTO = { raio: 'energia', solar: 'energia', dragao: 'energia', e_faisca: 'energia', e_plasma: 'energia', calor: 'energia', tesla: 'armas', punho: 'impacto', meteoro: 'impacto', terremoto: 'impacto', onda: 'impacto', redemoinho: 'impacto', bombeiro: 'impacto', buraco: 'cosmico', estrelas: 'cosmico', portal: 'cosmico', domo: 'cosmico', pausa: 'cosmico', mente: 'cosmico', gigante: 'cosmico', mini: 'cosmico', tecido: 'cosmico', e_cimento: 'obra' };
-const secaoDe = f => POSTO[f.id] || (f.cat === 'pancada' || f.cat === 'corte' ? 'corpo' : f.cat === 'elem' ? (f.gr === 'Blocos' ? 'obra' : 'elem') : { tiro: 'armas', bum: 'bum', treco: 'pesado', cura: 'cura', enge: 'enge', poder: 'anime', bicho: 'bicho', boneco: 'boneco' }[f.cat]);
-const PRIMEIROS = ['taco', 'marreta', 'pedecabra', 'espada', 'machado', 'motosserra', 'estrela', 'facao', 'lamina', 'fuzil', 'rifle', 'bacamarte', 'granada', 'bomba', 'dinamite', 'bigorna', 'piano', 'cofre', 'costurar', 'seringa', 'e_fogo', 'e_azul', 'frio', 'e_agua', 'e_acido', 'e_oleo', 'e_lava', 'e_recheio', 'e_gasolina', 'e_pedra', 'e_tijolo', 'e_madeira', 'e_faisca', 'raio', 'solar', 'bombeiro', 'punho', 'meteoro', 'disco2', 'lua', 'negra', 'elastico', 'fogopunho', 'eragelo', 'buraco'];
+const POSTO = { raio: 'energia', solar: 'energia', dragao: 'energia', e_faisca: 'energia', e_plasma: 'energia', calor: 'energia', tesla: 'armas', punho: 'impacto', meteoro: 'impacto', terremoto: 'impacto', onda: 'impacto', redemoinho: 'impacto', bombeiro: 'impacto', buraco: 'cosmico', estrelas: 'cosmico', portal: 'cosmico', domo: 'cosmico', pausa: 'cosmico', mente: 'cosmico', gigante: 'cosmico', mini: 'cosmico', tecido: 'cosmico', e_cimento: 'pos' };
+const secaoDe = f => POSTO[f.id] || (f.cat === 'pancada' || f.cat === 'corte' ? 'corpo' : f.cat === 'elem' ? ({ Blocos: 'obra', 'Líquidos': 'liquidos', 'Pós': 'pos', Cores: 'cores', Potes: 'potes' }[f.gr] || 'elem') : { tiro: 'armas', bum: 'bum', treco: 'pesado', cura: 'cura', enge: 'enge', poder: 'anime', bicho: 'bicho', boneco: 'boneco' }[f.cat]);
+const PRIMEIROS = ['taco', 'marreta', 'pedecabra', 'espada', 'machado', 'motosserra', 'estrela', 'facao', 'lamina', 'fuzil', 'rifle', 'bacamarte', 'granada', 'bomba', 'dinamite', 'bigorna', 'piano', 'cofre', 'costurar', 'seringa', 'e_fogo', 'e_azul', 'frio', 'e_agua', 'e_leite', 'e_cola', 'e_boricada', 'e_slime', 'e_perox', 'e_sabao', 'e_oleo', 'e_lava', 'e_acido', 'e_gasolina', 'e_vinagre', 'e_refri', 'e_recheio', 'e_areia', 'e_cacau', 'e_acucar', 'e_farinha', 'e_bicarb', 'e_fermento', 'e_iodeto', 'e_sal', 'e_cafepo', 'e_milho', 'v_colher', 'v_copo', 'v_jarra', 'v_balao', 'v_fogao', 'e_pedra', 'e_tijolo', 'e_madeira', 'e_faisca', 'raio', 'solar', 'bombeiro', 'punho', 'meteoro', 'disco2', 'lua', 'negra', 'elastico', 'fogopunho', 'eragelo', 'buraco'];
 const itensDe = sec => { const o = f => { const k = PRIMEIROS.indexOf(f.id); return k < 0 ? 999 : k; }; return (sec === 'boneco' ? BONECOS : ITENS.filter(f => f.cat !== 'oculto' && secaoDe(f) === sec)).map((f, k) => [o(f), k, f]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(a => a[2]); };
 
 /* ---------- nomes: cabem em duas linhas; palavra comprida separa em silabas ---------- */

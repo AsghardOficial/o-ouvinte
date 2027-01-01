@@ -1,5 +1,5 @@
 import { carrega, confere, fim } from './base.mjs';
-const T = carrega(['01_base.js', '02_materiais.js', '03_celulas.js', '04_particulas.js', '05_fisica.js', '06_corpos.js', '07_arte.js', '08_boneco.js'],
+const T = carrega(['01_base.js', '02_materiais.js', '02b_ingredientes.js', '03_celulas.js', '03b_misturas.js', '04_particulas.js', '05_fisica.js', '06_corpos.js', '07_arte.js', '08_boneco.js'],
   `function descobre(n){_desc.add(n);} function som(n){_sons.push(n);} function avanca(n){ for(let k=0;k<n;k++){ for (const b of bonecos.slice()) b.passo1(1/60); passoFisica(1/60); passoCorpos(1/60); carimba(); deslocaCelulas(); passoCelulas(); if(k&1) passoCalor(); passoEletrico(); passoAr(); passoBum(); passoParticulas(1/60); passoOndas(1/60); cena.quadro++; } }`,
   `novoMundo,bloco,pinta,conta,corpos,juntas,Corpo,Boneco,bonecos,PELES,cortaLinha,estilhaca,explode,tiraCorpo,clima,semear,Puxao,tiraJunta,fura,choque,ajustes,foco,ameaca,acendeCorpo,novaCamada:()=>{camada=new Uint32Array(N);manchas=new Uint32Array(N);},
    X_METAL,X_MADEIRA,X_BORRACHA,PAREDE,AGUA,FOGO,GASOLINA,ACIDO`);

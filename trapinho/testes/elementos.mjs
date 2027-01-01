@@ -1,5 +1,5 @@
 import { carrega, confere, fim } from './base.mjs';
-const T = carrega(['01_base.js', '02_materiais.js', '03_celulas.js', '04_particulas.js', '05_fisica.js', '06_corpos.js'],
+const T = carrega(['01_base.js', '02_materiais.js', '02b_ingredientes.js', '03_celulas.js', '03b_misturas.js', '04_particulas.js', '05_fisica.js', '06_corpos.js'],
   `function descobre(n){_desc.add(n);} function som(n){_sons.push(n);} function avanca(n){ for(let k=0;k<n;k++){ passoFisica(1/60); passoCorpos(1/60); carimba(); deslocaCelulas(); passoCelulas(); if(k&1) passoCalor(); passoEletrico(); passoAr(); passoBum(); passoParticulas(1/60); passoOndas(1/60); cena.quadro++; } }`,
   `novoMundo,mudaTemperatura,bloco,poe,pinta,conta,mat:()=>mat,tem:()=>tem,vid:()=>vid,W:()=>W,H:()=>H,clima,choque,explode,corpos,juntas,NOME,cel:(x,y)=>mat[y*W+x],semear,DENS,
    AGUA,OLEO,GASOLINA,FOGO,PAREDE,AREIA,GELO,LAVA,PEDRA,VAPOR,METAL,MERCURIO,SAL,AGUASAL,ACIDO,MADEIRA,TERRA,LAMA,NITRO,POLVORA,VINAGRE,BICARB,REFRI,MENTA,ESPUMA,HIDROG,CO2,GAS,VIDRO,CACOS,CHOCOLATE,CHOCOLIQ,CERA,SODIO,MEL,NEVE,TERMITE,METALIQ,CIMENTO,CIMOLE,CONCRETO,SEMENTE,PLANTA,NITROG,FUMACA,VIDROLIQ,ESPONJA,GELOSECO,pN:()=>pN`);

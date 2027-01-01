@@ -4,7 +4,7 @@
    ========================================================================== */
 const P_GOTA = 1, P_FAISCA = 2, P_DETRITO = 3, P_FELPA = 4, P_POEIRA = 5, P_BRILHO = 6, P_ESTRELA = 7;
 const PMAX = 5200;
-const pX = new Float32Array(PMAX), pY = new Float32Array(PMAX), pVX = new Float32Array(PMAX), pVY = new Float32Array(PMAX), pT = new Float32Array(PMAX), pK = new Uint8Array(PMAX), pM = new Uint8Array(PMAX), pC = new Uint32Array(PMAX), pV = new Int16Array(PMAX), pV0 = new Int16Array(PMAX);
+const pX = new Float32Array(PMAX), pY = new Float32Array(PMAX), pVX = new Float32Array(PMAX), pVY = new Float32Array(PMAX), pT = new Float32Array(PMAX), pK = new Uint8Array(PMAX), pM = new Uint8Array(PMAX), pC = new Uint32Array(PMAX), pG = new Uint32Array(PMAX), pV = new Int16Array(PMAX), pV0 = new Int16Array(PMAX);
 let pN = 0;
 const GRAV = 420;   // pixels por segundo ao quadrado (o Trapinho tem 64 pixels de altura)
 
@@ -12,7 +12,7 @@ function solta(k, x, y, vx, vy, cor, vida) {
   if (pN >= PMAX) { if (k !== P_GOTA) return -1; pN--; }
   const p = pN++; pK[p] = k; pX[p] = x + .5; pY[p] = y + .5; pVX[p] = vx; pVY[p] = vy; pC[p] = cor === undefined ? 0xffffffff : cor; pV[p] = pV0[p] = vida || 60; pM[p] = 0; pT[p] = clima.temp; return p;
 }
-function goteja(x, y, vx, vy, m, t) { const p = solta(P_GOTA, x, y, vx, vy, COR[m * 16 + ri(16)], 600); if (p >= 0) { pM[p] = m; pT[p] = t !== undefined ? t : TINI[m] === TINI[m] ? TINI[m] : clima.temp; } return p; }
+function goteja(x, y, vx, vy, m, t, cor = 0) { const c = COR[m * 16 + ri(16)], p = solta(P_GOTA, x, y, vx, vy, cor ? pinte(c, m, cor) : c, 600); if (p >= 0) { pM[p] = m; pG[p] = cor; pT[p] = t !== undefined ? t : TINI[m] === TINI[m] ? TINI[m] : clima.temp; } return p; }
 function esguicha(x, y, dx, dy, n, m, abre = .5) { for (let k = 0; k < n; k++) { const f = rr(.35, 1), a = Math.atan2(dy, dx) + rs(abre), v = Math.hypot(dx, dy) * f; goteja(x, y, Math.cos(a) * v, Math.sin(a) * v, m); } }
 function estouraFelpa(x, y, n, vx = 0, vy = 0) { for (let k = 0; k < n; k++) solta(P_FELPA, x + rs(2), y + rs(2), vx * rr(.2, .8) + rs(70), vy * rr(.2, .8) + rs(60) - 30, um(_felpas), 130 + ri(140)); }
 const _felpas = ['#ffffff', '#fbf3e2', '#efe4cf'].map(hex);
@@ -26,12 +26,12 @@ function mancha(x, y, cor, forca) {
 }
 function borrao(x, y, r, cor, forca) { for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) { const d = Math.sqrt(xx * xx + yy * yy) / (r + .3); if (d < 1 && rnd() < 1.1 - d * .8) mancha(x + xx, y + yy, cor, forca * (1 - d * .6)); } }
 
-function tiraParticula(p) { const q = --pN; if (p === q) return; pX[p] = pX[q]; pY[p] = pY[q]; pVX[p] = pVX[q]; pVY[p] = pVY[q]; pT[p] = pT[q]; pK[p] = pK[q]; pM[p] = pM[q]; pC[p] = pC[q]; pV[p] = pV[q]; pV0[p] = pV0[q]; }
+function tiraParticula(p) { const q = --pN; if (p === q) return; pX[p] = pX[q]; pY[p] = pY[q]; pVX[p] = pVX[q]; pVY[p] = pVY[q]; pT[p] = pT[q]; pK[p] = pK[q]; pM[p] = pM[q]; pC[p] = pC[q]; pG[p] = pG[q]; pV[p] = pV[q]; pV0[p] = pV0[q]; }
 
 function pousa(p, i, solo) { // a gota vira quadradinho de novo
   const m = pM[p]; if (m === TINTA) { const x = i % W, y = (i / W) | 0; if (TIPO[mat[solo]] === T_SOLIDO) { mancha(solo % W, (solo / W) | 0, pC[p], 150); if (rnd() < .3) return; } if (rnd() < .25) return; }
   if (m === NITRO && Math.abs(pVX[p]) + Math.abs(pVY[p]) > 150) { detona(i % W, (i / W) | 0, EXPLODE[m]); return; }
-  let j = i; for (let k = 0; k < 90; k++) { if (j < W) return; const n = mat[j]; if ((n === VAZIO || TIPO[n] >= T_GAS) && corpoEm[j] <= 0) { poe(j, m, pT[p]); if (FLAMA[m] && pT[p] > 400) acende(j); return; } if (TIPO[n] === T_SOLIDO) { if (k) return; } j -= W; }
+  let j = i; for (let k = 0; k < 90; k++) { if (j < W) return; const n = mat[j]; if ((n === VAZIO || TIPO[n] >= T_GAS) && corpoEm[j] <= 0) { poe(j, m, pT[p]); if (pG[p]) pig[j] = pG[p]; if (FLAMA[m] && pT[p] > 400) acende(j); return; } if (TIPO[n] === T_SOLIDO) { if (k) return; } j -= W; }
 }
 let _acP = 0; // na camera lenta as particulas duram o mesmo tempo da cena
 function passoParticulas(dt, v = 1) {
@@ -54,7 +54,7 @@ function passoParticulas(dt, v = 1) {
       if (cx < 1 || cy < 1 || cx >= W - 1 || cy >= H - 1) { morto = true; break; }
       const i = cy * W + cx, m = mat[i], t = TIPO[m];
       if (k === P_GOTA) {
-        if (corpoEm[i] && rnd() < .16 && manchaCorpo(corpoEm[i] - 1, nx, ny, pM[p], pC[p], vx, vy)) { morto = true; break; }
+        if (corpoEm[i] && rnd() < .16 && manchaCorpo(corpoEm[i] - 1, nx, ny, pM[p], pC[p], vx, vy, pG[p])) { morto = true; break; }
         if (t === T_SOLIDO || t === T_PO || t === T_LIQ) { pousa(p, (by | 0) * W + (bx | 0), i); morto = true; break; }
         if (t === T_FOGO && FLAMA[pM[p]] > .2 && pT[p] < 400) { pT[p] = 500; pC[p] = COR_FOGO[44]; }
         if (pM[p] === TINTA && rnd() < .035) mancha(cx, cy, pC[p], 70 + ri(80));

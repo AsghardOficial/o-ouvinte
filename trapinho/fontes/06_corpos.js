@@ -130,7 +130,7 @@ function deslocaCelulas() {
       for (let k = 0; k < 60; k++) { j += d; if (TIPO[mat[j]] === T_SOLIDO) { if (bom < 0) break; j = bom; longe = 0; } else if (corpoEm[j] > 0) { if (bom < 0) { if (k > 34) break; continue; } j = bom; longe = 0; } else if (livre(j)) { achou = j; break; } if (TIPO[mat[j]] === T_LIQ || (t === T_PO && k < 10)) { bom = j; if (longe-- > 0) continue; let u = j, n = t === T_LIQ ? 90 : 12; while (n-- > 0 && u > W) { u -= W; if (livre(u)) { achou = u; break; } if (TIPO[mat[u]] === T_SOLIDO || corpoEm[u] > 0) break; } if (achou >= 0) break; } } }
     if (achou < 0) continue;
     if (v > 95 && rnd() < .5 && pN < PMAX - 200) { // entrou depressa: espirra a partir da superficie
-      const ax = achou % W, ay = (achou / W) | 0, l = Math.hypot(ax - b.x, ay - b.y) || 1; goteja(ax, ay, ve[0] * .3 + (ax - b.x) / l * v * .4 + rs(26), -v * rr(.15, .55), m, tem[i]); tira(i);
+      const ax = achou % W, ay = (achou / W) | 0, l = Math.hypot(ax - b.x, ay - b.y) || 1; goteja(ax, ay, ve[0] * .3 + (ax - b.x) / l * v * .4 + rs(26), -v * rr(.15, .55), m, tem[i], pig[i]); tira(i);
     } else { vel[i] = 0; troca(i, achou); }
   }
 }
@@ -224,7 +224,7 @@ function queimaCorpo(b) {
   b.temp = Math.max(b.temp, 130 + Math.min(500, b.nq * 4)); if (b.boneco) b.boneco.queimando(b);
 }
 const _queimado = ['#1d181f', '#28212a', '#342b35'].map(hex);
-const RESISTE = new Float32Array(256).fill(3); RESISTE[OLEO] = 5; RESISTE[MEL] = 26; RESISTE[LAMA] = 20; RESISTE[LAVA] = 13; RESISTE[COLA] = 40; RESISTE[MERCURIO] = 6; RESISTE[CIMOLE] = 24; RESISTE[CHOCOLIQ] = 16; RESISTE[METALIQ] = 9; RESISTE[VIDROLIQ] = 18;
+const RESISTE = new Float32Array(256).fill(3); RESISTE[OLEO] = 5; RESISTE[MEL] = 26; RESISTE[LAMA] = 20; RESISTE[LAVA] = 13; RESISTE[COLA] = 40; RESISTE[MERCURIO] = 6; RESISTE[CIMOLE] = 24; RESISTE[CHOCOLIQ] = 16; RESISTE[METALIQ] = 9; RESISTE[VIDROLIQ] = 18; for (let m = NMAT; m < NMAT2; m++) if (TIPO[m] === T_LIQ) RESISTE[m] = ESCORRE[m] >= 1 ? 3 : Math.min(46, 3 + 3.2 / (ESCORRE[m] + .03));
 function ambiente(b, dt) {
   const P = b.per, NO = b.pern, n = P.length >> 1; if (!n) return; const parte = b.area / (b.nval || n), gv = GRAV * clima.g, mp = b.m / (b.nval || n); let molh = 0, soma = 0, nv = 0, lq = 0, topo = 1e9, cor = 0, fogo = 0; b.idade++;
   for (let k = 0; k < n; k++) {
@@ -232,11 +232,12 @@ function ambiente(b, dt) {
     const i = cy * W + cx, m = mat[i], t = TIPO[m], T = tem[i]; soma += T; if (b.grupo) { const k2 = corpoEm[i]; if (k2 > 0) { const o = corpos[k2 - 1]; if (o && o !== b && o.grupo === b.grupo) continue; } } nv++; if (m === 0 && !clima.vento && T < 60 && T > -20) { continue; }
     const vx = b.vx - b.w * (y - b.y), vy = b.vy + b.w * (x - b.x);
     if (t === T_LIQ) {
-      lq++; const dn = DENS[m] / 1000, F = dn * gv * parte; b.fy -= F; b.tq -= (x - b.x) * F; const kd = Math.min(RESISTE[m], .5 / dt) * mp * Math.min(3, .6 + dn * .5), fx = -vx * kd, fy = -vy * kd; b.fx += fx; b.fy += fy; b.tq += (x - b.x) * fy - (y - b.y) * fx; if (y < topo) { topo = y; cor = CORB[m]; }
+      lq++; const dn = DENS[m] / 1000, F = dn * gv * parte; b.fy -= F; b.tq -= (x - b.x) * F; const corre = Math.abs(vx) + Math.abs(vy), kd = Math.min(m === OOBLECK ? corre > 90 ? 60 : 8 : RESISTE[m], .5 / dt) * mp * Math.min(3, .6 + dn * .5), fx = -vx * kd, fy = -vy * kd; b.fx += fx; b.fy += fy; b.tq += (x - b.x) * fy - (y - b.y) * fx; if (y < topo) { topo = y; cor = pig[i] ? pinte(CORB[m], m, pig[i]) : CORB[m]; }
+      if (corre > 50 && rnd() < .12) { const q = i + D8[ri(8)] * 2; if (q > W && q < N - W) agita(q, 2); } if (m === OOBLECK && corre > 130) descobre('oobleckduro'); if (m === GELOQUENTE && rnd() < .01) { const q = i + D8[ri(8)] * 2; if (q > 0 && q < N && mat[q] === GELOQUENTE && !corpoEm[q]) cristaliza(q); }
       if (m !== OLEO && m !== GASOLINA && m !== MERCURIO && m !== LAVA && m !== METALIQ && m !== NITROG) molh++;
       if ((m === GASOLINA || m === OLEO || m === ALCOOL) && b.chupa > .3) b.encharcado = Math.min(1, (b.encharcado || 0) + .004);
       if (m === ACIDO && rnd() < .16) { const q = pixelPerto(b, x, y); if (q >= 0 && rnd() < PXAC[b.pm[q]]) { const f = fura(b, x - NO[k * 2] * 0, y, 1.2, 0, -10, {}); if (!f) soltaPixel(b, q, 0, 0, 'some'); if (rnd() < .25) tira(i); if (rnd() < .3) { const u = i - W; if (mat[u] === VAZIO) poe(u, FUMACA); } } }
-      if (Math.abs(vx) + Math.abs(vy) > 140 && rnd() < .05) goteja(cx, cy - 1, vx * .4 + rs(40), -Math.abs(vy) * .4 - 30, m, T);
+      if (Math.abs(vx) + Math.abs(vy) > 140 && rnd() < .05) goteja(cx, cy - 1, vx * .4 + rs(40), -Math.abs(vy) * .4 - 30, m, T, pig[i]);
     }
     if (t === T_FOGO || m === LAVA || m === BRASA || m === METALIQ || T > 330) { fogo++; const ch = m === LAVA || m === METALIQ ? .9 : .32; if (rnd() < ch) { const q = pixelPerto(b, x, y); if (q >= 0) { if (acendePixel(b, q)) { if (b.boneco) descobre('fogopano'); } if (PXFUN[b.pm[q]] < 100) { derretePixel(b, q); } } } }
     else if (T > 60) { const q = rnd() < .1 ? pixelPerto(b, x, y) : -1; if (q >= 0 && PXFUN[b.pm[q]] < T) derretePixel(b, q); }
@@ -259,11 +260,11 @@ function choqueCorpo(k, p) {
   if (k < 0) k = -k - 2; const b = corpos[k]; if (!b) return; const novo = b.choq <= 0; b.choq = Math.max(b.choq, 5); if (b.boneco) b.boneco.choque(b, p); else if (b.item && b.item.aoChoque) b.item.aoChoque(b, p);
   if (novo && b.eletrico) { const P = b.per, n = P.length >> 1; for (let q = 0; q < 5; q++) { const k2 = ri(n), x = b.x + b.c * P[k2 * 2] - b.s * P[k2 * 2 + 1], y = b.y + b.s * P[k2 * 2] + b.c * P[k2 * 2 + 1]; if (dentro(x | 0, y | 0)) choque((y | 0) * W + (x | 0), p * .9); } }
 }
-function manchaCorpo(k, x, y, m, cor, vx, vy) {
+function manchaCorpo(k, x, y, m, cor, vx, vy, cg = 0) {
   if (k < 0) return false; const b = corpos[k]; if (!b) return false; const i = pixelEm(b, x, y); if (i < 0 || !b.pm[i]) return false; if (m === TINTA && b.boneco && b.boneco.agora < 4) return false;
-  if (m === AGUA || m === AGUASAL) { if (b.nq) { const r = 3; for (let q = 0; q < 24; q++) { const j = i + (ri(r * 2 + 1) - r) + (ri(r * 2 + 1) - r) * b.bw; if (j >= 0 && j < b.pq.length && b.pq[j]) { b.pq[j] = 0; b.nq--; } } if (rnd() < .3) { const q = (y | 0) * W + (x | 0); if (mat[q] === VAZIO) poe(q, VAPOR); } } b.umid = Math.min(1, b.umid + .003 * b.chupa); return rnd() < .4; }
+  if (EAGUA[m]) { if (b.nq) { const r = 3; for (let q = 0; q < 24; q++) { const j = i + (ri(r * 2 + 1) - r) + (ri(r * 2 + 1) - r) * b.bw; if (j >= 0 && j < b.pq.length && b.pq[j]) { b.pq[j] = 0; b.nq--; } } if (rnd() < .3) { const q = (y | 0) * W + (x | 0); if (mat[q] === VAZIO) poe(q, VAPOR); } } b.umid = Math.min(1, b.umid + .003 * b.chupa); if (OPACO[m] < 180 && !cg) return rnd() < .4; b.pc[i] = mix(b.pc[i], cor, 120); return rnd() < .45; }
   if (m === ACIDO) { if (rnd() < PXAC[b.pm[i]]) fura(b, x, y, 1); return true; }
-  if (m === GASOLINA || m === OLEO || m === ALCOOL) { b.encharcado = Math.min(1, (b.encharcado || 0) + .01); if (b.nq) acendePixel(b, i, true); }
+  if (m === GASOLINA || m === OLEO || m === ALCOOL || m === ALCVERDE || m === ACETONA) { b.encharcado = Math.min(1, (b.encharcado || 0) + .01); if (b.nq) acendePixel(b, i, true); }
   if (m === LAVA || m === METALIQ) { acendePixel(b, i, true); return false; } if (m === NITROG) { b.temp -= 3; return false; }
   b.pc[i] = mix(b.pc[i], cor, 170); return rnd() < .5;
 }

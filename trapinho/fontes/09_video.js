@@ -36,8 +36,9 @@ const ESCURO = 0xff140c12;
 /* ---------- labaredas e fumaca: campos macios que as celulas alimentam ---------- */
 const caixaZ = c => { c.x0 = c.y0 = 1e9; c.x1 = c.y1 = -1; }, chaC = { x0: 1e9, y0: 1e9, x1: -1, y1: -1 }, gasC = { x0: 1e9, y0: 1e9, x1: -1, y1: -1 }, cabe1 = (c, x, y) => { if (x < c.x0) c.x0 = x; if (x > c.x1) c.x1 = x; if (y < c.y0) c.y0 = y; if (y > c.y1) c.y1 = y; };
 let cha = new Uint8Array(0), fon = new Uint8Array(0), GW = 0, GH = 0, gA, gR, gG, gB, sA, sR, sG, sB, _gt, _chQ = 0, _chT = 0, _chA = 0; // cha: forca da chama; os 2 bits de baixo dizem a cor
-const CORCHA = new Uint32Array(32); [['#5e1610', '#8e2210', '#c63c12', '#f06a1c', '#ff9a2e', '#ffc64c', '#ffe88a', '#fffbe2'], ['#101e5e', '#173a9c', '#245fd8', '#3f8ef6', '#6ab8ff', '#a2dcff', '#d8f4ff', '#ffffff'], ['#45145e', '#76249a', '#a83cd0', '#dc64f0', '#f796f6', '#ffbef4', '#ffe2fb', '#ffffff']].forEach((l, k) => l.forEach((c, n) => { CORCHA[k * 8 + n] = brilha(hex(c)); }));
-const COMECHA = new Uint8Array(256); COMECHA[FOGOAZUL] = 1; COMECHA[PLASMA] = 2;
+const CORCHA = new Uint32Array(32); [['#5e1610', '#8e2210', '#c63c12', '#f06a1c', '#ff9a2e', '#ffc64c', '#ffe88a', '#fffbe2'], ['#101e5e', '#173a9c', '#245fd8', '#3f8ef6', '#6ab8ff', '#a2dcff', '#d8f4ff', '#ffffff'], ['#45145e', '#76249a', '#a83cd0', '#dc64f0', '#f796f6', '#ffbef4', '#ffe2fb', '#ffffff'], ['#0e4a1a', '#157a2a', '#20b03c', '#3fe05a', '#78f884', '#aeffb0', '#deffdc', '#ffffff']].forEach((l, k) => l.forEach((c, n) => { CORCHA[k * 8 + n] = brilha(hex(c)); }));
+const COMECHA = new Uint8Array(256); COMECHA[FOGOAZUL] = 1; COMECHA[PLASMA] = 2; COMECHA[FOGOVERDE] = 3;
+const corCel = i => { const m = mat[i], c = COR[m * 16 + (tin[i] >> 4)]; return pig[i] && ACEITA[m] ? pinte(c, m, pig[i]) : c; }, mesclaVe = (m, j) => { const n = mat[j]; return n !== m && MIS[n] && TIPO[n] === T_LIQ; };
 const BAYER = new Float32Array([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16)), VEU = new Float32Array(256).map((_, k) => 1 - Math.exp(-k / 64 * 2.3));
 function fonte(i, v, t) { if (i < W || i >= N - W) return; if ((fon[i] & 252) < v) fon[i] = (v & 252) | t; cabe1(chaC, i % W, (i / W) | 0); }
 function passoChama() {
@@ -51,7 +52,7 @@ function passoChama() {
 }
 function pintaChama() {
   if (chaC.y1 < 0) return; for (let y = Math.max(0, chaC.y0); y <= chaC.y1; y++) for (let x = Math.max(0, chaC.x0), i = y * W + x; x <= chaC.x1; x++, i++) {
-    const v = cha[i]; if (v < 26) continue; const n = Math.min(7, (v - 26) / 29 | 0), c = CORCHA[(v & 3) * 8 + n]; tela[i] = n < 1 ? misturaLuz(tela[i], c, 110) : corpoEm[i] > 0 ? misturaLuz(tela[i], c, n < 3 ? 80 : 150) : n < 2 ? misturaLuz(tela[i], c, 210) : c; if (n > 3 && !((x | y) & 1)) { const l = (y >> 2) * LW + (x >> 2), k = v & 3; brilhaEm(l, k === 1 ? FOGOAZUL : k ? PLASMA : FOGO, .1); eC[l] += .05; }
+    const v = cha[i]; if (v < 26) continue; const n = Math.min(7, (v - 26) / 29 | 0), c = CORCHA[(v & 3) * 8 + n]; tela[i] = n < 1 ? misturaLuz(tela[i], c, 110) : corpoEm[i] > 0 ? misturaLuz(tela[i], c, n < 3 ? 80 : 150) : n < 2 ? misturaLuz(tela[i], c, 210) : c; if (n > 3 && !((x | y) & 1)) { const l = (y >> 2) * LW + (x >> 2), k = v & 3; brilhaEm(l, k === 1 ? FOGOAZUL : k === 3 ? FOGOVERDE : k ? PLASMA : FOGO, .1); eC[l] += .05; }
   }
 }
 function borraGas(a) { for (let y = 0; y < GH; y++) for (let x = 0, i = y * GW; x < GW; x++, i++) _gt[i] = (a[i] * 2 + (x ? a[i - 1] : 0) + (x < GW - 1 ? a[i + 1] : 0)) * .25; for (let i = 0, n = GW * GH; i < n; i++) a[i] = (_gt[i] * 2 + (i >= GW ? _gt[i - GW] : 0) + (i < n - GW ? _gt[i + GW] : 0)) * .25; }
@@ -76,13 +77,13 @@ function pintaMundo() {
         c = camada[i]; fund[x] = 0;
         const A = c >>> 24; if (A < 200) { const l = ll + (x >> 2), f = (1 - A / 255) * .34; eR[l] += (c & 255) / 255 * f; eG[l] += ((c >> 8) & 255) / 255 * f; eB[l] += ((c >> 16) & 255) / 255 * f; }
         if (t === T_FOGO) { if (m === FAISCA) c = corFogo(i, m, x, y, q); else fonte(i, 150, COMECHA[m]); brilhaEm(ll + (x >> 2), m, .2); }
-        else if (t === T_LIQ && OPACO[m] < 250) c = mix(c, CORB[m], 70);
+        else if (t === T_LIQ && OPACO[m] < 250) c = mix(c, pig[i] ? corCel(i) : CORB[m], 70);
         tela[i] = c; continue;
       }
       if (t === T_SOLIDO) {
         fund[x] = 0; if (pintado && m === PAREDE) c = fundo[i]; // no laboratorio a parede ja vem pintada
         else {
-          c = COR[m * 16 + (tin[i] >> 4)]; if (y && TIPO[mat[i - W]] !== T_SOLIDO) c = mix(c, 0xffffffff, 46); else if (y < H - 1 && TIPO[mat[i + W]] !== T_SOLIDO) c = mix(c, ESCURO, 90); if (x && TIPO[mat[i - 1]] !== T_SOLIDO) c = mix(c, 0xffffffff, 22); else if (x < W - 1 && TIPO[mat[i + 1]] !== T_SOLIDO) c = mix(c, ESCURO, 56);
+          c = corCel(i); if (y && TIPO[mat[i - W]] !== T_SOLIDO) c = mix(c, 0xffffffff, 46); else if (y < H - 1 && TIPO[mat[i + W]] !== T_SOLIDO) c = mix(c, ESCURO, 90); if (x && TIPO[mat[i - 1]] !== T_SOLIDO) c = mix(c, 0xffffffff, 22); else if (x < W - 1 && TIPO[mat[i + 1]] !== T_SOLIDO) c = mix(c, ESCURO, 56);
           if (OPACO[m] < 250) c = mix(fundo[i], c, OPACO[m]);
         }
         if (y > 3 && y < H - 1) { if (corpoEm[i - W] > 0) c = mix(c, ESCURO, 96); else if (corpoEm[i - W * 2] > 0) c = mix(c, ESCURO, 64); else if (corpoEm[i - W * 3] > 0) c = mix(c, ESCURO, 34); } const mt = temMancha && pintado ? manchas[i] : 0; if (mt) c = mix(c, mt, (mt >>> 24) * .8 | 0); // sombra de quem esta em cima, e as manchas
@@ -98,12 +99,13 @@ function pintaMundo() {
           const acima = mat[i - W], sup = TIPO[acima] !== T_LIQ && corpoEm[i - W] <= 0; if (sup) fund[x] = 0; else if (fund[x] < 250) fund[x]++; const f = fund[x]; let l;
           if (m === LAVA) { const n = RUI[((y * 2 - t2) & 63) << 6 | ((x + (RUI[((y + t2) & 63) << 6 | (x & 63)] >> 4)) & 63)], g = lim((tem[i] - 680) / 520, 0, 1); l = COR_FOGO[lim(20 + g * 18 + (n >> 4) + (sup ? 12 : 0), 8, 60) | 0]; if (n < 60 && !sup) l = mix(l, 0x001a1040, 90); brilhaEm(ll + (x >> 2), m, .16 + g * .1); c = video.lavaCalma ? mix(l, sup ? 0xff3fd2ff : 0xff1450dc, sup ? 220 : 178) : l; }
           else {
-            l = COR[m * 16 + (tin[i] >> 4)]; const onda = RUI[((y * 3 + t1) & 63) << 6 | ((x + t1) & 63)]; if (sup) l = mix(l, 0xffffffff, 96 + (onda >> 3)); else { l = mix(l, ESCURO, Math.min(92, f * 1.7) | 0); if (onda > 196) l = mix(l, 0xffffffff, 26); if (f === 1) l = mix(l, 0xffffffff, 34); }
-            c = OPACO[m] < 250 ? mix(c, l, Math.min(250, OPACO[m] + Math.min(56, f))) : l; if (l >>> 24 !== 255) c = meiaLuz(c, l >>> 24); if (LUZ_R[m] + LUZ_G[m] > 0) brilhaEm(ll + (x >> 2), m, .1); if (vid[i] && FLAMA[m]) { const k = COMECHA[CHAMA[m]]; c = k === 1 ? mix(c, 0x00ff9040, 140) : COR_FOGO[(26 + (onda >> 3)) & 63]; brilhaEm(ll + (x >> 2), CHAMA[m], .12); if (sup) fonte(i - W, 244, k); }
+            l = corCel(i); let op = OPACO[m]; if (MIS[m] && i < N - W) { if (mesclaVe(m, i + 1)) { l = mix(l, corCel(i + 1), 112); op = (op + OPACO[mat[i + 1]]) >> 1; } if (mesclaVe(m, i + W)) { l = mix(l, corCel(i + W), 90); op = (op + OPACO[mat[i + W]]) >> 1; } } if (pig[i] && ACEITA[m]) op = Math.max(op, (corPig(pig[i]) >>> 24) * .86 | 0); const onda = RUI[((y * 3 + t1) & 63) << 6 | ((x + t1) & 63)]; if (sup) l = mix(l, 0xffffffff, 96 + (onda >> 3)); else { l = mix(l, ESCURO, Math.min(92, f * 1.7) | 0); if (onda > 196) l = mix(l, 0xffffffff, 26); if (f === 1) l = mix(l, 0xffffffff, 34); }
+            if (CINTILA[m] && (i * 31 + (q >> 2) * 7 + tin[i]) % 23 === 0) l = mix(l, brilha(COR[GLITTER * 16 + ((i * 7 + (q >> 3)) & 15)]), 220);
+            c = op < 250 ? mix(c, l, Math.min(250, op + Math.min(56, f))) : l; if (l >>> 24 !== 255) c = meiaLuz(c, l >>> 24); if (LUZ_R[m] + LUZ_G[m] > 0) brilhaEm(ll + (x >> 2), m, .1); if (vid[i] && FLAMA[m]) { const k = COMECHA[CHAMA[m]]; c = k === 1 ? mix(c, 0x00ff9040, 140) : k === 3 ? mix(c, 0x0050e040, 150) : COR_FOGO[(26 + (onda >> 3)) & 63]; brilhaEm(ll + (x >> 2), CHAMA[m], .12); if (sup) fonte(i - W, 244, k); }
             if (eletT[i] && ((tiqueE - eletT[i]) & 0xffff) < 12 && (i * 13 + q) % 5 === 0) { c = 0x00fff6e0; eB[ll + (x >> 2)] += .06; eG[ll + (x >> 2)] += .03; }
           }
         } else if (t === T_PO) {
-          fund[x] = 0; let l = m === BRASA ? COR_FOGO[(22 + ((RUI[((y + t1) & 63) << 6 | (x & 63)]) >> 3)) & 63] : COR[m * 16 + (tin[i] >> 4)]; if (m !== BRASA) { if (TIPO[mat[i - W]] !== T_PO && TIPO[mat[i - W]] !== T_SOLIDO) l = mix(l, 0xffffffff, 40); if (vid[i] && FLAMA[m]) { l = COR_FOGO[(30 + (RUI[((y + q) & 63) << 6 | (x & 63)] >> 3)) & 63]; brilhaEm(ll + (x >> 2), m === TERMITE ? PLASMA : FOGO, .2); fonte(i - W, 226, COMECHA[CHAMA[m]]); } const T = tem[i]; if (T > 430) { const g = lim((T - 430) / 900, 0, 1); l = meiaLuz(mix(l, COR_BRASA[(g * 63) | 0], (60 + g * 196) | 0), 255 - ((g * 245) | 0)); eR[ll + (x >> 2)] += g * .1; eG[ll + (x >> 2)] += g * .04; } } else brilhaEm(ll + (x >> 2), m, .14);
+          fund[x] = 0; let l = m === BRASA ? COR_FOGO[(22 + ((RUI[((y + t1) & 63) << 6 | (x & 63)]) >> 3)) & 63] : corCel(i); if (m !== BRASA) { if (CINTILA[m] && (i * 13 + (q >> 2) * 5) % 11 === 0) l = 0xffffffff; if (TIPO[mat[i - W]] !== T_PO && TIPO[mat[i - W]] !== T_SOLIDO) l = mix(l, 0xffffffff, 40); if (vid[i] && FLAMA[m]) { l = COR_FOGO[(30 + (RUI[((y + q) & 63) << 6 | (x & 63)] >> 3)) & 63]; brilhaEm(ll + (x >> 2), m === TERMITE ? PLASMA : FOGO, .2); fonte(i - W, 226, COMECHA[CHAMA[m]]); } const T = tem[i]; if (T > 430) { const g = lim((T - 430) / 900, 0, 1); l = meiaLuz(mix(l, COR_BRASA[(g * 63) | 0], (60 + g * 196) | 0), 255 - ((g * 245) | 0)); eR[ll + (x >> 2)] += g * .1; eG[ll + (x >> 2)] += g * .04; } } else brilhaEm(ll + (x >> 2), m, .14);
           c = OPACO[m] < 250 ? mix(c, l, OPACO[m]) : l; if (l >>> 24 !== 255) c = meiaLuz(c, l >>> 24);
         } else if (t === T_GAS) { fund[x] = 0; const g = (y >> 1) * GW + (x >> 1), o = OPACO[m] / 255, k = COR[m * 16 + (tin[i] >> 4)]; gA[g] += o; gR[g] += (k & 255) * o; gG[g] += ((k >> 8) & 255) * o; gB[g] += ((k >> 16) & 255) * o; cabe1(gasC, x, y); }
         else { fund[x] = 0; if (m === FAISCA) { c = corFogo(i, m, x, y, q); brilhaEm(ll + (x >> 2), m, .5); } else { fonte(i, 96 + Math.min(116, vid[i] * 4), COMECHA[m]); brilhaEm(ll + (x >> 2), m, .16); } eC[ll + (x >> 2)] += .06; }

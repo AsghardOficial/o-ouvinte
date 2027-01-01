@@ -93,7 +93,7 @@ const TIPOS = {
     desce() { }, sobe() { },
     segura(t) {
       const f = t.f, r = RAIOPINCEL[tamanho], m = f.mat, L = Math.hypot(t.x - t.ax, t.y - t.ay), n = Math.max(1, Math.ceil(L / Math.max(1, r * .7))), tp = TIPO[m], ch = f.chance || (tp === T_SOLIDO ? 1 : tp === T_LIQ ? .34 : tp === T_PO ? .22 : tp === T_GAS ? .16 : .3); if (r > 7) aviseiArma(t.x, t.y);
-      for (let k = 1; k <= n; k++) { const x = lerp(t.ax, t.x, k / n), y = lerp(t.ay, t.y, k / n); if (f.usa) f.usa(x, y, r, t); else pinta(x, y, r, m, ch); } if ((t.t & 7) === 0) som(tp === T_LIQ ? 'agua' : tp === T_FOGO ? 'fogo' : tp === T_GAS ? 'sopro' : tp === T_SOLIDO ? 'bloco' : 'areia', t.x, .22);
+      for (let k = 1; k <= n; k++) { const x = lerp(t.ax, t.x, k / n), y = lerp(t.ay, t.y, k / n); if (f.usa) f.usa(x, y, r, t); else pinta(x, y, r, m, ch, false, f.cor); } if ((t.t & 7) === 0) som(tp === T_LIQ ? 'agua' : tp === T_FOGO ? 'fogo' : tp === T_GAS ? 'sopro' : tp === T_SOLIDO ? 'bloco' : 'areia', t.x, .22);
     },
     desenha(t) { const r = RAIOPINCEL[tamanho] + 1; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU + cena.quadro * .02; pontoTela(t.x + Math.cos(a) * r, t.y + Math.sin(a) * r, 0x00ffffff, 170); } },
   },

@@ -9,7 +9,17 @@ Parquinho de física em pixel art com um boneco branco numa sala de teste. O jog
 - Em cima: pausa, velocidade, **CURAR**, **LIMPAR**, desfazer, menu e **CAOS** (um acontecimento sorteado).
 - Nas salas do laboratório, toque no botão da parede para ligar a máquina.
 
+## Misturas
+São 209 materiais. Em **ITENS** > **PODERES** ficam **LÍQUIDOS**, **PÓS**, **CORES** e **POTES**. O mapa **Misturas** já vem com os potes prontos. Algumas receitas:
+- **Achocolatado**: Leite + Chocolate em pó.
+- **Slime**: Cola + Corante (a cor que quiser) + Água boricada. Depois: Glitter, Espuma de barbear, Bolinhas de isopor ou Limalha de ferro.
+- **Pasta de elefante**: no Frasco de ciência, Água oxigenada + Detergente + Corante e, por último, Iodeto de potássio ou Fermento.
+- **Vulcão**: Vinagre + Corante + Bicarbonato.
+- **Brigadeiro**: na Panela no fogão, Leite condensado + Chocolate em pó.
+
+O caderno (**OPÇÕES**) dá a dica de cada descoberta. São experiências de jogo: na vida real, só com um adulto, e nunca misture produtos de limpeza.
+
 ## Para mexer no código
 Edite os arquivos em `fontes/` (não o `index.html`) e rode `python3 montar.py`.
-- Testes: `node testes/elementos.mjs`, `node testes/corpos.mjs`, `node testes/boneco.mjs 1` (também `2` e `3`), `node testes/salas.mjs`, `node testes/caos.mjs`, `node testes/tudo.mjs todos 0 1`.
+- Testes: `node testes/misturas.mjs` (cada receita), `node testes/elementos.mjs`, `node testes/corpos.mjs`, `node testes/boneco.mjs 1` (também `2` e `3`), `node testes/salas.mjs`, `node testes/caos.mjs`, `node testes/tudo.mjs todos 0 1`.
 - As salas do laboratório têm miniatura desenhada (`mini`). Mudou outro mapa? `node ferramentas/capas.mjs` refaz as fotos; rode `montar.py` de novo.
