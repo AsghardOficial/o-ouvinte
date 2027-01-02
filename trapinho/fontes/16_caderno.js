@@ -240,6 +240,8 @@ pag('Poderes', 'espelhos', 'espelhos', 'Vai e volta', 'Use o Raio dos Espelhos.'
 pag('Poderes', 'tita', 'tita', 'Palma de pedra', 'Chame o Titã de Pedra.', 'Montanhas continuam crescendo: o Himalaia sobe alguns milímetros por ano.');
 pag('Poderes', 'flor', 'flor', 'Flor de luz', 'Use a Flor de Cometa.', 'A cauda do cometa aponta sempre para longe do Sol.');
 pag('Poderes', 'dominio', 'd_relogio', 'Outro lugar', 'Abra um domínio e espere ele fechar.', 'Cada domínio troca a sala inteira por um cenário que só existe enquanto ele dura.');
+pag('Poderes', 'd_ceu', 'd_ceu', 'Cabeça cheia', 'Abra o Céu Sem Fim.', 'Nossa galáxia tem pelo menos cem bilhões de estrelas.');
+pag('Poderes', 'd_templo', 'd_templo', 'Mil cortes', 'Abra o Templo das Lâminas.', 'Uma lâmina corta bem porque junta toda a força numa linha muito fina.');
 pag('Poderes', 'd_sino', 'd_sino', 'Badalada no fundo', 'Abra o Sino Submerso.', 'Na água o som viaja mais de quatro vezes mais rápido do que no ar.');
 pag('Poderes', 'd_relogio', 'd_relogio', 'Doze batidas', 'Abra o Relojoeiro.', 'O balanço de um pêndulo quase não muda de tempo, mesmo quando ele balança menos.');
 pag('Poderes', 'd_forja', 'd_forja', 'Ferro quente', 'Abra a Forja Rubra.', 'O ferro avisa a temperatura pela cor: vermelho, laranja, amarelo e quase branco.');
