@@ -33,7 +33,7 @@ function formaParte(q, n, T, m) { // silhueta comum a todos, em cor lisa. T: cor
   else if (n === 'cabeca') CABECA.forEach((l, y) => { const a = l.indexOf('#'), b = l.lastIndexOf('#'); liso(a, y, b - a + 1, 1); });
 }
 pele('boneco', {
-  nome: 'Boneco', frase: 'O boneco de teste. Aguenta de tudo um pouco e solta gosma azul.', px: X_PELE, dentro: X_MIOLO, osso: X_OSSO, sangue: true, som: 'apito', corDentro: ['#2f5cd0', '#3f74e8', '#4a7ff0', '#2a51bb'],
+  nome: 'Boneco', frase: 'O boneco de teste. Aguenta de tudo um pouco e solta sangue de mentirinha.', px: X_PELE, dentro: X_MIOLO, osso: X_OSSO, sangue: true, som: 'apito', corDentro: ['#a81c22', '#c42a2a', '#d8403a', '#8e161c'],
   des(q, n) { formaParte(q, n, { todo: 'boneco' }, X_PELE); },
 });
 pele('toco', {
@@ -92,7 +92,7 @@ class Boneco {
     const e = this.esc; for (const P of PARTES) this.p[P[0]] = this.criaParte(P, x, chao); this.massa = 0; for (const n in this.p) this.massa += this.p[n].m;
     for (const J of JUNTAS) this.liga(J, x, chao); this.criaEquilibrio(); this.pes = [{ x: x - 3.5 * e, y: chao, t: -1 }, { x: x + 3.5 * e, y: chao, t: -1 }]; this.xAlvo = x; this.chao = chao;
   }
-  liga(J, x, chao) { const e = this.esc, pes = this.massa * GRAV, j = new Pino(this.p[J[1]], this.p[J[2]], x + J[3] * e, chao + J[4] * e, { ref: 0, lo: J[5], hi: J[6], hz: 5, z: 1.1, tmax: pes * 9 * J[7] * e, quebra: pes * 9 * J[8] * (this.f.resiste || 1) / (mapaAtual && mapaAtual.macio || 1), nome: J[0] }); j.t0 = j.tmax; j.q0 = j.quebra; j.boneco = this; j.aoQuebrar = q => this.arranca(q); j.folga = 1; this.j[J[0]] = j; return j; }
+  liga(J, x, chao) { const e = this.esc, pes = this.massa * GRAV, j = new Pino(this.p[J[1]], this.p[J[2]], x + J[3] * e, chao + J[4] * e, { ref: 0, lo: J[5], hi: J[6], hz: 5, z: 1.1, tmax: pes * 9 * J[7] * e, quebra: pes * 10.35 * J[8] * (this.f.resiste || 1) / (mapaAtual && mapaAtual.macio || 1), nome: J[0] }); j.t0 = j.tmax; j.q0 = j.quebra; j.boneco = this; j.aoQuebrar = q => this.arranca(q); j.folga = 1; this.j[J[0]] = j; return j; }
   criaEquilibrio() { const q = this.p.quadril, pt = this.p.peito, pes = this.massa * GRAV; this.eq = new Puxao(q, q.x, q.y, { hz: 5, z: 1.1, fmax: 0, nome: 'eq' }); this.pr = new Prumo(pt, { hz: 4, z: 1.2, tmax: 0 }); this.pq = new Prumo(q, { hz: 4, z: 1.2, tmax: 0 }); this.pc = new Prumo(this.p.cabeca, { hz: 3, z: 1.2, tmax: 0 }); this.peso = pes; }
   get maciez() { return (mapaAtual && mapaAtual.macio || 1) * (this.protege > 0 ? .1 : 1); } // quanto da pancada chega nele (Pinball e maquina de lavar sao macios)
   get vivo() { return !this.morto; } get acordado() { return !this.morto && this.cons > .3; }
@@ -109,7 +109,7 @@ class Boneco {
   grita(d) { if (this.agora - (this._gr || -99) < 14) return; this._gr = this.agora; som(this.f.som, this.corpo().x, Math.min(1, .35 + d * 1.6), 1 + rs(.12)); }
   diz(b, t = 70) { this.balao = { b, t, t0: t }; avisar('disse', this, b); }
   apanha(b, quem, x, y, nx, ny, J, v) {
-    if (b.solto) return; if (quem && quem.boneco === this) return; J *= this.maciez; const R = (this.f.resiste || 1) * this.esc, dur = quem ? (quem.eletrico ? 1.25 : quem.pula > .5 ? .25 : quem.boneco ? .5 : 1) : .62, F = J * dur * (b.gelo > .6 ? 1.8 : 1) / R * (quem ? 1 : Math.max(1, v / 230) * (this.segurado > 0 ? .5 : 1)); if (F < 3000 || !quem && (this.estado === 'pe' || this.estado === 'levanta') && F < 16000) return; if (quem && quem.va < 80 && (this.estado === 'levanta' || this.estado === 'pe' && v < 230)) return; // ele mesmo esbarrou numa coisa parada
+    if (b.solto) return; if (quem && quem.boneco === this) return; J *= this.maciez * (quem ? .93 : .84); const R = (this.f.resiste || 1) * this.esc, dur = quem ? (quem.eletrico ? 1.25 : quem.pula > .5 ? .25 : quem.boneco ? .5 : 1) : .62, F = J * dur * (b.gelo > .6 ? 1.8 : 1) / R * (quem ? 1 : Math.max(1, v / 230) * (this.segurado > 0 ? .5 : 1)); if (F < 3000 || !quem && (this.estado === 'pe' || this.estado === 'levanta') && F < 16000) return; if (quem && quem.va < 80 && (this.estado === 'levanta' || this.estado === 'pe' && v < 230)) return; // ele mesmo esbarrou numa coisa parada
     const s = Math.min(3, Math.pow((F - 3000) / 16000, 1.2)), cab = b.parte === 'cabeca'; this.sente(s * .35, s > .12 ? 'dor' : null, 26 + s * 40); this.susto = Math.max(this.susto, 60); this.perde(s * (cab ? 7 : 5), quem ? 'pancada' : 'queda'); if (cab) { this.cons = Math.max(0, this.cons - s * .5); if (s > .5) this.tonto = Math.max(this.tonto, 90 + s * 120); }
     for (let k = 0; k < 3 + s * 7; k++) solta(P_ESTRELA, x, y, rs(150) + nx * 60, rs(150) + ny * 60, brilha(hex(um(['#fff0b0', '#ffffff', '#ffd46a']))), 8 + ri(10));
     if (s > .15) { this.derruba(s); this.roxo(b, x, y, 2 + s * 2, s); } if (this.protege > 0) return;
@@ -117,7 +117,7 @@ class Boneco {
     if (s > .55) { fura(b, x, y, .7 + s * .8, nx * 80, ny * 80, { dano: 18 + s * 20 }); if (rnd() < (s - .5) * .4 && !cab) this.quebraOsso(b); }
     if (F > 62000 && quem) { let me = null, md = 200; for (const n in this.j) { const j = this.j[n]; if (!j.viva || (j.a !== b && j.b !== b)) continue; const p = paraMundo(j.a, j.ax, j.ay), d = dist2(p[0], p[1], x, y); if (d < md) { md = d; me = j; } } if (me && rnd() < F / 160000) this.arranca(me); }
   }
-  roxo(b, x, y, r, s) { const i0 = pixelPerto(b, x, y, 3); if (i0 < 0 || this.pele === 'lata') return; const ux = i0 % b.bw, uy = (i0 / b.bw) | 0; for (let v = -4; v <= 4; v++) for (let u = -4; u <= 4; u++) { const X = ux + u, Y = uy + v; if (X < 0 || Y < 0 || X >= b.bw || Y >= b.bh || Math.hypot(u, v) > r) continue; const i = Y * b.bw + X; if (b.pm[i]) b.pc[i] = mix(b.pc[i], hex(this.f.sangue ? '#6f7fc4' : '#4a3a3a'), 30 + s * 40); } }
+  roxo(b, x, y, r, s) { const i0 = pixelPerto(b, x, y, 3); if (i0 < 0 || this.pele === 'lata') return; const ux = i0 % b.bw, uy = (i0 / b.bw) | 0; for (let v = -4; v <= 4; v++) for (let u = -4; u <= 4; u++) { const X = ux + u, Y = uy + v; if (X < 0 || Y < 0 || X >= b.bw || Y >= b.bh || Math.hypot(u, v) > r) continue; const i = Y * b.bw + X; if (b.pm[i]) b.pc[i] = mix(b.pc[i], hex(this.f.sangue ? '#a86a8c' : '#4a3a3a'), 30 + s * 40); } }
   quebraOsso(b) { if (b.osso || b.parte === 'peito' || b.parte === 'quadril') return; b.osso = true; som('racha', b.x, .7); descobre('osso'); this.sente(.35, 'dor', 70); this.perde(5, 'pancada'); this.derruba(.5); }
   derruba(f) { if (this.estado === 'pe' || this.estado === 'levanta') { if (f > .3 || rnd() < f * 2) this.muda('caindo'); } this.caido = Math.max(this.caido, 40 + f * 110); }
   feriu(b, x, y, n, vx, vy, tipo) {

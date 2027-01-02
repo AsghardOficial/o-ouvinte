@@ -249,11 +249,11 @@ function solidoVivo(i, x, y, m) {
   if (m === GELADA) { if (!vid[i]) { tem[i] = -70; chQuente[CHI[i]] = 3; } return; }
   if (m === ESPONJA && vid[i] && rnd() < .002) { const j = i + W; if (mat[j] === VAZIO) { poe(j, AGUA); vid[i]--; } return; }
   if (m === ESPONJA) return;
-  if (m === FOGAO) { // sempre aceso: esquenta a si mesmo e o que estiver logo acima da chama
+  if (m === FOGAO) { if (!(vid[i] & 1)) return; // ligado (vid 1): esquenta a si mesmo e o que estiver logo acima da chama
     acorda(i); chQuente[CHI[i]] = 3; if (tem[i] < 235) tem[i] = Math.min(235, tem[i] + 30); let j = i - W; if (mat[j] === FOGAO) return; for (let k = 0; k < 12 && j > W && (mat[j] === VAZIO || TIPO[mat[j]] >= T_GAS); k++) j -= W;
     if (j > W && mat[j] !== FOGAO && tem[j] < 235) { tem[j] = Math.min(235, tem[j] + 40); chQuente[CHI[j]] = 3; acorda(j); } return;
   }
-  if (m === FREEZER) { acorda(i); if (tem[i] > -30) tem[i] = Math.max(-30, tem[i] - 20); chQuente[CHI[i]] = 3; return; }
+  if (m === FREEZER) { if (!(vid[i] & 1)) return; acorda(i); if (tem[i] > -30) tem[i] = Math.max(-30, tem[i] - 20); chQuente[CHI[i]] = 3; let j = i - W; if (mat[j] === FREEZER) return; for (let k = 0; k < 4 && j > W && mat[j] === METAL; k++) j -= W; if (j > W && mat[j] !== VAZIO && tem[j] > -24) { tem[j] = Math.max(-24, tem[j] - 6); chQuente[CHI[j]] = 3; acorda(j); } return; }
   if (m === PENEIRA) { coa(i); return; }
   if (vid[i] && FLAMA[m]) arde(i, x, y, m);
 }

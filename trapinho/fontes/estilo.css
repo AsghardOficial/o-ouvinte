@@ -193,3 +193,15 @@ button:focus-visible{box-shadow:0 0 0 1u #5fcfff}
 .pe .aberta #painel,.pe .aberta #esconde,.pe .aberta #giro,.pe .aberta #tam{display:none}
 .pe #faixa{font-size:16u;top:40%}
 @media(prefers-reduced-motion:reduce){#jogar{animation:none}#faixa.ver{animation-timing-function:ease}}
+
+#dominio{position:absolute;inset:0;z-index:7;pointer-events:none!important;display:flex;flex-direction:column;justify-content:space-between;animation:domsai 2.3s linear both}
+#dominio i{display:block;height:15%;background:#050308;border-bottom:1u solid var(--d);transform-origin:top;animation:dombarra .3s steps(8) both}
+#dominio i:last-child{border-bottom:0;border-top:1u solid var(--d);transform-origin:bottom}
+#dominio span{position:absolute;left:0;right:0;top:15%;display:flex;flex-direction:column;align-items:center;gap:1u;--t:#08050e}
+#dominio small{font:8w/10w Lab;letter-spacing:3u;text-transform:uppercase;color:var(--d2);background:#08050e;padding:1u 4u;animation:domnome .3s .25s steps(8) both}
+#dominio b{font:26u/1.1 LabN;font-weight:400;text-align:center;color:var(--d);text-shadow:2u 0 var(--t),-2u 0 var(--t),0 2u var(--t),0 -2u var(--t),2u 2u var(--t),-2u 2u var(--t),2u -2u var(--t),-2u -2u var(--t),0 5u 0 rgba(0,0,0,.6);animation:domnome .35s .45s steps(10) both}
+.pe #dominio b{font-size:17u}
+@keyframes dombarra{from{transform:scaleY(0)}to{transform:none}}
+@keyframes domnome{0%{opacity:0;transform:scale(2.4)}70%{opacity:1;transform:scale(.95)}100%{opacity:1;transform:none}}
+@keyframes domsai{0%,72%{opacity:1}84%,100%{opacity:0}}
+.med span{letter-spacing:-.25v}

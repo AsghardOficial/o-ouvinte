@@ -6,7 +6,7 @@ const jogo = { rodando: false, ult: 0, sobra: 0, n: 0, media: 16.7, ruins: 0 };
 
 /* ---------- dedos na cena ---------- */
 function usaDedo(D, id) { // o dedo comeca a usar a ferramenta escolhida
-  clearTimeout(D.r); const [x, y] = daTela(D.x0, D.y0); let f = item1; if (tocaMaquina(x, y, f.tipo === 'mao')) { D.modo = 'nada'; return; } if (f.tipo === 'mao' && !corpoNoPonto(x, y, 6 + 6 / cam.z, PEGAVEL)) { D.modo = 'camera'; return; } if (x < -6 || y < -6 || x > W + 6 || y > H + 6) { D.modo = 'camera'; return; }
+  clearTimeout(D.r); const [x, y] = daTela(D.x0, D.y0); let f = item1; if (tocaMaquina(x, y, f.tipo === 'mao')) { D.modo = 'nada'; return; } if (acendePote(x, y)) { D.modo = 'nada'; return; } if (f.tipo === 'mao' && achaTigela(x, y) >= 0) f = FTIGELA; if (f.tipo === 'mao' && !corpoNoPonto(x, y, 6 + 6 / cam.z, PEGAVEL)) { D.modo = 'camera'; return; } if (x < -6 || y < -6 || x > W + 6 || y > H + 6) { D.modo = 'camera'; return; }
   fotografa(); D.modo = 'usa'; const p = corpoNoPonto(x, y, 10, b => b.boneco && !b.solto); if (p) bonecoVisto = p.b.boneco; poeToque(id, lim(x, 1, W - 2), lim(y, 1, H - 2), f); const [a, b] = daTela(D.x, D.y); moveToque(id, a, b);
 }
 function comecaPinca() { const l = [...dedos.values()].filter(d => d.modo !== 'usa'); if (l.length < 2) return; const [a, b] = l; for (const d of [a, b]) { clearTimeout(d.r); d.modo = 'pinca'; } const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; pinca = { a, b, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), z: cam.z, p: daTela(mx, my) }; _panMao = jogo.n; }

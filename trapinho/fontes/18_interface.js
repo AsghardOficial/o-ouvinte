@@ -7,7 +7,7 @@ const el = (t, c, ...f) => { const e = document.createElement(t); if (c) e.class
 const toqueEm = (c, nome, f, ...d) => { const b = el('button', c, ...d); b.type = 'button'; if (nome) { b.setAttribute('aria-label', nome); b.title = nome; } b.addEventListener('click', e => { e.stopPropagation(); Som.liga(); f(b); }); return b; };
 const bota = (c, nome, f, ...d) => toqueEm('bt' + (c ? ' ' + c : ''), nome, f, ...d); // botao com a moldura escura
 const ui = {};                                    // pecas da tela
-const cfg = Object.assign({ som: 8, musica: 5, mudo: false, faixa: true, segue: true, bonito: true, passeia: true, larga: false, fecha: true, painel: true, gosma: 'azul', mapa: 'lab', boneco: 'boneco', item: 'estrela', antes: 'taco', tam: 3, aba: 'itens', sub: 'objetos', viu: false }, guarda.le('ajustes2', {}));
+const cfg = Object.assign({ som: 8, musica: 5, mudo: false, faixa: true, segue: true, bonito: true, passeia: true, larga: false, fecha: true, painel: true, gosma: 'vermelha', mapa: 'lab', boneco: 'boneco', item: 'estrela', antes: 'taco', tam: 3, aba: 'itens', sub: 'objetos', viu: false }, guarda.le('ajustes2', {})); if (!cfg.rubro) { cfg.rubro = 1; cfg.gosma = 'vermelha'; } // o sangue agora e vermelho, ate para quem ja jogava
 const salvaOp = () => guarda.poe('ajustes2', cfg);
 
 /* ---------- medidas: um quadradinho da tela vale um numero inteiro de pontos ---------- */
@@ -70,11 +70,11 @@ function icone(f, un = 26) { // un: lado do desenho em quadradinhos da tela; o d
 const figura = (f, un) => typeof f === 'function' ? f() : f.fig ? FIG[f.fig]() : icone(f, un);
 
 /* ---------- painel do boneco ---------- */
-const CAUSA = { pancada: 'Pancada forte', queda: 'Caiu feio', corte: 'Cortado', recheio: 'Ficou sem gosma', fogo: 'Queimou', frio: 'Congelou', choque: 'Levou choque', afogado: 'Ficou sem ar', esmagado: 'Foi esmagado', cabeca: 'Perdeu a cabeça', pescoco: 'Pescoço quebrado', cintura: 'Partiu ao meio', desmontado: 'Desmontou', energia: 'Virou pó de estrela', ferroada: 'Ferroadas', mordida: 'Virou lanche', tiro: 'Levou um tiro', explosao: 'Explodiu' };
+const CAUSA = { pancada: 'Pancada forte', queda: 'Caiu feio', corte: 'Cortado', recheio: 'Ficou sem sangue', fogo: 'Queimou', frio: 'Congelou', choque: 'Levou choque', afogado: 'Ficou sem ar', esmagado: 'Foi esmagado', cabeca: 'Perdeu a cabeça', pescoco: 'Pescoço quebrado', cintura: 'Partiu ao meio', desmontado: 'Desmontou', energia: 'Virou pó de estrela', ferroada: 'Ferroadas', mordida: 'Virou lanche', tiro: 'Levou um tiro', explosao: 'Explodiu' };
 let bonecoVisto = null;
 const qualBoneco = () => bonecos.includes(bonecoVisto) ? bonecoVisto : (bonecoVisto = bonecos[0] || null);
 const poeTexto = (e, s) => { if (e._s !== s) { e._s = s; e.textContent = s; } };
-const MED = [['ativo', 'ATIVO', '#8ce799', '#5cde6e', '#7ee78a'], ['gosma', 'GOSMA', '#7799ed', '#3e6ee6', '#6a8cf0'], ['dor', 'DOR', '#f0b070', '#d9822e', '#8a6840'], ['ar', 'AR', '#7ddce9', '#46cee0', '#6fdcea'], ['temp', 'FRIO', '#c4e4ff', '#8ab8e6', '#5f7890']];
+const MED = [['ativo', 'ATIVO', '#8ce799', '#5cde6e', '#7ee78a'], ['gosma', 'SANGUE', '#f08a80', '#d8362e', '#e8665a'], ['dor', 'DOR', '#f0b070', '#d9822e', '#8a6840'], ['ar', 'AR', '#7ddce9', '#46cee0', '#6fdcea'], ['temp', 'FRIO', '#c4e4ff', '#8ab8e6', '#5f7890']];
 function montaPainel() {
   const E = ui.et = { nome: el('div', 'nome'), corpo: document.createElement('canvas'), cora: document.createElement('canvas'), bat: el('div', 'bat'), M: { y: null, x: 0 } }; E.raiz = el('button', '', E.nome, el('div', 'corpo', E.corpo), el('div', 'tela', E.cora), E.bat); E.raiz.type = 'button'; E.raiz.id = 'painel'; E.raiz.setAttribute('aria-label', 'Estado do boneco');
   MED.forEach(([k, n, a, b, c], q) => { const u = el('u'), s = el('span', '', n), m = el('div', 'med', el('i', '', u), s); m.style.top = `calc(var(--v)*${78 + q * 7.5})`; m.style.setProperty('--m1', a); m.style.setProperty('--m2', b); m.style.setProperty('--m3', c); E[k] = { m, u, s }; E.raiz.append(m); });
@@ -97,7 +97,7 @@ function aviso(titulo, texto, f, aoTocar, dura = 3400, classe = '') {
   const a = el('button', 'aviso ' + classe, f ? figura(f, 17) : null, el('span', '', el('b', '', titulo), texto || '')); a.type = 'button'; a._t = titulo; a._vai = () => { a.classList.add('vai'); setTimeout(() => a.remove(), 220); }; a._r = setTimeout(a._vai, dura); a.addEventListener('click', () => { a._vai(); if (aoTocar) aoTocar(); }); ui.avisos.append(a);
 }
 function faixa(s, cor) { if (!cfg.faixa) return; const f = ui.faixa; f.textContent = s + '!'; f.style.color = cor || '#ffffff'; f.classList.remove('ver'); void f.offsetWidth; f.classList.add('ver'); }
-const COR_PODER = { fio: '#ffb0b8', agulhas: '#ffe07a', solar: '#ffd23f', dragao: '#ff9a4a', fenix: '#ffb04a', buraco: '#c9a0ff', corte: '#ffffff', punho: '#ffcf8a', rajada: '#ffe0a0', polar: '#a8ecff', cristal: '#d0a8ff', pausa: '#d8e8ff', domo: '#c8d4ff', mente: '#f0b0ff', meteoro: '#ff8a5a', redemoinho: '#c8f4e4', portal: '#a0b4ff', onda: '#7cd4ff', terremoto: '#e8c08a', raio: '#fff48a', estrelas: '#ffb0e8', gigante: '#a8f09a', mini: '#ffb8d8', tecido: '#f4d0ff', disco2: '#ffd24a', lua: '#ff5a6a', negra: '#ff3a4a', elastico: '#ffc8a0', fogopunho: '#ff9a3c', eragelo: '#a8f0ff', bombeiro: '#ff6a5a' };
+const COR_PODER = { fio: '#ffb0b8', agulhas: '#ffe07a', solar: '#ffd23f', dragao: '#ff9a4a', fenix: '#ffb04a', buraco: '#c9a0ff', corte: '#ffffff', punho: '#ffcf8a', rajada: '#ffe0a0', polar: '#a8ecff', cristal: '#d0a8ff', pausa: '#d8e8ff', domo: '#c8d4ff', mente: '#f0b0ff', meteoro: '#ff8a5a', redemoinho: '#c8f4e4', portal: '#a0b4ff', onda: '#7cd4ff', terremoto: '#e8c08a', raio: '#fff48a', estrelas: '#ffb0e8', gigante: '#a8f09a', mini: '#ffb8d8', tecido: '#f4d0ff', disco2: '#ffd24a', lua: '#ff5a6a', negra: '#ff3a4a', elastico: '#ffc8a0', fogopunho: '#ff9a3c', eragelo: '#a8f0ff', bombeiro: '#ff6a5a', espelhos: '#a8ecff', tita: '#8af0b0', flor: '#ffa8ee' };
 
 /* ---------- velocidade, pausa, curar e recomecar ---------- */
 const VELOC = [[1, '1x'], [.5, '0,5x'], [.2, '0,2x'], [2, '2x']];
@@ -151,14 +151,15 @@ function refazUi() { // o aparelho girou ou mudou de tamanho: os desenhos mudam 
 function mudaLuz(v) { video.claridade = v; const a = mapaAtual.ambiente || [.6, .56, .6]; video.ambiente = a.map((c, k) => c * (v < 1 ? v * [.9, .95, 1.15][k] : 1)); }
 function vaiPara(id, mesmo) { soltaToques(); historia.length = 0; bonecoVisto = null; abreMapa(id, { boneco: cfg.boneco }); cfg.mapa = mapaAtual.id; if (video.claridade < 1) mudaLuz(video.claridade); ajeita(true); Som.musica(mapaAtual.musica || 'lab'); if (!mesmo) aviso(mapaAtual.nome, mapaAtual.dica, null, null, 2600); salvaOp(); }
 function ajeita(ja) { cam.cima = cam.esq = cam.dir = 0; cam.baixo = 0; enquadra(ja); }
-const GOSMAS = { azul: null, verde: ['#1f8a3c', '#3cc25a', '#8af09a'], vermelha: ['#8e1f24', '#b42c2c', '#cf4038'], rosa: ['#c2347e', '#f05aa8', '#ffa8d4'], arcoiris: ['#e0483e', '#f0a03a', '#f4dc4a', '#5cc46a', '#4a9ae0', '#a060d8'] };
+const GOSMAS = { azul: null, verde: ['#1f8a3c', '#3cc25a', '#8af09a'], vermelha: ['#7e0f16', '#b01820', '#d8302c'], rosa: ['#c2347e', '#f05aa8', '#ffa8d4'], arcoiris: ['#e0483e', '#f0a03a', '#f4dc4a', '#5cc46a', '#4a9ae0', '#a060d8'] };
 let _corRech = null;
 function mudaGosma(id) { const o = TINTA * 16; if (!_corRech) _corRech = [COR.slice(o, o + 16), CORB[TINTA]]; tinta.liga = id !== 'nada'; const c = GOSMAS[id]; if (!c) { COR.set(_corRech[0], o); CORB[TINTA] = _corRech[1]; return; } for (let k = 0; k < 16; k++) COR[o + k] = c.length > 3 ? hex(c[(k / 16 * c.length) | 0]) : mix(hex(c[0]), hex(c[2]), k * 16); CORB[TINTA] = hex(c[1]); }
 function aplicaOp() { Som.volume(cfg.mudo ? 0 : cfg.som / 10); Som.volMusica(cfg.mudo ? 0 : cfg.musica / 10 * .8); ajustes.passeia = cfg.passeia; ajustes.larga = cfg.larga; const q = cfg.bonito ? 1 : 0; if (video.qual !== q) { video.qual = q; mede(); } mudaGosma(cfg.gosma); salvaOp(); }
 
 /* ---------- o que o jogo avisa ---------- */
 ouvir('descoberta', p => { som('descoberta', undefined, .8); if (ui.avisos) aviso('Descoberta: ' + p.nome, p.fato, ITEM[p.icone] || FIG.livro, () => abreGaveta('opcoes', null, 'pag_' + p.id), 4800, 'nova'); });
-ouvir('poder', f => { if (ui.faixa) faixa(f.nome, COR_PODER[f.id]); });
+ouvir('dominio', f => { if (!ui.raiz) return; ui.avisos.replaceChildren(); const v = document.getElementById('dominio'); if (v) v.remove(); const e = el('div', '', el('i'), el('span', '', el('small', '', 'Domínio aberto'), el('b', '', f.nome)), el('i')); e.id = 'dominio'; e.style.setProperty('--d', f.cor); e.style.setProperty('--d2', f.cor2); ui.raiz.append(e); setTimeout(() => e.remove(), 2300); });
+ouvir('poder', f => { if (ui.faixa && !f.dominio) faixa(f.nome, COR_PODER[f.id]); });
 ouvir('morreu', (b, porque) => { if (ui.avisos && jogo.rodando) aviso(CAUSA[porque] || 'Apagou', 'Toque aqui ou em CURAR.', null, costuraTodos, 2600); });
 ouvir('cheio', () => aviso('Tem coisa demais aqui', 'Toque em LIMPAR.', null, () => limpa('tudo')));
 ouvir('dicaLinha', () => aviso('Arraste de uma coisa até a outra', 'Comece em cima do boneco ou de um objeto.', ITEM.corda));

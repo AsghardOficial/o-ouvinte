@@ -236,6 +236,14 @@ pag('Poderes', 'portal', 'portal', 'Atalho', 'Passe alguma coisa pelo Portal.', 
 pag('Poderes', 'onda', 'onda', 'Maré alta', 'Use a Onda Gigante.', 'Em mar fundo, um tsunami viaja tão rápido quanto um avião.');
 pag('Poderes', 'terremoto', 'terremoto', 'Tudo no chão', 'Segure o Terremoto por alguns segundos.', 'O chão é feito de placas enormes que andam alguns centímetros por ano.');
 pag('Poderes', 'estrelas', 'estrelas', 'Céu na mão', 'Encha a Bola de Estrelas até o fim.', 'Toda a matéria do seu corpo já passou por dentro de uma estrela.');
+pag('Poderes', 'espelhos', 'espelhos', 'Vai e volta', 'Use o Raio dos Espelhos.', 'A luz sai do espelho no mesmo ângulo em que entrou.');
+pag('Poderes', 'tita', 'tita', 'Palma de pedra', 'Chame o Titã de Pedra.', 'Montanhas continuam crescendo: o Himalaia sobe alguns milímetros por ano.');
+pag('Poderes', 'flor', 'flor', 'Flor de luz', 'Use a Flor de Cometa.', 'A cauda do cometa aponta sempre para longe do Sol.');
+pag('Poderes', 'dominio', 'd_relogio', 'Outro lugar', 'Abra um domínio e espere ele fechar.', 'Cada domínio troca a sala inteira por um cenário que só existe enquanto ele dura.');
+pag('Poderes', 'd_sino', 'd_sino', 'Badalada no fundo', 'Abra o Sino Submerso.', 'Na água o som viaja mais de quatro vezes mais rápido do que no ar.');
+pag('Poderes', 'd_relogio', 'd_relogio', 'Doze batidas', 'Abra o Relojoeiro.', 'O balanço de um pêndulo quase não muda de tempo, mesmo quando ele balança menos.');
+pag('Poderes', 'd_forja', 'd_forja', 'Ferro quente', 'Abra a Forja Rubra.', 'O ferro avisa a temperatura pela cor: vermelho, laranja, amarelo e quase branco.');
+pag('Poderes', 'd_papel', 'd_papel', 'Dobra sobre dobra', 'Abra o Jardim de Papel.', 'Se desse para dobrar uma folha 42 vezes, a pilha passaria da Lua.');
 
 const _sabe = new Set(guarda.le('caderno', []).filter(id => PAGINA[id]));
 function descobre(id) { if (_sabe.has(id)) return; _sabe.add(id); const p = PAGINA[id]; if (!p) return; guarda.poe('caderno', [..._sabe]); avisar('descoberta', p); }

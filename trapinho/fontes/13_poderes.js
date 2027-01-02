@@ -5,7 +5,7 @@
    ========================================================================== */
 const POD = (id, f) => item(id, 'poder', Object.assign({ tipo: 'poder', w: 34, h: 34, giro: 0 }, f));
 TIPOS.poder = {
-  desce(t) { t.d = {}; avisar('poder', t.f); if (t.f.desce) t.f.desce(t, t.d); }, segura(t) { if (t.f.segura) t.f.segura(t, t.d); },
+  desce(t) { t.d = {}; avisar('poder', t.f); if (!t.f.dominio) abreAura(t); if (t.f.desce) t.f.desce(t, t.d); }, segura(t) { if (t.f.segura) t.f.segura(t, t.d); },
   sobe(t) { if (t.f.sobe) t.f.sobe(t, t.d); }, desenha(t) { if (t.f.desenha) t.f.desenha(t, t.d); },
 };
 cena.parado = 0;                                 // quantos quadros o tempo ainda fica parado
