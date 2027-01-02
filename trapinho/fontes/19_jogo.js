@@ -6,7 +6,7 @@ const jogo = { rodando: false, ult: 0, sobra: 0, n: 0, media: 16.7, ruins: 0 };
 
 /* ---------- dedos na cena ---------- */
 function usaDedo(D, id) { // o dedo comeca a usar a ferramenta escolhida
-  clearTimeout(D.r); const [x, y] = daTela(D.x0, D.y0); let f = item1; if (tocaMaquina(x, y, f.tipo === 'mao')) { D.modo = 'nada'; return; } if (acendePote(x, y)) { D.modo = 'nada'; return; } if (f.tipo === 'mao' && achaTigela(x, y) >= 0 || placaTigela(x, y)) f = FTIGELA; if (f.tipo === 'mao' && !corpoNoPonto(x, y, 6 + 6 / cam.z, PEGAVEL)) { D.modo = 'camera'; return; } if (x < -6 || y < -6 || x > W + 6 || y > H + 6) { D.modo = 'camera'; return; }
+  clearTimeout(D.r); const [x, y] = daTela(D.x0, D.y0); let f = item1; if (tocaMaquina(x, y, f.tipo === 'mao')) { D.modo = 'nada'; return; } if (acendePote(x, y) || empurraChoque(x)) { D.modo = 'nada'; return; } if (f.tipo === 'mao' && achaTigela(x, y) >= 0 || placaTigela(x, y)) f = FTIGELA; if (f.tipo === 'mao' && !corpoNoPonto(x, y, 6 + 6 / cam.z, PEGAVEL)) { D.modo = 'camera'; return; } if (x < -6 || y < -6 || x > W + 6 || y > H + 6) { D.modo = 'camera'; return; }
   fotografa(); D.modo = 'usa'; const p = corpoNoPonto(x, y, 10, b => b.boneco && !b.solto); if (p) bonecoVisto = p.b.boneco; poeToque(id, lim(x, 1, W - 2), lim(y, 1, H - 2), f); const [a, b] = daTela(D.x, D.y); moveToque(id, a, b);
 }
 function comecaPinca() { const l = [...dedos.values()].filter(d => d.modo !== 'usa'); if (l.length < 2) return; const [a, b] = l; for (const d of [a, b]) { clearTimeout(d.r); d.modo = 'pinca'; } const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; pinca = { a, b, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), z: cam.z, p: daTela(mx, my) }; _panMao = jogo.n; }
@@ -41,14 +41,14 @@ function ligaTeclas() {
 /* ---------- a camera acompanha o boneco quando a cena esta de perto ---------- */
 function segueBoneco() {
   for (const [id, D] of dedos) if (D.modo === 'usa' && toques.has(id)) { const t = toques.get(id), m = 34, v = 3.2, L = cam.larg - cam.dir, dx = D.x < m + cam.esq ? -v : D.x > L - m ? v : 0, dy = D.y < m ? -v : D.y > cam.alt - cam.baixo - 12 ? v : 0; if ((dx || dy) && t.t > 12) { cam.tx = cam.x + dx * 4; cam.ty = cam.y + dy * 4; prendeCam(); const p = daTela(D.x, D.y); moveToque(id, p[0], p[1]); _panMao = jogo.n; } return; }
-  if (!cfg.segue || jogo.n - _panMao < 200 || dedos.size) return; const b = qualBoneco(), C = b && b.corpo(); if (!C) return; const [x, y] = paraTela(C.x, C.y), L = cam.larg, A = cam.alt - cam.baixo, mx = L * .24, my = A * .2; if (x < mx) cam.tx = cam.x - (mx - x) / cam.z * 1.6; else if (x > L - mx) cam.tx = cam.x + (x - L + mx) / cam.z * 1.6; if (y < my) cam.ty = cam.y - (my - y) / cam.z * 1.6; else if (y > A - my) cam.ty = cam.y + (y - A + my) / cam.z * 1.6;
+  if (cfg.segue && segueDuelo(!dedos.size && jogo.n - _panMao > 120)) return; if (!cfg.segue || jogo.n - _panMao < 200 || dedos.size) return; const b = qualBoneco(), C = b && b.corpo(); if (!C) return; const [x, y] = paraTela(C.x, C.y), L = cam.larg, A = cam.alt - cam.baixo, mx = L * .24, my = A * .2; if (x < mx) cam.tx = cam.x - (mx - x) / cam.z * 1.6; else if (x > L - mx) cam.tx = cam.x + (x - L + mx) / cam.z * 1.6; if (y < my) cam.ty = cam.y - (my - y) / cam.z * 1.6; else if (y > A - my) cam.ty = cam.y + (y - A + my) / cam.z * 1.6;
 }
 
 /* ---------- relogio: 60 passos por segundo em qualquer aparelho ---------- */
 function volta(t) {
   requestAnimationFrame(volta); if (document.hidden) { jogo.ult = t; return; } const ms = Math.min(100, t - (jogo.ult || t)); jogo.ult = t; jogo.sobra += ms * .06; let n = Math.floor(jogo.sobra + .12); if (n > 2) { n = 2; jogo.sobra = 0; } else jogo.sobra -= n; jogo.n++; const a = performance.now();
   for (let k = 0; k < n; k++) { umQuadro(); if (tempo.x > 1 && tempo.vel && !cena.parado) umQuadro(); for (let i = jogo.soltar.length - 1; i >= 0; i--) if (--jogo.soltar[i][1] <= 0) { tiraToque(jogo.soltar[i][0]); jogo.soltar.splice(i, 1); } } segueBoneco(); passoCamera(ms / 1000);
-  video.cinza = lerp(video.cinza, cena.parado > 0 ? .85 : 0, .12); if (Som.A.cx) Som.A.ritmo = lerp(Som.A.ritmo, tempo.vel && tempo.x < 1 ? .55 : tempo.x > 1 ? 1.2 : 1, .15); if (n) desenhaQuadro(); Som.adianta(); Som.passoMus(); if (jogo.n % 6 === 0) { medeAmbiente(); Som.passoAmb(); } passoUi(jogo.n);
+  video.cinza = lerp(video.cinza, cena.parado > 0 ? .85 : 0, .12); if (Som.A.cx) Som.A.ritmo = lerp(Som.A.ritmo, tempo.vel && tempo.x < 1 ? .55 : tempo.x > 1 ? 1.2 : 1, .15); if (n) desenhaQuadro(); Som.adianta(); Som.passoMus(); if (jogo.n % 6 === 0) { medeAmbiente(); Som.passoAmb(); } passoUi(jogo.n); passoTelaLuta(jogo.n);
   const g = performance.now() - a; jogo.media += (g - jogo.media) * .03; if (cfg.bonito && jogo.n > 240) { jogo.ruins = ms > 27 && jogo.media > 9 ? jogo.ruins + 1 : Math.max(0, jogo.ruins - .5); if (jogo.ruins > 150) { jogo.ruins = -1e6; video.qual = 0; mede(); } } // aparelho lento: tira o brilho extra sozinho
 }
 function medeAmbiente() { let f = 0; for (let i = 0; i < lC.length; i += 3) f += lC[i]; Som.quer.fogo = tempo.vel === 0 ? 0 : Math.min(1, f / 60); avisar('ambiente'); }

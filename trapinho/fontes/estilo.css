@@ -205,3 +205,40 @@ button:focus-visible{box-shadow:0 0 0 1u #5fcfff}
 @keyframes domnome{0%{opacity:0;transform:scale(2.4)}70%{opacity:1;transform:scale(.95)}100%{opacity:1;transform:none}}
 @keyframes domsai{0%,72%{opacity:1}84%,100%{opacity:0}}
 .med span{letter-spacing:-.25v}
+#combo{position:absolute;left:calc(var(--e) + 10u);top:36%;display:grid;grid-template-columns:auto auto;align-items:end;column-gap:3u;opacity:0;transition:opacity .25s;pointer-events:none!important;z-index:3;--t:#110d1e;color:#fff;text-shadow:1u 0 var(--t),-1u 0 var(--t),0 1u var(--t),0 -1u var(--t),0 3u 0 rgba(0,0,0,.5)}
+#combo.ver{opacity:1;transition:none}
+#combo b{font:26u/1 LabN;font-weight:400}
+#combo span{font:8w/10w Lab;text-transform:uppercase;grid-row:2;grid-column:1/3}
+#combo i{font:22u/1 LabN;font-style:normal;color:var(--d)}
+#combo .pula{animation:compula .22s steps(6) both}
+@keyframes compula{0%{transform:scale(1.9)}60%{transform:scale(.9)}100%{transform:none}}
+#duelo{position:absolute;left:50%;top:calc(var(--c) + 30u);transform:translateX(-50%);width:min(58%,250u);display:grid;grid-template-columns:1fr auto 1fr;gap:4u;align-items:center;pointer-events:none!important;z-index:4;--t:#0a0812}
+#duelo div{display:block}
+#duelo b{display:block;font:8w/10w Lab;font-weight:400;text-transform:uppercase;color:var(--d2);text-shadow:1u 0 var(--t),-1u 0 var(--t),0 1u var(--t),0 -1u var(--t)}
+#duelo .dir b{text-align:right}
+#duelo i{display:block;position:relative;height:8u;background:#1a1420;box-shadow:0 0 0 1u #0a0812,0 0 0 2u rgba(255,255,255,.22)}
+#duelo s,#duelo u{position:absolute;top:0;bottom:0;right:0;width:100%}
+#duelo .dir s,#duelo .dir u{right:auto;left:0}
+#duelo s{background:#fff;transition:width .7s .25s}
+#duelo u{background:linear-gradient(var(--d2) 0 25%,var(--d) 25% 75%,rgba(0,0,0,.35) 75%),var(--d);transition:width .1s}
+#duelo em{display:block;height:2u;margin-top:3u;width:0;background:#fff;opacity:.75}
+#duelo .esq em{margin-left:auto}
+#duelo .cheio em{opacity:1;background:var(--d2);box-shadow:0 0 4u var(--d),0 0 2u var(--d);animation:dueloc .4s steps(2) infinite}
+@keyframes dueloc{50%{background:#fff}}
+#duelo strong{font:16u/1 LabN;font-weight:400;color:#fff;text-shadow:1u 0 var(--t),-1u 0 var(--t),0 1u var(--t),0 -1u var(--t),0 3u 0 #c01428}
+.pe #duelo{top:calc(var(--c) + 62u);width:calc(100% - 74u);left:calc(var(--e) + 6u);transform:none}
+#choque{position:absolute;left:calc(var(--e) + 6u);right:calc(var(--d) + 62u);top:calc(var(--c) + 32u);text-align:center;pointer-events:none!important;z-index:5;--t:#08050e;text-shadow:1u 0 var(--t),-1u 0 var(--t),0 1u var(--t),0 -1u var(--t),0 3u 0 rgba(0,0,0,.6);animation:compula .3s steps(8) both}
+#choque small{display:block;font:8w/10w Lab;letter-spacing:2u;text-transform:uppercase;color:#fff}
+#choque span{display:flex;justify-content:center;align-items:center;gap:6u}
+#choque b{flex:1 1 0;font:13u/1.1 LabN;font-weight:400;text-align:right}
+#choque b:last-child{text-align:left}
+#choque i{font:16u/1 LabN;font-style:normal;color:#fff}
+#choque p{margin:2u 0 0;font:8w/10w Lab;color:#fff;animation:dueloc2 .8s steps(2) infinite}
+@keyframes dueloc2{50%{opacity:.35}}
+.pe #choque{top:calc(var(--c) + 62u)}
+#faixa.longa{font-size:18u}
+.pe #faixa.longa{font-size:12u}
+#raiz:has(#choque) #duelo,:has(>#choque)>#duelo{visibility:hidden}
+#choque.longo b{font-size:11u}
+.pe #choque{right:6u;top:auto;bottom:calc(var(--b) + 66u)}
+.pe #choque b{font-size:10u}

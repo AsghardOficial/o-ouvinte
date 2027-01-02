@@ -27,7 +27,7 @@ function umQuadro() {
   if (parado) { usaToques(true); for (const b of corpos) b.fx = b.fy = b.tq = 0; passoDepois(); for (let i = corpos.length - 1; i >= 0; i--) if (corpos[i].morto) tiraCorpo(corpos[i]); carimba(); passoEfeitos(1 / 60, true); passoOndas(1 / 60); cena.quadro++; return; }
   const dt = v / 60; tempo.acum += v; const cheio = tempo.acum > .999, lento = v < 1; if (cheio) tempo.acum -= 1;
   if (cheio) { // em camera lenta, itens e elementos andam a cada 4 quadros; a fisica anda sempre
-    if (lento) for (const b of corpos) { b.gx = b.fx; b.gy = b.fy; b.gq = b.tq; } usaToques(false); passoItens(1 / 60); for (const m of maquinas) if (m.passo) m.passo(1 / 60); for (const b of bonecos.slice()) b.passo1(1 / 60);
+    if (lento) for (const b of corpos) { b.gx = b.fx; b.gy = b.fy; b.gq = b.tq; } usaToques(false); passoItens(1 / 60); for (const m of maquinas) if (m.passo) m.passo(1 / 60); for (const b of bonecos.slice()) b.passo1(1 / 60); passoLuta(1 / 60);
     if (lento) for (const b of corpos) { b.gx = b.fx - (b.gx || 0); b.gy = b.fy - (b.gy || 0); b.gq = b.tq - (b.gq || 0); }
   } else for (const b of corpos) if (b.gx !== undefined) { b.fx += b.gx; b.fy += b.gy; b.tq += b.gq; }
   passoFisica(dt); passoDepois(); passoExp(); passoCorpos(dt); carimba(); deslocaCelulas();
@@ -48,7 +48,7 @@ const _peles = new Set(Object.values(PELES));
 function desfaz() {
   soltaToques(); const f = historia.pop(); if (!f || f.mapa !== mapaAtual || f.W !== W || f.H !== H) return false;
   for (const [o, c] of f.vistos) { if (ArrayBuffer.isView(o)) o.set(c); else if (Array.isArray(o)) { o.length = 0; for (const q of c) o.push(q); } else { for (const k in o) if (Object.prototype.hasOwnProperty.call(o, k) && !(k in c)) delete o[k]; Object.assign(o, c); } }
-  mat.set(f.mat); tem.set(f.tem); vid.set(f.vid); tin.set(f.tin); vel.set(f.vel); Object.assign(clima, f.clima); pares.clear(); listaPares = []; efeitos.length = 0; portais.length = 0; filaDepois.length = 0; pN = 0; cena.parado = 0; video.buraco = null; corpoEm.fill(0);
+  mat.set(f.mat); tem.set(f.tem); vid.set(f.vid); tin.set(f.tin); vel.set(f.vel); Object.assign(clima, f.clima); pares.clear(); listaPares = []; efeitos.length = 0; video.dominio = null; tiros.length = 0; if (luta) acabaLuta(); portais.length = 0; filaDepois.length = 0; pN = 0; cena.parado = 0; video.buraco = null; corpoEm.fill(0);
   for (const j of juntas.slice()) if (j.nome === 'dedo' || j.nome === 'fio') tiraJunta(j); for (const b of corpos.slice()) { b.agarrado = false; if (b.naMao && !b.fixo) tiraCorpo(b); } acordaArea(0, 0, W - 1, H - 1); chQuente.fill(3); return true;
 }
 

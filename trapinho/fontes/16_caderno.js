@@ -246,6 +246,12 @@ pag('Poderes', 'd_sombra', 'd_sombra', 'Dentes no escuro', 'Abra a Noite Líquid
 pag('Poderes', 'd_praia', 'd_praia', 'Férias ruins', 'Abra a Maré Sem Fim.', 'Os tubarões já nadavam nos mares antes de existirem árvores.');
 pag('Poderes', 'd_maos', 'd_maos', 'Por todos os lados', 'Abra as Mil Mãos.', 'Sua mão tem 27 ossos. As duas juntas têm um quarto dos ossos do corpo.');
 pag('Poderes', 'd_sorte', 'd_sorte', 'Três iguais', 'Abra a Roleta da Sorte.', 'Cada sorteio é novo: a máquina não lembra do que saiu antes.');
+pag('Poderes', 'despertar', 'despertar', 'Forma desperta', 'Use Despertar num boneco.', 'São quatro formas, cada uma com cabelo de luz, cor e golpe especial próprios.');
+pag('Poderes', 'duelo', 'duelo', 'Duelo', 'Ponha dois bonecos para lutar.', 'Apanhar também enche a energia: quem está perdendo pode abrir o domínio primeiro.');
+pag('Poderes', 'choque', 'choque', 'Choque de domínios', 'Abra um domínio com outro já aberto.', 'Os dois dividem a sala até um quebrar. Um toque empurra o lado tocado.');
+pag('Poderes', 'nula', 'nula', 'Menos que nada', 'Solte a Esfera Nula carregada.', 'Duas forças opostas do mesmo tamanho se anulam.');
+pag('Poderes', 'flecha', 'flecha', 'Coluna de fogo', 'Solte a Flecha do Sol.', 'O ar quente sobe porque fica mais leve que o ar frio em volta.');
+pag('Poderes', 'juizo', 'juizo', 'Vem de cima', 'Chame a Espada do Juízo.', 'Quanto mais fina a ponta, maior a pressão no mesmo lugar.');
 pag('Poderes', 'd_sino', 'd_sino', 'Badalada no fundo', 'Abra o Sino Submerso.', 'Na água o som viaja mais de quatro vezes mais rápido do que no ar.');
 pag('Poderes', 'd_relogio', 'd_relogio', 'Doze batidas', 'Abra o Relojoeiro.', 'O balanço de um pêndulo quase não muda de tempo, mesmo quando ele balança menos.');
 pag('Poderes', 'd_forja', 'd_forja', 'Ferro quente', 'Abra a Forja Rubra.', 'O ferro avisa a temperatura pela cor: vermelho, laranja, amarelo e quase branco.');

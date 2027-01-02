@@ -6,7 +6,7 @@
 const DOM_A = 2, DOM_V = 7.8, DOM_F = 1.15;       // segundos: abertura, dentro do dominio, fim
 video.dominio = null; cena.fundoDom = null;
 const acesa = (c, a = 110) => ((c & 0xffffff) | (a << 24)) >>> 0; // cor que aparece mesmo com a sala escura
-function preparaDominio() { const D = video.dominio; cena.fundoDom = null; if (!D) return; if (!efeitos.includes(D) || D.tela.length !== N) { soltaCam(D); video.dominio = null; return; } D.fundo(); if (D.raio > 0) cena.fundoDom = D.tela; }
+function preparaDominio() { const D = video.dominio; cena.fundoDom = null; if (!D) return; if (!efeitos.includes(D) || D.tela.length !== N) { soltaCam(D); video.dominio = null; avisar('musica', null); return; } D.fundo(); if (D.raio > 0) cena.fundoDom = D.tela; }
 const pecasBoneco = b => corpos.filter(c => c.boneco === b && !c.solto && !c.morto);
 function golpeDom(b, q, porque, ix, iy) { for (const c of pecasBoneco(b)) { if (!soltos(c)) continue; c.vx += ix; c.vy += iy; c.dorme = 0; } b.derruba(1.5); b.sente(.3, 'dor', 50); b.perde(q, porque); const C = b.corpo(); for (let k = 0; k < 12; k++) solta(P_ESTRELA, C.x + rs(10), C.y + rs(14), rs(240), rs(240), LBRANCO, 8 + ri(10)); }
 /* poligono estrelado: o desenho do selo de cada dominio */
@@ -24,25 +24,26 @@ function fazCacos(x, y, R) {
 /* a camera chega perto no selo e antes do golpe final; depois volta para onde estava */
 function miraCam(D, z) { if (!D.cam) D.cam = { z: cam.tz, x: cam.tx, y: cam.ty }; const b = qualBonecoD(D), C = b && b.corpo(); cam.tz = D.cam.z * z; cam.tx = C ? lerp(C.x, D.x, .3) : D.x; cam.ty = C ? C.y : D.y; }
 function soltaCam(D) { if (!D || !D.cam) return; cam.tz = D.cam.z; cam.tx = D.cam.x; cam.ty = D.cam.y; D.cam = null; }
-const qualBonecoD = D => { let me = null, md = 1e9; for (const b of bonecos) { const C = b.corpo(); if (!C) continue; const d = Math.hypot(C.x - D.x, C.y - D.y); if (d < md) { md = d; me = b; } } return me; };
+const qualBonecoD = D => { let me = null, md = 1e9; for (const b of bonecos) { const C = b.corpo(); if (!C || b === D.dono && D.u > 0) continue; const d = Math.hypot(C.x - D.x, C.y - D.y); if (d < md) { md = d; me = b; } } return me; };
 /* quadro de impacto: por um instante tudo vira duas cores, com riscos saindo do alvo */
 function quadroImpacto(D, f) {
   const q = D.u - D.golpe; if (q < 0 || q > .13) return; const b = qualBonecoD(D), C = b && b.corpo(), x = C ? C.x : D.x, y = C ? C.y : D.y, neg = q > .065, A = neg ? luzc('#0a0610') : luzc('#e8e4f0'), B = neg ? luzc(f.cor) : luzc('#0a0610'); for (let i = 0; i < N; i++) tela[i] = corpoEm[i] > 0 ? B : A;
   for (let k = 0; k < 54; k++) { const a = k / 54 * TAU + rs(.05), r0 = 34 + rnd() * 60, ux = Math.cos(a), uy = Math.sin(a), g = rr(1, 4); for (let r = r0; r < 330; r += 1) { const h = g * (r - r0) / 240; for (let d = -h; d <= h; d++) pontoTela(x + ux * r - uy * d, y + uy * r + ux * d, B); } }
 }
-function abreDominio(f, x, y) {
-  for (const e of efeitos) if (e.dominio) e.t = 1e9; cena.parado = 2; const cx = lim(x, 130, Math.max(130, W - 130)), piso = achaPiso(cx, lim(H * .55, 0, H - 2)), R = Math.hypot(W, H);
+function abreDominio(f, x, y, dono) {
+  const velho = video.dominio; if (velho && velho.choque) return null; const rival = velho && velho.u > .3 && velho.u < DOM_V - 1 && velho.dominio !== f && efeitos.includes(velho) ? velho : null; if (rival) { rival.congela = 1; soltaCam(rival); } // ja tinha um aberto: os dois vao se chocar
+  camDuelo(); for (const e of efeitos) if (e.dominio && e !== rival) e.t = 1e9; cena.parado = 2; const cx = lim(x, 130, Math.max(130, W - 130)), piso = achaPiso(cx, lim(H * .55, 0, H - 2)), R = Math.hypot(W, H);
   const D = efeito(DOM_A + DOM_V + DOM_F, {
-    dominio: f, livre: true, x, y, cx, piso, tela: new Uint32Array(N), ceu: new Uint32Array(N), chao: new Uint32Array(N), raio: 0, u: 0, m: {}, marca: {},
+    dominio: f, dono, livre: true, x, y, cx, piso, tela: new Uint32Array(N), ceu: new Uint32Array(N), chao: new Uint32Array(N), raio: 0, u: 0, m: {}, marca: {},
     golpe: f.golpe || 6.8, cacos: fazCacos(x, y, R), tmp: new Uint32Array(N), vez(k, t) { if (this.u < t || this.marca[k]) return false; this.marca[k] = 1; return true; },
     passo(dt) {
-      if (tempo.vel <= 0 || this.t > DOM_A && cena.parado > 4) { this.t -= dt; return; }
+      if (this.mudo) return; if (this.congela) { this.t -= dt; return; } if (tempo.vel <= 0 || this.t > DOM_A && cena.parado > 4) { this.t -= dt; return; }
       if (this.t < DOM_A) { cena.parado = Math.max(cena.parado, 3); if (this.vez0 === undefined) { this.vez0 = 0; som('tempo', x, .9, .7); som('buraco', x, .8, .6); } miraCam(this, 1 + Math.min(1, this.t / 1.1) * .55); for (let k = this.vez0; k < 3; k++) if (this.t > .3 + k * .3) { this.vez0 = k + 1; som('bum', x, .35 + k * .1, 1.5 - k * .2); tremer(1.5 + k); } return; }
-      if (!this.abriu) { this.abriu = 1; soltaCam(this); som('bum', x, 1, .7); som(f.somAbre || 'vidro', x, .9, .7); clarear(.75, hex(f.cor)); tremer(9); onda(x, y, 260, .8, .8); for (let k = 0; k < 60; k++) { const a = rnd() * TAU, v = rr(120, 420); solta(P_BRILHO, x, y, Math.cos(a) * v, Math.sin(a) * v, luzc(k & 1 ? f.cor : f.cor2), 30 + ri(30)); } }
+      if (!this.abriu && rival && efeitos.includes(rival)) { this.congela = 1; this.t = DOM_A - dt; comecaChoque(rival, this); return; } if (!this.abriu) { this.abriu = 1; avisar('musica', 'dominio'); soltaCam(this); som('bum', x, 1, .7); som(f.somAbre || 'vidro', x, .9, .7); clarear(.75, hex(f.cor)); tremer(9); onda(x, y, 260, .8, .8); for (let k = 0; k < 60; k++) { const a = rnd() * TAU, v = rr(120, 420); solta(P_BRILHO, x, y, Math.cos(a) * v, Math.sin(a) * v, luzc(k & 1 ? f.cor : f.cor2), 30 + ri(30)); } }
       this.u = this.t - DOM_A; const sai = this.u - DOM_V; this.raio = R; const g = this.golpe; if (this.u > g - .7 && this.u < g) miraCam(this, 1.3); else if (this.u >= g + .12 && this.cam) soltaCam(this);
       if (sai <= 0) f.age(this, dt); else if (!this.saiu) { this.saiu = 1; soltaCam(this); som(f.somFim || 'sopro', x, .9, .8); som('vidro', x, 1, .6); som('racha', x, .9, .8); tremer(5); if (f.acaba) f.acaba(this); descobre('dominio'); descobre(f.id); }
     },
-    fim() { soltaCam(this); if (video.dominio === this) video.dominio = null; onda(x, y, 90, .4, .4); for (let k = 0; k < 40; k++) { const a = rnd() * TAU, v = rr(60, 260); solta(P_BRILHO, x, y, Math.cos(a) * v, Math.sin(a) * v, luzc(k & 1 ? f.cor : f.cor2), 24 + ri(24)); } },
+    fim() { soltaCam(this); if (video.dominio === this) { video.dominio = null; avisar('musica', null); } if (this.mudo) return; onda(x, y, 90, .4, .4); for (let k = 0; k < 40; k++) { const a = rnd() * TAU, v = rr(60, 260); solta(P_BRILHO, x, y, Math.cos(a) * v, Math.sin(a) * v, luzc(k & 1 ? f.cor : f.cor2), 24 + ri(24)); } },
     fundo() {
       if (this.raio <= 0) return; const T = this.tela, guardada = tela; T.set(this.ceu); tela = T; f.anima(this, this.u); tela = guardada; const C = this.chao, K = this.cacos, M = K.mapa, u = this.u, sai = u - DOM_V, b1 = luzc(f.cor); for (let i = 0; i < N; i++) if (mat[i] === PAREDE) T[i] = C[i];
       if (u < 1.1) { for (let i = 0; i < N; i++) { const q = u - K.abre[M[i]]; if (q < 0) T[i] = misturaLuz(fundo[i], 0xff07050c, 170); else if (q < .05) T[i] = LBRANCO; else if (q < .1) T[i] = b1; else if (q < .34 && K.beira[i]) T[i] = b1; } return; } // os cacos viram um por um
@@ -50,7 +51,7 @@ function abreDominio(f, x, y) {
       const B = this.tmp; B.set(T); T.set(fundo); for (let y = H - 1, i = N - 1; y >= 0; y--) for (let X = W - 1; X >= 0; X--, i--) { const s = M[i], q = sai - K.cai[s]; if (q <= 0) { T[i] = K.beira[i] ? LBRANCO : B[i]; continue; } const Y = y + (620 * q * q | 0), Z = X + (K.lado[s] * q | 0); if (Y < H && Z >= 0 && Z < W) T[Y * W + Z] = K.beira[i] ? b1 : B[i]; } // e despenca como vidro
     },
     desenha() {
-      if (this.t >= DOM_A) { if (f.frente && this.u < DOM_V) f.frente(this, this.u); quadroImpacto(this, f); return; } const k = this.t / DOM_A, esc = Math.min(1, k * 4) * 190 | 0; for (let i = 0; i < N; i++) tela[i] = misturaLuz(tela[i], 0xff07050c, corpoEm[i] > 0 ? esc * .35 | 0 : esc);
+      if (this.congela) return; if (this.t >= DOM_A) { if (f.frente && this.u < DOM_V) f.frente(this, this.u); quadroImpacto(this, f); return; } const k = this.t / DOM_A, esc = Math.min(1, k * 4) * 190 | 0; for (let i = 0; i < N; i++) tela[i] = misturaLuz(tela[i], 0xff07050c, corpoEm[i] > 0 ? esc * .35 | 0 : esc);
       const c1 = luzc(f.cor), c2 = luzc(f.cor2), e = lim((this.t - 1.05) / .8, 0, 1), rb = e * e * Math.hypot(W, H) * .8, r = k < .5 ? lerp(8, 60, Math.min(1, k * 2.4) ** .5) : 60 + Math.sin(this.t * 20) * 1.5;
       if (rb > 1) { const r2 = rb * rb, q2 = Math.max(0, rb - 5) ** 2, N2 = luzc('#06040c'); for (let v = 0, i = 0; v < H; v++) for (let u = 0; u < W; u++, i++) { const d = (u - x) * (u - x) + (v - y) * (v - y); if (d > r2 || corpoEm[i] > 0) continue; tela[i] = d > q2 ? (d > q2 + (r2 - q2) * .5 ? LBRANCO : c1) : misturaLuz(tela[i], N2, 205); } for (let q = 0; q < 9; q++) { const a = q * 2.4 + Math.floor(this.t * 14), b = a + .5; raioTela(x + Math.cos(a) * rb, y + Math.sin(a) * rb, x + Math.cos(b) * rb, y + Math.sin(b) * rb, q & 1 ? c1 : c2); } } // a barreira negra cresce e engole a sala
       selo(x, y, r, this.t * (1 + k * 2), f); if (k > .35) { const g = (k - .35) / .65; selo(x, y, r * (1 + g * 1.1), -this.t * .7, Object.assign({}, f, { pontas: f.pontas * 2 })); anel(x, y, 150 * (1 - (this.t * 2.2 % 1)), c2, 150, 1); } poeLuz(x, y, c1, 1 + k * 2);
@@ -58,12 +59,12 @@ function abreDominio(f, x, y) {
       for (const b of bonecos) { const P = b.p.quadril; if (!P) continue; for (let q = 0; q < 7; q++) { const h = (this.t * 1.7 + q * .143) % 1, X = P.x + Math.sin(q * 9.1) * 17, Y = P.y + 24 - h * 70; risco(X, Y, X + Math.sin(this.t * 9 + q) * 2, Y - 7 * (1 - h) - 2, q & 1 ? c1 : LBRANCO, 220 * (1 - h)); } } // energia subindo em volta do boneco
     },
   });
-  for (let v = 0, i = 0; v < H; v++) for (let u = 0; u < W; u++, i++) { D.ceu[i] = f.ceu(u - cx, v, v / piso, D); D.chao[i] = f.piso(u - cx, v, v - piso, D); } video.dominio = D; if (f.monta) f.monta(D); avisar('dominio', f); return D;
+  for (let v = 0, i = 0; v < H; v++) for (let u = 0; u < W; u++, i++) { D.ceu[i] = f.ceu(u - cx, v, v / piso, D); D.chao[i] = f.piso(u - cx, v, v - piso, D); } if (!rival) video.dominio = D; if (f.monta) f.monta(D); avisar('dominio', f); return D;
 }
 const pontilha = (L, k, x, y) => { k = lim(k, 0, .9999) * (L.length - 1); const i = k | 0; return L[i + (k - i > BAYER[(y & 3) << 2 | (x & 3)] ? 1 : 0)]; }; // degrade em pixel art
 const corL = (l, a) => l.map(c => acesa(hex(c), a));
 const DOMI = (id, f) => POD(id, Object.assign({ dominio: true, desce(t) { abreDominio(f, t.x, t.y); } }, f));
-const vivosD = () => bonecos.filter(b => b.corpo() && !b.corpo().morto);
+const vivosD = () => bonecos.filter(b => !(video.dominio && video.dominio.dono === b) && b.corpo() && !b.corpo().morto);
 
 /* ---------- 1. Sino Submerso: a sala afunda e cada badalada esmaga ---------- */
 const CEU_MAR = corL(['#8fe6d8', '#3fb0b0', '#1f7c8c', '#155a72', '#0f3f5a', '#0b2b44', '#081d32'], 130), AREIA_MAR = corL(['#5f8f8a', '#2f5f66', '#1c434e', '#122f3a', '#0c212b'], 190), BRONZE = ['#123a38', '#1f5f56', '#3a8f7c', '#74c4a4', '#d4f4d0'];

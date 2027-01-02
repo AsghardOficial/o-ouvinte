@@ -5,6 +5,8 @@ Parquinho de física em pixel art com um boneco branco numa sala de teste. O jog
 ## Como jogar
 - Toque em **JOGAR** e toque na cena para usar o item da vez.
 - O quadrado grande embaixo, à esquerda, abre o menu: **ITENS** (objetos, poderes, bonecos e busca), **MUNDO** (mapas, clima e limpar) e **OPÇÕES**.
+- **Luta** (**ITENS > PODERES > LUTA**): **Duelo** põe dois bonecos para lutar sozinhos, com barras de vida, raios que se empurram e domínio próprio; **Despertar** dá uma de quatro formas a um boneco; **Choque de domínios** abre dois domínios juntos (toque num lado para empurrar). **Esfera Nula**, **Flecha do Sol** e **Espada do Juízo** ficam em **ANIME**.
+- **Contar golpes**: sequência com nota de D a SSS. Liga e desliga em **OPÇÕES**.
 - **Domínios**: em **ITENS > PODERES > DOMÍNIOS**. Toque no boneco: o selo se fecha, a sala vira outro lugar e o golpe acerta todo mundo. São dez: Céu Sem Fim, Templo das Lâminas, Noite Líquida, Maré Sem Fim, Mil Mãos, Roleta da Sorte, Sino Submerso, Relojoeiro, Forja Rubra e Jardim de Papel.
 - **Mapa das misturas**: dois toques no fogão (ou na fôrma gelada) ligam e desligam. Toque em **PEGAR** para levantar a tigela, arraste até a panela e solte: ela vira e volta sozinha.
 - Ao lado dele: mão (segure e arraste), borracha e recomeçar. À direita: tamanho ou girar.
