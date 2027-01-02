@@ -5,8 +5,8 @@ Parquinho de física em pixel art com um boneco branco numa sala de teste. O jog
 ## Como jogar
 - Toque em **JOGAR** e toque na cena para usar o item da vez.
 - O quadrado grande embaixo, à esquerda, abre o menu: **ITENS** (objetos, poderes, bonecos e busca), **MUNDO** (mapas, clima e limpar) e **OPÇÕES**.
-- **Domínios**: em **ITENS > PODERES > DOMÍNIOS**. Toque no boneco: o selo se fecha, a sala vira outro lugar e o golpe acerta todo mundo. São seis: Céu Sem Fim, Templo das Lâminas, Sino Submerso, Relojoeiro, Forja Rubra e Jardim de Papel.
-- **Mapa das misturas**: dois toques rápidos no fogão (ou na fôrma gelada) ligam e desligam. Com a **Mão**, segure a tigela e pare em cima da panela para derramar.
+- **Domínios**: em **ITENS > PODERES > DOMÍNIOS**. Toque no boneco: o selo se fecha, a sala vira outro lugar e o golpe acerta todo mundo. São dez: Céu Sem Fim, Templo das Lâminas, Noite Líquida, Maré Sem Fim, Mil Mãos, Roleta da Sorte, Sino Submerso, Relojoeiro, Forja Rubra e Jardim de Papel.
+- **Mapa das misturas**: dois toques no fogão (ou na fôrma gelada) ligam e desligam. Toque em **PEGAR** para levantar a tigela, arraste até a panela e solte: ela vira e volta sozinha.
 - Ao lado dele: mão (segure e arraste), borracha e recomeçar. À direita: tamanho ou girar.
 - Em cima: pausa, velocidade, **CURAR**, **LIMPAR**, desfazer, menu e **CAOS** (um acontecimento sorteado).
 - Nas salas do laboratório, toque no botão da parede para ligar a máquina.

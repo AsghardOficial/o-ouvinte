@@ -7,7 +7,7 @@ const el = (t, c, ...f) => { const e = document.createElement(t); if (c) e.class
 const toqueEm = (c, nome, f, ...d) => { const b = el('button', c, ...d); b.type = 'button'; if (nome) { b.setAttribute('aria-label', nome); b.title = nome; } b.addEventListener('click', e => { e.stopPropagation(); Som.liga(); f(b); }); return b; };
 const bota = (c, nome, f, ...d) => toqueEm('bt' + (c ? ' ' + c : ''), nome, f, ...d); // botao com a moldura escura
 const ui = {};                                    // pecas da tela
-const cfg = Object.assign({ som: 8, musica: 5, mudo: false, faixa: true, segue: true, bonito: true, passeia: true, larga: false, fecha: true, painel: true, gosma: 'vermelha', mapa: 'lab', boneco: 'boneco', item: 'estrela', antes: 'taco', tam: 3, aba: 'itens', sub: 'objetos', viu: false }, guarda.le('ajustes2', {})); if (!cfg.rubro) { cfg.rubro = 1; cfg.gosma = 'vermelha'; } // o sangue agora e vermelho, ate para quem ja jogava
+const cfg = Object.assign({ som: 8, musica: 5, mudo: false, faixa: true, segue: true, bonito: true, passeia: true, larga: false, fecha: true, painel: true, gosma: 'vermelha', corpo: 'normal', mapa: 'lab', boneco: 'boneco', item: 'estrela', antes: 'taco', tam: 3, aba: 'itens', sub: 'objetos', viu: false }, guarda.le('ajustes2', {})); if (!cfg.rubro) { cfg.rubro = 1; cfg.gosma = 'vermelha'; } // o sangue agora e vermelho, ate para quem ja jogava
 const salvaOp = () => guarda.poe('ajustes2', cfg);
 
 /* ---------- medidas: um quadradinho da tela vale um numero inteiro de pontos ---------- */
@@ -55,7 +55,7 @@ function pintaCinto() {
 }
 const corDe = f => f.tipo === 'nasce' || f.cat === 'bicho' ? CORES.bonecos : f.cat === 'poder' || f.cat === 'elem' ? CORES.poderes : CORES.objetos;
 function giraIcone() { if (!ui.atual || !ui.atual.firstChild) return; ui.atual.firstChild.style.transform = giroMao ? `rotate(${giroMao.toFixed(3)}rad)` : ''; ui.atual.style.setProperty('--cor', corDe(atual)); ui.atual.querySelectorAll('.listrinha').forEach(l => l.replaceChildren(FIG.listrinha(corDe(atual)))); }
-function gira(a) { // gira o proximo golpe, o tiro, o objeto que vai nascer ou o que esta na mao agora
+function gira(a) { for (const t of toques.values()) if (t.d && t.d.T && t.f === FTIGELA) { t.d.T.man += a; return; } // gira o proximo golpe, o tiro, o objeto que vai nascer ou o que esta na mao agora
   giroMao = Math.atan2(Math.sin(giroMao + a), Math.cos(giroMao + a)); if (Math.abs(giroMao) < .001) giroMao = 0; giraIcone();
   for (const t of toques.values()) if (['mao', 'treco', 'nasce'].includes(t.f.tipo)) giraNaMao(t, a);
 }
@@ -154,7 +154,7 @@ function ajeita(ja) { cam.cima = cam.esq = cam.dir = 0; cam.baixo = 0; enquadra(
 const GOSMAS = { azul: null, verde: ['#1f8a3c', '#3cc25a', '#8af09a'], vermelha: ['#7e0f16', '#b01820', '#d8302c'], rosa: ['#c2347e', '#f05aa8', '#ffa8d4'], arcoiris: ['#e0483e', '#f0a03a', '#f4dc4a', '#5cc46a', '#4a9ae0', '#a060d8'] };
 let _corRech = null;
 function mudaGosma(id) { const o = TINTA * 16; if (!_corRech) _corRech = [COR.slice(o, o + 16), CORB[TINTA]]; tinta.liga = id !== 'nada'; const c = GOSMAS[id]; if (!c) { COR.set(_corRech[0], o); CORB[TINTA] = _corRech[1]; return; } for (let k = 0; k < 16; k++) COR[o + k] = c.length > 3 ? hex(c[(k / 16 * c.length) | 0]) : mix(hex(c[0]), hex(c[2]), k * 16); CORB[TINTA] = hex(c[1]); }
-function aplicaOp() { Som.volume(cfg.mudo ? 0 : cfg.som / 10); Som.volMusica(cfg.mudo ? 0 : cfg.musica / 10 * .8); ajustes.passeia = cfg.passeia; ajustes.larga = cfg.larga; const q = cfg.bonito ? 1 : 0; if (video.qual !== q) { video.qual = q; mede(); } mudaGosma(cfg.gosma); salvaOp(); }
+function aplicaOp() { Som.volume(cfg.mudo ? 0 : cfg.som / 10); Som.volMusica(cfg.mudo ? 0 : cfg.musica / 10 * .8); ajustes.passeia = cfg.passeia; ajustes.larga = cfg.larga; ajustes.dano = { fraco: 1.4, normal: 1, forte: .7 }[cfg.corpo] || 1; const q = cfg.bonito ? 1 : 0; if (video.qual !== q) { video.qual = q; mede(); } mudaGosma(cfg.gosma); salvaOp(); }
 
 /* ---------- o que o jogo avisa ---------- */
 ouvir('descoberta', p => { som('descoberta', undefined, .8); if (ui.avisos) aviso('Descoberta: ' + p.nome, p.fato, ITEM[p.icone] || FIG.livro, () => abreGaveta('opcoes', null, 'pag_' + p.id), 4800, 'nova'); });

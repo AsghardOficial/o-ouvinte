@@ -92,7 +92,7 @@ class Boneco {
     const e = this.esc; for (const P of PARTES) this.p[P[0]] = this.criaParte(P, x, chao); this.massa = 0; for (const n in this.p) this.massa += this.p[n].m;
     for (const J of JUNTAS) this.liga(J, x, chao); this.criaEquilibrio(); this.pes = [{ x: x - 3.5 * e, y: chao, t: -1 }, { x: x + 3.5 * e, y: chao, t: -1 }]; this.xAlvo = x; this.chao = chao;
   }
-  liga(J, x, chao) { const e = this.esc, pes = this.massa * GRAV, j = new Pino(this.p[J[1]], this.p[J[2]], x + J[3] * e, chao + J[4] * e, { ref: 0, lo: J[5], hi: J[6], hz: 5, z: 1.1, tmax: pes * 9 * J[7] * e, quebra: pes * 10.35 * J[8] * (this.f.resiste || 1) / (mapaAtual && mapaAtual.macio || 1), nome: J[0] }); j.t0 = j.tmax; j.q0 = j.quebra; j.boneco = this; j.aoQuebrar = q => this.arranca(q); j.folga = 1; this.j[J[0]] = j; return j; }
+  liga(J, x, chao) { const e = this.esc, pes = this.massa * GRAV, j = new Pino(this.p[J[1]], this.p[J[2]], x + J[3] * e, chao + J[4] * e, { ref: 0, lo: J[5], hi: J[6], hz: 5, z: 1.1, tmax: pes * 9 * J[7] * e, quebra: pes * 9 / ajustes.dano * J[8] * (this.f.resiste || 1) / (mapaAtual && mapaAtual.macio || 1), nome: J[0] }); j.t0 = j.tmax; j.q0 = j.quebra; j.boneco = this; j.aoQuebrar = q => this.arranca(q); j.folga = 1; this.j[J[0]] = j; return j; }
   criaEquilibrio() { const q = this.p.quadril, pt = this.p.peito, pes = this.massa * GRAV; this.eq = new Puxao(q, q.x, q.y, { hz: 5, z: 1.1, fmax: 0, nome: 'eq' }); this.pr = new Prumo(pt, { hz: 4, z: 1.2, tmax: 0 }); this.pq = new Prumo(q, { hz: 4, z: 1.2, tmax: 0 }); this.pc = new Prumo(this.p.cabeca, { hz: 3, z: 1.2, tmax: 0 }); this.peso = pes; }
   get maciez() { return (mapaAtual && mapaAtual.macio || 1) * (this.protege > 0 ? .1 : 1); } // quanto da pancada chega nele (Pinball e maquina de lavar sao macios)
   get vivo() { return !this.morto; } get acordado() { return !this.morto && this.cons > .3; }
@@ -103,13 +103,13 @@ class Boneco {
   braco(l) { return this.junta('ombro' + l) && this.tem('braco' + l) && !this.p['braco' + l].osso; }
 
   /* ---------- o que machuca ---------- */
-  perde(q, porque) { if (this.morto) return; if (this.protege > 0 && /pancada|queda|esmagado/.test(porque)) q = Math.min(q, Math.max(0, this.vida - 35)); this.vida -= q; if (this.vida <= 0) this.morre(porque); }
+  perde(q, porque) { if (this.morto) return; if (!/pancada|queda/.test(porque)) q *= ajustes.dano; if (this.protege > 0 && /pancada|queda|esmagado/.test(porque)) q = Math.min(q, Math.max(0, this.vida - 35)); this.vida -= q; if (this.vida <= 0) this.morre(porque); }
   morre(porque) { if (this.morto) return; this.morto = true; this.causa = porque || ''; this.cons = 0; this.cara = 'morto'; this.balao = null; som('fim', this.corpo().x, .7); avisar('morreu', this, porque); }
   sente(d, cara, t = 40) { if (this.morto) return; this.dor = Math.min(1, this.dor + d); if (cara) { this.cara = cara; this.tCara = t; } this.tedio = 0; this.sono = 0; if (d > .05 && this.acordado && rnd() < .8) this.grita(d); }
   grita(d) { if (this.agora - (this._gr || -99) < 14) return; this._gr = this.agora; som(this.f.som, this.corpo().x, Math.min(1, .35 + d * 1.6), 1 + rs(.12)); }
   diz(b, t = 70) { this.balao = { b, t, t0: t }; avisar('disse', this, b); }
   apanha(b, quem, x, y, nx, ny, J, v) {
-    if (b.solto) return; if (quem && quem.boneco === this) return; J *= this.maciez * (quem ? .93 : .84); const R = (this.f.resiste || 1) * this.esc, dur = quem ? (quem.eletrico ? 1.25 : quem.pula > .5 ? .25 : quem.boneco ? .5 : 1) : .62, F = J * dur * (b.gelo > .6 ? 1.8 : 1) / R * (quem ? 1 : Math.max(1, v / 230) * (this.segurado > 0 ? .5 : 1)); if (F < 3000 || !quem && (this.estado === 'pe' || this.estado === 'levanta') && F < 16000) return; if (quem && quem.va < 80 && (this.estado === 'levanta' || this.estado === 'pe' && v < 230)) return; // ele mesmo esbarrou numa coisa parada
+    if (b.solto) return; if (quem && quem.boneco === this) return; J *= this.maciez * ajustes.dano * (quem ? 1 : .97); const R = (this.f.resiste || 1) * this.esc, dur = quem ? (quem.eletrico ? 1.25 : quem.pula > .5 ? .25 : quem.boneco ? .5 : 1) : .62, F = J * dur * (b.gelo > .6 ? 1.8 : 1) / R * (quem ? 1 : Math.max(1, v / 230) * (this.segurado > 0 ? .5 : 1)); if (F < 3000 || !quem && (this.estado === 'pe' || this.estado === 'levanta') && F < 16000) return; if (quem && quem.va < 80 && (this.estado === 'levanta' || this.estado === 'pe' && v < 230)) return; // ele mesmo esbarrou numa coisa parada
     const s = Math.min(3, Math.pow((F - 3000) / 16000, 1.2)), cab = b.parte === 'cabeca'; this.sente(s * .35, s > .12 ? 'dor' : null, 26 + s * 40); this.susto = Math.max(this.susto, 60); this.perde(s * (cab ? 7 : 5), quem ? 'pancada' : 'queda'); if (cab) { this.cons = Math.max(0, this.cons - s * .5); if (s > .5) this.tonto = Math.max(this.tonto, 90 + s * 120); }
     for (let k = 0; k < 3 + s * 7; k++) solta(P_ESTRELA, x, y, rs(150) + nx * 60, rs(150) + ny * 60, brilha(hex(um(['#fff0b0', '#ffffff', '#ffd46a']))), 8 + ri(10));
     if (s > .15) { this.derruba(s); this.roxo(b, x, y, 2 + s * 2, s); } if (this.protege > 0) return;
@@ -133,7 +133,7 @@ class Boneco {
     const k = this.pele === 'lata' ? 2.2 : 1; this.sente(.05 * f * k, 'surpreso', 14); this.perde(1.1 * f * k * (1 + b.umid), 'choque'); this.cons = Math.max(0, this.cons - .014 * f * k); if (this.pele === 'lata' && rnd() < .3) solta(P_FAISCA, b.x, b.y, rs(200), -rnd() * 200, hex('#8fe2ff'), 20); if (rnd() < .04 * f) acendePixel(b, ri(b.pm.length));
   }
   explosao(b, x, y, f, r) { if (b.solto || f < .05) return; if (this._ex === cena.quadro) return; this._ex = cena.quadro; this.susto = 100; this.derruba(1.5); this.sente(f * .5, 'surpreso', 50); this.perde(f * f * r * .55 / (this.f.resiste || 1), 'explosao'); this.cons = Math.max(0, this.cons - f * .5); this.tonto = Math.max(this.tonto, f * 260); }
-  esmaga(b, x, y, F, quem) { if (b.solto) return; if (quem && quem.boneco) return; F *= this.maciez; const lim2 = this.peso * 5.5 * (this.f.resiste || 1); if (F < lim2) return; const s = Math.min(2, (F - lim2) / (this.peso * 16)); this.sente(.02 + s * .04, 'dor', 20); this.perde(.18 + s * 1.2, 'esmagado'); if (this.protege > 0) return; if (rnd() < .06 + s * .3) fura(b, x + rs(3), y + rs(3), 1.2 + s, rs(80), -40, { dano: 20 + s * 40 }); if (rnd() < .01 + s * .05) this.quebraOsso(b); }
+  esmaga(b, x, y, F, quem) { if (b.solto) return; if (quem && quem.boneco) return; F *= this.maciez * ajustes.dano; const lim2 = this.peso * 5.5 * (this.f.resiste || 1); if (F < lim2) return; const s = Math.min(2, (F - lim2) / (this.peso * 16)); this.sente(.02 + s * .04, 'dor', 20); this.perde(.18 + s * 1.2, 'esmagado'); if (this.protege > 0) return; if (rnd() < .06 + s * .3) fura(b, x + rs(3), y + rs(3), 1.2 + s, rs(80), -40, { dano: 20 + s * 40 }); if (rnd() < .01 + s * .05) this.quebraOsso(b); }
   arranca(j) { if (!j.viva) return; const p = paraMundo(j.a, j.ax, j.ay), n = j.nome; tiraJunta(j); som('rasga', p[0], .9); this.feriu(j.a, p[0], p[1], 9, rs(120), -80); this.sente(.7, 'dor', 90); this.perde(n === 'pescoco' ? 60 : n === 'cintura' ? 45 : 11, 'desmontado'); this.derruba(1); descobre(n === 'pescoco' ? 'cabeca' : 'membro'); this.marcaSoltos(); }
   partiu(b, novo) { novo.boneco = this; novo.parte = b.parte; novo.solto = true; novo.grupo = 0; novo.z = b.z; }
   marcaSoltos() { // quem ainda esta ligado ao peito (ou ao que sobrou) continua fazendo parte
@@ -249,4 +249,4 @@ const _spBon = new Map();
 const tinta = { liga: true };
 const foco = { x: 0, y: 0 };                    // para onde o boneco olha (o seu dedo)
 const ameaca = { x: 0, y: 0, t: 0 };            // arma por perto: ele se protege
-const ajustes = { passeia: true };
+const ajustes = { passeia: true, dano: 1 }; // dano: quanto da pancada o boneco sente (opcao Boneco)

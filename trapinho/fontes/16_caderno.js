@@ -242,6 +242,10 @@ pag('Poderes', 'flor', 'flor', 'Flor de luz', 'Use a Flor de Cometa.', 'A cauda 
 pag('Poderes', 'dominio', 'd_relogio', 'Outro lugar', 'Abra um domínio e espere ele fechar.', 'Cada domínio troca a sala inteira por um cenário que só existe enquanto ele dura.');
 pag('Poderes', 'd_ceu', 'd_ceu', 'Cabeça cheia', 'Abra o Céu Sem Fim.', 'Nossa galáxia tem pelo menos cem bilhões de estrelas.');
 pag('Poderes', 'd_templo', 'd_templo', 'Mil cortes', 'Abra o Templo das Lâminas.', 'Uma lâmina corta bem porque junta toda a força numa linha muito fina.');
+pag('Poderes', 'd_sombra', 'd_sombra', 'Dentes no escuro', 'Abra a Noite Líquida.', 'Lobos conseguem andar mais de vinte quilômetros numa noite.');
+pag('Poderes', 'd_praia', 'd_praia', 'Férias ruins', 'Abra a Maré Sem Fim.', 'Os tubarões já nadavam nos mares antes de existirem árvores.');
+pag('Poderes', 'd_maos', 'd_maos', 'Por todos os lados', 'Abra as Mil Mãos.', 'Sua mão tem 27 ossos. As duas juntas têm um quarto dos ossos do corpo.');
+pag('Poderes', 'd_sorte', 'd_sorte', 'Três iguais', 'Abra a Roleta da Sorte.', 'Cada sorteio é novo: a máquina não lembra do que saiu antes.');
 pag('Poderes', 'd_sino', 'd_sino', 'Badalada no fundo', 'Abra o Sino Submerso.', 'Na água o som viaja mais de quatro vezes mais rápido do que no ar.');
 pag('Poderes', 'd_relogio', 'd_relogio', 'Doze batidas', 'Abra o Relojoeiro.', 'O balanço de um pêndulo quase não muda de tempo, mesmo quando ele balança menos.');
 pag('Poderes', 'd_forja', 'd_forja', 'Ferro quente', 'Abra a Forja Rubra.', 'O ferro avisa a temperatura pela cor: vermelho, laranja, amarelo e quase branco.');
